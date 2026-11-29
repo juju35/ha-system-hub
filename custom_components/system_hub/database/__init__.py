@@ -237,3 +237,23 @@ async def database_state(hass: HomeAssistant, store: dict[str, Any], force: bool
         "counted_at": cached["at"],
         "top": _by_device(hass, cached["top"]),
     }
+
+
+async def database_advice(hass: HomeAssistant, store: dict[str, Any]) -> dict[str, Any]:
+    """The recorder configuration advised (advice.py), from the states counted for the tab, and what
+    configuration.yaml already leaves out (None when it cannot be read)."""
+    from homeassistant.components.recorder import get_instance  # noqa: PLC0415
+
+    from .advice import advice, async_current  # noqa: PLC0415
+
+    instance = get_instance(hass)
+    cached = store.get(CACHE_KEY)
+    if not cached or time.time() - cached["at"] > CACHE_SECONDS:
+        total, top = await instance.async_add_executor_job(_count, instance, time.time() - 86400)
+        cached = store[CACHE_KEY] = {"at": time.time(), "total": total, "top": top}
+    return {
+        "total_day": cached["total"],
+        "counted_at": cached["at"],
+        "current": await async_current(hass),
+        "groups": advice(hass, cached["top"], _recorder_filter(hass)),
+    }

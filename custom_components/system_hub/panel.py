@@ -53,7 +53,7 @@ from .const import (
     VERSION,
 )
 from .containers.flow import stoppable_processes
-from .database import database_state
+from .database import database_advice, database_state
 from .database import settings as database_settings
 from .entity import unique_id as entity_unique_id
 from .logs import CONF_IGNORED_MESSAGES
@@ -131,6 +131,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_silent_ignore)
         websocket_api.async_register_command(hass, ws_logs_ignore)
         websocket_api.async_register_command(hass, ws_database)
+        websocket_api.async_register_command(hass, ws_database_advice)
         websocket_api.async_register_command(hass, ws_purge)
         websocket_api.async_register_command(hass, ws_purge_browse)
         websocket_api.async_register_command(hass, ws_purge_set_folders)
@@ -692,6 +693,15 @@ def ws_logs_ignore(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
     connection.send_result(msg["id"], {"ignored": ignored})
 
 
+def _database_entry(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> Any | None:
+    """System Hub's entry when its Database module is on; else the error is sent and None returned."""
+    entry = _entry(hass)
+    if entry is None or MODULE_DATABASE not in _enabled(entry):
+        connection.send_error(msg["id"], "not_enabled", "The Database module is not turned on")
+        return None
+    return entry
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {vol.Required("type"): "system_hub/database", vol.Optional("force", default=False): bool}
@@ -699,9 +709,8 @@ def ws_logs_ignore(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
 @websocket_api.async_response
 async def ws_database(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The recorder's database: size, retention, the states of the day and the entities that wrote the most."""
-    entry = _entry(hass)
-    if entry is None or MODULE_DATABASE not in _enabled(entry):
-        connection.send_error(msg["id"], "not_enabled", "The Database module is not turned on")
+    entry = _database_entry(hass, connection, msg)
+    if entry is None:
         return
     try:
         result = await database_state(hass, hass.data.setdefault(DOMAIN, {}), msg["force"])
@@ -713,6 +722,21 @@ async def ws_database(hass: HomeAssistant, connection: websocket_api.ActiveConne
         connection.send_error(msg["id"], "failed", str(err))
         return
     connection.send_result(msg["id"], result)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/database/advice"})
+@websocket_api.async_response
+async def ws_database_advice(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The recorder configuration advised: the integrations to leave out, in wildcards where they are safe."""
+    if _database_entry(hass, connection, msg) is None:
+        return
+    try:
+        connection.send_result(msg["id"], await database_advice(hass, hass.data.setdefault(DOMAIN, {})))
+    except Exception as err:  # noqa: BLE001 - shown in the tab
+        connection.send_error(msg["id"], "failed", str(err))
 
 
 @websocket_api.require_admin
