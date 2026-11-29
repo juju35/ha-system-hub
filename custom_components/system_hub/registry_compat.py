@@ -19,3 +19,15 @@ def device_attr(devices: dr.DeviceRegistry, device: Any, name: str) -> Any:
         parent_id = getattr(device, "parent_device_id", None)
         device = devices.async_get(parent_id) if parent_id else None
     return getattr(device, name, None) if isinstance(device, dr.DeviceEntry) else None
+
+
+def all_devices(devices: dr.DeviceRegistry) -> list[dr.DeviceEntry]:
+    """Every full device of the registry (no sub-device).
+
+    Before 2026.11 `devices.devices` is a mapping of ids; since, iterating it gives the entries and using it as a
+    mapping logs a deprecation warning (it fails from 2027.9).
+    """
+    items = list(devices.devices)
+    if items and isinstance(items[0], str):
+        items = [devices.async_get(device_id) for device_id in items]
+    return [d for d in items if isinstance(d, dr.DeviceEntry)]

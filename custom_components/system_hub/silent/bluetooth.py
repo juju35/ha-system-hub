@@ -18,6 +18,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
 
+from ..registry_compat import all_devices
+
 
 def _mac(value: Any) -> str:
     """'aa:bb:cc:dd:ee:ff' → 'AA:BB:CC:DD:EE:FF'; anything else in upper case."""
@@ -80,7 +82,7 @@ def bluetooth_state(hass: HomeAssistant) -> dict[str, Any]:
     stamps = [(s, s.discovered_device_timestamps) for s in scanners]
     known: set[str] = set()
     devices = []
-    for device in dr.async_get(hass).devices.values():
+    for device in all_devices(dr.async_get(hass)):
         if device.disabled_by:
             continue
         macs = [_mac(m) for kind, m in device.connections if kind == dr.CONNECTION_BLUETOOTH]
