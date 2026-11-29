@@ -768,6 +768,8 @@ export class SystemHubPanel extends HTMLElement {
     // Database: devices ticked and unfolded
     this._dbSel = null;
     this._dbOpen = null;
+    // Advised configuration: the integrations ticked as advised again
+    this._dbAdvReset();
     // Automations: lists folded and shortened again
     this._autoFolds = {};
     // Security: the outbound connections' filter and integrations unfolded
@@ -2557,6 +2559,8 @@ export class SystemHubPanel extends HTMLElement {
     if (recount) this._busy.db_refresh = true;
     try {
       this._db = { data: await this._hass.callWS({ type: 'system_hub/database', force: Boolean(recount) }), at: Date.now(), error: null };
+      // Counted again: the advice is read again from the new counts
+      if (recount) this._dbAdv = null;
       await this._dbGrowthLoad(this._db.data?.entity_id);
     } catch (err) {
       this._db = { ...this._db, error: shErr(err) };
@@ -2614,9 +2618,10 @@ export class SystemHubPanel extends HTMLElement {
     return ['recorder:', '  exclude:', '    entities:', ...entities.map((e) => `      - ${e}`)].join('\n');
   }
 
-  async _dbCopy() {
+  // Copies YAML for configuration.yaml: the lines of the entities chosen, or the advised configuration's block
+  async _dbCopy(text) {
     try {
-      await navigator.clipboard.writeText(this._dbYaml([...(this._dbSel || [])]));
+      await navigator.clipboard.writeText(text);
       this._toast(this._t('db_copied'));
     } catch (err) {
       this._messages.db = { text: this._t('failed', { error: shErr(err) }), tone: 'bad' };
@@ -2696,6 +2701,7 @@ export class SystemHubPanel extends HTMLElement {
     return `<div class="tiles">${tiles.join('')}</div>${actions}
       <ha-card class="list"><div class="lhead"><ha-icon icon="mdi:chart-bar"></ha-icon><span class="lname">${shEsc(this._t('db_top'))}</span>
         <span class="muted">${shEsc(this._t('db_counted', { when: this._rel(new Date(data.counted_at * 1000).toISOString()) }))}</span></div>${rows}${picked}</ha-card>
+      ${this._dbAdvice()}
       ${this._dbTables(data)}`;
   }
 
@@ -3635,8 +3641,9 @@ export class SystemHubPanel extends HTMLElement {
       if (this._confirm === 'db_purge') this._confirm = null;
       return this._render();
     }
+    if (action.startsWith('dbadv_')) return this._dbAdvAction(action, button);
     if (action === 'db_refresh') return this._dbLoad(true, true);
-    if (action === 'db_copy') return this._dbCopy();
+    if (action === 'db_copy') return this._dbCopy(this._dbYaml([...(this._dbSel || [])]));
     if (action === 'db_purge_confirm' || action === 'db_repack_confirm') {
       this._confirm = action.replace('_confirm', '');
       return this._render();

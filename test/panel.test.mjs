@@ -1876,6 +1876,63 @@ test('database tab: size against the limit, retention, the devices that write th
   assert.match(p._content(), /≈ 900,000 rows/);
 });
 
+test('database tab: the advised configuration, wildcards quoted, with the lines already there and the kept ones on demand', async () => {
+  const advice = {
+    total_day: 20000,
+    counted_at: Date.now() / 1000,
+    current: { domains: [], entity_globs: ['sensor.juju35_*'], entities: [], event_types: ['call_service'] },
+    groups: [
+      { key: 'domain:update', domain: 'update', name: 'Update', whole_domain: true, count: 400, entities: 75, kept: 0, advised: true, lines: { domains: ['update'] }, lines_all: { domains: ['update'] } },
+      {
+        key: 'dockhand', domain: 'dockhand', name: 'Dockhand', whole_domain: false, count: 6000, count_all: 6200, entities: 390, kept: 4, advised: true,
+        lines: { entity_globs: ['*.dockhand_*', 'sensor.nas_*'], entities: ['sensor.home_assistant_type_de_connexion'] },
+        lines_all: { entity_globs: ['*.dockhand_*', 'sensor.nas_*', 'switch.nas_*'], entities: ['sensor.home_assistant_type_de_connexion'] },
+      },
+      { key: 'carburants_france', domain: 'carburants_france', name: 'Carburants', whole_domain: false, count: 50, count_all: 900, entities: 2, kept: 12, advised: false, lines: { entity_globs: [], entities: ['sensor.a', 'sensor.b'] }, lines_all: { entity_globs: ['sensor.carb_*'], entities: [] } },
+    ],
+  };
+  const state = { loaded: true, modules: ['database'], tabs: ['database'], database: { max_size: 2 } };
+  const p = panel(state, 'database');
+  p._hass.callWS = async (msg) => (msg.type === 'system_hub/database_advice' ? advice : state);
+  p._render = () => {};
+  await p._dbAdvLoad(true);
+  let html = p._dbAdvice();
+  // The advised ones ticked at once; the gain over the states of the day
+  assert.match(html, /Advised configuration[\s\S]*?−32 % of the states a day · 465 entities → 6 lines/);
+  assert.match(html, /Dockhand[\s\S]*?390 entities · 2 wildcards \+ 1 entities · 6,000 states a day[\s\S]*?Display only/);
+  assert.match(html, /Carburants[\s\S]*?Mostly statistics/);
+  assert.match(html, /\+12 kept/);
+  // The lines already there first, a wildcard first quoted
+  assert.match(html, /recorder:\n {2}exclude:\n {4}domains:\n {6}- update\n {4}entity_globs:\n {6}- sensor\.juju35_\*\n {6}- &#34;\*\.dockhand_\*&#34;\n {6}- sensor\.nas_\*\n {4}entities:\n {6}- sensor\.home_assistant_type_de_connexion\n {4}event_types:\n {6}- call_service/);
+  assert.match(html, /Replace the exclude: section/);
+  const click = (action, dataset) => p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action, ...dataset } } : null) } });
+  // The kept ones of Carburants: ticked with them, their own wildcard
+  click('dbadv_all', { key: 'carburants_france' });
+  html = p._dbAdvice();
+  assert.match(html, /- sensor\.carb_\*/);
+  assert.doesNotMatch(html, /- sensor\.a\n/);
+  // Another tab and back: ticked as advised again, the kept ones out
+  p._resetTabState();
+  assert.deepEqual([...p._dbAdv.picked].sort(), ['dockhand', 'domain:update']);
+  assert.equal(p._dbAdv.all.size, 0);
+  // Nothing ticked: nothing to copy
+  for (const key of ['domain:update', 'dockhand']) click('dbadv_pick', { key });
+  html = p._dbAdvice();
+  assert.match(html, /Tick the integrations/);
+  assert.doesNotMatch(html, /data-action="dbadv_copy"/);
+  // configuration.yaml not read: only the new lines, and how to add them
+  advice.current = null;
+  await p._dbAdvLoad(true);
+  assert.match(p._dbAdvice(), /could not be read/);
+  // The advice refused at its first read: the error, and Refresh to ask again
+  p._hass.callWS = async () => {
+    throw new Error('boom');
+  };
+  p._dbAdv = null;
+  await p._dbAdvLoad(true);
+  assert.match(p._dbAdvice(), /boom[\s\S]*?data-action="dbadv_retry"/);
+});
+
 test('sidebar icon: the Status tab tone given to this browser at each read, the panel never registered again', async () => {
   const state = { loaded: true, modules: ['logs'], tabs: ['logs'], logs: { error_threshold: 10, ignored_messages: [] } };
   const p = panel(state, 'status');

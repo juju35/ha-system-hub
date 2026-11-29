@@ -771,6 +771,71 @@ def mock_security():
     }
 
 
+def mock_database_advice():
+    """What system_hub/database_advice answers: two noisy integrations, one kept for its statistics, update whole."""
+    return {
+        "total_day": 41250,
+        "counted_at": datetime.fromisoformat(NOW).timestamp() - 1500,
+        "current": {"domains": [], "entity_globs": ["sensor.switch_*_status"], "entities": []},
+        "groups": [
+            {
+                "key": "public_transport",
+                "domain": "public_transport",
+                "name": "Public Transport",
+                "whole_domain": False,
+                "count": 8640,
+                "count_all": 8640,
+                "entities": 14,
+                "kept": 0,
+                "advised": True,
+                "lines": {"entity_globs": ["*.city_bus_*"], "entities": []},
+                "lines_all": {"entity_globs": ["*.city_bus_*"], "entities": []},
+            },
+            {
+                "key": "docker",
+                "domain": "docker",
+                "name": "Docker Monitor",
+                "whole_domain": False,
+                "count": 2880,
+                "count_all": 2950,
+                "entities": 96,
+                "kept": 3,
+                "advised": True,
+                "lines": {
+                    "entity_globs": ["sensor.docker_*", "button.docker_*"],
+                    "entities": ["binary_sensor.docker_online"],
+                },
+                "lines_all": {"entity_globs": ["*.docker_*"], "entities": []},
+            },
+            {
+                "key": "domain:update",
+                "domain": "update",
+                "name": "Update",
+                "whole_domain": True,
+                "count": 310,
+                "entities": 42,
+                "kept": 0,
+                "advised": True,
+                "lines": {"domains": ["update"]},
+                "lines_all": {"domains": ["update"]},
+            },
+            {
+                "key": "fuel_prices",
+                "domain": "fuel_prices",
+                "name": "Fuel Prices",
+                "whole_domain": False,
+                "count": 40,
+                "count_all": 960,
+                "entities": 2,
+                "kept": 12,
+                "advised": False,
+                "lines": {"entity_globs": [], "entities": ["sensor.fuel_station_name", "sensor.fuel_last_update"]},
+                "lines_all": {"entity_globs": ["sensor.fuel_*"], "entities": []},
+            },
+        ],
+    }
+
+
 def mock_database():
     """What system_hub/database answers: a SQLite database near its limit, the devices that wrote the most."""
 
@@ -1345,6 +1410,8 @@ def mock_state():
         "security_info": mock_security(),
         # The Database tab: what system_hub/database answers
         "database_info": mock_database(),
+        # Its Advised configuration: what system_hub/database_advice answers
+        "database_advice": mock_database_advice(),
         "logs": {
             "error_threshold": 10,
             "ignored_messages": ["homeassistant.components.recorder.core|Setup of platform"],
@@ -1818,6 +1885,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                   ? state.security_info
                   : msg.type === "system_hub/database"
                   ? state.database_info
+                  : msg.type === "system_hub/database_advice"
+                  ? state.database_advice
                   : msg.type === "system_hub/purge"
                   ? state.purge_info
                   : msg.type === "system_hub/purge_browse"

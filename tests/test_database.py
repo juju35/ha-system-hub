@@ -161,3 +161,70 @@ async def test_stop_after_start_logs_nothing(recorder_mock, hass: HomeAssistant,
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     assert "Unable to remove unknown job listener" not in caplog.text
+
+
+def test_compact_wildcards() -> None:
+    """Wildcards only where they reach nothing else; the narrowest domain when it covers as much; the rest alone."""
+    from custom_components.system_hub.database.advice import compact, prefix_index  # noqa: PLC0415
+
+    chosen = [
+        "sensor.nas_cpu",
+        "sensor.nas_ram",
+        "sensor.nas_disk",
+        "switch.nas_stacks_a",
+        "switch.nas_stacks_b",
+        "switch.nas_stacks_c",
+        "binary_sensor.nas_online",
+    ]
+    everything = [*chosen, "device_tracker.nas_juju", "sensor.ugreen_nas_cpu", "sensor.old_one"]
+    lines = compact(chosen, lambda e: e == "sensor.old_one", prefix_index(everything))
+    # *.nas_* would reach device_tracker.nas_juju
+    assert lines == {
+        "entity_globs": ["sensor.nas_*", "switch.nas_*"],
+        "entities": ["binary_sensor.nas_online"],
+    }
+    # What is already left out may be matched again
+    boxes = ["sensor.box_1", "sensor.box_2", "sensor.box_3"]
+    lines = compact(boxes, lambda e: e == "sensor.box_old", prefix_index([*boxes, "sensor.box_old"]))
+    assert lines == {"entity_globs": ["sensor.box_*"], "entities": []}
+    # A word too common or too short does not start a wildcard alone
+    homes = ["switch.home_a", "switch.home_b", "switch.home_c", "sensor.tv_a", "sensor.tv_b", "sensor.tv_c"]
+    assert compact(homes, lambda _e: False, prefix_index(homes))["entity_globs"] == []
+    # Too few for a wildcard
+    assert compact(["sensor.b_1", "sensor.b_2"], lambda _e: False, prefix_index(["sensor.b_1", "sensor.b_2"])) == {
+        "entity_globs": [],
+        "entities": ["sensor.b_1", "sensor.b_2"],
+    }
+
+
+async def test_advice(recorder_mock, hass: HomeAssistant, hass_ws_client) -> None:
+    """An integration that writes much is advised in wildcards, its statistics and its lights kept apart."""
+    await _setup(hass)
+    entities = er.async_get(hass)
+    for key in ("a", "b", "c", "d"):
+        entities.async_get_or_create("sensor", "noisy", key, suggested_object_id=f"box_{key}")
+    entities.async_get_or_create("sensor", "noisy", "temp", suggested_object_id="box_temp")
+    entities.async_get_or_create("sensor", "other", "x", suggested_object_id="box_other")
+    entities.async_get_or_create("update", "noisy", "u", suggested_object_id="box_update")
+    for value in range(30):
+        for key in ("a", "b", "c", "d"):
+            hass.states.async_set(f"sensor.box_{key}", str(value))
+        hass.states.async_set("sensor.box_temp", str(value), {"state_class": "measurement"})
+    await async_wait_recording_done(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "system_hub/database_advice"})
+    result = (await client.receive_json())["result"]
+    groups = {g["key"]: g for g in result["groups"]}
+    assert groups["domain:update"]["lines"] == {"domains": ["update"]}
+    noisy = groups["noisy"]
+    assert (noisy["count"], noisy["count_all"], noisy["entities"], noisy["kept"]) == (120, 150, 4, 1)
+    assert noisy["advised"] is True
+    # sensor.box_* would reach the kept temperature and the other integration's sensor
+    assert noisy["lines"] == {
+        "entity_globs": [],
+        "entities": ["sensor.box_a", "sensor.box_b", "sensor.box_c", "sensor.box_d"],
+    }
+    assert "sensor.box_temp" in noisy["lines_all"]["entities"]
+    assert "other" not in groups
+    # In memory for the tests: no configuration.yaml to read, or an empty one
+    assert result["current"] is None or result["current"]["entity_globs"] == []
