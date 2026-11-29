@@ -639,6 +639,7 @@
         "selector": {
           "select": {
             "options": [
+              "bluetooth",
               "deconz",
               "esphome",
               "matter",
@@ -660,7 +661,8 @@
           "zwave_js",
           "matter",
           "esphome",
-          "deconz"
+          "deconz",
+          "bluetooth"
         ]
       },
       {
