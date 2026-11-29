@@ -234,10 +234,10 @@ def advice(hass: HomeAssistant, counts: list[tuple[str, int]], recorded: Callabl
             }
         )
     whole = tuple(f"{d}." for d in WHOLE_DOMAINS)
-    for platform, ids in by_platform.items():
+    for platform, registered in by_platform.items():
         if platform in SKIP_PLATFORMS:
             continue
-        ids = [e for e in ids if not e.startswith(whole) and not excluded(e)]
+        ids = [e for e in registered if not e.startswith(whole) and not excluded(e)]
         count = sum(written.get(e, 0) for e in ids)
         if count < MIN_DAY:
             continue
@@ -278,5 +278,5 @@ async def async_current(hass: HomeAssistant) -> dict[str, list[str]] | None:
     exclude = ((config.get("recorder") or {}).get("exclude")) or {}
     return {
         key: [str(v) for v in (exclude.get(key) or [])]
-        for key in ("domains", "entity_globs", "entities")
+        for key in ("domains", "entity_globs", "entities", "event_types")
     }

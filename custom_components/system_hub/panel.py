@@ -725,7 +725,7 @@ async def ws_database(hass: HomeAssistant, connection: websocket_api.ActiveConne
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "system_hub/database/advice"})
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/database_advice"})
 @websocket_api.async_response
 async def ws_database_advice(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]

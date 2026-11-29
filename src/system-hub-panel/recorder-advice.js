@@ -1,5 +1,5 @@
 // Database tab, Advised configuration: the integrations that write much that nobody reads, from
-// system_hub/database/advice, each ticked to leave it out of the recorder. The lines are wildcards where they reach no
+// system_hub/database_advice, each ticked to leave it out of the recorder. The lines are wildcards where they reach no
 // other entity, whole domains for update and calendar, the rest one by one; the entities kept for their history or
 // their statistics are added only when asked. The block shown and copied carries the lines configuration.yaml
 // already has (recorder: exclude:) and the new ones, without twice the same line.
@@ -7,6 +7,8 @@ import { shErr, shEsc } from "./core.js";
 import { SystemHubPanel } from "./panel.js";
 
 var SH_ADV_KEYS = ['domains', 'entity_globs', 'entities'];
+// Kept as configuration.yaml has them, since the block replaces the whole exclude: section
+var SH_ADV_KEPT_KEYS = ['event_types'];
 
 // A YAML list item: quoted when YAML would read it otherwise (a wildcard first is an alias)
 function shAdvItem(value) {
@@ -19,20 +21,28 @@ export var SH_ADVICE_METHODS = {
     if (!this._hass?.callWS || (!force && this._dbAdv?.at)) return;
     this._dbAdv = { ...(this._dbAdv || {}), at: Date.now() };
     try {
-      var data = await this._hass.callWS({ type: 'system_hub/database/advice' });
-      var picked = new Set((data.groups || []).filter((g) => g.advised).map((g) => g.key));
-      this._dbAdv = { data, at: Date.now(), error: null, picked, all: new Set() };
+      var data = await this._hass.callWS({ type: 'system_hub/database_advice' });
+      this._dbAdv = { data, at: Date.now(), error: null };
+      this._dbAdvReset();
     } catch (err) {
       this._dbAdv = { ...this._dbAdv, error: shErr(err) };
     }
     if (this._tab === 'database') this._render();
   },
 
+  // The integrations ticked as advised, none of the kept entities added: when read, and on a tab change
+  _dbAdvReset() {
+    var adv = this._dbAdv;
+    if (!adv?.data) return;
+    adv.picked = new Set((adv.data.groups || []).filter((g) => g.advised).map((g) => g.key));
+    adv.all = new Set();
+  },
+
   // The lines of the integrations ticked, after those already in configuration.yaml, each once
   _dbAdvLines() {
     var adv = this._dbAdv;
     var current = adv?.data?.current || null;
-    var lines = Object.fromEntries(SH_ADV_KEYS.map((k) => [k, [...(current?.[k] || [])]]));
+    var lines = Object.fromEntries([...SH_ADV_KEYS, ...SH_ADV_KEPT_KEYS].map((k) => [k, [...(current?.[k] || [])]]));
     var added = 0;
     for (var g of adv?.data?.groups || []) {
       if (!adv.picked.has(g.key)) continue;
@@ -50,8 +60,8 @@ export var SH_ADVICE_METHODS = {
 
   _dbAdvYaml(lines) {
     var out = ['recorder:', '  exclude:'];
-    for (var key of SH_ADV_KEYS) {
-      if (!lines[key].length) continue;
+    for (var key of [...SH_ADV_KEYS, ...SH_ADV_KEPT_KEYS]) {
+      if (!lines[key]?.length) continue;
       out.push(`    ${key}:`, ...lines[key].map((v) => `      - ${shAdvItem(v)}`));
     }
     return out.join('\n');
@@ -73,6 +83,7 @@ export var SH_ADVICE_METHODS = {
   },
 
   _dbAdvAction(action, button) {
+    if (action === 'dbadv_retry') return this._dbAdvLoad(true);
     var adv = this._dbAdv;
     if (!adv?.picked) return;
     var key = button.dataset.key;
@@ -126,7 +137,8 @@ export var SH_ADVICE_METHODS = {
       <div class="dbadv-t"><span class="lname">${shEsc(this._t('db_adv_title'))}</span>${sub ? `<span class="s">${shEsc(sub)}</span>` : ''}</div>${copy || ''}</div>`;
     if (!adv?.data) {
       var body = adv?.error
-        ? `<div class="item"><div class="who"><div class="s">${shEsc(this._t('failed', { error: adv.error }))}</div></div></div>`
+        ? `<div class="item"><div class="who"><div class="s">${shEsc(this._t('failed', { error: adv.error }))}</div></div>
+          ${this._button('dbadv_retry', 'mdi:refresh', this._t('refresh'), { quiet: true })}</div>`
         : `<div class="item">${this._spinner(this._t('loading'), true)}</div>`;
       return `<ha-card class="list">${head('')}${body}</ha-card>`;
     }
@@ -136,7 +148,7 @@ export var SH_ADVICE_METHODS = {
     }
     var { lines, added, current } = this._dbAdvLines();
     var gain = this._dbAdvGain();
-    var count = SH_ADV_KEYS.reduce((n, k) => n + lines[k].length, 0);
+    var count = [...SH_ADV_KEYS, ...SH_ADV_KEPT_KEYS].reduce((n, k) => n + lines[k].length, 0);
     var sub = added
       ? this._t('db_adv_sub', { pct: gain.pct, n: gain.entities.toLocaleString(this._hass?.language), lines: count })
       : this._t('db_adv_pick');

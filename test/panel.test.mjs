@@ -1880,7 +1880,7 @@ test('database tab: the advised configuration, wildcards quoted, with the lines 
   const advice = {
     total_day: 20000,
     counted_at: Date.now() / 1000,
-    current: { domains: [], entity_globs: ['sensor.juju35_*'], entities: [] },
+    current: { domains: [], entity_globs: ['sensor.juju35_*'], entities: [], event_types: ['call_service'] },
     groups: [
       { key: 'domain:update', domain: 'update', name: 'Update', whole_domain: true, count: 400, entities: 75, kept: 0, advised: true, lines: { domains: ['update'] }, lines_all: { domains: ['update'] } },
       {
@@ -1893,17 +1893,17 @@ test('database tab: the advised configuration, wildcards quoted, with the lines 
   };
   const state = { loaded: true, modules: ['database'], tabs: ['database'], database: { max_size: 2 } };
   const p = panel(state, 'database');
-  p._hass.callWS = async (msg) => (msg.type === 'system_hub/database/advice' ? advice : state);
+  p._hass.callWS = async (msg) => (msg.type === 'system_hub/database_advice' ? advice : state);
   p._render = () => {};
   await p._dbAdvLoad(true);
   let html = p._dbAdvice();
   // The advised ones ticked at once; the gain over the states of the day
-  assert.match(html, /Advised configuration[\s\S]*?−32 % of the states a day · 465 entities → 5 lines/);
+  assert.match(html, /Advised configuration[\s\S]*?−32 % of the states a day · 465 entities → 6 lines/);
   assert.match(html, /Dockhand[\s\S]*?390 entities · 2 wildcards \+ 1 entities · 6,000 states a day[\s\S]*?Display only/);
   assert.match(html, /Carburants[\s\S]*?Mostly statistics/);
   assert.match(html, /\+12 kept/);
   // The lines already there first, a wildcard first quoted
-  assert.match(html, /recorder:\n {2}exclude:\n {4}domains:\n {6}- update\n {4}entity_globs:\n {6}- sensor\.juju35_\*\n {6}- &#34;\*\.dockhand_\*&#34;\n {6}- sensor\.nas_\*\n {4}entities:\n {6}- sensor\.home_assistant_type_de_connexion/);
+  assert.match(html, /recorder:\n {2}exclude:\n {4}domains:\n {6}- update\n {4}entity_globs:\n {6}- sensor\.juju35_\*\n {6}- &#34;\*\.dockhand_\*&#34;\n {6}- sensor\.nas_\*\n {4}entities:\n {6}- sensor\.home_assistant_type_de_connexion\n {4}event_types:\n {6}- call_service/);
   assert.match(html, /Replace the exclude: section/);
   const click = (action, dataset) => p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action, ...dataset } } : null) } });
   // The kept ones of Carburants: ticked with them, their own wildcard
@@ -1911,8 +1911,12 @@ test('database tab: the advised configuration, wildcards quoted, with the lines 
   html = p._dbAdvice();
   assert.match(html, /- sensor\.carb_\*/);
   assert.doesNotMatch(html, /- sensor\.a\n/);
+  // Another tab and back: ticked as advised again, the kept ones out
+  p._resetTabState();
+  assert.deepEqual([...p._dbAdv.picked].sort(), ['dockhand', 'domain:update']);
+  assert.equal(p._dbAdv.all.size, 0);
   // Nothing ticked: nothing to copy
-  for (const key of ['domain:update', 'dockhand', 'carburants_france']) click('dbadv_pick', { key });
+  for (const key of ['domain:update', 'dockhand']) click('dbadv_pick', { key });
   html = p._dbAdvice();
   assert.match(html, /Tick the integrations/);
   assert.doesNotMatch(html, /data-action="dbadv_copy"/);
@@ -1920,6 +1924,13 @@ test('database tab: the advised configuration, wildcards quoted, with the lines 
   advice.current = null;
   await p._dbAdvLoad(true);
   assert.match(p._dbAdvice(), /could not be read/);
+  // The advice refused at its first read: the error, and Refresh to ask again
+  p._hass.callWS = async () => {
+    throw new Error('boom');
+  };
+  p._dbAdv = null;
+  await p._dbAdvLoad(true);
+  assert.match(p._dbAdvice(), /boom[\s\S]*?data-action="dbadv_retry"/);
 });
 
 test('sidebar icon: the Status tab tone given to this browser at each read, the panel never registered again', async () => {

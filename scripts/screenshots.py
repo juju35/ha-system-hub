@@ -772,7 +772,7 @@ def mock_security():
 
 
 def mock_database_advice():
-    """What system_hub/database/advice answers: two noisy integrations, one kept for its statistics, update whole."""
+    """What system_hub/database_advice answers: two noisy integrations, one kept for its statistics, update whole."""
     return {
         "total_day": 41250,
         "counted_at": datetime.fromisoformat(NOW).timestamp() - 1500,
@@ -1410,7 +1410,7 @@ def mock_state():
         "security_info": mock_security(),
         # The Database tab: what system_hub/database answers
         "database_info": mock_database(),
-        # Its Advised configuration: what system_hub/database/advice answers
+        # Its Advised configuration: what system_hub/database_advice answers
         "database_advice": mock_database_advice(),
         "logs": {
             "error_threshold": 10,
@@ -1885,7 +1885,7 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                   ? state.security_info
                   : msg.type === "system_hub/database"
                   ? state.database_info
-                  : msg.type === "system_hub/database/advice"
+                  : msg.type === "system_hub/database_advice"
                   ? state.database_advice
                   : msg.type === "system_hub/purge"
                   ? state.purge_info

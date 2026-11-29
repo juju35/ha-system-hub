@@ -3,7 +3,7 @@
 ## 3.17.0 - 2026-11-29
 
 ### Features
-- **Database, Advised configuration**: the integrations that write many states nobody reads, the ones that write the most first, each to tick and leave out of the recorder — its entities, its states a day and its lines. The lines are wildcards (`entity_globs`) only where they match no other entity of Home Assistant (disabled ones included) than the integration's own, or those already left out; whole domains for `update` and `calendar`; the rest one by one. The entities kept for their history or their statistics (`state_class`, doors, windows, motion, lights, locks, alarms, people…) are added only with **+N kept**. The block to copy carries the `recorder: exclude:` lines `configuration.yaml` already has and the new ones, and how many states a day it saves. The panel reads it from the WebSocket command `system_hub/database/advice`.
+- **Database, Advised configuration**: the integrations that write many states nobody reads, the ones that write the most first, each to tick and leave out of the recorder — its entities, its states a day and its lines. The lines are wildcards (`entity_globs`) only where they match no other entity of Home Assistant (disabled ones included) than the integration's own, or those already left out; whole domains for `update` and `calendar`; the rest one by one. The entities kept for their history or their statistics (`state_class`, doors, windows, motion, lights, locks, alarms, people…) are added only with **+N kept**. The block to copy carries the `recorder: exclude:` lines `configuration.yaml` already has (its `event_types` too) and the new ones, and how many states a day it saves. The panel reads it from the WebSocket command `system_hub/database_advice`.
 
 ## 3.16.1 - 2026-11-27
 

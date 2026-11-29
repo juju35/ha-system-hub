@@ -212,7 +212,7 @@ async def test_advice(recorder_mock, hass: HomeAssistant, hass_ws_client) -> Non
         hass.states.async_set("sensor.box_temp", str(value), {"state_class": "measurement"})
     await async_wait_recording_done(hass)
     client = await hass_ws_client(hass)
-    await client.send_json({"id": 1, "type": "system_hub/database/advice"})
+    await client.send_json({"id": 1, "type": "system_hub/database_advice"})
     result = (await client.receive_json())["result"]
     groups = {g["key"]: g for g in result["groups"]}
     assert groups["domain:update"]["lines"] == {"domains": ["update"]}

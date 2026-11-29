@@ -768,6 +768,8 @@ export class SystemHubPanel extends HTMLElement {
     // Database: devices ticked and unfolded
     this._dbSel = null;
     this._dbOpen = null;
+    // Advised configuration: the integrations ticked as advised again
+    this._dbAdvReset();
     // Automations: lists folded and shortened again
     this._autoFolds = {};
     // Security: the outbound connections' filter and integrations unfolded
