@@ -2037,7 +2037,10 @@
         "sl_net_scan": "Скенер",
         "sl_net_grid": "Ко чује кога",
         "sl_net_grid_last": "Последњи сигнал",
-        "sl_net_grid_hint": "RSSI у dBm: зелено изнад −70, жуто до −80, црвено испод; уоквирено: скенер који Home Assistant користи."
+        "sl_net_grid_hint": "RSSI у dBm: зелено изнад −70, жуто до −80, црвено испод; уоквирено: скенер који Home Assistant користи.",
+        "sc_ack": "Потврди",
+        "sc_unack": "Поништи потврду",
+        "sc_acked": "Потврђено"
       }
     },
     "battery_type": {

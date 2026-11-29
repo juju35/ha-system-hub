@@ -2037,7 +2037,10 @@
         "sl_net_scan": "Skaner",
         "sl_net_grid": "Kto słyszy kogo",
         "sl_net_grid_last": "Ostatni sygnał",
-        "sl_net_grid_hint": "RSSI w dBm: zielone powyżej −70, bursztynowe do −80, czerwone poniżej; obramowane: skaner używany przez Home Assistant."
+        "sl_net_grid_hint": "RSSI w dBm: zielone powyżej −70, bursztynowe do −80, czerwone poniżej; obramowane: skaner używany przez Home Assistant.",
+        "sc_ack": "Potwierdź",
+        "sc_unack": "Cofnij potwierdzenie",
+        "sc_acked": "Potwierdzone"
       }
     },
     "battery_type": {

@@ -2037,7 +2037,10 @@
         "sl_net_scan": "Scaner",
         "sl_net_grid": "Cine pe cine aude",
         "sl_net_grid_last": "Ultimul semnal",
-        "sl_net_grid_hint": "RSSI în dBm: verde peste −70, chihlimbar până la −80, roșu sub; încadrat: scanerul folosit de Home Assistant."
+        "sl_net_grid_hint": "RSSI în dBm: verde peste −70, chihlimbar până la −80, roșu sub; încadrat: scanerul folosit de Home Assistant.",
+        "sc_ack": "Confirmă",
+        "sc_unack": "Anulează confirmarea",
+        "sc_acked": "Confirmat"
       }
     },
     "battery_type": {

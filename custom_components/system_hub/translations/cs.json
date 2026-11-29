@@ -2037,7 +2037,10 @@
         "sl_net_scan": "Skener",
         "sl_net_grid": "Kdo koho slyší",
         "sl_net_grid_last": "Naposledy slyšeno",
-        "sl_net_grid_hint": "RSSI v dBm: zelené nad −70, jantarové do −80, červené pod; orámované: skener, který používá Home Assistant."
+        "sl_net_grid_hint": "RSSI v dBm: zelené nad −70, jantarové do −80, červené pod; orámované: skener, který používá Home Assistant.",
+        "sc_ack": "Potvrdit",
+        "sc_unack": "Zrušit potvrzení",
+        "sc_acked": "Potvrzeno"
       }
     },
     "battery_type": {

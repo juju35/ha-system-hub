@@ -2037,7 +2037,10 @@
         "sl_net_scan": "Escáner",
         "sl_net_grid": "Quién oye a quién",
         "sl_net_grid_last": "Última señal",
-        "sl_net_grid_hint": "RSSI en dBm: verde por encima de −70, ámbar hasta −80, rojo por debajo; recuadrado: el escáner que usa Home Assistant."
+        "sl_net_grid_hint": "RSSI en dBm: verde por encima de −70, ámbar hasta −80, rojo por debajo; recuadrado: el escáner que usa Home Assistant.",
+        "sc_ack": "Reconocer",
+        "sc_unack": "Anular el reconocimiento",
+        "sc_acked": "Reconocida"
       }
     },
     "battery_type": {

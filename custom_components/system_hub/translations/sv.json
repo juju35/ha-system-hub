@@ -2037,7 +2037,10 @@
         "sl_net_scan": "Skanner",
         "sl_net_grid": "Vem hör vem",
         "sl_net_grid_last": "Senast hörd",
-        "sl_net_grid_hint": "RSSI i dBm: grön över −70, gul till −80, röd under; inramad: den skanner som Home Assistant använder."
+        "sl_net_grid_hint": "RSSI i dBm: grön över −70, gul till −80, röd under; inramad: den skanner som Home Assistant använder.",
+        "sc_ack": "Kvittera",
+        "sc_unack": "Ångra kvittering",
+        "sc_acked": "Kvitterad"
       }
     },
     "battery_type": {

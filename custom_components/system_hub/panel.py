@@ -140,6 +140,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_security)
         websocket_api.async_register_command(hass, ws_security_revoke)
         websocket_api.async_register_command(hass, ws_security_ignore)
+        websocket_api.async_register_command(hass, ws_security_ack)
         websocket_api.async_register_command(hass, ws_security_allow_addon)
         websocket_api.async_register_command(hass, ws_security_outbound)
         data["version"] = await hass.async_add_executor_job(_version)
@@ -844,6 +845,26 @@ def ws_security_revoke(hass: HomeAssistant, connection: websocket_api.ActiveConn
         return
     hass.auth.async_remove_refresh_token(token)
     connection.send_result(msg["id"], {"revoked": msg["token_id"]})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/security_ack",
+        vol.Required("ip"): str,
+        vol.Optional("ack", default=True): bool,
+    }
+)
+@callback
+def ws_security_ack(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """An address acknowledged (or no more): its refusals and ban until now stop counting, without ignoring it."""
+    entry = _entry(hass)
+    watcher = getattr(entry.runtime_data, "security", None) if entry is not None else None
+    if watcher is None:
+        connection.send_error(msg["id"], "not_enabled", "The Security module is not turned on")
+        return
+    watcher.acknowledge(msg["ip"], msg["ack"])
+    connection.send_result(msg["id"], {"ip": msg["ip"], "acked": msg["ack"]})
 
 
 @websocket_api.require_admin

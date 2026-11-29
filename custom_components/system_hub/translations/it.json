@@ -2037,7 +2037,10 @@
         "sl_net_scan": "Scanner",
         "sl_net_grid": "Chi sente chi",
         "sl_net_grid_last": "Ultimo segnale",
-        "sl_net_grid_hint": "RSSI in dBm: verde sopra −70, ambra fino a −80, rosso sotto; riquadrato: lo scanner usato da Home Assistant."
+        "sl_net_grid_hint": "RSSI in dBm: verde sopra −70, ambra fino a −80, rosso sotto; riquadrato: lo scanner usato da Home Assistant.",
+        "sc_ack": "Prendi atto",
+        "sc_unack": "Annulla presa d'atto",
+        "sc_acked": "Presa d'atto"
       }
     },
     "battery_type": {

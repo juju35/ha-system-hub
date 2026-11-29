@@ -2037,7 +2037,10 @@
         "sl_net_scan": "Szkenner",
         "sl_net_grid": "Ki kit hall",
         "sl_net_grid_last": "Utoljára hallva",
-        "sl_net_grid_hint": "RSSI dBm-ben: zöld −70 felett, borostyán −80-ig, piros alatta; keretezve: a Home Assistant által használt szkenner."
+        "sl_net_grid_hint": "RSSI dBm-ben: zöld −70 felett, borostyán −80-ig, piros alatta; keretezve: a Home Assistant által használt szkenner.",
+        "sc_ack": "Nyugtázás",
+        "sc_unack": "Nyugtázás visszavonása",
+        "sc_acked": "Nyugtázva"
       }
     },
     "battery_type": {

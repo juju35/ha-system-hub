@@ -72,10 +72,27 @@ async def test_refused_logins_from_the_log(hass: HomeAssistant, hass_ws_client) 
     assert entry.runtime_data is data
     assert entry.options["security"]["ignored_ips"] == ["192.168.1.37"]
     assert data.security.refused()[0]["ignored"]
+    # Acknowledged: the refusals and the ban until now stop counting, the address is neither ignored nor forgotten
+    watcher = data.security
+    await client.send_json({"id": 3, "type": "system_hub/security_ack", "ip": "8.8.8.8"})
+    assert (await client.receive_json())["result"] == {"ip": "8.8.8.8", "acked": True}
+    google = next(r for r in watcher.refused() if r["ip"] == "8.8.8.8")
+    assert google["acked"] and not google["ignored"]
+    assert watcher.is_acked("8.8.8.8", watcher.banned["8.8.8.8"])
+    # A new refusal after it counts again; cancelled, it counts at once
+    watcher.acked["8.8.8.8"] -= 60
+    log.warning(REFUSED.format(host="dns.google", ip="8.8.8.8"))
+    await hass.async_block_till_done()
+    assert not next(r for r in watcher.refused() if r["ip"] == "8.8.8.8")["acked"]
+    await client.send_json({"id": 4, "type": "system_hub/security_ack", "ip": "8.8.8.8", "ack": False})
+    assert (await client.receive_json())["result"] == {"ip": "8.8.8.8", "acked": False}
+    assert "8.8.8.8" not in watcher.acked
+    watcher.acknowledge("8.8.8.8")
     # Kept across a restart of the module
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
-    assert len(entry.runtime_data.security.attempts) == 4
+    assert len(entry.runtime_data.security.attempts) == 5
+    assert "8.8.8.8" in entry.runtime_data.security.acked
 
 
 async def test_accounts_tokens_and_revoke(hass: HomeAssistant, hass_ws_client, hass_admin_user) -> None:

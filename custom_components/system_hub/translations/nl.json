@@ -2037,7 +2037,10 @@
         "sl_net_scan": "Scanner",
         "sl_net_grid": "Wie hoort wie",
         "sl_net_grid_last": "Laatst gehoord",
-        "sl_net_grid_hint": "RSSI in dBm: groen boven −70, oranje tot −80, rood daaronder; omlijnd: de scanner die Home Assistant gebruikt."
+        "sl_net_grid_hint": "RSSI in dBm: groen boven −70, oranje tot −80, rood daaronder; omlijnd: de scanner die Home Assistant gebruikt.",
+        "sc_ack": "Bevestigen",
+        "sc_unack": "Bevestiging intrekken",
+        "sc_acked": "Bevestigd"
       }
     },
     "battery_type": {

@@ -2037,7 +2037,10 @@
         "sl_net_scan": "Skeneris",
         "sl_net_grid": "Kurš dzird kuru",
         "sl_net_grid_last": "Pēdējais signāls",
-        "sl_net_grid_hint": "RSSI dBm: zaļš virs −70, dzintara līdz −80, sarkans zem; ierāmēts: skeneris, ko izmanto Home Assistant."
+        "sl_net_grid_hint": "RSSI dBm: zaļš virs −70, dzintara līdz −80, sarkans zem; ierāmēts: skeneris, ko izmanto Home Assistant.",
+        "sc_ack": "Apstiprināt",
+        "sc_unack": "Atcelt apstiprinājumu",
+        "sc_acked": "Apstiprināts"
       }
     },
     "battery_type": {

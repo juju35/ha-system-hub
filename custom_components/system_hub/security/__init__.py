@@ -109,6 +109,9 @@ class SecurityWatcher:
         self.options = settings(options)
         self.attempts: list[dict[str, Any]] = []
         self.banned: dict[str, float] = {}
+        # Addresses acknowledged from the panel, and when: their refusals and ban until then stop counting as a problem,
+        # a new refusal or ban after it counts again; unlike Ignore, nothing else changes (notified, listed)
+        self.acked: dict[str, float] = {}
         self._store: Store[dict[str, Any]] = Store(hass, 1, STORE_KEY)
         self._handler = _Handler(self)
         self._notified: dict[str, float] = {}
@@ -119,6 +122,7 @@ class SecurityWatcher:
         since = time.time() - KEEP_SECONDS
         self.attempts = [a for a in data.get("attempts", []) if a.get("at", 0) > since]
         self.banned = {ip: at for ip, at in (data.get("banned") or {}).items() if at > since}
+        self.acked = {ip: at for ip, at in (data.get("acked") or {}).items() if at > since}
         logging.getLogger(BAN_LOGGER).addHandler(self._handler)
         if self.outbound is not None:
             await self.outbound.async_start()
@@ -135,7 +139,20 @@ class SecurityWatcher:
         await self._store.async_save(self._data())
 
     def _data(self) -> dict[str, Any]:
-        return {"attempts": self.attempts, "banned": self.banned}
+        return {"attempts": self.attempts, "banned": self.banned, "acked": self.acked}
+
+    @callback
+    def acknowledge(self, ip: str, ack: bool = True) -> None:
+        """An address acknowledged now (or no more): what it did until now stops counting as a problem."""
+        if ack:
+            self.acked[ip] = time.time()
+        else:
+            self.acked.pop(ip, None)
+        self._store.async_delay_save(self._data, 1)
+
+    def is_acked(self, ip: str, at: float) -> bool:
+        """Whether what the address did at that time was acknowledged."""
+        return self.acked.get(ip, 0) >= at
 
     @callback
     def record(self, message: str, at: float) -> None:
@@ -196,7 +213,15 @@ class SecurityWatcher:
                 row.update(last=attempt["at"], url=attempt.get("url"), agent=attempt.get("agent"))
                 row["host"] = attempt.get("host") or row["host"]
         ignored = set(self.options[CONF_IGNORED_IPS])
-        rows = [{**row, "internet": is_internet(row["ip"]), "ignored": row["ip"] in ignored} for row in by_ip.values()]
+        rows = [
+            {
+                **row,
+                "internet": is_internet(row["ip"]),
+                "ignored": row["ip"] in ignored,
+                "acked": self.is_acked(row["ip"], row["last"]),
+            }
+            for row in by_ip.values()
+        ]
         return sorted(rows, key=lambda r: -r["last"])
 
 
@@ -218,6 +243,7 @@ def _bans(hass: HomeAssistant, watcher: SecurityWatcher | None) -> tuple[list[di
     recent = watcher.banned if watcher else {}
     for ban in bans:
         ban["at"] = max(ban["at"], recent.get(ban["ip"], 0))
+        ban["acked"] = bool(watcher and watcher.is_acked(ban["ip"], ban["at"]))
     external = hass.config.external_url or ""
     # Read as the cloud integration keeps it (hass.data["cloud"]): importing it would make it a dependency
     cloud_data = hass.data.get("cloud")

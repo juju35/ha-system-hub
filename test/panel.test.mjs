@@ -2048,6 +2048,24 @@ test('security tab: refused logins, accounts, tokens (Revoke), exposure, add-ons
     calls.filter((c) => !c.startsWith('system_hub/state') && c !== 'system_hub/security'),
     ['system_hub/security_revoke t1', 'system_hub/security_ignore 192.168.1.37', 'system_hub/security_allow_addon', 'system_hub/security force'],
   );
+  // Acknowledge on the banned address: no more a problem, listed with Acknowledged and the way back, not ignored
+  assert.match(content('security'), /8\.8\.8\.8[\s\S]*?Banned[\s\S]*?data-action="sc_ack"[^>]*data-ip="8\.8\.8\.8"[^>]*data-ack="true"[\s\S]*?Acknowledge/);
+  await click('sc_ack', { ip: '8.8.8.8', ack: 'true' });
+  assert.ok(calls.includes('system_hub/security_ack 8.8.8.8'));
+  data.refused[0].acked = true;
+  data.bans[0].acked = true;
+  await p._scLoad(true);
+  assert.equal(p._scSummary().refused.length + p._scSummary().bans.length, 0);
+  const acked = content('security');
+  assert.match(acked, /<div class="item"><ha-icon icon="mdi:shield-alert-outline"><\/ha-icon>[\s\S]*?8\.8\.8\.8[\s\S]*?Banned<\/span><span class="pill">Acknowledged[\s\S]*?data-action="sc_ack"[^>]*data-ack="false"[\s\S]*?Cancel acknowledgement[\s\S]*?data-action="sc_ignore"[^>]*data-ignore="true"/);
+  // Banned again after it: a problem again
+  data.bans[0].acked = false;
+  await p._scLoad(true);
+  assert.equal(p._scSummary().bans.length, 1);
+  // A ban of the day with no refusal kept: listed, to be acknowledged
+  data.bans.push({ ip: '1.1.1.1', at: now - 600, internet: true });
+  await p._scLoad(true);
+  assert.match(content('security'), /1\.1\.1\.1[\s\S]*?Banned[\s\S]*?data-action="sc_ack"[^>]*data-ip="1\.1\.1\.1"/);
   // Nothing from the Internet, no problem left: the points to check
   data.refused = [];
   data.bans = [];
