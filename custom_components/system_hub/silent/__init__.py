@@ -4,8 +4,13 @@ A device is followed when one of its entities comes from a chosen integration (Z
 Matter, ESPHome, deCONZ by default). It was last heard when one of its entities last reported a state (the state's
 last_reported, which moves even when the value stays the same); with every entity unavailable, since they all went.
 It is silent beyond the hours set, one value for the devices on a battery (a battery entity) and one for the others.
-Its signal is its LQI (Zigbee, from 0 to 255, weak below 50) or its RSSI (dBm, weak below −80). Nothing is stored:
-everything is read from the registries and the states when the panel asks. No entities of its own.
+Its signal is its LQI (Zigbee, from 0 to 255, weak below 50) or its RSSI (dBm, weak below −80).
+
+With "bluetooth" chosen (by default too), a device with a Bluetooth connection is followed whatever its integration
+(Xiaomi BLE, SwitchBot, BTHome…): it is silent once Home Assistant's Bluetooth integration no longer counts it present
+(its own delay, set by the device's advertising interval), it was last heard when any scanner last heard it (even an
+advertisement whose content did not change) and, with no signal entity, its RSSI is its last advertisement's.
+Nothing is stored: everything is read from the registries and the states when the panel asks. No entities of its own.
 """
 
 from __future__ import annotations
@@ -20,12 +25,15 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
+from ..registry_compat import all_devices
+from .bluetooth import bluetooth_macs, bluetooth_presence
+
 CONF_INTEGRATIONS: Final = "integrations"
 CONF_BATTERY_HOURS: Final = "battery_hours"
 CONF_MAINS_HOURS: Final = "mains_hours"
 CONF_IGNORED_DEVICES: Final = "ignored_devices"
 # The integrations of devices that talk over a radio and go quiet when they fail
-DEFAULT_INTEGRATIONS: Final = ("zha", "mqtt", "zwave_js", "matter", "esphome", "deconz")
+DEFAULT_INTEGRATIONS: Final = ("zha", "mqtt", "zwave_js", "matter", "esphome", "deconz", "bluetooth")
 DEFAULT_BATTERY_HOURS: Final = 24
 DEFAULT_MAINS_HOURS: Final = 24
 # Weak below these
@@ -95,9 +103,14 @@ def silent_state(hass: HomeAssistant, options: Any) -> dict[str, Any]:
     entities = er.async_get(hass)
     devices = dr.async_get(hass)
     areas = ar.async_get(hass)
+    # The Bluetooth devices, whatever their integration, when Bluetooth is chosen: device id → its addresses
+    bt_macs: dict[str, list[str]] = {}
+    if "bluetooth" in integrations:
+        bt_macs = {d.id: macs for d in all_devices(devices) if (macs := bluetooth_macs(d))}
+    presence = bluetooth_presence(hass) if bt_macs else None
     by_device: dict[str, list[er.RegistryEntry]] = {}
     for item in entities.entities.values():
-        if item.device_id and item.platform in integrations and not item.disabled_by:
+        if item.device_id and (item.platform in integrations or item.device_id in bt_macs) and not item.disabled_by:
             by_device.setdefault(item.device_id, []).append(item)
     now = dt_util.utcnow()
     rows = []
@@ -115,13 +128,22 @@ def silent_state(hass: HomeAssistant, options: Any) -> dict[str, Any]:
         if not states:
             continue
         tracked += 1
-        integration = items[0].platform
+        chosen_items = [i for i in items if i.platform in integrations]
+        integration = chosen_items[0].platform if chosen_items else "bluetooth"
         seen_integrations.add(integration)
         last, unavailable = _last_heard(states)
         on_battery, level = _battery(hass, items)
         hours = chosen[CONF_BATTERY_HOURS] if on_battery else chosen[CONF_MAINS_HOURS]
         silent = unavailable or now - last > timedelta(hours=hours)
         signal = _signal(hass, items)
+        if presence is not None and device_id in bt_macs and integration == "bluetooth":
+            # Bluetooth: Home Assistant's own verdict, the latest time a scanner heard it, its last RSSI
+            present, heard, rssi = presence(bt_macs[device_id])
+            if heard is not None:
+                last, unavailable = max(last, heard), False
+            silent = not present
+            if signal is None and rssi is not None:
+                signal = {"kind": "rssi", "value": round(rssi), "weak": rssi < WEAK_RSSI}
         if not silent and not (signal and signal["weak"]):
             continue
         area = areas.async_get_area(device.area_id) if device.area_id else None

@@ -240,7 +240,7 @@ export function shErr(err) {
 }
 
 // An integration's name as its users know it
-export var SH_INTEGRATIONS = { zha: 'ZHA', mqtt: 'MQTT', zwave_js: 'Z-Wave', matter: 'Matter', esphome: 'ESPHome', deconz: 'deCONZ' };
+export var SH_INTEGRATIONS = { zha: 'ZHA', mqtt: 'MQTT', zwave_js: 'Z-Wave', matter: 'Matter', esphome: 'ESPHome', deconz: 'deCONZ', bluetooth: 'Bluetooth' };
 export function shIntegration(domain) {
   return SH_INTEGRATIONS[domain] || domain;
 }

@@ -150,3 +150,29 @@ async def test_command(hass: HomeAssistant, hass_ws_client, scanners: list[_Scan
     await client.send_json_auto_id({"type": "system_hub/silent_bluetooth"})
     result = (await client.receive_json())["result"]
     assert [s["source"] for s in result["scanners"]] == ["00:00:00:00:00:A0", "AA:AA:AA:AA:AA:01"]
+
+
+async def test_silent_list_follows_bluetooth_devices(hass: HomeAssistant, scanners: list[_Scanner], freezer) -> None:
+    """Bluetooth chosen: a Bluetooth device is followed whatever its integration, silent once no more present."""
+    from homeassistant.helpers import entity_registry as er  # noqa: PLC0415
+
+    from custom_components.system_hub.silent import silent_state  # noqa: PLC0415
+
+    hass.config.components.add("bluetooth")
+    registry = er.async_get(hass)
+    ids = {}
+    for name, mac in (("Thermometer", "cc:00:00:00:00:01"), ("Tag", "cc:00:00:00:00:02")):
+        ids[name] = _device(hass, name, {(dr.CONNECTION_BLUETOOTH, mac)})
+        entity = registry.async_get_or_create("sensor", "xiaomi_ble", f"{name}_t", device_id=ids[name])
+        hass.states.async_set(entity.entity_id, "21")
+    # Its reading unchanged for two days: still present for Home Assistant, so heard (and its last RSSI kept)
+    freezer.tick(timedelta(days=2))
+    state = silent_state(hass, None)
+    assert state["integrations"] == ["bluetooth"]
+    assert state["tracked"] == 2
+    rows = {r["name"]: r for r in state["devices"]}
+    assert set(rows) == {"Tag"}
+    assert rows["Tag"]["silent"] and rows["Tag"]["integration"] == "bluetooth"
+    assert rows["Tag"]["signal"] == {"kind": "rssi", "value": -88, "weak": True}
+    # Bluetooth left out of the integrations followed: neither is followed
+    assert silent_state(hass, {"integrations": ["zha"]})["tracked"] == 0

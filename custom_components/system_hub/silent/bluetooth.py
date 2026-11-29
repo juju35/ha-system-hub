@@ -55,6 +55,40 @@ def _scanner(scanner: Any) -> dict[str, Any]:
     }
 
 
+def bluetooth_macs(device: Any) -> list[str]:
+    """A device's Bluetooth addresses (its Bluetooth connections)."""
+    return [_mac(m) for kind, m in getattr(device, "connections", ()) if kind == dr.CONNECTION_BLUETOOTH]
+
+
+def bluetooth_presence(hass: HomeAssistant) -> Any:
+    """For the Silent devices list: a function giving, for a device's Bluetooth addresses, whether Home Assistant still
+    counts it present, when it last heard it (any scanner, even an advertisement whose content did not change) and its
+    RSSI; None when Bluetooth is not loaded."""
+    if "bluetooth" not in hass.config.components:
+        return None
+    from bluetooth_data_tools import monotonic_time_coarse  # noqa: PLC0415 - Bluetooth is optional
+    from homeassistant.components import bluetooth  # noqa: PLC0415
+
+    now = monotonic_time_coarse()
+    utc = dt_util.utcnow()
+    stamps = [s.discovered_device_timestamps for s in bluetooth.async_current_scanners(hass)]
+
+    def presence(macs: list[str]) -> tuple[bool, Any, int | None]:
+        present = any(bluetooth.async_address_present(hass, mac, connectable=False) for mac in macs)
+        last = None
+        rssi = None
+        for mac in macs:
+            info = bluetooth.async_last_service_info(hass, mac, connectable=False)
+            heard = [info.time] if info else []
+            heard += [t for times in stamps if (t := times.get(mac) or times.get(mac.lower()))]
+            if heard and (last is None or max(heard) > last):
+                last = max(heard)
+                rssi = info.rssi if info else rssi
+        return present, (utc - timedelta(seconds=max(0.0, now - last))) if last else None, rssi
+
+    return presence
+
+
 def bluetooth_state(hass: HomeAssistant) -> dict[str, Any]:
     """The scanners, the Bluetooth devices with who hears them, and how many other addresses are heard."""
     if "bluetooth" not in hass.config.components:
@@ -85,7 +119,7 @@ def bluetooth_state(hass: HomeAssistant) -> dict[str, Any]:
     for device in all_devices(dr.async_get(hass)):
         if device.disabled_by:
             continue
-        macs = [_mac(m) for kind, m in device.connections if kind == dr.CONNECTION_BLUETOOTH]
+        macs = bluetooth_macs(device)
         if not macs or any(m in sources for m in macs):
             continue
         known.update(macs)
