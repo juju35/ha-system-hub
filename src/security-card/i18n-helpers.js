@@ -39,7 +39,7 @@ export const SC_PANEL = '/system-hub/security';
 export const SC_TABS = { refused: 'security', ban: 'security', http: 'security', mfa: 'security_accounts', tokens: 'security_accounts', addon: 'security_system', clear: 'security_system', host: 'security_outbound' };
 
 // What needs a look in system_hub/security's answer, the worst first: [{ tone, kind, key, ... }]. bad: refused logins
-// from the Internet in 24 h (and the bans of that day), add-ons running unprotected without being allowed; warn:
+// from the Internet in 24 h (and the bans of that day), neither acknowledged since, add-ons running unprotected without being allowed; warn:
 // administrators without 2FA, hosts new for an integration, unused long-lived tokens (one point), credentials written
 // in clear, an external URL without HTTPS. The same rules as the panel's (_scSummary).
 export function scPoints(d, now = Date.now() / 1000) {
@@ -48,10 +48,10 @@ export function scPoints(d, now = Date.now() / 1000) {
   const bad = [];
   const warn = [];
   const banned = new Map((d.bans || []).map((b) => [b.ip, b.at]));
-  const refused = (d.refused || []).filter((r) => r.internet && !r.ignored && r.day > 0);
+  const refused = (d.refused || []).filter((r) => r.internet && !r.ignored && r.day > 0 && !r.acked);
   for (const r of refused) bad.push({ tone: 'bad', kind: 'refused', key: `r:${r.ip}`, ip: r.ip, count: r.day, last: r.last, banned: banned.has(r.ip) });
   for (const b of d.bans || []) {
-    if (b.at > day && !refused.some((r) => r.ip === b.ip)) bad.push({ tone: 'bad', kind: 'ban', key: `b:${b.ip}`, ip: b.ip, at: b.at });
+    if (b.at > day && !b.acked && !refused.some((r) => r.ip === b.ip)) bad.push({ tone: 'bad', kind: 'ban', key: `b:${b.ip}`, ip: b.ip, at: b.at });
   }
   for (const a of d.addons || []) {
     if (!a.protected && !a.allowed) bad.push({ tone: 'bad', kind: 'addon', key: `a:${a.slug}`, name: a.name });

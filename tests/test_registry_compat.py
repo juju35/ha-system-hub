@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import attr
 from homeassistant.helpers import device_registry as dr
 
-from custom_components.system_hub.registry_compat import device_attr
+from custom_components.system_hub.registry_compat import all_devices, device_attr
 
 
 def _device(**kwargs) -> dr.DeviceEntry:
@@ -39,3 +39,19 @@ def test_device_attr_sub_device_reads_parent() -> None:
 def test_device_attr_missing() -> None:
     assert device_attr(_Devices(), None, "model") is None
     assert device_attr(_Devices(), SimpleNamespace(id="c", parent_device_id="gone"), "model") is None
+
+
+def test_all_devices_old_and_new_registries() -> None:
+    first = _device(id="a")
+    second = _device(id="b")
+    # Before 2026.11: a mapping of ids
+    old = _Devices(first, second)
+    old.devices = {"a": first, "b": second}
+    assert all_devices(old) == [first, second]
+    # Since: the entries when iterated, sub-devices left out
+    new = _Devices(first)
+    new.devices = [first, SimpleNamespace(id="c", parent_device_id="a")]
+    assert all_devices(new) == [first]
+    empty = _Devices()
+    empty.devices = {}
+    assert all_devices(empty) == []

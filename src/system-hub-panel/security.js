@@ -20,14 +20,15 @@ export var SH_SECURITY_METHODS = {
     if (shTabBase(this._tab) === 'security' || rescan) this._render();
   },
 
-  // What needs a look: refusals from the Internet in 24 h, recent bans, add-ons not protected (bad); administrators
+  // What needs a look: refusals from the Internet in 24 h, recent bans — neither acknowledged since —, add-ons not
+  // protected (bad); administrators
   // without 2FA, credentials in clear, an external URL without HTTPS, unused tokens (warn)
   _scSummary() {
     var d = this._sc?.data;
     if (!d) return null;
     var day = Date.now() / 1000 - 86400;
-    var refused = (d.refused || []).filter((r) => r.internet && !r.ignored && r.day > 0);
-    var bans = (d.bans || []).filter((b) => b.at > day);
+    var refused = (d.refused || []).filter((r) => r.internet && !r.ignored && r.day > 0 && !r.acked);
+    var bans = (d.bans || []).filter((b) => b.at > day && !b.acked);
     // An add-on allowed to run unprotected (Settings → Security, or Allow here) is not a problem
     var unprotected = (d.addons || []).filter((a) => !a.protected && !a.allowed);
     var noMfa = (d.users || []).filter((u) => u.admin && u.active && !u.mfa);
@@ -63,6 +64,21 @@ export var SH_SECURITY_METHODS = {
 
   _scIgnore(ip, ignore) {
     return this._scCall(`sc_ignore:${ip}`, { type: 'system_hub/security_ignore', ip, ignore });
+  },
+
+  // Acknowledged: what the address did until now stops counting as a problem; a new refusal or ban counts again
+  _scAck(ip, ack) {
+    return this._scCall(`sc_ack:${ip}`, { type: 'system_hub/security_ack', ip, ack });
+  },
+
+  // A row's button, its icon only (its name as tooltip and label), as in the Silent devices list: the row keeps room for
+  // what it says
+  _scIconBtn(action, icon, label, ip, data) {
+    var busy = this._busy[`${action}:${ip}`];
+    var attrs = Object.entries({ ip, ...data })
+      .map(([k, v]) => ` data-${k}="${shEsc(v)}"`)
+      .join('');
+    return `<button class="icon-btn" data-action="${action}"${attrs} title="${shEsc(label)}" aria-label="${shEsc(`${label} · ${ip}`)}"${busy ? ' disabled aria-busy="true"' : ''}><ha-icon${busy ? ' class="spin"' : ''} icon="${busy ? 'mdi:loading' : icon}"></ha-icon></button>`;
   },
 
   _scRevoke(token) {
@@ -138,18 +154,33 @@ export var SH_SECURITY_METHODS = {
       <span class="scnote">${shEsc(this._t('sc_scanned', { when: this._scWhen(d.scanned_at) }))}</span>
       ${this._button('sc_scan', 'mdi:magnify-scan', this._t('sc_scan'), { quiet: true, busy: this._busy.sc_scan })}${this._configure()}</div>`;
 
-    var banned = new Set((d.bans || []).map((b) => b.ip));
+    var bans = new Map((d.bans || []).map((b) => [b.ip, b]));
+    var since = Date.now() / 1000 - 86400;
+    // Acknowledge: on a ban or refusals that count as a problem; once acknowledged, a pill and the way back
+    var ackButton = (ip, open, acked) =>
+      open || acked ? this._scIconBtn('sc_ack', acked ? 'mdi:undo' : 'mdi:check-circle-outline', this._t(acked ? 'sc_unack' : 'sc_ack'), ip, { ack: String(!acked) }) : '';
     var refused = (d.refused || [])
       .map((r) => {
-        var tone = r.ignored ? '' : banned.has(r.ip) ? 'bad' : r.internet ? 'warn' : '';
+        var ban = bans.get(r.ip);
+        var banCounts = Boolean(ban && ban.at > since);
+        var refCounts = r.internet && !r.ignored && r.day > 0;
+        var open = (banCounts && !ban.acked) || (refCounts && !r.acked);
+        var acked = (banCounts || refCounts) && !open;
+        var tone = r.ignored || acked ? '' : ban ? 'bad' : r.internet ? 'warn' : '';
         var sub = [r.host, this._t(r.internet ? 'sc_internet' : 'sc_local'), this._t('sc_attempts', { n: r.count }), this._t('sc_last', { when: this._scWhen(r.last) }), r.url].filter(Boolean);
-        var end = banned.has(r.ip) ? pill(this._t('sc_banned'), 'bad') : r.ignored ? pill(this._t('sc_ignored')) : r.internet ? pill(this._t('sc_internet'), 'warn') : '';
-        var button = this._button('sc_ignore', r.ignored ? 'mdi:eye-outline' : 'mdi:eye-off-outline', this._t(r.ignored ? 'sc_unignore' : 'sc_ignore'), {
-          quiet: true,
-          busy: this._busy[`sc_ignore:${r.ip}`],
-          data: { ip: r.ip, ignore: String(!r.ignored) },
-        });
-        return this._scRow(r.internet ? 'mdi:shield-alert-outline' : 'mdi:lan', shEsc(r.ip), shEsc(sub.join(' · ')), tone, end + button);
+        var end = (ban ? pill(this._t('sc_banned'), acked ? '' : 'bad') : r.ignored ? pill(this._t('sc_ignored')) : r.internet && !acked ? pill(this._t('sc_internet'), 'warn') : '') + (acked ? pill(this._t('sc_acked')) : '');
+        var button = this._scIconBtn('sc_ignore', r.ignored ? 'mdi:eye-outline' : 'mdi:eye-off-outline', this._t(r.ignored ? 'sc_unignore' : 'sc_ignore'), r.ip, { ignore: String(!r.ignored) });
+        return this._scRow(r.internet ? 'mdi:shield-alert-outline' : 'mdi:lan', shEsc(r.ip), shEsc(sub.join(' · ')), tone, end + ackButton(r.ip, open, acked) + button);
+      })
+      .join('');
+    // A ban of the last 24 h with no refusal kept (logged before System Hub started): listed too, to be acknowledged
+    var seen = new Set((d.refused || []).map((r) => r.ip));
+    refused += (d.bans || [])
+      .filter((b) => b.at > since && !seen.has(b.ip))
+      .map((b) => {
+        var sub = [this._t(b.internet ? 'sc_internet' : 'sc_local'), this._t('sc_last', { when: this._scWhen(b.at) })];
+        var end = pill(this._t('sc_banned'), b.acked ? '' : 'bad') + (b.acked ? pill(this._t('sc_acked')) : '');
+        return this._scRow('mdi:shield-alert-outline', shEsc(b.ip), shEsc(sub.join(' · ')), b.acked ? '' : 'bad', end + ackButton(b.ip, !b.acked, b.acked));
       })
       .join('');
     var banNote = [ex.ip_ban ? this._t('sc_ban_on', { n: ex.login_threshold }) : this._t('sc_ban_off'), (d.bans || []).length ? this._t('sc_n_bans', { n: d.bans.length }) : ''].filter(Boolean).join(' ');
@@ -337,6 +368,7 @@ export var SH_SECURITY_METHODS = {
   _scClick(button, action) {
     if (action === 'sc_scan') return this._scLoad(true, true);
     if (action === 'sc_ignore') return this._scIgnore(button.dataset.ip, button.dataset.ignore !== 'false');
+    if (action === 'sc_ack') return this._scAck(button.dataset.ip, button.dataset.ack !== 'false');
     if (action === 'sc_revoke_confirm') {
       this._confirm = `sc_revoke:${button.dataset.token}`;
       return this._render();

@@ -187,6 +187,88 @@ export function shZwaveGraph(networks, registry, stats) {
   return { source: 'zwave', nodes, links: [...links.values()] };
 }
 
+// "aa:bb:cc:dd:ee:ff" → "AA:BB:CC:DD:EE:FF"; anything else in upper case
+export function shMac(value) {
+  var s = String(value ?? '').trim();
+  var hex = s.replace(/[^0-9a-f]/gi, '');
+  return hex.length === 12 && /^[0-9a-f:-]+$/i.test(s) ? hex.toUpperCase().match(/../g).join(':') : s.toUpperCase();
+}
+
+// A Bluetooth network as system_hub/silent_bluetooth gives it: the scanners (Home Assistant's own adapters and the
+// Bluetooth proxies) with their scan mode and connection slots, and the Bluetooth devices of the device registry with
+// the scanner Home Assistant uses for each and every scanner that heard it (RSSI). Bluetooth has no mesh: Home
+// Assistant is the root (merged with its adapter when that is the one scanner), each scanner hangs from it, a device
+// from the scanner Home Assistant uses, the other scanners that hear it are links; a device Home Assistant no longer
+// counts present (its delay follows each device's advertising interval) is not available. The other addresses heard
+// are only counted.
+export var SH_BT_STALE = 15 * 60 * 1000;
+export function shBluetoothGraph(data, registry, now = Date.now()) {
+  var byMac = new Map();
+  for (var dev of registry || []) {
+    for (var [kind, mac] of dev.connections || []) if (kind === 'bluetooth' && !dev.disabled_by) byMac.set(shMac(mac), dev);
+  }
+  var used = new Set();
+  for (var s of data?.scanners || []) for (var m of s.allocated || []) used.add(shMac(m));
+  var scannerNode = (x, role, parent) => {
+    var dev = byMac.get(shMac(x.source));
+    var total = shNum(x.slots);
+    return {
+      id: shMac(x.source),
+      device_id: dev?.id || null,
+      name: dev?.name_by_user || dev?.name || String(x.name || x.source).replace(/\s*\([0-9A-F:]{17}\)\s*$/i, '') || x.source,
+      role,
+      lqi: null,
+      rssi: null,
+      available: x.online !== false,
+      seen: null,
+      parent,
+      scanner: { adapter: x.adapter || null, remote: x.scanner_type === 'remote', mode: x.mode || null, slots: total ? { used: Math.max(0, total - (shNum(x.free) ?? total)), total } : null },
+    };
+  };
+  var list = data?.scanners || [];
+  var local = list.filter((x) => x.scanner_type !== 'remote' && x.online !== false);
+  var root;
+  // Home Assistant merged with its adapter only when that adapter is the one scanner: with proxies, each scanner is a
+  // branch with its devices round it, as the routers of a mesh
+  if (local.length === 1 && list.length === 1) root = { ...scannerNode(local[0], 'coordinator', null), name: 'Home Assistant', device_id: null };
+  else root = { id: 'ha', device_id: null, name: 'Home Assistant', role: 'coordinator', lqi: null, rssi: null, available: true, seen: null, parent: null };
+  var nodes = [root, ...list.filter((x) => shMac(x.source) !== root.id).map((x) => scannerNode(x, 'router', root.id))];
+  var isScanner = new Set(nodes.filter((n) => n.scanner).map((n) => n.id));
+  var links = [];
+  var seenDevice = new Set();
+  for (var d of data?.devices || []) {
+    var id = shMac(d.address);
+    var reg = byMac.get(id);
+    if (!reg || seenDevice.has(reg.id)) continue;
+    seenDevice.add(reg.id);
+    var time = d.last_seen ? Date.parse(d.last_seen) : NaN;
+    var hears = (d.hears || []).map((h) => ({ source: shMac(h.source), rssi: shNum(h.rssi), seen: h.last_seen || null })).filter((h) => isScanner.has(h.source));
+    var best = isScanner.has(shMac(d.source)) ? shMac(d.source) : hears[0]?.source || root.id;
+    nodes.push({
+      id,
+      device_id: reg.id,
+      name: reg.name_by_user || reg.name || id,
+      role: 'end',
+      lqi: null,
+      rssi: shNum(d.rssi),
+      // Home Assistant's own verdict, else not heard for 15 minutes (its default delay)
+      available: typeof d.present === 'boolean' ? d.present : Number.isFinite(time) && now - time < SH_BT_STALE,
+      seen: Number.isFinite(time) ? new Date(time).toISOString() : null,
+      parent: best,
+      connected: used.has(id),
+      hears,
+    });
+    for (var h of hears) if (h.source !== best) links.push({ a: id, b: h.source, lqi: null, hear: true });
+  }
+  // A Bluetooth device of the registry no scanner hears any more: silent, under Home Assistant
+  for (var [mac2, dev2] of byMac) {
+    if (seenDevice.has(dev2.id) || isScanner.has(mac2) || list.some((x) => byMac.get(shMac(x.source))?.id === dev2.id)) continue;
+    seenDevice.add(dev2.id);
+    nodes.push({ id: mac2, device_id: dev2.id, name: dev2.name_by_user || dev2.name || mac2, role: 'end', lqi: null, rssi: null, available: false, seen: null, parent: root.id, connected: false, hears: [] });
+  }
+  return { source: 'bluetooth', nodes, links, unknown: shNum(data?.unknown) ?? 0 };
+}
+
 // The order of a network's nodes: the coordinator or the network, the routers and bridges, the devices
 export var SH_NET_RANK = { coordinator: 0, hub: 0, bridge: 1, router: 1, end: 2 };
 
@@ -384,6 +466,8 @@ export function shNetForce(nodes, links, width, height) {
       span = Math.PI + 0.8;
       base = -Math.PI / 2;
     }
+    // A crown of 3 or more turned to the right would run into its router's name, on its right: that name goes left
+    if (gp && count >= 3 && Math.cos(base) > 0.3 && span < 2 * Math.PI) o[2] = -1;
     list.forEach((u, idx) => {
       // All the way round: from just after the bottom to just before it, the bottom left free for the parent's name
       var ang = span >= 2 * Math.PI ? Math.PI / 2 + 0.7 + (2 * Math.PI - 1.4) * (count > 1 ? idx / (count - 1) : 0.5) : base - span / 2 + (span * (idx + 0.5)) / count;

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.18.0 - 2026-11-29
+
+### Features
+- **Silent devices, Bluetooth network**: a new view beside Zigbee, Z-Wave and Matter, offered when Bluetooth is loaded. Home Assistant and its scanners (its adapters and its Bluetooth proxies, Home Assistant merged with its adapter when that is the one scanner), each with its scan mode and connection slots in use; every Bluetooth device of the device registry under the scanner Home Assistant uses for it, its link coloured by its RSSI, dotted lines to the other scanners that hear it, the devices Home Assistant no longer counts present in red (its own delay, set by each device's advertising interval: a sensor whose reading does not change stays heard) and the addresses heard that are no device only counted. **Who hears whom** (in place of the list by router) gives a row per device and a column per scanner with the RSSI it hears it at, the scanner Home Assistant uses outlined — where a proxy is missing shows at a glance. Read from Home Assistant's Bluetooth integration when the view is shown, with the WebSocket command `system_hub/silent_bluetooth`; nothing stored, nothing subscribed to.
+- **Silent devices, Bluetooth devices followed**: with **bluetooth** among the integrations followed (added to the defaults), every device with a Bluetooth connection is followed whatever its integration (Xiaomi BLE, SwitchBot, BTHome…) and filtered as **Bluetooth**: silent once Home Assistant's Bluetooth integration no longer counts it present (its own delay, set by each device's advertising interval), last heard when any scanner last heard it — a sensor whose reading does not change stays heard — and, with no signal entity, its RSSI is its last advertisement's. The list, the header and the map now agree. Where the integrations followed were changed before, add **bluetooth** in **Settings → Silent devices ⚙**.
+- **Security, Acknowledge**: a banned address (or refusals from the Internet) can be acknowledged without being ignored — what it did until now stops counting as a problem in the Security tab, its sub-tab dot, the Status tab and the Security card, while it stays listed, notified and watched: a new refusal or ban after the acknowledgement counts again. **Cancel acknowledgement** undoes it; kept 7 days like the refusals. A ban of the day with no refusal kept is now listed too, to be acknowledged. WebSocket command `system_hub/security_ack`.
+
 ## 3.17.0 - 2026-11-29
 
 ### Features

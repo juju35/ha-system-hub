@@ -1076,6 +1076,92 @@ def mock_zwave():
     return registry, status, stats
 
 
+def mock_bluetooth():
+    """A Bluetooth network: Home Assistant's adapter and two proxies, the thermometers and tags they hear; a shed door
+    sensor not heard for three hours, a bike tag on a weak signal, a curtain connected through a proxy's slot.
+
+    Returns the device registry entries and what system_hub/silent_bluetooth answers.
+    """
+    ha, living, garage = "00:1A:7D:DA:71:10", "A4:CF:12:9E:04:2C", "A4:CF:12:9E:05:3D"
+    devices = [
+        # name, address, minutes since heard, [(scanner, RSSI)], the scanner Home Assistant uses first
+        ("Kitchen thermometer", "C4:7C:8D:6A:01:11", 0.2, [(ha, -61), (living, -78)]),
+        ("Bedroom thermometer", "C4:7C:8D:6A:01:12", 0.5, [(ha, -74), (living, -89)]),
+        ("Toothbrush", "C4:7C:8D:6A:01:13", 1, [(ha, -66)]),
+        ("Desk lamp", "C4:7C:8D:6A:01:14", 0.1, [(ha, -63)]),
+        ("SwitchBot curtain", "C4:7C:8D:6A:01:15", 0, [(living, -58), (ha, -79), (garage, -92)]),
+        ("Sofa thermometer", "C4:7C:8D:6A:01:16", 0.4, [(living, -64)]),
+        ("Hallway plant sensor", "C4:7C:8D:6A:01:17", 4, [(living, -77), (ha, -86)]),
+        ("Garage thermometer", "C4:7C:8D:6A:01:18", 0.8, [(garage, -63)]),
+        ("Freezer thermometer", "C4:7C:8D:6A:01:19", 0.6, [(garage, -66)]),
+        ("Bike tag", "C4:7C:8D:6A:01:1A", 1, [(garage, -88)]),
+        ("Shed door sensor", "C4:7C:8D:6A:01:1B", 180, [(garage, -91)]),
+    ]
+    registry = [
+        {"id": "btp1", "name": "Living room proxy", "connections": [["bluetooth", living.lower()]]},
+        {"id": "btp2", "name": "Garage proxy", "connections": [["bluetooth", garage.lower()]]},
+        *(
+            {"id": f"bt{i}", "name": name, "connections": [["bluetooth", mac.lower()]]}
+            for i, (name, mac, *_) in enumerate(devices)
+        ),
+    ]
+    now = datetime.fromisoformat(NOW)
+    ago = lambda minutes: (now - timedelta(minutes=minutes)).isoformat()  # noqa: E731
+    info = {
+        "available": True,
+        "unknown": 38,
+        "scanners": [
+            {
+                "source": ha,
+                "name": f"hci0 ({ha})",
+                "adapter": "hci0",
+                "scanner_type": "usb",
+                "mode": "active",
+                "slots": 5,
+                "free": 4,
+                "allocated": ["C4:7C:8D:6A:01:14"],
+                "online": True,
+            },
+            {
+                "source": living,
+                "name": "living-room-proxy",
+                "scanner_type": "remote",
+                "mode": "active",
+                "slots": 3,
+                "free": 2,
+                "allocated": ["C4:7C:8D:6A:01:15"],
+                "online": True,
+            },
+            {
+                "source": garage,
+                "name": "garage-proxy",
+                "scanner_type": "remote",
+                "mode": "passive",
+                "slots": 3,
+                "free": 3,
+                "allocated": [],
+                "online": True,
+            },
+        ],
+        "devices": [
+            {
+                "address": mac,
+                "source": hears[0][0],
+                "rssi": hears[0][1],
+                "last_seen": ago(minutes),
+                # Gone for Home Assistant: the shed door, not heard for three hours
+                "present": minutes < 15,
+                "hears": [
+                    {"source": src, "rssi": rssi, "last_seen": ago(minutes)}
+                    for src, rssi in sorted(hears, key=lambda h: -h[1])
+                ],
+            }
+            for _, mac, minutes, hears in devices
+        ],
+    }
+    return registry, info
+
+
 def mock_silent():
     """The Silent devices module: a cellar sensor quiet for 3 days, a plug gone, two weak signals."""
 
@@ -1423,7 +1509,14 @@ def mock_state():
         # Its Zigbee network: a ZHA device in the registry offers the view, zha/devices gives the mesh;
         # and its Matter network: the Matter devices in the registry, what matter/node_diagnostics answers
         # and its Z-Wave network: zwave_js/network_status, then each node's statistics (their subscription's first message)
-        "device_registry": [{"id": "d1", "identifiers": [["zha", "r4e0"]]}, *mock_matter()[0], *mock_zwave()[0]],
+        "device_registry": [
+            {"id": "d1", "identifiers": [["zha", "r4e0"]]},
+            *mock_matter()[0],
+            *mock_zwave()[0],
+            *mock_bluetooth()[0],
+        ],
+        # and its Bluetooth network: what system_hub/silent_bluetooth answers
+        "bluetooth_info": mock_bluetooth()[1],
         "zwave_status": mock_zwave()[1],
         "zwave_stats": mock_zwave()[2],
         "matter_diagnostics": mock_matter()[1],
@@ -1854,7 +1947,7 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
         // The illustrated headers draw their night picture in Home Assistant's dark mode
         themes: { darkMode: dark },
         // ZHA loaded: the Silent devices tab's Zigbee view reads its mesh from zha/devices
-        config: { components: ["zha", "matter", "zwave_js"] },
+        config: { components: ["zha", "matter", "zwave_js", "bluetooth"] },
         connection: {
             subscribeMessage: async (cb, msg) => {
                 if (msg.type === "zwave_js/subscribe_node_statistics") setTimeout(() => cb(state.zwave_stats[msg.device_id] || {}), 0);
@@ -1905,6 +1998,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                   ? state.matter_diagnostics[msg.device_id]
                   : msg.type === "zwave_js/network_status"
                   ? state.zwave_status
+                  : msg.type === "system_hub/silent_bluetooth"
+                  ? state.bluetooth_info
                   : msg.type === "backup/info"
                   ? state.backup_info
                   : msg.type === "backup/agents/info"
@@ -1918,6 +2013,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                       : {},
     };
     if (view && tab === "silent") el._slView = view;
+    // The Bluetooth view with who hears whom unfolded under the map
+    if (view === "bluetooth") el._slTreeOpen = true;
     else if (view) el._battView = view;
     document.getElementById("root").appendChild(el);
 }"""
@@ -2019,6 +2116,8 @@ SHOTS = [
     {"file": "panel-silent-matter-dark", "theme": "dark", "tab": "silent", "view": "matter"},
     {"file": "panel-silent-zwave", "theme": "light", "tab": "silent", "view": "zwave"},
     {"file": "panel-silent-zwave-dark", "theme": "dark", "tab": "silent", "view": "zwave"},
+    {"file": "panel-silent-bluetooth", "theme": "light", "tab": "silent", "view": "bluetooth"},
+    {"file": "panel-silent-bluetooth-dark", "theme": "dark", "tab": "silent", "view": "bluetooth"},
     {"file": "panel-marketplace-checking", "theme": "light", "tab": "marketplace", "checking": True},
     {"file": "panel-marketplace-checking-dark", "theme": "dark", "tab": "marketplace", "checking": True},
     {"file": "panel-git-sync-diff", "theme": "light", "tab": "git_sync", "diff": True},

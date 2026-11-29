@@ -121,6 +121,12 @@ test('the points, the worst first: refusals and bans of the day, add-ons, then 2
   assert.equal(scPoints(null).length, 0);
   // An external URL without HTTPS is a point to check
   assert.equal(scPoints({ exposure: { external_url: 'http://x', https: false } }).at(-1).kind, 'http');
+  // Acknowledged from the panel: the refusals no more a point, the ban acknowledged too gone; the other ban stays
+  const acked = { ...DATA, refused: DATA.refused.map((r, i) => (i ? r : { ...r, acked: true })), bans: [{ ...DATA.bans[0], acked: true }, DATA.bans[1]] };
+  assert.equal(JSON.stringify(scPoints(acked, NOW).filter((p) => p.tone === 'bad').map((p) => p.ip || p.kind)), JSON.stringify(['203.0.113.9', 'addon']));
+  // The refusals acknowledged, the ban not (banned after): the ban still a point
+  const half = { ...DATA, refused: acked.refused };
+  assert.equal(JSON.stringify(scPoints(half, NOW).filter((p) => p.kind === 'ban').map((p) => p.ip)), JSON.stringify(['185.220.101.42', '203.0.113.9']));
 });
 
 test('the card: status pill, rows opening the Security tab, max_items and "+N more", the line in order', async () => {

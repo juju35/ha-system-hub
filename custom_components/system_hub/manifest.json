@@ -2,6 +2,7 @@
   "domain": "system_hub",
   "name": "System Hub",
   "after_dependencies": [
+    "bluetooth",
     "hassio",
     "recorder",
     "systemmonitor"
@@ -25,5 +26,5 @@
   "issue_tracker": "https://github.com/juju35/ha-system-hub/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "3.17.0"
+  "version": "3.18.0"
 }
