@@ -71,6 +71,16 @@ export var SH_SECURITY_METHODS = {
     return this._scCall(`sc_ack:${ip}`, { type: 'system_hub/security_ack', ip, ack });
   },
 
+  // A row's button, its icon only (its name as tooltip and label), as in the Silent devices list: the row keeps room for
+  // what it says
+  _scIconBtn(action, icon, label, ip, data) {
+    var busy = this._busy[`${action}:${ip}`];
+    var attrs = Object.entries({ ip, ...data })
+      .map(([k, v]) => ` data-${k}="${shEsc(v)}"`)
+      .join('');
+    return `<button class="icon-btn" data-action="${action}"${attrs} title="${shEsc(label)}" aria-label="${shEsc(`${label} · ${ip}`)}"${busy ? ' disabled aria-busy="true"' : ''}><ha-icon${busy ? ' class="spin"' : ''} icon="${busy ? 'mdi:loading' : icon}"></ha-icon></button>`;
+  },
+
   _scRevoke(token) {
     this._confirm = null;
     return this._scCall(`sc_revoke:${token}`, { type: 'system_hub/security_revoke', token_id: token }, true);
@@ -148,13 +158,7 @@ export var SH_SECURITY_METHODS = {
     var since = Date.now() / 1000 - 86400;
     // Acknowledge: on a ban or refusals that count as a problem; once acknowledged, a pill and the way back
     var ackButton = (ip, open, acked) =>
-      open || acked
-        ? this._button('sc_ack', acked ? 'mdi:undo' : 'mdi:check', this._t(acked ? 'sc_unack' : 'sc_ack'), {
-            quiet: true,
-            busy: this._busy[`sc_ack:${ip}`],
-            data: { ip, ack: String(!acked) },
-          })
-        : '';
+      open || acked ? this._scIconBtn('sc_ack', acked ? 'mdi:undo' : 'mdi:check-circle-outline', this._t(acked ? 'sc_unack' : 'sc_ack'), ip, { ack: String(!acked) }) : '';
     var refused = (d.refused || [])
       .map((r) => {
         var ban = bans.get(r.ip);
@@ -165,11 +169,7 @@ export var SH_SECURITY_METHODS = {
         var tone = r.ignored || acked ? '' : ban ? 'bad' : r.internet ? 'warn' : '';
         var sub = [r.host, this._t(r.internet ? 'sc_internet' : 'sc_local'), this._t('sc_attempts', { n: r.count }), this._t('sc_last', { when: this._scWhen(r.last) }), r.url].filter(Boolean);
         var end = (ban ? pill(this._t('sc_banned'), acked ? '' : 'bad') : r.ignored ? pill(this._t('sc_ignored')) : r.internet && !acked ? pill(this._t('sc_internet'), 'warn') : '') + (acked ? pill(this._t('sc_acked')) : '');
-        var button = this._button('sc_ignore', r.ignored ? 'mdi:eye-outline' : 'mdi:eye-off-outline', this._t(r.ignored ? 'sc_unignore' : 'sc_ignore'), {
-          quiet: true,
-          busy: this._busy[`sc_ignore:${r.ip}`],
-          data: { ip: r.ip, ignore: String(!r.ignored) },
-        });
+        var button = this._scIconBtn('sc_ignore', r.ignored ? 'mdi:eye-outline' : 'mdi:eye-off-outline', this._t(r.ignored ? 'sc_unignore' : 'sc_ignore'), r.ip, { ignore: String(!r.ignored) });
         return this._scRow(r.internet ? 'mdi:shield-alert-outline' : 'mdi:lan', shEsc(r.ip), shEsc(sub.join(' · ')), tone, end + ackButton(r.ip, open, acked) + button);
       })
       .join('');
