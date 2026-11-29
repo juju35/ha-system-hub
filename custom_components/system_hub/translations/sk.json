@@ -2019,7 +2019,25 @@
         "pg_remove": "Odobrať",
         "pk_this": "Vybrať tento priečinok",
         "panel_outdated": "System Hub bol aktualizovaný na {version}, kým bola táto stránka otvorená: znovu ju načítajte, aby ste použili nový panel.",
-        "panel_reload": "Znovu načítať stránku"
+        "panel_reload": "Znovu načítať stránku",
+        "sl_view_bluetooth": "Sieť Bluetooth",
+        "sl_net_bluetooth_hint": "Bluetooth nemá sieť mesh: každé zariadenie patrí ku skeneru, ktorý preň Home Assistant používa, bodkované čiary vedú k ostatným skenerom, ktoré ho počujú; proxy sa k Home Assistantu pripája cez sieť.",
+        "sl_role_adapter": "Adaptér Bluetooth",
+        "sl_role_proxy": "Proxy Bluetooth",
+        "sl_role_device": "Zariadenie",
+        "sl_role_hub_ha": "Home Assistant",
+        "sl_net_bt_legend": "Každé spojenie smeruje ku skeneru, ktorý používa Home Assistant: zelené nad −70 dBm, jantárové do −80, červené pod, hrubšie pri silnejšom signáli; bodkované: ostatné skenery, ktoré zariadenie počujú",
+        "sl_net_scanners": "Skenery: {n}",
+        "sl_net_unknown": "Neznáme vysielače: {n}",
+        "sl_net_slots": "Sloty: {used}/{total}",
+        "sl_net_active": "aktívny",
+        "sl_net_passive": "pasívny",
+        "sl_net_connected": "pripojené",
+        "sl_net_offline": "offline",
+        "sl_net_scan": "Skener",
+        "sl_net_grid": "Kto koho počuje",
+        "sl_net_grid_last": "Naposledy počuté",
+        "sl_net_grid_hint": "RSSI v dBm: zelené nad −70, jantárové do −80, červené pod; orámované: skener, ktorý používa Home Assistant."
       }
     },
     "battery_type": {

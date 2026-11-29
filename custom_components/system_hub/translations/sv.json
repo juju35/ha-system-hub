@@ -2019,7 +2019,25 @@
         "pg_remove": "Ta bort",
         "pk_this": "Välj den här mappen",
         "panel_outdated": "System Hub uppdaterades till {version} medan sidan var öppen: ladda om den för att använda den nya panelen.",
-        "panel_reload": "Ladda om sidan"
+        "panel_reload": "Ladda om sidan",
+        "sl_view_bluetooth": "Bluetooth-nätverk",
+        "sl_net_bluetooth_hint": "Bluetooth har inget mesh: varje enhet hänger på den skanner som Home Assistant använder för den, de prickade linjerna går till de andra skannrarna som hör den; en proxy når Home Assistant via nätverket.",
+        "sl_role_adapter": "Bluetooth-adapter",
+        "sl_role_proxy": "Bluetooth-proxy",
+        "sl_role_device": "Enhet",
+        "sl_role_hub_ha": "Home Assistant",
+        "sl_net_bt_legend": "Varje länk pekar mot den skanner som Home Assistant använder: grön över −70 dBm, gul till −80, röd under, tjockare när starkare; prickad: de andra skannrarna som hör enheten",
+        "sl_net_scanners": "{n} skannrar",
+        "sl_net_unknown": "{n} okända sändare",
+        "sl_net_slots": "{used}/{total} platser",
+        "sl_net_active": "aktiv",
+        "sl_net_passive": "passiv",
+        "sl_net_connected": "ansluten",
+        "sl_net_offline": "offline",
+        "sl_net_scan": "Skanner",
+        "sl_net_grid": "Vem hör vem",
+        "sl_net_grid_last": "Senast hörd",
+        "sl_net_grid_hint": "RSSI i dBm: grön över −70, gul till −80, röd under; inramad: den skanner som Home Assistant använder."
       }
     },
     "battery_type": {

@@ -68,6 +68,7 @@ from .security import CONF_ALLOWED_ADDONS, CONF_IGNORED_IPS, security_state
 from .security import settings as security_settings
 from .silent import CONF_IGNORED_DEVICES, silent_state
 from .silent import settings as silent_settings
+from .silent.bluetooth import bluetooth_state
 
 STATIC_URL = f"/{DOMAIN}_static"
 FRONTEND_DIR = Path(__file__).parent / "frontend"
@@ -129,6 +130,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_stoppable_processes)
         websocket_api.async_register_command(hass, orphans_panel.ws_orphans)
         websocket_api.async_register_command(hass, ws_silent_ignore)
+        websocket_api.async_register_command(hass, ws_silent_bluetooth)
         websocket_api.async_register_command(hass, ws_logs_ignore)
         websocket_api.async_register_command(hass, ws_database)
         websocket_api.async_register_command(hass, ws_database_advice)
@@ -671,6 +673,14 @@ def ws_silent_ignore(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     current = silent_settings(entry.options.get(MODULE_SILENT))
     ignored = _ignore(hass, entry, MODULE_SILENT, current, CONF_IGNORED_DEVICES, msg["device_id"], msg["ignore"])
     connection.send_result(msg["id"], {"ignored": ignored})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/silent_bluetooth"})
+@callback
+def ws_silent_bluetooth(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The Bluetooth network of the Silent devices tab: the scanners and who hears each Bluetooth device."""
+    connection.send_result(msg["id"], bluetooth_state(hass))
 
 
 @websocket_api.require_admin

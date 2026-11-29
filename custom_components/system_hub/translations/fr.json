@@ -2019,7 +2019,25 @@
         "pg_remove": "Retirer",
         "pk_this": "Sélectionner ce dossier",
         "panel_outdated": "System Hub a été mis à jour en {version} pendant que cette page était ouverte : rechargez-la pour utiliser le nouveau panneau.",
-        "panel_reload": "Recharger la page"
+        "panel_reload": "Recharger la page",
+        "sl_view_bluetooth": "Réseau Bluetooth",
+        "sl_net_bluetooth_hint": "Le Bluetooth n'a pas de maillage : chaque appareil est rattaché au scanner que Home Assistant utilise pour lui, les pointillés vont vers les autres scanners qui l'entendent ; un proxy rejoint Home Assistant par le réseau.",
+        "sl_role_adapter": "Adaptateur Bluetooth",
+        "sl_role_proxy": "Proxy Bluetooth",
+        "sl_role_device": "Appareil",
+        "sl_role_hub_ha": "Home Assistant",
+        "sl_net_bt_legend": "Chaque lien pointe vers le scanner utilisé par Home Assistant : vert au-dessus de −70 dBm, ambre jusqu'à −80, rouge en dessous, plus épais quand il est plus fort ; pointillés : les autres scanners qui entendent l'appareil",
+        "sl_net_scanners": "{n} scanners",
+        "sl_net_unknown": "{n} émetteurs inconnus",
+        "sl_net_slots": "{used}/{total} emplacements",
+        "sl_net_active": "actif",
+        "sl_net_passive": "passif",
+        "sl_net_connected": "connecté",
+        "sl_net_offline": "hors ligne",
+        "sl_net_scan": "Scanner",
+        "sl_net_grid": "Qui entend qui",
+        "sl_net_grid_last": "Entendu",
+        "sl_net_grid_hint": "RSSI en dBm : vert au-dessus de −70, ambre jusqu'à −80, rouge en dessous ; encadré : le scanner utilisé par Home Assistant."
       }
     },
     "battery_type": {

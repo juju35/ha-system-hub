@@ -2019,7 +2019,25 @@
         "pg_remove": "Eltávolítás",
         "pk_this": "Ennek a mappának a kiválasztása",
         "panel_outdated": "A System Hub {version} verzióra frissült, miközben ez az oldal nyitva volt: töltse újra az új panel használatához.",
-        "panel_reload": "Oldal újratöltése"
+        "panel_reload": "Oldal újratöltése",
+        "sl_view_bluetooth": "Bluetooth-hálózat",
+        "sl_net_bluetooth_hint": "A Bluetooth nem mesh hálózat: minden eszköz ahhoz a szkennerhez tartozik, amelyet a Home Assistant használ hozzá, a pontozott vonalak a többi, őt halló szkennerhez vezetnek; a proxy a hálózaton éri el a Home Assistantot.",
+        "sl_role_adapter": "Bluetooth-adapter",
+        "sl_role_proxy": "Bluetooth-proxy",
+        "sl_role_device": "Eszköz",
+        "sl_role_hub_ha": "Home Assistant",
+        "sl_net_bt_legend": "Minden kapcsolat a Home Assistant által használt szkennerre mutat: zöld −70 dBm felett, borostyán −80-ig, piros alatta, erősebbnél vastagabb; pontozott: a többi szkenner, amely hallja az eszközt",
+        "sl_net_scanners": "Szkennerek: {n}",
+        "sl_net_unknown": "Ismeretlen adók: {n}",
+        "sl_net_slots": "Helyek: {used}/{total}",
+        "sl_net_active": "aktív",
+        "sl_net_passive": "passzív",
+        "sl_net_connected": "csatlakoztatva",
+        "sl_net_offline": "offline",
+        "sl_net_scan": "Szkenner",
+        "sl_net_grid": "Ki kit hall",
+        "sl_net_grid_last": "Utoljára hallva",
+        "sl_net_grid_hint": "RSSI dBm-ben: zöld −70 felett, borostyán −80-ig, piros alatta; keretezve: a Home Assistant által használt szkenner."
       }
     },
     "battery_type": {

@@ -2019,7 +2019,25 @@
         "pg_remove": "Remove",
         "pk_this": "Select this folder",
         "panel_outdated": "System Hub was updated to {version} while this page was open: reload it to use the new panel.",
-        "panel_reload": "Reload the page"
+        "panel_reload": "Reload the page",
+        "sl_view_bluetooth": "Bluetooth network",
+        "sl_net_bluetooth_hint": "Bluetooth has no mesh: each device hangs from the scanner Home Assistant uses for it, the dotted lines go to the other scanners that hear it; a proxy reaches Home Assistant over the network.",
+        "sl_role_adapter": "Bluetooth adapter",
+        "sl_role_proxy": "Bluetooth proxy",
+        "sl_role_device": "Device",
+        "sl_role_hub_ha": "Home Assistant",
+        "sl_net_bt_legend": "Each link points to the scanner Home Assistant uses: green above −70 dBm, amber to −80, red below, thicker when stronger; dotted: the other scanners that hear the device",
+        "sl_net_scanners": "{n} scanners",
+        "sl_net_unknown": "{n} unknown advertisers",
+        "sl_net_slots": "{used}/{total} slots",
+        "sl_net_active": "active",
+        "sl_net_passive": "passive",
+        "sl_net_connected": "connected",
+        "sl_net_offline": "offline",
+        "sl_net_scan": "Scanner",
+        "sl_net_grid": "Who hears whom",
+        "sl_net_grid_last": "Last heard",
+        "sl_net_grid_hint": "RSSI in dBm: green above −70, amber to −80, red below; outlined: the scanner Home Assistant uses."
       }
     },
     "battery_type": {

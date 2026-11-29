@@ -1,6 +1,6 @@
 // ── End of the folded top bar ──
 import { SH_AUTO_MAX, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shProject, shTabBase } from "./core.js";
-import { SH_NET_RANK, shBytes, shMatterGraph, shNetBox, shNetForce, shNetTree, shSignal, shSpark, shTone, shZ2mGraph, shZhaGraph, shZwaveGraph } from "./network-graphs.js";
+import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shNetBox, shNetForce, shNetTree, shSignal, shSpark, shTone, shZ2mGraph, shZhaGraph, shZwaveGraph } from "./network-graphs.js";
 import { SH_BUTTONS, SH_DEFAULT_SHORTCUTS, SH_HIDE_BAR_KEY, SH_SHORTCUTS } from "./diff-dialog.js";
 import { SH_BUCKETS, SH_COLORS, SH_ORPHANS_STYLE, SH_THRESHOLDS, SH_VIRTUAL_IF, shArea, shBuckets, shDiskPct, shDisks, shIface, shMount, shNiceMax, shPoints, shProcess, shRate, shRound } from "./monitor-helpers.js";
 import { systemHubPanelFold } from "./fold.js";
@@ -437,6 +437,21 @@ export class SystemHubPanel extends HTMLElement {
     .nrow.silent { color:var(--tone-bad); }
     .nrow .nn-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .nrow .s { font-size:12px; color:var(--secondary-text-color); }
+    .nl.hear { stroke-dasharray:2 4; opacity:.45; stroke-width:1.2; } .nl.wire { stroke-dasharray:2 5; stroke-width:2; }
+    .btgrid { overflow-x:auto; padding:0 4px 8px; }
+    .btgrid table { width:100%; border-collapse:separate; border-spacing:0 3px; font-size:13px; }
+    .btgrid th { font-size:12px; font-weight:500; color:var(--secondary-text-color); padding:4px 6px; text-align:center; vertical-align:bottom; }
+    .btgrid th .s { display:block; font-weight:400; font-size:11.5px; }
+    .btgrid th:first-child, .btgrid td:first-child { text-align:left; }
+    .btgrid td { background:var(--sh-sec); padding:6px; text-align:center; white-space:nowrap; }
+    .btgrid td:first-child { border-radius:10px 0 0 10px; white-space:normal; } .btgrid td:last-child { border-radius:0 10px 10px 0; }
+    .btgrid tr[data-node] { cursor:pointer; } .btgrid tr[data-node]:hover td { background:color-mix(in srgb, var(--primary-color) 8%, var(--sh-sec)); }
+    .btgrid tr.sel td { background:color-mix(in srgb, var(--primary-color) 16%, var(--sh-sec)); }
+    .btgrid tr.silent td { background:color-mix(in srgb, var(--tone-bad) 9%, var(--sh-sec)); } .btgrid tr.silent .n { color:var(--tone-bad); }
+    .btgrid .n { font-weight:500; } .btgrid .s { font-size:12px; color:var(--secondary-text-color); }
+    .btgrid .cell { display:inline-block; min-width:52px; padding:2px 0; border-radius:7px; font-weight:500;
+                    color:var(--tone); background:color-mix(in srgb, var(--tone) 14%, transparent); }
+    .btgrid .cell.best { box-shadow:inset 0 0 0 2px var(--tone); } .btgrid .none { color:var(--disabled-text-color, #9e9e9e); }
     .ndetail { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:10px 14px; margin-top:12px; }
     .ndetail .who { flex:1; min-width:200px; } .ndetail .ndact { display:flex; gap:6px; }
     .ndetail.silent .n { color:var(--tone-bad); }
@@ -2021,6 +2036,7 @@ export class SystemHubPanel extends HTMLElement {
     if (has(([dom, id]) => dom === 'zha' || (dom === 'mqtt' && /^zigbee2mqtt_0x/i.test(String(id))))) nets.push('zigbee');
     if (has(([dom, id]) => dom === 'zwave_js' && /^\d+-\d+$/.test(String(id)))) nets.push('zwave');
     if (has(([dom]) => dom === 'matter')) nets.push('matter');
+    if ((this._hass?.config?.components || []).includes('bluetooth')) nets.push('bluetooth');
     return nets;
   }
 
@@ -2031,7 +2047,7 @@ export class SystemHubPanel extends HTMLElement {
     this._slMap = { ...(this._slMap || {}), [net]: { ...(had || {}), loading: true, error: null, at: Date.now() } };
     if (force) this._render();
     try {
-      var graph = net === 'zigbee' ? await this._slZigbee() : net === 'zwave' ? await this._slZwave() : await this._slMatter();
+      var graph = net === 'zigbee' ? await this._slZigbee() : net === 'zwave' ? await this._slZwave() : net === 'bluetooth' ? await this._slBluetooth() : await this._slMatter();
       this._slMap[net] = { ...graph, loading: false, error: null, at: Date.now() };
     } catch (err) {
       this._slMap[net] = { ...(had || {}), loading: false, error: shErr(err), at: Date.now() };
@@ -2138,6 +2154,28 @@ export class SystemHubPanel extends HTMLElement {
     return shMatterGraph(registry, tops.map((d, i) => [d.id, diags[i]]));
   }
 
+  // The Bluetooth scanners and who hears each Bluetooth device of the registry, read by System Hub on demand
+  async _slBluetooth() {
+    return shBluetoothGraph(await this._hass.callWS({ type: 'system_hub/silent_bluetooth' }), this._slReg?.devices || []);
+  }
+
+  // A node's role: a Bluetooth scanner is an adapter or a proxy, a Bluetooth node is a device
+  _slRole(n) {
+    if (n?.scanner) return n.scanner.remote ? 'sl_role_proxy' : 'sl_role_adapter';
+    if (n?.hears) return 'sl_role_device';
+    if (n?.role === 'coordinator' && n.id === 'ha') return 'sl_role_hub_ha';
+    return { coordinator: 'sl_role_coordinator', hub: 'sl_role_hub', router: 'sl_role_router', bridge: 'sl_role_bridge', end: 'sl_role_end' }[n?.role];
+  }
+
+  // What a Bluetooth scanner does: its scan mode and its connection slots in use
+  _slScanner(n) {
+    var sc = n?.scanner;
+    if (!sc) return '';
+    return [sc.mode ? this._t(`sl_net_${sc.mode}`) : '', sc.slots ? this._t('sl_net_slots', { used: sc.slots.used, total: sc.slots.total }) : '', n.available ? '' : this._t('sl_net_offline')]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
   // The view of a network: its map beside its tree by router, the silent devices in red with their last link, a
   // device picked on either side shown on both and detailed below
   _slNetwork(net) {
@@ -2156,7 +2194,8 @@ export class SystemHubPanel extends HTMLElement {
       var dev = reg.get(n.device_id);
       var area = row?.area || this._hass?.areas?.[dev?.area_id]?.name || null;
       var maker = [dev?.manufacturer, dev?.model].filter(Boolean).join(' ');
-      return { ...n, row, area, maker, silent: Boolean(row?.silent) || (n.role !== 'hub' && !n.available) };
+      var note = n.scanner ? this._slScanner(n) : n.connected ? [area, this._t('sl_net_connected')].filter(Boolean).join(' · ') : '';
+      return { ...n, row, area, maker, note, silent: Boolean(row?.silent) || (n.role !== 'hub' && !n.available) };
     });
     var byId = new Map(nodes.map((n) => [n.id, n]));
     // Silent only: the silent devices and the nodes they hang from
@@ -2169,16 +2208,17 @@ export class SystemHubPanel extends HTMLElement {
     var found = (x) => !query || `${this._slName(x)} ${x.area || ''}`.toLowerCase().includes(query);
     var shown = (x) => (!this._slOnly || keep.has(x.id) || x.role === 'coordinator') && found(x);
     var sel = byId.get(this._slSel) ? this._slSel : null;
-    var devices = nodes.filter((x) => x.role !== 'hub' && x.role !== 'coordinator');
+    // The devices: no network, coordinator or Bluetooth scanner
+    var devices = nodes.filter((x) => x.role !== 'hub' && x.role !== 'coordinator' && !x.scanner);
     var silentCount = devices.filter((x) => x.silent).length;
     var counts = `<span class="pill good">${shEsc(this._t('sl_net_heard', { n: devices.length - silentCount }))}</span>
       <span class="pill ${silentCount ? 'warn' : 'good'}">${shEsc(this._t('sl_n_silent', { n: silentCount }))}</span>
-      <span class="pill">${shEsc({ zha: 'ZHA', z2m: 'Zigbee2MQTT', zwave: 'Z-Wave JS' }[map.source] || 'Matter')}</span>`;
-    var hint = net === 'matter' || net === 'zwave' ? `<span class="msg">${shEsc(this._t(`sl_net_${net}_hint`))}</span>` : '';
+      ${net === 'bluetooth' ? `<span class="pill info">${shEsc(this._t('sl_net_scanners', { n: nodes.filter((x) => x.scanner).length }))}</span><span class="pill">${shEsc(this._t('sl_net_unknown', { n: map.unknown ?? 0 }))}</span>` : `<span class="pill">${shEsc({ zha: 'ZHA', z2m: 'Zigbee2MQTT', zwave: 'Z-Wave JS' }[map.source] || 'Matter')}</span>`}`;
+    var hint = net === 'matter' || net === 'zwave' || net === 'bluetooth' ? `<span class="msg">${shEsc(this._t(`sl_net_${net}_hint`))}</span>` : '';
     var treeOpen = Boolean(this._slTreeOpen);
     var tree = `<ha-card class="ntree"><button class="ntoggle" data-action="sl_tree" aria-expanded="${treeOpen}">
-        <ha-icon icon="mdi:chevron-${treeOpen ? 'up' : 'down'}"></ha-icon>${shEsc(this._t('sl_net_tree'))}</button>
-      ${treeOpen ? `<div class="nrows">${this._slTree(nodes, sel, shown)}</div>` : ''}</ha-card>`;
+        <ha-icon icon="mdi:chevron-${treeOpen ? 'up' : 'down'}"></ha-icon>${shEsc(this._t(net === 'bluetooth' ? 'sl_net_grid' : 'sl_net_tree'))}</button>
+      ${treeOpen ? (net === 'bluetooth' ? this._slBtGrid(nodes, sel, shown) : `<div class="nrows">${this._slTree(nodes, sel, shown)}</div>`) : ''}</ha-card>`;
     return `<div class="actions"><div class="nbar">${counts}</div></div>${hint}
       ${this._slMapSvg(net, map, nodes, sel, shown, query)}${this._slDetail(sel && byId.get(sel), byId)}${tree}`;
   }
@@ -2208,8 +2248,8 @@ export class SystemHubPanel extends HTMLElement {
     for (var l of map.links || []) {
       var a = byId.get(l.a);
       var b = byId.get(l.b);
-      if (!a || !b || a.role === 'end' || b.role === 'end' || a.parent === b.id || b.parent === a.id || !pos[a.id] || !pos[b.id]) continue;
-      lines.push(`<line class="nl mesh${shown(a) && shown(b) ? '' : ' dim'}" data-a="${shEsc(a.id)}" data-b="${shEsc(b.id)}" x1="${pos[a.id][0].toFixed(1)}" y1="${pos[a.id][1].toFixed(1)}" x2="${pos[b.id][0].toFixed(1)}" y2="${pos[b.id][1].toFixed(1)}"/>`);
+      if (!a || !b || (!l.hear && (a.role === 'end' || b.role === 'end')) || a.parent === b.id || b.parent === a.id || !pos[a.id] || !pos[b.id]) continue;
+      lines.push(`<line class="nl ${l.hear ? 'hear' : 'mesh'}${shown(a) && shown(b) ? '' : ' dim'}" data-a="${shEsc(a.id)}" data-b="${shEsc(b.id)}" x1="${pos[a.id][0].toFixed(1)}" y1="${pos[a.id][1].toFixed(1)}" x2="${pos[b.id][0].toFixed(1)}" y2="${pos[b.id][1].toFixed(1)}"/>`);
     }
     var size = { coordinator: 20, hub: 20, router: 13, bridge: 13, end: 9 };
     for (var x of nodes) {
@@ -2220,10 +2260,10 @@ export class SystemHubPanel extends HTMLElement {
       var [x2, y2] = pos[p.id];
       var mid = `${((x1 + x2) / 2).toFixed(1)},${((y1 + y2) / 2).toFixed(1)}`;
       var signal = shSignal(x);
-      var tone = x.silent ? 'gone' : net === 'matter' ? (p.hub === 'thread' || byId.get(p.parent)?.hub === 'thread' ? 'thread' : p.role === 'hub' ? 'ip' : '') : signal?.tone || '';
+      var tone = x.silent ? 'gone' : net === 'bluetooth' && x.scanner ? (x.scanner.remote ? 'wire' : '') : net === 'matter' ? (p.hub === 'thread' || byId.get(p.parent)?.hub === 'thread' ? 'thread' : p.role === 'hub' ? 'ip' : '') : signal?.tone || '';
       var width = signal ? 1.5 + signal.level * 2.5 : 2;
       var dash = x.role === 'end' ? ' end' : '';
-      lines.push(`<polyline class="nl ${tone}${dash}${fade(x)}" data-a="${shEsc(x.id)}" data-b="${shEsc(p.id)}" style="stroke-width:${width.toFixed(1)}px" ${pos[x.id][3] ? '' : `marker-mid="url(#sh-arrow-${tone || 'n'})" `}points="${x1.toFixed(1)},${y1.toFixed(1)} ${mid} ${x2.toFixed(1)},${y2.toFixed(1)}"/>`);
+      lines.push(`<polyline class="nl ${tone}${dash}${fade(x)}" data-a="${shEsc(x.id)}" data-b="${shEsc(p.id)}" style="stroke-width:${width.toFixed(1)}px" ${pos[x.id][3] ? '' : `marker-mid="url(#sh-arrow-${tone === 'wire' ? 'n' : tone || 'n'})" `}points="${x1.toFixed(1)},${y1.toFixed(1)} ${mid} ${x2.toFixed(1)},${y2.toFixed(1)}"/>`);
     }
     // For the pointer over a node: its neighbours (parent, children, mesh) and its details
     var adj = new Map(nodes.map((z) => [z.id, new Set([z.id])]));
@@ -2240,7 +2280,8 @@ export class SystemHubPanel extends HTMLElement {
         var parent = byId.get(z.parent);
         var heard = z.row?.last_heard || z.seen;
         var facts = [
-          [this._t('sl_net_role'), this._t(roles[z.role])],
+          [this._t('sl_net_role'), this._t(this._slRole(z) || roles[z.role])],
+          [this._t('sl_net_scan'), this._slScanner(z)],
           [this._t('sl_net_status'), z.silent ? this._t('sl_silent') + (heard ? ` · ${this._rel(heard)}` : '') : heard ? this._t('sl_heard', { when: this._rel(heard) }) : ''],
           ['LQI', z.lqi ?? ''],
           ['RSSI', z.rssi !== null && z.rssi !== undefined ? `${z.rssi} dBm` : ''],
@@ -2272,7 +2313,7 @@ export class SystemHubPanel extends HTMLElement {
       dots.push(`<g class="${cls}" data-action="sl_pick" data-node="${shEsc(y.id)}" ${at}><title>${shEsc([name, y.area].filter(Boolean).join(' · '))}</title><g class="nz" transform="scale(${unit})">${shape}</g></g>`);
       if (labels || y.id === sel || hit) {
         var text = name.length > 24 ? `${name.slice(0, 23)}…` : name;
-        var sub = y.silent && y.row?.last_heard ? `${this._t('sl_silent')} · ${this._rel(y.row.last_heard)}` : y.area || '';
+        var sub = y.silent && (y.row?.last_heard || (y.hears && y.seen)) ? `${this._t('sl_silent')} · ${this._rel(y.row?.last_heard || y.seen)}` : y.note || y.area || '';
         // A device's name on its right; the coordinator's or a network's centred under it, clear of its neighbours
         var under = y.role === 'coordinator' || y.role === 'hub';
         var left = !under && pos[y.id][2] === -1;
@@ -2289,9 +2330,10 @@ export class SystemHubPanel extends HTMLElement {
       ${tool('sl_only', 'mdi:access-point-off', this._t('sl_net_only'), Boolean(this._slOnly))}</div>`;
     var search = `<div class="nsearch"><ha-icon icon="mdi:magnify"></ha-icon><input type="search" data-draft="sl_search" value="${shEsc(this._draft.sl_search || '')}" placeholder="${shEsc(this._t('sl_net_search'))}" aria-label="${shEsc(this._t('sl_net_search'))}"></div>`;
     var key = (cls, label) => `<span><i class="nd ${cls}"></i>${shEsc(label)}</span>`;
-    var legend = `<div class="nlegend">${net === 'matter' ? key('thread sq', 'Thread') + key('ip sq', this._t('sl_net_ip')) : key('coordinator sq', this._t('sl_role_coordinator'))}
-      ${key('router', this._t('sl_role_router'))}${key('end', this._t('sl_role_end'))}${key('silent', this._t('sl_silent'))}
-      ${net === 'zigbee' || net === 'zwave' ? `<span class="nlq">${shEsc(this._t('sl_net_legend'))}</span>` : ''}</div>`;
+    var bt = net === 'bluetooth';
+    var legend = `<div class="nlegend">${net === 'matter' ? key('thread sq', 'Thread') + key('ip sq', this._t('sl_net_ip')) : key('coordinator sq', this._t(bt ? 'sl_role_hub_ha' : 'sl_role_coordinator'))}
+      ${key('router', this._t(bt ? 'sl_net_scan' : 'sl_role_router'))}${key('end', this._t(bt ? 'sl_role_device' : 'sl_role_end'))}${key('silent', this._t('sl_silent'))}
+      ${net === 'zigbee' || net === 'zwave' || bt ? `<span class="nlq">${shEsc(this._t(bt ? 'sl_net_bt_legend' : 'sl_net_legend'))}</span>` : ''}</div>`;
     return `<ha-card class="nmap">${search}${tools}<div class="ntip" hidden></div>
       <svg class="nsvg" data-net="${net}" viewBox="${box.map((v) => v.toFixed(1)).join(' ')}" role="img" aria-label="${shEsc(this._t('sl_net_map'))}">
         <defs>${['n', 'good', 'warn', 'bad', 'thread', 'ip', 'gone'].map((t) => `<marker id="sh-arrow-${t}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="${(3 * unit).toFixed(2)}" markerHeight="${(3 * unit).toFixed(2)}" orient="auto"><path class="na ${t}" d="M0,0 L10,5 L0,10 z"/></marker>`).join('')}</defs>
@@ -2428,11 +2470,40 @@ export class SystemHubPanel extends HTMLElement {
     return out.join('') || `<div class="empty">${shEsc(this._t('sl_net_empty'))}</div>`;
   }
 
+  // Who hears whom (Bluetooth): a row per device, the silent first, a column per scanner with the RSSI it hears the
+  // device at, the one Home Assistant uses outlined; a row picks the device on the map
+  _slBtGrid(nodes, sel, shown) {
+    var scanners = nodes.filter((x) => x.scanner);
+    var devices = nodes.filter((x) => x.hears && shown(x)).sort((a, b) => b.silent - a.silent || a.name.localeCompare(b.name));
+    if (!devices.length) return `<div class="empty">${shEsc(this._t('sl_net_empty'))}</div>`;
+    var tones = { good: 'var(--tone-good)', warn: 'var(--tone-warn)', bad: 'var(--tone-bad)' };
+    var head = scanners.map((x) => `<th>${shEsc(this._slName(x))}<span class="s">${shEsc(this._slScanner(x))}</span></th>`).join('');
+    var rows = devices
+      .map((d) => {
+        var by = new Map(d.hears.map((h) => [h.source, h]));
+        var cells = scanners
+          .map((x) => {
+            var h = by.get(x.id);
+            if (!h) return '<td><span class="none">—</span></td>';
+            var tone = shSignal({ rssi: h.rssi })?.tone || '';
+            return `<td><span class="cell${x.id === d.parent && !d.silent ? ' best' : ''}" style="--tone:${tones[tone] || 'var(--secondary-text-color)'}">${shEsc(String(h.rssi))}</span></td>`;
+          })
+          .join('');
+        var sub = [d.area, d.maker, d.connected ? this._t('sl_net_connected') : ''].filter(Boolean).join(' · ');
+        var heard = d.seen ? this._rel(d.seen) : '—';
+        return `<tr class="${d.silent ? 'silent' : ''}${d.id === sel ? ' sel' : ''}" data-action="sl_pick" data-node="${shEsc(d.id)}" aria-selected="${d.id === sel}">
+          <td><div class="n">${shEsc(d.name)}</div>${sub ? `<div class="s">${shEsc(sub)}</div>` : ''}</td>${cells}<td>${shEsc(heard)}</td></tr>`;
+      })
+      .join('');
+    return `<div class="btgrid"><table><thead><tr><th>${shEsc(this._t('sl_role_device'))}</th>${head}<th>${shEsc(this._t('sl_net_grid_last'))}</th></tr></thead><tbody>${rows}</tbody></table>
+      <span class="msg slhint">${shEsc(this._t('sl_net_grid_hint'))}</span></div>`;
+  }
+
   // The device picked: its role, its room, when it was last heard, its parent and link, its battery; its page, Ignore
   _slDetail(n, byId) {
     if (!n) return '';
     var row = n.row;
-    var role = { coordinator: 'sl_role_coordinator', hub: 'sl_role_hub', router: 'sl_role_router', bridge: 'sl_role_bridge', end: 'sl_role_end' }[n.role];
+    var role = this._slRole(n);
     var parent = byId.get(n.parent);
     var heard = row
       ? row.unavailable
@@ -2443,7 +2514,7 @@ export class SystemHubPanel extends HTMLElement {
         : '';
     var power = row?.battery ? (row.level === null || row.level === undefined ? this._t('sl_battery_unknown') : this._t('sl_battery', { n: row.level })) : '';
     var via = parent && n.role !== 'hub' ? this._t('sl_net_via', { name: this._slName(parent) }) + (shSignal(n) ? ` (${shSignal(n).text})` : '') : '';
-    var bits = [this._t(role), row?.area, heard, via, power].filter(Boolean).join(' · ');
+    var bits = [this._t(role), row?.area || n.area, this._slScanner(n), heard, via, n.connected ? this._t('sl_net_connected') : '', power].filter(Boolean).join(' · ');
     var open = n.device_id ? `<a class="act quiet" href="/config/devices/device/${encodeURIComponent(n.device_id)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${shEsc(this._t('open_device'))}</a>` : '';
     var ignore = row ? this._button('sl_ignore', 'mdi:eye-off-outline', this._t('sl_ignore'), { quiet: true, data: { device: row.device_id, name: row.name }, busy: this._busy[`sl_ignore:${row.device_id}`] }) : '';
     return `<ha-card class="ndetail${n.silent ? ' silent' : ''}"><div class="who"><div class="n">${shEsc(this._slName(n))}</div><div class="s">${shEsc(bits)}</div></div>

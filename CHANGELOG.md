@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.18.0 - 2026-11-29
+
+### Features
+- **Silent devices, Bluetooth network**: a new view beside Zigbee, Z-Wave and Matter, offered when Bluetooth is loaded. Home Assistant and its scanners (its adapters and its Bluetooth proxies, Home Assistant merged with its adapter when that is the one scanner), each with its scan mode and connection slots in use; every Bluetooth device of the device registry under the scanner Home Assistant uses for it, its link coloured by its RSSI, dotted lines to the other scanners that hear it, the devices Home Assistant no longer counts present in red (its own delay, set by each device's advertising interval: a sensor whose reading does not change stays heard) and the addresses heard that are no device only counted. **Who hears whom** (in place of the list by router) gives a row per device and a column per scanner with the RSSI it hears it at, the scanner Home Assistant uses outlined — where a proxy is missing shows at a glance. Read from Home Assistant's Bluetooth integration when the view is shown, with the WebSocket command `system_hub/silent_bluetooth`; nothing stored, nothing subscribed to.
+
 ## 3.17.0 - 2026-11-29
 
 ### Features

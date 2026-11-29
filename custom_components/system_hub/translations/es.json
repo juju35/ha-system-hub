@@ -2019,7 +2019,25 @@
         "pg_remove": "Quitar",
         "pk_this": "Seleccionar esta carpeta",
         "panel_outdated": "System Hub se actualizó a {version} mientras esta página estaba abierta: recárgala para usar el nuevo panel.",
-        "panel_reload": "Recargar la página"
+        "panel_reload": "Recargar la página",
+        "sl_view_bluetooth": "Red Bluetooth",
+        "sl_net_bluetooth_hint": "Bluetooth no tiene malla: cada dispositivo cuelga del escáner que Home Assistant usa para él, las líneas punteadas van a los otros escáneres que lo oyen; un proxy llega a Home Assistant por la red.",
+        "sl_role_adapter": "Adaptador Bluetooth",
+        "sl_role_proxy": "Proxy Bluetooth",
+        "sl_role_device": "Dispositivo",
+        "sl_role_hub_ha": "Home Assistant",
+        "sl_net_bt_legend": "Cada enlace apunta al escáner que usa Home Assistant: verde por encima de −70 dBm, ámbar hasta −80, rojo por debajo, más grueso cuanto más fuerte; punteado: los otros escáneres que oyen el dispositivo",
+        "sl_net_scanners": "{n} escáneres",
+        "sl_net_unknown": "{n} emisores desconocidos",
+        "sl_net_slots": "{used}/{total} ranuras",
+        "sl_net_active": "activo",
+        "sl_net_passive": "pasivo",
+        "sl_net_connected": "conectado",
+        "sl_net_offline": "sin conexión",
+        "sl_net_scan": "Escáner",
+        "sl_net_grid": "Quién oye a quién",
+        "sl_net_grid_last": "Última señal",
+        "sl_net_grid_hint": "RSSI en dBm: verde por encima de −70, ámbar hasta −80, rojo por debajo; recuadrado: el escáner que usa Home Assistant."
       }
     },
     "battery_type": {

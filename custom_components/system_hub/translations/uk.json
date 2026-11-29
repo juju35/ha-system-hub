@@ -2019,7 +2019,25 @@
         "pg_remove": "Прибрати",
         "pk_this": "Вибрати цю теку",
         "panel_outdated": "System Hub оновлено до {version}, поки ця сторінка була відкрита: перезавантажте її, щоб використовувати нову панель.",
-        "panel_reload": "Перезавантажити сторінку"
+        "panel_reload": "Перезавантажити сторінку",
+        "sl_view_bluetooth": "Мережа Bluetooth",
+        "sl_net_bluetooth_hint": "Bluetooth не має mesh-мережі: кожен пристрій прив'язаний до сканера, який Home Assistant для нього використовує, пунктир веде до інших сканерів, що його чують; проксі зв'язується з Home Assistant через мережу.",
+        "sl_role_adapter": "Адаптер Bluetooth",
+        "sl_role_proxy": "Проксі Bluetooth",
+        "sl_role_device": "Пристрій",
+        "sl_role_hub_ha": "Home Assistant",
+        "sl_net_bt_legend": "Кожен зв'язок вказує на сканер, який використовує Home Assistant: зелений вище −70 dBm, жовтий до −80, червоний нижче, товщий за сильнішого сигналу; пунктир: інші сканери, що чують пристрій",
+        "sl_net_scanners": "Сканерів: {n}",
+        "sl_net_unknown": "Невідомих передавачів: {n}",
+        "sl_net_slots": "Слотів: {used}/{total}",
+        "sl_net_active": "активний",
+        "sl_net_passive": "пасивний",
+        "sl_net_connected": "під'єднано",
+        "sl_net_offline": "не в мережі",
+        "sl_net_scan": "Сканер",
+        "sl_net_grid": "Хто кого чує",
+        "sl_net_grid_last": "Останній сигнал",
+        "sl_net_grid_hint": "RSSI у dBm: зелений вище −70, жовтий до −80, червоний нижче; у рамці: сканер, який використовує Home Assistant."
       }
     },
     "battery_type": {

@@ -31,8 +31,8 @@ const context = {
   clearTimeout() {},
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shNetLayout };`, context);
-const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shNetLayout } = context.panel;
+vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shNetLayout };`, context);
+const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shNetLayout } = context.panel;
 
 // The strings as Home Assistant's localize returns them from the integration's English translations
 function localize(key, vars = {}) {
@@ -2451,4 +2451,81 @@ test('a panel loaded before an update offers to reload the page', () => {
   assert.match(html, /class="note warn shstale"/);
   assert.match(html, /99\.0\.0/);
   assert.match(html, /data-action="page_reload"/);
+});
+
+test('silent devices networks: Bluetooth from System Hub, each device under the scanner Home Assistant uses', async () => {
+  const ago = (min) => new Date(Date.now() - min * 60000).toISOString();
+  const reg = [
+    { id: 'px', name: 'living-room-proxy', connections: [['mac', '11:11:11:11:11:11'], ['bluetooth', 'aa:aa:aa:aa:aa:01']] },
+    { id: 'b1', name: 'Kitchen thermometer', connections: [['bluetooth', 'cc:00:00:00:00:01']] },
+    { id: 'b2', name_by_user: 'Curtain', name: 'WoCurtain', connections: [['bluetooth', 'cc:00:00:00:00:02']] },
+    { id: 'b3', name: 'Shed door', connections: [['bluetooth', 'cc:00:00:00:00:03']] },
+    { id: 'b4', name: 'Old tag', connections: [['bluetooth', 'cc:00:00:00:00:04']] },
+    { id: 'z', name: 'Zigbee plug', identifiers: [['zha', 'x']] },
+  ];
+  const data = {
+    available: true,
+    unknown: 12,
+    scanners: [
+      { source: '00:00:00:00:00:A0', name: 'hci0 (00:00:00:00:00:A0)', adapter: 'hci0', scanner_type: 'usb', mode: 'active', slots: 5, free: 5, allocated: [], online: true },
+      { source: 'AA:AA:AA:AA:AA:01', name: 'living-room-proxy', scanner_type: 'remote', mode: 'active', slots: 3, free: 2, allocated: ['CC:00:00:00:00:02'], online: true },
+    ],
+    devices: [
+      // Its reading unchanged for 20 minutes, still present for Home Assistant (#4 of ha-bluetooth-card): heard
+      { address: 'CC:00:00:00:00:01', source: '00:00:00:00:00:A0', rssi: -61, last_seen: ago(20), present: true, hears: [{ source: '00:00:00:00:00:A0', rssi: -61 }, { source: 'AA:AA:AA:AA:AA:01', rssi: -78 }] },
+      { address: 'CC:00:00:00:00:02', source: 'AA:AA:AA:AA:AA:01', rssi: -58, last_seen: ago(0), hears: [{ source: 'AA:AA:AA:AA:AA:01', rssi: -58 }] },
+      { address: 'CC:00:00:00:00:03', source: 'AA:AA:AA:AA:AA:01', rssi: -91, last_seen: ago(180), present: false, hears: [{ source: 'AA:AA:AA:AA:AA:01', rssi: -91 }] },
+    ],
+  };
+  const graph = shBluetoothGraph(data, reg);
+  const node = (id) => graph.nodes.find((n) => n.id === id);
+  // An adapter and a proxy: Home Assistant the root, each scanner a branch; the proxy's registry device is no device
+  assert.deepEqual([node('ha').role, node('ha').name], ['coordinator', 'Home Assistant']);
+  assert.deepEqual([node('00:00:00:00:00:A0').role, node('00:00:00:00:00:A0').name, node('00:00:00:00:00:A0').scanner.remote], ['router', 'hci0', false]);
+  assert.deepEqual([node('AA:AA:AA:AA:AA:01').role, node('AA:AA:AA:AA:AA:01').parent, node('AA:AA:AA:AA:AA:01').device_id], ['router', 'ha', 'px']);
+  assert.deepEqual({ ...node('AA:AA:AA:AA:AA:01').scanner.slots }, { used: 1, total: 3 });
+  assert.equal(graph.nodes.filter((n) => n.role === 'end').length, 4);
+  // A device under the scanner Home Assistant uses, the other scanner as a link
+  assert.deepEqual([node('CC:00:00:00:00:01').parent, node('CC:00:00:00:00:01').rssi, node('CC:00:00:00:00:01').available], ['00:00:00:00:00:A0', -61, true]);
+  assert.deepEqual(JSON.parse(JSON.stringify(graph.links.map((l) => [l.a, l.b, l.hear]))), [['CC:00:00:00:00:01', 'AA:AA:AA:AA:AA:01', true]]);
+  assert.equal(node('CC:00:00:00:00:02').connected, true);
+  // Gone for Home Assistant, or no more heard: not available
+  assert.equal(node('CC:00:00:00:00:03').available, false);
+  assert.deepEqual([node('CC:00:00:00:00:04').available, node('CC:00:00:00:00:04').parent], [false, 'ha']);
+  assert.equal(graph.unknown, 12);
+  // Its adapter the one scanner: Home Assistant itself, its devices round it
+  const one = shBluetoothGraph({ scanners: [data.scanners[0]], devices: [data.devices[0]] }, reg.filter((d) => d.id !== 'px'));
+  assert.deepEqual(JSON.parse(JSON.stringify(one.nodes.map((n) => [n.id, n.role, n.parent]))), [['00:00:00:00:00:A0', 'coordinator', null], ['CC:00:00:00:00:01', 'end', '00:00:00:00:00:A0'], ['CC:00:00:00:00:02', 'end', '00:00:00:00:00:A0'], ['CC:00:00:00:00:03', 'end', '00:00:00:00:00:A0'], ['CC:00:00:00:00:04', 'end', '00:00:00:00:00:A0']]);
+  assert.equal(one.nodes[0].name, 'Home Assistant');
+
+  // The panel: the view offered with Bluetooth loaded, read through System Hub when shown
+  const state = { loaded: true, modules: ['silent'], tabs: ['silent'], silent: { tracked: 0, ignored: 0, integrations: [], devices: [] } };
+  const p = panel(state, 'silent');
+  p._hass.config = { components: ['bluetooth'] };
+  p._hass.callWS = async (msg) => (msg.type === 'config/device_registry/list' ? reg : msg.type === 'system_hub/silent_bluetooth' ? data : state);
+  p._render = () => {};
+  p._content();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.match(p._content(), /data-action="sl_view" data-view="bluetooth"/);
+  p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'sl_view', view: 'bluetooth' } } : null) } });
+  p._content();
+  await new Promise((resolve) => setImmediate(resolve));
+  let html = p._content();
+  assert.match(html, /2 scanners[\s\S]*?12 unknown advertisers/);
+  assert.match(html, /<line class="nl hear" data-a="CC:00:00:00:00:01" data-b="AA:AA:AA:AA:AA:01"/);
+  assert.match(html, /<polyline class="nl wire" data-a="AA:AA:AA:AA:AA:01"/);
+  assert.match(html, /<text class="sub"[^>]*>active · 1\/3 slots<\/text>/);
+  assert.match(html, /class="nn end silent" data-action="sl_pick" data-node="CC:00:00:00:00:03"/);
+  assert.match(html, /Who hears whom/);
+  assert.match(p._slHover.tips.get('AA:AA:AA:AA:AA:01'), /Role<\/span>Bluetooth proxy[\s\S]*?Scanner<\/span>active · 1\/3 slots/);
+  // Who hears whom: a row per device, the silent first, the scanner Home Assistant uses outlined
+  p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'sl_tree' } } : null) } });
+  html = p._content();
+  assert.match(html, /<th>hci0<span class="s">active · 0\/5 slots<\/span><\/th><th>living-room-proxy<span class="s">active · 1\/3 slots<\/span><\/th>/);
+  assert.match(html, /<tr class="silent" data-action="sl_pick" data-node="CC:00:00:00:00:04"[\s\S]*?<tr class="silent" data-action="sl_pick" data-node="CC:00:00:00:00:03"/);
+  assert.match(html, /data-node="CC:00:00:00:00:01"[\s\S]*?<span class="cell best"[^>]*>-61<\/span>[\s\S]*?<span class="cell"[^>]*>-78<\/span>/);
+  // Picked: a Bluetooth device, the scanner it goes through and its RSSI
+  p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'sl_pick', node: 'CC:00:00:00:00:02' } } : null) } });
+  html = p._content();
+  assert.match(html, /ndetail[\s\S]*?Device · heard [^·]+ · via living-room-proxy \(-58 dBm\) · connected/);
 });

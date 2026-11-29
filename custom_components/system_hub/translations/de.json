@@ -2019,7 +2019,25 @@
         "pg_remove": "Entfernen",
         "pk_this": "Diesen Ordner wählen",
         "panel_outdated": "System Hub wurde auf {version} aktualisiert, während diese Seite geöffnet war: Laden Sie sie neu, um das neue Panel zu verwenden.",
-        "panel_reload": "Seite neu laden"
+        "panel_reload": "Seite neu laden",
+        "sl_view_bluetooth": "Bluetooth-Netzwerk",
+        "sl_net_bluetooth_hint": "Bluetooth hat kein Mesh: Jedes Gerät hängt am Scanner, den Home Assistant dafür nutzt, die gepunkteten Linien führen zu den anderen Scannern, die es hören; ein Proxy erreicht Home Assistant über das Netzwerk.",
+        "sl_role_adapter": "Bluetooth-Adapter",
+        "sl_role_proxy": "Bluetooth-Proxy",
+        "sl_role_device": "Gerät",
+        "sl_role_hub_ha": "Home Assistant",
+        "sl_net_bt_legend": "Jede Verbindung zeigt auf den Scanner, den Home Assistant nutzt: grün über −70 dBm, gelb bis −80, rot darunter, dicker wenn stärker; gepunktet: die anderen Scanner, die das Gerät hören",
+        "sl_net_scanners": "{n} Scanner",
+        "sl_net_unknown": "{n} unbekannte Sender",
+        "sl_net_slots": "{used}/{total} Slots",
+        "sl_net_active": "aktiv",
+        "sl_net_passive": "passiv",
+        "sl_net_connected": "verbunden",
+        "sl_net_offline": "offline",
+        "sl_net_scan": "Scanner",
+        "sl_net_grid": "Wer hört wen",
+        "sl_net_grid_last": "Zuletzt gehört",
+        "sl_net_grid_hint": "RSSI in dBm: grün über −70, gelb bis −80, rot darunter; umrandet: der von Home Assistant genutzte Scanner."
       }
     },
     "battery_type": {
