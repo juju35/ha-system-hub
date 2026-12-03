@@ -1,11 +1,13 @@
 # ha-system-hub
 
+<!-- ha-marketplace:exclude-start -->
 [![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![HACS Validation](https://github.com/juju35/ha-system-hub/actions/workflows/hacs.yml/badge.svg)](https://github.com/juju35/ha-system-hub/actions/workflows/hacs.yml)
 [![Validate](https://github.com/juju35/ha-system-hub/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-system-hub/actions/workflows/validate.yml)
 [![Lint](https://github.com/juju35/ha-system-hub/actions/workflows/lint.yml/badge.svg)](https://github.com/juju35/ha-system-hub/actions/workflows/lint.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-system-hub/blob/main/LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
+<!-- ha-marketplace:exclude-end -->
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/custom_components/system_hub/brand/icon.png" alt="System Hub" width="120"></p>
 
@@ -84,6 +86,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
 - The **Resources** tab and the System Monitor cards need the [System Monitor](https://www.home-assistant.io/integrations/systemmonitor/) integration, with the sensors you want enabled (see [System Monitor](#system-monitor))
 - The **Versioning** module needs a Git repository (see [Versioning](#versioning))
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Via the Marketplace (recommended)
@@ -106,6 +109,7 @@ Before Home Assistant 2026.11, add it the same way as a custom repository of HAC
 ### Manual
 
 Copy `custom_components/system_hub/` to `/config/custom_components/system_hub/`, then restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
