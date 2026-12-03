@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.18.2 - 2026-12-03
+
+### Maintenance
+- README reorganised and simplified: features by panel group, one table of the modules, a reference section per module (settings, entities, actions, events), the options common to every card in one table and one short section per card.
+
 ## 3.18.1 - 2026-11-29
 
 ### Fixes
