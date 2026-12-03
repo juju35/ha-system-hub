@@ -31,4 +31,3 @@ Add System Hub with every module turned off: nothing is monitored, and the Statu
 ## Something looks wrong
 
 Download the diagnostics (**Settings → Devices & services → System Hub → ⋮ → Download diagnostics**, secrets redacted) and [open an issue](https://github.com/juju35/ha-system-hub/issues) with it.
-
