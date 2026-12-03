@@ -97,11 +97,11 @@ jobs:
           body_path: notes.md
           make_latest: true
 
-  # The user guide (docs/) follows each release: GitHub Pages is redeployed from the released commit.
-  docs:
+  # Each release republishes the user guide (pages.yml), so the online guide always matches the latest version.
+  guide:
     needs: release
     if: ${{ needs.release.outputs.published == 'true' }}
-    uses: ./.github/workflows/docs.yml
+    uses: ./.github/workflows/pages.yml
     permissions:
       contents: read
       pages: write
