@@ -15,7 +15,7 @@
 
 Home Assistant integration that looks after your Home Assistant in one admin panel: resources, containers, database, security, logs, updates, backups, unavailable integrations, silent devices, batteries, Git versioning of the configuration and leftover entities. Each feature is a **module** you turn on or off, and each module comes with its own Lovelace card.
 
-<p align="center"><a href="https://juju35.github.io/ha-system-hub/"><img src="https://img.shields.io/badge/📖%20User%20guide-Get%20started%20in%2010%20minutes-03a9f4?style=for-the-badge" alt="User guide: get started in 10 minutes" height="36"></a></p>
+<p align="center"><a href="https://juju35.github.io/ha-system-hub/"><img src="https://img.shields.io/badge/User%20guide-Get%20started%20in%2010%20minutes-03a9f4?style=for-the-badge&logo=bookstack&logoColor=white" alt="User guide: get started in 10 minutes" height="36"></a></p>
 
 > [!TIP]
 > **New to System Hub?** The [user guide](https://juju35.github.io/ha-system-hub/) walks you through the install, the choice of modules, the panel and the everyday tasks. This README is the full reference.

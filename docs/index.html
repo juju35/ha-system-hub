@@ -57,7 +57,8 @@
   }
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 72px; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 106px; }
+@media (max-width: 900px) { html { scroll-padding-top: 160px; } }
 body {
   margin: 0; background: var(--primary-background-color); color: var(--primary-text-color);
   font: 400 15px/1.55 var(--font); -webkit-font-smoothing: antialiased;
@@ -297,7 +298,7 @@ footer .bmc img { height: 40px; width: auto; margin: 12px auto 0; }
 
     <section class="ha-card" id="install">
       <h2><span class="pastille"><svg class="i"><use href="#mdiDownload"/></svg></span>1 · Install</h2>
-      <p>You need Home Assistant <b>2024.12</b> or newer (<b>2026.11</b> for the Updates module).</p>
+      <p>You need Home Assistant <b>2024.12</b> or newer (<b>2026.11</b> for the Marketplace and the Updates module; before it, add the repository as a <b>HACS</b> custom repository, Type: Integration).</p>
       <ol class="steps">
         <li><b>Add the repository</b> to the Marketplace: <a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&amp;repository=ha-system-hub&amp;category=integration">open it in your Home Assistant</a>, or go to <b>Settings → Marketplace → Add from link</b> and paste <code>https://github.com/juju35/ha-system-hub</code> (Type: <b>Integration</b>).</li>
         <li><b>Install</b> System Hub, then <b>restart</b> Home Assistant.</li>
@@ -360,7 +361,7 @@ footer .bmc img { height: 40px; width: auto; margin: 12px auto 0; }
         <div>
           <ol class="steps">
             <li>Open <b>Maintenance → Updates</b>: Home Assistant, add-ons, firmware and Marketplace repositories are listed together.</li>
-            <li>Tick <b>Back up before installing</b> if you want a safety net (set it once in <b>Settings → Updates ⚙</b>).</li>
+            <li>Keep <b>Back up before installing</b> ticked in the confirmation for a safety net (tick <b>Back up before installing updates</b> in <b>Settings → Updates ⚙</b> to have it by default).</li>
             <li>Click <b>Update all</b>: each update installs in turn, Home Assistant Core last, with its progress shown.</li>
           </ol>
           <p class="muted">The Marketplace is checked on the server every 24 h; <b>Check for updates</b> checks now.</p>
