@@ -8,6 +8,11 @@
 ### Fixes
 - The devices of the further Versioning repositories no longer read the module device's info like a dictionary, deprecated by Home Assistant 2026.12 and removed in 2027.12.
 
+## 3.18.2 - 2026-12-03
+
+### Maintenance
+- README reorganised and simplified: features by panel group, one table of the modules, a reference section per module (settings, entities, actions, events), the options common to every card in one table and one short section per card.
+
 ## 3.18.1 - 2026-11-29
 
 ### Fixes
