@@ -1,0 +1,34 @@
+---
+title: Troubleshooting
+order: 9
+icon: mdiLifebuoy
+subtitle: The usual questions, and what to do when something looks wrong.
+---
+
+> [!SUMMARY]
+> The usual questions, and what to do when something looks wrong.
+
+## I don't see System Hub in the sidebar
+
+The panel is for administrators only, and appears once the integration is added in **Settings → Devices & services** (installing it from the Marketplace is not enough).
+
+## The Containers module is missing
+
+It needs the Supervisor: Home Assistant OS or a Supervised installation. A Docker or Core installation has no Supervisor to read.
+
+## There is no Disk wear tile
+
+It reads the Supervisor's **Disk lifetime** sensor (Home Assistant 2026.12, Home Assistant OS or Supervised), disabled by default: enable it on the Supervisor's host device in **Settings → Devices & services**. It tells how much of the rated life of an SSD or eMMC is used, in steps of 10 %, so a new disk already shows 10 %.
+
+## The Resources tab is almost empty
+
+Add the [System Monitor](https://www.home-assistant.io/integrations/systemmonitor/) integration, then enable the sensors you want on its device: most are disabled by default.
+
+## I only want the cards
+
+Add System Hub with every module turned off: nothing is monitored, and the Status, System Monitor and Automations cards still work. Hide the sidebar entry in **Profile** if you like.
+
+## Something looks wrong
+
+Download the diagnostics (**Settings → Devices & services → System Hub → ⋮ → Download diagnostics**, secrets redacted) and [open an issue](https://github.com/juju35/ha-system-hub/issues) with it.
+

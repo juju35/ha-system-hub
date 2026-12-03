@@ -65,26 +65,26 @@ carries the new version, updated together in one commit:
   link; the public description must not mention the author's city.
 
 ## User guide (`docs/`) — keep it up to date in the same PR
-`docs/index.html` is the getting-started guide served by GitHub Pages at https://juju35.github.io/ha-system-hub/,
-linked from the top of the README. The README is the full reference; the guide is the short path for a new user.
+`docs/content/*.md` is the user guide served by GitHub Pages at https://juju35.github.io/ha-system-hub/, linked from the
+top of the README. The README is the full reference; the guide is the short path for a new user.
 - **Every PR that changes what a user sees or does updates the guide too**, in the same PR: a module, tab, setting,
   default value, button, card or card option added, renamed, removed or changed; a new requirement (Home Assistant
-  version, integration); a changed install step. Check each section: modules table (group, default), panel tour,
-  everyday-task recipes, cards, migrating, FAQ. A change with nothing to say there (internal refactor, fix of a bug
+  version, integration); a changed install step. Check each page: modules (group, default), panel, everyday tasks,
+  cards, migrating, words used, troubleshooting. A change with nothing to say there (internal refactor, fix of a bug
   the guide never described, CI) leaves it alone.
 - Same facts as the README and the code: names of the current UI (Sentinel, Updates, Versioning, Cleanup), defaults
   read from the code, never invented.
-- Keep its look: the showcase site's tokens (ha-neutral greys, accent `#03a9f4`), the 90 px illustrated header,
-  tinted pastilles, cards and tiles, buttons never filled, light/dark. One self-contained file: inline CSS and JS,
-  MDI icons as `<symbol>`s in the sprite at the top of `<body>` (add the path of a new icon from `@mdi/js`).
-- Screenshots only as `https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/<file>` with the light
-  `shot-light` / dark `shot-dark` pair; never a capture that `screenshots/` doesn't have (the guide doesn't count
-  for `check_screenshots.py`, so a capture shown only here must still be shown in the README).
+- Built with Astro (`cd docs && npm ci && npm run build`, into `docs/dist/`, not committed), with the layout shared by
+  every ha-* user guide (`docs/src/`, shared: change only `docs/guide.config.mjs` and `docs/content/` here; see
+  `docs/README.md` for the front matter and the Markdown it understands).
+- Each page opens with `> [!SUMMARY]` (in short), each feature gets a `> [!EXAMPLE]`; callouts `> [!TIP]` /
+  `> [!NOTE]` / `> [!WARNING]`; captures `![alt](shot:<name>|<width>)` (the `-dark` twin switched with the theme),
+  never a capture that `screenshots/` doesn't have (a capture shown in the guide must still be shown in the README).
 - English only, short steps, no option reference tables (link to the README section instead).
-- Check it renders (desktop and a 390 px phone, light and dark) before pushing; a guide-only change is `docs:`, no bump.
-- **Deployment is automatic**: the `docs` job of `release.yml` calls `docs.yml`, which deploys `docs/` to Pages after
-  each published release, so the guide online follows the latest release. Run `gh workflow run docs.yml` to deploy
-  a guide fix without a release.
+- Check it renders (`npm run dev`: desktop and a 390 px phone, light and dark) before pushing; a guide-only change is
+  `docs:`, no bump.
+- **Deployment is automatic**: `pages.yml` deploys the guide at each merge on `main` that touches `docs/`, and the
+  `guide` job of `release.yml` calls it after each published release. Run `gh workflow run pages.yml` to deploy by hand.
 
 ## Supported integrations
 This builds on other Home Assistant integrations, so keep the `## Supported integrations` section (title verbatim) listing the HA integrations it works on top of, with a link to each.
