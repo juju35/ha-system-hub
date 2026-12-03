@@ -1502,6 +1502,7 @@
         "uptime_for": "Oppetid",
         "ip_address": "IP-adresse",
         "database": "Database",
+        "disk_wear": "Diskslid",
         "last_backup": "Seneste backup",
         "next_backup": "Næste backup",
         "backing_up": "Laver backup…",

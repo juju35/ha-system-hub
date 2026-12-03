@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.19.0 - 2026-12-03
+
+### Features
+- **System, Disk wear**: a tile with the share of the rated life of the host's disk (SSD / eMMC) already used, from the Supervisor sensor Home Assistant 2026.12 adds (*Disk life time*, off by default: enable it on the Supervisor's host device). Orange from 80 %, red from 90 %; a click opens the sensor.
+
+### Fixes
+- The devices of the further Versioning repositories no longer read the module device's info like a dictionary, deprecated by Home Assistant 2026.12 and removed in 2027.12.
+
 ## 3.18.1 - 2026-11-29
 
 ### Fixes

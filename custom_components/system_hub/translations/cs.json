@@ -1502,6 +1502,7 @@
         "uptime_for": "Doba provozu",
         "ip_address": "IP adresa",
         "database": "Databáze",
+        "disk_wear": "Opotřebení disku",
         "last_backup": "Poslední záloha",
         "next_backup": "Další záloha",
         "backing_up": "Zálohuje se…",

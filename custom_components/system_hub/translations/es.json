@@ -1502,6 +1502,7 @@
         "uptime_for": "Tiempo activo",
         "ip_address": "Dirección IP",
         "database": "Base de datos",
+        "disk_wear": "Desgaste del disco",
         "last_backup": "Última copia de seguridad",
         "next_backup": "Próxima copia de seguridad",
         "backing_up": "Copia en curso…",

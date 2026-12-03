@@ -19,7 +19,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.util import dt as dt_util
 
 from ..const import DOMAIN, MODULE_GIT_SYNC
-from ..entity import SystemHubEntity, unique_id
+from ..entity import SystemHubEntity, service_device_fields, unique_id
 from .const import STATUSES
 from .coordinator import GitSyncCoordinator, GitSyncData
 from .git import truncate_files
@@ -44,9 +44,7 @@ class GitSyncEntity(SystemHubEntity):
                 identifiers={(DOMAIN, device_key(entry_id, repo_id))},
                 translation_key="git_sync_repository",
                 translation_placeholders={"repository": coordinator.title},
-                manufacturer=self._attr_device_info["manufacturer"],
-                entry_type=self._attr_device_info["entry_type"],
-                configuration_url=self._attr_device_info["configuration_url"],
+                **service_device_fields(),
             )
 
     @property

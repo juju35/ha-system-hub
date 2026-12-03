@@ -1502,6 +1502,7 @@
         "uptime_for": "Czas pracy",
         "ip_address": "Adres IP",
         "database": "Baza danych",
+        "disk_wear": "Zużycie dysku",
         "last_backup": "Ostatnia kopia zapasowa",
         "next_backup": "Następna kopia zapasowa",
         "backing_up": "Tworzenie kopii…",

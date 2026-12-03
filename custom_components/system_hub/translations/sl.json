@@ -1502,6 +1502,7 @@
         "uptime_for": "Čas delovanja",
         "ip_address": "Naslov IP",
         "database": "Baza podatkov",
+        "disk_wear": "Obraba diska",
         "last_backup": "Zadnja varnostna kopija",
         "next_backup": "Naslednja varnostna kopija",
         "backing_up": "Varnostno kopiranje…",

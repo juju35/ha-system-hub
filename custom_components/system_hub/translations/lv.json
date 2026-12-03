@@ -1502,6 +1502,7 @@
         "uptime_for": "Darbības laiks",
         "ip_address": "IP adrese",
         "database": "Datubāze",
+        "disk_wear": "Diska nolietojums",
         "last_backup": "Pēdējā rezerves kopija",
         "next_backup": "Nākamā rezerves kopija",
         "backing_up": "Notiek dublēšana…",

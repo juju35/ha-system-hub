@@ -1502,6 +1502,7 @@
         "uptime_for": "Üzemidő",
         "ip_address": "IP-cím",
         "database": "Adatbázis",
+        "disk_wear": "Lemezkopás",
         "last_backup": "Utolsó biztonsági mentés",
         "next_backup": "Következő biztonsági mentés",
         "backing_up": "Mentés folyamatban…",

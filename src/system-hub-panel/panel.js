@@ -1328,6 +1328,12 @@ export class SystemHubPanel extends HTMLElement {
       var mb = shNum(db.state);
       tiles.push(this._tile('mdi:database-outline', mb === null ? '—' : `<b>${mb < 10 ? mb.toFixed(1) : Math.round(mb)}</b>${shEsc(db.unit || 'MB')}`, this._t('database'), '', { entity: db.entity_id }));
     }
+    // The wear of the host's disk, from the Supervisor (its share of the rated life used): orange from 80 %, red from 90 %
+    var wear = one('disk_wear');
+    if (wear) {
+      var used = shNum(wear.state);
+      tiles.push(this._tile('mdi:harddisk', used === null ? '—' : `<b>${Math.round(used)}</b>%`, this._t('disk_wear'), shTone(used, 80, 90), { entity: wear.entity_id }));
+    }
     // Automatic backups (the Backup integration): the last one, orange after 2 days, red after 7 or when the last attempt
     // failed; the next one, or "Backing up…"
     var lastOk = one('backup_last_successful_automatic_backup');

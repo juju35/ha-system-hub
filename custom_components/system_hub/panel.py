@@ -233,6 +233,9 @@ def _key(hass: HomeAssistant, item: er.RegistryEntry) -> str | None:
         key = item.translation_key or ("last_boot" if last_boot else None)
         key = "last_boot" if key == "uptime" else key
         return key if key in SYSTEM_KEYS else None
+    # The Supervisor's estimate of the wear of the host's disk (SSD / eMMC, Home Assistant 2026.12, off by default)
+    if item.platform == "hassio" and item.translation_key == "disk_life_time":
+        return "disk_wear"
     if item.platform == "backup" and item.translation_key in BACKUP_KEYS:
         return f"backup_{item.translation_key}"
     # The File Size integration on the recorder's database (home-assistant_v2.db)
@@ -350,7 +353,11 @@ def _system(hass: HomeAssistant, stoppable: set[str] | None = None) -> list[dict
     registry = er.async_get(hass)
     sensors = []
     for item in sorted(registry.entities.values(), key=lambda e: e.entity_id):
-        if item.disabled_by or item.hidden_by or item.platform not in ("systemmonitor", "backup", "filesize", DOMAIN):
+        if (
+            item.disabled_by
+            or item.hidden_by
+            or item.platform not in ("systemmonitor", "backup", "filesize", "hassio", DOMAIN)
+        ):
             continue
         key = _key(hass, item)
         if key is None or (state := hass.states.get(item.entity_id)) is None:

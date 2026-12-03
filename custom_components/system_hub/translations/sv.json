@@ -1502,6 +1502,7 @@
         "uptime_for": "Drifttid",
         "ip_address": "IP-adress",
         "database": "Databas",
+        "disk_wear": "Diskslitage",
         "last_backup": "Senaste säkerhetskopia",
         "next_backup": "Nästa säkerhetskopia",
         "backing_up": "Säkerhetskopierar…",
