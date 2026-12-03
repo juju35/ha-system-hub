@@ -8,6 +8,11 @@
 ### Fixes
 - The devices of the further Versioning repositories no longer read the module device's info like a dictionary, deprecated by Home Assistant 2026.12 and removed in 2027.12.
 
+## 3.18.3 - 2026-12-03
+
+### Maintenance
+- A user guide to get started — install, choosing the modules, a tour of the panel, recipes for the everyday tasks, dashboard cards and an FAQ — at https://juju35.github.io/ha-system-hub/, linked from the top of the README.
+
 ## 3.18.2 - 2026-12-03
 
 ### Maintenance
