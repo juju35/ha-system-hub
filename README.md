@@ -67,7 +67,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
 | Integration | Used for |
 | --- | --- |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [System Monitor](https://www.home-assistant.io/integrations/systemmonitor/) | Resources tab and System Monitor cards |
-| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Supervisor](https://www.home-assistant.io/integrations/hassio/) | Containers module (Home Assistant OS and Supervised installations) |
+| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Supervisor](https://www.home-assistant.io/integrations/hassio/) | Containers module and the disk wear of the Resources tab (Home Assistant OS and Supervised installations) |
 | [Marketplace](https://www.home-assistant.io/integrations/marketplace/) | Updates module |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Backup](https://www.home-assistant.io/integrations/backup/) | Backups module |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Recorder](https://www.home-assistant.io/integrations/recorder/) (SQLite, MariaDB / MySQL or PostgreSQL) | Database module |
@@ -266,7 +266,7 @@ Each module below: what its tab shows, its settings, entities, actions and event
 
 ### Resources
 
-The **Resources** tab shows CPU, RAM, temperature and disk as rings with their last 24 hours, swap, load, network, uptime, IP address, Core and OS versions (orange with an update), database size and backups, history charts (1 h to 7 days), every disk and the processes System Monitor watches. Values turn orange then red from the thresholds of **Settings → System ⚙** (CPU 70/90 %, RAM 70/90 %, disk 80/90 %, temperature 70/85 °C, swap 50/80 %). Virtual network interfaces (Docker, `hassio`, `veth…`, bridges, tunnels, WireGuard, Tailscale) are left out.
+The **Resources** tab shows CPU, RAM, temperature and disk as rings with their last 24 hours, swap, load, network, uptime, IP address, Core and OS versions (orange with an update), database size, the wear of the host's disk (SSD / eMMC, from the Supervisor's *Disk lifetime* sensor, off by default; orange from 80 %, red from 90 %) and backups, history charts (1 h to 7 days), every disk and the processes System Monitor watches. Values turn orange then red from the thresholds of **Settings → System ⚙** (CPU 70/90 %, RAM 70/90 %, disk 80/90 %, temperature 70/85 °C, swap 50/80 %). Virtual network interfaces (Docker, `hassio`, `veth…`, bridges, tunnels, WireGuard, Tailscale) are left out.
 
 Buttons: **Reload configuration**, **Restart Home Assistant** (refused while the configuration is invalid) and, with Home Assistant OS or Supervised, **Reboot the host** — each confirmed first — next to the shortcuts chosen in **Settings → Display**.
 
