@@ -1502,6 +1502,7 @@
         "uptime_for": "Laufzeit",
         "ip_address": "IP-Adresse",
         "database": "Datenbank",
+        "disk_wear": "Datenträgerverschleiß",
         "last_backup": "Letzte Sicherung",
         "next_backup": "Nächste Sicherung",
         "backing_up": "Sicherung läuft…",

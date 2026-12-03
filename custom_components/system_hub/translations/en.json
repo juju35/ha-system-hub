@@ -1502,6 +1502,7 @@
         "uptime_for": "Uptime",
         "ip_address": "IP address",
         "database": "Database",
+        "disk_wear": "Disk wear",
         "last_backup": "Last backup",
         "next_backup": "Next backup",
         "backing_up": "Backing up…",

@@ -1502,6 +1502,7 @@
         "uptime_for": "Uptime",
         "ip_address": "IP-adres",
         "database": "Database",
+        "disk_wear": "Slijtage schijf",
         "last_backup": "Laatste back-up",
         "next_backup": "Volgende back-up",
         "backing_up": "Back-up bezig…",

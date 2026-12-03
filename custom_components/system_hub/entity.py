@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Protocol
+from typing import Any, Protocol
 
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity import Entity
@@ -17,6 +17,15 @@ class Listenable(Protocol):
 
 def unique_id(entry_id: str, module: str, key: str) -> str:
     return f"{entry_id}_{module}_{key}"
+
+
+def service_device_fields() -> dict[str, Any]:
+    """The fields every System Hub service device shares (the Visit link opens the panel's Settings tab)."""
+    return {
+        "manufacturer": "juju35",
+        "entry_type": DeviceEntryType.SERVICE,
+        "configuration_url": f"homeassistant://{PANEL_PATH}/settings",
+    }
 
 
 class SystemHubEntity(Entity):
@@ -33,10 +42,7 @@ class SystemHubEntity(Entity):
             identifiers={(DOMAIN, f"{entry_id}_{module}")},
             # Its name translated (device.<module>.name): Sentinel, Updates, Versioning, Cleanup…
             translation_key=module,
-            manufacturer="juju35",
-            entry_type=DeviceEntryType.SERVICE,
-            # "Visit" on the device page: the panel's Settings tab
-            configuration_url=f"homeassistant://{PANEL_PATH}/settings",
+            **service_device_fields(),
         )
 
     async def async_added_to_hass(self) -> None:

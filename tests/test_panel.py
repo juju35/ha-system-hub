@@ -56,6 +56,11 @@ def _system_monitor(hass: HomeAssistant) -> None:
         "sensor", "backup", "last_ok", translation_key="last_successful_automatic_backup"
     )
     hass.states.async_set(backup.entity_id, "2026-11-10T04:45:00+00:00")
+    # The Supervisor's disk wear (Home Assistant 2026.12) and another host sensor, left out
+    wear = registry.async_get_or_create("sensor", "hassio", "host_disk_life_time", translation_key="disk_life_time")
+    hass.states.async_set(wear.entity_id, "12")
+    free = registry.async_get_or_create("sensor", "hassio", "host_disk_free", translation_key="disk_free")
+    hass.states.async_set(free.entity_id, "40")
     files = MockConfigEntry(domain="filesize", data={"file_path": "/config/home-assistant_v2.db"})
     files.add_to_hass(hass)
     for key, path_entry in (("size", files),):
@@ -147,7 +152,9 @@ async def test_state_gathers_the_modules(hass: HomeAssistant, hass_ws_client) ->
         "process",
         "backup_last_successful_automatic_backup",
         "database_size",
+        "disk_wear",
     }
+    assert keys["disk_wear"]["state"] == "12"
     assert keys["process"]["state"] == "on"
     assert keys["memory_use_percent"]["state"] == "48.5"
     assert keys["memory_use_percent"]["unit"] == "%"

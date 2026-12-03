@@ -1502,6 +1502,7 @@
         "uptime_for": "Timp de funcționare",
         "ip_address": "Adresă IP",
         "database": "Bază de date",
+        "disk_wear": "Uzura discului",
         "last_backup": "Ultima copie de rezervă",
         "next_backup": "Următoarea copie de rezervă",
         "backing_up": "Se face copia…",
