@@ -124,7 +124,9 @@ class SecurityWatcher:
         data = await self._store.async_load() or {}
         since = time.time() - KEEP_SECONDS
         self.attempts = [a for a in data.get("attempts", []) if a.get("at", 0) > since]
-        self.banned = {ip: at for ip, at in (data.get("banned") or {}).items() if at > since}
+        # Bans not tracked: those recorded before are dropped too, nothing of them is kept
+        banned = (data.get("banned") or {}) if self.options[CONF_TRACK_BANS] else {}
+        self.banned = {ip: at for ip, at in banned.items() if at > since}
         self.acked = {ip: at for ip, at in (data.get("acked") or {}).items() if at > since}
         logging.getLogger(BAN_LOGGER).addHandler(self._handler)
         if self.outbound is not None:

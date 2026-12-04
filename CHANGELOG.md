@@ -3,7 +3,7 @@
 ## 3.20.0 - 2026-12-04
 
 ### Features
-- **Security**: a **Track IP bans** setting (on by default). Off, the bans of Home Assistant are neither recorded, listed in Logins nor counted as a problem; refused logins are still tracked.
+- **Security**: a **Track IP bans** setting (on by default). Off, the bans of Home Assistant are neither recorded (those recorded before are dropped), listed in Logins nor counted as a problem; refused logins are still tracked.
 
 ## 3.19.0 - 2026-12-03
 

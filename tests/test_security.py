@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
@@ -276,8 +277,15 @@ async def test_unload_removes_log_handler(hass: HomeAssistant) -> None:
     assert logger.handlers == before
 
 
-async def test_ban_tracking_turned_off(hass: HomeAssistant, hass_ws_client) -> None:
+async def test_ban_tracking_turned_off(hass: HomeAssistant, hass_ws_client, hass_storage) -> None:
+    # A ban recorded while tracking was on: dropped once it is turned off
+    hass_storage["system_hub.security"] = {
+        "version": 1,
+        "key": "system_hub.security",
+        "data": {"attempts": [], "banned": {"9.9.9.9": time.time()}, "acked": {}},
+    }
     entry = await _setup(hass, track_bans=False)
+    assert entry.runtime_data.security.banned == {}
     log = logging.getLogger(BAN_LOGGER)
     log.warning(REFUSED.format(host="dns.google", ip="8.8.8.8"))
     log.warning("Banned IP 8.8.8.8 for too many login attempts")
