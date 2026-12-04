@@ -164,6 +164,7 @@
           "token_unused_days": "Token nieużywany po",
           "ignored_ips": "Ignorowane adresy",
           "allowed_addons": "Dodatki dozwolone bez ochrony",
+          "track_bans": "Śledź blokady IP",
           "outbound": "Śledź połączenia wychodzące"
         },
         "data_description": {
@@ -172,6 +173,7 @@
           "token_unused_days": "Token długoterminowy nieużywany od tylu dni jest oznaczany.",
           "ignored_ips": "Ich odrzucone logowania są oznaczane jako ignorowane i nigdy nie są powiadamiane.",
           "allowed_addons": "Dodatki, które mogą działać z wyłączonym trybem chronionym (np. terminal SSH): nadal na liście, ale nie są już problemem.",
+          "track_bans": "Adresy zablokowane przez Home Assistant (ip_bans.yaml): wymienione w Logowaniach i liczone jako problem przez 24 h. Wyłączone: blokady nie są ani zapisywane, ani pokazywane.",
           "outbound": "Hosty, z którymi łączy się Home Assistant Core, według integracji; nowy jest zgłaszany. Wyłączone: nic nie jest przechwytywane, brak kosztów."
         }
       },
@@ -1875,6 +1877,7 @@
         "sc_ban_on": "Automatyczna blokada włączona: IP jest blokowany po {n} błędach (http: login_attempts_threshold).",
         "sc_ban_off": "Automatyczna blokada wyłączona (http: ip_ban_enabled).",
         "sc_n_bans": "{n} IP zablokowanych w ip_bans.yaml.",
+        "sc_bans_untracked": "Blokady IP nie są śledzone.",
         "sc_accounts": "Konta",
         "sc_owner": "Właściciel",
         "sc_admin": "Administrator",

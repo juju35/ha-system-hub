@@ -164,6 +164,7 @@
           "token_unused_days": "Token ongebruikt na",
           "ignored_ips": "Genegeerde adressen",
           "allowed_addons": "Add-ons toegestaan zonder bescherming",
+          "track_bans": "IP-blokkades volgen",
           "outbound": "Uitgaande verbindingen volgen"
         },
         "data_description": {
@@ -172,6 +173,7 @@
           "token_unused_days": "Een langdurig token dat zoveel dagen niet gebruikt is, wordt gemarkeerd.",
           "ignored_ips": "Hun geweigerde aanmeldingen worden als genegeerd gemarkeerd en nooit gemeld.",
           "allowed_addons": "Add-ons die zonder beschermingsmodus mogen draaien (een SSH-terminal bijvoorbeeld): nog steeds getoond, geen probleem meer.",
+          "track_bans": "Door Home Assistant geblokkeerde adressen (ip_bans.yaml): vermeld bij Aanmeldingen en 24 u als probleem geteld. Uit: blokkades worden niet vastgelegd of getoond.",
           "outbound": "De hosts die Home Assistant Core contacteert, per integratie; een nieuwe wordt gemeld. Uit: niets wordt onderschept, geen kosten."
         }
       },
@@ -1875,6 +1877,7 @@
         "sc_ban_on": "Automatische blokkade aan: een IP wordt geblokkeerd na {n} mislukkingen (http: login_attempts_threshold).",
         "sc_ban_off": "Automatische blokkade uit (http: ip_ban_enabled).",
         "sc_n_bans": "{n} IP geblokkeerd in ip_bans.yaml.",
+        "sc_bans_untracked": "IP-blokkades worden niet gevolgd.",
         "sc_accounts": "Accounts",
         "sc_owner": "Eigenaar",
         "sc_admin": "Beheerder",

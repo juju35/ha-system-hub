@@ -183,7 +183,7 @@ export var SH_SECURITY_METHODS = {
         return this._scRow('mdi:shield-alert-outline', shEsc(b.ip), shEsc(sub.join(' · ')), b.acked ? '' : 'bad', end + ackButton(b.ip, !b.acked, b.acked));
       })
       .join('');
-    var banNote = [ex.ip_ban ? this._t('sc_ban_on', { n: ex.login_threshold }) : this._t('sc_ban_off'), (d.bans || []).length ? this._t('sc_n_bans', { n: d.bans.length }) : ''].filter(Boolean).join(' ');
+    var banNote = [ex.ip_ban ? this._t('sc_ban_on', { n: ex.login_threshold }) : this._t('sc_ban_off'), d.bans_tracked === false ? this._t('sc_bans_untracked') : (d.bans || []).length ? this._t('sc_n_bans', { n: d.bans.length }) : ''].filter(Boolean).join(' ');
     var refusedCard = this._scList('mdi:login-variant', this._t('sc_refused'), this._t('sc_days7'), refused || this._scRow('mdi:check-circle-outline', '', shEsc(this._t('sc_none_refused'))), shEsc(banNote));
 
     var users = (d.users || [])

@@ -164,6 +164,7 @@
           "token_unused_days": "Marķieris neizmantots pēc",
           "ignored_ips": "Ignorētās adreses",
           "allowed_addons": "Bez aizsardzības atļautie papildinājumi",
+          "track_bans": "Sekot IP bloķēšanai",
           "outbound": "Izsekot izejošos savienojumus"
         },
         "data_description": {
@@ -172,6 +173,7 @@
           "token_unused_days": "Ilgtermiņa marķieris, kas nav izmantots tik dienas, tiek atzīmēts.",
           "ignored_ips": "To noraidītās pieteikšanās tiek atzīmētas kā ignorētas, bez paziņojumiem.",
           "allowed_addons": "Papildinājumi, kas drīkst darboties ar izslēgtu aizsargāto režīmu (piemēram, SSH terminālis): joprojām sarakstā, bet vairs nav problēma.",
+          "track_bans": "Home Assistant bloķētās adreses (ip_bans.yaml): uzskaitītas sadaļā Pieteikšanās un 24 h skaitītas kā problēma. Izslēgts: bloķēšana netiek ne reģistrēta, ne rādīta.",
           "outbound": "Resursdatori, ar kuriem sazinās Home Assistant Core, pa integrācijām; jauns tiek atzīmēts. Izslēgts: nekas netiek pārtverts, bez izmaksām."
         }
       },
@@ -1875,6 +1877,7 @@
         "sc_ban_on": "Automātiskā bloķēšana ieslēgta: IP tiek bloķēta pēc {n} kļūmēm (http: login_attempts_threshold).",
         "sc_ban_off": "Automātiskā bloķēšana izslēgta (http: ip_ban_enabled).",
         "sc_n_bans": "{n} IP bloķētas ip_bans.yaml.",
+        "sc_bans_untracked": "IP bloķēšanai netiek sekots.",
         "sc_accounts": "Konti",
         "sc_owner": "Īpašnieks",
         "sc_admin": "Administrators",

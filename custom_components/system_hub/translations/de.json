@@ -164,6 +164,7 @@
           "token_unused_days": "Token ungenutzt nach",
           "ignored_ips": "Ignorierte Adressen",
           "allowed_addons": "Ungeschützt erlaubte Add-ons",
+          "track_bans": "IP-Sperren verfolgen",
           "outbound": "Ausgehende Verbindungen erfassen"
         },
         "data_description": {
@@ -172,6 +173,7 @@
           "token_unused_days": "Ein langlebiger Token, der so viele Tage nicht genutzt wurde, wird markiert.",
           "ignored_ips": "Ihre abgelehnten Anmeldungen werden als ignoriert markiert und nie gemeldet.",
           "allowed_addons": "Add-ons, die ohne Schutzmodus laufen dürfen (etwa ein SSH-Terminal): weiter aufgelistet, aber kein Problem mehr.",
+          "track_bans": "Von Home Assistant gesperrte Adressen (ip_bans.yaml): in Anmeldungen aufgeführt und 24 h lang als Problem gezählt. Aus: Sperren werden weder erfasst noch angezeigt.",
           "outbound": "Die Hosts, die Home Assistant Core kontaktiert, nach Integration; ein neuer wird gemeldet. Aus: nichts wird eingehängt, keine Kosten."
         }
       },
@@ -1875,6 +1877,7 @@
         "sc_ban_on": "Automatische Sperre an: eine IP wird nach {n} Fehlversuchen gesperrt (http: login_attempts_threshold).",
         "sc_ban_off": "Automatische Sperre aus (http: ip_ban_enabled).",
         "sc_n_bans": "{n} IP in ip_bans.yaml gesperrt.",
+        "sc_bans_untracked": "IP-Sperren werden nicht verfolgt.",
         "sc_accounts": "Konten",
         "sc_owner": "Eigentümer",
         "sc_admin": "Administrator",

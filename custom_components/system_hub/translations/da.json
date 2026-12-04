@@ -164,6 +164,7 @@
           "token_unused_days": "Token ubrugt efter",
           "ignored_ips": "Ignorerede adresser",
           "allowed_addons": "Tilføjelser tilladt uden beskyttelse",
+          "track_bans": "Følg IP-blokeringer",
           "outbound": "Spor udgående forbindelser"
         },
         "data_description": {
@@ -172,6 +173,7 @@
           "token_unused_days": "Et langtidstoken, der ikke er brugt i så mange dage, markeres.",
           "ignored_ips": "Deres afviste logins markeres som ignoreret og meldes aldrig.",
           "allowed_addons": "Tilføjelser, der må køre uden beskyttet tilstand (f.eks. en SSH-terminal): vises stadig, men er ikke længere et problem.",
+          "track_bans": "Adresser blokeret af Home Assistant (ip_bans.yaml): vist under Logins og talt som et problem i 24 t. Fra: blokeringer hverken registreres eller vises.",
           "outbound": "De værter, Home Assistant Core kontakter, efter integration; en ny markeres. Fra: intet opfanges, ingen omkostning."
         }
       },
@@ -1875,6 +1877,7 @@
         "sc_ban_on": "Automatisk udelukkelse slået til: en IP udelukkes efter {n} fejl (http: login_attempts_threshold).",
         "sc_ban_off": "Automatisk udelukkelse slået fra (http: ip_ban_enabled).",
         "sc_n_bans": "{n} IP udelukket i ip_bans.yaml.",
+        "sc_bans_untracked": "IP-blokeringer følges ikke.",
         "sc_accounts": "Konti",
         "sc_owner": "Ejer",
         "sc_admin": "Administrator",

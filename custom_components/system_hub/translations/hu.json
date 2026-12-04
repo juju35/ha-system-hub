@@ -164,6 +164,7 @@
           "token_unused_days": "Token használatlan ennyi után",
           "ignored_ips": "Mellőzött címek",
           "allowed_addons": "Védelem nélkül engedélyezett bővítmények",
+          "track_bans": "IP-tiltások követése",
           "outbound": "Kimenő kapcsolatok követése"
         },
         "data_description": {
@@ -172,6 +173,7 @@
           "token_unused_days": "Az ennyi napja nem használt hosszú élettartamú token meg van jelölve.",
           "ignored_ips": "Elutasított bejelentkezéseik mellőzöttként jelennek meg, értesítés nélkül.",
           "allowed_addons": "Bővítmények, amelyek kikapcsolt védett móddal futhatnak (például egy SSH-terminál): továbbra is listázva, de már nem probléma.",
+          "track_bans": "A Home Assistant által tiltott címek (ip_bans.yaml): a Bejelentkezésekben listázva és 24 órán át problémának számítva. Ki: a tiltások nincsenek sem rögzítve, sem megjelenítve.",
           "outbound": "A gazdagépek, amelyekhez a Home Assistant Core kapcsolódik, integrációnként; az új jelölve van. Ki: semmi sincs elfogva, nincs költség."
         }
       },
@@ -1875,6 +1877,7 @@
         "sc_ban_on": "Automatikus kitiltás be: egy IP {n} hiba után kitiltásra kerül (http: login_attempts_threshold).",
         "sc_ban_off": "Automatikus kitiltás ki (http: ip_ban_enabled).",
         "sc_n_bans": "{n} IP kitiltva az ip_bans.yaml-ban.",
+        "sc_bans_untracked": "Az IP-tiltások nincsenek követve.",
         "sc_accounts": "Fiókok",
         "sc_owner": "Tulajdonos",
         "sc_admin": "Adminisztrátor",

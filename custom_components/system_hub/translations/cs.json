@@ -164,6 +164,7 @@
           "token_unused_days": "Token nepoužívaný po",
           "ignored_ips": "Ignorované adresy",
           "allowed_addons": "Doplňky povolené bez ochrany",
+          "track_bans": "Sledovat blokování IP",
           "outbound": "Sledovat odchozí připojení"
         },
         "data_description": {
@@ -172,6 +173,7 @@
           "token_unused_days": "Dlouhodobý token nepoužitý tolik dní se označí.",
           "ignored_ips": "Jejich odmítnutá přihlášení se označí jako ignorovaná a nikdy se neoznamují.",
           "allowed_addons": "Doplňky, které mohou běžet s vypnutým chráněným režimem (například terminál SSH): stále v seznamu, už nejsou problém.",
+          "track_bans": "Adresy zablokované Home Assistantem (ip_bans.yaml): uvedené v Přihlášeních a počítané jako problém 24 h. Vypnuto: blokování se nezaznamenává ani nezobrazuje.",
           "outbound": "Hostitelé, které Home Assistant Core kontaktuje, podle integrace; nový je označen. Vypnuto: nic se nezachytává, žádné náklady."
         }
       },
@@ -1875,6 +1877,7 @@
         "sc_ban_on": "Automatické blokování zapnuto: IP se zablokuje po {n} selháních (http: login_attempts_threshold).",
         "sc_ban_off": "Automatické blokování vypnuto (http: ip_ban_enabled).",
         "sc_n_bans": "{n} IP zablokováno v ip_bans.yaml.",
+        "sc_bans_untracked": "Blokování IP se nesleduje.",
         "sc_accounts": "Účty",
         "sc_owner": "Vlastník",
         "sc_admin": "Správce",

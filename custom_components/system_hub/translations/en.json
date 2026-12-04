@@ -164,6 +164,7 @@
           "token_unused_days": "Token unused after",
           "ignored_ips": "Ignored addresses",
           "allowed_addons": "Add-ons allowed unprotected",
+          "track_bans": "Track IP bans",
           "outbound": "Track outbound connections"
         },
         "data_description": {
@@ -172,6 +173,7 @@
           "token_unused_days": "A long-lived token not used for this many days is flagged.",
           "ignored_ips": "Their refused logins are flagged as ignored and never notified.",
           "allowed_addons": "Add-ons that may run with their protection mode off (an SSH terminal, say): still listed, no longer a problem.",
+          "track_bans": "The addresses banned by Home Assistant (ip_bans.yaml): listed in Logins and counted as a problem for 24 h. Off: bans are neither recorded nor shown.",
           "outbound": "The hosts Home Assistant Core contacts, by integration; a new one is flagged. Off: nothing is hooked, no cost."
         }
       },
@@ -1875,6 +1877,7 @@
         "sc_ban_on": "Automatic ban on: an IP is banned after {n} failures (http: login_attempts_threshold).",
         "sc_ban_off": "Automatic ban off (http: ip_ban_enabled).",
         "sc_n_bans": "{n} IP banned in ip_bans.yaml.",
+        "sc_bans_untracked": "IP bans not tracked.",
         "sc_accounts": "Accounts",
         "sc_owner": "Owner",
         "sc_admin": "Administrator",
