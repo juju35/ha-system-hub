@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
@@ -43,6 +44,7 @@ def test_internet_addresses() -> None:
         "ignored_ips": [],
         "allowed_addons": [],
         "outbound": False,
+        "track_bans": True,
     }
 
 
@@ -200,6 +202,7 @@ async def test_settings_step(hass: HomeAssistant) -> None:
         "ignored_ips": ["1.2.3.4"],
         "allowed_addons": ["a0d7b954_ssh"],
         "outbound": False,
+        "track_bans": True,
     }
 
 
@@ -272,3 +275,26 @@ async def test_unload_removes_log_handler(hass: HomeAssistant) -> None:
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     assert logger.handlers == before
+
+
+async def test_ban_tracking_turned_off(hass: HomeAssistant, hass_ws_client, hass_storage) -> None:
+    # A ban recorded while tracking was on: dropped once it is turned off
+    hass_storage["system_hub.security"] = {
+        "version": 1,
+        "key": "system_hub.security",
+        "data": {"attempts": [], "banned": {"9.9.9.9": time.time()}, "acked": {}},
+    }
+    entry = await _setup(hass, track_bans=False)
+    assert entry.runtime_data.security.banned == {}
+    log = logging.getLogger(BAN_LOGGER)
+    log.warning(REFUSED.format(host="dns.google", ip="8.8.8.8"))
+    log.warning("Banned IP 8.8.8.8 for too many login attempts")
+    await hass.async_block_till_done()
+    # The refused logins are still recorded, the ban is not
+    assert [r["ip"] for r in entry.runtime_data.security.refused()] == ["8.8.8.8"]
+    assert entry.runtime_data.security.banned == {}
+    client = await hass_ws_client(hass)
+    with patch("custom_components.system_hub.security._addons", AsyncMock(return_value=None)):
+        await client.send_json({"id": 1, "type": "system_hub/security", "force": True})
+        result = (await client.receive_json())["result"]
+    assert result["bans"] == [] and result["bans_tracked"] is False

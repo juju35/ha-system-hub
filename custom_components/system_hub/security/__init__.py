@@ -3,10 +3,10 @@
 Home Assistant keeps no history of refused logins: they are read as its http component logs them (a handler on its
 logger, homeassistant.components.http.ban) and kept 7 days in a store; a refusal from the Internet is notified (a
 persistent notification and the notify actions chosen) unless turned off. The rest is read when the panel asks
-(system_hub/security): the accounts and their tokens from the auth manager, the IP bans and the HTTP settings from
-the http component, the add-ons from the Supervisor and the YAML files for credentials written in clear (both once an
-hour; the file, the line and the key, never the value). Optionally (off by default), the outbound connections of
-Home Assistant Core by integration (outbound.py). No entities of its own.
+(system_hub/security): the accounts and their tokens from the auth manager, the IP bans (tracked unless turned off)
+and the HTTP settings from the http component, the add-ons from the Supervisor and the YAML files for credentials
+written in clear (both once an hour; the file, the line and the key, never the value). Optionally (off by default),
+the outbound connections of Home Assistant Core by integration (outbound.py). No entities of its own.
 """
 
 from __future__ import annotations
@@ -40,6 +40,8 @@ CONF_IGNORED_IPS: Final = "ignored_ips"
 CONF_ALLOWED_ADDONS: Final = "allowed_addons"
 # The hosts Home Assistant Core contacts, by integration: off by default, nothing hooked while off
 CONF_OUTBOUND: Final = "outbound"
+# The IP bans tracked (recorded from the log, listed, counted as a problem): on by default
+CONF_TRACK_BANS: Final = "track_bans"
 DEFAULT_TOKEN_DAYS: Final = 90
 KEEP_SECONDS: Final = 7 * 86400
 MAX_ATTEMPTS: Final = 1000
@@ -76,6 +78,7 @@ def settings(options: Any) -> dict[str, Any]:
         CONF_IGNORED_IPS: [str(s) for s in options.get(CONF_IGNORED_IPS) or []],
         CONF_ALLOWED_ADDONS: [str(s) for s in options.get(CONF_ALLOWED_ADDONS) or []],
         CONF_OUTBOUND: bool(options.get(CONF_OUTBOUND, False)),
+        CONF_TRACK_BANS: bool(options.get(CONF_TRACK_BANS, True)),
     }
 
 
@@ -121,7 +124,9 @@ class SecurityWatcher:
         data = await self._store.async_load() or {}
         since = time.time() - KEEP_SECONDS
         self.attempts = [a for a in data.get("attempts", []) if a.get("at", 0) > since]
-        self.banned = {ip: at for ip, at in (data.get("banned") or {}).items() if at > since}
+        # Bans not tracked: those recorded before are dropped too, nothing of them is kept
+        banned = (data.get("banned") or {}) if self.options[CONF_TRACK_BANS] else {}
+        self.banned = {ip: at for ip, at in banned.items() if at > since}
         self.acked = {ip: at for ip, at in (data.get("acked") or {}).items() if at > since}
         logging.getLogger(BAN_LOGGER).addHandler(self._handler)
         if self.outbound is not None:
@@ -158,6 +163,8 @@ class SecurityWatcher:
     def record(self, message: str, at: float) -> None:
         """A message of the http component: a refused login or a ban."""
         if banned := _BANNED.search(message):
+            if not self.options[CONF_TRACK_BANS]:
+                return
             self.banned[banned["ip"]] = at
         elif refused := _REFUSED.search(message):
             ip = refused["ip"]
@@ -381,6 +388,9 @@ async def security_state(
     """Everything the Security tab shows."""
     chosen = settings(options)
     bans, exposure = _bans(hass, watcher)
+    if not chosen[CONF_TRACK_BANS]:
+        # Not tracked: no ban listed nor counted; the exposure still tells whether the http component bans
+        bans = []
     users, tokens = await _accounts(hass, chosen[CONF_TOKEN_DAYS])
     cached = store.get(CACHE_KEY)
     if force or not cached or time.time() - cached["at"] > CACHE_SECONDS:
@@ -396,6 +406,7 @@ async def security_state(
     return {
         "refused": watcher.refused() if watcher else [],
         "bans": bans,
+        "bans_tracked": chosen[CONF_TRACK_BANS],
         "exposure": exposure,
         "users": users,
         "tokens": tokens,

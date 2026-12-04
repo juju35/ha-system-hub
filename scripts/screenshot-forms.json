@@ -305,6 +305,14 @@
         "selector": {
           "boolean": {}
         },
+        "name": "track_bans",
+        "required": true,
+        "default": true
+      },
+      {
+        "selector": {
+          "boolean": {}
+        },
         "name": "outbound",
         "required": true,
         "default": false

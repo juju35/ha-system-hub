@@ -164,6 +164,7 @@
           "token_unused_days": "Token nefolosit după",
           "ignored_ips": "Adrese ignorate",
           "allowed_addons": "Suplimente permise neprotejate",
+          "track_bans": "Urmărește blocările IP",
           "outbound": "Urmărește conexiunile de ieșire"
         },
         "data_description": {
@@ -172,6 +173,7 @@
           "token_unused_days": "Un token de lungă durată nefolosit de atâtea zile este semnalat.",
           "ignored_ips": "Autentificările lor refuzate sunt marcate ignorate și nu sunt notificate niciodată.",
           "allowed_addons": "Suplimente care pot rula cu modul protejat dezactivat (un terminal SSH, de exemplu): tot listate, nu mai sunt o problemă.",
+          "track_bans": "Adresele blocate de Home Assistant (ip_bans.yaml): listate în Autentificări și considerate problemă timp de 24 h. Dezactivat: blocările nu sunt nici înregistrate, nici afișate.",
           "outbound": "Gazdele pe care le contactează Home Assistant Core, pe integrare; una nouă este semnalată. Dezactivat: nimic nu este interceptat, niciun cost."
         }
       },
@@ -1875,6 +1877,7 @@
         "sc_ban_on": "Blocare automată activă: un IP este blocat după {n} eșecuri (http: login_attempts_threshold).",
         "sc_ban_off": "Blocare automată dezactivată (http: ip_ban_enabled).",
         "sc_n_bans": "{n} IP blocate în ip_bans.yaml.",
+        "sc_bans_untracked": "Blocările IP nu sunt urmărite.",
         "sc_accounts": "Conturi",
         "sc_owner": "Proprietar",
         "sc_admin": "Administrator",

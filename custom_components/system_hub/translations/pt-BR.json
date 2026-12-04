@@ -164,6 +164,7 @@
           "token_unused_days": "Token sem uso após",
           "ignored_ips": "Endereços ignorados",
           "allowed_addons": "Add-ons permitidos sem proteção",
+          "track_bans": "Acompanhar bloqueios de IP",
           "outbound": "Monitorar as conexões de saída"
         },
         "data_description": {
@@ -172,6 +173,7 @@
           "token_unused_days": "Um token de longa duração sem uso há este número de dias é sinalizado.",
           "ignored_ips": "Os logins recusados deles são marcados como ignorados e nunca notificados.",
           "allowed_addons": "Add-ons que podem rodar com o modo protegido desativado (um terminal SSH, por exemplo): continuam listados, deixam de ser um problema.",
+          "track_bans": "Os endereços bloqueados pelo Home Assistant (ip_bans.yaml): listados em Logins e contados como problema por 24 h. Desligado: os bloqueios não são registrados nem exibidos.",
           "outbound": "Os hosts que o Home Assistant Core contata, por integração; um novo é sinalizado. Desativado: nada é interceptado, sem custo."
         }
       },
@@ -1875,6 +1877,7 @@
         "sc_ban_on": "Banimento automático ativo: um IP é banido após {n} falhas (http: login_attempts_threshold).",
         "sc_ban_off": "Banimento automático desativado (http: ip_ban_enabled).",
         "sc_n_bans": "{n} IP banidos em ip_bans.yaml.",
+        "sc_bans_untracked": "Bloqueios de IP não acompanhados.",
         "sc_accounts": "Contas",
         "sc_owner": "Proprietário",
         "sc_admin": "Administrador",

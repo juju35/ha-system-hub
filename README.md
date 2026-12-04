@@ -328,7 +328,7 @@ With MySQL 8, sizes can lag up to a day (`information_schema_stats_expiry`); Mar
 
 Four sub-tabs, each with its own address:
 
-- **Logins**: refused logins over 7 days by address (Internet or local, banned or not), with **Ignore** or **Acknowledge**; the IP ban and `ip_bans.yaml`; exposure (HTTPS, trusted proxies, IP ban, Home Assistant Cloud). Each refused login from the Internet makes a notification (once an hour per address)
+- **Logins**: refused logins over 7 days by address (Internet or local, banned or not), with **Ignore** or **Acknowledge**; the IP ban and `ip_bans.yaml`; exposure (HTTPS, trusted proxies, IP ban, Home Assistant Cloud). Each refused login from the Internet makes a notification (once an hour per address). Bans are tracked by default; turn off **Track IP bans** to neither record nor show them (refused logins are still recorded)
 - **Accounts**: role, 2FA, last activity, sessions; long-lived tokens, the unused ones (90 days by default) flagged, **Revoke**
 - **Add-ons & config**: add-ons with their protection mode off, full hardware access or host network (**Allow** one that needs it); passwords, tokens and keys written in clear in the YAML files instead of `!secret` (never the value)
 - **Outbound** (off by default, **Track outbound connections**): the hosts Home Assistant contacts, grouped by integration, new hosts flagged until marked **Known**

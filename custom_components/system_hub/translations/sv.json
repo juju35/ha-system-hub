@@ -164,6 +164,7 @@
           "token_unused_days": "Token oanvänd efter",
           "ignored_ips": "Ignorerade adresser",
           "allowed_addons": "Tillägg tillåtna utan skydd",
+          "track_bans": "Följ IP-spärrar",
           "outbound": "Spåra utgående anslutningar"
         },
         "data_description": {
@@ -172,6 +173,7 @@
           "token_unused_days": "En långlivad token som inte använts på så många dagar markeras.",
           "ignored_ips": "Deras nekade inloggningar markeras som ignorerade och aviseras aldrig.",
           "allowed_addons": "Tillägg som får köras utan skyddat läge (till exempel en SSH-terminal): listas fortfarande, men är inte längre ett problem.",
+          "track_bans": "Adresser spärrade av Home Assistant (ip_bans.yaml): listas under Inloggningar och räknas som ett problem i 24 h. Av: spärrar varken registreras eller visas.",
           "outbound": "Värdarna som Home Assistant Core kontaktar, per integration; en ny flaggas. Av: ingenting fångas upp, ingen kostnad."
         }
       },
@@ -1875,6 +1877,7 @@
         "sc_ban_on": "Automatisk spärr på: en IP spärras efter {n} misslyckanden (http: login_attempts_threshold).",
         "sc_ban_off": "Automatisk spärr av (http: ip_ban_enabled).",
         "sc_n_bans": "{n} IP spärrade i ip_bans.yaml.",
+        "sc_bans_untracked": "IP-spärrar följs inte.",
         "sc_accounts": "Konton",
         "sc_owner": "Ägare",
         "sc_admin": "Administratör",

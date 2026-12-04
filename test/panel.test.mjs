@@ -2074,6 +2074,31 @@ test('security tab: refused logins, accounts, tokens (Revoke), exposure, add-ons
   assert.deepEqual([...p._stArea('security')].slice(0, 2), ['warn', '3 points to check']);
 });
 
+test('security tab: IP bans not tracked, said under the refused logins', async () => {
+  const now = Date.now() / 1000;
+  const data = {
+    refused: [{ ip: '8.8.8.8', host: null, count: 2, day: 2, last: now - 60, url: null, internet: true, ignored: false }],
+    bans: [],
+    bans_tracked: false,
+    exposure: { ip_ban: true, login_threshold: 5 },
+    users: [],
+    tokens: [],
+    addons: [],
+    config: [],
+    scanned_at: now,
+    token_unused_days: 90,
+  };
+  const state = { loaded: true, modules: ['security'], tabs: ['security'], security: { notify: true, ignored_ips: [], track_bans: false } };
+  const p = panel(state, 'security');
+  p._hass.callWS = async (msg) => (msg.type === 'system_hub/security' ? data : state);
+  p._render = () => {};
+  await p._scLoad(true);
+  p._tab = 'security';
+  const html = p._content();
+  assert.match(html, /Automatic ban on: an IP is banned after 5 failures[\s\S]*?IP bans not tracked\./);
+  assert.doesNotMatch(html, /IP banned|>Banned</);
+});
+
 test('security tab: outbound connections by integration (new ones unfolded, Known, Ignore, filters), or where to turn it on', async () => {
   const now = Date.now() / 1000;
   const host = (name, extra = {}) => ({ host: name, ports: [443], count: 12, first: now - 7200, last: now - 60, local: false, new: false, ignored: false, ...extra });

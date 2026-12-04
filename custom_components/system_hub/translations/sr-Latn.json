@@ -164,6 +164,7 @@
           "token_unused_days": "Token nekorišćen posle",
           "ignored_ips": "Ignorisane adrese",
           "allowed_addons": "Dodaci dozvoljeni bez zaštite",
+          "track_bans": "Prati blokade IP adresa",
           "outbound": "Prati odlazne veze"
         },
         "data_description": {
@@ -172,6 +173,7 @@
           "token_unused_days": "Dugotrajni token nekorišćen toliko dana se označava.",
           "ignored_ips": "Njihove odbijene prijave se označavaju kao ignorisane, bez obaveštenja.",
           "allowed_addons": "Dodaci koji smeju da rade sa isključenim zaštićenim režimom (na primer SSH terminal): i dalje na spisku, ali više nisu problem.",
+          "track_bans": "Adrese koje je Home Assistant blokirao (ip_bans.yaml): navedene u Prijavama i računate kao problem 24 h. Isključeno: blokade se ne beleže niti prikazuju.",
           "outbound": "Hostovi koje Home Assistant Core kontaktira, po integraciji; novi se označava. Isključeno: ništa se ne presreće, bez troška."
         }
       },
@@ -1875,6 +1877,7 @@
         "sc_ban_on": "Automatsko blokiranje uključeno: IP se blokira posle {n} neuspeha (http: login_attempts_threshold).",
         "sc_ban_off": "Automatsko blokiranje isključeno (http: ip_ban_enabled).",
         "sc_n_bans": "{n} IP blokirano u ip_bans.yaml.",
+        "sc_bans_untracked": "Blokade IP adresa se ne prate.",
         "sc_accounts": "Nalozi",
         "sc_owner": "Vlasnik",
         "sc_admin": "Administrator",

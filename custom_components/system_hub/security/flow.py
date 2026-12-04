@@ -1,5 +1,5 @@
 """Settings of the Security module: notifications of refused logins, unused tokens, ignored addresses, add-ons allowed
-to run unprotected, outbound connections tracked."""
+to run unprotected, IP bans tracked, outbound connections tracked."""
 
 from __future__ import annotations
 
@@ -25,6 +25,7 @@ from . import (
     CONF_NOTIFY_SERVICES,
     CONF_OUTBOUND,
     CONF_TOKEN_DAYS,
+    CONF_TRACK_BANS,
     settings,
 )
 
@@ -59,6 +60,7 @@ def settings_schema(
                     options=addon_choices, multiple=True, custom_value=True, mode=SelectSelectorMode.DROPDOWN
                 )
             ),
+            vol.Required(CONF_TRACK_BANS, default=chosen[CONF_TRACK_BANS]): BooleanSelector(),
             vol.Required(CONF_OUTBOUND, default=chosen[CONF_OUTBOUND]): BooleanSelector(),
         }
     )
