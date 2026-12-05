@@ -2228,7 +2228,11 @@
         "rp_preview": "Pošlji predogled",
         "rp_sent": "Poročilo poslano",
         "fw_net_esphome": "ESPHome",
-        "bc_skipped": "Preverjene so le opombe za {version}: preberite tudi opombe vmesnih različic."
+        "bc_skipped": "Preverjene so le opombe za {version}: preberite tudi opombe vmesnih različic.",
+        "rp_hint": "Povzetek stanja instance",
+        "rp_content": "Vsebina, del za delom",
+        "rp_notif": "Predogled obvestila",
+        "rp_part_off": "Njegov modul je izklopljen"
       }
     },
     "battery_type": {

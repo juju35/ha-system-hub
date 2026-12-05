@@ -7,13 +7,22 @@ Each feature is a module the options turn on or off. A module turned off is not 
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import ATTR_ENTITY_ID, EVENT_HOMEASSISTANT_STARTED, Platform
-from homeassistant.core import CoreState, Event, HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
+from homeassistant.core import (
+    CoreState,
+    Event,
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
@@ -121,6 +130,8 @@ class SystemHubData:
     automations_options: dict[str, Any] | None = None
     silent_on: bool = False
     orphans_options: dict[str, Any] = field(default_factory=dict)
+    # The weekly report's schedule, replaced when the Settings tab saves it (no reload)
+    report_unsub: Callable[[], None] | None = None
 
     def ignored_references(self) -> list[str]:
         """The broken references ignored (Cleanup tab)."""
@@ -502,8 +513,15 @@ async def _async_setup_rest(
     data.automations_options = module_options(entry, MODULE_AUTOMATIONS) if MODULE_AUTOMATIONS in modules else None
     data.silent_on = MODULE_SILENT in modules
     data.orphans_options = module_options(entry, MODULE_ORPHANS)
-    if (unsub := report_module.async_schedule(hass, data, entry.options.get(report_module.CONF_REPORT))) is not None:
-        entry.async_on_unload(unsub)
+    data.report_unsub = report_module.async_schedule(hass, data, entry.options.get(report_module.CONF_REPORT))
+
+    @callback
+    def _stop_report() -> None:
+        if data.report_unsub is not None:
+            data.report_unsub()
+            data.report_unsub = None
+
+    entry.async_on_unload(_stop_report)
     entry.runtime_data = data
     # Added again after a removal (which drops the panel and the cards) without a restart: they come back.
     await async_register_panel(hass)

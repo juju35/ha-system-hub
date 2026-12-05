@@ -233,8 +233,8 @@ def lines(hass: HomeAssistant, data: Any, sections: list[str]) -> list[Line]:
     return found
 
 
-async def async_build(hass: HomeAssistant, data: Any, chosen: dict[str, Any]) -> tuple[str, str, bool]:
-    """The title, the message and whether everything is fine."""
+async def _async_texts(hass: HomeAssistant) -> Callable[..., str]:
+    """The report's sentences in Home Assistant's language."""
     strings = await async_get_translations(hass, hass.config.language, "common", [DOMAIN])
     prefix = f"component.{DOMAIN}.common.report_"
 
@@ -245,13 +245,55 @@ async def async_build(hass: HomeAssistant, data: Any, chosen: dict[str, Any]) ->
         except (KeyError, IndexError, ValueError):
             return template
 
-    # The caches the panel fills, read now: the disks' pace, the broken references
-    if data.forecast is not None and "disk" in chosen[CONF_SECTIONS]:
+    return text
+
+
+async def _async_refresh(hass: HomeAssistant, data: Any, sections: list[str]) -> None:
+    """The caches the panel fills, read now: the disks' pace, the broken references."""
+    if data.forecast is not None and "disk" in sections:
         await data.forecast.async_read_disks()
-    if data.orphans is not None and "cleanup" in chosen[CONF_SECTIONS]:
+    if data.orphans is not None and "cleanup" in sections:
         from .orphans.broken import async_broken_references  # noqa: PLC0415
 
         await async_broken_references(hass, data.ignored_references(), force=True)
+
+
+async def async_panel_state(hass: HomeAssistant, data: Any, options: Any) -> dict[str, Any]:
+    """The Settings tab's report section: its settings, the notify actions to offer and each part as it reads now
+    (None when its module is off), so the preview follows the parts ticked before they are saved."""
+    from .notify import notify_choices  # noqa: PLC0415
+
+    chosen = settings(options)
+    text = await _async_texts(hass)
+    await _async_refresh(hass, data, list(SECTIONS))
+    parts = []
+    for section in SECTIONS:
+        try:
+            line = PARTS[section](hass, data)
+        except Exception:  # noqa: BLE001 - one part that fails is shown as unavailable
+            _LOGGER.debug("The %s part of the weekly report failed", section, exc_info=True)
+            line = None
+        parts.append(
+            {
+                "key": section,
+                "tone": line[0] if line else None,
+                "text": text(line[1], **line[2]) if line else None,
+            }
+        )
+    return {
+        "settings": chosen,
+        "notify_services": notify_choices(hass, chosen[CONF_NOTIFY_SERVICES]),
+        "weekdays": list(WEEKDAYS),
+        "parts": parts,
+        "title": text("title", date=dt_util.now().strftime("%Y-%m-%d")),
+        "empty": text("empty"),
+    }
+
+
+async def async_build(hass: HomeAssistant, data: Any, chosen: dict[str, Any]) -> tuple[str, str, bool]:
+    """The title, the message and whether everything is fine."""
+    text = await _async_texts(hass)
+    await _async_refresh(hass, data, chosen[CONF_SECTIONS])
     found = lines(hass, data, chosen[CONF_SECTIONS])
     ok = all(tone == "good" for tone, _, _ in found)
     title = text("title", date=dt_util.now().strftime("%Y-%m-%d"))

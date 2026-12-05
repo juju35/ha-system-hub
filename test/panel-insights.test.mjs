@@ -274,12 +274,48 @@ test('silent devices: the firmware view, installed one at a time', async () => {
   );
 });
 
-test('settings: the weekly report under Status, with its preview', async () => {
+test('settings: the weekly report section, edited then saved, and its preview', async () => {
   const calls = [];
   const p = panel({ modules: [] }, 'settings', calls);
+  const settings = { enabled: false, weekday: 'sun', time: '19:00', notify_services: [], persistent: true, skip_if_ok: false, sections: ['updates'] };
+  p._answers = {
+    'system_hub/report': {
+      settings,
+      notify_services: ['notify.mobile_app_phone'],
+      weekdays: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+      parts: [
+        { key: 'updates', tone: 'warn', text: '2 updates waiting: Core, Mushroom' },
+        { key: 'backups', tone: 'good', text: 'Last backup 2026-12-05 03:12' },
+        { key: 'firmware', tone: null, text: null },
+      ],
+      title: 'System Hub weekly report · 2026-12-06',
+      empty: 'Nothing to report.',
+    },
+  };
   p._render = () => {};
   p._toast = (m) => calls.push({ toast: m });
+  p._settings();
+  await tick();
+  let html = p._settings();
+  assert.match(html, /Weekly report/);
+  assert.match(html, /Its module is off/);
+  // The preview shows only the parts ticked
+  assert.match(html, /rpbubble[\s\S]*2 updates waiting/);
+  assert.doesNotMatch(html.slice(html.indexOf('rpbubble')), /Last backup/);
+  assert.match(html, /data-action="rp_save"[^>]*disabled/);
+  // Edited: turned on, Monday, the phone, the backups ticked; the preview follows before it is saved
+  for (const [action, value] of [['rp_enabled'], ['rp_day', 'mon'], ['rp_notify', 'notify.mobile_app_phone'], ['rp_part', 'backups']]) {
+    p._inClick({ dataset: { value } }, action);
+  }
+  html = p._settings();
+  assert.match(html.slice(html.indexOf('rpbubble')), /Last backup/);
+  assert.doesNotMatch(html, /data-action="rp_save"[^>]*disabled/);
   await p._inClick({ dataset: {} }, 'rp_send');
-  assert.deepEqual(plain(calls[0]), { domain: 'system_hub', service: 'report_send', data: {} });
-  assert.deepEqual(plain(calls[1]), { toast: 'Report sent' });
+  const sent = plain(calls.find((c) => c.type === 'system_hub/report_save'));
+  assert.equal(sent.send, true);
+  assert.deepEqual(sent.settings, { ...settings, enabled: true, weekday: 'mon', notify_services: ['notify.mobile_app_phone'], sections: ['updates', 'backups'] });
+  await p._inClick({ dataset: {} }, 'rp_save');
+  const saved = plain(calls.filter((c) => c.type === 'system_hub/report_save').at(-1));
+  assert.equal(saved.send, false);
+  assert.deepEqual(plain(calls.filter((c) => c.toast).map((c) => c.toast)), ['Report sent', 'Saved']);
 });

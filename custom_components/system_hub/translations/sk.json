@@ -2228,7 +2228,11 @@
         "rp_preview": "Poslať náhľad",
         "rp_sent": "Prehľad odoslaný",
         "fw_net_esphome": "ESPHome",
-        "bc_skipped": "Kontrolujú sa iba poznámky k {version}: prečítajte si aj poznámky k medziľahlým verziám."
+        "bc_skipped": "Kontrolujú sa iba poznámky k {version}: prečítajte si aj poznámky k medziľahlým verziám.",
+        "rp_hint": "Súhrn stavu inštancie",
+        "rp_content": "Obsah, časť po časti",
+        "rp_notif": "Ukážka upozornenia",
+        "rp_part_off": "Jeho modul je vypnutý"
       }
     },
     "battery_type": {

@@ -575,6 +575,48 @@ async def test_report_sent(hass: HomeAssistant) -> None:
     assert await report.async_send(hass, entry.runtime_data, chosen, preview=True) is True
 
 
+async def test_report_settings_section(hass: HomeAssistant, hass_ws_client) -> None:
+    """The Settings tab's section: each part as it reads now, saved without a reload and scheduled at once."""
+    hass.states.async_set("update.mushroom", "on", {"title": "Mushroom"})
+    entry = await _setup(hass, ["batteries"])
+    state = (await _ws(hass, hass_ws_client, {"type": "system_hub/report"}))["result"]
+    assert state["settings"]["enabled"] is False
+    assert state["weekdays"][0] == "mon"
+    parts = {p["key"]: p for p in state["parts"]}
+    assert parts["updates"] == {"key": "updates", "tone": "warn", "text": "1 updates waiting: Mushroom"}
+    assert parts["batteries"]["tone"] == "good"
+    # Its module off: no line
+    assert parts["containers"] == {"key": "containers", "tone": None, "text": None}
+
+    chosen = {
+        "enabled": True,
+        "weekday": "mon",
+        "time": "08:30",
+        "notify_services": [],
+        "persistent": True,
+        "skip_if_ok": False,
+        "sections": ["updates"],
+    }
+    # A preview with the settings on screen, not saved
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/report_save", "settings": chosen, "send": True})
+    assert response["success"] is True
+    assert report.NOTIFICATION_ID in persistent_notification._async_get_or_create_notifications(hass)
+    assert "report" not in entry.options
+    persistent_notification.async_dismiss(hass, report.NOTIFICATION_ID)
+
+    setups = entry.runtime_data
+    assert setups.report_unsub is None  # off
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/report_save", "settings": chosen})
+    await hass.async_block_till_done()
+    assert response["success"] is True
+    assert entry.options["report"] == chosen
+    assert entry.runtime_data is setups  # saved without a reload
+    assert setups.report_unsub is not None  # scheduled at once
+
+    bad = await _ws(hass, hass_ws_client, {"type": "system_hub/report_save", "settings": {**chosen, "time": "25:00"}})
+    assert bad["success"] is False
+
+
 async def test_report_scheduled(hass: HomeAssistant, freezer) -> None:
     freezer.move_to("2026-12-06 18:59:00+01:00")  # a Sunday
     await hass.config.async_set_time_zone("Europe/Paris")

@@ -2228,7 +2228,11 @@
         "rp_preview": "Een voorbeeld verzenden",
         "rp_sent": "Rapport verzonden",
         "fw_net_esphome": "ESPHome",
-        "bc_skipped": "Alleen de opmerkingen van {version} worden gecontroleerd: lees ook die van de tussenliggende versies."
+        "bc_skipped": "Alleen de opmerkingen van {version} worden gecontroleerd: lees ook die van de tussenliggende versies.",
+        "rp_hint": "Een gezondheidsoverzicht van de instantie",
+        "rp_content": "Inhoud, deel voor deel",
+        "rp_notif": "Voorbeeld van de melding",
+        "rp_part_off": "Zijn module staat uit"
       }
     },
     "battery_type": {

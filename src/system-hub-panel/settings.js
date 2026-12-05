@@ -6,8 +6,6 @@ import { SH_DOMAIN, SH_MODULE_ICONS, shAllTabs, shErr, shEsc, shGroupOf } from "
 import { SystemHubPanel } from "./panel.js";
 
 export var SH_SETTINGS_STEPS = {
-  // The weekly report, under Status
-  status: ['report'],
   system: ['system'],
   containers: ['containers'],
   watchdog: ['watchdog', 'watchdog_add_power_cycle', 'watchdog_remove_power_cycle'],
@@ -223,8 +221,6 @@ export var SH_SETTINGS_METHODS = {
     var base = cfg.errors?.base ? this._l(`component.${SH_DOMAIN}.options.error.${cfg.errors.base}`) || cfg.errors.base : '';
     // The Purge folders: chosen in the folder picker too, which fills the form
     var browse = cfg.step === 'purge' ? this._button('pk_open', 'mdi:folder-search-outline', this._t('pg_choose'), { quiet: true, data: { origin: 'settings' } }) : '';
-    // The weekly report: a preview sent now, with the settings saved
-    if (cfg.step === 'report') browse = this._button('rp_send', 'mdi:send-outline', this._t('rp_preview'), { quiet: true });
     return `<div class="cfgbody">${tabs}
       ${description ? `<div class="s cfgdesc">${shEsc(description)}</div>` : ''}
       <div class="cfgform" data-step="${shEsc(cfg.step)}"></div>

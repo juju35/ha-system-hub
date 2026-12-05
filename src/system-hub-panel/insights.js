@@ -376,6 +376,113 @@ export var SH_INSIGHTS_METHODS = {
     await this._inLoad('fw', { type: 'system_hub/firmware' }, 0, true, 'silent');
   },
 
+  // ── Weekly report (Settings tab) ──
+  // Its settings as edited (the saved ones until changed), and each part as it reads now
+  _rpDraft() {
+    var saved = this._inData('rp')?.settings;
+    if (!saved) return null;
+    this._rpEdit ??= {};
+    return { ...saved, ...this._rpEdit, time: this._draft.rp_time || this._rpEdit.time || saved.time };
+  },
+
+  _rpChanged() {
+    var saved = this._inData('rp')?.settings;
+    var draft = this._rpDraft();
+    return Boolean(saved && draft && JSON.stringify(saved) !== JSON.stringify(draft));
+  },
+
+  _rpSettings() {
+    this._inLoad('rp', { type: 'system_hub/report' }, 60 * 1000, false, 'settings');
+    var d = this._inData('rp');
+    var title = this._l(`component.${SH_DOMAIN}.options.step.report.title`) || 'Weekly report';
+    if (!d) return `<ha-card class="block"><h2>${shEsc(title)}</h2>${this._in?.rp?.error ? `<span class="msg bad">${shEsc(this._in.rp.error)}</span>` : this._spinner(this._t('loading'))}</ha-card>`;
+    var r = this._rpDraft();
+    var label = (field) => this._l(`component.${SH_DOMAIN}.options.step.report.data.${field}`) || field;
+    var dayName = (day) => this._l(`component.${SH_DOMAIN}.selector.weekday.options.${day}`) || day;
+    var partName = (key) => this._l(`component.${SH_DOMAIN}.selector.report_section.options.${key}`) || key;
+    var check = (on) => `<ha-icon class="rpcheck${on ? ' on' : ''}" icon="mdi:${on ? 'checkbox-marked' : 'checkbox-blank-outline'}"></ha-icon>`;
+    var chip = (action, value, on, text, icon = '') =>
+      `<button class="seg${on ? ' active' : ''}" data-action="${action}" data-value="${shEsc(value)}" aria-pressed="${on}">${icon ? `<ha-icon icon="${icon}"></ha-icon>` : ''}${shEsc(text)}</button>`;
+    var days = d.weekdays.map((day) => chip('rp_day', day, r.weekday === day, dayName(day).slice(0, 3), '')).join('');
+    var targets = [
+      ...d.notify_services.map((svc) => chip('rp_notify', svc, r.notify_services.includes(svc), svc.replace(/^notify\./, ''), 'mdi:cellphone-message')),
+      chip('rp_persistent', '1', r.persistent, label('persistent'), 'mdi:bell-outline'),
+    ].join('');
+    var tiles = d.parts
+      .map((p) => {
+        var on = r.sections.includes(p.key);
+        var sub = p.text === null ? this._t('rp_part_off') : p.text;
+        return `<button class="rptile${on ? ' on' : ''}${p.text === null ? ' off' : ''}" data-action="rp_part" data-value="${p.key}" aria-pressed="${on}">${check(on)}
+          <span class="who"><span class="n">${shEsc(partName(p.key))}</span><span class="s">${p.tone ? `<i class="rpdot ${p.tone}"></i>` : ''}<span class="rptext">${shEsc(sub)}</span></span></span></button>`;
+      })
+      .join('');
+    // The notification as it would read now, with the parts ticked
+    var lines = d.parts.filter((p) => r.sections.includes(p.key) && p.text !== null);
+    var preview = lines.length
+      ? lines.map((p) => `<div class="rpline"><i class="rpdot ${p.tone}"></i><span>${shEsc(p.text)}</span></div>`).join('')
+      : `<div class="rpline">${shEsc(d.empty)}</div>`;
+    var changed = this._rpChanged();
+    return `<ha-card class="block rpcard"><div class="rpgrid">
+      <div class="rpform">
+        <div class="rphead"><div class="avatar"><ha-icon icon="mdi:email-fast-outline"></ha-icon></div>
+          <div class="who"><div class="n">${shEsc(title)}</div><div class="s">${shEsc(this._t('rp_hint'))}</div></div>
+          <ha-switch data-action="rp_enabled"${r.enabled ? ' checked' : ''} aria-label="${shEsc(label('enabled'))}"></ha-switch></div>
+        <div class="rpfields${r.enabled ? '' : ' dim'}">
+          <div class="rprow"><div class="rpfield"><span class="rplabel">${shEsc(label('weekday'))}</span><div class="segs" role="group" aria-label="${shEsc(label('weekday'))}">${days}</div></div>
+          <div class="rpfield"><span class="rplabel">${shEsc(label('time'))}</span><label class="box rptime"><input type="time" data-draft="rp_time" value="${shEsc(r.time)}" aria-label="${shEsc(label('time'))}"></label></div></div>
+          <div class="rpfield wide"><span class="rplabel">${shEsc(label('notify_services'))}</span><div class="segs scsegs" role="group">${targets}</div></div>
+          <button class="rpskip" data-action="rp_skip" aria-pressed="${r.skip_if_ok}">${check(r.skip_if_ok)}<span>${shEsc(label('skip_if_ok'))}</span></button>
+          <div class="rpcap">${shEsc(this._t('rp_content'))}</div>
+          <div class="rptiles">${tiles}</div>
+        </div>
+        <div class="actions">${this._message('rp')}<span class="grow"></span>
+          ${this._button('rp_send', 'mdi:send-outline', this._t('rp_preview'), { quiet: true, busy: this._busy.rp_send })}
+          ${this._button('rp_save', 'mdi:content-save-outline', this._t('save'), { busy: this._busy.rp_save, disabled: !changed })}</div>
+      </div>
+      <div class="rpprev"><div class="rpcap">${shEsc(this._t('rp_notif'))}</div>
+        <div class="rpbubble"><div class="rpapp"><i></i>HOME ASSISTANT · ${shEsc(dayName(r.weekday).slice(0, 3))}. ${shEsc(r.time)}</div>
+          <b>${shEsc(d.title)}</b>${preview}</div>
+        <div class="s">${shEsc(this._l(`component.${SH_DOMAIN}.options.step.report.description`))}</div></div>
+    </div></ha-card>`;
+  },
+
+  async _rpSave(send) {
+    var key = send ? 'rp_send' : 'rp_save';
+    var settings = this._rpDraft();
+    if (!settings || this._busy[key]) return;
+    this._busy[key] = true;
+    delete this._messages.rp;
+    this._render();
+    try {
+      await this._hass.callWS({ type: 'system_hub/report_save', settings, send: Boolean(send) });
+      if (send) this._toast(this._t('rp_sent'));
+      else {
+        this._rpEdit = {};
+        delete this._draft.rp_time;
+        this._toast(this._t('saved'));
+        await this._inLoad('rp', { type: 'system_hub/report' }, 0, true, 'settings');
+      }
+    } catch (err) {
+      this._messages.rp = { text: this._t('failed', { error: shErr(err) }), tone: 'bad' };
+    }
+    delete this._busy[key];
+    this._render();
+  },
+
+  _rpToggle(field, value) {
+    var r = this._rpDraft();
+    if (!r) return;
+    this._rpEdit ??= {};
+    if (this._draft.rp_time) this._rpEdit.time = this._draft.rp_time;
+    if (field === 'notify_services' || field === 'sections') {
+      var list = new Set(r[field]);
+      list.has(value) ? list.delete(value) : list.add(value);
+      var order = field === 'sections' ? this._inData('rp').parts.map((p) => p.key) : [...list].sort();
+      this._rpEdit[field] = order.filter((v) => list.has(v));
+    } else this._rpEdit[field] = value === undefined ? !r[field] : value;
+    this._render();
+  },
+
   // The clicks of these parts: true when handled
   _inClick(button, action) {
     var data = button.dataset;
@@ -425,7 +532,21 @@ export var SH_INSIGHTS_METHODS = {
       case 'fw_all':
         return this._fwAll();
       case 'rp_send':
-        return call('rp_send', { domain: SH_DOMAIN, service: 'report_send', data: {} }, () => this._toast(this._t('rp_sent')));
+        return this._rpSave(true);
+      case 'rp_save':
+        return this._rpSave(false);
+      case 'rp_enabled':
+        return this._rpToggle('enabled');
+      case 'rp_skip':
+        return this._rpToggle('skip_if_ok');
+      case 'rp_persistent':
+        return this._rpToggle('persistent');
+      case 'rp_day':
+        return this._rpToggle('weekday', data.value);
+      case 'rp_notify':
+        return this._rpToggle('notify_services', data.value);
+      case 'rp_part':
+        return this._rpToggle('sections', data.value);
       default:
         return false;
     }
@@ -466,6 +587,41 @@ SystemHubPanel.STYLE += `
     .subarrow .dbbar { margin-top:0; height:6px; border-radius:3px; }
     .sunum { min-width:56px; text-align:right; font-weight:500; }
     .fcspark { width:80px; height:24px; flex:none; }
+    .rpgrid { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; }
+    .rpform { flex:1 1 520px; min-width:0; display:flex; flex-direction:column; gap:14px; }
+    .rphead { display:flex; align-items:center; gap:12px; }
+    .rphead .avatar { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; flex:none; background:color-mix(in srgb, var(--warning-color, #ffa600) 18%, transparent); color:var(--warning-color, #ffa600); }
+    .rphead .who { flex:1; min-width:0; }
+    .rphead .n { font-size:18px; font-weight:500; }
+    .rpfields { display:flex; flex-direction:column; gap:12px; }
+    .rpfields.dim { opacity:.55; }
+    .rprow { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end; }
+    .rpfield { display:flex; flex-direction:column; gap:6px; }
+    .rplabel { font-size:14px; color:var(--secondary-text-color); }
+    .rptime { max-width:160px; }
+    .rptime input { font:inherit; }
+    .rpskip { display:flex; align-items:center; gap:10px; border:0; background:none; padding:4px 0; font:inherit; color:var(--primary-text-color); cursor:pointer; text-align:left; min-height:44px; }
+    .rpcheck { --mdc-icon-size:22px; color:var(--secondary-text-color); flex:none; }
+    .rpcheck.on { color:var(--primary-color); }
+    .rpcap { font-size:12px; font-weight:500; letter-spacing:.06em; text-transform:uppercase; color:var(--secondary-text-color); margin-top:4px; }
+    .rptiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:10px; }
+    .rptile { display:flex; align-items:center; gap:12px; padding:10px 14px; border:0; border-radius:14px; background:var(--secondary-background-color); color:var(--primary-text-color); font:inherit; text-align:left; cursor:pointer; min-height:56px; }
+    .rptile .who { display:flex; flex-direction:column; min-width:0; }
+    .rptile .n { font-weight:500; }
+    .rptile .s { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--secondary-text-color); min-width:0; }
+    .rptext { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+    .rptile.off .n { color:var(--secondary-text-color); }
+    .rpdot { display:inline-block; width:9px; height:9px; border-radius:50%; flex:none; background:var(--success-color, #43a047); }
+    .rpdot.warn { background:var(--warning-color, #ffa600); }
+    .rpdot.bad { background:var(--error-color, #db4437); }
+    .rpprev { flex:0 1 380px; min-width:280px; display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:16px; background:#1c1c1e; color:#fff; }
+    .rpprev .rpcap { color:#bbb; margin:0; }
+    .rpprev > .s { color:#aaa; font-size:13px; }
+    .rpbubble { display:flex; flex-direction:column; gap:8px; padding:14px 16px; border-radius:16px; background:#2c2c2e; font-size:14px; line-height:1.45; }
+    .rpapp { display:flex; align-items:center; gap:8px; color:#bbb; font-size:12px; }
+    .rpapp i { width:18px; height:18px; border-radius:5px; background:#03a9f4; }
+    .rpline { display:flex; gap:8px; align-items:baseline; }
+    .rpline .rpdot { transform:translateY(-1px); }
     .fcspark.warn { --tone:var(--warning-color, #ffa600); }
     .fcspark.bad { --tone:var(--error-color, #db4437); }
     @media (max-width: 600px) {

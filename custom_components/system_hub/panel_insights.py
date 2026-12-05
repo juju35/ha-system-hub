@@ -11,6 +11,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 
 from . import maintenance as maintenance_module
+from . import report as report_module
 from .automations.inactive import CONF_IGNORED_INACTIVE
 from .const import DOMAIN, MODULE_AUTOMATIONS, MODULE_MARKETPLACE, MODULE_ORPHANS, MODULE_SILENT
 from .marketplace.breaking import async_breaking_changes
@@ -203,7 +204,68 @@ async def ws_maintenance(hass: HomeAssistant, connection: websocket_api.ActiveCo
     connection.send_result(msg["id"], maintenance.state())
 
 
+# The report's settings as the Settings tab sends them, checked again by report.settings()
+REPORT_SETTINGS = vol.Schema(
+    {
+        vol.Required(report_module.CONF_ENABLED): bool,
+        vol.Required(report_module.CONF_WEEKDAY): vol.In(report_module.WEEKDAYS),
+        vol.Required(report_module.CONF_TIME): vol.Match(r"^([01]\d|2[0-3]):[0-5]\d$"),
+        vol.Required(report_module.CONF_NOTIFY_SERVICES): [vol.Match(r"^notify\.\w+$")],
+        vol.Required(report_module.CONF_PERSISTENT): bool,
+        vol.Required(report_module.CONF_SKIP_OK): bool,
+        vol.Required(report_module.CONF_SECTIONS): [vol.In(report_module.SECTIONS)],
+    }
+)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/report"})
+@websocket_api.async_response
+async def ws_report(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The weekly report's settings and each of its parts as it reads now (Settings tab)."""
+    if (entry := _entry(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "System Hub is not loaded")
+        return
+    state = await report_module.async_panel_state(
+        hass, entry.runtime_data, entry.options.get(report_module.CONF_REPORT)
+    )
+    connection.send_result(msg["id"], state)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/report_save",
+        vol.Required("settings"): REPORT_SETTINGS,
+        vol.Optional("send", default=False): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_report_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Save the report's settings and schedule it again, without a reload; with send, a preview sent with them."""
+    if (entry := _entry(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "System Hub is not loaded")
+        return
+    chosen = report_module.settings(msg["settings"])
+    data = entry.runtime_data
+    if msg["send"]:
+        # A preview: what the settings on screen would send, saved or not
+        await report_module.async_send(hass, data, chosen, preview=True)
+        connection.send_result(msg["id"], chosen)
+        return
+    options = {**entry.options, report_module.CONF_REPORT: chosen}
+    if options != entry.options:
+        hass.data.setdefault(DOMAIN, {})[NO_RELOAD_KEY] = options
+        hass.config_entries.async_update_entry(entry, options=options)
+    if data.report_unsub is not None:
+        data.report_unsub()
+    data.report_unsub = report_module.async_schedule(hass, data, chosen)
+    connection.send_result(msg["id"], chosen)
+
+
 COMMANDS = (
+    ws_report,
+    ws_report_save,
     ws_breaking_changes,
     ws_references,
     ws_references_ignore,

@@ -2228,7 +2228,11 @@
         "rp_preview": "Előnézet küldése",
         "rp_sent": "Jelentés elküldve",
         "fw_net_esphome": "ESPHome",
-        "bc_skipped": "Csak a(z) {version} jegyzetei kerülnek ellenőrzésre: olvassa el a közbenső verziókét is."
+        "bc_skipped": "Csak a(z) {version} jegyzetei kerülnek ellenőrzésre: olvassa el a közbenső verziókét is.",
+        "rp_hint": "A példány állapotának összefoglalója",
+        "rp_content": "Tartalom, részenként",
+        "rp_notif": "Az értesítés előnézete",
+        "rp_part_off": "A modulja ki van kapcsolva"
       }
     },
     "battery_type": {

@@ -2228,7 +2228,11 @@
         "rp_preview": "Wyślij podgląd",
         "rp_sent": "Raport wysłany",
         "fw_net_esphome": "ESPHome",
-        "bc_skipped": "Sprawdzane są tylko informacje o wydaniu {version}: przeczytaj też te o wersjach pośrednich."
+        "bc_skipped": "Sprawdzane są tylko informacje o wydaniu {version}: przeczytaj też te o wersjach pośrednich.",
+        "rp_hint": "Podsumowanie stanu instancji",
+        "rp_content": "Treść, część po części",
+        "rp_notif": "Podgląd powiadomienia",
+        "rp_part_off": "Jego moduł jest wyłączony"
       }
     },
     "battery_type": {

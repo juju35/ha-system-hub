@@ -2228,7 +2228,11 @@
         "rp_preview": "Enviar uma pré-visualização",
         "rp_sent": "Relatório enviado",
         "fw_net_esphome": "ESPHome",
-        "bc_skipped": "Só as notas da {version} são verificadas: leia também as das versões intermédias."
+        "bc_skipped": "Só as notas da {version} são verificadas: leia também as das versões intermédias.",
+        "rp_hint": "Um resumo de saúde da instância",
+        "rp_content": "Conteúdo, parte a parte",
+        "rp_notif": "Pré-visualização da notificação",
+        "rp_part_off": "O seu módulo está desligado"
       }
     },
     "battery_type": {

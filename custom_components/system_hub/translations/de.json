@@ -2228,7 +2228,11 @@
         "rp_preview": "Vorschau senden",
         "rp_sent": "Bericht gesendet",
         "fw_net_esphome": "ESPHome",
-        "bc_skipped": "Nur die Hinweise zu {version} werden geprüft: lesen Sie auch die der Versionen dazwischen."
+        "bc_skipped": "Nur die Hinweise zu {version} werden geprüft: lesen Sie auch die der Versionen dazwischen.",
+        "rp_hint": "Eine Gesundheitsübersicht der Instanz",
+        "rp_content": "Inhalt, Teil für Teil",
+        "rp_notif": "Vorschau der Benachrichtigung",
+        "rp_part_off": "Sein Modul ist aus"
       }
     },
     "battery_type": {

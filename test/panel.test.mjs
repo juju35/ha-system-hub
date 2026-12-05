@@ -777,7 +777,7 @@ test('settings: the shortcuts toggled on and off, saved with the other settings 
   assert.match(p._settings(), /data-action="save"/);
   // The entry reloads after saving (a timer the test does not run): the message sent is what counts
   p._save();
-  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), { type: 'system_hub/update_settings', shortcuts: ['marketplace'] });
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.find((c) => c.type === 'system_hub/update_settings'))), { type: 'system_hub/update_settings', shortcuts: ['marketplace'] });
 });
 
 test('automations tab: Clear all with failures left out clears the listed ones only', async () => {

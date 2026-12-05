@@ -2228,7 +2228,11 @@
         "rp_preview": "Trimite o previzualizare",
         "rp_sent": "Raport trimis",
         "fw_net_esphome": "ESPHome",
-        "bc_skipped": "Sunt verificate doar notele versiunii {version}: citiți-le și pe cele ale versiunilor intermediare."
+        "bc_skipped": "Sunt verificate doar notele versiunii {version}: citiți-le și pe cele ale versiunilor intermediare.",
+        "rp_hint": "Un rezumat al stării instanței",
+        "rp_content": "Conținut, parte cu parte",
+        "rp_notif": "Previzualizarea notificării",
+        "rp_part_off": "Modulul său este oprit"
       }
     },
     "battery_type": {
