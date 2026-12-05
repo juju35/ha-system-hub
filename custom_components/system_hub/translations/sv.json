@@ -17,7 +17,8 @@
           "git_sync": "Versionshantering",
           "orphans": "Städning",
           "automations": "Automationer",
-          "purge": "Rensning"
+          "purge": "Rensning",
+          "startup": "Uppstart"
         },
         "data_description": {
           "containers": "Övervakar Home Assistant Core, Supervisor och tilläggen: status, version, CPU och minne. Endast övervakning: inget startas om.",
@@ -31,8 +32,9 @@
           "batteries": "Aviserar två gånger om dagen om enheter vars batteri har förblivit lågt.",
           "git_sync": "Home Assistant-mapp versionshanterad med Git och pushad till en remote (GitHub, Gitea…).",
           "orphans": "Listar de entiteter som deras integration inte längre tillhandahåller, så att du kan ta bort dem samtidigt.",
-          "automations": "Visar de misslyckade automationerna och de otillgängliga entiteterna som integrationen Automation Monitor rapporterar (installeras separat). Inga egna entiteter.",
-          "purge": "Raderar varje natt filer som inte ändrats på ett antal dagar i de valda mapparna (som standard mcp_backups: MCP-serverns konfigurationssäkerhetskopior). Av tills den slås på."
+          "automations": "Automationer som inte har körts på ett tag, samt misslyckade automationer och otillgängliga entiteter som integrationen Automation Monitor rapporterar när den är installerad. Inga egna entiteter.",
+          "purge": "Raderar varje natt filer som inte ändrats på ett antal dagar i de valda mapparna (som standard mcp_backups: MCP-serverns konfigurationssäkerhetskopior). Av tills den slås på.",
+          "startup": "Hur lång tid Home Assistant tar att starta och vilka integrationer som gör den långsammare, med de senaste starterna jämförda. Inga egna entiteter."
         }
       },
       "git_sync_repository": {
@@ -97,7 +99,8 @@
           "git_sync_add_repository": "Versionshantering: Lägg till ett repository",
           "git_sync_other": "Versionshantering: Annat repository",
           "git_sync_remove_repository": "Versionshantering: Ta bort repositories",
-          "purge": "Rensning"
+          "purge": "Rensning",
+          "report": "Veckorapport"
         }
       },
       "modules": {
@@ -115,7 +118,8 @@
           "batteries": "Batterier",
           "git_sync": "Versionshantering",
           "automations": "Automationer",
-          "purge": "Rensning"
+          "purge": "Rensning",
+          "startup": "Uppstart"
         },
         "data_description": {
           "containers": "Övervakar Home Assistant Core, Supervisor och tilläggen: status, version, CPU och minne. Endast övervakning: inget startas om.",
@@ -128,8 +132,9 @@
           "silent": "Följer enheterna från ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome och deCONZ: de som inte längre hörs av och de svaga signalerna. Inga egna entiteter.",
           "batteries": "Aviserar två gånger om dagen om enheter vars batteri har förblivit lågt.",
           "git_sync": "Home Assistant-mapp versionshanterad med Git och pushad till en remote (GitHub, Gitea…).",
-          "automations": "Visar de misslyckade automationerna och de otillgängliga entiteterna som integrationen Automation Monitor rapporterar (installeras separat). Inga egna entiteter.",
-          "purge": "Raderar varje natt filer som inte ändrats på ett antal dagar i de valda mapparna (som standard mcp_backups: MCP-serverns konfigurationssäkerhetskopior). Av tills den slås på."
+          "automations": "Automationer som inte har körts på ett tag, samt misslyckade automationer och otillgängliga entiteter som integrationen Automation Monitor rapporterar när den är installerad. Inga egna entiteter.",
+          "purge": "Raderar varje natt filer som inte ändrats på ett antal dagar i de valda mapparna (som standard mcp_backups: MCP-serverns konfigurationssäkerhetskopior). Av tills den slås på.",
+          "startup": "Hur lång tid Home Assistant tar att starta och vilka integrationer som gör den långsammare, med de senaste starterna jämförda. Inga egna entiteter."
         }
       },
       "containers": {
@@ -165,7 +170,8 @@
           "ignored_ips": "Ignorerade adresser",
           "allowed_addons": "Tillägg tillåtna utan skydd",
           "track_bans": "Följ IP-spärrar",
-          "outbound": "Spåra utgående anslutningar"
+          "outbound": "Spåra utgående anslutningar",
+          "certificate_days": "Certifikatvarning"
         },
         "data_description": {
           "notify": "En beständig avisering, högst en gång i timmen per adress; lokala adresser aviseras aldrig.",
@@ -174,7 +180,8 @@
           "ignored_ips": "Deras nekade inloggningar markeras som ignorerade och aviseras aldrig.",
           "allowed_addons": "Tillägg som får köras utan skyddat läge (till exempel en SSH-terminal): listas fortfarande, men är inte längre ett problem.",
           "track_bans": "Adresser spärrade av Home Assistant (ip_bans.yaml): listas under Inloggningar och räknas som ett problem i 24 h. Av: spärrar varken registreras eller visas.",
-          "outbound": "Värdarna som Home Assistant Core kontaktar, per integration; en ny flaggas. Av: ingenting fångas upp, ingen kostnad."
+          "outbound": "Värdarna som Home Assistant Core kontaktar, per integration; en ny flaggas. Av: ingenting fångas upp, ingen kostnad.",
+          "certificate_days": "Ett certifikat som går ut inom så många dagar ska bevakas; utgånget är det ett problem."
         }
       },
       "logs": {
@@ -406,11 +413,15 @@
         "title": "Automationer",
         "data": {
           "exclude_devices": "Ignorerade enheter",
-          "exclude_entities": "Ignorerade entiteter"
+          "exclude_entities": "Ignorerade entiteter",
+          "inactive_days": "Inaktiv efter",
+          "ignored_inactive": "Ignorerade inaktiva automationer"
         },
         "data_description": {
           "exclude_devices": "Deras otillgängliga länkade entiteter och de misslyckade automatiseringar som hör till dem utelämnas från listor, räknare och status.",
-          "exclude_entities": "Entitets-id:n eller mönster med * och ?: matchande automatiseringar och entiteter utelämnas från listor, räknare och status"
+          "exclude_entities": "Entitets-id:n eller mönster med * och ?: matchande automatiseringar och entiteter utelämnas från listor, räknare och status",
+          "inactive_days": "En automation som inte har körts på så många dagar listas som inaktiv.",
+          "ignored_inactive": "Listas aldrig som inaktiv (en säsongsautomation, till exempel)."
         }
       },
       "git_sync_add_repository": {
@@ -509,6 +520,24 @@
           "directories": "Varje mapp som rensas, relativt till konfigurationsmappen, t.ex. mcp_backups. Töm listan för att inte rensa något.",
           "max_age": "Dagar utan ändring efter vilka en fil raderas, varje natt och med Rensa nu."
         }
+      },
+      "report": {
+        "title": "Veckorapport",
+        "description": "En hälsosammanfattning av instansen, skickad en gång i veckan. Skickas aldrig under underhåll.",
+        "data": {
+          "enabled": "Skicka veckorapporten",
+          "weekday": "Dag",
+          "time": "Tid",
+          "notify_services": "Aviseringsåtgärder",
+          "persistent": "Beständig avisering",
+          "skip_if_ok": "Hoppa över när allt är bra",
+          "sections": "Innehåll"
+        },
+        "data_description": {
+          "notify_services": "Skickas till dessa aviseringsåtgärder (din telefon, till exempel).",
+          "persistent": "Även som beständig avisering i Home Assistant (alltid, utan aviseringsåtgärd).",
+          "sections": "En rad per del; en avstängd modul ger ingen rad."
+        }
       }
     },
     "error": {
@@ -563,6 +592,9 @@
     },
     "purge": {
       "name": "System Hub Rensning"
+    },
+    "maintenance": {
+      "name": "System Hub Underhåll"
     }
   },
   "entity": {
@@ -915,6 +947,11 @@
       "purge_last_run": {
         "name": "Senaste rensning"
       }
+    },
+    "switch": {
+      "maintenance_mode": {
+        "name": "Läge"
+      }
     }
   },
   "services": {
@@ -1113,6 +1150,28 @@
           "description": "Visa bara vad som skulle raderas, utan att radera något."
         }
       }
+    },
+    "maintenance_start": {
+      "name": "Starta underhållsläget",
+      "description": "Pausar System Hubs aviseringar, Väktarens omladdningar och strömcykler och nattens rensning, ett tag eller tills det stoppas.",
+      "fields": {
+        "duration": {
+          "name": "Varaktighet",
+          "description": "I minuter; utan, tills underhållsläget stoppas."
+        },
+        "reason": {
+          "name": "Anledning",
+          "description": "Visas i panelens band."
+        }
+      }
+    },
+    "maintenance_stop": {
+      "name": "Stoppa underhållsläget",
+      "description": "Avslutar underhållsläget nu."
+    },
+    "report_send": {
+      "name": "Skicka veckorapporten",
+      "description": "Skickar veckorapporten nu med dess inställningar, även när den är avstängd."
     }
   },
   "common": {
@@ -1133,7 +1192,26 @@
     "watchdog_power_cycle_gave_up_title": "Enhet fortfarande otillgänglig",
     "watchdog_power_cycle_gave_up": "{title} är fortfarande otillgänglig efter {attempt} omstarter. {switch} stängs inte av igen förrän en av dess entiteter är tillgänglig.",
     "security_refused_title": "Inloggning från internet nekad",
-    "security_refused": "Home Assistant nekade en inloggning från {ip} (begäran: {url})."
+    "security_refused": "Home Assistant nekade en inloggning från {ip} (begäran: {url}).",
+    "report_title": "System Hub veckorapport · {date}",
+    "report_empty": "Inget att rapportera.",
+    "report_updates": "{n} uppdateringar väntar: {names}",
+    "report_updates_none": "Allt är uppdaterat",
+    "report_backups": "Senaste säkerhetskopia {when}",
+    "report_backups_none": "Ingen lyckad automatisk säkerhetskopia",
+    "report_batteries": "{n} batterier svaga: {names}",
+    "report_batteries_none": "Inget batteri svagt",
+    "report_security": "Nekade inloggningar på 7 dagar: {n}",
+    "report_disk": "Disken full om ungefär {days} dagar ({date})",
+    "report_startup": "Senaste start på {seconds} s",
+    "report_startup_slower": "Senaste start på {seconds} s, långsammare än vanligt: {names}",
+    "report_cleanup": "Föräldralösa entiteter: {orphans} · trasiga referenser: {broken}",
+    "report_automations": "Automationer som inte körts på {days} dagar: {n}",
+    "report_containers": "{n} containrar stoppade: {names}",
+    "report_containers_none": "Alla containrar körs",
+    "report_sentinel": "{n} integrationer otillgängliga: {names}",
+    "report_sentinel_none": "Alla integrationer är tillgängliga",
+    "report_firmware": "Firmwareuppdateringar för enheter: {n}"
   },
   "exceptions": {
     "not_loaded": {
@@ -2044,12 +2122,143 @@
         "sl_net_grid_hint": "RSSI i dBm: grön över −70, gul till −80, röd under; inramad: den skanner som Home Assistant använder.",
         "sc_ack": "Kvittera",
         "sc_unack": "Ångra kvittering",
-        "sc_acked": "Kvitterad"
+        "sc_acked": "Kvitterad",
+        "tab_startup": "Uppstart",
+        "mt_on": "Underhållsläge",
+        "mt_until": "till {when}",
+        "mt_no_end": "tills det stoppas",
+        "mt_paused": "Aviseringar, Väktarens omladdningar och nattens rensning är pausade",
+        "mt_extend": "+1 h",
+        "mt_stop": "Avsluta",
+        "mt_start": "Underhållsläge",
+        "mt_explain": "Pausa System Hubs aviseringar, Väktarens omladdningar och strömcykler och nattens rensning ett tag.",
+        "mt_reason": "Anledning (valfri)",
+        "mt_min": "{n} min",
+        "mt_hours": "{n} h",
+        "mt_no_end_short": "Utan slut",
+        "mt_go": "Starta",
+        "bc_n": "Bakåtinkompatibla ändringar för dig: {n}",
+        "bc_none": "Ingen bakåtinkompatibel ändring för dig",
+        "bc_title": "Bakåtinkompatibla ändringar som berör dig",
+        "bc_others": "{n} andra bakåtinkompatibla ändringar berör ingen integration här",
+        "bc_flag": "Bakåtinkompatibel ändring",
+        "bc_unreachable": "Versionsinformationen kunde inte läsas.",
+        "bc_no_notes": "Ingen versionsinformation att kontrollera.",
+        "bc_confirm": "Home Assistants uppdatering har bakåtinkompatibla ändringar som berör dig ({n}): läs dem först på dess kort.",
+        "rf_view_orphans": "Föräldralösa",
+        "rf_view_refs": "Trasiga referenser",
+        "rf_kind_automation": "Automationer",
+        "rf_kind_script": "Skript",
+        "rf_kind_scene": "Scener",
+        "rf_kind_dashboard": "Instrumentpaneler",
+        "rf_kind1_automation": "Automation",
+        "rf_kind1_script": "Skript",
+        "rf_kind1_scene": "Scen",
+        "rf_kind1_dashboard": "Instrumentpanel",
+        "rf_scan": "Kontrollera igen",
+        "rf_gone_entity": "Entitet borta",
+        "rf_gone_device": "Enhet borta",
+        "rf_suggest": "omdöpt till {id}?",
+        "rf_ran": "kördes {when}",
+        "rf_n": "Trasiga: {n}",
+        "rf_edit": "Redigera",
+        "rf_title": "Det som pekar på något som är borta",
+        "rf_none": "Inget pekar på en entitet eller enhet som är borta.",
+        "rf_ignored": "Ignorerade: {n}",
+        "rf_n_short": "Trasiga referenser: {n}",
+        "su_none": "Ingen start registrerad ännu: nästa start av Home Assistant mäts.",
+        "su_s": "{n} s",
+        "su_last": "Senaste start · {when}",
+        "su_median": "Vanligt (median av {n})",
+        "su_delta": "Jämfört med vanligt",
+        "su_version": "Version vid senaste start",
+        "su_runs": "Senaste starter (sekunder)",
+        "su_integrations": "Integrationer, de långsammaste först",
+        "su_no_timings": "Ingen mätning läst.",
+        "su_note": "Uppstartstid för varje integration vid senaste start, jämfört med dess median över tidigare starter. Integrationer som startas sida vid sida summeras inte.",
+        "su_usual": "vanligtvis {n}",
+        "su_slower": "Långsammare än vanligt: {names}",
+        "su_slower_short": "långsammare: {names}",
+        "su_unknown": "Okänd varaktighet",
+        "fc_title": "Diskprognos",
+        "fc_disks": "Diskar",
+        "fc_full": "Full om ungefär {n} dagar ({date})",
+        "fc_full_short": "Disken full om ungefär {n} dagar",
+        "fc_stable": "Växer inte",
+        "fc_unknown": "För lite historik",
+        "fc_need_days": "En prognos behöver 7 dagars statistik",
+        "fc_pace": "{n} punkter i veckan",
+        "fc_note": "En rät linje genom de senaste 30 dagarnas diskanvändning (långtidsstatistik). Full inom 30 dagar ska bevakas, inom 7 dagar är ett problem.",
+        "fc_grows": "Det som växer mest",
+        "fc_measured": "mätt {when}",
+        "fc_measuring": "Mäts igen i morgon",
+        "fc_week": "{size} i veckan",
+        "fc_backups": "Lokala säkerhetskopior",
+        "fc_media": "Media",
+        "fc_share": "Share",
+        "fc_database": "Databas",
+        "fc_logs": "Loggar",
+        "ce_title": "Certifikat",
+        "ce_seen_at": "Sett på {where}",
+        "ce_self_signed": "självsignerat",
+        "ce_until": "till {date}",
+        "ce_days": "{n} dagar kvar",
+        "ce_expired": "Gick ut för {n} dagar sedan",
+        "ce_none": "Inget certifikat hittades i /ssl eller på den externa adressen.",
+        "ce_note": "Lästa i /ssl, från http-integrationen och på den externa adressen. Orange under {n} dagar, rött när utgånget.",
+        "ce_n_expired": "Utgångna certifikat: {n}",
+        "ce_n_soon": "Certifikat som snart går ut: {n}",
+        "ai_title": "Inte körda på {n} dagar",
+        "ai_last": "senast körd {when}",
+        "ai_never": "aldrig körd",
+        "ai_off": "Avstängd",
+        "ai_disable": "Stäng av",
+        "ai_none": "Alla automationer har körts de senaste {n} dagarna.",
+        "ai_n": "Inaktiva: {n}",
+        "fw_view": "Firmware",
+        "fw_title": "Enhetsuppdateringar (OTA)",
+        "fw_none": "Alla enheter i nätverken är uppdaterade.",
+        "fw_note": "Installeras en i taget så att meshnätet inte överbelastas; batterienheter sist, de kan ta lång tid.",
+        "fw_battery": "på batteri",
+        "fw_progress": "Installerar {n} av {total}: {name}",
+        "fw_net_zigbee": "Zigbee",
+        "fw_net_zwave": "Z-Wave",
+        "fw_net_matter": "Matter",
+        "fw_net_thread": "Thread",
+        "fw_net_bluetooth": "ESPHome",
+        "rp_preview": "Skicka en förhandsvisning",
+        "rp_sent": "Rapport skickad"
       }
     },
     "battery_type": {
       "options": {
         "rechargeable": "Inbyggt laddningsbart batteri"
+      }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Måndag",
+        "tue": "Tisdag",
+        "wed": "Onsdag",
+        "thu": "Torsdag",
+        "fri": "Fredag",
+        "sat": "Lördag",
+        "sun": "Söndag"
+      }
+    },
+    "report_section": {
+      "options": {
+        "updates": "Uppdateringar",
+        "backups": "Säkerhetskopior",
+        "batteries": "Batterier",
+        "security": "Säkerhet",
+        "disk": "Diskprognos",
+        "startup": "Uppstart",
+        "cleanup": "Städning",
+        "automations": "Inaktiva automationer",
+        "containers": "Containers",
+        "sentinel": "Väktare",
+        "firmware": "Firmware"
       }
     }
   }

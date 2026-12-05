@@ -17,7 +17,8 @@
           "git_sync": "Versionare",
           "orphans": "Curățenie",
           "automations": "Automatizări",
-          "purge": "Curățare"
+          "purge": "Curățare",
+          "startup": "Pornire"
         },
         "data_description": {
           "containers": "Monitorizează Home Assistant Core, Supervisor și add-on-urile: stare, versiune, CPU și memorie. Doar monitorizare: nimic nu este repornit.",
@@ -31,8 +32,9 @@
           "batteries": "Trimite de două ori pe zi notificări pentru dispozitivele a căror baterie a rămas scăzută.",
           "git_sync": "Folderul Home Assistant versionat cu Git și trimis către un remote (GitHub, Gitea…).",
           "orphans": "Listează entitățile pe care integrarea lor nu le mai furnizează, pentru a le putea elimina în masă.",
-          "automations": "Afișează automatizările eșuate și entitățile indisponibile raportate de integrarea Automation Monitor (instalată separat). Fără entități proprii.",
-          "purge": "Șterge în fiecare noapte fișierele nemodificate de un număr de zile din folderele alese (implicit mcp_backups: copiile de configurație ale serverului MCP). Oprit până când este pornit."
+          "automations": "Automatizările care nu au mai rulat de ceva timp, precum și automatizările eșuate și entitățile indisponibile raportate de integrarea Automation Monitor când este instalată. Fără entități proprii.",
+          "purge": "Șterge în fiecare noapte fișierele nemodificate de un număr de zile din folderele alese (implicit mcp_backups: copiile de configurație ale serverului MCP). Oprit până când este pornit.",
+          "startup": "Cât durează pornirea Home Assistant și integrările care o încetinesc, comparând ultimele porniri. Fără entități proprii."
         }
       },
       "git_sync_repository": {
@@ -97,7 +99,8 @@
           "git_sync_add_repository": "Versionare: Adaugă un depozit",
           "git_sync_other": "Versionare: Alt depozit",
           "git_sync_remove_repository": "Versionare: Elimină depozite",
-          "purge": "Curățare"
+          "purge": "Curățare",
+          "report": "Raport săptămânal"
         }
       },
       "modules": {
@@ -115,7 +118,8 @@
           "batteries": "Baterii",
           "git_sync": "Versionare",
           "automations": "Automatizări",
-          "purge": "Curățare"
+          "purge": "Curățare",
+          "startup": "Pornire"
         },
         "data_description": {
           "containers": "Monitorizează Home Assistant Core, Supervisor și add-on-urile: stare, versiune, CPU și memorie. Doar monitorizare: nimic nu este repornit.",
@@ -128,8 +132,9 @@
           "silent": "Urmărește dispozitivele ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome și deCONZ: cele care nu mai dau semn de viață și semnalele slabe. Fără entități proprii.",
           "batteries": "Trimite de două ori pe zi notificări pentru dispozitivele a căror baterie a rămas scăzută.",
           "git_sync": "Folderul Home Assistant versionat cu Git și trimis către un remote (GitHub, Gitea…).",
-          "automations": "Afișează automatizările eșuate și entitățile indisponibile raportate de integrarea Automation Monitor (instalată separat). Fără entități proprii.",
-          "purge": "Șterge în fiecare noapte fișierele nemodificate de un număr de zile din folderele alese (implicit mcp_backups: copiile de configurație ale serverului MCP). Oprit până când este pornit."
+          "automations": "Automatizările care nu au mai rulat de ceva timp, precum și automatizările eșuate și entitățile indisponibile raportate de integrarea Automation Monitor când este instalată. Fără entități proprii.",
+          "purge": "Șterge în fiecare noapte fișierele nemodificate de un număr de zile din folderele alese (implicit mcp_backups: copiile de configurație ale serverului MCP). Oprit până când este pornit.",
+          "startup": "Cât durează pornirea Home Assistant și integrările care o încetinesc, comparând ultimele porniri. Fără entități proprii."
         }
       },
       "containers": {
@@ -165,7 +170,8 @@
           "ignored_ips": "Adrese ignorate",
           "allowed_addons": "Suplimente permise neprotejate",
           "track_bans": "Urmărește blocările IP",
-          "outbound": "Urmărește conexiunile de ieșire"
+          "outbound": "Urmărește conexiunile de ieșire",
+          "certificate_days": "Avertizare certificat"
         },
         "data_description": {
           "notify": "O notificare persistentă, cel mult o dată pe oră pe adresă; adresele locale nu sunt notificate niciodată.",
@@ -174,7 +180,8 @@
           "ignored_ips": "Autentificările lor refuzate sunt marcate ignorate și nu sunt notificate niciodată.",
           "allowed_addons": "Suplimente care pot rula cu modul protejat dezactivat (un terminal SSH, de exemplu): tot listate, nu mai sunt o problemă.",
           "track_bans": "Adresele blocate de Home Assistant (ip_bans.yaml): listate în Autentificări și considerate problemă timp de 24 h. Dezactivat: blocările nu sunt nici înregistrate, nici afișate.",
-          "outbound": "Gazdele pe care le contactează Home Assistant Core, pe integrare; una nouă este semnalată. Dezactivat: nimic nu este interceptat, niciun cost."
+          "outbound": "Gazdele pe care le contactează Home Assistant Core, pe integrare; una nouă este semnalată. Dezactivat: nimic nu este interceptat, niciun cost.",
+          "certificate_days": "Un certificat care expiră în atâtea zile e de urmărit; expirat, este o problemă."
         }
       },
       "logs": {
@@ -406,11 +413,15 @@
         "title": "Automatizări",
         "data": {
           "exclude_devices": "Dispozitive ignorate",
-          "exclude_entities": "Entități ignorate"
+          "exclude_entities": "Entități ignorate",
+          "inactive_days": "Inactivă după",
+          "ignored_inactive": "Automatizări inactive ignorate"
         },
         "data_description": {
           "exclude_devices": "Entitățile lor legate indisponibile și automatizările eșuate asociate sunt excluse din liste, contoare și stare.",
-          "exclude_entities": "ID-uri de entitate sau modele cu * și ?: automatizările și entitățile potrivite sunt excluse din liste, contoare și stare"
+          "exclude_entities": "ID-uri de entitate sau modele cu * și ?: automatizările și entitățile potrivite sunt excluse din liste, contoare și stare",
+          "inactive_days": "O automatizare care nu a rulat de atâtea zile apare ca inactivă.",
+          "ignored_inactive": "Nu apare niciodată ca inactivă (o automatizare sezonieră, de exemplu)."
         }
       },
       "git_sync_add_repository": {
@@ -509,6 +520,24 @@
           "directories": "Fiecare folder curățat, relativ la folderul de configurație, de ex. mcp_backups. Goliți lista pentru a nu curăța nimic.",
           "max_age": "Zile fără modificări după care un fișier este șters, în fiecare noapte și cu Curăță acum."
         }
+      },
+      "report": {
+        "title": "Raport săptămânal",
+        "description": "Un rezumat al stării instanței, trimis o dată pe săptămână. Nu se trimite niciodată în timpul unei mentenanțe.",
+        "data": {
+          "enabled": "Trimite raportul săptămânal",
+          "weekday": "Zi",
+          "time": "Oră",
+          "notify_services": "Acțiuni de notificare",
+          "persistent": "Notificare persistentă",
+          "skip_if_ok": "Nu trimite dacă totul e în regulă",
+          "sections": "Conținut"
+        },
+        "data_description": {
+          "notify_services": "Trimis către aceste acțiuni de notificare (telefonul dvs., de exemplu).",
+          "persistent": "Și ca notificare persistentă în Home Assistant (mereu, fără acțiune de notificare).",
+          "sections": "Un rând pentru fiecare parte; un modul dezactivat nu are rând."
+        }
       }
     },
     "error": {
@@ -563,6 +592,9 @@
     },
     "purge": {
       "name": "System Hub Curățare"
+    },
+    "maintenance": {
+      "name": "System Hub Mentenanță"
     }
   },
   "entity": {
@@ -915,6 +947,11 @@
       "purge_last_run": {
         "name": "Ultima curățare"
       }
+    },
+    "switch": {
+      "maintenance_mode": {
+        "name": "Mod"
+      }
     }
   },
   "services": {
@@ -1113,6 +1150,28 @@
           "description": "Arată doar ce ar fi șters, fără a șterge nimic."
         }
       }
+    },
+    "maintenance_start": {
+      "name": "Pornește modul mentenanță",
+      "description": "Pune pe pauză notificările System Hub, reîncărcările și ciclurile de alimentare ale modulului Santinelă și curățarea de noapte, pentru o vreme sau până la oprire.",
+      "fields": {
+        "duration": {
+          "name": "Durată",
+          "description": "În minute; fără ea, până la oprirea modului mentenanță."
+        },
+        "reason": {
+          "name": "Motiv",
+          "description": "Afișat în banda panoului."
+        }
+      }
+    },
+    "maintenance_stop": {
+      "name": "Oprește modul mentenanță",
+      "description": "Încheie acum modul mentenanță."
+    },
+    "report_send": {
+      "name": "Trimite raportul săptămânal",
+      "description": "Trimite acum raportul săptămânal, cu setările lui, chiar dacă este dezactivat."
     }
   },
   "common": {
@@ -1133,7 +1192,26 @@
     "watchdog_power_cycle_gave_up_title": "Dispozitiv încă indisponibil",
     "watchdog_power_cycle_gave_up": "{title} este încă indisponibil după {attempt} reporniri. {switch} nu va mai fi oprită până când una dintre entitățile sale nu este disponibilă.",
     "security_refused_title": "Autentificare refuzată din Internet",
-    "security_refused": "Home Assistant a refuzat o autentificare de la {ip} (cerere: {url})."
+    "security_refused": "Home Assistant a refuzat o autentificare de la {ip} (cerere: {url}).",
+    "report_title": "Raport săptămânal System Hub · {date}",
+    "report_empty": "Nimic de semnalat.",
+    "report_updates": "{n} actualizări în așteptare: {names}",
+    "report_updates_none": "Totul este actualizat",
+    "report_backups": "Ultima copie de rezervă {when}",
+    "report_backups_none": "Nicio copie de rezervă automată reușită",
+    "report_batteries": "{n} baterii descărcate: {names}",
+    "report_batteries_none": "Nicio baterie descărcată",
+    "report_security": "Autentificări refuzate în 7 zile: {n}",
+    "report_disk": "Disc plin în aproximativ {days} zile ({date})",
+    "report_startup": "Ultima pornire în {seconds} s",
+    "report_startup_slower": "Ultima pornire în {seconds} s, mai lentă decât de obicei: {names}",
+    "report_cleanup": "Entități orfane: {orphans} · referințe rupte: {broken}",
+    "report_automations": "Automatizări care nu au rulat de {days} zile: {n}",
+    "report_containers": "{n} containere oprite: {names}",
+    "report_containers_none": "Toate containerele rulează",
+    "report_sentinel": "{n} integrări indisponibile: {names}",
+    "report_sentinel_none": "Toate integrările sunt disponibile",
+    "report_firmware": "Actualizări de firmware ale dispozitivelor: {n}"
   },
   "exceptions": {
     "not_loaded": {
@@ -2044,12 +2122,143 @@
         "sl_net_grid_hint": "RSSI în dBm: verde peste −70, chihlimbar până la −80, roșu sub; încadrat: scanerul folosit de Home Assistant.",
         "sc_ack": "Confirmă",
         "sc_unack": "Anulează confirmarea",
-        "sc_acked": "Confirmat"
+        "sc_acked": "Confirmat",
+        "tab_startup": "Pornire",
+        "mt_on": "Mod mentenanță",
+        "mt_until": "până la {when}",
+        "mt_no_end": "până la oprire",
+        "mt_paused": "Notificările, reîncărcările modulului Santinelă și curățarea de noapte sunt pe pauză",
+        "mt_extend": "+1 h",
+        "mt_stop": "Încheie",
+        "mt_start": "Mod mentenanță",
+        "mt_explain": "Pune pe pauză pentru o vreme notificările System Hub, reîncărcările și ciclurile de alimentare ale modulului Santinelă și curățarea de noapte.",
+        "mt_reason": "Motiv (opțional)",
+        "mt_min": "{n} min",
+        "mt_hours": "{n} h",
+        "mt_no_end_short": "Fără sfârșit",
+        "mt_go": "Pornește",
+        "bc_n": "Modificări incompatibile care vă privesc: {n}",
+        "bc_none": "Nicio modificare incompatibilă nu vă privește",
+        "bc_title": "Modificări incompatibile care vă privesc",
+        "bc_others": "Alte {n} modificări incompatibile nu privesc nicio integrare instalată",
+        "bc_flag": "Modificare incompatibilă",
+        "bc_unreachable": "Notele de versiune nu au putut fi citite.",
+        "bc_no_notes": "Nu există note de versiune de verificat.",
+        "bc_confirm": "Actualizarea Home Assistant conține modificări incompatibile care vă privesc ({n}): citiți-le întâi pe cardul ei.",
+        "rf_view_orphans": "Orfane",
+        "rf_view_refs": "Referințe rupte",
+        "rf_kind_automation": "Automatizări",
+        "rf_kind_script": "Scripturi",
+        "rf_kind_scene": "Scene",
+        "rf_kind_dashboard": "Panouri",
+        "rf_kind1_automation": "Automatizare",
+        "rf_kind1_script": "Script",
+        "rf_kind1_scene": "Scenă",
+        "rf_kind1_dashboard": "Panou",
+        "rf_scan": "Verifică din nou",
+        "rf_gone_entity": "Entitate dispărută",
+        "rf_gone_device": "Dispozitiv dispărut",
+        "rf_suggest": "redenumită {id}?",
+        "rf_ran": "rulată {when}",
+        "rf_n": "Rupte: {n}",
+        "rf_edit": "Editează",
+        "rf_title": "Ce indică spre ceva dispărut",
+        "rf_none": "Nimic nu indică spre o entitate sau un dispozitiv dispărut.",
+        "rf_ignored": "Ignorate: {n}",
+        "rf_n_short": "Referințe rupte: {n}",
+        "su_none": "Nicio pornire înregistrată încă: următoarea pornire a Home Assistant va fi măsurată.",
+        "su_s": "{n} s",
+        "su_last": "Ultima pornire · {when}",
+        "su_median": "Obișnuit (mediana a {n})",
+        "su_delta": "Față de obicei",
+        "su_version": "Versiunea la ultima pornire",
+        "su_runs": "Ultimele porniri (secunde)",
+        "su_integrations": "Integrări, cele mai lente întâi",
+        "su_no_timings": "Nicio măsurătoare citită.",
+        "su_note": "Timpul de configurare al fiecărei integrări la ultima pornire, față de mediana ei din pornirile anterioare. Integrările configurate în paralel nu se adună.",
+        "su_usual": "de obicei {n}",
+        "su_slower": "Mai lente decât de obicei: {names}",
+        "su_slower_short": "mai lente: {names}",
+        "su_unknown": "Durată necunoscută",
+        "fc_title": "Prognoza discului",
+        "fc_disks": "Discuri",
+        "fc_full": "Plin în aproximativ {n} zile ({date})",
+        "fc_full_short": "Disc plin în aproximativ {n} zile",
+        "fc_stable": "Nu crește",
+        "fc_unknown": "Istoric insuficient",
+        "fc_need_days": "O prognoză are nevoie de 7 zile de statistici",
+        "fc_pace": "{n} puncte pe săptămână",
+        "fc_note": "O dreaptă trasată prin ultimele 30 de zile de utilizare a discului (statistici pe termen lung). Plin în 30 de zile e de urmărit, în 7 zile este o problemă.",
+        "fc_grows": "Ce crește cel mai mult",
+        "fc_measured": "măsurat {when}",
+        "fc_measuring": "Măsurat din nou mâine",
+        "fc_week": "{size} pe săptămână",
+        "fc_backups": "Copii de rezervă locale",
+        "fc_media": "Media",
+        "fc_share": "Partajare",
+        "fc_database": "Bază de date",
+        "fc_logs": "Jurnale",
+        "ce_title": "Certificate",
+        "ce_seen_at": "Văzut la {where}",
+        "ce_self_signed": "autosemnat",
+        "ce_until": "până la {date}",
+        "ce_days": "Mai sunt {n} zile",
+        "ce_expired": "Expirat de {n} zile",
+        "ce_none": "Niciun certificat găsit în /ssl sau la adresa externă.",
+        "ce_note": "Citite în /ssl, din integrarea http și la adresa externă. Portocaliu sub {n} zile, roșu după expirare.",
+        "ce_n_expired": "Certificate expirate: {n}",
+        "ce_n_soon": "Certificate care expiră curând: {n}",
+        "ai_title": "Nu au rulat de {n} zile",
+        "ai_last": "ultima rulare {when}",
+        "ai_never": "nu a rulat niciodată",
+        "ai_off": "Dezactivată",
+        "ai_disable": "Dezactivează",
+        "ai_none": "Toate automatizările au rulat în ultimele {n} zile.",
+        "ai_n": "Inactive: {n}",
+        "fw_view": "Firmware",
+        "fw_title": "Actualizări ale dispozitivelor (OTA)",
+        "fw_none": "Toate dispozitivele rețelelor sunt actualizate.",
+        "fw_note": "Instalate pe rând ca să nu fie supraîncărcată rețeaua mesh; dispozitivele pe baterie la final, pot dura mult.",
+        "fw_battery": "pe baterie",
+        "fw_progress": "Se instalează {n} din {total}: {name}",
+        "fw_net_zigbee": "Zigbee",
+        "fw_net_zwave": "Z-Wave",
+        "fw_net_matter": "Matter",
+        "fw_net_thread": "Thread",
+        "fw_net_bluetooth": "ESPHome",
+        "rp_preview": "Trimite o previzualizare",
+        "rp_sent": "Raport trimis"
       }
     },
     "battery_type": {
       "options": {
         "rechargeable": "Acumulator integrat"
+      }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Luni",
+        "tue": "Marți",
+        "wed": "Miercuri",
+        "thu": "Joi",
+        "fri": "Vineri",
+        "sat": "Sâmbătă",
+        "sun": "Duminică"
+      }
+    },
+    "report_section": {
+      "options": {
+        "updates": "Actualizări",
+        "backups": "Copii de rezervă",
+        "batteries": "Baterii",
+        "security": "Securitate",
+        "disk": "Prognoza discului",
+        "startup": "Pornire",
+        "cleanup": "Curățenie",
+        "automations": "Automatizări inactive",
+        "containers": "Containers",
+        "sentinel": "Santinelă",
+        "firmware": "Firmware"
       }
     }
   }

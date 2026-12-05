@@ -17,7 +17,8 @@
           "git_sync": "Versioning",
           "orphans": "Cleanup",
           "automations": "Automations",
-          "purge": "Purge"
+          "purge": "Purge",
+          "startup": "Startup"
         },
         "data_description": {
           "containers": "Monitors Home Assistant Core, the Supervisor and the add-ons: state, version, CPU and memory. Monitoring only: nothing is restarted.",
@@ -31,8 +32,9 @@
           "batteries": "Notifies twice a day the devices whose battery has stayed low.",
           "git_sync": "Home Assistant folder versioned with Git and pushed to a remote (GitHub, Gitea…).",
           "orphans": "Lists the entities that their integration no longer provides, so that you can remove them in bulk.",
-          "automations": "Shows the failed automations and the unavailable entities reported by the Automation Monitor integration (installed separately). No entities of its own.",
-          "purge": "Deletes every night the files not modified for a number of days in the folders set (mcp_backups by default: the configuration backups of the MCP server). Off until turned on."
+          "automations": "The automations that haven't run for a while, and the failed automations and unavailable entities reported by the Automation Monitor integration when it is installed. No entities of its own.",
+          "purge": "Deletes every night the files not modified for a number of days in the folders set (mcp_backups by default: the configuration backups of the MCP server). Off until turned on.",
+          "startup": "How long Home Assistant takes to start and the integrations that slow it down, the last starts compared. No entities of its own."
         }
       },
       "git_sync_repository": {
@@ -97,7 +99,8 @@
           "git_sync_add_repository": "Versioning: Add a repository",
           "git_sync_other": "Versioning: Another repository",
           "git_sync_remove_repository": "Versioning: Remove repositories",
-          "purge": "Purge"
+          "purge": "Purge",
+          "report": "Weekly report"
         }
       },
       "modules": {
@@ -115,7 +118,8 @@
           "batteries": "Batteries",
           "git_sync": "Versioning",
           "automations": "Automations",
-          "purge": "Purge"
+          "purge": "Purge",
+          "startup": "Startup"
         },
         "data_description": {
           "containers": "Monitors Home Assistant Core, the Supervisor and the add-ons: state, version, CPU and memory. Monitoring only: nothing is restarted.",
@@ -128,8 +132,9 @@
           "silent": "Follows the devices of ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome and deCONZ: the ones not heard from for a while, and the weak signals. No entities of its own.",
           "batteries": "Notifies twice a day the devices whose battery has stayed low.",
           "git_sync": "Home Assistant folder versioned with Git and pushed to a remote (GitHub, Gitea…).",
-          "automations": "Shows the failed automations and the unavailable entities reported by the Automation Monitor integration (installed separately). No entities of its own.",
-          "purge": "Deletes every night the files not modified for a number of days in the folders set (mcp_backups by default: the configuration backups of the MCP server). Off until turned on."
+          "automations": "The automations that haven't run for a while, and the failed automations and unavailable entities reported by the Automation Monitor integration when it is installed. No entities of its own.",
+          "purge": "Deletes every night the files not modified for a number of days in the folders set (mcp_backups by default: the configuration backups of the MCP server). Off until turned on.",
+          "startup": "How long Home Assistant takes to start and the integrations that slow it down, the last starts compared. No entities of its own."
         }
       },
       "containers": {
@@ -165,7 +170,8 @@
           "ignored_ips": "Ignored addresses",
           "allowed_addons": "Add-ons allowed unprotected",
           "track_bans": "Track IP bans",
-          "outbound": "Track outbound connections"
+          "outbound": "Track outbound connections",
+          "certificate_days": "Certificate warning"
         },
         "data_description": {
           "notify": "A persistent notification, once an hour at most per address; local addresses are never notified.",
@@ -174,7 +180,8 @@
           "ignored_ips": "Their refused logins are flagged as ignored and never notified.",
           "allowed_addons": "Add-ons that may run with their protection mode off (an SSH terminal, say): still listed, no longer a problem.",
           "track_bans": "The addresses banned by Home Assistant (ip_bans.yaml): listed in Logins and counted as a problem for 24 h. Off: bans are neither recorded nor shown.",
-          "outbound": "The hosts Home Assistant Core contacts, by integration; a new one is flagged. Off: nothing is hooked, no cost."
+          "outbound": "The hosts Home Assistant Core contacts, by integration; a new one is flagged. Off: nothing is hooked, no cost.",
+          "certificate_days": "A certificate that expires within this many days is to watch; expired, it is a problem."
         }
       },
       "logs": {
@@ -406,11 +413,15 @@
         "title": "Automations",
         "data": {
           "exclude_devices": "Ignored devices",
-          "exclude_entities": "Ignored entities"
+          "exclude_entities": "Ignored entities",
+          "inactive_days": "Inactive after",
+          "ignored_inactive": "Inactive automations ignored"
         },
         "data_description": {
           "exclude_devices": "Their unavailable linked entities and the failed automations attached to them are left out of the lists, counters and status.",
-          "exclude_entities": "Entity ids, or patterns with * and ?: matching automations and entities are left out of the lists, counters and status"
+          "exclude_entities": "Entity ids, or patterns with * and ?: matching automations and entities are left out of the lists, counters and status",
+          "inactive_days": "An automation that hasn't run for this many days is listed as inactive.",
+          "ignored_inactive": "Never listed as inactive (a seasonal automation, say)."
         }
       },
       "git_sync_add_repository": {
@@ -509,6 +520,24 @@
           "directories": "Each folder purged, relative to the configuration folder, e.g. mcp_backups. Empty the list to purge nothing.",
           "max_age": "Days without a change after which a file is deleted, every night and with Purge now."
         }
+      },
+      "report": {
+        "title": "Weekly report",
+        "description": "A health summary of the instance, sent once a week. Never sent during a maintenance.",
+        "data": {
+          "enabled": "Send the weekly report",
+          "weekday": "Day",
+          "time": "Time",
+          "notify_services": "Notify actions",
+          "persistent": "Persistent notification",
+          "skip_if_ok": "Skip when everything is fine",
+          "sections": "Content"
+        },
+        "data_description": {
+          "notify_services": "Sent to these notify actions (your phone, say).",
+          "persistent": "Also as a persistent notification in Home Assistant (always, without a notify action).",
+          "sections": "One line per part; a module turned off leaves its line out."
+        }
       }
     },
     "error": {
@@ -563,6 +592,9 @@
     },
     "purge": {
       "name": "System Hub Purge"
+    },
+    "maintenance": {
+      "name": "System Hub Maintenance"
     }
   },
   "entity": {
@@ -915,6 +947,11 @@
       "purge_last_run": {
         "name": "Last purge"
       }
+    },
+    "switch": {
+      "maintenance_mode": {
+        "name": "Mode"
+      }
     }
   },
   "services": {
@@ -1113,6 +1150,28 @@
           "description": "Only tell what would be deleted, without deleting anything."
         }
       }
+    },
+    "maintenance_start": {
+      "name": "Start the maintenance mode",
+      "description": "Pauses System Hub's notifications, the Sentinel's reloads and power cycles and the night's purge, for a while or until stopped.",
+      "fields": {
+        "duration": {
+          "name": "Duration",
+          "description": "In minutes; without it, until the maintenance mode is stopped."
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "Shown in the panel's band."
+        }
+      }
+    },
+    "maintenance_stop": {
+      "name": "Stop the maintenance mode",
+      "description": "Ends the maintenance mode now."
+    },
+    "report_send": {
+      "name": "Send the weekly report",
+      "description": "Sends the weekly report now, with its settings, even when it is turned off."
     }
   },
   "common": {
@@ -1133,7 +1192,26 @@
     "watchdog_power_cycle_gave_up_title": "Device still unavailable",
     "watchdog_power_cycle_gave_up": "{title} is still unavailable after {attempt} power cycles. {switch} won't be switched off again until one of its entities is available.",
     "security_refused_title": "Login refused from the Internet",
-    "security_refused": "Home Assistant refused a login from {ip} (request: {url})."
+    "security_refused": "Home Assistant refused a login from {ip} (request: {url}).",
+    "report_title": "System Hub weekly report · {date}",
+    "report_empty": "Nothing to report.",
+    "report_updates": "{n} updates waiting: {names}",
+    "report_updates_none": "Everything is up to date",
+    "report_backups": "Last backup {when}",
+    "report_backups_none": "No successful automatic backup",
+    "report_batteries": "{n} batteries low: {names}",
+    "report_batteries_none": "No battery low",
+    "report_security": "Refused logins in 7 days: {n}",
+    "report_disk": "Disk full in about {days} days ({date})",
+    "report_startup": "Last start in {seconds} s",
+    "report_startup_slower": "Last start in {seconds} s, slower than usual: {names}",
+    "report_cleanup": "Orphan entities: {orphans} · broken references: {broken}",
+    "report_automations": "Automations not run for {days} days: {n}",
+    "report_containers": "{n} containers stopped: {names}",
+    "report_containers_none": "Every container runs",
+    "report_sentinel": "{n} integrations unavailable: {names}",
+    "report_sentinel_none": "Every integration is available",
+    "report_firmware": "Device firmware updates: {n}"
   },
   "exceptions": {
     "not_loaded": {
@@ -2044,12 +2122,143 @@
         "sl_net_grid_hint": "RSSI in dBm: green above −70, amber to −80, red below; outlined: the scanner Home Assistant uses.",
         "sc_ack": "Acknowledge",
         "sc_unack": "Cancel acknowledgement",
-        "sc_acked": "Acknowledged"
+        "sc_acked": "Acknowledged",
+        "tab_startup": "Startup",
+        "mt_on": "Maintenance mode",
+        "mt_until": "until {when}",
+        "mt_no_end": "until turned off",
+        "mt_paused": "Notifications, Sentinel reloads and the night's purge are paused",
+        "mt_extend": "+1 h",
+        "mt_stop": "End",
+        "mt_start": "Maintenance mode",
+        "mt_explain": "Pause System Hub's notifications, the Sentinel's reloads and power cycles and the night's purge for a while.",
+        "mt_reason": "Reason (optional)",
+        "mt_min": "{n} min",
+        "mt_hours": "{n} h",
+        "mt_no_end_short": "No end",
+        "mt_go": "Start",
+        "bc_n": "Breaking changes for you: {n}",
+        "bc_none": "No breaking change for you",
+        "bc_title": "Breaking changes that concern you",
+        "bc_others": "{n} other breaking changes concern no integration set up here",
+        "bc_flag": "Breaking change",
+        "bc_unreachable": "The release notes could not be read.",
+        "bc_no_notes": "No release notes to check.",
+        "bc_confirm": "Home Assistant's update has breaking changes that concern you ({n}): read them on its card first.",
+        "rf_view_orphans": "Orphans",
+        "rf_view_refs": "Broken references",
+        "rf_kind_automation": "Automations",
+        "rf_kind_script": "Scripts",
+        "rf_kind_scene": "Scenes",
+        "rf_kind_dashboard": "Dashboards",
+        "rf_kind1_automation": "Automation",
+        "rf_kind1_script": "Script",
+        "rf_kind1_scene": "Scene",
+        "rf_kind1_dashboard": "Dashboard",
+        "rf_scan": "Check again",
+        "rf_gone_entity": "Entity gone",
+        "rf_gone_device": "Device gone",
+        "rf_suggest": "renamed {id}?",
+        "rf_ran": "ran {when}",
+        "rf_n": "Broken: {n}",
+        "rf_edit": "Edit",
+        "rf_title": "What points at something gone",
+        "rf_none": "Nothing points at a gone entity or device.",
+        "rf_ignored": "Ignored: {n}",
+        "rf_n_short": "Broken references: {n}",
+        "su_none": "No start recorded yet: the next start of Home Assistant is measured.",
+        "su_s": "{n} s",
+        "su_last": "Last start · {when}",
+        "su_median": "Usual (median of {n})",
+        "su_delta": "Against the usual",
+        "su_version": "Version at the last start",
+        "su_runs": "Last starts (seconds)",
+        "su_integrations": "Integrations, the slowest first",
+        "su_no_timings": "No timing read.",
+        "su_note": "Setup time of each integration at the last start, against its median over the starts before. Integrations set up side by side don't add up.",
+        "su_usual": "usually {n}",
+        "su_slower": "Slower than usual: {names}",
+        "su_slower_short": "slower: {names}",
+        "su_unknown": "Duration unknown",
+        "fc_title": "Disk forecast",
+        "fc_disks": "Disks",
+        "fc_full": "Full in about {n} days ({date})",
+        "fc_full_short": "Disk full in about {n} days",
+        "fc_stable": "Not growing",
+        "fc_unknown": "Not enough history",
+        "fc_need_days": "A forecast needs 7 days of statistics",
+        "fc_pace": "{n} points a week",
+        "fc_note": "A straight line through the last 30 days of disk use (long-term statistics). Full within 30 days is to watch, within 7 days a problem.",
+        "fc_grows": "What grows the most",
+        "fc_measured": "measured {when}",
+        "fc_measuring": "Measured again tomorrow",
+        "fc_week": "{size} a week",
+        "fc_backups": "Local backups",
+        "fc_media": "Media",
+        "fc_share": "Share",
+        "fc_database": "Database",
+        "fc_logs": "Logs",
+        "ce_title": "Certificates",
+        "ce_seen_at": "Seen at {where}",
+        "ce_self_signed": "self-signed",
+        "ce_until": "until {date}",
+        "ce_days": "{n} days left",
+        "ce_expired": "Expired {n} days ago",
+        "ce_none": "No certificate found in /ssl or at the external address.",
+        "ce_note": "Read in /ssl, from the http integration and at the external address. Orange under {n} days, red once expired.",
+        "ce_n_expired": "Expired certificates: {n}",
+        "ce_n_soon": "Certificates expiring soon: {n}",
+        "ai_title": "Not run for {n} days",
+        "ai_last": "last run {when}",
+        "ai_never": "never run",
+        "ai_off": "Turned off",
+        "ai_disable": "Turn off",
+        "ai_none": "Every automation has run in the last {n} days.",
+        "ai_n": "Inactive: {n}",
+        "fw_view": "Firmware",
+        "fw_title": "Device updates (OTA)",
+        "fw_none": "Every device of the networks is up to date.",
+        "fw_note": "Installed one at a time so that the mesh is not flooded; battery devices last, they can take long.",
+        "fw_battery": "on battery",
+        "fw_progress": "Installing {n} of {total}: {name}",
+        "fw_net_zigbee": "Zigbee",
+        "fw_net_zwave": "Z-Wave",
+        "fw_net_matter": "Matter",
+        "fw_net_thread": "Thread",
+        "fw_net_bluetooth": "ESPHome",
+        "rp_preview": "Send a preview",
+        "rp_sent": "Report sent"
       }
     },
     "battery_type": {
       "options": {
         "rechargeable": "Built-in rechargeable"
+      }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
+    },
+    "report_section": {
+      "options": {
+        "updates": "Updates",
+        "backups": "Backups",
+        "batteries": "Batteries",
+        "security": "Security",
+        "disk": "Disk forecast",
+        "startup": "Startup",
+        "cleanup": "Cleanup",
+        "automations": "Inactive automations",
+        "containers": "Containers",
+        "sentinel": "Sentinel",
+        "firmware": "Firmware"
       }
     }
   }

@@ -17,7 +17,8 @@
           "git_sync": "Verzionisanje",
           "orphans": "Čišćenje",
           "automations": "Automatizacije",
-          "purge": "Čišćenje"
+          "purge": "Čišćenje",
+          "startup": "Pokretanje"
         },
         "data_description": {
           "containers": "Prati Home Assistant Core, Supervisor i dodatke: stanje, verziju, CPU i memoriju. Samo praćenje: ništa se ne pokreće ponovo.",
@@ -31,8 +32,9 @@
           "batteries": "Obaveštava dvaput dnevno o uređajima čija je baterija ostala slaba.",
           "git_sync": "Fascikla Home Assistant-a verzionisana pomoću Git-a i push-ovana na udaljeni repozitorijum (GitHub, Gitea…).",
           "orphans": "Prikazuje entitete koje njihova integracija više ne obezbeđuje, kako biste mogli da ih uklonite odjednom.",
-          "automations": "Prikazuje neuspele automatizacije i nedostupne entitete koje prijavljuje integracija Automation Monitor (instalira se zasebno). Bez sopstvenih entiteta.",
-          "purge": "Svake noći briše datoteke koje nisu menjane određeni broj dana u izabranim fasciklama (podrazumevano mcp_backups: rezervne kopije konfiguracije MCP servera). Isključeno dok se ne uključi."
+          "automations": "Automatizacije koje se duže nisu pokrenule, kao i neuspele automatizacije i nedostupni entiteti koje prijavljuje integracija Automation Monitor kada je instalirana. Bez sopstvenih entiteta.",
+          "purge": "Svake noći briše datoteke koje nisu menjane određeni broj dana u izabranim fasciklama (podrazumevano mcp_backups: rezervne kopije konfiguracije MCP servera). Isključeno dok se ne uključi.",
+          "startup": "Koliko dugo se Home Assistant pokreće i koje integracije ga usporavaju, uz poređenje poslednjih pokretanja. Bez sopstvenih entiteta."
         }
       },
       "git_sync_repository": {
@@ -97,7 +99,8 @@
           "git_sync_add_repository": "Verzionisanje: Dodaj repozitorijum",
           "git_sync_other": "Verzionisanje: Drugi repozitorijum",
           "git_sync_remove_repository": "Verzionisanje: Ukloni repozitorijume",
-          "purge": "Čišćenje"
+          "purge": "Čišćenje",
+          "report": "Nedeljni izveštaj"
         }
       },
       "modules": {
@@ -115,7 +118,8 @@
           "batteries": "Baterije",
           "git_sync": "Verzionisanje",
           "automations": "Automatizacije",
-          "purge": "Čišćenje"
+          "purge": "Čišćenje",
+          "startup": "Pokretanje"
         },
         "data_description": {
           "containers": "Prati Home Assistant Core, Supervisor i dodatke: stanje, verziju, CPU i memoriju. Samo praćenje: ništa se ne pokreće ponovo.",
@@ -128,8 +132,9 @@
           "silent": "Prati uređaje ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome i deCONZ: one koji se više ne javljaju i slabe signale. Bez sopstvenih entiteta.",
           "batteries": "Obaveštava dvaput dnevno o uređajima čija je baterija ostala slaba.",
           "git_sync": "Fascikla Home Assistant-a verzionisana pomoću Git-a i push-ovana na udaljeni repozitorijum (GitHub, Gitea…).",
-          "automations": "Prikazuje neuspele automatizacije i nedostupne entitete koje prijavljuje integracija Automation Monitor (instalira se zasebno). Bez sopstvenih entiteta.",
-          "purge": "Svake noći briše datoteke koje nisu menjane određeni broj dana u izabranim fasciklama (podrazumevano mcp_backups: rezervne kopije konfiguracije MCP servera). Isključeno dok se ne uključi."
+          "automations": "Automatizacije koje se duže nisu pokrenule, kao i neuspele automatizacije i nedostupni entiteti koje prijavljuje integracija Automation Monitor kada je instalirana. Bez sopstvenih entiteta.",
+          "purge": "Svake noći briše datoteke koje nisu menjane određeni broj dana u izabranim fasciklama (podrazumevano mcp_backups: rezervne kopije konfiguracije MCP servera). Isključeno dok se ne uključi.",
+          "startup": "Koliko dugo se Home Assistant pokreće i koje integracije ga usporavaju, uz poređenje poslednjih pokretanja. Bez sopstvenih entiteta."
         }
       },
       "containers": {
@@ -165,7 +170,8 @@
           "ignored_ips": "Ignorisane adrese",
           "allowed_addons": "Dodaci dozvoljeni bez zaštite",
           "track_bans": "Prati blokade IP adresa",
-          "outbound": "Prati odlazne veze"
+          "outbound": "Prati odlazne veze",
+          "certificate_days": "Upozorenje za sertifikat"
         },
         "data_description": {
           "notify": "Trajno obaveštenje, najviše jednom na sat po adresi; o lokalnim adresama nema obaveštenja.",
@@ -174,7 +180,8 @@
           "ignored_ips": "Njihove odbijene prijave se označavaju kao ignorisane, bez obaveštenja.",
           "allowed_addons": "Dodaci koji smeju da rade sa isključenim zaštićenim režimom (na primer SSH terminal): i dalje na spisku, ali više nisu problem.",
           "track_bans": "Adrese koje je Home Assistant blokirao (ip_bans.yaml): navedene u Prijavama i računate kao problem 24 h. Isključeno: blokade se ne beleže niti prikazuju.",
-          "outbound": "Hostovi koje Home Assistant Core kontaktira, po integraciji; novi se označava. Isključeno: ništa se ne presreće, bez troška."
+          "outbound": "Hostovi koje Home Assistant Core kontaktira, po integraciji; novi se označava. Isključeno: ništa se ne presreće, bez troška.",
+          "certificate_days": "Sertifikat koji ističe za toliko dana treba pratiti; istekao je problem."
         }
       },
       "logs": {
@@ -406,11 +413,15 @@
         "title": "Automatizacije",
         "data": {
           "exclude_devices": "Zanemareni uređaji",
-          "exclude_entities": "Zanemareni entiteti"
+          "exclude_entities": "Zanemareni entiteti",
+          "inactive_days": "Neaktivna nakon",
+          "ignored_inactive": "Ignorisane neaktivne automatizacije"
         },
         "data_description": {
           "exclude_devices": "Njihovi nedostupni povezani entiteti i neuspele automatizacije vezane za njih izostavljaju se iz lista, brojača i statusa.",
-          "exclude_entities": "ID-ovi entiteta ili obrasci sa * i ?: odgovarajuće automatizacije i entiteti se izostavljaju iz lista, brojača i statusa"
+          "exclude_entities": "ID-ovi entiteta ili obrasci sa * i ?: odgovarajuće automatizacije i entiteti se izostavljaju iz lista, brojača i statusa",
+          "inactive_days": "Automatizacija koja se nije pokrenula toliko dana navodi se kao neaktivna.",
+          "ignored_inactive": "Nikada se ne navodi kao neaktivna (na primer sezonska automatizacija)."
         }
       },
       "git_sync_add_repository": {
@@ -509,6 +520,24 @@
           "directories": "Svaka fascikla koja se čisti, u odnosu na fasciklu konfiguracije, npr. mcp_backups. Ispraznite listu da se ništa ne čisti.",
           "max_age": "Dani bez izmene nakon kojih se datoteka briše, svake noći i sa Očisti sada."
         }
+      },
+      "report": {
+        "title": "Nedeljni izveštaj",
+        "description": "Sažetak stanja instance, šalje se jednom nedeljno. Nikada se ne šalje tokom održavanja.",
+        "data": {
+          "enabled": "Šalji nedeljni izveštaj",
+          "weekday": "Dan",
+          "time": "Vreme",
+          "notify_services": "Radnje obaveštenja",
+          "persistent": "Trajno obaveštenje",
+          "skip_if_ok": "Ne šalji kada je sve u redu",
+          "sections": "Sadržaj"
+        },
+        "data_description": {
+          "notify_services": "Šalje se ovim akcijama obaveštavanja (na primer na vaš telefon).",
+          "persistent": "Takođe kao trajno obaveštenje u Home Assistant (uvek, bez akcije obaveštavanja).",
+          "sections": "Jedan red po delu; isključen modul ne daje red."
+        }
       }
     },
     "error": {
@@ -563,6 +592,9 @@
     },
     "purge": {
       "name": "System Hub Čišćenje"
+    },
+    "maintenance": {
+      "name": "System Hub Održavanje"
     }
   },
   "entity": {
@@ -915,6 +947,11 @@
       "purge_last_run": {
         "name": "Poslednje čišćenje"
       }
+    },
+    "switch": {
+      "maintenance_mode": {
+        "name": "Režim"
+      }
     }
   },
   "services": {
@@ -1113,6 +1150,28 @@
           "description": "Samo kaže šta bi bilo obrisano, bez brisanja."
         }
       }
+    },
+    "maintenance_start": {
+      "name": "Pokreni režim održavanja",
+      "description": "Pauzira obaveštenja System Hub, ponovna učitavanja i cikluse napajanja modula Stražar i noćno čišćenje, na neko vreme ili do zaustavljanja.",
+      "fields": {
+        "duration": {
+          "name": "Trajanje",
+          "description": "U minutima; bez toga, do zaustavljanja režima održavanja."
+        },
+        "reason": {
+          "name": "Razlog",
+          "description": "Prikazuje se u traci panela."
+        }
+      }
+    },
+    "maintenance_stop": {
+      "name": "Zaustavi režim održavanja",
+      "description": "Odmah završava režim održavanja."
+    },
+    "report_send": {
+      "name": "Šalji nedeljni izveštaj",
+      "description": "Odmah šalje nedeljni izveštaj sa njegovim podešavanjima, čak i kada je isključen."
     }
   },
   "common": {
@@ -1133,7 +1192,26 @@
     "watchdog_power_cycle_gave_up_title": "Uređaj i dalje nedostupan",
     "watchdog_power_cycle_gave_up": "{title} je i dalje nedostupan posle {attempt} restarta. {switch} se neće ponovo isključiti dok neki od njegovih entiteta ne bude dostupan.",
     "security_refused_title": "Odbijena prijava sa interneta",
-    "security_refused": "Home Assistant je odbio prijavu sa {ip} (zahtev: {url})."
+    "security_refused": "Home Assistant je odbio prijavu sa {ip} (zahtev: {url}).",
+    "report_title": "Nedeljni izveštaj System Hub · {date}",
+    "report_empty": "Nema šta da se prijavi.",
+    "report_updates": "Ažuriranja na čekanju ({n}): {names}",
+    "report_updates_none": "Sve je ažurno",
+    "report_backups": "Poslednja rezervna kopija {when}",
+    "report_backups_none": "Nema uspešne automatske rezervne kopije",
+    "report_batteries": "Slabe baterije ({n}): {names}",
+    "report_batteries_none": "Nema slabih baterija",
+    "report_security": "Odbijene prijave za 7 dana: {n}",
+    "report_disk": "Disk će biti pun za oko {days} dana ({date})",
+    "report_startup": "Poslednje pokretanje za {seconds} s",
+    "report_startup_slower": "Poslednje pokretanje za {seconds} s, sporije nego obično: {names}",
+    "report_cleanup": "Siročad entiteti: {orphans} · pokvarene reference: {broken}",
+    "report_automations": "Automatizacije nepokrenute {days} dana: {n}",
+    "report_containers": "Zaustavljeni kontejneri ({n}): {names}",
+    "report_containers_none": "Svi kontejneri rade",
+    "report_sentinel": "Nedostupne integracije ({n}): {names}",
+    "report_sentinel_none": "Sve integracije su dostupne",
+    "report_firmware": "Ažuriranja firmvera uređaja: {n}"
   },
   "exceptions": {
     "not_loaded": {
@@ -2044,12 +2122,143 @@
         "sl_net_grid_hint": "RSSI u dBm: zeleno iznad −70, žuto do −80, crveno ispod; uokvireno: skener koji Home Assistant koristi.",
         "sc_ack": "Potvrdi",
         "sc_unack": "Poništi potvrdu",
-        "sc_acked": "Potvrđeno"
+        "sc_acked": "Potvrđeno",
+        "tab_startup": "Pokretanje",
+        "mt_on": "Režim održavanja",
+        "mt_until": "do {when}",
+        "mt_no_end": "do zaustavljanja",
+        "mt_paused": "Obaveštenja, ponovna učitavanja modula Stražar i noćno čišćenje su pauzirani",
+        "mt_extend": "+1 h",
+        "mt_stop": "Završi",
+        "mt_start": "Režim održavanja",
+        "mt_explain": "Pauziraj na neko vreme obaveštenja System Hub, ponovna učitavanja i cikluse napajanja modula Stražar i noćno čišćenje.",
+        "mt_reason": "Razlog (opciono)",
+        "mt_min": "{n} min",
+        "mt_hours": "{n} č",
+        "mt_no_end_short": "Bez kraja",
+        "mt_go": "Pokreni",
+        "bc_n": "Nekompatibilne izmene koje vas se tiču: {n}",
+        "bc_none": "Nijedna nekompatibilna izmena vas se ne tiče",
+        "bc_title": "Nekompatibilne izmene koje vas se tiču",
+        "bc_others": "Još {n} nekompatibilnih izmena ne tiče se nijedne instalirane integracije",
+        "bc_flag": "Nekompatibilna izmena",
+        "bc_unreachable": "Beleške o izdanju nisu mogle da se pročitaju.",
+        "bc_no_notes": "Nema beleški o izdanju za proveru.",
+        "bc_confirm": "Ažuriranje Home Assistant sadrži nekompatibilne izmene koje vas se tiču ({n}): prvo ih pročitajte na njegovoj kartici.",
+        "rf_view_orphans": "Siročad",
+        "rf_view_refs": "Pokvarene reference",
+        "rf_kind_automation": "Automatizacije",
+        "rf_kind_script": "Skripte",
+        "rf_kind_scene": "Scene",
+        "rf_kind_dashboard": "Kontrolne table",
+        "rf_kind1_automation": "Automatizacija",
+        "rf_kind1_script": "Skripta",
+        "rf_kind1_scene": "Scena",
+        "rf_kind1_dashboard": "Kontrolna tabla",
+        "rf_scan": "Proveri ponovo",
+        "rf_gone_entity": "Entitet nestao",
+        "rf_gone_device": "Uređaj nestao",
+        "rf_suggest": "preimenovan u {id}?",
+        "rf_ran": "pokrenuta {when}",
+        "rf_n": "Pokvarene: {n}",
+        "rf_edit": "Uredi",
+        "rf_title": "Šta pokazuje na nešto nestalo",
+        "rf_none": "Ništa ne pokazuje na nestali entitet ili uređaj.",
+        "rf_ignored": "Ignorisano: {n}",
+        "rf_n_short": "Pokvarene reference: {n}",
+        "su_none": "Još nema zabeleženih pokretanja: sledeće pokretanje Home Assistant biće izmereno.",
+        "su_s": "{n} s",
+        "su_last": "Poslednje pokretanje · {when}",
+        "su_median": "Uobičajeno (medijana od {n})",
+        "su_delta": "U odnosu na uobičajeno",
+        "su_version": "Verzija pri poslednjem pokretanju",
+        "su_runs": "Poslednja pokretanja (sekunde)",
+        "su_integrations": "Integracije, najsporije prvo",
+        "su_no_timings": "Nema pročitanih merenja.",
+        "su_note": "Vreme podešavanja svake integracije pri poslednjem pokretanju u poređenju sa njenom medijanom prethodnih pokretanja. Integracije podešene paralelno se ne sabiraju.",
+        "su_usual": "obično {n}",
+        "su_slower": "Sporije nego obično: {names}",
+        "su_slower_short": "sporije: {names}",
+        "su_unknown": "Trajanje nepoznato",
+        "fc_title": "Prognoza diska",
+        "fc_disks": "Diskovi",
+        "fc_full": "Pun za oko {n} dana ({date})",
+        "fc_full_short": "Disk će biti pun za oko {n} dana",
+        "fc_stable": "Ne raste",
+        "fc_unknown": "Nedovoljno istorije",
+        "fc_need_days": "Prognoza zahteva 7 dana statistike",
+        "fc_pace": "{n} poena nedeljno",
+        "fc_note": "Prava kroz poslednjih 30 dana zauzeća diska (dugoročna statistika). Pun za 30 dana treba pratiti, za 7 dana je problem.",
+        "fc_grows": "Šta najviše raste",
+        "fc_measured": "izmereno {when}",
+        "fc_measuring": "Ponovo se meri sutra",
+        "fc_week": "{size} nedeljno",
+        "fc_backups": "Lokalne rezervne kopije",
+        "fc_media": "Mediji",
+        "fc_share": "Deljenje",
+        "fc_database": "Baza podataka",
+        "fc_logs": "Dnevnici",
+        "ce_title": "Sertifikati",
+        "ce_seen_at": "Viđen na {where}",
+        "ce_self_signed": "samopotpisan",
+        "ce_until": "do {date}",
+        "ce_days": "Preostalo dana: {n}",
+        "ce_expired": "Istekao pre {n} dana",
+        "ce_none": "Nije pronađen sertifikat u /ssl niti na spoljnoj adresi.",
+        "ce_note": "Pročitani u /ssl, iz integracije http i na spoljnoj adresi. Narandžasto ispod {n} dana, crveno po isteku.",
+        "ce_n_expired": "Istekli sertifikati: {n}",
+        "ce_n_soon": "Sertifikati koji uskoro ističu: {n}",
+        "ai_title": "Nepokrenute {n} dana",
+        "ai_last": "poslednje pokretanje {when}",
+        "ai_never": "nikada pokrenuta",
+        "ai_off": "Isključena",
+        "ai_disable": "Isključi",
+        "ai_none": "Sve automatizacije su se pokrenule u poslednjih {n} dana.",
+        "ai_n": "Neaktivne: {n}",
+        "fw_view": "Firmver",
+        "fw_title": "Ažuriranja uređaja (OTA)",
+        "fw_none": "Svi uređaji mreža su ažurni.",
+        "fw_note": "Instaliraju se jedan po jedan da se mreža ne bi preopteretila; uređaji na baterije poslednji, mogu dugo da traju.",
+        "fw_battery": "na baterije",
+        "fw_progress": "Instaliranje {n} od {total}: {name}",
+        "fw_net_zigbee": "Zigbee",
+        "fw_net_zwave": "Z-Wave",
+        "fw_net_matter": "Matter",
+        "fw_net_thread": "Thread",
+        "fw_net_bluetooth": "ESPHome",
+        "rp_preview": "Pošalji pregled",
+        "rp_sent": "Izveštaj poslat"
       }
     },
     "battery_type": {
       "options": {
         "rechargeable": "Ugrađena punjiva"
+      }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Ponedeljak",
+        "tue": "Utorak",
+        "wed": "Sreda",
+        "thu": "Četvrtak",
+        "fri": "Petak",
+        "sat": "Subota",
+        "sun": "Nedelja"
+      }
+    },
+    "report_section": {
+      "options": {
+        "updates": "Ažuriranja",
+        "backups": "Rezervne kopije",
+        "batteries": "Baterije",
+        "security": "Bezbednost",
+        "disk": "Prognoza diska",
+        "startup": "Pokretanje",
+        "cleanup": "Čišćenje",
+        "automations": "Neaktivne automatizacije",
+        "containers": "Containers",
+        "sentinel": "Stražar",
+        "firmware": "Firmver"
       }
     }
   }

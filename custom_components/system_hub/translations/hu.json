@@ -17,7 +17,8 @@
           "git_sync": "Verziókezelés",
           "orphans": "Takarítás",
           "automations": "Automatizálások",
-          "purge": "Takarítás"
+          "purge": "Takarítás",
+          "startup": "Indítás"
         },
         "data_description": {
           "containers": "Figyeli a Home Assistant Core-t, a Supervisort és a kiegészítőket: állapot, verzió, CPU és memória. Csak figyelés: semmi sem indul újra.",
@@ -31,8 +32,9 @@
           "batteries": "Naponta kétszer értesít azokról az eszközökről, amelyeknek az eleme tartósan gyenge maradt.",
           "git_sync": "Gittel verziókezelt Home Assistant-mappa, amely egy remote-ra kerül pusholásra (GitHub, Gitea…).",
           "orphans": "Listázza azokat az entitásokat, amelyeket az integrációjuk már nem biztosít, hogy egyszerre eltávolíthassa őket.",
-          "automations": "Megjeleníti az Automation Monitor integráció (külön telepítendő) által jelentett hibás automatizálásokat és nem elérhető entitásokat. Saját entitása nincs.",
-          "purge": "Minden éjjel törli a kiválasztott mappákban a bizonyos napja nem módosított fájlokat (alapértelmezés: mcp_backups, az MCP-szerver konfigurációs mentései). Kikapcsolva, amíg be nem kapcsolják."
+          "automations": "Az egy ideje nem futott automatizálások, valamint az Automation Monitor integráció által jelzett sikertelen automatizálások és elérhetetlen entitások, ha telepítve van. Saját entitások nélkül.",
+          "purge": "Minden éjjel törli a kiválasztott mappákban a bizonyos napja nem módosított fájlokat (alapértelmezés: mcp_backups, az MCP-szerver konfigurációs mentései). Kikapcsolva, amíg be nem kapcsolják.",
+          "startup": "Mennyi ideig tart a Home Assistant indulása és mely integrációk lassítják, az utolsó indítások összevetésével. Saját entitások nélkül."
         }
       },
       "git_sync_repository": {
@@ -97,7 +99,8 @@
           "git_sync_add_repository": "Verziókezelés: Tároló hozzáadása",
           "git_sync_other": "Verziókezelés: Másik tároló",
           "git_sync_remove_repository": "Verziókezelés: Tárolók eltávolítása",
-          "purge": "Takarítás"
+          "purge": "Takarítás",
+          "report": "Heti jelentés"
         }
       },
       "modules": {
@@ -115,7 +118,8 @@
           "batteries": "Elemek",
           "git_sync": "Verziókezelés",
           "automations": "Automatizálások",
-          "purge": "Takarítás"
+          "purge": "Takarítás",
+          "startup": "Indítás"
         },
         "data_description": {
           "containers": "Figyeli a Home Assistant Core-t, a Supervisort és a kiegészítőket: állapot, verzió, CPU és memória. Csak figyelés: semmi sem indul újra.",
@@ -128,8 +132,9 @@
           "silent": "Követi a ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome és deCONZ eszközeit: azokat, amelyek már nem jelentkeznek, és a gyenge jeleket. Saját entitások nélkül.",
           "batteries": "Naponta kétszer értesít azokról az eszközökről, amelyeknek az eleme tartósan gyenge maradt.",
           "git_sync": "Gittel verziókezelt Home Assistant-mappa, amely egy remote-ra kerül pusholásra (GitHub, Gitea…).",
-          "automations": "Megjeleníti az Automation Monitor integráció (külön telepítendő) által jelentett hibás automatizálásokat és nem elérhető entitásokat. Saját entitása nincs.",
-          "purge": "Minden éjjel törli a kiválasztott mappákban a bizonyos napja nem módosított fájlokat (alapértelmezés: mcp_backups, az MCP-szerver konfigurációs mentései). Kikapcsolva, amíg be nem kapcsolják."
+          "automations": "Az egy ideje nem futott automatizálások, valamint az Automation Monitor integráció által jelzett sikertelen automatizálások és elérhetetlen entitások, ha telepítve van. Saját entitások nélkül.",
+          "purge": "Minden éjjel törli a kiválasztott mappákban a bizonyos napja nem módosított fájlokat (alapértelmezés: mcp_backups, az MCP-szerver konfigurációs mentései). Kikapcsolva, amíg be nem kapcsolják.",
+          "startup": "Mennyi ideig tart a Home Assistant indulása és mely integrációk lassítják, az utolsó indítások összevetésével. Saját entitások nélkül."
         }
       },
       "containers": {
@@ -165,7 +170,8 @@
           "ignored_ips": "Mellőzött címek",
           "allowed_addons": "Védelem nélkül engedélyezett bővítmények",
           "track_bans": "IP-tiltások követése",
-          "outbound": "Kimenő kapcsolatok követése"
+          "outbound": "Kimenő kapcsolatok követése",
+          "certificate_days": "Tanúsítvány figyelmeztetés"
         },
         "data_description": {
           "notify": "Állandó értesítés, címenként legfeljebb óránként egyszer; helyi címekről nincs értesítés.",
@@ -174,7 +180,8 @@
           "ignored_ips": "Elutasított bejelentkezéseik mellőzöttként jelennek meg, értesítés nélkül.",
           "allowed_addons": "Bővítmények, amelyek kikapcsolt védett móddal futhatnak (például egy SSH-terminál): továbbra is listázva, de már nem probléma.",
           "track_bans": "A Home Assistant által tiltott címek (ip_bans.yaml): a Bejelentkezésekben listázva és 24 órán át problémának számítva. Ki: a tiltások nincsenek sem rögzítve, sem megjelenítve.",
-          "outbound": "A gazdagépek, amelyekhez a Home Assistant Core kapcsolódik, integrációnként; az új jelölve van. Ki: semmi sincs elfogva, nincs költség."
+          "outbound": "A gazdagépek, amelyekhez a Home Assistant Core kapcsolódik, integrációnként; az új jelölve van. Ki: semmi sincs elfogva, nincs költség.",
+          "certificate_days": "Az ennyi napon belül lejáró tanúsítványt figyelni kell; lejárt állapotban probléma."
         }
       },
       "logs": {
@@ -406,11 +413,15 @@
         "title": "Automatizálások",
         "data": {
           "exclude_devices": "Figyelmen kívül hagyott eszközök",
-          "exclude_entities": "Figyelmen kívül hagyott entitások"
+          "exclude_entities": "Figyelmen kívül hagyott entitások",
+          "inactive_days": "Inaktív ennyi után",
+          "ignored_inactive": "Figyelmen kívül hagyott inaktív automatizálások"
         },
         "data_description": {
           "exclude_devices": "Az elérhetetlen kapcsolt entitásaik és a hozzájuk tartozó sikertelen automatizálások kimaradnak a listákból, számlálókból és az állapotból.",
-          "exclude_entities": "Entitásazonosítók vagy * és ? karaktert tartalmazó minták: az egyező automatizálások és entitások kimaradnak a listákból, számlálókból és az állapotból"
+          "exclude_entities": "Entitásazonosítók vagy * és ? karaktert tartalmazó minták: az egyező automatizálások és entitások kimaradnak a listákból, számlálókból és az állapotból",
+          "inactive_days": "Az ennyi napja nem futott automatizálás inaktívként jelenik meg.",
+          "ignored_inactive": "Soha nem jelenik meg inaktívként (például egy szezonális automatizálás)."
         }
       },
       "git_sync_add_repository": {
@@ -509,6 +520,24 @@
           "directories": "Minden takarított mappa a konfigurációs mappához viszonyítva, pl. mcp_backups. Ürítse ki a listát, ha semmit sem szeretne takarítani.",
           "max_age": "Módosítás nélküli napok, amelyek után egy fájl törlődik, minden éjjel és a Takarítás most gombbal."
         }
+      },
+      "report": {
+        "title": "Heti jelentés",
+        "description": "A példány állapotának összefoglalója, hetente egyszer elküldve. Karbantartás alatt soha nem küldi el.",
+        "data": {
+          "enabled": "Heti jelentés küldése",
+          "weekday": "Nap",
+          "time": "Időpont",
+          "notify_services": "Értesítési műveletek",
+          "persistent": "Tartós értesítés",
+          "skip_if_ok": "Kihagyás, ha minden rendben van",
+          "sections": "Tartalom"
+        },
+        "data_description": {
+          "notify_services": "Ezekre az értesítési műveletekre küldi (például a telefonjára).",
+          "persistent": "Tartós értesítésként is a Home Assistantben (mindig, értesítési művelet nélkül).",
+          "sections": "Részenként egy sor; a kikapcsolt modul nem ad sort."
+        }
       }
     },
     "error": {
@@ -563,6 +592,9 @@
     },
     "purge": {
       "name": "System Hub Takarítás"
+    },
+    "maintenance": {
+      "name": "System Hub Karbantartás"
     }
   },
   "entity": {
@@ -915,6 +947,11 @@
       "purge_last_run": {
         "name": "Utolsó takarítás"
       }
+    },
+    "switch": {
+      "maintenance_mode": {
+        "name": "Mód"
+      }
     }
   },
   "services": {
@@ -1113,6 +1150,28 @@
           "description": "Csak megmondja, mi törlődne, semmit sem töröl."
         }
       }
+    },
+    "maintenance_start": {
+      "name": "Karbantartási mód indítása",
+      "description": "Szünetelteti a System Hub értesítéseit, a(z) Őrszem újratöltéseit és áramciklusait, valamint az éjszakai takarítást, egy ideig vagy leállításig.",
+      "fields": {
+        "duration": {
+          "name": "Időtartam",
+          "description": "Percben; nélküle a karbantartási mód leállításáig."
+        },
+        "reason": {
+          "name": "Ok",
+          "description": "A panel sávjában jelenik meg."
+        }
+      }
+    },
+    "maintenance_stop": {
+      "name": "Karbantartási mód leállítása",
+      "description": "Most befejezi a karbantartási módot."
+    },
+    "report_send": {
+      "name": "Heti jelentés küldése",
+      "description": "Most elküldi a heti jelentést a beállításaival, akkor is, ha ki van kapcsolva."
     }
   },
   "common": {
@@ -1133,7 +1192,26 @@
     "watchdog_power_cycle_gave_up_title": "Az eszköz továbbra is elérhetetlen",
     "watchdog_power_cycle_gave_up": "{title} {attempt} újraindítás után is elérhetetlen. {switch} nem kapcsol ki újra, amíg valamelyik entitása elérhetővé nem válik.",
     "security_refused_title": "Elutasított bejelentkezés az internetről",
-    "security_refused": "A Home Assistant elutasított egy bejelentkezést innen: {ip} (kérés: {url})."
+    "security_refused": "A Home Assistant elutasított egy bejelentkezést innen: {ip} (kérés: {url}).",
+    "report_title": "System Hub heti jelentés · {date}",
+    "report_empty": "Nincs mit jelenteni.",
+    "report_updates": "Várakozó frissítések ({n}): {names}",
+    "report_updates_none": "Minden naprakész",
+    "report_backups": "Utolsó biztonsági mentés {when}",
+    "report_backups_none": "Nincs sikeres automatikus biztonsági mentés",
+    "report_batteries": "Gyenge elemek ({n}): {names}",
+    "report_batteries_none": "Nincs gyenge elem",
+    "report_security": "Elutasított bejelentkezések 7 nap alatt: {n}",
+    "report_disk": "A lemez kb. {days} nap múlva megtelik ({date})",
+    "report_startup": "Utolsó indítás {seconds} s alatt",
+    "report_startup_slower": "Utolsó indítás {seconds} s alatt, a szokásosnál lassabb: {names}",
+    "report_cleanup": "Árva entitások: {orphans} · hibás hivatkozások: {broken}",
+    "report_automations": "{days} napja nem futott automatizálások: {n}",
+    "report_containers": "Leállt konténerek ({n}): {names}",
+    "report_containers_none": "Minden konténer fut",
+    "report_sentinel": "Elérhetetlen integrációk ({n}): {names}",
+    "report_sentinel_none": "Minden integráció elérhető",
+    "report_firmware": "Eszközök firmware-frissítései: {n}"
   },
   "exceptions": {
     "not_loaded": {
@@ -2044,12 +2122,143 @@
         "sl_net_grid_hint": "RSSI dBm-ben: zöld −70 felett, borostyán −80-ig, piros alatta; keretezve: a Home Assistant által használt szkenner.",
         "sc_ack": "Nyugtázás",
         "sc_unack": "Nyugtázás visszavonása",
-        "sc_acked": "Nyugtázva"
+        "sc_acked": "Nyugtázva",
+        "tab_startup": "Indítás",
+        "mt_on": "Karbantartási mód",
+        "mt_until": "eddig: {when}",
+        "mt_no_end": "leállításig",
+        "mt_paused": "Az értesítések, a(z) Őrszem újratöltései és az éjszakai takarítás szünetel",
+        "mt_extend": "+1 h",
+        "mt_stop": "Befejezés",
+        "mt_start": "Karbantartási mód",
+        "mt_explain": "A System Hub értesítéseinek, a(z) Őrszem újratöltéseinek és áramciklusainak, valamint az éjszakai takarításnak a szüneteltetése egy ideig.",
+        "mt_reason": "Ok (nem kötelező)",
+        "mt_min": "{n} perc",
+        "mt_hours": "{n} óra",
+        "mt_no_end_short": "Vég nélkül",
+        "mt_go": "Indítás",
+        "bc_n": "Önt érintő nem kompatibilis változások: {n}",
+        "bc_none": "Nincs Önt érintő nem kompatibilis változás",
+        "bc_title": "Önt érintő nem kompatibilis változások",
+        "bc_others": "További {n} nem kompatibilis változás egyik telepített integrációt sem érinti",
+        "bc_flag": "Nem kompatibilis változás",
+        "bc_unreachable": "A kiadási jegyzetek nem olvashatók.",
+        "bc_no_notes": "Nincs ellenőrizendő kiadási jegyzet.",
+        "bc_confirm": "A Home Assistant frissítése Önt érintő nem kompatibilis változásokat tartalmaz ({n}): előbb olvassa el őket a kártyáján.",
+        "rf_view_orphans": "Árvák",
+        "rf_view_refs": "Hibás hivatkozások",
+        "rf_kind_automation": "Automatizálások",
+        "rf_kind_script": "Szkriptek",
+        "rf_kind_scene": "Jelenetek",
+        "rf_kind_dashboard": "Irányítópultok",
+        "rf_kind1_automation": "Automatizálás",
+        "rf_kind1_script": "Szkript",
+        "rf_kind1_scene": "Jelenet",
+        "rf_kind1_dashboard": "Irányítópult",
+        "rf_scan": "Újraellenőrzés",
+        "rf_gone_entity": "Az entitás eltűnt",
+        "rf_gone_device": "Az eszköz eltűnt",
+        "rf_suggest": "átnevezve: {id}?",
+        "rf_ran": "futott {when}",
+        "rf_n": "Hibás: {n}",
+        "rf_edit": "Szerkesztés",
+        "rf_title": "Ami eltűnt dologra mutat",
+        "rf_none": "Semmi sem mutat eltűnt entitásra vagy eszközre.",
+        "rf_ignored": "Figyelmen kívül hagyva: {n}",
+        "rf_n_short": "Hibás hivatkozások: {n}",
+        "su_none": "Még nincs rögzített indítás: a Home Assistant következő indítását méri.",
+        "su_s": "{n} s",
+        "su_last": "Utolsó indítás · {when}",
+        "su_median": "Szokásos ({n} mediánja)",
+        "su_delta": "A szokásoshoz képest",
+        "su_version": "Verzió az utolsó indításkor",
+        "su_runs": "Utolsó indítások (másodperc)",
+        "su_integrations": "Integrációk, a leglassabbak elöl",
+        "su_no_timings": "Nincs beolvasott mérés.",
+        "su_note": "Az egyes integrációk beállítási ideje az utolsó indításkor, a korábbi indítások mediánjához képest. A párhuzamosan beállított integrációk nem adódnak össze.",
+        "su_usual": "általában {n}",
+        "su_slower": "A szokásosnál lassabbak: {names}",
+        "su_slower_short": "lassabbak: {names}",
+        "su_unknown": "Ismeretlen időtartam",
+        "fc_title": "Lemez előrejelzés",
+        "fc_disks": "Lemezek",
+        "fc_full": "Kb. {n} nap múlva megtelik ({date})",
+        "fc_full_short": "A lemez kb. {n} nap múlva megtelik",
+        "fc_stable": "Nem növekszik",
+        "fc_unknown": "Kevés az előzmény",
+        "fc_need_days": "Az előrejelzéshez 7 nap statisztika kell",
+        "fc_pace": "Heti {n} pont",
+        "fc_note": "Egyenes az elmúlt 30 nap lemezhasználatán át (hosszú távú statisztikák). 30 napon belüli telítődés figyelendő, 7 napon belüli probléma.",
+        "fc_grows": "Ami a legjobban nő",
+        "fc_measured": "mérve: {when}",
+        "fc_measuring": "Holnap újra méri",
+        "fc_week": "Heti {size}",
+        "fc_backups": "Helyi biztonsági mentések",
+        "fc_media": "Média",
+        "fc_share": "Megosztás",
+        "fc_database": "Adatbázis",
+        "fc_logs": "Naplók",
+        "ce_title": "Tanúsítványok",
+        "ce_seen_at": "Itt látható: {where}",
+        "ce_self_signed": "önaláírt",
+        "ce_until": "eddig: {date}",
+        "ce_days": "Még {n} nap",
+        "ce_expired": "{n} napja lejárt",
+        "ce_none": "Nem található tanúsítvány a /ssl mappában vagy a külső címen.",
+        "ce_note": "Beolvasva a /ssl mappából, a http integrációból és a külső címről. Narancs {n} nap alatt, piros lejárat után.",
+        "ce_n_expired": "Lejárt tanúsítványok: {n}",
+        "ce_n_soon": "Hamarosan lejáró tanúsítványok: {n}",
+        "ai_title": "{n} napja nem futottak",
+        "ai_last": "utoljára futott {when}",
+        "ai_never": "soha nem futott",
+        "ai_off": "Kikapcsolva",
+        "ai_disable": "Kikapcsolás",
+        "ai_none": "Minden automatizálás futott az elmúlt {n} napban.",
+        "ai_n": "Inaktív: {n}",
+        "fw_view": "Firmware",
+        "fw_title": "Eszközfrissítések (OTA)",
+        "fw_none": "A hálózatok minden eszköze naprakész.",
+        "fw_note": "Egyenként telepíti, hogy a mesh hálózat ne terhelődjön túl; az elemes eszközök utoljára, ezek sokáig tarthatnak.",
+        "fw_battery": "elemes",
+        "fw_progress": "Telepítés {n}/{total}: {name}",
+        "fw_net_zigbee": "Zigbee",
+        "fw_net_zwave": "Z-Wave",
+        "fw_net_matter": "Matter",
+        "fw_net_thread": "Thread",
+        "fw_net_bluetooth": "ESPHome",
+        "rp_preview": "Előnézet küldése",
+        "rp_sent": "Jelentés elküldve"
       }
     },
     "battery_type": {
       "options": {
         "rechargeable": "Beépített akkumulátor"
+      }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Hétfő",
+        "tue": "Kedd",
+        "wed": "Szerda",
+        "thu": "Csütörtök",
+        "fri": "Péntek",
+        "sat": "Szombat",
+        "sun": "Vasárnap"
+      }
+    },
+    "report_section": {
+      "options": {
+        "updates": "Frissítések",
+        "backups": "Biztonsági mentések",
+        "batteries": "Elemek",
+        "security": "Biztonság",
+        "disk": "Lemez előrejelzés",
+        "startup": "Indítás",
+        "cleanup": "Takarítás",
+        "automations": "Inaktív automatizálások",
+        "containers": "Containers",
+        "sentinel": "Őrszem",
+        "firmware": "Firmware"
       }
     }
   }
