@@ -12,6 +12,8 @@ CONF_STALE_HOURS: Final = "stale_hours"
 CONF_INCLUDE_UNKNOWN: Final = "include_unknown"
 CONF_IGNORED_INTEGRATIONS: Final = "ignored_integrations"
 CONF_IGNORED_ENTITIES: Final = "ignored_entities"
+# Broken references left out of the Cleanup tab: "<automation, script, scene or dashboard>|<entity or device>"
+CONF_IGNORED_REFERENCES: Final = "ignored_references"
 
 # Minutes between two scans.
 DEFAULT_SCAN_INTERVAL: Final = 15
