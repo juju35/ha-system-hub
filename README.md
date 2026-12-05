@@ -344,9 +344,10 @@ The **Startup** tab measures each start of Home Assistant: the time from its pro
 
 - Tiles: the last start, the usual one (median of the starts before), the difference, the version at the last start
 - **Last starts**: a bar per start, the last one highlighted
-- **Integrations, the slowest first**: each with its time and its usual time; one at least 1 s and 30 % slower than usual is flagged, so a slowdown after an update shows at once
+- **Integrations, the slowest first**: each with its time and its usual time; one at least 1 s **and** 30 % slower than usual is flagged (on the tab, the Status tab and in the weekly report), so a slowdown after an update shows at once
+- **Acknowledge**: the flagged integrations stay listed without a warning, until the next start
 
-Turned on (or System Hub added) after a start, that start is kept without its duration. No settings, no entities.
+The two thresholds are set in **Settings → Startup ⚙** (**Slower by at least**, 1 s by default; **And by at least**, 30 %). Turned on (or System Hub added) after a start, that start is kept without its duration. No entities.
 
 ### Security
 

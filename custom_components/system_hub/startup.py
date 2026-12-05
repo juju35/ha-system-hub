@@ -30,9 +30,25 @@ MAX_RUNS: Final = 10
 MAX_TIMINGS: Final = 60
 # The integrations shown, the slowest first
 SHOWN: Final = 15
-# An integration this much slower than its median (and by this share) is pointed at
+# An integration this much slower than its median (and by this share) is pointed at: the module's settings
+CONF_SLOWER_SECONDS: Final = "slower_seconds"
+CONF_SLOWER_PERCENT: Final = "slower_percent"
 SLOWER_SECONDS: Final = 1.0
-SLOWER_SHARE: Final = 0.3
+SLOWER_PERCENT: Final = 30
+
+
+def settings(options: Any) -> dict[str, Any]:
+    """The module's thresholds, with their defaults (1 s and 30 % over the usual)."""
+    options = options if isinstance(options, dict) else {}
+    try:
+        seconds = min(max(float(options.get(CONF_SLOWER_SECONDS, SLOWER_SECONDS)), 0.1), 600.0)
+    except (TypeError, ValueError):
+        seconds = SLOWER_SECONDS
+    try:
+        percent = min(max(int(options.get(CONF_SLOWER_PERCENT, SLOWER_PERCENT)), 0), 1000)
+    except (TypeError, ValueError):
+        percent = SLOWER_PERCENT
+    return {CONF_SLOWER_SECONDS: seconds, CONF_SLOWER_PERCENT: percent}
 
 
 def process_started() -> float | None:
@@ -52,9 +68,13 @@ def median(values: list[float]) -> float | None:
     return statistics.median(values) if values else None
 
 
-def summary(runs: list[dict[str, Any]]) -> dict[str, Any]:
+def summary(runs: list[dict[str, Any]], options: Any = None, acknowledged: str | None = None) -> dict[str, Any]:
     """What the tab shows: the starts (oldest first), the last one against the median of the others, and the
-    integrations of the last start, the slowest first, each against its own median."""
+    integrations of the last start, the slowest first, each against its own median. A last start acknowledged
+    points at nothing more, until the next one."""
+    chosen = settings(options)
+    acked = bool(runs) and acknowledged is not None and acknowledged == runs[-1]["at"]
+    seconds_over, share_over = chosen[CONF_SLOWER_SECONDS], chosen[CONF_SLOWER_PERCENT] / 100
     last = runs[-1] if runs else None
     before = runs[:-1]
     durations = [r["duration"] for r in before if r.get("duration") is not None]
@@ -68,7 +88,7 @@ def summary(runs: list[dict[str, Any]]) -> dict[str, Any]:
             item = {"domain": domain, "seconds": round(seconds, 2), "median": None, "delta": None, "slower": False}
             if previous is not None and delta is not None:
                 item |= {"median": round(previous, 2), "delta": round(delta, 2)}
-                item["slower"] = delta >= SLOWER_SECONDS and delta >= previous * SLOWER_SHARE
+                item["slower"] = delta >= seconds_over and delta >= previous * share_over
             if item["slower"]:
                 slower.append(domain)
             integrations.append(item)
@@ -82,21 +102,29 @@ def summary(runs: list[dict[str, Any]]) -> dict[str, Any]:
         if base is None or last is None or last.get("duration") is None
         else round(last["duration"] - base, 1),
         "integrations": integrations,
-        "slower": slower,
+        "slower": [] if acked else slower,
+        # Slower integrations acknowledged: still listed, no longer a warning
+        "acknowledged": slower if acked else [],
+        **chosen,
     }
 
 
 class StartupTracker:
     """The last starts of Home Assistant: kept once Home Assistant has started."""
 
-    def __init__(self, hass: HomeAssistant) -> None:
+    def __init__(self, hass: HomeAssistant, options: Any = None) -> None:
         self.hass = hass
+        self.options = settings(options)
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self.runs: list[dict[str, Any]] = []
+        # The start whose slower integrations were acknowledged (its time)
+        self.acknowledged: str | None = None
         self._unsub: Any = None
 
     async def async_start(self) -> None:
-        self.runs = list((await self._store.async_load() or {}).get("runs") or [])
+        stored = await self._store.async_load() or {}
+        self.runs = list(stored.get("runs") or [])
+        self.acknowledged = stored.get("acknowledged")
         data = self.hass.data.setdefault(DOMAIN, {})
         if data.get(DATA_KEY):
             # This start is already kept (the entry reloaded)
@@ -133,10 +161,19 @@ class StartupTracker:
             "timings": {domain: round(seconds, 3) for domain, seconds in slowest.items()},
         }
         self.runs = [*self.runs, run][-MAX_RUNS:]
-        await self._store.async_save({"runs": self.runs})
+        await self._async_save()
+
+    async def async_acknowledge(self) -> None:
+        """The last start's slower integrations seen: no warning until the next start."""
+        if self.runs:
+            self.acknowledged = self.runs[-1]["at"]
+            await self._async_save()
+
+    async def _async_save(self) -> None:
+        await self._store.async_save({"runs": self.runs, "acknowledged": self.acknowledged})
 
     def state(self) -> dict[str, Any]:
-        return summary(self.runs)
+        return summary(self.runs, self.options, self.acknowledged)
 
 
 async def async_remove(hass: HomeAssistant) -> None:

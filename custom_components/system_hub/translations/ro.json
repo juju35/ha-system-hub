@@ -100,7 +100,8 @@
           "git_sync_other": "Versionare: Alt depozit",
           "git_sync_remove_repository": "Versionare: Elimină depozite",
           "purge": "Curățare",
-          "report": "Raport săptămânal"
+          "report": "Raport săptămânal",
+          "startup": "Pornire"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "Trimis către aceste acțiuni de notificare (telefonul dvs., de exemplu).",
           "persistent": "Și ca notificare persistentă în Home Assistant (mereu, fără acțiune de notificare).",
           "sections": "Un rând pentru fiecare parte; un modul dezactivat nu are rând."
+        }
+      },
+      "startup": {
+        "title": "Pornire",
+        "description": "Când o integrare se configurează mai lent decât de obicei, filele Pornire și Stare și raportul săptămânal o semnalează.",
+        "data": {
+          "slower_seconds": "Mai lentă cu cel puțin",
+          "slower_percent": "Și cu cel puțin"
+        },
+        "data_description": {
+          "slower_seconds": "Secunde peste timpul obișnuit (mediana pornirilor anterioare).",
+          "slower_percent": "Proporție din timpul obișnuit: ambele trebuie atinse."
         }
       }
     },
@@ -2232,7 +2245,10 @@
         "rp_hint": "Un rezumat al stării instanței",
         "rp_content": "Conținut, parte cu parte",
         "rp_notif": "Previzualizarea notificării",
-        "rp_part_off": "Modulul său este oprit"
+        "rp_part_off": "Modulul său este oprit",
+        "su_ack": "Confirmă",
+        "su_acked": "Văzut: {names}. Fără avertisment până la următoarea pornire.",
+        "su_rule": "Este semnalată o integrare mai lentă decât de obicei cu cel puțin {seconds} s și {percent} %."
       }
     },
     "battery_type": {

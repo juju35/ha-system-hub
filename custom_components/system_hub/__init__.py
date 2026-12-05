@@ -503,7 +503,7 @@ async def _async_setup_rest(
         await data.purge.async_start()
         entry.async_on_unload(data.purge.async_stop)
     if MODULE_STARTUP in modules:
-        data.startup = StartupTracker(hass)
+        data.startup = StartupTracker(hass, module_options(entry, MODULE_STARTUP))
         await data.startup.async_start()
         entry.async_on_unload(data.startup.async_stop)
     folders = purge_settings(module_options(entry, MODULE_PURGE))[CONF_DIRECTORIES] if MODULE_PURGE in modules else []

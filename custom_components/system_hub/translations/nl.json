@@ -100,7 +100,8 @@
           "git_sync_other": "Versiebeheer: Andere repository",
           "git_sync_remove_repository": "Versiebeheer: Repository's verwijderen",
           "purge": "Opschonen",
-          "report": "Weekrapport"
+          "report": "Weekrapport",
+          "startup": "Opstarten"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "Verzonden naar deze meldingsacties (uw telefoon, bijvoorbeeld).",
           "persistent": "Ook als blijvende melding in Home Assistant (altijd, zonder meldingsactie).",
           "sections": "Eén regel per onderdeel; een uitgeschakelde module geeft geen regel."
+        }
+      },
+      "startup": {
+        "title": "Opstarten",
+        "description": "Als een integratie langer dan normaal nodig heeft om op te starten, wijzen het tabblad Opstarten, het tabblad Status en het weekrapport haar aan.",
+        "data": {
+          "slower_seconds": "Trager met minstens",
+          "slower_percent": "En met minstens"
+        },
+        "data_description": {
+          "slower_seconds": "Seconden boven haar gebruikelijke tijd (de mediaan van de vorige starts).",
+          "slower_percent": "Aandeel van haar gebruikelijke tijd: beide moeten bereikt zijn."
         }
       }
     },
@@ -2232,7 +2245,10 @@
         "rp_hint": "Een gezondheidsoverzicht van de instantie",
         "rp_content": "Inhoud, deel voor deel",
         "rp_notif": "Voorbeeld van de melding",
-        "rp_part_off": "Zijn module staat uit"
+        "rp_part_off": "Zijn module staat uit",
+        "su_ack": "Bevestigen",
+        "su_acked": "Gezien: {names}. Geen waarschuwing tot de volgende start.",
+        "su_rule": "Een integratie die minstens {seconds} s en {percent} % trager is dan normaal wordt aangewezen."
       }
     },
     "battery_type": {

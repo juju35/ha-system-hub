@@ -3593,7 +3593,7 @@ export class SystemHubPanel extends HTMLElement {
     var button = ev.target.closest?.('[data-action]');
     if (!button || button.disabled) return;
     var action = button.dataset.action;
-    if (/^(mt|rf|ai|fw|rp)_/.test(action) && this._inClick(button, action) !== false) return;
+    if (/^(mt|rf|ai|fw|rp|su)_/.test(action) && this._inClick(button, action) !== false) return;
     if ((action.startsWith('cfg_') || action.startsWith('open_settings')) && this._cfgClick(button)) return;
     if (action.startsWith('pk_') || action === 'pg_remove') return this._pkClick(button, action);
     if (action.startsWith('sc_')) {

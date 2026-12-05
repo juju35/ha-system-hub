@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant, callback
 from . import maintenance as maintenance_module
 from . import report as report_module
 from .automations.inactive import CONF_IGNORED_INACTIVE
-from .const import DOMAIN, MODULE_AUTOMATIONS, MODULE_MARKETPLACE, MODULE_ORPHANS, MODULE_SILENT
+from .const import DOMAIN, MODULE_AUTOMATIONS, MODULE_MARKETPLACE, MODULE_ORPHANS, MODULE_SILENT, MODULE_STARTUP
 from .marketplace.breaking import async_breaking_changes
 from .orphans.broken import async_broken_references
 from .orphans.const import CONF_IGNORED_REFERENCES
@@ -263,7 +263,21 @@ async def ws_report_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
     connection.send_result(msg["id"], chosen)
 
 
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/startup_ack"})
+@websocket_api.async_response
+async def ws_startup_ack(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The last start's slower integrations acknowledged, until the next start (Startup tab)."""
+    entry = _entry(hass)
+    if entry is None or entry.runtime_data.startup is None:
+        _not_on(connection, msg, MODULE_STARTUP)
+        return
+    await entry.runtime_data.startup.async_acknowledge()
+    connection.send_result(msg["id"], entry.runtime_data.startup.state())
+
+
 COMMANDS = (
+    ws_startup_ack,
     ws_report,
     ws_report_save,
     ws_breaking_changes,

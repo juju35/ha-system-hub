@@ -100,7 +100,8 @@
           "git_sync_other": "Verzionisanje: Drugi repozitorijum",
           "git_sync_remove_repository": "Verzionisanje: Ukloni repozitorijume",
           "purge": "Čišćenje",
-          "report": "Nedeljni izveštaj"
+          "report": "Nedeljni izveštaj",
+          "startup": "Pokretanje"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "Šalje se ovim akcijama obaveštavanja (na primer na vaš telefon).",
           "persistent": "Takođe kao trajno obaveštenje u Home Assistant (uvek, bez akcije obaveštavanja).",
           "sections": "Jedan red po delu; isključen modul ne daje red."
+        }
+      },
+      "startup": {
+        "title": "Pokretanje",
+        "description": "Kada integraciji treba duže nego obično da se pokrene, kartice Pokretanje i Status i nedeljni izveštaj je označavaju.",
+        "data": {
+          "slower_seconds": "Sporija za najmanje",
+          "slower_percent": "I za najmanje"
+        },
+        "data_description": {
+          "slower_seconds": "Sekunde preko njenog uobičajenog vremena (medijana prethodnih pokretanja).",
+          "slower_percent": "Udeo njenog uobičajenog vremena: oba moraju biti dostignuta."
         }
       }
     },
@@ -2232,7 +2245,10 @@
         "rp_hint": "Pregled zdravlja instance",
         "rp_content": "Sadržaj, deo po deo",
         "rp_notif": "Pregled obaveštenja",
-        "rp_part_off": "Njegov modul je isključen"
+        "rp_part_off": "Njegov modul je isključen",
+        "su_ack": "Potvrdi",
+        "su_acked": "Viđeno: {names}. Bez upozorenja do sledećeg pokretanja.",
+        "su_rule": "Označava se integracija sporija nego obično za najmanje {seconds} s i {percent} %."
       }
     },
     "battery_type": {

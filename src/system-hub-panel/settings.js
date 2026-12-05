@@ -13,6 +13,7 @@ export var SH_SETTINGS_STEPS = {
   backups: ['backups'],
   purge: ['purge'],
   database: ['database'],
+  startup: ['startup'],
   security: ['security'],
   logs: ['logs'],
   silent: ['silent'],

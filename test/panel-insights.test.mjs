@@ -94,6 +94,36 @@ test('startup tab: the last start against the usual, the starts, the slowest int
   assert.equal(area[0], 'warn');
   assert.equal(area[1], '48 s');
   assert.match(panel({ startup: { ...startup, last: null, runs: [] } }, 'startup')._content(), /No start recorded yet/);
+  // The rule shown with the thresholds set, and Acknowledge
+  assert.match(html, /at least 1 s and 30 % slower/);
+  assert.match(html, /data-action="su_ack"/);
+});
+
+test('startup tab: acknowledged, no warning until the next start', async () => {
+  const startup = {
+    runs: [{ at: '2026-12-05T08:00:00Z', duration: 48, version: '2026.12.0' }],
+    last: { at: '2026-12-05T08:00:00Z', duration: 48, version: '2026.12.0' },
+    median: 41,
+    delta: 7,
+    integrations: [{ domain: 'matter', seconds: 11.2, median: 7.1, delta: 4.1, slower: true }],
+    slower: [],
+    acknowledged: ['matter'],
+    slower_seconds: 2,
+    slower_percent: 50,
+  };
+  const calls = [];
+  const p = panel({ modules: ['startup'], startup }, 'startup', calls);
+  const html = p._content();
+  assert.match(html, /Seen: matter\. No warning until the next start/);
+  assert.doesNotMatch(html, /data-action="su_ack"/);
+  assert.match(html, /at least 2 s and 50 % slower/);
+  assert.equal(p._stArea('startup')[0], 'good');
+  // Acknowledge sends its command, then reads the state again
+  const q = panel({ modules: ['startup'], startup: { ...startup, slower: ['matter'], acknowledged: [] } }, 'startup', calls);
+  q._render = () => {};
+  q._load = async () => calls.push({ load: true });
+  await q._inClick({ dataset: {} }, 'su_ack');
+  assert.deepEqual(plain(calls.slice(-2)), [{ type: 'system_hub/startup_ack' }, { load: true }]);
 });
 
 test('maintenance: the band over every tab, +1 h and End; the form on Status', async () => {
