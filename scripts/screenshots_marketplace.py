@@ -6,10 +6,9 @@ Repository pictures are not fetched (the generic icon is shown), so the captures
 Every capture keeps a 16 px frame of the theme background around the card, and is only rewritten when its pixels change.
 """
 
-import os
 from datetime import timedelta
 
-from screenshot_cards import CARDS, NOW, ha_elements, open_card_page, shoot
+from screenshot_cards import CARDS, NOW, ha_elements, launch, open_card_page, shoot
 
 CARD_JS = (CARDS / "marketplace-refresh-card.js").read_text()
 WIDTH = 460
@@ -132,7 +131,7 @@ def main():
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
+        browser = launch(p)
         for shot in SHOTS:
             page = open_card_page(browser, shot["file"], shot["theme"], WIDTH, HA_ELEMENTS, CARD_JS)
             page.evaluate(MOUNT, [mock_hass(*shot["hass"]), shot["theme"] == "dark", shot.get("config", {})])

@@ -8,12 +8,11 @@ pixels differ from the file already there, so an unchanged card never produces a
 """
 
 import json
-import os
 from datetime import timedelta
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from screenshot_cards import NOW, open_card_page, shoot
+from screenshot_cards import NOW, launch, open_card_page, shoot
 
 from screenshots import HA_ELEMENTS as HUB_ELEMENTS
 
@@ -139,7 +138,7 @@ MOUNT = """([hass, dark, card, zoom]) => {
 
 def main():
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
+        browser = launch(p)
         for shot in SHOTS:
             page = open_card_page(browser, shot["file"], shot["theme"], shot["width"], HA_ELEMENTS, CARD_JS)
             page.evaluate(MOUNT, [mock_hass(*shot["hass"]), shot["theme"] == "dark", shot["card"], shot["zoom"]])

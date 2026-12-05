@@ -4,6 +4,7 @@ Used by the card screenshot scripts (scripts/screenshots_*.py, run from the repo
 """
 
 import json
+import os
 import tempfile
 from datetime import datetime
 from pathlib import Path
@@ -113,6 +114,16 @@ def save(path: Path, png: bytes) -> None:
     else:
         path.write_bytes(png)
         print(path.relative_to(ROOT))
+
+
+def launch(playwright):
+    """The capture browser: Chromium (CHROMIUM_PATH: a browser of your own).
+
+    --disable-partial-raster: repaints redraw whole tiles, so anti-aliased edges never depend on earlier frames.
+    """
+    return playwright.chromium.launch(
+        executable_path=os.environ.get("CHROMIUM_PATH") or None, args=["--disable-partial-raster"]
+    )
 
 
 def open_card_page(browser, name: str, theme: str, width: int, *scripts: str, now: datetime = NOW):

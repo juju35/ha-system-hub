@@ -6,11 +6,10 @@ Mock data only: no real repository, file name or person. Every capture keeps a 1
 A file is only rewritten when its decoded pixels change, so a re-encoding alone never shows up as a diff.
 """
 
-import os
 from datetime import timedelta
 
 from playwright.sync_api import sync_playwright
-from screenshot_cards import CARDS, NOW, ROOT, ha_elements, page_html, save
+from screenshot_cards import CARDS, NOW, ROOT, ha_elements, launch, page_html, save
 
 CARD_JS = (CARDS / "git-sync-card.js").read_text()
 WIDTH = 460
@@ -224,7 +223,7 @@ MOUNT = """([hass, dark, action, card]) => {
 
 def main():
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
+        browser = launch(p)
         for name, theme, state, action, card in SHOTS:
             width = MINI_WIDTH if card == "sh-git-sync-mini-card" else WIDTH
             viewport = VIEWPORTS.get(name.removesuffix("-dark"))

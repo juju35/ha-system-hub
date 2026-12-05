@@ -9,7 +9,6 @@ re-encode that looks the same leaves the repository untouched.
 
 import copy
 import json
-import os
 import shutil
 import subprocess
 import tempfile
@@ -17,6 +16,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from screenshot_cards import launch
 
 ROOT = Path(__file__).resolve().parent.parent
 COMPONENT = ROOT / "custom_components/system_hub"
@@ -2501,7 +2501,7 @@ def main():
     out.mkdir(exist_ok=True)
     state = mock_state()
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
+        browser = launch(p)
         for shot in SHOTS:
             width, height = PHONE if shot.get("phone") else (WIDTH, 900)
             page = open_page(browser, shot["file"], (width, height), page_html(shot["theme"], width))
