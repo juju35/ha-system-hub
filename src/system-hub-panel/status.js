@@ -36,9 +36,13 @@ export var SH_STATUS_METHODS = {
         ['disk', disk.length ? Math.max(...disk) : null, this._t('disk'), '%'],
       ].filter(([, v]) => v !== null);
       var tones = checks.map(([key, v]) => shTone(v, th[key][0], th[key][1]));
+      // The disk forecast: full within 30 days is to watch, within 7 days a problem
+      var fc = s.forecast;
+      if (fc?.tone && fc.tone !== 'good') tones.push(fc.tone);
       var tone = tones.includes('bad') ? 'bad' : tones.includes('warn') ? 'warn' : 'good';
       var high = checks.filter((_c, i) => tones[i] !== 'good').map(([, , label]) => label || this._t('temperature'));
-      return [tone, tone === 'good' ? this._t('st_normal') : this._t('st_high', { what: high.join(', ') }), join(checks.map(([, v, label, unit]) => `${label ? `${label} ` : ''}${Math.round(v)} ${unit}`))];
+      var value = high.length ? this._t('st_high', { what: high.join(', ') }) : fc?.tone && fc.tone !== 'good' ? this._t('fc_full_short', { n: fc.days }) : this._t('st_normal');
+      return [tone, value, join([...checks.map(([, v, label, unit]) => `${label ? `${label} ` : ''}${Math.round(v)} ${unit}`), fc?.days != null ? this._t('fc_full_short', { n: fc.days }) : ''])];
     }
     if (tab === 'containers') {
       var data = s.containers;
@@ -87,6 +91,20 @@ export var SH_STATUS_METHODS = {
         ]),
       ];
     }
+    if (tab === 'startup') {
+      var su = s.startup;
+      if (!su?.last) return null;
+      var secs = (v) => this._t('su_s', { n: Math.round(v) });
+      return [
+        su.slower.length ? 'warn' : 'good',
+        su.last.duration != null ? secs(su.last.duration) : this._t('su_unknown'),
+        join([
+          su.delta != null ? `${su.delta > 0 ? '+' : ''}${secs(su.delta)}` : '',
+          su.slower.length ? this._t('su_slower_short', { names: su.slower.map((d) => this._integrationName(d)).join(', ') }) : '',
+          su.integrations[0] ? `${this._integrationName(su.integrations[0].domain)} ${secs(su.integrations[0].seconds)}` : '',
+        ]),
+      ];
+    }
     if (tab === 'security') {
       var sc = s.security && this._scSummary();
       if (!sc) return null;
@@ -102,6 +120,7 @@ export var SH_STATUS_METHODS = {
           sc.unused.length ? n('sc_n_unused', sc.unused.length) : '',
           sc.obNew ? n('sc_n_outbound_new', sc.obNew) : '',
           sc.http ? this._t('sc_https_no') : '',
+          sc.certsBad.length ? n('ce_n_expired', sc.certsBad.length) : sc.certsWarn.length ? n('ce_n_soon', sc.certsWarn.length) : '',
         ]),
       ];
     }
@@ -165,6 +184,8 @@ export var SH_STATUS_METHODS = {
     }
     if (tab === 'automations') {
       var au = s.automations;
+      var idle = au?.inactive?.list?.filter((a) => a.enabled).length || 0;
+      if (au && !au.available) return au.inactive ? [idle ? 'info' : 'good', idle ? n('ai_n', idle) : this._t('auto_all_ok'), ''] : null;
       if (!au?.available) return null;
       var failures = au.failures || [];
       var linked = au.linked || [];
@@ -172,7 +193,7 @@ export var SH_STATUS_METHODS = {
       return [
         repeated ? 'bad' : failures.length || linked.length ? 'warn' : 'good',
         failures.length ? n('st_failing', failures.length) : linked.length ? n('st_unavailable', linked.length) : this._t('auto_all_ok'),
-        join([...failures.map((f) => `${f.name}${f.consecutive_failures > 1 ? ` ×${f.consecutive_failures}` : ''}`), linked.length ? n('st_linked', linked.length) : '']),
+        join([...failures.map((f) => `${f.name}${f.consecutive_failures > 1 ? ` ×${f.consecutive_failures}` : ''}`), linked.length ? n('st_linked', linked.length) : '', idle ? n('ai_n', idle) : '']),
       ];
     }
     if (tab === 'batteries') {
@@ -205,10 +226,12 @@ export var SH_STATUS_METHODS = {
       if (!orph) return null;
       var total = orph.total ?? Object.values(orph.counts || {}).reduce((a, b) => a + b, 0);
       var devices = orph.devices ?? 0;
+      // A broken reference breaks an automation, a script or a card: to watch
+      var broken = orph.broken || 0;
       return [
-        total || devices ? 'info' : 'good',
-        total ? n('st_entities', total) : devices ? n(devices === 1 ? 'st_device' : 'st_devices', devices) : this._t('st_none'),
-        join([devices ? n(devices === 1 ? 'st_device' : 'st_devices', devices) : '', orph.last_scan ? this._t('st_scanned', { when: this._rel(orph.last_scan) }) : '']),
+        broken ? 'warn' : total || devices ? 'info' : 'good',
+        broken ? n('rf_n_short', broken) : total ? n('st_entities', total) : devices ? n(devices === 1 ? 'st_device' : 'st_devices', devices) : this._t('st_none'),
+        join([broken && total ? n('st_entities', total) : '', devices ? n(devices === 1 ? 'st_device' : 'st_devices', devices) : '', orph.last_scan ? this._t('st_scanned', { when: this._rel(orph.last_scan) }) : '']),
       ];
     }
     return null;
@@ -289,7 +312,8 @@ export var SH_STATUS_METHODS = {
       })
       .join('');
     // One column per group shown, five at most (narrow screens: their own columns)
-    return `${head}${priority}<div class="stgroups" style="--stcols:${Math.min(5, Math.max(1, shown.length))}">${groups}</div>`;
+    var maintenance = this._state.maintenance?.active ? '' : this._mtForm ? this._mtControl() : `<div class="actions"><span class="grow"></span>${this._mtControl()}</div>`;
+    return `${head}${maintenance}${priority}<div class="stgroups" style="--stcols:${Math.min(5, Math.max(1, shown.length))}">${groups}</div>`;
   },
 };
 

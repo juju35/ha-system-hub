@@ -13,7 +13,7 @@
  *
  * https://github.com/juju35/ha-system-hub
  */
-export var SYSTEM_HUB_PANEL_VERSION = '3.20.0';
+export var SYSTEM_HUB_PANEL_VERSION = '3.21.0';
 export var SH_DOMAIN = 'system_hub';
 export var SH_REFRESH_MS = 10000;
 // A state that could not be read (Home Assistant restarting, connection lost): read again after
@@ -25,6 +25,7 @@ export var SH_MODULE_ICONS = {
   watchdog: 'mdi:shield-search',
   marketplace: 'mdi:storefront-outline',
   database: 'mdi:database-outline',
+  startup: 'mdi:rocket-launch-outline',
   security: 'mdi:shield-lock-outline',
   backups: 'mdi:backup-restore',
   purge: 'mdi:delete-clock-outline',
@@ -40,6 +41,7 @@ export var SH_MODULE_ICONS = {
 export var SH_MODULE_NAMES = {
   containers: 'Containers',
   database: 'Database',
+  startup: 'Startup',
   security: 'Security',
   watchdog: 'Watchdog',
   marketplace: 'Marketplace',
@@ -54,7 +56,7 @@ export var SH_MODULE_NAMES = {
 };
 // The tabs under the toolbar: Status, one per group of modules (its modules as sub-tabs), Settings last
 export var SH_GROUPS = {
-  system: ['system', 'containers', 'database'],
+  system: ['system', 'containers', 'database', 'startup'],
   // A group of its own: one module, its sections as sub-tabs (SH_SUBTABS)
   security: ['security', 'security_accounts', 'security_system', 'security_outbound'],
   reliability: ['logs', 'watchdog', 'automations'],

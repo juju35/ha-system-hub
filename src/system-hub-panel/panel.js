@@ -821,6 +821,9 @@ export class SystemHubPanel extends HTMLElement {
     // Silent devices: the filter, the list view, the device picked and Silent only on a network; Batteries: the view (by level); Resources: the curves' periods
     this._slFilter = null;
     this._slView = 'list';
+    // Cleanup: back to the orphans; Status: the maintenance form closed
+    this._rfView = 'orphans';
+    this._mtForm = null;
     this._slSel = null;
     this._slOnly = false;
     this._slBox = null;
@@ -1152,10 +1155,11 @@ export class SystemHubPanel extends HTMLElement {
       batteries: () => this._batteries(),
       git_sync: () => this._gitSync(),
       automations: () => this._automations(),
-      orphans: () => this._orphans(),
+      orphans: () => (this._rfView === 'refs' ? this._references() : this._orphans()),
+      startup: () => this._startup(),
       settings: () => this._settings(),
     }[this._tab];
-    return stale + (html ? html() : '');
+    return stale + this._mtBand() + (html ? html() : '');
   }
 
   _message(key) {
@@ -1408,7 +1412,7 @@ export class SystemHubPanel extends HTMLElement {
     var procList = this._tabs().includes('containers') ? '' : this._processList();
     var lists = [diskList, procList].filter(Boolean);
     return `${this._haControls()}${rings ? `<div class="rings">${rings}</div>` : ''}${tiles.length ? `<div class="tiles">${tiles.join('')}</div>` : ''}
-      ${charts.join('')}${pair.length ? `<div class="pair">${pair.join('')}</div>` : ''}${lists.length ? `<div class="pair">${lists.join('')}</div>` : ''}`;
+      ${charts.join('')}${pair.length ? `<div class="pair">${pair.join('')}</div>` : ''}${lists.length ? `<div class="pair">${lists.join('')}</div>` : ''}${this._forecast()}`;
   }
 
   // The shortcuts chosen in Settings → Display (#133, #144), before the buttons below: a round icon each, shown only
@@ -1989,12 +1993,11 @@ export class SystemHubPanel extends HTMLElement {
   _silent() {
     this._slRegLoad();
     var nets = this._slNets();
-    var view = nets.includes(this._slView) ? this._slView : 'list';
+    var view = [...nets, 'firmware'].includes(this._slView) ? this._slView : 'list';
     var vtab = (v, label) =>
       `<button class="btab${v === view ? ' on' : ''}" data-action="sl_view" data-view="${v}" aria-pressed="${v === view}">${shEsc(label)}</button>`;
-    var views = nets.length
-      ? `<div class="btabs nviews" role="group">${vtab('list', this._t('sl_view_list'))}${nets.map((v) => vtab(v, this._t(`sl_view_${v}`))).join('')}</div>`
-      : '';
+    var views = `<div class="btabs nviews" role="group">${vtab('list', this._t('sl_view_list'))}${nets.map((v) => vtab(v, this._t(`sl_view_${v}`))).join('')}${vtab('firmware', this._t('fw_view'))}</div>`;
+    if (view === 'firmware') return this._firmware(views);
     if (view !== 'list') return views + this._slNetwork(view);
     return this._silentList(views);
   }
@@ -2964,7 +2967,12 @@ export class SystemHubPanel extends HTMLElement {
     var confirm =
       this._confirm === 'upd_all'
         ? `<div class="confirm" role="alertdialog">${shEsc(
-            [this._t('upd_all_confirm', { n: plan.count }), plan.restarts ? this._t('upd_all_restart') : '', plan.osLater ? this._t('upd_all_os_later') : '']
+            [
+              this._t('upd_all_confirm', { n: plan.count }),
+              plan.restarts ? this._t('upd_all_restart') : '',
+              plan.osLater ? this._t('upd_all_os_later') : '',
+              plan.items.some((u) => u.kind === 'core') && this._inData('bc')?.relevant?.length ? this._t('bc_confirm', { n: this._inData('bc').relevant.length }) : '',
+            ]
               .filter(Boolean)
               .join(' '),
           )}
@@ -3055,6 +3063,8 @@ export class SystemHubPanel extends HTMLElement {
       : this._button('mk_install', 'mdi:package-down', this._t('mk_install'), { data: { entity: u.entity_id }, busy, disabled: this._state.marketplace?.installing_updates });
     var notes = u.release_summary || this._mkNotes?.[`${u.entity_id}@${u.latest}`];
     var tone = change === 'major' ? 'bad' : change === 'minor' ? 'warn' : 'good';
+    // Core: the breaking changes of the release that concern this instance; another update: a "breaking" in its notes
+    var breaking = u.kind === 'core' ? this._bcBlock(u) : { pill: this._bcFlag(notes), body: '' };
     // Without a picture, the project's icon when it is one of juju35's (the showcase site's badge), else a card's or a
     // theme's icon in the tone of its row, else the initial
     var project = shProject(u.release_url);
@@ -3078,6 +3088,7 @@ export class SystemHubPanel extends HTMLElement {
         ${change ? `<span class="pill ${tone}">${shEsc(this._t(`mk_${change}`))}</span>` : ''}</div>
       <div class="mkver"><span class="muted">${shEsc(u.installed || '—')}</span><ha-icon icon="mdi:arrow-right"></ha-icon><b>${shEsc(u.latest || '—')}</b></div>
       ${typeof notes === 'string' && notes ? `<div class="s mknotes">${shEsc(notes)}</div>` : ''}
+      ${breaking.pill ? `<div class="bcpill">${breaking.pill}</div>` : ''}${breaking.body}
       ${restart ? `<div class="mkrestart"><ha-icon icon="mdi:restart"></ha-icon>${shEsc(this._t(restart))}</div>` : ''}
       ${this._confirm === `upd:${u.entity_id}` ? `<div class="s" role="alert">${shEsc(this._t('upd_confirm', { name: u.title, version: u.latest || '' }))}</div>` : ''}
       <div class="actions">${link}<span class="grow"></span>${status}${install}</div>${bar}</ha-card>`;
@@ -3582,6 +3593,7 @@ export class SystemHubPanel extends HTMLElement {
     var button = ev.target.closest?.('[data-action]');
     if (!button || button.disabled) return;
     var action = button.dataset.action;
+    if (/^(mt|rf|ai|fw|rp)_/.test(action) && this._inClick(button, action) !== false) return;
     if ((action.startsWith('cfg_') || action.startsWith('open_settings')) && this._cfgClick(button)) return;
     if (action.startsWith('pk_') || action === 'pg_remove') return this._pkClick(button, action);
     if (action.startsWith('sc_')) {
@@ -3825,7 +3837,7 @@ export class SystemHubPanel extends HTMLElement {
   _automations() {
     var data = this._state.automations || {};
     if (!data.available) {
-      return `<ha-card class="note">${shEsc(this._t('auto_not_found'))}
+      return `${this._aiSection()}<ha-card class="note">${shEsc(this._t('auto_not_found'))}
         <a class="act" href="/config/integrations/dashboard/add?domain=automation_monitor"><ha-icon icon="mdi:plus"></ha-icon>Automation Monitor</a></ha-card>`;
     }
     var failures = data.failures || [];
@@ -3860,7 +3872,8 @@ export class SystemHubPanel extends HTMLElement {
       ${failures.length ? this._button('auto_clear_all', 'mdi:notification-clear-all', this._t('auto_clear_all'), { quiet: true, busy: this._busy.auto_clear_all }) : ''}
       ${this._message('auto')}${both ? `<span class="msg bad">${shEsc(this._t('auto_unavailable'))}</span>` : ''}${this._configure()}</div>
       ${this._autoSection('failed', 'mdi:robot-confused-outline', this._t('auto_failed'), failures, (f) => this._autoFailure(f))}
-      ${this._autoSection('linked', 'mdi:link-variant-off', this._t('auto_linked'), linked, (e) => this._autoLinked(e))}`;
+      ${this._autoSection('linked', 'mdi:link-variant-off', this._t('auto_linked'), linked, (e) => this._autoLinked(e))}
+      ${this._aiSection()}`;
   }
 
   // A list that folds from its title, cut to SH_AUTO_MAX items with "Show more"

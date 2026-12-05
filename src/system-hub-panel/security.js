@@ -38,9 +38,12 @@ export var SH_SECURITY_METHODS = {
     var http = d.exposure?.https === false;
     // Outbound connections (when tracked): a host new for an integration, until marked as known
     var obNew = (d.outbound?.integrations || []).reduce((n, g) => n + g.new, 0);
-    var bad = refused.length + bans.length + unprotected.length;
-    var warn = noMfa.length + unused.length + clear.length + (http ? 1 : 0) + obNew;
-    return { refused, bans, unprotected, noMfa, admins, unused, clear, http, obNew, bad, warn, tone: bad ? 'bad' : warn ? 'warn' : 'good' };
+    // Certificates: an expired one is a problem, one that expires within the days set is to watch
+    var certsBad = (d.certificates || []).filter((c) => c.tone === 'bad');
+    var certsWarn = (d.certificates || []).filter((c) => c.tone === 'warn');
+    var bad = refused.length + bans.length + unprotected.length + certsBad.length;
+    var warn = noMfa.length + unused.length + clear.length + (http ? 1 : 0) + obNew + certsWarn.length;
+    return { refused, bans, unprotected, noMfa, admins, unused, clear, http, obNew, certsBad, certsWarn, bad, warn, tone: bad ? 'bad' : warn ? 'warn' : 'good' };
   },
 
   _scWhen(ts) {
@@ -106,7 +109,7 @@ export var SH_SECURITY_METHODS = {
     if (sub === 'security_accounts') return tone(0, s.noMfa.length + s.unused.length);
     if (sub === 'security_system') return tone(s.unprotected.length, s.clear.length);
     if (sub === 'security_outbound') return tone(0, s.obNew);
-    return tone(s.refused.length + s.bans.length, s.http ? 1 : 0);
+    return tone(s.refused.length + s.bans.length + s.certsBad.length, (s.http ? 1 : 0) + s.certsWarn.length);
   },
 
   // Security, by sub-tab: Logins (refused logins, exposure), Accounts (accounts, long-lived tokens with Revoke),
@@ -278,7 +281,7 @@ export var SH_SECURITY_METHODS = {
     if (sub === 'security_accounts') return `${tilesOf('mfa', 'tokens')}${actions}${two(accountsCard, tokensCard)}`;
     if (sub === 'security_system') return `${actions}${two(addonsCard, configCard)}`;
     if (sub === 'security_outbound') return `${tilesOf('outbound')}${actions}${this._scOutbound(d.outbound, pill)}`;
-    return `${tilesOf('refused', 'exposure')}${actions}${two(refusedCard, this._scList('mdi:web', this._t('sc_exposure'), '', exposure))}`;
+    return `${tilesOf('refused', 'exposure')}${actions}${two(refusedCard, this._scList('mdi:web', this._t('sc_exposure'), '', exposure))}${this._ceCard(d)}`;
   },
 
   // The integrations whose hosts are unfolded: as chosen, else those with a new host
