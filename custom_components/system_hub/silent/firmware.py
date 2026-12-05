@@ -17,13 +17,13 @@ from homeassistant.helpers import entity_registry as er
 # The network of each integration, as the tab names it
 NETWORKS: Final = {
     "zha": "zigbee",
-    "mqtt": "zigbee",
     "deconz": "zigbee",
     "zwave_js": "zwave",
     "matter": "matter",
     "otbr": "thread",
     "thread": "thread",
-    "esphome": "bluetooth",
+    # The ESPHome nodes (Bluetooth proxies among them), on Wi-Fi or Ethernet
+    "esphome": "esphome",
 }
 # The integrations of the radio sticks and border routers themselves
 RADIOS: Final = {
@@ -40,6 +40,19 @@ def _domains(device: dr.DeviceEntry) -> set[str]:
     return {domain for domain, _ in device.identifiers}
 
 
+def _z2m_bridge(device: dr.DeviceEntry | None) -> bool:
+    return device is not None and str(device.model or "").lower() == "bridge" and "mqtt" in _domains(device)
+
+
+def _network(platform: str, device: dr.DeviceEntry, devices: dr.DeviceRegistry) -> str | None:
+    """The network of a device's update: its integration's, or Zigbee for a device of the Zigbee2MQTT bridge (MQTT's
+    other devices, Tasmota and the like, are on Wi-Fi: left out)."""
+    if platform == "mqtt" or (platform not in NETWORKS and "mqtt" in _domains(device)):
+        via = devices.async_get(device.via_device_id) if device.via_device_id else None
+        return "zigbee" if _z2m_bridge(via) else None
+    return NETWORKS.get(platform) or next((NETWORKS[d] for d in _domains(device) if d in NETWORKS), None)
+
+
 def _coordinator(device: dr.DeviceEntry) -> str | None:
     """The network a coordinator device runs, None for any other device."""
     domains = _domains(device)
@@ -51,7 +64,7 @@ def _coordinator(device: dr.DeviceEntry) -> str | None:
     # ZHA's devices are routed through its coordinator (via_device): the one without is the coordinator
     if "zha" in domains:
         return "zigbee"
-    if "mqtt" in domains and str(device.model or "").lower() == "bridge":
+    if _z2m_bridge(device):
         return "zigbee"
     # The Z-Wave controller is node 1 of its network (identifier "<home id>-1")
     if any(d == "zwave_js" and str(i).endswith("-1") for d, i in device.identifiers):
@@ -76,7 +89,7 @@ def firmware_state(hass: HomeAssistant) -> dict[str, Any]:
         device = devices.async_get(entry.device_id)
         if device is None:
             continue
-        network = NETWORKS.get(entry.platform) or next((NETWORKS[d] for d in _domains(device) if d in NETWORKS), None)
+        network = _network(entry.platform, device, devices)
         if network is None:
             continue
         updates_by_device[device.id] = entry

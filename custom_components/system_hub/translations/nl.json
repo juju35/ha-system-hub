@@ -2225,9 +2225,10 @@
         "fw_net_zwave": "Z-Wave",
         "fw_net_matter": "Matter",
         "fw_net_thread": "Thread",
-        "fw_net_bluetooth": "ESPHome",
         "rp_preview": "Een voorbeeld verzenden",
-        "rp_sent": "Rapport verzonden"
+        "rp_sent": "Rapport verzonden",
+        "fw_net_esphome": "ESPHome",
+        "bc_skipped": "Alleen de opmerkingen van {version} worden gecontroleerd: lees ook die van de tussenliggende versies."
       }
     },
     "battery_type": {

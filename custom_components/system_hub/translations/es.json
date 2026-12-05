@@ -2225,9 +2225,10 @@
         "fw_net_zwave": "Z-Wave",
         "fw_net_matter": "Matter",
         "fw_net_thread": "Thread",
-        "fw_net_bluetooth": "ESPHome",
         "rp_preview": "Enviar una vista previa",
-        "rp_sent": "Informe enviado"
+        "rp_sent": "Informe enviado",
+        "fw_net_esphome": "ESPHome",
+        "bc_skipped": "Solo se comprueban las notas de {version}: lea también las de las versiones intermedias."
       }
     },
     "battery_type": {
@@ -2256,7 +2257,7 @@
         "startup": "Arranque",
         "cleanup": "Limpieza",
         "automations": "Automatizaciones inactivas",
-        "containers": "Containers",
+        "containers": "Contenedores",
         "sentinel": "Centinela",
         "firmware": "Firmware"
       }

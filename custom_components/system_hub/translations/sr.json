@@ -2225,9 +2225,10 @@
         "fw_net_zwave": "Z-Wave",
         "fw_net_matter": "Matter",
         "fw_net_thread": "Thread",
-        "fw_net_bluetooth": "ESPHome",
         "rp_preview": "Пошаљи преглед",
-        "rp_sent": "Извештај послат"
+        "rp_sent": "Извештај послат",
+        "fw_net_esphome": "ESPHome",
+        "bc_skipped": "Проверавају се само белешке за {version}: прочитајте и белешке међуверзија."
       }
     },
     "battery_type": {

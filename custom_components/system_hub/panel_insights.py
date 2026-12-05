@@ -51,8 +51,17 @@ def _toggle(hass: HomeAssistant, entry: ConfigEntry, module: str, key: str, valu
     return sorted(values)
 
 
-def _core_update(hass: HomeAssistant) -> tuple[str, str] | None:
-    """The version and release notes of the Core update available (the Supervisor's update entity)."""
+def _month(version: str) -> tuple[int, int] | None:
+    """A Home Assistant version's release (year, month): 2026.12.1 → (2026, 12)."""
+    try:
+        year, month = (int(p) for p in str(version).split(".")[:2])
+    except ValueError:
+        return None
+    return year, month
+
+
+def _core_update(hass: HomeAssistant) -> tuple[str, str, str] | None:
+    """The installed and latest versions and release notes of the Core update available (the Supervisor's entity)."""
     from homeassistant.helpers import entity_registry as er  # noqa: PLC0415
 
     registry = er.async_get(hass)
@@ -60,7 +69,12 @@ def _core_update(hass: HomeAssistant) -> tuple[str, str] | None:
     for candidate in (entity_id, *CORE_UPDATE_IDS):
         state = hass.states.get(candidate) if candidate else None
         if state is not None and state.state == "on":
-            return str(state.attributes.get("latest_version") or ""), str(state.attributes.get("release_url") or "")
+            attrs = state.attributes
+            return (
+                str(attrs.get("installed_version") or ""),
+                str(attrs.get("latest_version") or ""),
+                str(attrs.get("release_url") or ""),
+            )
     return None
 
 
@@ -76,7 +90,16 @@ async def ws_breaking_changes(
         _not_on(connection, msg, MODULE_MARKETPLACE)
         return
     core = _core_update(hass)
-    connection.send_result(msg["id"], None if core is None else await async_breaking_changes(hass, *core))
+    # A patch release (2026.12.0 → 2026.12.1) brings no new breaking change: nothing to read
+    installed, latest = (_month(core[0]), _month(core[1])) if core else (None, None)
+    if core is None or (installed is not None and installed == latest):
+        connection.send_result(msg["id"], None)
+        return
+    result = await async_breaking_changes(hass, core[1], core[2])
+    # The release notes are the latest release's: releases skipped in between are only pointed at
+    if installed is not None and latest is not None:
+        result["skipped"] = (latest[0] - installed[0]) * 12 + latest[1] - installed[1] > 1
+    connection.send_result(msg["id"], result)
 
 
 @websocket_api.require_admin

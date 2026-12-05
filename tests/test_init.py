@@ -88,12 +88,10 @@ async def test_backups_module(hass: HomeAssistant) -> None:
 
 
 async def test_no_module(hass: HomeAssistant) -> None:
-    """Every module off: loads, with no entity but the maintenance mode's switch."""
+    """Every module off: loads, with no entity (not even the maintenance mode's switch: nothing to pause)."""
     entry = await _setup(hass, [])
     assert entry.state is ConfigEntryState.LOADED
-    assert [e.entity_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)] == [
-        "switch.system_hub_maintenance_mode"
-    ]
+    assert not er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
 

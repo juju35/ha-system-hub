@@ -9,6 +9,7 @@ left; under the days set it is to watch, past it expired. Read with the rest of 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import ssl
 from datetime import UTC, datetime
@@ -18,6 +19,7 @@ from urllib.parse import urlsplit
 
 from cryptography import x509
 from homeassistant.core import HomeAssistant
+from homeassistant.util.ssl import get_default_no_verify_context
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -94,9 +96,8 @@ async def read_url(url: str, now: datetime) -> dict[str, Any] | None:
     parts = urlsplit(url)
     if parts.scheme != "https" or not parts.hostname:
         return None
-    context = ssl.create_default_context()
-    context.check_hostname = False
-    context.verify_mode = ssl.CERT_NONE
+    # Never verified (its end is what is read): Home Assistant's context, made once, off the event loop
+    context = get_default_no_verify_context()
     try:
         _reader, writer = await asyncio.wait_for(
             asyncio.open_connection(parts.hostname, parts.port or 443, ssl=context, server_hostname=parts.hostname),
@@ -109,6 +110,8 @@ async def read_url(url: str, now: datetime) -> dict[str, Any] | None:
         der = writer.get_extra_info("ssl_object").getpeercert(binary_form=True)
     finally:
         writer.close()
+        with contextlib.suppress(OSError, ssl.SSLError):
+            await writer.wait_closed()
     if not der:
         return None
     cert = x509.load_der_x509_certificate(der)

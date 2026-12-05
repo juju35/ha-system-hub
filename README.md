@@ -284,7 +284,7 @@ It reads the System Monitor sensors: see [System Monitor](#system-monitor) for t
 **Disk forecast**, under the charts:
 
 - **Disks**: a straight line through the last 30 days of each disk's use (Home Assistant's long-term statistics of the System Monitor sensor), its pace in points a week and the day it would be full. Full within 30 days is to watch on the Status tab, within 7 days a problem. A forecast needs 7 days of statistics.
-- **What grows the most**: the size of the local backups (`/backup`), media (`/media`), share (`/share`), the database, the logs and the Purge module's folders, measured once a night (and 10 minutes after a start when today is not measured yet), with their growth a week. Kept 35 days; a folder with more than 500,000 files is counted in part.
+- **What grows the most**: the size of the local backups (`/backup`), media (`/media`), share (`/share`), the database, the logs and the Purge module's folders, measured once a night (and 10 minutes after a start when today is not measured yet), with their growth a week. Only what is on the configuration's disk is measured: a network share mounted under `/media` or `/share` is never walked. Kept 35 days; a folder with more than 200,000 files is counted in part.
 
 ### Containers
 
@@ -439,7 +439,7 @@ actions:
 
 ### Automations
 
-**Not run for 60 days**: the automations whose last run (`last_triggered`) is older than **Inactive after** (60 days by default), or that never ran, those turned off last — each with **Trace**, **Edit**, **Turn off** and **Ignore**. Read from the automations themselves: no other integration needed. Shown on the Status tab as something to know.
+**Not run for 60 days**: the automations whose last run (`last_triggered`) is older than **Inactive after** (60 days by default), or that never ran (unless created within that time), those turned off last — each with **Trace**, **Edit**, **Turn off** and **Ignore**. Read from the automations themselves: no other integration needed. Shown on the Status tab as something to know.
 
 With [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) installed, the tab also shows what it reports: the automations whose last run failed — error, failed step, failures in a row, **Trace**, **Edit**, **Clear** — and the unavailable entities used by automations, scripts and scenes. **Refresh** rebuilds the list of linked entities. The module has no entities of its own.
 
@@ -457,7 +457,7 @@ Every update in one tab (formerly Marketplace Refresh):
 - **Home Assistant** (Core, Supervisor, OS), **Add-ons**, **Devices and services** (firmware…) and **Marketplace** repositories, each with its logo, versions and release notes
 - **Install** per update, **Update all** for everything (Core last, as it restarts), optionally after a backup, with the progress of each install
 - A server-side check of the Marketplace at the interval you choose, with the GitHub requests left
-- **Breaking changes**: Home Assistant Core's card reads the release notes of the new version (once per version) and lists the *Backward-incompatible changes* of the integrations set up here, the others only counted; **Update all** says so before installing. A Marketplace or device update whose notes speak of a breaking change is flagged
+- **Breaking changes**: Home Assistant Core's card reads the release notes of the new version (once per version) and lists the *Backward-incompatible changes* of the integrations set up here, the others only counted; **Update all** says so before installing. Not for a patch release (2026.12.0 → 2026.12.1); when several releases are skipped, only the latest one's notes are read, and the card says so. A Marketplace or device update whose notes speak of a breaking change is flagged
 
 | Setting | Default | Description |
 |---|---|---|
@@ -648,7 +648,7 @@ The devices of ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth n
 | Bluetooth | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-bluetooth.png" alt="Bluetooth network map and who hears whom" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-bluetooth-dark.png" alt="Bluetooth network map and who hears whom, dark theme" width="400"> |
 | Firmware | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-firmware.png" alt="Firmware of the coordinators and the device updates" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-firmware-dark.png" alt="Firmware of the coordinators and the device updates, dark theme" width="400"> |
 
-**Firmware**: the coordinators (ZHA's coordinator, the Z-Wave controller, the Thread border router, the Zigbee2MQTT bridge, a Home Assistant radio) with their firmware version, then every device of these networks whose update entity offers a newer firmware (OTA). **Update** installs one; **Update all** installs them one at a time, mains devices first and battery ones last, so the mesh is never flooded.
+**Firmware**: the coordinators (ZHA's coordinator, the Z-Wave controller, the Thread border router, the Zigbee2MQTT bridge, a Home Assistant radio) with their firmware version, then every device of these networks (ZHA, Zigbee2MQTT, deCONZ, Z-Wave, Matter, Thread, ESPHome nodes) whose update entity offers a newer firmware (OTA); MQTT devices outside Zigbee2MQTT (Tasmota…) are left out. **Update** installs one; **Update all** installs them one at a time, mains devices first and battery ones last, so the mesh is never flooded.
 
 <details>
 <summary>How the networks are read</summary>
@@ -761,10 +761,10 @@ Events: `system_hub_orphans_removed` (`entities`) and `system_hub_orphans_device
 
 ## Maintenance mode
 
-During works or a migration, the maintenance mode pauses for a while System Hub's notifications (persistent and notify actions), the Sentinel's reloads and power cycles, the night's purge and the weekly report. It is shown as a band over every tab, with **+1 h** and **End**, and ends by itself; it survives a restart.
+During works or a migration, the maintenance mode pauses for a while System Hub's notifications (persistent and notify actions; refused logins from the Internet are still notified), the Sentinel's reloads and power cycles, the night's purge and the weekly report. It is shown as a band over every tab, with **+1 h** and **End**, and ends by itself; it survives a restart.
 
 - **Status → Maintenance mode**: a reason and a duration (30 min, 1 h, 2 h, 4 h or no end)
-- `switch.system_hub_maintenance_mode`: on until turned off; attributes `until` and `reason`
+- `switch.system_hub_maintenance_mode` (with at least one module on): on until turned off; attributes `until` and `reason`
 - Actions `system_hub.maintenance_start` (`duration` in minutes, optional; `reason`) and `system_hub.maintenance_stop`
 
 | Light | Dark |

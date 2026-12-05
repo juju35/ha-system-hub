@@ -2225,9 +2225,10 @@
         "fw_net_zwave": "Z-Wave",
         "fw_net_matter": "Matter",
         "fw_net_thread": "Thread",
-        "fw_net_bluetooth": "ESPHome",
         "rp_preview": "Sūtīt priekšskatījumu",
-        "rp_sent": "Pārskats nosūtīts"
+        "rp_sent": "Pārskats nosūtīts",
+        "fw_net_esphome": "ESPHome",
+        "bc_skipped": "Tiek pārbaudītas tikai {version} piezīmes: izlasiet arī starpposma versiju piezīmes."
       }
     },
     "battery_type": {

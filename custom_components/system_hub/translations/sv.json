@@ -2225,9 +2225,10 @@
         "fw_net_zwave": "Z-Wave",
         "fw_net_matter": "Matter",
         "fw_net_thread": "Thread",
-        "fw_net_bluetooth": "ESPHome",
         "rp_preview": "Skicka en förhandsvisning",
-        "rp_sent": "Rapport skickad"
+        "rp_sent": "Rapport skickad",
+        "fw_net_esphome": "ESPHome",
+        "bc_skipped": "Endast informationen för {version} kontrolleras: läs även den för versionerna däremellan."
       }
     },
     "battery_type": {

@@ -25,7 +25,6 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 
-from .. import maintenance
 from ..const import DOMAIN
 from ..notify import async_send_notify
 from .certificates import CONF_CERT_DAYS, DEFAULT_CERT_DAYS, async_certificates
@@ -197,9 +196,8 @@ class SecurityWatcher:
         self.hass.async_create_task(self._async_notify(ip, url))
 
     async def _async_notify(self, ip: str, url: str | None) -> None:
-        """The persistent notification (the latest refusal) and the notify actions chosen."""
-        if maintenance.active(self.hass):
-            return
+        """The persistent notification (the latest refusal) and the notify actions chosen; kept during a maintenance
+        (an intrusion is never silenced)."""
         strings = await async_get_translations(self.hass, self.hass.config.language, "common", [DOMAIN])
         prefix = f"component.{DOMAIN}.common.security_refused"
         title = strings.get(f"{prefix}_title", "Login refused from the Internet")

@@ -8,7 +8,7 @@ import { SystemHubPanel } from "./panel.js";
 
 // The durations offered for the maintenance mode, in minutes (0: until turned off)
 export var SH_MT_DURATIONS = [30, 60, 120, 240, 0];
-export var SH_FW_NETWORKS = { zigbee: 'mdi:zigbee', zwave: 'mdi:z-wave', matter: 'mdi:hexagon-multiple-outline', thread: 'mdi:access-point-network', bluetooth: 'mdi:bluetooth' };
+export var SH_FW_NETWORKS = { zigbee: 'mdi:zigbee', zwave: 'mdi:z-wave', matter: 'mdi:hexagon-multiple-outline', thread: 'mdi:access-point-network', esphome: 'mdi:chip' };
 
 export var SH_INSIGHTS_METHODS = {
   // A command read once and kept `ttl` ms (or read again at once with force); the tab drawn again once read
@@ -105,6 +105,8 @@ export var SH_INSIGHTS_METHODS = {
       .map((r) => `<div class="bcitem"><ha-icon icon="mdi:alert-outline"></ha-icon><div><b>${shEsc(r.name)}</b><div class="s">${shEsc(r.summary)}</div></div></div>`)
       .join('');
     var others = bc.others ? `<div class="s bcnote"><ha-icon icon="mdi:check"></ha-icon>${shEsc(this._t('bc_others', { n: bc.others }))}</div>` : '';
+    // Several releases skipped: only the latest one's notes are read
+    if (bc.skipped) others += `<div class="s bcnote">${shEsc(this._t('bc_skipped', { version: bc.version }))}</div>`;
     return { pill, body: n || others ? `<div class="bclist">${n ? `<div class="bchead">${shEsc(this._t('bc_title'))}</div>${rows}` : ''}${others}</div>` : '' };
   },
 

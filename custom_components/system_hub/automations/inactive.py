@@ -11,6 +11,7 @@ from typing import Any, Final
 
 from homeassistant.const import STATE_OFF, STATE_ON
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 CONF_INACTIVE_DAYS: Final = "inactive_days"
@@ -35,6 +36,7 @@ def inactive(hass: HomeAssistant, options: dict[str, Any] | None = None) -> dict
     days = inactive_days(options)
     skip = set(ignored(options))
     cutoff = dt_util.utcnow() - timedelta(days=days)
+    registry = er.async_get(hass)
     found = []
     for state in hass.states.async_all("automation"):
         if state.entity_id in skip or state.state not in (STATE_ON, STATE_OFF):
@@ -42,6 +44,10 @@ def inactive(hass: HomeAssistant, options: dict[str, Any] | None = None) -> dict
         last = state.attributes.get("last_triggered")
         when = dt_util.parse_datetime(last) if isinstance(last, str) else last
         if when is not None and when >= cutoff:
+            continue
+        # A new automation has not had the time to run yet
+        created = getattr(registry.async_get(state.entity_id), "created_at", None)
+        if created is not None and created >= cutoff:
             continue
         config_id = state.attributes.get("id")
         found.append(

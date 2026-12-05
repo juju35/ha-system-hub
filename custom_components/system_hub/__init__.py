@@ -494,6 +494,7 @@ async def _async_setup_rest(
     if MODULE_STARTUP in modules:
         data.startup = StartupTracker(hass)
         await data.startup.async_start()
+        entry.async_on_unload(data.startup.async_stop)
     folders = purge_settings(module_options(entry, MODULE_PURGE))[CONF_DIRECTORIES] if MODULE_PURGE in modules else []
     data.forecast = DiskForecast(hass, folders)
     await data.forecast.async_start()
@@ -527,6 +528,14 @@ def _async_remove_disabled(hass: HomeAssistant, entry: ConfigEntry, modules: lis
         # Looked up among the entry's devices: async_get_device by identifiers is deprecated from 2026.11.
         for device in dr.async_entries_for_config_entry(devices, entry.entry_id):
             if (DOMAIN, f"{entry.entry_id}_{module}") in device.identifiers:
+                devices.async_remove_device(device.id)
+    # The maintenance mode's switch and device, with every module off
+    if not modules:
+        for item in er.async_entries_for_config_entry(entities, entry.entry_id):
+            if item.unique_id.startswith(f"{entry.entry_id}_maintenance_"):
+                entities.async_remove(item.entity_id)
+        for device in dr.async_entries_for_config_entry(devices, entry.entry_id):
+            if (DOMAIN, f"{entry.entry_id}_maintenance") in device.identifiers:
                 devices.async_remove_device(device.id)
     # The devices of the further Git Sync repositories removed (all of them with the module turned off), and
     # their entities.

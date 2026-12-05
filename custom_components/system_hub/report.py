@@ -99,7 +99,10 @@ def _backups(hass: HomeAssistant, _data: Any) -> Line | None:
         ),
         None,
     )
-    state = hass.states.get(entry.entity_id) if entry else None
+    if entry is None:
+        # Home Assistant before 2025.1 has no such sensor: nothing to say
+        return None
+    state = hass.states.get(entry.entity_id)
     when = dt_util.parse_datetime(state.state) if state else None
     if when is None:
         return ("bad", "backups_none", {})
@@ -123,8 +126,8 @@ def _batteries(_hass: HomeAssistant, data: Any) -> Line | None:
 def _security(_hass: HomeAssistant, data: Any) -> Line | None:
     if data.security is None:
         return None
-    refused = data.security.refused()
-    return ("warn" if refused else "good", "security", {"n": len(refused)})
+    attempts = sum(int(r.get("count") or 0) for r in data.security.refused())
+    return ("warn" if attempts else "good", "security", {"n": attempts})
 
 
 def _disk(_hass: HomeAssistant, data: Any) -> Line | None:
@@ -241,6 +244,13 @@ async def async_build(hass: HomeAssistant, data: Any, chosen: dict[str, Any]) ->
         except (KeyError, IndexError, ValueError):
             return template
 
+    # The caches the panel fills, read now: the disks' pace, the broken references
+    if data.forecast is not None and "disk" in chosen[CONF_SECTIONS]:
+        await data.forecast.async_read_disks()
+    if data.orphans is not None and "cleanup" in chosen[CONF_SECTIONS]:
+        from .orphans.broken import async_broken_references  # noqa: PLC0415
+
+        await async_broken_references(hass, data.ignored_references(), force=True)
     found = lines(hass, data, chosen[CONF_SECTIONS])
     ok = all(tone == "good" for tone, _, _ in found)
     title = text("title", date=dt_util.now().strftime("%Y-%m-%d"))

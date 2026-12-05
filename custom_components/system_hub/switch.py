@@ -19,6 +19,11 @@ async def async_setup_entry(
     entry: SystemHubConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
+    from . import enabled_modules  # noqa: PLC0415 - avoids a circular import
+
+    # Nothing to pause with every module off: no switch (nor device)
+    if not enabled_modules(entry):
+        return
     maintenance = await maintenance_module.async_setup(hass)
     async_add_entities([MaintenanceSwitch(maintenance, entry.entry_id)])
 

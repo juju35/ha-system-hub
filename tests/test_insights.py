@@ -82,6 +82,11 @@ async def test_breaking_changes_read_once_and_only_from_the_release_notes(hass: 
     assert aioclient_mock.call_count == 1
 
 
+def _core(hass: HomeAssistant, installed: str, latest: str, url: str) -> None:
+    attrs = {"installed_version": installed, "latest_version": latest, "release_url": url}
+    hass.states.async_set("update.home_assistant_core_update", "on", attrs)
+
+
 async def test_breaking_changes_command(hass: HomeAssistant, hass_ws_client, aioclient_mock) -> None:
     url = "https://www.home-assistant.io/latest-release-notes/"
     aioclient_mock.get(url, text=RELEASE)
@@ -89,12 +94,19 @@ async def test_breaking_changes_command(hass: HomeAssistant, hass_ws_client, aio
     response = await _ws(hass, hass_ws_client, {"type": "system_hub/breaking_changes"})
     assert response["success"] is True
     assert response["result"] is None  # no Core update
-    hass.states.async_set(
-        "update.home_assistant_core_update", "on", {"latest_version": "2026.12.0", "release_url": url}
-    )
+    _core(hass, "2026.11.4", "2026.12.0", url)
     response = await _ws(hass, hass_ws_client, {"type": "system_hub/breaking_changes"})
     assert response["result"]["version"] == "2026.12.0"
     assert response["result"]["others"] == 3  # MQTT and Template are not set up in this test
+    assert response["result"]["skipped"] is False
+    # Releases skipped in between: only the latest one's notes are read, and the panel says so
+    _core(hass, "2026.9.2", "2026.12.0", url)
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/breaking_changes"})
+    assert response["result"]["skipped"] is True
+    # A patch release: no new breaking change, nothing read
+    _core(hass, "2026.12.0", "2026.12.1", url)
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/breaking_changes"})
+    assert response["result"] is None
 
 
 # ── Broken references ──
@@ -215,6 +227,19 @@ def test_process_started_reads_proc() -> None:
     assert started is None or started > 1_000_000_000
 
 
+async def test_startup_waits_again_after_an_early_reload(hass: HomeAssistant) -> None:
+    """Unloaded before Home Assistant has started: the tracker of the reloaded entry waits for the start instead."""
+    from homeassistant.core import CoreState
+
+    hass.set_state(CoreState.starting)
+    tracker = startup.StartupTracker(hass)
+    await tracker.async_start()
+    assert hass.data[DOMAIN]["startup"] is True
+    tracker.async_stop()
+    assert "startup" not in hass.data[DOMAIN]
+    hass.set_state(CoreState.running)
+
+
 async def test_startup_turned_on_by_the_migration(hass: HomeAssistant) -> None:
     entry = MockConfigEntry(domain=DOMAIN, minor_version=1, options={CONF_MODULES: ["watchdog"]})
     entry.add_to_hass(hass)
@@ -315,6 +340,9 @@ async def test_inactive_automations(hass: HomeAssistant, hass_ws_client) -> None
     )
     hass.states.async_set("automation.never", "on", {"last_triggered": None})
     hass.states.async_set("automation.off", "off", {"last_triggered": None})
+    # Created yesterday: not inactive yet, though it never ran
+    er.async_get(hass).async_get_or_create("automation", "automation", "new", suggested_object_id="new")
+    hass.states.async_set("automation.new", "on", {"last_triggered": None})
     found = inactive(hass, {"inactive_days": 30})
     assert [(a["entity_id"], a["enabled"]) for a in found["list"]] == [
         ("automation.never", True),
@@ -359,6 +387,16 @@ async def test_firmware(hass: HomeAssistant, hass_ws_client) -> None:
     entities.async_get_or_create(
         "sensor", "zha", "remote_battery", device_id=remote.id, original_device_class="battery"
     )
+    # An MQTT device on Wi-Fi (Tasmota): not a radio network's
+    tasmota = MockConfigEntry(domain="mqtt")
+    tasmota.add_to_hass(hass)
+    wifi = devices.async_get_or_create(
+        config_entry_id=tasmota.entry_id, identifiers={("mqtt", "tasmota_1")}, name="Wi-Fi plug"
+    )
+    entities.async_get_or_create(
+        "update", "mqtt", "wifi_plug_firmware", device_id=wifi.id, suggested_object_id="wifi_fw"
+    )
+    hass.states.async_set("update.wifi_fw", "on", {"installed_version": "1", "latest_version": "2"})
     state = firmware_state(hass)
     assert [(c["name"], c["network"], c["version"]) for c in state["coordinators"]] == [
         ("Coordinator", "zigbee", "7.4.4")
@@ -375,7 +413,7 @@ async def test_firmware(hass: HomeAssistant, hass_ws_client) -> None:
 
 
 async def test_maintenance_mode(hass: HomeAssistant, hass_ws_client, freezer, hass_storage: dict) -> None:
-    await _setup(hass, [])
+    await _setup(hass, ["batteries"])
     switch = "switch.system_hub_maintenance_mode"
     assert hass.states.get(switch).state == "off"
     response = await _ws(

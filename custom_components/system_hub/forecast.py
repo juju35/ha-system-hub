@@ -36,10 +36,12 @@ BAD_DAYS: Final = 7
 CACHE_SECONDS: Final = 3600
 # The folders measured, and a cap on the files counted in one folder (a huge media library is left part counted)
 FOLDERS: Final = (("backups", "/backup"), ("media", "/media"), ("share", "/share"))
-MAX_FILES: Final = 500_000
-# Measured at night, and a while after a start when today is not measured yet
+MAX_FILES: Final = 200_000
+# Measured at night, and a while after a start when today is not measured yet; the disks' pace read a little after a
+# start (for the Status tab and the weekly report, before the System tab is opened)
 RUN_AT: Final = {"hour": 3, "minute": 47, "second": 0}
 FIRST_DELAY: Final = 600
+DISKS_DELAY: Final = 120
 
 
 def slope(points: list[tuple[float, float]]) -> float | None:
@@ -72,15 +74,27 @@ def projection(points: list[tuple[float, float]], current: float | None, today: 
     return result
 
 
-def folder_size(path: str) -> tuple[int, bool]:
-    """The size of the files under a folder (links not followed), and whether it stopped at MAX_FILES. Blocking."""
+def folder_size(path: str, device: int | None = None) -> tuple[int, bool]:
+    """The size of the files under a folder (links not followed, never into another file system: a network share
+    mounted under /media is left alone), and whether it stopped at MAX_FILES. Blocking."""
     total = files = 0
-    for root, _dirs, names in os.walk(path, onerror=lambda _err: None):
-        for name in names:
+    stack = [path]
+    while stack:
+        try:
+            entries = list(os.scandir(stack.pop()))
+        except OSError:
+            continue
+        for entry in entries:
             try:
-                total += os.lstat(os.path.join(root, name)).st_size
+                info = entry.stat(follow_symlinks=False)
             except OSError:
                 continue
+            if device is not None and info.st_dev != device:
+                continue
+            if entry.is_dir(follow_symlinks=False):
+                stack.append(entry.path)
+                continue
+            total += info.st_size
             files += 1
             if files >= MAX_FILES:
                 return total, True
@@ -90,9 +104,11 @@ def folder_size(path: str) -> tuple[int, bool]:
 def measure(config_dir: str, extra: list[str]) -> dict[str, int]:
     """The size of each folder followed that exists here. Blocking."""
     sizes: dict[str, int] = {}
+    device = os.stat(config_dir).st_dev
     for key, path in FOLDERS:
-        if os.path.isdir(path):
-            sizes[key] = folder_size(path)[0]
+        # Only on the disk of the configuration (the disk forecast's): a NAS mounted there is never walked
+        if os.path.isdir(path) and os.stat(path).st_dev == device:
+            sizes[key] = folder_size(path, device)[0]
     database = sum(os.path.getsize(p) for p in glob.glob(os.path.join(config_dir, "home-assistant_v2.db*")))
     if database:
         sizes["database"] = database
@@ -102,7 +118,7 @@ def measure(config_dir: str, extra: list[str]) -> dict[str, int]:
     for directory in extra:
         path = Path(config_dir, directory)
         if path.is_dir():
-            sizes[f"folder:{directory}"] = folder_size(str(path))[0]
+            sizes[f"folder:{directory}"] = folder_size(str(path), device)[0]
     return sizes
 
 
@@ -143,6 +159,11 @@ class DiskForecast:
         self._unsubs.append(async_track_time_change(self.hass, self._tick, **RUN_AT))
         if dt_util.now().date().isoformat() not in self.snapshots:
             self._unsubs.append(async_call_later(self.hass, FIRST_DELAY, self._tick))
+        self._unsubs.append(async_call_later(self.hass, DISKS_DELAY, self.async_read_disks))
+
+    async def async_read_disks(self, _now: Any = None) -> None:
+        self._cache = None
+        await self._async_disks()
 
     @callback
     def async_stop(self) -> None:
@@ -151,6 +172,7 @@ class DiskForecast:
 
     async def _tick(self, _now: Any = None) -> None:
         await self.async_measure()
+        await self.async_read_disks()
 
     async def async_measure(self) -> None:
         if self._measuring:

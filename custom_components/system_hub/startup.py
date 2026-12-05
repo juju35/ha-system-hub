@@ -93,6 +93,7 @@ class StartupTracker:
         self.hass = hass
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self.runs: list[dict[str, Any]] = []
+        self._unsub: Any = None
 
     async def async_start(self) -> None:
         self.runs = list((await self._store.async_load() or {}).get("runs") or [])
@@ -108,9 +109,18 @@ class StartupTracker:
 
         @callback
         def _started(_event: Event) -> None:
+            self._unsub = None
             self.hass.async_create_task(self._async_record(time.time()), f"{DOMAIN} startup")
 
-        self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, _started)
+        self._unsub = self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, _started)
+
+    @callback
+    def async_stop(self) -> None:
+        """Unloaded before Home Assistant has started: the next tracker (the entry reloaded) waits for it instead."""
+        if self._unsub is not None:
+            self._unsub()
+            self._unsub = None
+            self.hass.data.get(DOMAIN, {}).pop(DATA_KEY, None)
 
     async def _async_record(self, now: float | None) -> None:
         started = await self.hass.async_add_executor_job(process_started)
