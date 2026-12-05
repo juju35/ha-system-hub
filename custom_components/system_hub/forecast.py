@@ -15,7 +15,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Final
 
-from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later, async_track_time_change
 from homeassistant.helpers.storage import Store
@@ -152,6 +153,7 @@ class DiskForecast:
         self.snapshots: dict[str, dict[str, int]] = {}
         self._cache: tuple[float, list[dict[str, Any]]] | None = None
         self._unsubs: list[CALLBACK_TYPE] = []
+        self._stop_unsub: CALLBACK_TYPE | None = None
         self._measuring = False
 
     async def async_start(self) -> None:
@@ -160,6 +162,13 @@ class DiskForecast:
         if dt_util.now().date().isoformat() not in self.snapshots:
             self._unsubs.append(async_call_later(self.hass, FIRST_DELAY, self._tick))
         self._unsubs.append(async_call_later(self.hass, DISKS_DELAY, self.async_read_disks))
+        # Before Home Assistant 2025.x an entry is not unloaded at shutdown: the timers end with it
+        self._stop_unsub = self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, self._on_stop)
+
+    @callback
+    def _on_stop(self, _event: Event) -> None:
+        self._stop_unsub = None
+        self.async_stop()
 
     async def async_read_disks(self, _now: Any = None) -> None:
         self._cache = None
@@ -169,6 +178,9 @@ class DiskForecast:
     def async_stop(self) -> None:
         while self._unsubs:
             self._unsubs.pop()()
+        if self._stop_unsub is not None:
+            self._stop_unsub()
+            self._stop_unsub = None
 
     async def _tick(self, _now: Any = None) -> None:
         await self.async_measure()
