@@ -472,7 +472,7 @@ test('settings tab: every module with its switch, the tabs to order', () => {
   assert.match(html, /data-row-tab="system">.*?<span class="pill cfgdef">default/s);
   assert.match(html, /data-row-tab="system">.*?<div class="cfglist off"><div class="row cfgrow off" data-row-tab="containers"/s);
   assert.match(html, /Reliability<\/span>.*?data-row-tab="watchdog".*?Devices<\/span>/s);
-  assert.doesNotMatch(html, /data-module="status"|data-module="system" checked/);
+  assert.doesNotMatch(html, /ha-switch data-module="status"|data-module="system" checked/);
   // A group moved with ↑: its modules side by side, before the group above it
   const q = panel({ loaded: true, modules: ['watchdog', 'automations'], tabs: ['system', 'watchdog'] }, 'settings');
   q._render = () => {};

@@ -1,0 +1,274 @@
+// Unit tests for the panel's 3.21.0 parts: breaking changes, broken references, Startup tab, disk forecast,
+// certificates, inactive automations, firmware, maintenance mode and the weekly report's preview.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import vm from 'node:vm';
+
+const source = readFileSync(new URL('../custom_components/system_hub/frontend/system-hub-panel.js', import.meta.url), 'utf8');
+const en = JSON.parse(readFileSync(new URL('../custom_components/system_hub/translations/en.json', import.meta.url), 'utf8'));
+const context = {
+  HTMLElement: class {
+    dispatchEvent(ev) {
+      this.events = [...(this.events || []), ev];
+    }
+    attachShadow() {
+      this.shadowRoot = { querySelector: () => null };
+      return this.shadowRoot;
+    }
+  },
+  customElements: { get: () => undefined, define() {} },
+  CustomEvent: class {
+    constructor(type, init = {}) {
+      this.type = type;
+      this.detail = init.detail;
+    }
+  },
+  document: { hidden: false },
+  setInterval: () => 0,
+  clearInterval() {},
+  clearTimeout() {},
+  setTimeout: () => 0,
+};
+vm.createContext(context);
+vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, SH_GROUPS };`, context);
+const { SystemHubPanel, SH_GROUPS } = context.panel;
+
+function localize(key, vars = {}) {
+  const path = key.replace('component.system_hub.', '').split('.');
+  let value = en;
+  for (const part of path) value = value?.[part];
+  if (typeof value !== 'string') return '';
+  return value.replace(/\{(\w+)\}/g, (_m, name) => String(vars[name] ?? `{${name}}`));
+}
+
+function panel(state, tab, calls = []) {
+  const p = new SystemHubPanel();
+  p._hass = {
+    language: 'en',
+    localize,
+    callWS: async (msg) => {
+      calls.push(msg);
+      return p._answers?.[msg.type] ?? null;
+    },
+    callService: async (domain, service, data) => calls.push({ domain, service, data }),
+  };
+  p._localize = localize;
+  p._state = { loaded: true, modules: [], tabs: [], ...state };
+  p._tab = tab;
+  return p;
+}
+
+const tick = () => new Promise((resolve) => setImmediate(resolve));
+// Objects made in the panel's context: compared as plain data
+const plain = (value) => JSON.parse(JSON.stringify(value));
+
+test('startup: a tab of the System group', () => {
+  assert.ok(SH_GROUPS.system.includes('startup'));
+});
+
+test('startup tab: the last start against the usual, the starts, the slowest integrations', () => {
+  const startup = {
+    runs: [
+      { at: '2026-12-01T08:00:00Z', duration: 41, version: '2026.11.4' },
+      { at: '2026-12-05T08:00:00Z', duration: 48, version: '2026.12.0' },
+    ],
+    last: { at: '2026-12-05T08:00:00Z', duration: 48, version: '2026.12.0' },
+    median: 41,
+    delta: 7,
+    integrations: [
+      { domain: 'matter', seconds: 11.2, median: 7.1, delta: 4.1, slower: true },
+      { domain: 'zha', seconds: 5.9, median: 5.8, delta: 0.1, slower: false },
+    ],
+    slower: ['matter'],
+  };
+  const p = panel({ modules: ['startup'], startup }, 'startup');
+  const html = p._content();
+  assert.match(html, /48 s/);
+  assert.match(html, /\+7 s/);
+  assert.match(html, /Slower than usual: matter/);
+  assert.match(html, /class="subar last"/);
+  assert.match(html, /\+4\.1 s/);
+  assert.doesNotMatch(html, /\+0\.1 s/);
+  const area = p._stArea('startup');
+  assert.equal(area[0], 'warn');
+  assert.equal(area[1], '48 s');
+  assert.match(panel({ startup: { ...startup, last: null, runs: [] } }, 'startup')._content(), /No start recorded yet/);
+});
+
+test('maintenance: the band over every tab, +1 h and End; the form on Status', async () => {
+  const calls = [];
+  const until = new Date(Date.now() + 3600000).toISOString();
+  const p = panel({ maintenance: { active: true, until, reason: 'Zigbee' }, modules: ['watchdog'] }, 'watchdog', calls);
+  let html = p._content();
+  assert.match(html, /class="mtband"/);
+  assert.match(html, /« Zigbee »/);
+  assert.match(html, /data-action="mt_extend"/);
+  p._answers = { 'system_hub/maintenance': { active: false } };
+  p._render = () => {};
+  await p._inClick({ dataset: {} }, 'mt_stop');
+  assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/maintenance', action: 'stop' });
+  assert.equal(p._state.maintenance.active, false);
+
+  const s = panel({ maintenance: { active: false } }, 'status', calls);
+  s._render = () => {};
+  assert.match(s._content(), /data-action="mt_open"/);
+  s._inClick({ dataset: {} }, 'mt_open');
+  s._inClick({ dataset: { minutes: '120' } }, 'mt_minutes');
+  s._draft.mt_reason = 'Works';
+  html = s._content();
+  assert.match(html, /data-minutes="120" aria-pressed="true"/);
+  await s._inClick({ dataset: {} }, 'mt_go');
+  assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/maintenance', action: 'start', minutes: 120, reason: 'Works' });
+});
+
+test('updates: Core lists the breaking changes that concern this instance; a Marketplace one flags "breaking"', async () => {
+  const core = { entity_id: 'update.home_assistant_core_update', title: 'Home Assistant Core', kind: 'core', installed: '2026.11.4', latest: '2026.12.0' };
+  const p = panel({ modules: ['marketplace'], system_updates: { available: [core], up_to_date: {} }, marketplace: { list: [] } }, 'marketplace');
+  p._answers = { 'system_hub/breaking_changes': { version: '2026.12.0', relevant: [{ name: 'MQTT', summary: 'discovery_prefix is removed' }], others: 11, error: null } };
+  p._content();
+  await tick();
+  const html = p._mkCard(core, false);
+  assert.match(html, /Breaking changes for you: 1/);
+  assert.match(html, /MQTT/);
+  assert.match(html, /11 other breaking changes/);
+  assert.match(p._bcFlag('Breaking: the card editor is new'), /Breaking change/);
+  assert.equal(p._bcFlag('A fix'), '');
+  p._confirm = 'upd_all';
+  assert.match(p._sysUpdates(p._state.system_updates), /breaking changes that concern you \(1\)/);
+});
+
+test('cleanup: the broken references, each with its suggestion, Ignore and Edit', async () => {
+  const calls = [];
+  const p = panel({ modules: ['orphans'], orphans: { broken: 1 } }, 'orphans', calls);
+  p._answers = {
+    'system_hub/references': {
+      items: [
+        {
+          kind: 'automation',
+          id: 'automation.evening',
+          name: 'Evening',
+          edit: '/config/automation/edit/1',
+          last_triggered: null,
+          refs: [{ type: 'entity', id: 'light.old', suggestion: 'light.new' }],
+        },
+      ],
+      count: 1,
+      counts: { automation: 1, script: 0, scene: 0, dashboard: 0 },
+      checked: Date.now() / 1000,
+      ignored: 0,
+    },
+  };
+  p._rfView = 'refs';
+  p._references();
+  await tick();
+  const html = p._content();
+  assert.match(html, /Broken references · 1/);
+  assert.match(html, /<code>light.old<\/code>/);
+  assert.match(html, /renamed light.new\?/);
+  assert.match(html, /data-nav="\/config\/automation\/edit\/1"/);
+  assert.match(html, /data-key="automation.evening\|light.old"/);
+  assert.equal(p._stArea('orphans')[0], 'warn');
+});
+
+test('system tab: the disk forecast, and the Status tab warns before the disk is full', async () => {
+  const fc = {
+    disks: [{ entity_id: 'sensor.disk', name: 'Disk /', percent: 62, history: [55, 58, 60, 62], per_week: 2.6, days: 20, full: '2026-12-25', tone: 'warn' }],
+    folders: [{ key: 'backups', size: 4 * 1024 ** 3, weekly: 620 * 1024 ** 2 }, { key: 'folder:mcp_backups', size: 1024, weekly: null }],
+    measured: '2026-12-05',
+    days: 30,
+  };
+  const p = panel({ system: [{ key: 'disk_use_percent', entity_id: 'sensor.disk', name: 'Disk /', state: '62', unit: '%' }], thresholds: {}, forecast: fc.disks[0] }, 'system');
+  p._answers = { 'system_hub/forecast': fc };
+  p._forecast();
+  await tick();
+  const html = p._forecast();
+  assert.match(html, /Disk forecast/);
+  assert.match(html, /Full in about 20 days/);
+  assert.match(html, /\+2.6 points a week/);
+  assert.match(html, /\+620 MiB a week/);
+  assert.match(html, /mcp_backups/);
+  const area = p._stArea('system');
+  assert.equal(area[0], 'warn');
+  assert.match(area[1], /Disk full in about 20 days/);
+});
+
+test('security: the certificates, the one that expires first first, counted on Logins', () => {
+  const p = panel({ modules: ['security'], security: {} }, 'security');
+  p._sc = {
+    data: {
+      refused: [],
+      bans: [],
+      users: [],
+      tokens: [],
+      addons: [],
+      config: [],
+      exposure: {},
+      certificate_days: 30,
+      certificates: [
+        { source: 'file', where: '/ssl/fullchain.pem', names: ['ha.example.org'], issuer: "Let's Encrypt", self_signed: false, not_after: '2026-12-17T00:00:00Z', days: 12, tone: 'warn' },
+        { source: 'url', where: 'ha.example.org', names: ['ha.example.org'], issuer: 'R11', self_signed: false, not_after: '2027-02-01T00:00:00Z', days: 58, tone: 'good' },
+      ],
+    },
+  };
+  const html = p._content();
+  assert.match(html, /Certificates/);
+  assert.match(html, /12 days left/);
+  assert.match(html, /Seen at ha.example.org/);
+  assert.equal(p._scSubTone('security'), 'warn');
+  assert.match(p._stArea('security')[2], /Certificates expiring soon: 1/);
+});
+
+test('automations: the inactive ones, without Automation Monitor too', async () => {
+  const calls = [];
+  const inactive = { days: 60, ignored: 0, list: [{ entity_id: 'automation.garden', name: 'Garden', last_triggered: null, enabled: true, edit: '/config/automation/edit/9', trace: null }] };
+  const p = panel({ modules: ['automations'], automations: { available: false, inactive } }, 'automations', calls);
+  p._render = () => {};
+  p._load = async () => {};
+  const html = p._content();
+  assert.match(html, /Not run for 60 days/);
+  assert.match(html, /never run/);
+  assert.match(html, /data-action="ai_disable"/);
+  assert.match(html, /Automation Monitor/);
+  assert.deepEqual(plain(p._stArea('automations').slice(0, 2)), ['info', 'Inactive: 1']);
+  await p._inClick({ dataset: { entity: 'automation.garden' } }, 'ai_ignore');
+  assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/automations_ignore', entity_id: 'automation.garden' });
+});
+
+test('silent devices: the firmware view, installed one at a time', async () => {
+  const calls = [];
+  const p = panel({ modules: ['silent'], silent: { devices: [], integrations: [] } }, 'silent', calls);
+  p._answers = {
+    'system_hub/firmware': {
+      coordinators: [{ device_id: 'c', name: 'Coordinator', network: 'zigbee', model: 'SONOFF EZSP', version: '7.4.4', entity_id: null, latest: null }],
+      updates: [
+        { entity_id: 'update.plug', device_id: 'p', name: 'Plug', network: 'zigbee', installed: '1', latest: '2', battery: false, installing: false, percentage: null },
+        { entity_id: 'update.remote', device_id: 'r', name: 'Remote', network: 'zigbee', installed: '1', latest: '2', battery: true, installing: false, percentage: null },
+      ],
+    },
+  };
+  p._slView = 'firmware';
+  p._render = () => {};
+  p._content();
+  await tick();
+  const html = p._content();
+  assert.match(html, /data-view="firmware" aria-pressed="true"/);
+  assert.match(html, /Coordinator/);
+  assert.match(html, /Update all \(2\)/);
+  assert.match(html, /on battery/);
+  await p._fwAll();
+  assert.deepEqual(
+    plain(calls).filter((c) => c.service === 'install').map((c) => c.data.entity_id),
+    ['update.plug', 'update.remote'],
+  );
+});
+
+test('settings: the weekly report under Status, with its preview', async () => {
+  const calls = [];
+  const p = panel({ modules: [] }, 'settings', calls);
+  p._render = () => {};
+  p._toast = (m) => calls.push({ toast: m });
+  await p._inClick({ dataset: {} }, 'rp_send');
+  assert.deepEqual(plain(calls[0]), { domain: 'system_hub', service: 'report_send', data: {} });
+  assert.deepEqual(plain(calls[1]), { toast: 'Report sent' });
+});

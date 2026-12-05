@@ -76,6 +76,9 @@ def plug(hass: HomeAssistant) -> list[str]:
 
     hass.services.async_register("switch", "turn_off", handle)
     hass.services.async_register("switch", "turn_on", handle)
+    # Registered again once System Hub is set up: its maintenance switch loads the switch integration, whose own
+    # actions would replace these
+    hass.data["test_plug_handler"] = handle
     return calls
 
 
@@ -95,6 +98,9 @@ async def _setup(hass: HomeAssistant, device_id: str, **options) -> MockConfigEn
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
+    if handle := hass.data.get("test_plug_handler"):
+        hass.services.async_register("switch", "turn_off", handle)
+        hass.services.async_register("switch", "turn_on", handle)
     return entry
 
 
@@ -260,7 +266,7 @@ async def test_options_flow_add_and_remove(hass: HomeAssistant, plug: list[str])
 
     result = await hass.config_entries.options.async_init(entry.entry_id, context={"source": "system_hub_panel"})
     assert result["type"] is FlowResultType.MENU
-    assert result["menu_options"] == ["modules", "system", "watchdog", "watchdog_add_power_cycle"]
+    assert result["menu_options"] == ["modules", "system", "report", "watchdog", "watchdog_add_power_cycle"]
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "watchdog_add_power_cycle"}
     )
@@ -285,6 +291,7 @@ async def test_options_flow_add_and_remove(hass: HomeAssistant, plug: list[str])
     assert result["menu_options"] == [
         "modules",
         "system",
+        "report",
         "watchdog",
         "watchdog_add_power_cycle",
         "watchdog_remove_power_cycle",

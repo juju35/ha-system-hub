@@ -144,13 +144,20 @@ async def test_without_automation_monitor(hass: HomeAssistant, hass_ws_client) -
     await _setup(hass, ["automations"])
     result = await _state(hass, hass_ws_client)
     assert result["modules"] == ["automations"]
-    assert result["automations"] == {"available": False, "loaded": False}
+    # Without Automation Monitor: the inactive automations alone
+    assert result["automations"] == {
+        "available": False,
+        "loaded": False,
+        "automations": 0,
+        "inactive": {"days": 60, "ignored": 0, "list": []},
+    }
 
 
 async def test_module_off_sends_nothing_and_has_no_entities(hass: HomeAssistant, hass_ws_client) -> None:
     _monitor(hass)
     entry = await _setup(hass, ["automations"])
-    assert not er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+    # The maintenance mode's switch only
+    assert [e.domain for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)] == ["switch"]
     hass.config_entries.async_update_entry(entry, options={CONF_MODULES: []})
     await hass.async_block_till_done()
     assert "automations" not in await _state(hass, hass_ws_client)
@@ -222,4 +229,9 @@ async def test_settings_form(hass: HomeAssistant) -> None:
     )
     assert done["type"] == "create_entry"
     await hass.async_block_till_done()
-    assert entry.options["automations"] == {"exclude_devices": [], "exclude_entities": ["sensor.a", "automation.b*"]}
+    assert entry.options["automations"] == {
+        "exclude_devices": [],
+        "exclude_entities": ["sensor.a", "automation.b*"],
+        "inactive_days": 60,
+        "ignored_inactive": [],
+    }
