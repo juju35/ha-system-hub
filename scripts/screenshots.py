@@ -119,6 +119,7 @@ customElements.define("ha-form", class extends HTMLElement {
   set data(v) { this._data = v; this._queue(); }
   set computeLabel(v) { this._label = v; this._queue(); }
   set computeHelper(v) { this._helper = v; this._queue(); }
+  set hass(v) { this._hass = v; this._queue(); }
   _queue() { if (!this._q) { this._q = true; queueMicrotask(() => { this._q = false; this._draw(); }); } }
   connectedCallback() { this._draw(); }
   _draw() {
@@ -139,12 +140,12 @@ customElements.define("ha-form", class extends HTMLElement {
       if (kind === "boolean") {
         html = '<div class="bool"><span class="blab">' + esc(label) + "</span>" + (value ? "<ha-switch checked></ha-switch>" : "<ha-switch></ha-switch>") + "</div>";
       } else if (kind === "select" && cfg.mode === "list") {
-        const options = (cfg.options || []).map((o) => (typeof o === "object" ? o : { value: o, label: o }));
+        const options = (cfg.options || []).map((o) => (typeof o === "object" ? o : { value: o, label: (cfg.translation_key && this._hass?.localize?.("component.system_hub.selector." + cfg.translation_key + ".options." + o)) || o }));
         const chosen = [].concat(value ?? []);
         html = '<div class="list"><span class="blab">' + esc(label) + "</span>" + options.map((o) =>
           '<span class="opt"><span class="tick' + (chosen.includes(o.value) ? " on" : "") + '"></span>' + esc(o.label) + "</span>").join("") + "</div>";
       } else if (kind === "select" || kind === "entity" || kind === "device") {
-        const options = (cfg.options || []).map((o) => (typeof o === "object" ? o : { value: o, label: o }));
+        const options = (cfg.options || []).map((o) => (typeof o === "object" ? o : { value: o, label: (cfg.translation_key && this._hass?.localize?.("component.system_hub.selector." + cfg.translation_key + ".options." + o)) || o }));
         const shown = [].concat(value ?? []).map((v) => options.find((o) => o.value === v)?.label ?? v).join(", ");
         html = box(label, shown, '<span class="caret">' + caret + "</span>");
       } else if (kind === "number") {
@@ -1337,6 +1338,315 @@ def mock_purge_browse():
     }
 
 
+def mock_startup():
+    """The Startup tab: the last ten starts, the last one slower since an update, Matter the slowest."""
+    durations = [38.4, 41.2, 40.1, 39.6, 42.3, 40.8, 40.2, 43.9, 41.0, 48.2]
+    start = datetime.fromisoformat(NOW) - timedelta(days=19)
+    runs = [
+        {
+            "at": (start + timedelta(days=2 * i)).isoformat(),
+            "duration": d,
+            "version": "2026.11.1" if i == 9 else "2026.10.4",
+        }
+        for i, d in enumerate(durations)
+    ]
+    timings = [
+        ("matter", 11.2, 7.1),
+        ("tuya", 6.8, 6.5),
+        ("zha", 5.9, 5.8),
+        ("freebox", 4.4, 3.2),
+        ("cast", 3.1, 3.0),
+        ("renault", 2.2, 2.4),
+        ("tapo_cameras", 1.9, 1.8),
+        ("mqtt", 1.4, 1.4),
+    ]
+    integrations = [
+        {
+            "domain": domain,
+            "seconds": seconds,
+            "median": median,
+            "delta": round(seconds - median, 2),
+            "slower": seconds - median >= 1 and seconds - median >= median * 0.3,
+        }
+        for domain, seconds, median in timings
+    ]
+    return {
+        "runs": runs,
+        "last": runs[-1],
+        "median": 40.8,
+        "delta": 7.4,
+        "integrations": integrations,
+        "slower": [i["domain"] for i in integrations if i["slower"]],
+    }
+
+
+def mock_forecast():
+    """What system_hub/forecast answers: the disk full in about 99 days, the local backups growing the most."""
+    history = [round(58 + day * 0.12 + (0.6 if day % 3 else 0), 1) for day in range(30)]
+    disk = {
+        "entity_id": "sensor.system_monitor_disk_usage",
+        "name": "Disk usage /",
+        "percent": 62.0,
+        "history": history,
+        "per_week": 2.66,
+        "days": 99,
+        "full": "2027-02-17",
+        "tone": "good",
+    }
+    gib, mib = 1024**3, 1024**2
+    folders = [
+        {"key": "backups", "size": round(11.4 * gib), "weekly": 620 * mib},
+        {"key": "database", "size": round(1.78 * gib), "weekly": 65 * mib},
+        {"key": "media", "size": round(3.2 * gib), "weekly": 48 * mib},
+        {"key": "folder:mcp_backups", "size": 412 * mib, "weekly": 21 * mib},
+        {"key": "logs", "size": 18 * mib, "weekly": 3 * mib},
+    ]
+    return {"disks": [disk], "folders": folders, "measured": NOW[:10], "days": 30}
+
+
+def mock_references():
+    """What system_hub/references answers: two automations, a script and a dashboard that point at something gone."""
+    edit = "/config/automation/edit/"
+    return {
+        "items": [
+            {
+                "kind": "automation",
+                "id": "automation.living_room_at_sunset",
+                "name": "Living room at sunset",
+                "edit": f"{edit}sunset",
+                "last_triggered": (datetime.fromisoformat(NOW) - timedelta(hours=2)).isoformat(),
+                "refs": [
+                    {"type": "entity", "id": "light.living_room_old", "suggestion": "light.living_room_ceiling"},
+                    {
+                        "type": "entity",
+                        "id": "binary_sensor.presence_living",
+                        "suggestion": "binary_sensor.living_presence",
+                    },
+                ],
+            },
+            {
+                "kind": "script",
+                "id": "script.movie_mode",
+                "name": "Movie mode",
+                "edit": "/config/script/edit/movie_mode",
+                "last_triggered": (datetime.fromisoformat(NOW) - timedelta(days=3)).isoformat(),
+                "refs": [{"type": "entity", "id": "media_player.tv_2", "suggestion": "media_player.tv"}],
+            },
+            {
+                "kind": "automation",
+                "id": "automation.laundry_leak_alert",
+                "name": "Laundry leak alert",
+                "edit": f"{edit}leak",
+                "last_triggered": None,
+                "refs": [{"type": "device", "id": "4f1c2a9b0e7d", "suggestion": None}],
+            },
+            {
+                "kind": "dashboard",
+                "id": "dashboard-energy",
+                "name": "Energy",
+                "edit": "/dashboard-energy",
+                "refs": [{"type": "entity", "id": "sensor.meter_old_power", "suggestion": "sensor.meter_power"}],
+            },
+        ],
+        "count": 5,
+        "counts": {"automation": 2, "script": 1, "scene": 0, "dashboard": 1},
+        "checked": datetime.fromisoformat(NOW).timestamp() - 240,
+        "ignored": 0,
+    }
+
+
+def mock_firmware():
+    """What system_hub/firmware answers: the coordinators, five devices with an update, battery ones last."""
+    return {
+        "coordinators": [
+            {
+                "device_id": "c1",
+                "name": "Zigbee coordinator",
+                "network": "zigbee",
+                "model": "SONOFF EZSP",
+                "version": "7.4.4",
+                "entity_id": None,
+                "latest": None,
+            },
+            {
+                "device_id": "c2",
+                "name": "Z-Wave controller",
+                "network": "zwave",
+                "model": "Zooz ZST39",
+                "version": "1.50",
+                "entity_id": None,
+                "latest": None,
+            },
+            {
+                "device_id": "c3",
+                "name": "Thread border router",
+                "network": "thread",
+                "model": "Home Assistant SkyConnect",
+                "version": "2.4.6",
+                "entity_id": None,
+                "latest": None,
+            },
+        ],
+        "updates": [
+            {
+                "entity_id": "update.washing_machine_plug_firmware",
+                "device_id": "u1",
+                "name": "Washing machine plug",
+                "network": "zigbee",
+                "installed": "0x1001",
+                "latest": "0x1007",
+                "battery": False,
+                "installing": False,
+                "percentage": None,
+            },
+            {
+                "entity_id": "update.office_eve_energy_firmware",
+                "device_id": "u2",
+                "name": "Office Eve Energy",
+                "network": "matter",
+                "installed": "3.5.0",
+                "latest": "3.6.1",
+                "battery": False,
+                "installing": False,
+                "percentage": None,
+            },
+            {
+                "entity_id": "update.living_room_thermostat_firmware",
+                "device_id": "u3",
+                "name": "Living room thermostat",
+                "network": "zigbee",
+                "installed": "2.1.0",
+                "latest": "2.3.1",
+                "battery": True,
+                "installing": False,
+                "percentage": None,
+            },
+            {
+                "entity_id": "update.kitchen_button_firmware",
+                "device_id": "u4",
+                "name": "Kitchen button",
+                "network": "zigbee",
+                "installed": "1.0.4",
+                "latest": "1.0.6",
+                "battery": True,
+                "installing": False,
+                "percentage": None,
+            },
+            {
+                "entity_id": "update.front_door_lock_firmware",
+                "device_id": "u5",
+                "name": "Front door lock",
+                "network": "zwave",
+                "installed": "7.18",
+                "latest": "7.19",
+                "battery": True,
+                "installing": False,
+                "percentage": None,
+            },
+        ],
+    }
+
+
+def mock_breaking():
+    """What system_hub/breaking_changes answers for the Core update: two changes for this instance."""
+    return {
+        "version": "2026.11.1",
+        "url": "https://www.home-assistant.io/latest-release-notes/",
+        "relevant": [
+            {
+                "name": "MQTT",
+                "domain": "mqtt",
+                "summary": "The discovery_prefix option under mqtt: is removed: set it in the integration's options.",
+            },
+            {
+                "name": "Template",
+                "domain": "template",
+                "summary": "The legacy platform: template sensors are no longer loaded.",
+            },
+        ],
+        "others": 11,
+        "error": None,
+    }
+
+
+def mock_certificates():
+    """The certificates the Security tab lists: one that expires in 12 days."""
+    end = datetime.fromisoformat(NOW)
+    return [
+        {
+            "source": "file",
+            "where": "/ssl/fullchain.pem",
+            "names": ["ha.example.org"],
+            "issuer": "Let's Encrypt",
+            "self_signed": False,
+            "not_after": (end + timedelta(days=12)).isoformat(),
+            "days": 12,
+            "tone": "warn",
+        },
+        {
+            "source": "url",
+            "where": "ha.example.org",
+            "names": ["ha.example.org"],
+            "issuer": "Let's Encrypt",
+            "self_signed": False,
+            "not_after": (end + timedelta(days=58)).isoformat(),
+            "days": 58,
+            "tone": "good",
+        },
+        {
+            "source": "file",
+            "where": "/ssl/mqtt.crt",
+            "names": ["mqtt.local"],
+            "issuer": "mqtt.local",
+            "self_signed": True,
+            "not_after": (end + timedelta(days=214)).isoformat(),
+            "days": 214,
+            "tone": "good",
+        },
+    ]
+
+
+def mock_inactive():
+    """The automations that have not run for 60 days: one never run, one off."""
+    edit, trace = "/config/automation/edit/", "/config/automation/trace/"
+    return {
+        "days": 60,
+        "ignored": 0,
+        "list": [
+            {
+                "entity_id": "automation.vegetable_garden_watering",
+                "name": "Vegetable garden watering",
+                "last_triggered": None,
+                "enabled": True,
+                "edit": f"{edit}garden",
+                "trace": f"{trace}garden",
+            },
+            {
+                "entity_id": "automation.holiday_heating",
+                "name": "Holiday heating",
+                "last_triggered": (datetime.fromisoformat(NOW) - timedelta(days=214)).isoformat(),
+                "enabled": True,
+                "edit": f"{edit}holiday",
+                "trace": f"{trace}holiday",
+            },
+            {
+                "entity_id": "automation.summer_shutters",
+                "name": "Summer shutters",
+                "last_triggered": (datetime.fromisoformat(NOW) - timedelta(days=120)).isoformat(),
+                "enabled": False,
+                "edit": f"{edit}shutters",
+                "trace": f"{trace}shutters",
+            },
+        ],
+    }
+
+
+def maintenance_state(state):
+    """The maintenance mode on for another hour and a half, during a Zigbee migration."""
+    until = (datetime.fromisoformat(NOW) + timedelta(minutes=100)).isoformat()
+    return {**state, "maintenance": {"active": True, "started": NOW, "until": until, "reason": "Zigbee migration"}}
+
+
 def mock_state():
     """What system_hub/state answers: every module turned on, with neutral data."""
     system = [
@@ -1450,6 +1760,7 @@ def mock_state():
         "modules": [
             "containers",
             "database",
+            "startup",
             "security",
             "logs",
             "watchdog",
@@ -1466,6 +1777,7 @@ def mock_state():
             "system",
             "containers",
             "database",
+            "startup",
             "security",
             "logs",
             "watchdog",
@@ -1493,7 +1805,15 @@ def mock_state():
         "database": {"max_size": 2},
         "security": {"notify": True, "notify_services": [], "token_unused_days": 90, "ignored_ips": []},
         # The Security tab: what system_hub/security answers
-        "security_info": mock_security(),
+        "security_info": {**mock_security(), "certificates": mock_certificates(), "certificate_days": 30},
+        # 3.21.0: the Startup tab, the disk forecast, the broken references, the firmware, the breaking changes
+        "startup": mock_startup(),
+        "maintenance": {"active": False},
+        "forecast": mock_forecast()["disks"][0],
+        "forecast_info": mock_forecast(),
+        "references_info": mock_references(),
+        "firmware_info": mock_firmware(),
+        "breaking_info": mock_breaking(),
         # The Database tab: what system_hub/database answers
         "database_info": mock_database(),
         # Its Advised configuration: what system_hub/database_advice answers
@@ -1982,6 +2302,14 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                   ? state.database_advice
                   : msg.type === "system_hub/purge"
                   ? state.purge_info
+                  : msg.type === "system_hub/forecast"
+                  ? state.forecast_info
+                  : msg.type === "system_hub/references"
+                  ? state.references_info
+                  : msg.type === "system_hub/firmware"
+                  ? state.firmware_info
+                  : msg.type === "system_hub/breaking_changes"
+                  ? state.breaking_info
                   : msg.type === "system_hub/purge_browse"
                   ? {
                       path: msg.path || "",
@@ -2013,6 +2341,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                       : {},
     };
     if (view && tab === "silent") el._slView = view;
+    // The Cleanup tab on its broken references
+    if (view && tab === "orphans") el._rfView = view;
     // The Bluetooth view with who hears whom unfolded under the map
     if (view === "bluetooth") el._slTreeOpen = true;
     else if (view) el._battView = view;
@@ -2077,6 +2407,8 @@ OPEN_PICKER = (
 # Opens the diff viewer from the Git Sync tab.
 OPEN_DIFF = """() => document.querySelector("system-hub-panel").shadowRoot.querySelector('[data-action="git_sync_diff"]').click()"""
 
+# The tabs drawn one by one (panel-<tab>, header-<tab>): since 3.21.0 panel-startup and header-startup too, and
+# config-report for the weekly report's settings (scripts/check_screenshots.py reads these names before they exist)
 TABS = [
     "status",
     "system",
@@ -2095,6 +2427,7 @@ TABS = [
     "batteries",
     "git_sync",
     "orphans",
+    "startup",
     "settings",
 ]
 SHOTS = [
@@ -2116,6 +2449,12 @@ SHOTS = [
     {"file": "panel-silent-matter-dark", "theme": "dark", "tab": "silent", "view": "matter"},
     {"file": "panel-silent-zwave", "theme": "light", "tab": "silent", "view": "zwave"},
     {"file": "panel-silent-zwave-dark", "theme": "dark", "tab": "silent", "view": "zwave"},
+    {"file": "panel-silent-firmware", "theme": "light", "tab": "silent", "view": "firmware"},
+    {"file": "panel-silent-firmware-dark", "theme": "dark", "tab": "silent", "view": "firmware"},
+    {"file": "panel-orphans-refs", "theme": "light", "tab": "orphans", "view": "refs"},
+    {"file": "panel-orphans-refs-dark", "theme": "dark", "tab": "orphans", "view": "refs"},
+    {"file": "panel-maintenance", "theme": "light", "tab": "status", "maintenance": True, "scored": True},
+    {"file": "panel-maintenance-dark", "theme": "dark", "tab": "status", "maintenance": True, "scored": True},
     {"file": "panel-silent-bluetooth", "theme": "light", "tab": "silent", "view": "bluetooth"},
     {"file": "panel-silent-bluetooth-dark", "theme": "dark", "tab": "silent", "view": "bluetooth"},
     {"file": "panel-marketplace-checking", "theme": "light", "tab": "marketplace", "checking": True},
@@ -2183,6 +2522,7 @@ SHOTS = [
             "form": (module, step),
         }
         for module, step in (
+            ("status", "report"),
             ("system", "system"),
             ("containers", "containers"),
             ("database", "database"),
@@ -2348,6 +2688,7 @@ def automations_state(state):
         "failures": failures,
         "linked": linked,
         "automations": 48,
+        "inactive": mock_inactive(),
     }
     return {
         **state,
@@ -2513,6 +2854,7 @@ def main():
             shown = fine_state(shown) if shot.get("fine") else shown
             shown = scored_state(shown) if shot.get("scored") else shown
             shown = installing_state(shown) if shot.get("installing") else shown
+            shown = maintenance_state(shown) if shot.get("maintenance") else shown
             page.evaluate(
                 MOUNT,
                 [

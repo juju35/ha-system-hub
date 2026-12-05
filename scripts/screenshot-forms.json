@@ -1,4 +1,121 @@
 {
+  "report": {
+    "type": "form",
+    "step_id": "report",
+    "data_schema": [
+      {
+        "selector": {
+          "boolean": {}
+        },
+        "name": "enabled",
+        "required": true,
+        "default": false
+      },
+      {
+        "selector": {
+          "select": {
+            "options": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ],
+            "mode": "dropdown",
+            "translation_key": "weekday",
+            "sort": false,
+            "custom_value": false,
+            "multiple": false
+          }
+        },
+        "name": "weekday",
+        "required": true,
+        "default": "sun"
+      },
+      {
+        "selector": {
+          "time": {}
+        },
+        "name": "time",
+        "required": true,
+        "default": "19:00:00"
+      },
+      {
+        "selector": {
+          "select": {
+            "options": [],
+            "multiple": true,
+            "custom_value": true,
+            "mode": "dropdown",
+            "sort": false
+          }
+        },
+        "name": "notify_services",
+        "required": false,
+        "optional": true,
+        "default": []
+      },
+      {
+        "selector": {
+          "boolean": {}
+        },
+        "name": "persistent",
+        "required": true,
+        "default": true
+      },
+      {
+        "selector": {
+          "boolean": {}
+        },
+        "name": "skip_if_ok",
+        "required": true,
+        "default": false
+      },
+      {
+        "selector": {
+          "select": {
+            "options": [
+              "updates",
+              "backups",
+              "batteries",
+              "security",
+              "disk",
+              "startup",
+              "cleanup",
+              "automations",
+              "containers",
+              "sentinel",
+              "firmware"
+            ],
+            "multiple": true,
+            "mode": "list",
+            "translation_key": "report_section",
+            "sort": false,
+            "custom_value": false
+          }
+        },
+        "name": "sections",
+        "required": true,
+        "default": [
+          "updates",
+          "backups",
+          "batteries",
+          "security",
+          "disk",
+          "startup",
+          "cleanup",
+          "automations",
+          "containers",
+          "sentinel",
+          "firmware"
+        ]
+      }
+    ],
+    "errors": {},
+    "description_placeholders": {}
+  },
   "system": {
     "type": "form",
     "step_id": "system",
@@ -248,8 +365,8 @@
             "options": [],
             "multiple": true,
             "mode": "dropdown",
-            "custom_value": false,
-            "sort": false
+            "sort": false,
+            "custom_value": false
           }
         },
         "name": "notify_services",
@@ -308,6 +425,20 @@
         "name": "track_bans",
         "required": true,
         "default": true
+      },
+      {
+        "selector": {
+          "number": {
+            "min": 1.0,
+            "max": 365.0,
+            "step": 1.0,
+            "mode": "box",
+            "unit_of_measurement": "d"
+          }
+        },
+        "name": "certificate_days",
+        "required": true,
+        "default": 30
       },
       {
         "selector": {
@@ -1260,6 +1391,37 @@
           }
         },
         "name": "exclude_entities",
+        "description": {
+          "suggested_value": []
+        },
+        "required": false,
+        "optional": true
+      },
+      {
+        "selector": {
+          "number": {
+            "min": 1.0,
+            "max": 3650.0,
+            "step": 1.0,
+            "mode": "box",
+            "unit_of_measurement": "d"
+          }
+        },
+        "name": "inactive_days",
+        "required": true,
+        "default": 60
+      },
+      {
+        "selector": {
+          "entity": {
+            "domain": [
+              "automation"
+            ],
+            "multiple": true,
+            "reorder": false
+          }
+        },
+        "name": "ignored_inactive",
         "description": {
           "suggested_value": []
         },
