@@ -24,6 +24,7 @@ from homeassistant.core import CALLBACK_TYPE, CoreState, HomeAssistant, callback
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
+from .. import maintenance
 from ..const import DOMAIN
 from ..notify import async_send_notify
 from .const import (
@@ -251,6 +252,8 @@ class ContainerMonitor:
 
     async def _async_send(self, container: Container, went_down: bool) -> None:
         """Persistent notification (one per container, replaced) and the notify actions chosen."""
+        if maintenance.active(self.hass):
+            return
         key = "down" if went_down else "back"
         strings = await async_get_translations(self.hass, self.hass.config.language, "common", [DOMAIN])
 

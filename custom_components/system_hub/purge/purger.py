@@ -14,6 +14,7 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .. import maintenance
 from . import CONF_DIRECTORIES, CONF_MAX_AGE, browse, purge, resolve, settings
 
 _LOGGER = logging.getLogger(__name__)
@@ -81,6 +82,9 @@ class FilePurger:
         await self._async_scheduled()
 
     async def _async_scheduled(self) -> None:
+        # The night's purge waits during a maintenance (Purge now still works)
+        if maintenance.active(self.hass):
+            return
         try:
             await self.async_purge()
         except Exception:  # noqa: BLE001 - a scheduled purge must not end with an unhandled error
