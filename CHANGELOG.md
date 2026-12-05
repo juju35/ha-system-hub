@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.21.1 - 2026-12-05
+
+### Fixes
+- Settings: the weekly report gets its own section, as designed — the day, the time and where it goes as chips, each part as a tile with what it says now, and the notification as it would read beside them; **Send a preview** uses the settings on screen, **Save** applies them without reloading System Hub. It no longer hides behind the ⚙ of Status.
+
 ## 3.21.0 - 2026-12-05
 
 ### Features

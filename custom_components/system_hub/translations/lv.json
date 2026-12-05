@@ -2228,7 +2228,11 @@
         "rp_preview": "Sūtīt priekšskatījumu",
         "rp_sent": "Pārskats nosūtīts",
         "fw_net_esphome": "ESPHome",
-        "bc_skipped": "Tiek pārbaudītas tikai {version} piezīmes: izlasiet arī starpposma versiju piezīmes."
+        "bc_skipped": "Tiek pārbaudītas tikai {version} piezīmes: izlasiet arī starpposma versiju piezīmes.",
+        "rp_hint": "Instances veselības kopsavilkums",
+        "rp_content": "Saturs, pa daļām",
+        "rp_notif": "Paziņojuma priekšskatījums",
+        "rp_part_off": "Tā modulis ir izslēgts"
       }
     },
     "battery_type": {

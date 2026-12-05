@@ -96,9 +96,12 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 ## Get a weekly health report on your phone
 
-1. Open **Settings**, click the **⚙** on **Status**.
-2. Turn on **Send the weekly report**, pick the day and time, and your phone in **Notify actions**.
-3. Click **Send a preview** to see it now.
+1. Open **Settings** and scroll to **Weekly report**, under the modules.
+2. Turn it on, pick the day and the time, and your phone in **Notify actions**.
+3. Tick the parts to include: each tile shows what it says now, and the notification on the right follows.
+4. Click **Send a preview** to get it now, then **Save**.
+
+![Weekly report settings with the notification preview](shot:config-report|760)
 
 > [!EXAMPLE]
 > Every Sunday at 19:00: *🟠 7 updates waiting · 🟢 Last backup this morning · 🟠 3 batteries low · 🟢 Disk full in about 99 days*. Turn on **Skip when everything is fine** to hear only when there is something to do.

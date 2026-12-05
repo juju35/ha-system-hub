@@ -2228,7 +2228,11 @@
         "rp_preview": "Envoyer un aperçu",
         "rp_sent": "Rapport envoyé",
         "fw_net_esphome": "ESPHome",
-        "bc_skipped": "Seules les notes de {version} sont vérifiées : lisez aussi celles des versions intermédiaires."
+        "bc_skipped": "Seules les notes de {version} sont vérifiées : lisez aussi celles des versions intermédiaires.",
+        "rp_hint": "Un résumé de santé de l'instance",
+        "rp_content": "Contenu, partie par partie",
+        "rp_notif": "Aperçu de la notification",
+        "rp_part_off": "Son module est désactivé"
       }
     },
     "battery_type": {

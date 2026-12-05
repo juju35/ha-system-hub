@@ -1641,6 +1641,39 @@ def mock_inactive():
     }
 
 
+def mock_report():
+    """The weekly report's section of the Settings tab: on, Sunday 19:00 to a phone, each part as it reads now."""
+    parts = [
+        ("updates", "warn", "7 updates waiting: Home Assistant Core, Mushroom, Zigbee2MQTT, …"),
+        ("backups", "good", "Last backup 2026-12-05 03:12"),
+        ("batteries", "warn", "3 batteries low: Living room sensor, Front door lock, Remote"),
+        ("security", "good", "Refused logins in 7 days: 0"),
+        ("disk", "good", "Disk full in about 99 days (2027-03-14)"),
+        ("startup", "good", "Last start in 41 s"),
+        ("cleanup", "warn", "Orphan entities: 4 · broken references: 2"),
+        ("automations", "warn", "Automations not run for 60 days: 3"),
+        ("containers", "good", "Every container runs"),
+        ("sentinel", "good", "Every integration is available"),
+        ("firmware", None, None),
+    ]
+    return {
+        "settings": {
+            "enabled": True,
+            "weekday": "sun",
+            "time": "19:00",
+            "notify_services": ["notify.mobile_app_phone"],
+            "persistent": True,
+            "skip_if_ok": False,
+            "sections": ["updates", "backups", "batteries", "security", "disk", "startup", "cleanup"],
+        },
+        "notify_services": ["notify.mobile_app_phone", "notify.mobile_app_tablet"],
+        "weekdays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+        "parts": [{"key": k, "tone": t, "text": x} for k, t, x in parts],
+        "title": "System Hub weekly report · 2026-12-06",
+        "empty": "Nothing to report.",
+    }
+
+
 def maintenance_state(state):
     """The maintenance mode on for another hour and a half, during a Zigbee migration."""
     until = (datetime.fromisoformat(NOW) + timedelta(minutes=100)).isoformat()
@@ -1813,6 +1846,7 @@ def mock_state():
         "forecast_info": mock_forecast(),
         "references_info": mock_references(),
         "firmware_info": mock_firmware(),
+        "report_info": mock_report(),
         "breaking_info": mock_breaking(),
         # The Database tab: what system_hub/database answers
         "database_info": mock_database(),
@@ -2308,6 +2342,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                   ? state.references_info
                   : msg.type === "system_hub/firmware"
                   ? state.firmware_info
+                  : msg.type === "system_hub/report"
+                  ? state.report_info
                   : msg.type === "system_hub/breaking_changes"
                   ? state.breaking_info
                   : msg.type === "system_hub/purge_browse"
@@ -2362,6 +2398,14 @@ OPEN_FORM = """async ([module, step]) => {
     const bottom = row.nextElementSibling.getBoundingClientRect();
     const card = row.closest("ha-card").getBoundingClientRect();
     return { x: card.x, y: top.y + scrollY, width: card.width, height: bottom.bottom - top.y + 8 };
+}"""
+
+# Settings tab: the weekly report's section, once read
+REPORT_CLIP = """async () => {
+    const root = document.querySelector("system-hub-panel").shadowRoot;
+    for (let i = 0; i < 20 && !root.querySelector(".rpcard .rpgrid"); i++) await new Promise((r) => setTimeout(r, 100));
+    const box = root.querySelector(".rpcard").getBoundingClientRect();
+    return { x: box.x, y: box.y + scrollY, width: box.width, height: box.height };
 }"""
 
 # Orphans tab: two entities ticked, then Remove asks first (one of them is still used).
@@ -2522,7 +2566,6 @@ SHOTS = [
             "form": (module, step),
         }
         for module, step in (
-            ("status", "report"),
             ("system", "system"),
             ("containers", "containers"),
             ("database", "database"),
@@ -2542,6 +2585,11 @@ SHOTS = [
             ("automations", "automations"),
             ("orphans", "orphans"),
         )
+        for theme, suffix in (("light", ""), ("dark", "-dark"))
+    ),
+    # The weekly report's section of the Settings tab, with its notification preview
+    *(
+        {"file": f"config-report{suffix}", "theme": theme, "tab": "settings", "report": True}
         for theme, suffix in (("light", ""), ("dark", "-dark"))
     ),
     # The status cards (system-hub-card, system-hub-mini-card), reading the panel as on a dashboard
@@ -2876,6 +2924,11 @@ def main():
                 capture(
                     page, out / f"{shot['file']}.png", clip=page.locator("#card").bounding_box(), animations="disabled"
                 )
+                page.close()
+                continue
+            if shot.get("report"):
+                clip = page.evaluate(REPORT_CLIP)
+                capture(page, out / f"{shot['file']}.png", clip=clip, full_page=True, animations="disabled")
                 page.close()
                 continue
             if shot.get("form"):

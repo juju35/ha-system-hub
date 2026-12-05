@@ -2228,7 +2228,11 @@
         "rp_preview": "Invia un'anteprima",
         "rp_sent": "Rapporto inviato",
         "fw_net_esphome": "ESPHome",
-        "bc_skipped": "Vengono controllate solo le note di {version}: leggete anche quelle delle versioni intermedie."
+        "bc_skipped": "Vengono controllate solo le note di {version}: leggete anche quelle delle versioni intermedie.",
+        "rp_hint": "Un riepilogo dello stato dell'istanza",
+        "rp_content": "Contenuto, parte per parte",
+        "rp_notif": "Anteprima della notifica",
+        "rp_part_off": "Il suo modulo è disattivato"
       }
     },
     "battery_type": {

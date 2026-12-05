@@ -2228,7 +2228,11 @@
         "rp_preview": "Pošalji pregled",
         "rp_sent": "Izveštaj poslat",
         "fw_net_esphome": "ESPHome",
-        "bc_skipped": "Proveravaju se samo beleške za {version}: pročitajte i beleške međuverzija."
+        "bc_skipped": "Proveravaju se samo beleške za {version}: pročitajte i beleške međuverzija.",
+        "rp_hint": "Pregled zdravlja instance",
+        "rp_content": "Sadržaj, deo po deo",
+        "rp_notif": "Pregled obaveštenja",
+        "rp_part_off": "Njegov modul je isključen"
       }
     },
     "battery_type": {

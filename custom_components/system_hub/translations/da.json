@@ -2228,7 +2228,11 @@
         "rp_preview": "Send en forhåndsvisning",
         "rp_sent": "Rapport sendt",
         "fw_net_esphome": "ESPHome",
-        "bc_skipped": "Kun noterne til {version} tjekkes: læs også dem for versionerne imellem."
+        "bc_skipped": "Kun noterne til {version} tjekkes: læs også dem for versionerne imellem.",
+        "rp_hint": "Et sundhedsoverblik over instansen",
+        "rp_content": "Indhold, del for del",
+        "rp_notif": "Forhåndsvisning af notifikationen",
+        "rp_part_off": "Dets modul er slået fra"
       }
     },
     "battery_type": {

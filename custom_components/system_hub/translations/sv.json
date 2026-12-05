@@ -2228,7 +2228,11 @@
         "rp_preview": "Skicka en förhandsvisning",
         "rp_sent": "Rapport skickad",
         "fw_net_esphome": "ESPHome",
-        "bc_skipped": "Endast informationen för {version} kontrolleras: läs även den för versionerna däremellan."
+        "bc_skipped": "Endast informationen för {version} kontrolleras: läs även den för versionerna däremellan.",
+        "rp_hint": "En hälsosammanfattning av instansen",
+        "rp_content": "Innehåll, del för del",
+        "rp_notif": "Förhandsvisning av aviseringen",
+        "rp_part_off": "Dess modul är avstängd"
       }
     },
     "battery_type": {

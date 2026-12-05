@@ -963,7 +963,7 @@ export class SystemHubPanel extends HTMLElement {
       if (ev.target.dataset?.draft) this._draft[ev.target.dataset.draft] = ev.target.value;
       // The Orphans search and filters narrow the list as they change
       if (ev.target.dataset?.draft?.startsWith('orph_')) this._render();
-      if (ev.target.dataset?.draft === 'batt_search' || ev.target.dataset?.draft === 'sl_search' || ev.target.dataset?.draft === 'pk_q') this._render();
+      if (ev.target.dataset?.draft === 'batt_search' || ev.target.dataset?.draft === 'sl_search' || ev.target.dataset?.draft === 'pk_q' || ev.target.dataset?.draft === 'rp_time') this._render();
     });
     this._attachFold();
   }
@@ -3504,7 +3504,7 @@ export class SystemHubPanel extends HTMLElement {
   _settings() {
     var modules = this._draft.modules || this._state.modules || [];
     var changed = Boolean(this._draft.modules || this._draft.tabs || this._draft.hide_header || this._draft.shortcuts || this._draft.buttons);
-    return `${this._settingsModules(modules)}
+    return `${this._settingsModules(modules)}${this._rpSettings()}
       ${
         changed || this._busy.save
           ? `<div class="savebar" role="region" aria-label="${shEsc(this._t('unsaved'))}"><span class="grow">${shEsc(this._t('unsaved'))}</span>

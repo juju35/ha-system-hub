@@ -151,7 +151,7 @@ Each module has its own device (**System Hub Sentinel**, **System Hub Updates**�
 ### Settings tab
 
 - **Modules**: a switch per module, a handle ═ (or ↑ ↓) to order the groups and the tabs — the first one opens by default — then **Save** or **Discard**
-- **⚙ on Status**: the [weekly report](#weekly-report), with **Send a preview**
+- **Weekly report**: its own section under the modules — the [weekly report](#weekly-report)'s settings, each part with what it says now, and the notification as it would read, then **Send a preview** and **Save**
 - **⚙ on a module**: opens its settings in place (Home Assistant's own forms, with the same checks as the integration's options), with its further steps: power cycles, battery types, the Git repository…
 - **Display**: **Hide the top bar** (for everyone or for non-admins only), the **Shortcuts** next to the restart buttons (File editor, Marketplace and Settings by default; also Integrations, Logs and Developer tools) and the **Buttons** shown (Reload configuration, Restart, Reboot the host)
 
@@ -773,7 +773,7 @@ During works or a migration, the maintenance mode pauses for a while System Hub'
 
 ## Weekly report
 
-A health summary sent once a week, set in **Settings → Status ⚙** (off by default): the day and time (Sunday 19:00), the notify actions and/or a persistent notification, **Skip when everything is fine**, and the parts to include — updates, backups, batteries, refused logins, disk forecast, startup, cleanup, inactive automations, containers, Sentinel, firmware. One line per part, each with its level (🔴 🟠 🟢); a module turned off leaves its line out. Never sent during a maintenance. **Send a preview** (action `system_hub.report_send`) sends it now with the settings saved.
+A health summary sent once a week, set in the **Weekly report** section of the **Settings** tab (off by default): the day and time (Sunday 19:00), the notify actions and/or a persistent notification, **Skip when everything is fine**, and the parts to include, each tile showing what it says now — updates, backups, batteries, refused logins, disk forecast, startup, cleanup, inactive automations, containers, Sentinel, firmware. One line per part, each with its level (🔴 🟠 🟢); a module turned off leaves its line out. Never sent during a maintenance. Beside the settings, the notification as it would read with the parts ticked. **Send a preview** sends it now with the settings on screen, saved or not (the action `system_hub.report_send` sends it with the settings saved); **Save** applies them without reloading System Hub.
 
 ```text
 System Hub weekly report · 2026-12-06
