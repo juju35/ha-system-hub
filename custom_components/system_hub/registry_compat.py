@@ -7,6 +7,16 @@ from typing import Any
 from homeassistant.helpers import device_registry as dr
 
 
+def full_device(devices: dr.DeviceRegistry, device: Any) -> dr.DeviceEntry | None:
+    """The full device of a device or a sub-device (its parent, since 2026.11), None when there is none."""
+    for _ in range(5):
+        if device is None or isinstance(device, dr.DeviceEntry):
+            break
+        parent_id = getattr(device, "parent_device_id", None)
+        device = devices.async_get(parent_id) if parent_id else None
+    return device if isinstance(device, dr.DeviceEntry) else None
+
+
 def device_attr(devices: dr.DeviceRegistry, device: Any, name: str) -> Any:
     """An attribute only a full device has (model, manufacturer…), read from the parent for a sub-device.
 

@@ -14,6 +14,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
+from ..registry_compat import all_devices, full_device
+
 # The network of each integration, as the tab names it
 NETWORKS: Final = {
     "zha": "zigbee",
@@ -48,7 +50,7 @@ def _network(platform: str, device: dr.DeviceEntry, devices: dr.DeviceRegistry) 
     """The network of a device's update: its integration's, or Zigbee for a device of the Zigbee2MQTT bridge (MQTT's
     other devices, Tasmota and the like, are on Wi-Fi: left out)."""
     if platform == "mqtt" or (platform not in NETWORKS and "mqtt" in _domains(device)):
-        via = devices.async_get(device.via_device_id) if device.via_device_id else None
+        via = full_device(devices, devices.async_get(device.via_device_id)) if device.via_device_id else None
         return "zigbee" if _z2m_bridge(via) else None
     return NETWORKS.get(platform) or next((NETWORKS[d] for d in _domains(device) if d in NETWORKS), None)
 
@@ -86,7 +88,7 @@ def firmware_state(hass: HomeAssistant) -> dict[str, Any]:
     for entry in entities.entities.values():
         if entry.domain != "update" or entry.disabled_by or entry.device_id is None:
             continue
-        device = devices.async_get(entry.device_id)
+        device = full_device(devices, devices.async_get(entry.device_id))
         if device is None:
             continue
         network = _network(entry.platform, device, devices)
@@ -114,7 +116,7 @@ def firmware_state(hass: HomeAssistant) -> dict[str, Any]:
     # Mains devices first (quick), battery ones last (a sleepy device takes long), then by name
     updates.sort(key=lambda u: (u["battery"], u["network"], str(u["name"]).lower()))
     coordinators = []
-    for device in devices.devices.values():
+    for device in all_devices(devices):
         if (network := _coordinator(device)) is None:
             continue
         update = updates_by_device.get(device.id)
