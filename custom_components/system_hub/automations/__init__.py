@@ -1,4 +1,5 @@
-"""Automations module: what Automation Monitor reports, shown in the panel's Automations tab.
+"""Automations module: what Automation Monitor reports, and the automations that have not run for a while (read
+from the automations themselves), shown in the panel's Automations tab.
 
 The module has no entity of its own; its settings leave devices and entities out, as the card's exclude_devices and
 exclude_entities do. It reads the two sensors of the Automation Monitor integration
@@ -18,6 +19,8 @@ from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+
+from .inactive import inactive
 
 AUTOMATION_MONITOR: Final = "automation_monitor"
 # The two sensors of Automation Monitor, by translation key.
@@ -183,7 +186,12 @@ def state(hass: HomeAssistant, options: dict[str, Any] | None = None) -> dict[st
     matcher = entity_matcher(options.get(CONF_EXCLUDE_ENTITIES))
     sensors = _sensors(hass)
     if not sensors:
-        return {"available": False, "loaded": AUTOMATION_MONITOR in hass.config.components}
+        return {
+            "available": False,
+            "loaded": AUTOMATION_MONITOR in hass.config.components,
+            "inactive": inactive(hass, options),
+            "automations": len(hass.states.async_entity_ids("automation")),
+        }
     failed = hass.states.get(sensors.get("failed", ""))
     linked = hass.states.get(sensors.get("linked", ""))
     # Most recent first; an item without a time goes last.
@@ -215,4 +223,5 @@ def state(hass: HomeAssistant, options: dict[str, Any] | None = None) -> dict[st
         "failures_hidden": len(all_failures) - len(kept_failures),
         "linked_hidden": len(all_linked) - len(kept_linked),
         "automations": len(hass.states.async_entity_ids("automation")),
+        "inactive": inactive(hass, options),
     }

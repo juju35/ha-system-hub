@@ -1,0 +1,121 @@
+"""Firmware of the radio networks (Silent devices tab): the coordinators and the devices with an update (OTA).
+
+The coordinators are the devices of the network integrations that nothing routes through (ZHA's coordinator, the
+Z-Wave controller, the Thread border router, the Zigbee2MQTT bridge, a Home Assistant radio stick) with their firmware
+version; the devices are those whose update entity, of a network integration or on a device of one, offers a newer
+version. Installed one at a time by the tab (update.install), so that the mesh is never flooded.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Final
+
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+
+# The network of each integration, as the tab names it
+NETWORKS: Final = {
+    "zha": "zigbee",
+    "mqtt": "zigbee",
+    "deconz": "zigbee",
+    "zwave_js": "zwave",
+    "matter": "matter",
+    "otbr": "thread",
+    "thread": "thread",
+    "esphome": "bluetooth",
+}
+# The integrations of the radio sticks and border routers themselves
+RADIOS: Final = {
+    "homeassistant_sky_connect": "thread",
+    "homeassistant_connect_zbt2": "zigbee",
+    "homeassistant_yellow": "zigbee",
+    "otbr": "thread",
+}
+# A device that holds a battery: its update is slow, done last
+BATTERY_CLASS: Final = "battery"
+
+
+def _domains(device: dr.DeviceEntry) -> set[str]:
+    return {domain for domain, _ in device.identifiers}
+
+
+def _coordinator(device: dr.DeviceEntry) -> str | None:
+    """The network a coordinator device runs, None for any other device."""
+    domains = _domains(device)
+    if device.via_device_id is not None or device.entry_type is dr.DeviceEntryType.SERVICE:
+        return None
+    for domain, network in RADIOS.items():
+        if domain in domains:
+            return network
+    # ZHA's devices are routed through its coordinator (via_device): the one without is the coordinator
+    if "zha" in domains:
+        return "zigbee"
+    if "mqtt" in domains and str(device.model or "").lower() == "bridge":
+        return "zigbee"
+    # The Z-Wave controller is node 1 of its network (identifier "<home id>-1")
+    if any(d == "zwave_js" and str(i).endswith("-1") for d, i in device.identifiers):
+        return "zwave"
+    return None
+
+
+def firmware_state(hass: HomeAssistant) -> dict[str, Any]:
+    """The coordinators and the device updates available, by network."""
+    devices = dr.async_get(hass)
+    entities = er.async_get(hass)
+    battery_devices = {
+        e.device_id
+        for e in entities.entities.values()
+        if e.device_id and (e.original_device_class == BATTERY_CLASS or e.device_class == BATTERY_CLASS)
+    }
+    updates_by_device: dict[str, er.RegistryEntry] = {}
+    updates: list[dict[str, Any]] = []
+    for entry in entities.entities.values():
+        if entry.domain != "update" or entry.disabled_by or entry.device_id is None:
+            continue
+        device = devices.async_get(entry.device_id)
+        if device is None:
+            continue
+        network = NETWORKS.get(entry.platform) or next((NETWORKS[d] for d in _domains(device) if d in NETWORKS), None)
+        if network is None:
+            continue
+        updates_by_device[device.id] = entry
+        state = hass.states.get(entry.entity_id)
+        if state is None or state.state != "on":
+            continue
+        attrs = state.attributes
+        pct = attrs.get("update_percentage")
+        updates.append(
+            {
+                "entity_id": entry.entity_id,
+                "device_id": device.id,
+                "name": device.name_by_user or device.name or state.name,
+                "network": network,
+                "installed": attrs.get("installed_version"),
+                "latest": attrs.get("latest_version"),
+                "battery": device.id in battery_devices,
+                "installing": bool(attrs.get("in_progress")),
+                "percentage": pct if isinstance(pct, (int, float)) else None,
+            }
+        )
+    # Mains devices first (quick), battery ones last (a sleepy device takes long), then by name
+    updates.sort(key=lambda u: (u["battery"], u["network"], str(u["name"]).lower()))
+    coordinators = []
+    for device in devices.devices.values():
+        if (network := _coordinator(device)) is None:
+            continue
+        update = updates_by_device.get(device.id)
+        state = hass.states.get(update.entity_id) if update else None
+        coordinators.append(
+            {
+                "device_id": device.id,
+                "name": device.name_by_user or device.name or device.model or "",
+                "network": network,
+                "model": " ".join(p for p in (device.manufacturer, device.model) if p),
+                "version": device.sw_version,
+                "entity_id": update.entity_id if update else None,
+                "latest": state.attributes.get("latest_version") if state and state.state == "on" else None,
+            }
+        )
+    coordinators.sort(key=lambda c: (c["network"], str(c["name"]).lower()))
+    return {"coordinators": coordinators, "updates": updates}
