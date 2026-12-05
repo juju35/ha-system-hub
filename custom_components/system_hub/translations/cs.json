@@ -100,7 +100,8 @@
           "git_sync_other": "Verzování: Jiný repozitář",
           "git_sync_remove_repository": "Verzování: Odebrat repozitáře",
           "purge": "Čištění",
-          "report": "Týdenní přehled"
+          "report": "Týdenní přehled",
+          "startup": "Spuštění"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "Posíláno těmto akcím oznámení (například do vašeho telefonu).",
           "persistent": "Také jako trvalé oznámení v Home Assistant (vždy, bez akce oznámení).",
           "sections": "Jeden řádek na část; vypnutý modul řádek nedává."
+        }
+      },
+      "startup": {
+        "title": "Spuštění",
+        "description": "Když se integrace nastavuje déle než obvykle, karty Spuštění a Stav a týdenní přehled ji označí.",
+        "data": {
+          "slower_seconds": "Pomalejší alespoň o",
+          "slower_percent": "A alespoň o"
+        },
+        "data_description": {
+          "slower_seconds": "Sekundy nad jejím obvyklým časem (medián předchozích spuštění).",
+          "slower_percent": "Podíl jejího obvyklého času: musí být dosaženy oba."
         }
       }
     },
@@ -2232,7 +2245,17 @@
         "rp_hint": "Souhrn stavu instance",
         "rp_content": "Obsah, část po části",
         "rp_notif": "Náhled oznámení",
-        "rp_part_off": "Jeho modul je vypnutý"
+        "rp_part_off": "Jeho modul je vypnutý",
+        "su_ack": "Potvrdit",
+        "su_acked": "Viděno: {names}. Bez upozornění do dalšího spuštění.",
+        "su_rule": "Označí se integrace pomalejší než obvykle alespoň o {seconds} s a {percent} %.",
+        "set_notifications": "Oznámení",
+        "set_sub": "Moduly, oznámení a týdenní přehled",
+        "nt_hint": "Kam každý modul posílá oznámení; ⚙ otevře jeho nastavení.",
+        "nt_persistent": "Trvalé oznámení",
+        "nt_off": "Oznámení vypnuta",
+        "nt_maintenance": "Údržba je všechna pozastaví, kromě odmítnutých přihlášení z internetu.",
+        "nt_paused": "Pozastaveno: probíhá údržba (odmítnutá přihlášení z internetu se stále hlásí)."
       }
     },
     "battery_type": {

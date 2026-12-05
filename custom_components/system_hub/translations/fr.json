@@ -100,7 +100,8 @@
           "git_sync_other": "Versionnage : Autre dépôt",
           "git_sync_remove_repository": "Versionnage : Retirer des dépôts",
           "purge": "Purge",
-          "report": "Rapport hebdomadaire"
+          "report": "Rapport hebdomadaire",
+          "startup": "Démarrage"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "Envoyé à ces actions de notification (votre téléphone, par exemple).",
           "persistent": "Aussi en notification persistante dans Home Assistant (toujours, sans action de notification).",
           "sections": "Une ligne par partie ; un module désactivé ne donne pas de ligne."
+        }
+      },
+      "startup": {
+        "title": "Démarrage",
+        "description": "Quand une intégration met plus de temps que d'habitude à se mettre en route, l'onglet Démarrage, l'onglet Statut et le rapport hebdomadaire la signalent.",
+        "data": {
+          "slower_seconds": "Plus lente d'au moins",
+          "slower_percent": "Et d'au moins"
+        },
+        "data_description": {
+          "slower_seconds": "Secondes de plus que son temps habituel (la médiane des démarrages précédents).",
+          "slower_percent": "Part de son temps habituel : les deux doivent être atteintes."
         }
       }
     },
@@ -2232,7 +2245,17 @@
         "rp_hint": "Un résumé de santé de l'instance",
         "rp_content": "Contenu, partie par partie",
         "rp_notif": "Aperçu de la notification",
-        "rp_part_off": "Son module est désactivé"
+        "rp_part_off": "Son module est désactivé",
+        "su_ack": "Acquitter",
+        "su_acked": "Vu : {names}. Plus d'alerte jusqu'au prochain démarrage.",
+        "su_rule": "Une intégration plus lente que d'habitude d'au moins {seconds} s et {percent} % est signalée.",
+        "set_notifications": "Notifications",
+        "set_sub": "Modules, notifications et rapport hebdomadaire",
+        "nt_hint": "Où chaque module envoie ses notifications ; ⚙ ouvre ses réglages.",
+        "nt_persistent": "Notification persistante",
+        "nt_off": "Notifications désactivées",
+        "nt_maintenance": "Une maintenance les met toutes en pause, sauf les connexions refusées depuis Internet.",
+        "nt_paused": "En pause : une maintenance est en cours (les connexions refusées depuis Internet restent notifiées)."
       }
     },
     "battery_type": {

@@ -100,7 +100,8 @@
           "git_sync_other": "Versionamento: Outro repositório",
           "git_sync_remove_repository": "Versionamento: Remover repositórios",
           "purge": "Limpeza",
-          "report": "Relatório semanal"
+          "report": "Relatório semanal",
+          "startup": "Inicialização"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "Enviado para estas ações de notificação (o seu celular, por exemplo).",
           "persistent": "Também como notificação persistente no Home Assistant (sempre, sem ação de notificação).",
           "sections": "Uma linha por parte; um módulo desativado não dá linha."
+        }
+      },
+      "startup": {
+        "title": "Inicialização",
+        "description": "Quando uma integração demora mais que o normal para configurar, as abas Inicialização e Status e o relatório semanal a sinalizam.",
+        "data": {
+          "slower_seconds": "Mais lenta em pelo menos",
+          "slower_percent": "E em pelo menos"
+        },
+        "data_description": {
+          "slower_seconds": "Segundos acima do tempo normal (a mediana das inicializações anteriores).",
+          "slower_percent": "Fração do tempo normal: ambos precisam ser atingidos."
         }
       }
     },
@@ -2232,7 +2245,17 @@
         "rp_hint": "Um resumo de saúde da instância",
         "rp_content": "Conteúdo, parte por parte",
         "rp_notif": "Pré-visualização da notificação",
-        "rp_part_off": "O módulo dele está desligado"
+        "rp_part_off": "O módulo dele está desligado",
+        "su_ack": "Confirmar",
+        "su_acked": "Visto: {names}. Sem aviso até a próxima inicialização.",
+        "su_rule": "É sinalizada uma integração pelo menos {seconds} s e {percent} % mais lenta que o normal.",
+        "set_notifications": "Notificações",
+        "set_sub": "Módulos, notificações e relatório semanal",
+        "nt_hint": "Para onde cada módulo envia suas notificações; ⚙ abre suas configurações.",
+        "nt_persistent": "Notificação persistente",
+        "nt_off": "Notificações desligadas",
+        "nt_maintenance": "Uma manutenção pausa todas, exceto os logins recusados vindos da Internet.",
+        "nt_paused": "Em pausa: há uma manutenção em andamento (logins recusados vindos da Internet continuam notificados)."
       }
     },
     "battery_type": {

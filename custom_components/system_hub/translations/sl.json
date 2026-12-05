@@ -100,7 +100,8 @@
           "git_sync_other": "Upravljanje različic: Drug repozitorij",
           "git_sync_remove_repository": "Upravljanje različic: Odstrani repozitorije",
           "purge": "Čiščenje",
-          "report": "Tedensko poročilo"
+          "report": "Tedensko poročilo",
+          "startup": "Zagon"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "Poslano tem dejanjem obveščanja (na primer na vaš telefon).",
           "persistent": "Tudi kot trajno obvestilo v Home Assistant (vedno, brez dejanja obveščanja).",
           "sections": "Ena vrstica na del; izklopljen modul ne da vrstice."
+        }
+      },
+      "startup": {
+        "title": "Zagon",
+        "description": "Ko se integracija nastavlja dlje kot običajno, jo zavihka Zagon in Stanje ter tedensko poročilo označijo.",
+        "data": {
+          "slower_seconds": "Počasnejša za vsaj",
+          "slower_percent": "In za vsaj"
+        },
+        "data_description": {
+          "slower_seconds": "Sekunde nad njenim običajnim časom (mediana prejšnjih zagonov).",
+          "slower_percent": "Delež njenega običajnega časa: oba morata biti dosežena."
         }
       }
     },
@@ -2232,7 +2245,17 @@
         "rp_hint": "Povzetek stanja instance",
         "rp_content": "Vsebina, del za delom",
         "rp_notif": "Predogled obvestila",
-        "rp_part_off": "Njegov modul je izklopljen"
+        "rp_part_off": "Njegov modul je izklopljen",
+        "su_ack": "Potrdi",
+        "su_acked": "Videno: {names}. Brez opozorila do naslednjega zagona.",
+        "su_rule": "Označena je integracija, ki je vsaj {seconds} s in {percent} % počasnejša kot običajno.",
+        "set_notifications": "Obvestila",
+        "set_sub": "Moduli, obvestila in tedensko poročilo",
+        "nt_hint": "Kam vsak modul pošilja obvestila; ⚙ odpre njegove nastavitve.",
+        "nt_persistent": "Trajno obvestilo",
+        "nt_off": "Obvestila izklopljena",
+        "nt_maintenance": "Vzdrževanje jih vse zaustavi, razen zavrnjenih prijav iz interneta.",
+        "nt_paused": "Zaustavljeno: poteka vzdrževanje (zavrnjene prijave iz interneta se še vedno sporočajo)."
       }
     },
     "battery_type": {

@@ -100,7 +100,8 @@
           "git_sync_other": "Versionamento: Altro repository",
           "git_sync_remove_repository": "Versionamento: Rimuovi repository",
           "purge": "Pulizia",
-          "report": "Rapporto settimanale"
+          "report": "Rapporto settimanale",
+          "startup": "Avvio"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "Inviato a queste azioni di notifica (il vostro telefono, per esempio).",
           "persistent": "Anche come notifica persistente in Home Assistant (sempre, senza azione di notifica).",
           "sections": "Una riga per parte; un modulo disattivato non dà riga."
+        }
+      },
+      "startup": {
+        "title": "Avvio",
+        "description": "Quando un'integrazione impiega più del solito a configurarsi, le schede Avvio e Stato e il rapporto settimanale la segnalano.",
+        "data": {
+          "slower_seconds": "Più lenta di almeno",
+          "slower_percent": "E di almeno"
+        },
+        "data_description": {
+          "slower_seconds": "Secondi oltre il suo tempo abituale (la mediana degli avvii precedenti).",
+          "slower_percent": "Quota del suo tempo abituale: devono essere raggiunti entrambi."
         }
       }
     },
@@ -2232,7 +2245,17 @@
         "rp_hint": "Un riepilogo dello stato dell'istanza",
         "rp_content": "Contenuto, parte per parte",
         "rp_notif": "Anteprima della notifica",
-        "rp_part_off": "Il suo modulo è disattivato"
+        "rp_part_off": "Il suo modulo è disattivato",
+        "su_ack": "Conferma",
+        "su_acked": "Visto: {names}. Nessun avviso fino al prossimo avvio.",
+        "su_rule": "Viene segnalata un'integrazione più lenta del solito di almeno {seconds} s e del {percent} %.",
+        "set_notifications": "Notifiche",
+        "set_sub": "Moduli, notifiche e rapporto settimanale",
+        "nt_hint": "Dove ogni modulo invia le sue notifiche; ⚙ apre le sue impostazioni.",
+        "nt_persistent": "Notifica persistente",
+        "nt_off": "Notifiche disattivate",
+        "nt_maintenance": "Una manutenzione le mette tutte in pausa, tranne gli accessi rifiutati da Internet.",
+        "nt_paused": "In pausa: è in corso una manutenzione (gli accessi rifiutati da Internet sono ancora notificati)."
       }
     },
     "battery_type": {

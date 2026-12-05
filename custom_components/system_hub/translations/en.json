@@ -100,7 +100,8 @@
           "git_sync_other": "Versioning: Another repository",
           "git_sync_remove_repository": "Versioning: Remove repositories",
           "purge": "Purge",
-          "report": "Weekly report"
+          "report": "Weekly report",
+          "startup": "Startup"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "Sent to these notify actions (your phone, say).",
           "persistent": "Also as a persistent notification in Home Assistant (always, without a notify action).",
           "sections": "One line per part; a module turned off leaves its line out."
+        }
+      },
+      "startup": {
+        "title": "Startup",
+        "description": "When an integration takes longer than usual to set up, the Startup tab, the Status tab and the weekly report point at it.",
+        "data": {
+          "slower_seconds": "Slower by at least",
+          "slower_percent": "And by at least"
+        },
+        "data_description": {
+          "slower_seconds": "Seconds over its usual time (the median of the starts before).",
+          "slower_percent": "Share of its usual time: both must be reached."
         }
       }
     },
@@ -2232,7 +2245,17 @@
         "rp_hint": "A health summary of the instance",
         "rp_content": "Content, part by part",
         "rp_notif": "Notification preview",
-        "rp_part_off": "Its module is off"
+        "rp_part_off": "Its module is off",
+        "su_ack": "Acknowledge",
+        "su_acked": "Seen: {names}. No warning until the next start.",
+        "su_rule": "An integration at least {seconds} s and {percent} % slower than usual is pointed at.",
+        "set_notifications": "Notifications",
+        "set_sub": "Modules, notifications and weekly report",
+        "nt_hint": "Where each module sends its notifications; ⚙ opens its settings.",
+        "nt_persistent": "Persistent notification",
+        "nt_off": "Notifications off",
+        "nt_maintenance": "A maintenance pauses them all, but for refused logins from the Internet.",
+        "nt_paused": "Paused now: a maintenance is on (refused logins from the Internet are still notified)."
       }
     },
     "battery_type": {

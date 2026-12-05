@@ -497,6 +497,8 @@ test('settings tab: every module with its switch, the tabs to order', () => {
 test('settings tab: the top bar hidden for no one, everyone or the non-admins', () => {
   const p = panel({ loaded: true, modules: ['watchdog'], tabs: ['system', 'watchdog'], hide_header: 'off' }, 'settings');
   p._render = () => {};
+  // Display: its own sub-tab of Settings
+  p._setView = 'display';
   const html = p._content();
   assert.match(html, /Hide the top bar/);
   assert.match(html, /data-action="hide_header" data-value="off" aria-pressed="true">No</);

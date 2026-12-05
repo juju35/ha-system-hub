@@ -13,6 +13,7 @@ export var SH_SETTINGS_STEPS = {
   backups: ['backups'],
   purge: ['purge'],
   database: ['database'],
+  startup: ['startup'],
   security: ['security'],
   logs: ['logs'],
   silent: ['silent'],
@@ -22,6 +23,13 @@ export var SH_SETTINGS_STEPS = {
   orphans: ['orphans'],
 };
 export var SH_SETTINGS_ICONS = { system: 'mdi:chip' };
+// The Settings tab's views, as sub-tabs (as its mockup): the modules, where notifications go, the weekly report, display
+export var SH_SETTINGS_VIEWS = {
+  modules: 'mdi:puzzle-outline',
+  notifications: 'mdi:bell-outline',
+  report: 'mdi:email-fast-outline',
+  display: 'mdi:monitor-dashboard',
+};
 
 // Home Assistant loads <ha-form> with its config pages: loaded here through them when no page has needed it yet
 export async function shLoadHaForm() {
@@ -123,7 +131,7 @@ export var SH_SETTINGS_METHODS = {
         ${enabledRows ? `<div class="cfglist" data-group="${group}">${enabledRows}</div>` : ''}${disabledRows ? `<div class="cfglist off">${disabledRows}</div>` : ''}</section>`;
     });
     return `<ha-card class="block cfg"><h2>${shEsc(this._t('modules_tabs'))}</h2><span class="msg">${shEsc(this._t('modules_tabs_hint'))}</span>
-      <div class="cfggrid">${sections.join('')}${this._settingsDisplay()}</div></ha-card>`;
+      <div class="cfggrid">${sections.join('')}</div></ha-card>`;
   },
 
   // Moves a tab among the ones of its group turned on (the ones turned off keep their place): to the index `to` of that list
@@ -204,6 +212,54 @@ export var SH_SETTINGS_METHODS = {
   },
 
   // An open section: the step's form, its further steps, Save
+  // The views' sub-tabs, under the banner as the groups' sub-tabs
+  _setSubtabs() {
+    var view = this._setView || 'modules';
+    return `<nav class="subtabs" role="tablist" aria-label="${shEsc(this._t('settings'))}">${Object.entries(SH_SETTINGS_VIEWS)
+      .map(([key, icon]) => {
+        var on = key === view;
+        return `<button class="subtab${on ? ' active' : ''}" role="tab" data-action="set_view" data-view="${key}" aria-selected="${on}" tabindex="${on ? 0 : -1}"><ha-icon icon="${icon}"></ha-icon>${shEsc(this._setViewName(key))}</button>`;
+      })
+      .join('')}</nav>`;
+  },
+
+  _setViewName(key) {
+    if (key === 'modules') return this._t('modules');
+    if (key === 'notifications') return this._t('set_notifications');
+    if (key === 'display') return this._t('settings_display');
+    return this._l(`component.${SH_DOMAIN}.options.step.report.title`) || key;
+  },
+
+  // Settings → Notifications: where each module sends its notifications, each with its settings in place
+  _ntSettings() {
+    this._inLoad('nt', { type: 'system_hub/notifications' }, 60 * 1000, false, 'settings');
+    var d = this._inData('nt');
+    var head = `<h2>${shEsc(this._t('set_notifications'))}</h2><span class="msg">${shEsc(this._t('nt_hint'))}</span>`;
+    if (!d) return `<ha-card class="block cfg">${head}${this._in?.nt?.error ? `<span class="msg bad">${shEsc(this._in.nt.error)}</span>` : this._spinner(this._t('loading'))}</ha-card>`;
+    var cfg = this._cfgState();
+    var chip = (icon, text) => `<span class="ntchip"><ha-icon icon="${icon}"></ha-icon>${shEsc(text)}</span>`;
+    var rows = d.modules
+      .map((m) => {
+        var report = m.module === 'report';
+        var name = report ? this._setViewName('report') : this._tabName(m.module);
+        var targets = m.on
+          ? [...m.services.map((svc) => chip('mdi:cellphone-message', svc.replace(/^notify\./, ''))), m.persistent ? chip('mdi:bell-outline', this._t('nt_persistent')) : ''].join('')
+          : `<span class="s">${shEsc(this._t('nt_off'))}</span>`;
+        var open = !report && cfg.module === m.module;
+        var cog = report
+          ? `<button class="icon-btn" data-action="set_view" data-view="report" title="${shEsc(name)}" aria-label="${shEsc(`${this._t('settings')} · ${name}`)}"><ha-icon icon="mdi:cog-outline"></ha-icon></button>`
+          : `<button class="icon-btn" data-action="cfg_toggle" data-module="${m.module}" aria-expanded="${open}" title="${shEsc(this._t('settings'))}" aria-label="${shEsc(`${this._t('settings')} · ${name}`)}"><ha-icon icon="mdi:cog${open ? '' : '-outline'}"></ha-icon></button>`;
+        return `<div class="row cfgrow ntrow${open ? ' open' : ''}${m.on ? '' : ' off'}" data-row-tab="${m.module}"><ha-icon icon="${report ? SH_SETTINGS_VIEWS.report : SH_MODULE_ICONS[m.module]}"></ha-icon>
+          <div class="who"><div class="n">${shEsc(name)}</div><div class="ntchips">${targets}</div></div>${cog}</div>${open ? this._cfgBody(m.module) : ''}`;
+      })
+      .join('');
+    var paused = d.maintenance ? 'nt_paused' : 'nt_maintenance';
+    return `<ha-card class="block cfg">${head}
+      <div class="cfggrid"><section class="cfgcard ntcard"><div class="cfgsec cfggroup"><ha-icon icon="${SH_SETTINGS_VIEWS.notifications}"></ha-icon><span class="grow">${shEsc(this._t('nt_hint'))}</span></div>
+        <div class="ntnote${d.maintenance ? ' warn' : ''}"><ha-icon icon="mdi:account-wrench-outline"></ha-icon><span>${shEsc(this._t(paused))}</span></div>
+        <div class="cfglist">${rows}</div></section></div></ha-card>`;
+  },
+
   _cfgBody(m) {
     var cfg = this._cfgState();
     if (cfg.error) {
@@ -319,6 +375,8 @@ export var SH_SETTINGS_METHODS = {
     if (result.type === 'create_entry') {
       this._toast(this._t('saved'));
       Object.assign(cfg, { module: null, step: null, flow: null, flowId: null, haForm: null });
+      // Where notifications go is read again with the new settings
+      if (this._in) delete this._in.nt;
       this._render();
       // The entry reloads with its new options: read them once it has
       setTimeout(() => this._load(), 1500);
@@ -360,6 +418,15 @@ export var SH_SETTINGS_METHODS = {
       this._cfgMoveGroup(button.dataset.group, Number(button.dataset.dir));
       return true;
     }
+    if (action === 'set_view') {
+      if (cfg.module) {
+        this._cfgAbort();
+        Object.assign(cfg, { module: null, step: null, error: null, haForm: null });
+      }
+      this._setView = button.dataset.view;
+      this._render();
+      return true;
+    }
     if (action === 'cfg_toggle') {
       var module = button.dataset.module;
       if (cfg.module === module) {
@@ -389,6 +456,8 @@ export var SH_SETTINGS_METHODS = {
     if (action.startsWith('open_settings')) {
       var target = action.split(':')[1];
       this._selectTab('settings');
+      // Status's settings are the weekly report's
+      this._setView = target === 'status' ? 'report' : 'modules';
       if (target && SH_SETTINGS_STEPS[target]) this._cfgOpen(target);
       return true;
     }
@@ -397,3 +466,15 @@ export var SH_SETTINGS_METHODS = {
 };
 
 Object.assign(SystemHubPanel.prototype, SH_SETTINGS_METHODS);
+
+SystemHubPanel.STYLE += `
+    .ntchips { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+    .ntchip { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; font-size:13px; background:var(--secondary-background-color); color:var(--primary-text-color); }
+    .ntchip ha-icon { --mdc-icon-size:16px; color:var(--secondary-text-color); }
+    .ntcard { grid-column:1 / -1; }
+    .ntcard .cfgsec .grow { text-transform:none; letter-spacing:0; }
+    .ntnote { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:12px; margin:0 0 10px; font-size:14px; background:var(--secondary-background-color); color:var(--secondary-text-color); }
+    .ntnote ha-icon { --mdc-icon-size:20px; flex:none; }
+    .ntnote.warn { color:var(--warning-color, #ffa600); }
+    .ntrow.off .n { color:var(--secondary-text-color); }
+`;

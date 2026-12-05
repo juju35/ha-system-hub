@@ -100,7 +100,8 @@
           "git_sync_other": "Wersjonowanie: Inne repozytorium",
           "git_sync_remove_repository": "Wersjonowanie: Usuń repozytoria",
           "purge": "Czyszczenie",
-          "report": "Raport tygodniowy"
+          "report": "Raport tygodniowy",
+          "startup": "Uruchamianie"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "Wysyłane do tych akcji powiadomień (np. do telefonu).",
           "persistent": "Także jako trwałe powiadomienie w Home Assistant (zawsze, bez akcji powiadomienia).",
           "sections": "Jeden wiersz na część; wyłączony moduł nie daje wiersza."
+        }
+      },
+      "startup": {
+        "title": "Uruchamianie",
+        "description": "Gdy integracja uruchamia się dłużej niż zwykle, karta Uruchamianie, karta Stan i raport tygodniowy wskazują ją.",
+        "data": {
+          "slower_seconds": "Wolniejsza o co najmniej",
+          "slower_percent": "I o co najmniej"
+        },
+        "data_description": {
+          "slower_seconds": "Sekundy ponad jej zwykły czas (mediana poprzednich uruchomień).",
+          "slower_percent": "Część jej zwykłego czasu: oba progi muszą zostać osiągnięte."
         }
       }
     },
@@ -2232,7 +2245,17 @@
         "rp_hint": "Podsumowanie stanu instancji",
         "rp_content": "Treść, część po części",
         "rp_notif": "Podgląd powiadomienia",
-        "rp_part_off": "Jego moduł jest wyłączony"
+        "rp_part_off": "Jego moduł jest wyłączony",
+        "su_ack": "Potwierdź",
+        "su_acked": "Widziano: {names}. Bez ostrzeżeń do następnego uruchomienia.",
+        "su_rule": "Wskazywana jest integracja wolniejsza niż zwykle o co najmniej {seconds} s i {percent} %.",
+        "set_notifications": "Powiadomienia",
+        "set_sub": "Moduły, powiadomienia i raport tygodniowy",
+        "nt_hint": "Dokąd każdy moduł wysyła powiadomienia; ⚙ otwiera jego ustawienia.",
+        "nt_persistent": "Powiadomienie trwałe",
+        "nt_off": "Powiadomienia wyłączone",
+        "nt_maintenance": "Konserwacja wstrzymuje je wszystkie, poza odrzuconymi logowaniami z internetu.",
+        "nt_paused": "Wstrzymane: trwa konserwacja (odrzucone logowania z internetu są nadal zgłaszane)."
       }
     },
     "battery_type": {

@@ -100,7 +100,8 @@
           "git_sync_other": "Versiju pārvaldība: Cits repozitorijs",
           "git_sync_remove_repository": "Versiju pārvaldība: Noņemt repozitorijus",
           "purge": "Tīrīšana",
-          "report": "Nedēļas pārskats"
+          "report": "Nedēļas pārskats",
+          "startup": "Palaišana"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "Sūtīts šīm paziņošanas darbībām (piemēram, uz jūsu tālruni).",
           "persistent": "Arī kā pastāvīgs paziņojums Home Assistant (vienmēr, bez paziņošanas darbības).",
           "sections": "Viena rinda katrai daļai; izslēgts modulis rindu nedod."
+        }
+      },
+      "startup": {
+        "title": "Palaišana",
+        "description": "Ja integrācijas iestatīšana aizņem ilgāk nekā parasti, cilnes Palaišana un Statuss un iknedēļas atskaite to norāda.",
+        "data": {
+          "slower_seconds": "Lēnāka vismaz par",
+          "slower_percent": "Un vismaz par"
+        },
+        "data_description": {
+          "slower_seconds": "Sekundes virs tās parastā laika (iepriekšējo palaišanu mediāna).",
+          "slower_percent": "Daļa no tās parastā laika: jāsasniedz abiem."
         }
       }
     },
@@ -2232,7 +2245,17 @@
         "rp_hint": "Instances veselības kopsavilkums",
         "rp_content": "Saturs, pa daļām",
         "rp_notif": "Paziņojuma priekšskatījums",
-        "rp_part_off": "Tā modulis ir izslēgts"
+        "rp_part_off": "Tā modulis ir izslēgts",
+        "su_ack": "Apstiprināt",
+        "su_acked": "Redzēts: {names}. Bez brīdinājuma līdz nākamajai palaišanai.",
+        "su_rule": "Tiek norādīta integrācija, kas ir vismaz par {seconds} s un {percent} % lēnāka nekā parasti.",
+        "set_notifications": "Paziņojumi",
+        "set_sub": "Moduļi, paziņojumi un iknedēļas atskaite",
+        "nt_hint": "Kur katrs modulis sūta paziņojumus; ⚙ atver tā iestatījumus.",
+        "nt_persistent": "Pastāvīgs paziņojums",
+        "nt_off": "Paziņojumi izslēgti",
+        "nt_maintenance": "Apkope tos visus aptur, izņemot noraidītās pieteikšanās no interneta.",
+        "nt_paused": "Apturēts: notiek apkope (par noraidītām pieteikšanās reizēm no interneta joprojām tiek ziņots)."
       }
     },
     "battery_type": {

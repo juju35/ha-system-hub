@@ -179,7 +179,8 @@ export var SH_INSIGHTS_METHODS = {
     if (!last) return `<ha-card class="note">${shEsc(this._t('su_none'))}</ha-card>`;
     var secs = (v) => (v === null || v === undefined ? '—' : this._t('su_s', { n: v.toLocaleString(this._hass?.language, { maximumFractionDigits: 1 }) }));
     var delta = s.delta;
-    var deltaTone = delta === null ? '' : delta > 5 ? 'warn' : 'good';
+    var acked = (s.acknowledged || []).length > 0;
+    var deltaTone = delta === null || acked ? '' : delta > 5 ? 'warn' : 'good';
     var tiles = [
       this._tile('mdi:timer-outline', shEsc(secs(last.duration)), this._t('su_last', { when: this._rel(last.at) }), deltaTone),
       this._tile('mdi:chart-bell-curve', shEsc(secs(s.median)), this._t('su_median', { n: Math.max(s.runs.length - 1, 0) }), ''),
@@ -198,17 +199,24 @@ export var SH_INSIGHTS_METHODS = {
     var top = Math.max(...s.integrations.map((i) => i.seconds), 0.01);
     var rows = s.integrations
       .map((i) => {
-        var tone = i.slower ? 'warn' : '';
+        var tone = i.slower && !acked ? 'warn' : '';
         var end = `<div class="subarrow"><div class="dbbar"><span style="width:${Math.max(2, Math.round((i.seconds / top) * 100))}%"></span></div></div><b class="sunum">${shEsc(secs(i.seconds))}</b>${
           i.delta !== null && Math.abs(i.delta) >= 0.5 ? this._inPill(`${i.delta > 0 ? '+' : ''}${secs(i.delta)}`, i.slower ? 'warn' : i.delta < 0 ? 'good' : '') : ''
         }`;
         return this._inRow(i.slower ? 'mdi:speedometer-slow' : 'mdi:puzzle-outline', shEsc(this._integrationName(i.domain)), `<code>${shEsc(i.domain)}</code>${i.median !== null ? ` · ${shEsc(this._t('su_usual', { n: secs(i.median) }))}` : ''}`, tone, end);
       })
       .join('');
-    var slower = s.slower.length ? `<ha-card class="note warn"><ha-icon icon="mdi:speedometer-slow"></ha-icon>${shEsc(this._t('su_slower', { names: s.slower.map((d) => this._integrationName(d)).join(', ') }))}</ha-card>` : '';
+    var names = (list) => list.map((d) => this._integrationName(d)).join(', ');
+    // Slower integrations: acknowledged, they stay listed without a warning until the next start
+    var slower = s.slower.length
+      ? `<ha-card class="note warn suack"><ha-icon icon="mdi:speedometer-slow"></ha-icon><span class="grow">${shEsc(this._t('su_slower', { names: names(s.slower) }))}</span>${this._button('su_ack', 'mdi:check', this._t('su_ack'), { quiet: true, busy: this._busy.su_ack })}</ha-card>`
+      : acked
+        ? `<ha-card class="note suack"><ha-icon icon="mdi:check-circle-outline"></ha-icon><span class="grow">${shEsc(this._t('su_acked', { names: names(s.acknowledged) }))}</span></ha-card>`
+        : '';
+    var rule = this._t('su_rule', { seconds: (s.slower_seconds ?? 1).toLocaleString(this._hass?.language), percent: s.slower_percent ?? 30 });
     return `<div class="tiles">${tiles.join('')}</div>${slower}
       <ha-card class="list"><div class="lhead"><ha-icon icon="mdi:chart-bar"></ha-icon><span class="lname">${shEsc(this._t('su_runs'))}</span><span class="muted">${s.runs.length}</span></div><div class="subars">${bars}</div></ha-card>
-      ${this._scList('mdi:puzzle-outline', this._t('su_integrations'), String(s.integrations.length), rows || this._inRow('mdi:information-outline', '', shEsc(this._t('su_no_timings'))), shEsc(this._t('su_note')))}`;
+      ${this._scList('mdi:puzzle-outline', this._t('su_integrations'), String(s.integrations.length), rows || this._inRow('mdi:information-outline', '', shEsc(this._t('su_no_timings'))), shEsc(`${this._t('su_note')} ${rule}`))}`;
   },
 
   // An integration's name from the translations Home Assistant has loaded, else its domain
@@ -531,6 +539,8 @@ export var SH_INSIGHTS_METHODS = {
         return call(`fw_install:${data.entity}`, { domain: 'update', service: 'install', data: { entity_id: data.entity } }, () => this._inLoad('fw', { type: 'system_hub/firmware' }, 0, true, 'silent'));
       case 'fw_all':
         return this._fwAll();
+      case 'su_ack':
+        return call('su_ack', { type: 'system_hub/startup_ack' }, () => this._load());
       case 'rp_send':
         return this._rpSave(true);
       case 'rp_save':
@@ -587,6 +597,7 @@ SystemHubPanel.STYLE += `
     .subarrow .dbbar { margin-top:0; height:6px; border-radius:3px; }
     .sunum { min-width:56px; text-align:right; font-weight:500; }
     .fcspark { width:80px; height:24px; flex:none; }
+    .suack { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
     .rpgrid { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; }
     .rpform { flex:1 1 520px; min-width:0; display:flex; flex-direction:column; gap:14px; }
     .rphead { display:flex; align-items:center; gap:12px; }

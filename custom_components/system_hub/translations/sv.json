@@ -100,7 +100,8 @@
           "git_sync_other": "Versionshantering: Annat repository",
           "git_sync_remove_repository": "Versionshantering: Ta bort repositories",
           "purge": "Rensning",
-          "report": "Veckorapport"
+          "report": "Veckorapport",
+          "startup": "Uppstart"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "Skickas till dessa aviseringsåtgärder (din telefon, till exempel).",
           "persistent": "Även som beständig avisering i Home Assistant (alltid, utan aviseringsåtgärd).",
           "sections": "En rad per del; en avstängd modul ger ingen rad."
+        }
+      },
+      "startup": {
+        "title": "Uppstart",
+        "description": "När en integration tar längre tid än vanligt att starta pekar flikarna Uppstart och Status och veckorapporten ut den.",
+        "data": {
+          "slower_seconds": "Långsammare med minst",
+          "slower_percent": "Och med minst"
+        },
+        "data_description": {
+          "slower_seconds": "Sekunder över dess vanliga tid (medianen av tidigare starter).",
+          "slower_percent": "Andel av dess vanliga tid: båda måste nås."
         }
       }
     },
@@ -2232,7 +2245,17 @@
         "rp_hint": "En hälsosammanfattning av instansen",
         "rp_content": "Innehåll, del för del",
         "rp_notif": "Förhandsvisning av aviseringen",
-        "rp_part_off": "Dess modul är avstängd"
+        "rp_part_off": "Dess modul är avstängd",
+        "su_ack": "Kvittera",
+        "su_acked": "Sett: {names}. Ingen varning förrän nästa start.",
+        "su_rule": "En integration som är minst {seconds} s och {percent} % långsammare än vanligt pekas ut.",
+        "set_notifications": "Aviseringar",
+        "set_sub": "Moduler, aviseringar och veckorapport",
+        "nt_hint": "Vart varje modul skickar sina aviseringar; ⚙ öppnar dess inställningar.",
+        "nt_persistent": "Beständig avisering",
+        "nt_off": "Aviseringar avstängda",
+        "nt_maintenance": "Ett underhåll pausar dem alla, utom nekade inloggningar från internet.",
+        "nt_paused": "Pausade: ett underhåll pågår (nekade inloggningar från internet aviseras fortfarande)."
       }
     },
     "battery_type": {

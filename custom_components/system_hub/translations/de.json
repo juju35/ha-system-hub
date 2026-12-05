@@ -100,7 +100,8 @@
           "git_sync_other": "Versionierung: Weiteres Repository",
           "git_sync_remove_repository": "Versionierung: Repositorys entfernen",
           "purge": "Bereinigung",
-          "report": "Wochenbericht"
+          "report": "Wochenbericht",
+          "startup": "Start"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "An diese Benachrichtigungsaktionen gesendet (z. B. Ihr Telefon).",
           "persistent": "Auch als dauerhafte Benachrichtigung in Home Assistant (immer, ohne Benachrichtigungsaktion).",
           "sections": "Eine Zeile pro Teil; ein ausgeschaltetes Modul liefert keine Zeile."
+        }
+      },
+      "startup": {
+        "title": "Start",
+        "description": "Braucht eine Integration länger als üblich zum Einrichten, weisen der Start-Tab, der Status-Tab und der Wochenbericht darauf hin.",
+        "data": {
+          "slower_seconds": "Langsamer um mindestens",
+          "slower_percent": "Und um mindestens"
+        },
+        "data_description": {
+          "slower_seconds": "Sekunden über ihrer üblichen Zeit (Median der vorherigen Starts).",
+          "slower_percent": "Anteil ihrer üblichen Zeit: beides muss erreicht sein."
         }
       }
     },
@@ -2232,7 +2245,17 @@
         "rp_hint": "Eine Gesundheitsübersicht der Instanz",
         "rp_content": "Inhalt, Teil für Teil",
         "rp_notif": "Vorschau der Benachrichtigung",
-        "rp_part_off": "Sein Modul ist aus"
+        "rp_part_off": "Sein Modul ist aus",
+        "su_ack": "Bestätigen",
+        "su_acked": "Gesehen: {names}. Keine Warnung bis zum nächsten Start.",
+        "su_rule": "Eine Integration, die mindestens {seconds} s und {percent} % langsamer als üblich ist, wird markiert.",
+        "set_notifications": "Benachrichtigungen",
+        "set_sub": "Module, Benachrichtigungen und Wochenbericht",
+        "nt_hint": "Wohin jedes Modul seine Benachrichtigungen sendet; ⚙ öffnet seine Einstellungen.",
+        "nt_persistent": "Dauerhafte Benachrichtigung",
+        "nt_off": "Benachrichtigungen aus",
+        "nt_maintenance": "Eine Wartung pausiert sie alle, außer abgelehnten Anmeldungen aus dem Internet.",
+        "nt_paused": "Pausiert: Eine Wartung läuft (abgelehnte Anmeldungen aus dem Internet werden weiter gemeldet)."
       }
     },
     "battery_type": {

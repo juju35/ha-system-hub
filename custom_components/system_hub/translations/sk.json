@@ -100,7 +100,8 @@
           "git_sync_other": "Verziovanie: Iný repozitár",
           "git_sync_remove_repository": "Verziovanie: Odstrániť repozitáre",
           "purge": "Čistenie",
-          "report": "Týždenný prehľad"
+          "report": "Týždenný prehľad",
+          "startup": "Spustenie"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "Posielané týmto akciám upozornenia (napríklad do vášho telefónu).",
           "persistent": "Aj ako trvalé upozornenie v Home Assistant (vždy, bez akcie upozornenia).",
           "sections": "Jeden riadok na časť; vypnutý modul riadok nedáva."
+        }
+      },
+      "startup": {
+        "title": "Spustenie",
+        "description": "Keď sa integrácia nastavuje dlhšie ako zvyčajne, karty Spustenie a Stav a týždenný prehľad ju označia.",
+        "data": {
+          "slower_seconds": "Pomalšia aspoň o",
+          "slower_percent": "A aspoň o"
+        },
+        "data_description": {
+          "slower_seconds": "Sekundy nad jej zvyčajným časom (medián predchádzajúcich spustení).",
+          "slower_percent": "Podiel jej zvyčajného času: musia byť dosiahnuté oba."
         }
       }
     },
@@ -2232,7 +2245,17 @@
         "rp_hint": "Súhrn stavu inštancie",
         "rp_content": "Obsah, časť po časti",
         "rp_notif": "Ukážka upozornenia",
-        "rp_part_off": "Jeho modul je vypnutý"
+        "rp_part_off": "Jeho modul je vypnutý",
+        "su_ack": "Potvrdiť",
+        "su_acked": "Videné: {names}. Bez upozornenia do ďalšieho spustenia.",
+        "su_rule": "Označí sa integrácia pomalšia ako zvyčajne aspoň o {seconds} s a {percent} %.",
+        "set_notifications": "Upozornenia",
+        "set_sub": "Moduly, upozornenia a týždenný prehľad",
+        "nt_hint": "Kam každý modul posiela upozornenia; ⚙ otvorí jeho nastavenia.",
+        "nt_persistent": "Trvalé upozornenie",
+        "nt_off": "Upozornenia vypnuté",
+        "nt_maintenance": "Údržba ich všetky pozastaví, okrem odmietnutých prihlásení z internetu.",
+        "nt_paused": "Pozastavené: prebieha údržba (odmietnuté prihlásenia z internetu sa stále hlásia)."
       }
     },
     "battery_type": {

@@ -21,6 +21,7 @@ from homeassistant.helpers.selector import (
 )
 
 from . import report as report_module
+from . import startup as startup_module
 from .automations import flow as automations_flow
 from .batteries import flow as batteries_flow
 from .batteries import importer as batteries_importer
@@ -47,6 +48,7 @@ from .const import (
     MODULE_PURGE,
     MODULE_SECURITY,
     MODULE_SILENT,
+    MODULE_STARTUP,
     MODULE_WATCHDOG,
     MODULES,
 )
@@ -227,6 +229,8 @@ class SystemHubOptionsFlow(OptionsFlow):
             menu.append("containers")
         if MODULE_DATABASE in modules:
             menu.append("database")
+        if MODULE_STARTUP in modules:
+            menu.append("startup")
         if MODULE_SECURITY in modules:
             menu.append("security")
         if MODULE_LOGS in modules:
@@ -600,6 +604,33 @@ class SystemHubOptionsFlow(OptionsFlow):
             return self._save(**{MODULE_AUTOMATIONS: automations_flow.settings_options(user_input)})
         schema = automations_flow.settings_schema(self._module(MODULE_AUTOMATIONS))
         return self.async_show_form(step_id="automations", data_schema=schema)
+
+    # Startup
+
+    async def async_step_startup(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """How much slower than usual an integration is pointed at."""
+        if user_input is not None:
+            return self._save(**{MODULE_STARTUP: startup_module.settings(user_input)})
+        chosen = startup_module.settings(self._module(MODULE_STARTUP))
+        schema = vol.Schema(
+            {
+                vol.Required(startup_module.CONF_SLOWER_SECONDS, default=chosen[startup_module.CONF_SLOWER_SECONDS]): (
+                    NumberSelector(
+                        NumberSelectorConfig(
+                            min=0.1, max=600, step=0.1, mode=NumberSelectorMode.BOX, unit_of_measurement="s"
+                        )
+                    )
+                ),
+                vol.Required(startup_module.CONF_SLOWER_PERCENT, default=chosen[startup_module.CONF_SLOWER_PERCENT]): (
+                    NumberSelector(
+                        NumberSelectorConfig(
+                            min=0, max=1000, step=5, mode=NumberSelectorMode.BOX, unit_of_measurement="%"
+                        )
+                    )
+                ),
+            }
+        )
+        return self.async_show_form(step_id="startup", data_schema=schema)
 
     # Backups
 

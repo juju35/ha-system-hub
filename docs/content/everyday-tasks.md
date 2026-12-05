@@ -96,7 +96,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 ## Get a weekly health report on your phone
 
-1. Open **Settings** and scroll to **Weekly report**, under the modules.
+1. Open **Settings → Weekly report**.
 2. Turn it on, pick the day and the time, and your phone in **Notify actions**.
 3. Tick the parts to include: each tile shows what it says now, and the notification on the right follows.
 4. Click **Send a preview** to get it now, then **Save**.
@@ -118,6 +118,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 1. Open **System → Startup**: the last starts, and the integrations the slowest first.
 2. An integration flagged **slower than usual** after an update is the one to look at (its issues, its options).
+3. Seen it and nothing to fix? **Acknowledge**: no warning until the next start. Too many alerts or too few: set the thresholds in **Settings → Startup ⚙** (1 s and 30 % by default).
 
 > [!EXAMPLE]
 > Starts used to take 40 s, the last one took 95 s: **Slower than usual: Tuya**. The Tuya integration took 50 s alone, right after its update.

@@ -1110,6 +1110,7 @@ export class SystemHubPanel extends HTMLElement {
 
   // The sub-tabs of the group shown, when it has more than one module turned on
   _subtabs() {
+    if (this._tab === 'settings' && this._state?.loaded) return this._setSubtabs();
     var subs = this._state?.loaded ? this._groupTabs(shGroupOf(this._tab)) : [];
     if (subs.length < 2) return '';
     return `<nav class="subtabs" role="tablist" aria-label="${shEsc(this._groupName(shGroupOf(this._tab)))}">${subs
@@ -3504,7 +3505,16 @@ export class SystemHubPanel extends HTMLElement {
   _settings() {
     var modules = this._draft.modules || this._state.modules || [];
     var changed = Boolean(this._draft.modules || this._draft.tabs || this._draft.hide_header || this._draft.shortcuts || this._draft.buttons);
-    return `${this._settingsModules(modules)}${this._rpSettings()}
+    var view = this._setView || 'modules';
+    var body =
+      view === 'notifications'
+        ? this._ntSettings()
+        : view === 'report'
+          ? this._rpSettings()
+          : view === 'display'
+            ? `<ha-card class="block cfg"><div class="cfggrid">${this._settingsDisplay()}</div></ha-card>`
+            : this._settingsModules(modules);
+    return `${body}
       ${
         changed || this._busy.save
           ? `<div class="savebar" role="region" aria-label="${shEsc(this._t('unsaved'))}"><span class="grow">${shEsc(this._t('unsaved'))}</span>
@@ -3593,8 +3603,8 @@ export class SystemHubPanel extends HTMLElement {
     var button = ev.target.closest?.('[data-action]');
     if (!button || button.disabled) return;
     var action = button.dataset.action;
-    if (/^(mt|rf|ai|fw|rp)_/.test(action) && this._inClick(button, action) !== false) return;
-    if ((action.startsWith('cfg_') || action.startsWith('open_settings')) && this._cfgClick(button)) return;
+    if (/^(mt|rf|ai|fw|rp|su)_/.test(action) && this._inClick(button, action) !== false) return;
+    if ((action.startsWith('cfg_') || action.startsWith('open_settings') || action === 'set_view') && this._cfgClick(button)) return;
     if (action.startsWith('pk_') || action === 'pg_remove') return this._pkClick(button, action);
     if (action.startsWith('sc_')) {
       var handled = this._scClick(button, action);

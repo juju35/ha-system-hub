@@ -100,7 +100,8 @@
           "git_sync_other": "Versionering: Andet repository",
           "git_sync_remove_repository": "Versionering: Fjern repositories",
           "purge": "Oprydning",
-          "report": "Ugerapport"
+          "report": "Ugerapport",
+          "startup": "Opstart"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "Sendes til disse notifikationshandlinger (din telefon, f.eks.).",
           "persistent": "Også som vedvarende notifikation i Home Assistant (altid, uden notifikationshandling).",
           "sections": "Én linje pr. del; et slået fra modul giver ingen linje."
+        }
+      },
+      "startup": {
+        "title": "Opstart",
+        "description": "Når en integration er længere tid end normalt om at starte, udpeger fanerne Opstart og Status og ugerapporten den.",
+        "data": {
+          "slower_seconds": "Langsommere med mindst",
+          "slower_percent": "Og med mindst"
+        },
+        "data_description": {
+          "slower_seconds": "Sekunder over dens normale tid (medianen af de forrige starter).",
+          "slower_percent": "Andel af dens normale tid: begge skal nås."
         }
       }
     },
@@ -2232,7 +2245,17 @@
         "rp_hint": "Et sundhedsoverblik over instansen",
         "rp_content": "Indhold, del for del",
         "rp_notif": "Forhåndsvisning af notifikationen",
-        "rp_part_off": "Dets modul er slået fra"
+        "rp_part_off": "Dets modul er slået fra",
+        "su_ack": "Kvittér",
+        "su_acked": "Set: {names}. Ingen advarsel før næste start.",
+        "su_rule": "En integration, der er mindst {seconds} s og {percent} % langsommere end normalt, udpeges.",
+        "set_notifications": "Notifikationer",
+        "set_sub": "Moduler, notifikationer og ugerapport",
+        "nt_hint": "Hvor hvert modul sender sine notifikationer; ⚙ åbner dets indstillinger.",
+        "nt_persistent": "Vedvarende notifikation",
+        "nt_off": "Notifikationer slået fra",
+        "nt_maintenance": "En vedligeholdelse sætter dem alle på pause, undtagen afviste logins fra internettet.",
+        "nt_paused": "På pause: en vedligeholdelse er i gang (afviste logins fra internettet meldes stadig)."
       }
     },
     "battery_type": {

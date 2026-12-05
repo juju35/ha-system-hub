@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.22.0 - 2026-12-06
+
+### Features
+- **Settings**: four sub-tabs, as in the mockups — **Modules**, **Notifications** (where each module sends its notifications, with its settings in place), **Weekly report** and **Display**.
+- **Startup**: **Acknowledge** on the slower integrations' warning: they stay listed without a warning (on the tab, the Status tab and in the weekly report) until the next start. The thresholds are set in **Settings → Startup ⚙** (slower by at least 1 s and 30 % by default), and shown under the list.
+
 ## 3.21.1 - 2026-12-05
 
 ### Fixes

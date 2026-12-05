@@ -94,6 +94,36 @@ test('startup tab: the last start against the usual, the starts, the slowest int
   assert.equal(area[0], 'warn');
   assert.equal(area[1], '48 s');
   assert.match(panel({ startup: { ...startup, last: null, runs: [] } }, 'startup')._content(), /No start recorded yet/);
+  // The rule shown with the thresholds set, and Acknowledge
+  assert.match(html, /at least 1 s and 30 % slower/);
+  assert.match(html, /data-action="su_ack"/);
+});
+
+test('startup tab: acknowledged, no warning until the next start', async () => {
+  const startup = {
+    runs: [{ at: '2026-12-05T08:00:00Z', duration: 48, version: '2026.12.0' }],
+    last: { at: '2026-12-05T08:00:00Z', duration: 48, version: '2026.12.0' },
+    median: 41,
+    delta: 7,
+    integrations: [{ domain: 'matter', seconds: 11.2, median: 7.1, delta: 4.1, slower: true }],
+    slower: [],
+    acknowledged: ['matter'],
+    slower_seconds: 2,
+    slower_percent: 50,
+  };
+  const calls = [];
+  const p = panel({ modules: ['startup'], startup }, 'startup', calls);
+  const html = p._content();
+  assert.match(html, /Seen: matter\. No warning until the next start/);
+  assert.doesNotMatch(html, /data-action="su_ack"/);
+  assert.match(html, /at least 2 s and 50 % slower/);
+  assert.equal(p._stArea('startup')[0], 'good');
+  // Acknowledge sends its command, then reads the state again
+  const q = panel({ modules: ['startup'], startup: { ...startup, slower: ['matter'], acknowledged: [] } }, 'startup', calls);
+  q._render = () => {};
+  q._load = async () => calls.push({ load: true });
+  await q._inClick({ dataset: {} }, 'su_ack');
+  assert.deepEqual(plain(calls.slice(-2)), [{ type: 'system_hub/startup_ack' }, { load: true }]);
 });
 
 test('maintenance: the band over every tab, +1 h and End; the form on Status', async () => {
@@ -294,6 +324,7 @@ test('settings: the weekly report section, edited then saved, and its preview', 
   };
   p._render = () => {};
   p._toast = (m) => calls.push({ toast: m });
+  p._setView = 'report';
   p._settings();
   await tick();
   let html = p._settings();
@@ -318,4 +349,38 @@ test('settings: the weekly report section, edited then saved, and its preview', 
   const saved = plain(calls.filter((c) => c.type === 'system_hub/report_save').at(-1));
   assert.equal(saved.send, false);
   assert.deepEqual(plain(calls.filter((c) => c.toast).map((c) => c.toast)), ['Report sent', 'Saved']);
+});
+
+test('settings: four sub-tabs, as the mockups; Notifications lists where each module sends its notifications', async () => {
+  const calls = [];
+  const p = panel({ modules: ['security', 'batteries'], tabs: [] }, 'settings', calls);
+  p._render = () => {};
+  const tabs = p._subtabs();
+  assert.deepEqual([...tabs.matchAll(/data-view="(\w+)"/g)].map((m) => m[1]), ['modules', 'notifications', 'report', 'display']);
+  assert.match(tabs, /data-view="modules" aria-selected="true"/);
+  // Modules first, without Display (its own sub-tab now)
+  assert.match(p._settings(), /Modules and tabs/);
+  assert.doesNotMatch(p._settings(), /data-action="hide_header"/);
+  p._answers = {
+    'system_hub/notifications': {
+      maintenance: true,
+      modules: [
+        { module: 'security', on: true, services: ['notify.mobile_app_phone'], persistent: true },
+        { module: 'batteries', on: false, services: [], persistent: false },
+        { module: 'report', on: true, services: [], persistent: true },
+      ],
+    },
+  };
+  p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'set_view', view: 'notifications' } } : null) } });
+  assert.equal(p._setView, 'notifications');
+  p._settings();
+  await tick();
+  const html = p._settings();
+  assert.match(html, /mobile_app_phone/);
+  assert.match(html, /Notifications off/);
+  assert.match(html, /Paused now/);
+  assert.match(html, /data-action="cfg_toggle" data-module="security"/);
+  assert.match(html, /data-action="set_view" data-view="report"/);
+  p._setView = 'display';
+  assert.match(p._settings(), /data-action="hide_header"/);
 });

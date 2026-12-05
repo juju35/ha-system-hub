@@ -150,14 +150,17 @@ Each module has its own device (**System Hub Sentinel**, **System Hub Updates**�
 
 ### Settings tab
 
-- **Modules**: a switch per module, a handle ═ (or ↑ ↓) to order the groups and the tabs — the first one opens by default — then **Save** or **Discard**
-- **Weekly report**: its own section under the modules — the [weekly report](#weekly-report)'s settings, each part with what it says now, and the notification as it would read, then **Send a preview** and **Save**
-- **⚙ on a module**: opens its settings in place (Home Assistant's own forms, with the same checks as the integration's options), with its further steps: power cycles, battery types, the Git repository…
+Four sub-tabs:
+
+- **Modules**: a switch per module, a handle ═ (or ↑ ↓) to order the groups and the tabs — the first one opens by default — then **Save** or **Discard**. The **⚙** on a module opens its settings in place (Home Assistant's own forms, with the same checks as the integration's options), with its further steps: power cycles, battery types, the Git repository…
+- **Notifications**: where each module turned on sends its notifications (Security, Containers, Sentinel, Batteries, Versioning, the weekly report) — its notify actions and the persistent notification, or off — each with its **⚙** in place; a maintenance pauses them all but for refused logins from the Internet
+- **Weekly report**: the [weekly report](#weekly-report)'s settings, each part with what it says now, and the notification as it would read, then **Send a preview** and **Save**
 - **Display**: **Hide the top bar** (for everyone or for non-admins only), the **Shortcuts** next to the restart buttons (File editor, Marketplace and Settings by default; also Integrations, Logs and Developer tools) and the **Buttons** shown (Reload configuration, Restart, Reboot the host)
 
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-settings.png" alt="Settings tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-settings-dark.png" alt="Settings tab, dark theme" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-settings-notifications.png" alt="Settings tab, Notifications" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-settings-notifications-dark.png" alt="Settings tab, Notifications, dark theme" width="400"> |
 
 <details>
 <summary>Each module's settings</summary>
@@ -344,9 +347,10 @@ The **Startup** tab measures each start of Home Assistant: the time from its pro
 
 - Tiles: the last start, the usual one (median of the starts before), the difference, the version at the last start
 - **Last starts**: a bar per start, the last one highlighted
-- **Integrations, the slowest first**: each with its time and its usual time; one at least 1 s and 30 % slower than usual is flagged, so a slowdown after an update shows at once
+- **Integrations, the slowest first**: each with its time and its usual time; one at least 1 s **and** 30 % slower than usual is flagged (on the tab, the Status tab and in the weekly report), so a slowdown after an update shows at once
+- **Acknowledge**: the flagged integrations stay listed without a warning, until the next start
 
-Turned on (or System Hub added) after a start, that start is kept without its duration. No settings, no entities.
+The two thresholds are set in **Settings → Startup ⚙** (**Slower by at least**, 1 s by default; **And by at least**, 30 %). Turned on (or System Hub added) after a start, that start is kept without its duration. No entities.
 
 ### Security
 
@@ -773,7 +777,7 @@ During works or a migration, the maintenance mode pauses for a while System Hub'
 
 ## Weekly report
 
-A health summary sent once a week, set in the **Weekly report** section of the **Settings** tab (off by default): the day and time (Sunday 19:00), the notify actions and/or a persistent notification, **Skip when everything is fine**, and the parts to include, each tile showing what it says now — updates, backups, batteries, refused logins, disk forecast, startup, cleanup, inactive automations, containers, Sentinel, firmware. One line per part, each with its level (🔴 🟠 🟢); a module turned off leaves its line out. Never sent during a maintenance. Beside the settings, the notification as it would read with the parts ticked. **Send a preview** sends it now with the settings on screen, saved or not (the action `system_hub.report_send` sends it with the settings saved); **Save** applies them without reloading System Hub.
+A health summary sent once a week, set in **Settings → Weekly report** (off by default): the day and time (Sunday 19:00), the notify actions and/or a persistent notification, **Skip when everything is fine**, and the parts to include, each tile showing what it says now — updates, backups, batteries, refused logins, disk forecast, startup, cleanup, inactive automations, containers, Sentinel, firmware. One line per part, each with its level (🔴 🟠 🟢); a module turned off leaves its line out. Never sent during a maintenance. Beside the settings, the notification as it would read with the parts ticked. **Send a preview** sends it now with the settings on screen, saved or not (the action `system_hub.report_send` sends it with the settings saved); **Save** applies them without reloading System Hub.
 
 ```text
 System Hub weekly report · 2026-12-06

@@ -208,6 +208,33 @@ def test_startup_summary() -> None:
     assert result["integrations"][2]["median"] is None
     assert result["slower"] == ["matter"]
     assert startup.summary([])["last"] is None
+    # Thresholds raised: +4.2 s is not 5 s over
+    assert startup.summary(runs, {"slower_seconds": 5})["slower"] == []
+    assert startup.summary(runs, {"slower_percent": 70})["slower"] == []
+    assert startup.settings({"slower_seconds": "x", "slower_percent": -3}) == {
+        "slower_seconds": 1.0,
+        "slower_percent": 0,
+    }
+    # Acknowledged: still listed, no longer a warning; a newer start warns again
+    acked = startup.summary(runs, None, runs[-1]["at"])
+    assert acked["slower"] == []
+    assert acked["acknowledged"] == ["matter"]
+    assert startup.summary(runs, None, runs[-2]["at"])["slower"] == ["matter"]
+
+
+async def test_startup_acknowledged_and_set(hass: HomeAssistant, hass_ws_client, hass_storage: dict) -> None:
+    run = {"at": "2026-12-05T08:00:00+00:00", "duration": 60.0, "version": "2026.12.0", "timings": {"zha": 9.0}}
+    before = [{**run, "at": f"2026-12-0{i}T08:00:00+00:00", "duration": 40.0, "timings": {"zha": 3.0}} for i in (1, 2)]
+    entry = await _setup(hass, ["startup"], startup={"slower_seconds": 2, "slower_percent": 50})
+    entry.runtime_data.startup.runs = [*before, run]
+    state = entry.runtime_data.startup.state()
+    assert state["slower"] == ["zha"]
+    assert (state["slower_seconds"], state["slower_percent"]) == (2.0, 50)
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/startup_ack"})
+    assert response["result"]["slower"] == []
+    assert response["result"]["acknowledged"] == ["zha"]
+    await hass.async_block_till_done()
+    assert hass_storage["system_hub.startup"]["data"]["acknowledged"] == run["at"]
 
 
 async def test_startup_recorded_once_per_run(hass: HomeAssistant, hass_ws_client, hass_storage: dict) -> None:
@@ -656,3 +683,22 @@ async def test_startup_recorded_again_once_added_back(hass: HomeAssistant) -> No
     hass.data.setdefault(DOMAIN, {})[startup.DATA_KEY] = True
     await startup.async_remove(hass)
     assert startup.DATA_KEY not in hass.data[DOMAIN]
+
+
+async def test_notifications_command(hass: HomeAssistant, hass_ws_client) -> None:
+    """Settings → Notifications: where each module turned on sends its notifications, the report last."""
+    await _setup(
+        hass,
+        ["security", "batteries", "containers"],
+        security={"notify": True, "notify_services": ["notify.mobile_app_phone"]},
+        containers={"notify": False},
+        batteries={"notify_services": ["notify.mobile_app_tablet"]},
+    )
+    result = (await _ws(hass, hass_ws_client, {"type": "system_hub/notifications"}))["result"]
+    assert result["maintenance"] is False
+    assert result["modules"] == [
+        {"module": "security", "on": True, "services": ["notify.mobile_app_phone"], "persistent": True},
+        {"module": "containers", "on": False, "services": [], "persistent": False},
+        {"module": "batteries", "on": True, "services": ["notify.mobile_app_tablet"], "persistent": True},
+        {"module": "report", "on": False, "services": [], "persistent": True},
+    ]

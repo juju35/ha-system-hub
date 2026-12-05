@@ -100,7 +100,8 @@
           "git_sync_other": "Verziókezelés: Másik tároló",
           "git_sync_remove_repository": "Verziókezelés: Tárolók eltávolítása",
           "purge": "Takarítás",
-          "report": "Heti jelentés"
+          "report": "Heti jelentés",
+          "startup": "Indulás"
         }
       },
       "modules": {
@@ -537,6 +538,18 @@
           "notify_services": "Ezekre az értesítési műveletekre küldi (például a telefonjára).",
           "persistent": "Tartós értesítésként is a Home Assistantben (mindig, értesítési művelet nélkül).",
           "sections": "Részenként egy sor; a kikapcsolt modul nem ad sort."
+        }
+      },
+      "startup": {
+        "title": "Indulás",
+        "description": "Ha egy integráció a szokásosnál lassabban áll be, az Indulás és az Állapot lap, valamint a heti jelentés jelzi.",
+        "data": {
+          "slower_seconds": "Lassabb legalább",
+          "slower_percent": "És legalább"
+        },
+        "data_description": {
+          "slower_seconds": "Másodperc a szokásos ideje felett (a korábbi indulások mediánja).",
+          "slower_percent": "A szokásos idejének aránya: mindkettőnek teljesülnie kell."
         }
       }
     },
@@ -2232,7 +2245,17 @@
         "rp_hint": "A példány állapotának összefoglalója",
         "rp_content": "Tartalom, részenként",
         "rp_notif": "Az értesítés előnézete",
-        "rp_part_off": "A modulja ki van kapcsolva"
+        "rp_part_off": "A modulja ki van kapcsolva",
+        "su_ack": "Nyugtázás",
+        "su_acked": "Látva: {names}. Nincs figyelmeztetés a következő indulásig.",
+        "su_rule": "Jelölve az az integráció, amely legalább {seconds} s-mal és {percent} %-kal lassabb a szokásosnál.",
+        "set_notifications": "Értesítések",
+        "set_sub": "Modulok, értesítések és heti jelentés",
+        "nt_hint": "Hová küldi az egyes modulok értesítéseit; a ⚙ megnyitja a beállításait.",
+        "nt_persistent": "Állandó értesítés",
+        "nt_off": "Értesítések kikapcsolva",
+        "nt_maintenance": "A karbantartás mindet szünetelteti, kivéve az internetről elutasított bejelentkezéseket.",
+        "nt_paused": "Szünetel: karbantartás zajlik (az internetről elutasított bejelentkezésekről továbbra is értesítés megy)."
       }
     },
     "battery_type": {

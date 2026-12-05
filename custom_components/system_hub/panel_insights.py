@@ -13,7 +13,19 @@ from homeassistant.core import HomeAssistant, callback
 from . import maintenance as maintenance_module
 from . import report as report_module
 from .automations.inactive import CONF_IGNORED_INACTIVE
-from .const import DOMAIN, MODULE_AUTOMATIONS, MODULE_MARKETPLACE, MODULE_ORPHANS, MODULE_SILENT
+from .const import (
+    DOMAIN,
+    MODULE_AUTOMATIONS,
+    MODULE_BATTERIES,
+    MODULE_CONTAINERS,
+    MODULE_GIT_SYNC,
+    MODULE_MARKETPLACE,
+    MODULE_ORPHANS,
+    MODULE_SECURITY,
+    MODULE_SILENT,
+    MODULE_STARTUP,
+    MODULE_WATCHDOG,
+)
 from .marketplace.breaking import async_breaking_changes
 from .orphans.broken import async_broken_references
 from .orphans.const import CONF_IGNORED_REFERENCES
@@ -263,7 +275,75 @@ async def ws_report_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
     connection.send_result(msg["id"], chosen)
 
 
+def notification_targets(entry: ConfigEntry) -> list[dict[str, Any]]:
+    """Where each module turned on sends its notifications (Settings → Notifications): on or off, the notify
+    actions, and whether a persistent notification is made too."""
+    from . import enabled_modules, module_options  # noqa: PLC0415 - avoids a circular import
+
+    modules = enabled_modules(entry)
+    found = []
+    for module, notify_key, persistent in (
+        # A refused login from the Internet, a container down, an integration reloaded, a battery low, a commit
+        (MODULE_SECURITY, "notify", True),
+        (MODULE_CONTAINERS, "notify", True),
+        (MODULE_WATCHDOG, None, True),
+        (MODULE_BATTERIES, None, True),
+        (MODULE_GIT_SYNC, None, False),
+    ):
+        if module not in modules:
+            continue
+        options = module_options(entry, module)
+        if module == MODULE_GIT_SYNC:
+            service = str(options.get("notify_service") or "").strip()
+            services = [service if "." in service else f"notify.{service}"] if service else []
+            on = bool(services)
+        else:
+            services = [str(s) for s in options.get("notify_services") or []]
+            on = bool(options.get(notify_key, True)) if notify_key else True
+        found.append({"module": module, "on": on, "services": services, "persistent": persistent and on})
+    report = report_module.settings(entry.options.get(report_module.CONF_REPORT))
+    found.append(
+        {
+            "module": "report",
+            "on": report[report_module.CONF_ENABLED],
+            "services": report[report_module.CONF_NOTIFY_SERVICES],
+            "persistent": report[report_module.CONF_PERSISTENT] or not report[report_module.CONF_NOTIFY_SERVICES],
+        }
+    )
+    return found
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/notifications"})
+@websocket_api.async_response
+async def ws_notifications(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Where each module sends its notifications, and whether a maintenance pauses them now."""
+    if (entry := _entry(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "System Hub is not loaded")
+        return
+    connection.send_result(
+        msg["id"], {"modules": notification_targets(entry), "maintenance": maintenance_module.active(hass)}
+    )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/startup_ack"})
+@websocket_api.async_response
+async def ws_startup_ack(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The last start's slower integrations acknowledged, until the next start (Startup tab)."""
+    entry = _entry(hass)
+    if entry is None or entry.runtime_data.startup is None:
+        _not_on(connection, msg, MODULE_STARTUP)
+        return
+    await entry.runtime_data.startup.async_acknowledge()
+    connection.send_result(msg["id"], entry.runtime_data.startup.state())
+
+
 COMMANDS = (
+    ws_notifications,
+    ws_startup_ack,
     ws_report,
     ws_report_save,
     ws_breaking_changes,
