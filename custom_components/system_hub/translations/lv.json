@@ -2248,7 +2248,14 @@
         "rp_part_off": "Tā modulis ir izslēgts",
         "su_ack": "Apstiprināt",
         "su_acked": "Redzēts: {names}. Bez brīdinājuma līdz nākamajai palaišanai.",
-        "su_rule": "Tiek norādīta integrācija, kas ir vismaz par {seconds} s un {percent} % lēnāka nekā parasti."
+        "su_rule": "Tiek norādīta integrācija, kas ir vismaz par {seconds} s un {percent} % lēnāka nekā parasti.",
+        "set_notifications": "Paziņojumi",
+        "set_sub": "Moduļi, paziņojumi un iknedēļas atskaite",
+        "nt_hint": "Kur katrs modulis sūta paziņojumus; ⚙ atver tā iestatījumus.",
+        "nt_persistent": "Pastāvīgs paziņojums",
+        "nt_off": "Paziņojumi izslēgti",
+        "nt_maintenance": "Apkope tos visus aptur, izņemot noraidītās pieteikšanās no interneta.",
+        "nt_paused": "Apturēts: notiek apkope (par noraidītām pieteikšanās reizēm no interneta joprojām tiek ziņots)."
       }
     },
     "battery_type": {

@@ -2248,7 +2248,14 @@
         "rp_part_off": "Il suo modulo è disattivato",
         "su_ack": "Conferma",
         "su_acked": "Visto: {names}. Nessun avviso fino al prossimo avvio.",
-        "su_rule": "Viene segnalata un'integrazione più lenta del solito di almeno {seconds} s e del {percent} %."
+        "su_rule": "Viene segnalata un'integrazione più lenta del solito di almeno {seconds} s e del {percent} %.",
+        "set_notifications": "Notifiche",
+        "set_sub": "Moduli, notifiche e rapporto settimanale",
+        "nt_hint": "Dove ogni modulo invia le sue notifiche; ⚙ apre le sue impostazioni.",
+        "nt_persistent": "Notifica persistente",
+        "nt_off": "Notifiche disattivate",
+        "nt_maintenance": "Una manutenzione le mette tutte in pausa, tranne gli accessi rifiutati da Internet.",
+        "nt_paused": "In pausa: è in corso una manutenzione (gli accessi rifiutati da Internet sono ancora notificati)."
       }
     },
     "battery_type": {

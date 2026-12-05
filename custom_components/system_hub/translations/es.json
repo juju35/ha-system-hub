@@ -2248,7 +2248,14 @@
         "rp_part_off": "Su módulo está desactivado",
         "su_ack": "Confirmar",
         "su_acked": "Visto: {names}. Sin aviso hasta el próximo arranque.",
-        "su_rule": "Se señala una integración al menos {seconds} s y un {percent} % más lenta de lo habitual."
+        "su_rule": "Se señala una integración al menos {seconds} s y un {percent} % más lenta de lo habitual.",
+        "set_notifications": "Notificaciones",
+        "set_sub": "Módulos, notificaciones e informe semanal",
+        "nt_hint": "Adónde envía cada módulo sus notificaciones; ⚙ abre sus ajustes.",
+        "nt_persistent": "Notificación persistente",
+        "nt_off": "Notificaciones desactivadas",
+        "nt_maintenance": "Un mantenimiento las pausa todas, salvo los inicios de sesión rechazados desde Internet.",
+        "nt_paused": "En pausa: hay un mantenimiento en curso (los inicios de sesión rechazados desde Internet se siguen notificando)."
       }
     },
     "battery_type": {

@@ -96,7 +96,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 ## Get a weekly health report on your phone
 
-1. Open **Settings** and scroll to **Weekly report**, under the modules.
+1. Open **Settings → Weekly report**.
 2. Turn it on, pick the day and the time, and your phone in **Notify actions**.
 3. Tick the parts to include: each tile shows what it says now, and the notification on the right follows.
 4. Click **Send a preview** to get it now, then **Save**.

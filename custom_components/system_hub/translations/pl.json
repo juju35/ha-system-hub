@@ -2248,7 +2248,14 @@
         "rp_part_off": "Jego moduł jest wyłączony",
         "su_ack": "Potwierdź",
         "su_acked": "Widziano: {names}. Bez ostrzeżeń do następnego uruchomienia.",
-        "su_rule": "Wskazywana jest integracja wolniejsza niż zwykle o co najmniej {seconds} s i {percent} %."
+        "su_rule": "Wskazywana jest integracja wolniejsza niż zwykle o co najmniej {seconds} s i {percent} %.",
+        "set_notifications": "Powiadomienia",
+        "set_sub": "Moduły, powiadomienia i raport tygodniowy",
+        "nt_hint": "Dokąd każdy moduł wysyła powiadomienia; ⚙ otwiera jego ustawienia.",
+        "nt_persistent": "Powiadomienie trwałe",
+        "nt_off": "Powiadomienia wyłączone",
+        "nt_maintenance": "Konserwacja wstrzymuje je wszystkie, poza odrzuconymi logowaniami z internetu.",
+        "nt_paused": "Wstrzymane: trwa konserwacja (odrzucone logowania z internetu są nadal zgłaszane)."
       }
     },
     "battery_type": {

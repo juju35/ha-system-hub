@@ -683,3 +683,22 @@ async def test_startup_recorded_again_once_added_back(hass: HomeAssistant) -> No
     hass.data.setdefault(DOMAIN, {})[startup.DATA_KEY] = True
     await startup.async_remove(hass)
     assert startup.DATA_KEY not in hass.data[DOMAIN]
+
+
+async def test_notifications_command(hass: HomeAssistant, hass_ws_client) -> None:
+    """Settings → Notifications: where each module turned on sends its notifications, the report last."""
+    await _setup(
+        hass,
+        ["security", "batteries", "containers"],
+        security={"notify": True, "notify_services": ["notify.mobile_app_phone"]},
+        containers={"notify": False},
+        batteries={"notify_services": ["notify.mobile_app_tablet"]},
+    )
+    result = (await _ws(hass, hass_ws_client, {"type": "system_hub/notifications"}))["result"]
+    assert result["maintenance"] is False
+    assert result["modules"] == [
+        {"module": "security", "on": True, "services": ["notify.mobile_app_phone"], "persistent": True},
+        {"module": "containers", "on": False, "services": [], "persistent": False},
+        {"module": "batteries", "on": True, "services": ["notify.mobile_app_tablet"], "persistent": True},
+        {"module": "report", "on": False, "services": [], "persistent": True},
+    ]

@@ -2248,7 +2248,14 @@
         "rp_part_off": "Its module is off",
         "su_ack": "Acknowledge",
         "su_acked": "Seen: {names}. No warning until the next start.",
-        "su_rule": "An integration at least {seconds} s and {percent} % slower than usual is pointed at."
+        "su_rule": "An integration at least {seconds} s and {percent} % slower than usual is pointed at.",
+        "set_notifications": "Notifications",
+        "set_sub": "Modules, notifications and weekly report",
+        "nt_hint": "Where each module sends its notifications; ⚙ opens its settings.",
+        "nt_persistent": "Persistent notification",
+        "nt_off": "Notifications off",
+        "nt_maintenance": "A maintenance pauses them all, but for refused logins from the Internet.",
+        "nt_paused": "Paused now: a maintenance is on (refused logins from the Internet are still notified)."
       }
     },
     "battery_type": {

@@ -324,6 +324,7 @@ test('settings: the weekly report section, edited then saved, and its preview', 
   };
   p._render = () => {};
   p._toast = (m) => calls.push({ toast: m });
+  p._setView = 'report';
   p._settings();
   await tick();
   let html = p._settings();
@@ -348,4 +349,38 @@ test('settings: the weekly report section, edited then saved, and its preview', 
   const saved = plain(calls.filter((c) => c.type === 'system_hub/report_save').at(-1));
   assert.equal(saved.send, false);
   assert.deepEqual(plain(calls.filter((c) => c.toast).map((c) => c.toast)), ['Report sent', 'Saved']);
+});
+
+test('settings: four sub-tabs, as the mockups; Notifications lists where each module sends its notifications', async () => {
+  const calls = [];
+  const p = panel({ modules: ['security', 'batteries'], tabs: [] }, 'settings', calls);
+  p._render = () => {};
+  const tabs = p._subtabs();
+  assert.deepEqual([...tabs.matchAll(/data-view="(\w+)"/g)].map((m) => m[1]), ['modules', 'notifications', 'report', 'display']);
+  assert.match(tabs, /data-view="modules" aria-selected="true"/);
+  // Modules first, without Display (its own sub-tab now)
+  assert.match(p._settings(), /Modules and tabs/);
+  assert.doesNotMatch(p._settings(), /data-action="hide_header"/);
+  p._answers = {
+    'system_hub/notifications': {
+      maintenance: true,
+      modules: [
+        { module: 'security', on: true, services: ['notify.mobile_app_phone'], persistent: true },
+        { module: 'batteries', on: false, services: [], persistent: false },
+        { module: 'report', on: true, services: [], persistent: true },
+      ],
+    },
+  };
+  p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'set_view', view: 'notifications' } } : null) } });
+  assert.equal(p._setView, 'notifications');
+  p._settings();
+  await tick();
+  const html = p._settings();
+  assert.match(html, /mobile_app_phone/);
+  assert.match(html, /Notifications off/);
+  assert.match(html, /Paused now/);
+  assert.match(html, /data-action="cfg_toggle" data-module="security"/);
+  assert.match(html, /data-action="set_view" data-view="report"/);
+  p._setView = 'display';
+  assert.match(p._settings(), /data-action="hide_header"/);
 });

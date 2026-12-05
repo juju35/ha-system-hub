@@ -2248,7 +2248,14 @@
         "rp_part_off": "Dess modul är avstängd",
         "su_ack": "Kvittera",
         "su_acked": "Sett: {names}. Ingen varning förrän nästa start.",
-        "su_rule": "En integration som är minst {seconds} s och {percent} % långsammare än vanligt pekas ut."
+        "su_rule": "En integration som är minst {seconds} s och {percent} % långsammare än vanligt pekas ut.",
+        "set_notifications": "Aviseringar",
+        "set_sub": "Moduler, aviseringar och veckorapport",
+        "nt_hint": "Vart varje modul skickar sina aviseringar; ⚙ öppnar dess inställningar.",
+        "nt_persistent": "Beständig avisering",
+        "nt_off": "Aviseringar avstängda",
+        "nt_maintenance": "Ett underhåll pausar dem alla, utom nekade inloggningar från internet.",
+        "nt_paused": "Pausade: ett underhåll pågår (nekade inloggningar från internet aviseras fortfarande)."
       }
     },
     "battery_type": {

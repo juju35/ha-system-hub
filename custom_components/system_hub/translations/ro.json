@@ -2248,7 +2248,14 @@
         "rp_part_off": "Modulul său este oprit",
         "su_ack": "Confirmă",
         "su_acked": "Văzut: {names}. Fără avertisment până la următoarea pornire.",
-        "su_rule": "Este semnalată o integrare mai lentă decât de obicei cu cel puțin {seconds} s și {percent} %."
+        "su_rule": "Este semnalată o integrare mai lentă decât de obicei cu cel puțin {seconds} s și {percent} %.",
+        "set_notifications": "Notificări",
+        "set_sub": "Module, notificări și raport săptămânal",
+        "nt_hint": "Unde își trimite fiecare modul notificările; ⚙ îi deschide setările.",
+        "nt_persistent": "Notificare persistentă",
+        "nt_off": "Notificări oprite",
+        "nt_maintenance": "O mentenanță le pune pe toate pe pauză, cu excepția autentificărilor refuzate de pe Internet.",
+        "nt_paused": "Pe pauză: o mentenanță este în curs (autentificările refuzate de pe Internet sunt în continuare notificate)."
       }
     },
     "battery_type": {

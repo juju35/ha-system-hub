@@ -2248,7 +2248,14 @@
         "rp_part_off": "Dets modul er slået fra",
         "su_ack": "Kvittér",
         "su_acked": "Set: {names}. Ingen advarsel før næste start.",
-        "su_rule": "En integration, der er mindst {seconds} s og {percent} % langsommere end normalt, udpeges."
+        "su_rule": "En integration, der er mindst {seconds} s og {percent} % langsommere end normalt, udpeges.",
+        "set_notifications": "Notifikationer",
+        "set_sub": "Moduler, notifikationer og ugerapport",
+        "nt_hint": "Hvor hvert modul sender sine notifikationer; ⚙ åbner dets indstillinger.",
+        "nt_persistent": "Vedvarende notifikation",
+        "nt_off": "Notifikationer slået fra",
+        "nt_maintenance": "En vedligeholdelse sætter dem alle på pause, undtagen afviste logins fra internettet.",
+        "nt_paused": "På pause: en vedligeholdelse er i gang (afviste logins fra internettet meldes stadig)."
       }
     },
     "battery_type": {

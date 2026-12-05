@@ -2248,7 +2248,14 @@
         "rp_part_off": "Jeho modul je vypnutý",
         "su_ack": "Potvrdiť",
         "su_acked": "Videné: {names}. Bez upozornenia do ďalšieho spustenia.",
-        "su_rule": "Označí sa integrácia pomalšia ako zvyčajne aspoň o {seconds} s a {percent} %."
+        "su_rule": "Označí sa integrácia pomalšia ako zvyčajne aspoň o {seconds} s a {percent} %.",
+        "set_notifications": "Upozornenia",
+        "set_sub": "Moduly, upozornenia a týždenný prehľad",
+        "nt_hint": "Kam každý modul posiela upozornenia; ⚙ otvorí jeho nastavenia.",
+        "nt_persistent": "Trvalé upozornenie",
+        "nt_off": "Upozornenia vypnuté",
+        "nt_maintenance": "Údržba ich všetky pozastaví, okrem odmietnutých prihlásení z internetu.",
+        "nt_paused": "Pozastavené: prebieha údržba (odmietnuté prihlásenia z internetu sa stále hlásia)."
       }
     },
     "battery_type": {

@@ -2248,7 +2248,14 @@
         "rp_part_off": "Njegov modul je izklopljen",
         "su_ack": "Potrdi",
         "su_acked": "Videno: {names}. Brez opozorila do naslednjega zagona.",
-        "su_rule": "Označena je integracija, ki je vsaj {seconds} s in {percent} % počasnejša kot običajno."
+        "su_rule": "Označena je integracija, ki je vsaj {seconds} s in {percent} % počasnejša kot običajno.",
+        "set_notifications": "Obvestila",
+        "set_sub": "Moduli, obvestila in tedensko poročilo",
+        "nt_hint": "Kam vsak modul pošilja obvestila; ⚙ odpre njegove nastavitve.",
+        "nt_persistent": "Trajno obvestilo",
+        "nt_off": "Obvestila izklopljena",
+        "nt_maintenance": "Vzdrževanje jih vse zaustavi, razen zavrnjenih prijav iz interneta.",
+        "nt_paused": "Zaustavljeno: poteka vzdrževanje (zavrnjene prijave iz interneta se še vedno sporočajo)."
       }
     },
     "battery_type": {

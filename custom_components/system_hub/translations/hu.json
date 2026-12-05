@@ -2248,7 +2248,14 @@
         "rp_part_off": "A modulja ki van kapcsolva",
         "su_ack": "Nyugtázás",
         "su_acked": "Látva: {names}. Nincs figyelmeztetés a következő indulásig.",
-        "su_rule": "Jelölve az az integráció, amely legalább {seconds} s-mal és {percent} %-kal lassabb a szokásosnál."
+        "su_rule": "Jelölve az az integráció, amely legalább {seconds} s-mal és {percent} %-kal lassabb a szokásosnál.",
+        "set_notifications": "Értesítések",
+        "set_sub": "Modulok, értesítések és heti jelentés",
+        "nt_hint": "Hová küldi az egyes modulok értesítéseit; a ⚙ megnyitja a beállításait.",
+        "nt_persistent": "Állandó értesítés",
+        "nt_off": "Értesítések kikapcsolva",
+        "nt_maintenance": "A karbantartás mindet szünetelteti, kivéve az internetről elutasított bejelentkezéseket.",
+        "nt_paused": "Szünetel: karbantartás zajlik (az internetről elutasított bejelentkezésekről továbbra is értesítés megy)."
       }
     },
     "battery_type": {

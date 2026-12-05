@@ -2248,7 +2248,14 @@
         "rp_part_off": "Son module est désactivé",
         "su_ack": "Acquitter",
         "su_acked": "Vu : {names}. Plus d'alerte jusqu'au prochain démarrage.",
-        "su_rule": "Une intégration plus lente que d'habitude d'au moins {seconds} s et {percent} % est signalée."
+        "su_rule": "Une intégration plus lente que d'habitude d'au moins {seconds} s et {percent} % est signalée.",
+        "set_notifications": "Notifications",
+        "set_sub": "Modules, notifications et rapport hebdomadaire",
+        "nt_hint": "Où chaque module envoie ses notifications ; ⚙ ouvre ses réglages.",
+        "nt_persistent": "Notification persistante",
+        "nt_off": "Notifications désactivées",
+        "nt_maintenance": "Une maintenance les met toutes en pause, sauf les connexions refusées depuis Internet.",
+        "nt_paused": "En pause : une maintenance est en cours (les connexions refusées depuis Internet restent notifiées)."
       }
     },
     "battery_type": {

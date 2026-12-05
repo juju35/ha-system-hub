@@ -32,6 +32,6 @@ Before works or a migration, click **Maintenance mode** on the Status tab, give 
 
 ## Settings: one place for everything
 
-Turn modules on or off, drag them to order the tabs (the first opens by default), and open any module's settings with its **⚙**. The **Weekly report** section, under the modules, sets the weekly report with a preview of its notification. Under **Display**: hide the top bar, pick the shortcuts and the restart buttons.
+Four sub-tabs. **Modules**: turn modules on or off, drag them to order the tabs (the first opens by default), and open any module's settings with its **⚙**. **Notifications**: where each module sends its notifications, each with its **⚙**. **Weekly report**: the report's settings with a preview of its notification. **Display**: hide the top bar, pick the shortcuts and the restart buttons.
 
 ![Settings tab](shot:panel-settings|760)

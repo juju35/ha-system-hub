@@ -2248,7 +2248,14 @@
         "rp_part_off": "Sein Modul ist aus",
         "su_ack": "Bestätigen",
         "su_acked": "Gesehen: {names}. Keine Warnung bis zum nächsten Start.",
-        "su_rule": "Eine Integration, die mindestens {seconds} s und {percent} % langsamer als üblich ist, wird markiert."
+        "su_rule": "Eine Integration, die mindestens {seconds} s und {percent} % langsamer als üblich ist, wird markiert.",
+        "set_notifications": "Benachrichtigungen",
+        "set_sub": "Module, Benachrichtigungen und Wochenbericht",
+        "nt_hint": "Wohin jedes Modul seine Benachrichtigungen sendet; ⚙ öffnet seine Einstellungen.",
+        "nt_persistent": "Dauerhafte Benachrichtigung",
+        "nt_off": "Benachrichtigungen aus",
+        "nt_maintenance": "Eine Wartung pausiert sie alle, außer abgelehnten Anmeldungen aus dem Internet.",
+        "nt_paused": "Pausiert: Eine Wartung läuft (abgelehnte Anmeldungen aus dem Internet werden weiter gemeldet)."
       }
     },
     "battery_type": {

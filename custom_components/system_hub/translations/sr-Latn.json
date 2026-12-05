@@ -2248,7 +2248,14 @@
         "rp_part_off": "Njegov modul je isključen",
         "su_ack": "Potvrdi",
         "su_acked": "Viđeno: {names}. Bez upozorenja do sledećeg pokretanja.",
-        "su_rule": "Označava se integracija sporija nego obično za najmanje {seconds} s i {percent} %."
+        "su_rule": "Označava se integracija sporija nego obično za najmanje {seconds} s i {percent} %.",
+        "set_notifications": "Obaveštenja",
+        "set_sub": "Moduli, obaveštenja i nedeljni izveštaj",
+        "nt_hint": "Gde svaki modul šalje obaveštenja; ⚙ otvara njegova podešavanja.",
+        "nt_persistent": "Trajno obaveštenje",
+        "nt_off": "Obaveštenja isključena",
+        "nt_maintenance": "Održavanje ih sve pauzira, osim odbijenih prijava sa interneta.",
+        "nt_paused": "Pauzirano: održavanje je u toku (odbijene prijave sa interneta se i dalje prijavljuju)."
       }
     },
     "battery_type": {

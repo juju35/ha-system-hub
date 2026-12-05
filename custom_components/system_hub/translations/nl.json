@@ -2248,7 +2248,14 @@
         "rp_part_off": "Zijn module staat uit",
         "su_ack": "Bevestigen",
         "su_acked": "Gezien: {names}. Geen waarschuwing tot de volgende start.",
-        "su_rule": "Een integratie die minstens {seconds} s en {percent} % trager is dan normaal wordt aangewezen."
+        "su_rule": "Een integratie die minstens {seconds} s en {percent} % trager is dan normaal wordt aangewezen.",
+        "set_notifications": "Meldingen",
+        "set_sub": "Modules, meldingen en weekrapport",
+        "nt_hint": "Waar elke module zijn meldingen naartoe stuurt; ⚙ opent zijn instellingen.",
+        "nt_persistent": "Blijvende melding",
+        "nt_off": "Meldingen uit",
+        "nt_maintenance": "Onderhoud pauzeert ze allemaal, behalve geweigerde aanmeldingen vanaf internet.",
+        "nt_paused": "Gepauzeerd: er loopt onderhoud (geweigerde aanmeldingen vanaf internet worden nog gemeld)."
       }
     },
     "battery_type": {

@@ -1674,6 +1674,22 @@ def mock_report():
     }
 
 
+def mock_notifications():
+    """Where each module sends its notifications: the phone for most, the containers' off."""
+    phone = ["notify.mobile_app_phone"]
+    return {
+        "maintenance": False,
+        "modules": [
+            {"module": "security", "on": True, "services": phone, "persistent": True},
+            {"module": "containers", "on": False, "services": [], "persistent": False},
+            {"module": "watchdog", "on": True, "services": phone, "persistent": True},
+            {"module": "batteries", "on": True, "services": [*phone, "notify.mobile_app_tablet"], "persistent": True},
+            {"module": "git_sync", "on": True, "services": phone, "persistent": False},
+            {"module": "report", "on": True, "services": phone, "persistent": True},
+        ],
+    }
+
+
 def maintenance_state(state):
     """The maintenance mode on for another hour and a half, during a Zigbee migration."""
     until = (datetime.fromisoformat(NOW) + timedelta(minutes=100)).isoformat()
@@ -1847,6 +1863,7 @@ def mock_state():
         "references_info": mock_references(),
         "firmware_info": mock_firmware(),
         "report_info": mock_report(),
+        "notifications_info": mock_notifications(),
         "breaking_info": mock_breaking(),
         # The Database tab: what system_hub/database answers
         "database_info": mock_database(),
@@ -2344,6 +2361,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                   ? state.firmware_info
                   : msg.type === "system_hub/report"
                   ? state.report_info
+                  : msg.type === "system_hub/notifications"
+                  ? state.notifications_info
                   : msg.type === "system_hub/breaking_changes"
                   ? state.breaking_info
                   : msg.type === "system_hub/purge_browse"
@@ -2377,6 +2396,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                       : {},
     };
     if (view && tab === "silent") el._slView = view;
+    // The Settings tab on one of its views (notifications, report, display)
+    if (view && tab === "settings") el._setView = view;
     // The Cleanup tab on its broken references
     if (view && tab === "orphans") el._rfView = view;
     // The Bluetooth view with who hears whom unfolded under the map
@@ -2587,9 +2608,14 @@ SHOTS = [
         )
         for theme, suffix in (("light", ""), ("dark", "-dark"))
     ),
+    # The Settings tab's Notifications view: where each module sends its notifications
+    *(
+        {"file": f"panel-settings-notifications{suffix}", "theme": theme, "tab": "settings", "view": "notifications"}
+        for theme, suffix in (("light", ""), ("dark", "-dark"))
+    ),
     # The weekly report's section of the Settings tab, with its notification preview
     *(
-        {"file": f"config-report{suffix}", "theme": theme, "tab": "settings", "report": True}
+        {"file": f"config-report{suffix}", "theme": theme, "tab": "settings", "view": "report", "report": True}
         for theme, suffix in (("light", ""), ("dark", "-dark"))
     ),
     # The status cards (system-hub-card, system-hub-mini-card), reading the panel as on a dashboard

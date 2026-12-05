@@ -285,7 +285,7 @@ export var SH_BANNER_METHODS = {
       var all = Object.keys(SH_MODULE_ICONS).filter((t) => t !== 'status' && t !== 'settings');
       var on = all.filter((t) => t === 'system' || (this._state.modules || []).includes(t));
       pill = `${on.length} / ${all.length} · ${this._t('modules_tabs')}`;
-      sub = this._t('modules_tabs_hint');
+      sub = this._t('set_sub');
     } else {
       var area = this._stArea(tab);
       if (area) [tone, pill, sub] = area;
