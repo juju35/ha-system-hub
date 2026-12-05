@@ -10,7 +10,8 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Any, Final
 
-from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.helpers.storage import Store
@@ -130,6 +131,13 @@ async def async_setup(hass: HomeAssistant) -> Maintenance:
         maintenance = Maintenance(hass)
         await maintenance.async_load()
         data[DATA_KEY] = maintenance
+
+        @callback
+        def _stop(_event: Event) -> None:
+            # Its end is saved: scheduled again at the next start
+            maintenance.async_unload()
+
+        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop)
     return maintenance
 
 
