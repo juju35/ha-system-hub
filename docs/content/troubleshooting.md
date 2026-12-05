@@ -24,6 +24,14 @@ It reads the Supervisor's **Disk lifetime** sensor (Home Assistant 2026.12, Home
 
 Add the [System Monitor](https://www.home-assistant.io/integrations/systemmonitor/) integration, then enable the sensors you want on its device: most are disabled by default.
 
+## The disk forecast says "Not enough history"
+
+It needs 7 days of the long-term statistics of a System Monitor **Disk usage** sensor: enable that sensor, then wait a week. The **What grows the most** list fills a day after it is first measured.
+
+## Breaking changes are not shown on Home Assistant's card
+
+They are read from the release notes on home-assistant.io when the Updates tab opens: without Internet access, or when the page can't be read, the card says so. Only Home Assistant Core's card has them.
+
 ## I only want the cards
 
 Add System Hub with every module turned off: nothing is monitored, and the Status, System Monitor and Automations cards still work. Hide the sidebar entry in **Profile** if you like.

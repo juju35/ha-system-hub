@@ -20,6 +20,7 @@ from homeassistant.helpers.selector import (
 from ..notify import notify_choices
 from . import (
     CONF_ALLOWED_ADDONS,
+    CONF_CERT_DAYS,
     CONF_IGNORED_IPS,
     CONF_NOTIFY,
     CONF_NOTIFY_SERVICES,
@@ -61,6 +62,9 @@ def settings_schema(
                 )
             ),
             vol.Required(CONF_TRACK_BANS, default=chosen[CONF_TRACK_BANS]): BooleanSelector(),
+            vol.Required(CONF_CERT_DAYS, default=chosen[CONF_CERT_DAYS]): NumberSelector(
+                NumberSelectorConfig(min=1, max=365, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="d")
+            ),
             vol.Required(CONF_OUTBOUND, default=chosen[CONF_OUTBOUND]): BooleanSelector(),
         }
     )

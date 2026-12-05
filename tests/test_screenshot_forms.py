@@ -27,6 +27,7 @@ FORMS = Path(__file__).parent.parent / "scripts/screenshot-forms.json"
 
 # The steps the screenshots open, in the order of the Settings tab
 STEPS = (
+    "report",
     "system",
     "containers",
     "database",

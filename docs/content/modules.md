@@ -14,15 +14,16 @@ The setup ticks every module that can run on your installation. You can keep the
 
 | Module | What it does for you | Default |
 |---|---|---|
-| **Resources** | CPU, RAM, disks and their wear, temperature, network; restart and reboot buttons | always |
+| **Resources** | CPU, RAM, disks and their wear, temperature, network; when the disk will be full; restart and reboot buttons | always |
 | **Containers** | Core, Supervisor and add-ons: state, version, CPU, memory (monitoring only) | with the Supervisor |
 | **Database** | Size and growth of the database, who writes the most, a recorder configuration to copy | on |
+| **Startup** | How long Home Assistant takes to start, and which integration slows it down | on |
 
 ## Security
 
 | Module | What it does for you | Default |
 |---|---|---|
-| **Security** | Refused logins, 2FA, tokens, exposure, unprotected add-ons, passwords in clear | on |
+| **Security** | Refused logins, 2FA, tokens, exposure, certificates about to expire, unprotected add-ons, passwords in clear | on |
 
 ## Reliability
 
@@ -30,13 +31,13 @@ The setup ticks every module that can run on your installation. You can keep the
 |---|---|---|
 | **Logs** | The log grouped by integration; only frequent errors count | on |
 | **Sentinel** | Reloads integrations whose entities are all unavailable; power cycles hung devices | on |
-| **Automations** | Failed automations and unavailable entities, from [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) | with Automation Monitor |
+| **Automations** | Automations that haven't run for 60 days; failed automations and unavailable entities, from [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) when installed | on |
 
 ## Maintenance
 
 | Module | What it does for you | Default |
 |---|---|---|
-| **Updates** | Every update in one place, with **Update all** | HA 2026.11+ |
+| **Updates** | Every update in one place, with **Update all**, and the breaking changes of a release that concern you | HA 2026.11+ |
 | **Backups** | Last and next backup, each location, **Back up now** | on |
 | **Purge** | Deletes old files every night (`mcp_backups` by default) | off |
 | **Versioning** | Commits and pushes the configuration to Git, with AI commit messages | off |
@@ -45,9 +46,9 @@ The setup ticks every module that can run on your installation. You can keep the
 
 | Module | What it does for you | Default |
 |---|---|---|
-| **Silent devices** | Zigbee, Z-Wave, Matter, ESPHome, Bluetooth devices not heard from, with network maps | with a radio integration |
+| **Silent devices** | Zigbee, Z-Wave, Matter, ESPHome, Bluetooth devices not heard from, with network maps and their firmware | with a radio integration |
 | **Batteries** | Low batteries notified twice a day, replacement forecast, spares to buy | on |
-| **Cleanup** | Entities and devices left behind, removed or ignored in bulk | on |
+| **Cleanup** | Entities and devices left behind, removed or ignored in bulk; automations and dashboards pointing at something gone | on |
 
 > [!TIP]
 > Change your mind any time in the panel's **Settings** tab: a module turned off keeps its settings, so turning it back on picks up where it left off.

@@ -1,0 +1,616 @@
+"""3.21.0: breaking changes, broken references, startup, disk forecast, certificates, inactive automations, firmware,
+maintenance mode and weekly report."""
+
+from __future__ import annotations
+
+import datetime as dt
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
+
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from homeassistant.components import persistent_notification
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
+
+from custom_components.system_hub import forecast, maintenance, report, startup
+from custom_components.system_hub.automations.inactive import inactive
+from custom_components.system_hub.const import CONF_MODULES, DOMAIN
+from custom_components.system_hub.forecast import growth, measure, projection, slope
+from custom_components.system_hub.marketplace import breaking
+from custom_components.system_hub.orphans.broken import card_entities
+from custom_components.system_hub.security import certificates
+from custom_components.system_hub.silent.firmware import firmware_state
+
+RELEASE = """
+<h2 id="whats-new">What's new</h2><p>…</p>
+<h2 id="backward-incompatible-changes">Backward-incompatible changes</h2>
+<details><summary><strong>MQTT</strong></summary>
+<p>The <code>discovery_prefix</code> option is removed from YAML.</p>
+<p>([@someone] - [#123]) ([documentation](/integrations/mqtt))</p></details>
+<details><summary>Template</summary><p>Legacy template sensors are no longer loaded.</p>
+<p>([documentation](https://www.home-assistant.io/integrations/template/))</p></details>
+<details><summary>Some Cloud</summary><p>Gone.</p><p>([documentation](/integrations/some_cloud))</p></details>
+<h2 id="farewell">Farewell</h2><details><summary>Not this one</summary></details>
+"""
+
+
+async def _setup(hass: HomeAssistant, modules: list[str], **options) -> MockConfigEntry:
+    assert await async_setup_component(hass, "frontend", {})
+    entry = MockConfigEntry(domain=DOMAIN, title="System Hub", options={CONF_MODULES: modules, **options})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def _ws(hass: HomeAssistant, hass_ws_client, msg: dict) -> dict:
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(msg)
+    return await client.receive_json()
+
+
+# ── Breaking changes ──
+
+
+def test_breaking_changes_parsed_and_matched() -> None:
+    blocks = breaking.parse(RELEASE)
+    assert [b["name"] for b in blocks] == ["MQTT", "Template", "Some Cloud"]
+    assert blocks[0]["domains"] == ["mqtt"]
+    assert blocks[0]["summary"] == "The discovery_prefix option is removed from YAML."
+    found = breaking.relevant(blocks, {"mqtt": "mqtt", "template": "template"})
+    assert [(b["name"], b["domain"]) for b in found] == [("MQTT", "mqtt"), ("Template", "template")]
+    assert breaking.parse("<h2>Nothing</h2>") == []
+
+
+async def test_breaking_changes_read_once_and_only_from_the_release_notes(hass: HomeAssistant, aioclient_mock) -> None:
+    url = "https://www.home-assistant.io/blog/2026/12/03/release-202612/"
+    aioclient_mock.get(url, text=RELEASE)
+    hass.config.components.add("mqtt")
+    result = await breaking.async_breaking_changes(hass, "2026.12.0", url)
+    assert [b["domain"] for b in result["relevant"]] == ["mqtt"]
+    assert result["others"] == 2
+    await breaking.async_breaking_changes(hass, "2026.12.0", url)
+    assert aioclient_mock.call_count == 1
+    other = await breaking.async_breaking_changes(hass, "2026.12.0", "https://example.com/notes")
+    assert other["error"] == "no_release_notes"
+    assert aioclient_mock.call_count == 1
+
+
+def _core(hass: HomeAssistant, installed: str, latest: str, url: str) -> None:
+    attrs = {"installed_version": installed, "latest_version": latest, "release_url": url}
+    hass.states.async_set("update.home_assistant_core_update", "on", attrs)
+
+
+async def test_breaking_changes_command(hass: HomeAssistant, hass_ws_client, aioclient_mock) -> None:
+    url = "https://www.home-assistant.io/latest-release-notes/"
+    aioclient_mock.get(url, text=RELEASE)
+    await _setup(hass, ["marketplace"])
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/breaking_changes"})
+    assert response["success"] is True
+    assert response["result"] is None  # no Core update
+    _core(hass, "2026.11.4", "2026.12.0", url)
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/breaking_changes"})
+    assert response["result"]["version"] == "2026.12.0"
+    assert response["result"]["others"] == 3  # MQTT and Template are not set up in this test
+    assert response["result"]["skipped"] is False
+    # Releases skipped in between: only the latest one's notes are read, and the panel says so
+    _core(hass, "2026.9.2", "2026.12.0", url)
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/breaking_changes"})
+    assert response["result"]["skipped"] is True
+    # A patch release: no new breaking change, nothing read
+    _core(hass, "2026.12.0", "2026.12.1", url)
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/breaking_changes"})
+    assert response["result"] is None
+
+
+# ── Broken references ──
+
+
+def test_card_entities() -> None:
+    config = {
+        "views": [
+            {
+                "cards": [
+                    {"type": "tile", "entity": "light.salon"},
+                    {"type": "entities", "entities": ["sensor.a", {"entity": "sensor.b"}, {"type": "divider"}]},
+                    {"type": "markdown", "content": "sensor.not_read"},
+                    {"type": "picture-glance", "camera_image": "camera.door", "entity": "not an id"},
+                ]
+            }
+        ]
+    }
+    assert card_entities(config) == {"light.salon", "sensor.a", "sensor.b", "camera.door"}
+
+
+async def test_broken_references(hass: HomeAssistant, hass_ws_client) -> None:
+    hass.states.async_set("light.salon_ceiling", "on")
+    assert await async_setup_component(
+        hass,
+        "automation",
+        {
+            "automation": [
+                {
+                    "id": "evening",
+                    "alias": "Evening",
+                    "triggers": [{"trigger": "state", "entity_id": "light.salon_ceiling"}],
+                    "actions": [{"action": "light.turn_on", "target": {"entity_id": "light.salon_celing_old"}}],
+                },
+                {
+                    "id": "fine",
+                    "alias": "Fine",
+                    "triggers": [{"trigger": "state", "entity_id": "light.salon_ceiling"}],
+                    "actions": [],
+                },
+            ]
+        },
+    )
+    await hass.async_block_till_done()
+    entry = await _setup(hass, ["orphans"])
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/references", "force": True})
+    result = response["result"]
+    assert result["count"] == 1
+    assert result["counts"]["automation"] == 1
+    item = result["items"][0]
+    assert item["name"] == "Evening"
+    assert item["edit"] == "/config/automation/edit/evening"
+    assert item["refs"] == [{"type": "entity", "id": "light.salon_celing_old", "suggestion": "light.salon_ceiling"}]
+
+    key = "automation.evening|light.salon_celing_old"
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/references_ignore", "key": key})
+    assert response["result"] == {"ignored": [key]}
+    assert entry.options["orphans"]["ignored_references"] == [key]
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/references"})
+    assert response["result"]["count"] == 0
+    assert response["result"]["ignored"] == 1
+    state = await _ws(hass, hass_ws_client, {"type": "system_hub/state"})
+    assert state["result"]["orphans"]["broken"] == 0
+
+
+# ── Startup ──
+
+
+def test_startup_summary() -> None:
+    runs = [
+        {
+            "at": f"2026-12-0{i}T08:00:00+00:00",
+            "duration": 40.0 + i,
+            "version": "2026.11.4",
+            "timings": {"matter": 7.0, "zha": 5.0},
+        }
+        for i in range(1, 5)
+    ]
+    runs.append(
+        {
+            "at": "2026-12-05T08:00:00+00:00",
+            "duration": 52.0,
+            "version": "2026.12.0",
+            "timings": {"matter": 11.2, "zha": 5.1, "new": 1.0},
+        }
+    )
+    result = startup.summary(runs)
+    assert result["median"] == 42.5
+    assert result["delta"] == 9.5
+    assert [i["domain"] for i in result["integrations"]] == ["matter", "zha", "new"]
+    assert result["integrations"][0] | {} == {
+        "domain": "matter",
+        "seconds": 11.2,
+        "median": 7.0,
+        "delta": 4.2,
+        "slower": True,
+    }
+    assert result["integrations"][1]["slower"] is False
+    assert result["integrations"][2]["median"] is None
+    assert result["slower"] == ["matter"]
+    assert startup.summary([])["last"] is None
+
+
+async def test_startup_recorded_once_per_run(hass: HomeAssistant, hass_ws_client, hass_storage: dict) -> None:
+    with patch.object(startup, "async_get_setup_timings", return_value={"zha": 3.0, "matter": 6.0}):
+        entry = await _setup(hass, ["startup"])
+        state = (await _ws(hass, hass_ws_client, {"type": "system_hub/state"}))["result"]
+        # Set up after the start: its timings, without a duration
+        assert state["startup"]["last"]["duration"] is None
+        assert [i["domain"] for i in state["startup"]["integrations"]] == ["matter", "zha"]
+        await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+    assert len(hass_storage["system_hub.startup"]["data"]["runs"]) == 1
+
+
+def test_process_started_reads_proc() -> None:
+    started = startup.process_started()
+    assert started is None or started > 1_000_000_000
+
+
+async def test_startup_waits_again_after_an_early_reload(hass: HomeAssistant) -> None:
+    """Unloaded before Home Assistant has started: the tracker of the reloaded entry waits for the start instead."""
+    from homeassistant.core import CoreState
+
+    hass.set_state(CoreState.starting)
+    tracker = startup.StartupTracker(hass)
+    await tracker.async_start()
+    assert hass.data[DOMAIN]["startup"] is True
+    tracker.async_stop()
+    assert "startup" not in hass.data[DOMAIN]
+    hass.set_state(CoreState.running)
+
+
+async def test_startup_turned_on_by_the_migration(hass: HomeAssistant) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, minor_version=1, options={CONF_MODULES: ["watchdog"]})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.minor_version == 2
+    assert entry.options[CONF_MODULES] == ["startup", "watchdog"]
+
+
+# ── Disk forecast ──
+
+
+def test_disk_projection() -> None:
+    points = [(float(d), 50 + d * 0.5) for d in range(30)]
+    assert round(slope(points), 3) == 0.5
+    today = dt.datetime(2026, 12, 5, tzinfo=dt.UTC)
+    result = projection(points, 65.0, today)
+    assert result == {"per_week": 3.5, "days": 70, "full": "2027-02-13", "tone": "good"}
+    assert projection(points, 90.0, today)["tone"] == "warn"
+    assert projection(points, 98.0, today)["tone"] == "bad"
+    assert projection([(0.0, 50.0)] * 3, 50.0, today)["tone"] is None
+    flat = [(float(d), 50.0) for d in range(10)]
+    assert projection(flat, 50.0, today) == {"per_week": 0.0, "days": None, "full": None, "tone": "good"}
+
+
+def test_folder_growth(tmp_path: Path) -> None:
+    (tmp_path / "backup").mkdir()
+    (tmp_path / "backup" / "full.tar").write_bytes(b"z" * 50)
+    (tmp_path / "home-assistant_v2.db").write_bytes(b"x" * 1000)
+    (tmp_path / "mcp_backups").mkdir()
+    (tmp_path / "mcp_backups" / "a.yaml").write_bytes(b"y" * 300)
+    # Never the test machine's own /backup, /media, /share
+    with patch.object(forecast, "FOLDERS", (("backups", str(tmp_path / "backup")),)):
+        sizes = measure(str(tmp_path), ["mcp_backups", "missing"])
+    assert sizes["backups"] == 50
+    assert "media" not in sizes
+    assert sizes["database"] == 1000
+    assert sizes["folder:mcp_backups"] == 300
+    assert "folder:missing" not in sizes
+    snapshots = {
+        "2026-11-28": {"database": 1000, "media": 10},
+        "2026-12-05": {"database": 8000, "media": 10, "logs": 5},
+    }
+    assert growth(snapshots) == [
+        {"key": "database", "size": 8000, "weekly": 7000},
+        {"key": "media", "size": 10, "weekly": 0},
+        {"key": "logs", "size": 5, "weekly": None},
+    ]
+
+
+async def test_forecast_command(hass: HomeAssistant, hass_ws_client) -> None:
+    await _setup(hass, [])
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/forecast"})
+    assert response["success"] is True
+    assert response["result"]["disks"] == []
+
+
+async def test_forecast_from_the_recorder(hass: HomeAssistant, hass_ws_client) -> None:
+    """The disk's day means of 30 days: +1 point a day from 80 %, full in 20 days."""
+    er.async_get(hass).async_get_or_create(
+        "sensor",
+        "systemmonitor",
+        "disk_use_percent_/",
+        suggested_object_id="disk_use",
+        translation_key="disk_use_percent",
+    )
+    hass.states.async_set("sensor.disk_use", "80", {"friendly_name": "Disk usage /"})
+    hass.config.components.add("recorder")
+    seen = {}
+
+    def stats(_hass, start, _end, ids, period, _units, types):
+        seen.update(ids=ids, period=period, types=types)
+        return {"sensor.disk_use": [{"start": start.timestamp() + i * 86400, "mean": 70.0 + i} for i in range(11)]}
+
+    recorder = AsyncMock()
+    recorder.async_add_executor_job = hass.async_add_executor_job
+    await _setup(hass, [])
+    with (
+        patch("homeassistant.components.recorder.get_instance", return_value=recorder),
+        patch("homeassistant.components.recorder.statistics.statistics_during_period", side_effect=stats),
+    ):
+        response = await _ws(hass, hass_ws_client, {"type": "system_hub/forecast"})
+    assert seen == {"ids": {"sensor.disk_use"}, "period": "day", "types": {"mean"}}
+    [disk] = response["result"]["disks"]
+    assert disk["entity_id"] == "sensor.disk_use"
+    assert disk["percent"] == 80.0
+    assert len(disk["history"]) == 11
+    assert disk["days"] == 20
+    assert disk["tone"] == "warn"
+
+
+# ── Certificates ──
+
+
+def _certificate(path: Path, days: int, common: str = "ha.example.org", ca: bool = False) -> x509.Certificate:
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, common)])
+    now = dt.datetime.now(dt.UTC)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(1)
+        .not_valid_before(now - dt.timedelta(days=90))
+        .not_valid_after(now + dt.timedelta(days=days, hours=1))
+        .add_extension(x509.BasicConstraints(ca=ca, path_length=None), critical=True)
+        .sign(key, hashes.SHA256())
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    return cert
+
+
+async def test_certificates(hass: HomeAssistant, tmp_path: Path) -> None:
+    _certificate(tmp_path / "fullchain.pem", 12)
+    _certificate(tmp_path / "other.crt", 200, "other.example.org")
+    # Left out: a CA's chain, certbot's archive, a renewal's older twin
+    _certificate(tmp_path / "chain.pem", 2, "R11", ca=True)
+    _certificate(tmp_path / "archive" / "ha.example.org" / "cert1.pem", -40)
+    _certificate(tmp_path / "old" / "fullchain.pem", 3)
+    (tmp_path / "privkey.pem").write_text("-----BEGIN PRIVATE KEY-----\n")
+    (tmp_path / "notes.pem").write_text("not a certificate")
+    with patch.object(certificates, "SSL_DIR", tmp_path):
+        found = await certificates.async_certificates(hass, 30)
+    assert [(c["where"].rsplit("/", 1)[-1], c["days"], c["tone"]) for c in found] == [
+        ("fullchain.pem", 12, "warn"),
+        ("other.crt", 200, "good"),
+    ]
+    assert found[0]["names"] == ["ha.example.org"]
+    assert found[0]["self_signed"] is True
+    assert certificates.tone(-1, 30) == "bad"
+
+
+async def test_certificate_of_the_external_address(hass: HomeAssistant, tmp_path: Path) -> None:
+    cert = _certificate(tmp_path / "site.pem", 5, "home.example.org")
+    der = cert.public_bytes(serialization.Encoding.DER)
+    ssl_object = type("SSLObject", (), {"getpeercert": lambda self, binary_form: der})()
+    writer = AsyncMock()
+    writer.close = lambda: None
+    writer.get_extra_info = lambda name: ssl_object
+    hass.config.external_url = "https://home.example.org:8443"
+    with (
+        patch.object(certificates, "SSL_DIR", tmp_path / "none"),
+        patch("asyncio.open_connection", AsyncMock(return_value=(None, writer))) as connect,
+    ):
+        found = await certificates.async_certificates(hass, 30)
+    assert connect.await_args.args[:2] == ("home.example.org", 8443)
+    assert connect.await_args.kwargs["server_hostname"] == "home.example.org"
+    assert [(c["source"], c["where"], c["days"], c["tone"]) for c in found] == [
+        ("url", "home.example.org:8443", 5, "warn")
+    ]
+    assert await certificates.read_url("http://home.example.org", dt_util.utcnow()) is None
+
+
+# ── Inactive automations ──
+
+
+async def test_inactive_automations(hass: HomeAssistant, hass_ws_client) -> None:
+    now = dt_util.utcnow()
+    hass.states.async_set(
+        "automation.recent", "on", {"last_triggered": (now - dt.timedelta(days=2)).isoformat(), "id": "1"}
+    )
+    hass.states.async_set(
+        "automation.old", "on", {"last_triggered": (now - dt.timedelta(days=90)).isoformat(), "id": "2"}
+    )
+    hass.states.async_set("automation.never", "on", {"last_triggered": None})
+    hass.states.async_set("automation.off", "off", {"last_triggered": None})
+    # Created yesterday: not inactive yet, though it never ran
+    er.async_get(hass).async_get_or_create("automation", "automation", "new", suggested_object_id="new")
+    hass.states.async_set("automation.new", "on", {"last_triggered": None})
+    found = inactive(hass, {"inactive_days": 30})
+    assert [(a["entity_id"], a["enabled"]) for a in found["list"]] == [
+        ("automation.never", True),
+        ("automation.old", True),
+        ("automation.off", False),
+    ]
+    assert found["list"][1]["edit"] == "/config/automation/edit/2"
+    entry = await _setup(hass, ["automations"], automations={"inactive_days": 30})
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/automations_ignore", "entity_id": "automation.old"})
+    assert response["result"] == {"ignored": ["automation.old"]}
+    assert entry.options["automations"]["ignored_inactive"] == ["automation.old"]
+    state = (await _ws(hass, hass_ws_client, {"type": "system_hub/state"}))["result"]
+    assert [a["entity_id"] for a in state["automations"]["inactive"]["list"]] == ["automation.never", "automation.off"]
+
+
+# ── Firmware ──
+
+
+async def test_firmware(hass: HomeAssistant, hass_ws_client) -> None:
+    zha = MockConfigEntry(domain="zha")
+    zha.add_to_hass(hass)
+    devices = dr.async_get(hass)
+    entities = er.async_get(hass)
+    coordinator = devices.async_get_or_create(
+        config_entry_id=zha.entry_id,
+        identifiers={("zha", "00:11")},
+        name="Coordinator",
+        model="EZSP",
+        sw_version="7.4.4",
+    )
+    plug = devices.async_get_or_create(config_entry_id=zha.entry_id, identifiers={("zha", "00:22")}, name="Plug")
+    remote = devices.async_get_or_create(config_entry_id=zha.entry_id, identifiers={("zha", "00:33")}, name="Remote")
+    # Routed through the coordinator (set after: via_device is deprecated in async_get_or_create)
+    plug = devices.async_update_device(plug.id, via_device_id=coordinator.id)
+    remote = devices.async_update_device(remote.id, via_device_id=coordinator.id)
+    for device, object_id, on in ((plug, "plug_firmware", True), (remote, "remote_firmware", True)):
+        entities.async_get_or_create("update", "zha", object_id, device_id=device.id, suggested_object_id=object_id)
+        hass.states.async_set(
+            f"update.{object_id}", "on" if on else "off", {"installed_version": "1", "latest_version": "2"}
+        )
+    entities.async_get_or_create(
+        "sensor", "zha", "remote_battery", device_id=remote.id, original_device_class="battery"
+    )
+    # An MQTT device on Wi-Fi (Tasmota): not a radio network's
+    tasmota = MockConfigEntry(domain="mqtt")
+    tasmota.add_to_hass(hass)
+    wifi = devices.async_get_or_create(
+        config_entry_id=tasmota.entry_id, identifiers={("mqtt", "tasmota_1")}, name="Wi-Fi plug"
+    )
+    entities.async_get_or_create(
+        "update", "mqtt", "wifi_plug_firmware", device_id=wifi.id, suggested_object_id="wifi_fw"
+    )
+    hass.states.async_set("update.wifi_fw", "on", {"installed_version": "1", "latest_version": "2"})
+    state = firmware_state(hass)
+    assert [(c["name"], c["network"], c["version"]) for c in state["coordinators"]] == [
+        ("Coordinator", "zigbee", "7.4.4")
+    ]
+    # Mains devices first, battery ones last
+    assert [(u["name"], u["battery"]) for u in state["updates"]] == [("Plug", False), ("Remote", True)]
+    assert coordinator.id not in {u["device_id"] for u in state["updates"]}
+    await _setup(hass, ["silent"])
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/firmware"})
+    assert len(response["result"]["updates"]) == 2
+
+
+# ── Maintenance mode ──
+
+
+async def test_maintenance_mode(hass: HomeAssistant, hass_ws_client, freezer, hass_storage: dict) -> None:
+    await _setup(hass, ["batteries"])
+    switch = "switch.system_hub_maintenance_mode"
+    assert hass.states.get(switch).state == "off"
+    response = await _ws(
+        hass, hass_ws_client, {"type": "system_hub/maintenance", "action": "start", "minutes": 30, "reason": "Zigbee"}
+    )
+    assert response["result"]["active"] is True
+    assert response["result"]["reason"] == "Zigbee"
+    await hass.async_block_till_done()
+    assert hass.states.get(switch).state == "on"
+    assert maintenance.active(hass)
+    assert hass_storage["system_hub.maintenance"]["data"]["reason"] == "Zigbee"
+    state = (await _ws(hass, hass_ws_client, {"type": "system_hub/state"}))["result"]
+    assert state["maintenance"]["active"] is True
+
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/maintenance", "action": "extend", "minutes": 60})
+    until = dt_util.parse_datetime(response["result"]["until"])
+    assert 89 <= (until - dt_util.utcnow()).total_seconds() / 60 <= 91
+
+    freezer.tick(dt.timedelta(minutes=91))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert not maintenance.active(hass)
+    assert hass.states.get(switch).state == "off"
+
+    # From the switch (anyone, a voice assistant): a week at most
+    await hass.services.async_call("switch", "turn_on", {"entity_id": switch}, blocking=True)
+    mode = maintenance.get(hass)
+    assert mode.until - mode.started == dt.timedelta(minutes=maintenance.MAX_MINUTES)
+    await hass.services.async_call(DOMAIN, "maintenance_stop", {}, blocking=True)
+    assert not maintenance.active(hass)
+    await hass.services.async_call(DOMAIN, "maintenance_start", {"duration": 5, "reason": "x"}, blocking=True)
+    assert maintenance.active(hass)
+
+
+async def test_maintenance_silences_the_notifications(hass: HomeAssistant) -> None:
+    from custom_components.system_hub.notify import async_send_notify  # noqa: F401 - the notify path itself
+
+    entry = await _setup(hass, ["batteries"])
+    await maintenance.get(hass).async_start(10)
+    await entry.runtime_data.batteries._async_send("Title", "Message")
+    assert not persistent_notification._async_get_or_create_notifications(hass)
+
+
+async def test_maintenance_restored_after_a_restart(hass: HomeAssistant, hass_storage: dict) -> None:
+    until = (dt_util.utcnow() + dt.timedelta(hours=1)).isoformat()
+    hass_storage["system_hub.maintenance"] = {
+        "version": 1,
+        "key": "system_hub.maintenance",
+        "data": {"started": dt_util.utcnow().isoformat(), "until": until, "reason": "migration"},
+    }
+    await _setup(hass, [])
+    assert maintenance.active(hass)
+    assert maintenance.get(hass).reason == "migration"
+
+
+# ── Weekly report ──
+
+
+def test_report_settings() -> None:
+    assert report.settings(None) == {
+        "enabled": False,
+        "weekday": "sun",
+        "time": "19:00",
+        "notify_services": [],
+        "persistent": True,
+        "skip_if_ok": False,
+        "sections": list(report.SECTIONS),
+    }
+    assert report.settings({"time": "25:99", "weekday": "x", "sections": ["disk", "nope"]})["time"] == "19:00"
+    assert report.settings({"sections": ["disk", "nope"]})["sections"] == ["disk"]
+    assert report.settings_options({"time": "07:30:00"})["time"] == "07:30"
+
+
+async def test_report_sent(hass: HomeAssistant) -> None:
+    hass.states.async_set("update.mushroom", "on", {"title": "Mushroom"})
+    entry = await _setup(
+        hass, ["batteries"], report={"enabled": True, "sections": ["updates", "batteries", "containers"]}
+    )
+    await hass.services.async_call(DOMAIN, "report_send", {}, blocking=True)
+    notes = persistent_notification._async_get_or_create_notifications(hass)
+    note = notes[report.NOTIFICATION_ID]
+    assert note["title"].startswith("System Hub weekly report")
+    # The containers' line is left out: that module is off
+    assert note["message"].splitlines() == ["🟠 1 updates waiting: Mushroom", "🟢 No battery low"]
+
+    chosen = report.settings({"skip_if_ok": True, "sections": ["batteries"]})
+    persistent_notification.async_dismiss(hass, report.NOTIFICATION_ID)
+    assert await report.async_send(hass, entry.runtime_data, chosen) is False
+    chosen = report.settings({"sections": ["updates"]})
+    await maintenance.get(hass).async_start(10)
+    assert await report.async_send(hass, entry.runtime_data, chosen) is False
+    assert await report.async_send(hass, entry.runtime_data, chosen, preview=True) is True
+
+
+async def test_report_scheduled(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to("2026-12-06 18:59:00+01:00")  # a Sunday
+    await hass.config.async_set_time_zone("Europe/Paris")
+    with patch.object(report, "async_send", AsyncMock()) as send:
+        await _setup(hass, [], report={"enabled": True, "weekday": "sun", "time": "19:00"})
+        freezer.tick(dt.timedelta(minutes=1))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    assert send.await_count == 1
+
+
+async def test_report_settings_step(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, [])
+    result = await hass.config_entries.options.async_init(entry.entry_id, context={"source": "system_hub_panel"})
+    assert "report" in result["menu_options"]
+    form = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "report"})
+    assert form["step_id"] == "report"
+    done = await hass.config_entries.options.async_configure(
+        form["flow_id"],
+        {
+            "enabled": True,
+            "weekday": "mon",
+            "time": "08:15:00",
+            "notify_services": [],
+            "persistent": True,
+            "skip_if_ok": True,
+            "sections": ["disk"],
+        },
+    )
+    assert done["type"] == "create_entry"
+    assert entry.options["report"]["time"] == "08:15"
+    assert entry.options["report"]["weekday"] == "mon"
+
+
+async def test_startup_recorded_again_once_added_back(hass: HomeAssistant) -> None:
+    """Removed then added back without a restart: the flag that records a start once per run is gone."""
+    hass.data.setdefault(DOMAIN, {})[startup.DATA_KEY] = True
+    await startup.async_remove(hass)
+    assert startup.DATA_KEY not in hass.data[DOMAIN]

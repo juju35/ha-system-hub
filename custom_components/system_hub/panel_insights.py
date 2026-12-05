@@ -1,0 +1,219 @@
+"""The panel's commands for the breaking changes, broken references, startup, disk forecast, inactive automations,
+firmware and maintenance mode (3.21.0). Administrators only, like the rest of the panel."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import voluptuous as vol
+from homeassistant.components import websocket_api
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.core import HomeAssistant, callback
+
+from . import maintenance as maintenance_module
+from .automations.inactive import CONF_IGNORED_INACTIVE
+from .const import DOMAIN, MODULE_AUTOMATIONS, MODULE_MARKETPLACE, MODULE_ORPHANS, MODULE_SILENT
+from .marketplace.breaking import async_breaking_changes
+from .orphans.broken import async_broken_references
+from .orphans.const import CONF_IGNORED_REFERENCES
+from .orphans.services import NO_RELOAD_KEY
+from .silent.firmware import firmware_state
+
+CORE_UPDATE_IDS = ("update.home_assistant_core_update",)
+
+
+def _entry(hass: HomeAssistant) -> ConfigEntry | None:
+    return next((e for e in hass.config_entries.async_entries(DOMAIN) if e.state is ConfigEntryState.LOADED), None)
+
+
+def _module_on(entry: ConfigEntry, module: str) -> bool:
+    from . import enabled_modules  # noqa: PLC0415 - avoids a circular import
+
+    return module in enabled_modules(entry)
+
+
+def _not_on(connection: websocket_api.ActiveConnection, msg: dict[str, Any], module: str) -> None:
+    connection.send_error(msg["id"], "not_enabled", f"The {module} module is not turned on")
+
+
+def _toggle(hass: HomeAssistant, entry: ConfigEntry, module: str, key: str, value: str, ignore: bool) -> list[str]:
+    """A value added to (or taken from) a list of a module's settings, saved without a reload."""
+    current = dict(entry.options.get(module) or {})
+    values = {str(v) for v in current.get(key) or []}
+    values = values | {value} if ignore else values - {value}
+    options = {**entry.options, module: {**current, key: sorted(values)}}
+    hass.data.setdefault(DOMAIN, {})[NO_RELOAD_KEY] = options
+    hass.config_entries.async_update_entry(entry, options=options)
+    if module == MODULE_ORPHANS:
+        entry.runtime_data.orphans_options = options[module]
+    if module == MODULE_AUTOMATIONS:
+        entry.runtime_data.automations_options = options[module]
+    return sorted(values)
+
+
+def _month(version: str) -> tuple[int, int] | None:
+    """A Home Assistant version's release (year, month): 2026.12.1 → (2026, 12)."""
+    try:
+        year, month = (int(p) for p in str(version).split(".")[:2])
+    except ValueError:
+        return None
+    return year, month
+
+
+def _core_update(hass: HomeAssistant) -> tuple[str, str, str] | None:
+    """The installed and latest versions and release notes of the Core update available (the Supervisor's entity)."""
+    from homeassistant.helpers import entity_registry as er  # noqa: PLC0415
+
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id("update", "hassio", "home_assistant_core_version_latest")
+    for candidate in (entity_id, *CORE_UPDATE_IDS):
+        state = hass.states.get(candidate) if candidate else None
+        if state is not None and state.state == "on":
+            attrs = state.attributes
+            return (
+                str(attrs.get("installed_version") or ""),
+                str(attrs.get("latest_version") or ""),
+                str(attrs.get("release_url") or ""),
+            )
+    return None
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/breaking_changes"})
+@websocket_api.async_response
+async def ws_breaking_changes(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The breaking changes of the Core update available that concern this instance (None without an update)."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_MARKETPLACE):
+        _not_on(connection, msg, MODULE_MARKETPLACE)
+        return
+    core = _core_update(hass)
+    # A patch release (2026.12.0 → 2026.12.1) brings no new breaking change: nothing to read
+    installed, latest = (_month(core[0]), _month(core[1])) if core else (None, None)
+    if core is None or (installed is not None and installed == latest):
+        connection.send_result(msg["id"], None)
+        return
+    result = await async_breaking_changes(hass, core[1], core[2])
+    # The release notes are the latest release's: releases skipped in between are only pointed at
+    if installed is not None and latest is not None:
+        result["skipped"] = (latest[0] - installed[0]) * 12 + latest[1] - installed[1] > 1
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/references", vol.Optional("force", default=False): bool}
+)
+@websocket_api.async_response
+async def ws_references(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The automations, scripts, scenes and dashboards that point at something gone."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    result = await async_broken_references(hass, entry.runtime_data.ignored_references(), msg["force"])
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/references_ignore",
+        vol.Required("key"): str,
+        vol.Optional("ignore", default=True): bool,
+    }
+)
+@callback
+def ws_references_ignore(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """A broken reference ("<item>|<entity or device>") left out of the Cleanup tab, or back in."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    ignored_refs = _toggle(hass, entry, MODULE_ORPHANS, CONF_IGNORED_REFERENCES, msg["key"], msg["ignore"])
+    connection.send_result(msg["id"], {"ignored": ignored_refs})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/forecast"})
+@websocket_api.async_response
+async def ws_forecast(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The disk's pace and what grows the most (System tab)."""
+    entry = _entry(hass)
+    if entry is None or entry.runtime_data.forecast is None:
+        connection.send_error(msg["id"], "not_loaded", "System Hub is not loaded")
+        return
+    connection.send_result(msg["id"], await entry.runtime_data.forecast.async_state())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/automations_ignore",
+        vol.Required("entity_id"): str,
+        vol.Optional("ignore", default=True): bool,
+    }
+)
+@callback
+def ws_automations_ignore(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """An inactive automation left out of the Automations tab (or back in)."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_AUTOMATIONS):
+        _not_on(connection, msg, MODULE_AUTOMATIONS)
+        return
+    values = _toggle(hass, entry, MODULE_AUTOMATIONS, CONF_IGNORED_INACTIVE, msg["entity_id"], msg["ignore"])
+    connection.send_result(msg["id"], {"ignored": values})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/firmware"})
+@callback
+def ws_firmware(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The coordinators and the device firmware updates of the radio networks (Silent devices tab)."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_SILENT):
+        _not_on(connection, msg, MODULE_SILENT)
+        return
+    connection.send_result(msg["id"], firmware_state(hass))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/maintenance",
+        vol.Required("action"): vol.In(("start", "stop", "extend")),
+        vol.Optional("minutes"): vol.Any(
+            None, vol.All(vol.Coerce(int), vol.Range(min=1, max=maintenance_module.MAX_MINUTES))
+        ),
+        vol.Optional("reason", default=""): vol.All(str, vol.Length(max=100)),
+    }
+)
+@websocket_api.async_response
+async def ws_maintenance(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Start (for some minutes, or until stopped), extend or stop the maintenance mode."""
+    maintenance = await maintenance_module.async_setup(hass)
+    if msg["action"] == "start":
+        await maintenance.async_start(msg.get("minutes"), msg["reason"])
+    elif msg["action"] == "extend":
+        await maintenance.async_extend(msg.get("minutes") or 60)
+    else:
+        await maintenance.async_stop()
+    connection.send_result(msg["id"], maintenance.state())
+
+
+COMMANDS = (
+    ws_breaking_changes,
+    ws_references,
+    ws_references_ignore,
+    ws_forecast,
+    ws_automations_ignore,
+    ws_firmware,
+    ws_maintenance,
+)
+
+
+def async_register(hass: HomeAssistant) -> None:
+    for command in COMMANDS:
+        websocket_api.async_register_command(hass, command)

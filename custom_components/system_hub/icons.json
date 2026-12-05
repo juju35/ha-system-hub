@@ -106,6 +106,14 @@
       "purge_last_run": {
         "default": "mdi:delete-clock-outline"
       }
+    },
+    "switch": {
+      "maintenance_mode": {
+        "default": "mdi:account-wrench-outline",
+        "state": {
+          "off": "mdi:account-wrench"
+        }
+      }
     }
   },
   "services": {
@@ -168,6 +176,15 @@
     },
     "purge_files": {
       "service": "mdi:delete-clock-outline"
+    },
+    "maintenance_start": {
+      "service": "mdi:account-wrench-outline"
+    },
+    "maintenance_stop": {
+      "service": "mdi:stop-circle-outline"
+    },
+    "report_send": {
+      "service": "mdi:send-outline"
     }
   }
 }

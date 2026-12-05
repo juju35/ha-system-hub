@@ -17,7 +17,8 @@
           "git_sync": "Verziovanie",
           "orphans": "Čistenie",
           "automations": "Automatizácie",
-          "purge": "Čistenie"
+          "purge": "Čistenie",
+          "startup": "Spustenie"
         },
         "data_description": {
           "containers": "Sleduje Home Assistant Core, Supervisor a doplnky: stav, verziu, CPU a pamäť. Iba sledovanie: nič sa nereštartuje.",
@@ -31,8 +32,9 @@
           "batteries": "Dvakrát denne upozorní na zariadenia, ktorých batéria zostala slabá.",
           "git_sync": "Priečinok Home Assistanta verzovaný v Gite a odosielaný na remote (GitHub, Gitea…).",
           "orphans": "Zobrazuje entity, ktoré ich integrácia už neposkytuje, aby ste ich mohli hromadne odstrániť.",
-          "automations": "Zobrazuje zlyhané automatizácie a nedostupné entity hlásené integráciou Automation Monitor (inštaluje sa samostatne). Bez vlastných entít.",
-          "purge": "Každú noc maže súbory, ktoré sa nezmenili určitý počet dní, vo zvolených priečinkoch (predvolene mcp_backups: zálohy konfigurácie servera MCP). Vypnuté, kým sa nezapne."
+          "automations": "Automatizácie, ktoré sa dlhšie nespustili, a neúspešné automatizácie a nedostupné entity hlásené integráciou Automation Monitor, keď je nainštalovaná. Bez vlastných entít.",
+          "purge": "Každú noc maže súbory, ktoré sa nezmenili určitý počet dní, vo zvolených priečinkoch (predvolene mcp_backups: zálohy konfigurácie servera MCP). Vypnuté, kým sa nezapne.",
+          "startup": "Ako dlho trvá spustenie Home Assistant a ktoré integrácie ho spomaľujú, v porovnaní posledných spustení. Bez vlastných entít."
         }
       },
       "git_sync_repository": {
@@ -97,7 +99,8 @@
           "git_sync_add_repository": "Verziovanie: Pridať repozitár",
           "git_sync_other": "Verziovanie: Iný repozitár",
           "git_sync_remove_repository": "Verziovanie: Odstrániť repozitáre",
-          "purge": "Čistenie"
+          "purge": "Čistenie",
+          "report": "Týždenný prehľad"
         }
       },
       "modules": {
@@ -115,7 +118,8 @@
           "batteries": "Batérie",
           "git_sync": "Verziovanie",
           "automations": "Automatizácie",
-          "purge": "Čistenie"
+          "purge": "Čistenie",
+          "startup": "Spustenie"
         },
         "data_description": {
           "containers": "Sleduje Home Assistant Core, Supervisor a doplnky: stav, verziu, CPU a pamäť. Iba sledovanie: nič sa nereštartuje.",
@@ -128,8 +132,9 @@
           "silent": "Sleduje zariadenia ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome a deCONZ: tie, ktoré sa už neozývajú, a slabé signály. Bez vlastných entít.",
           "batteries": "Dvakrát denne upozorní na zariadenia, ktorých batéria zostala slabá.",
           "git_sync": "Priečinok Home Assistanta verzovaný v Gite a odosielaný na remote (GitHub, Gitea…).",
-          "automations": "Zobrazuje zlyhané automatizácie a nedostupné entity hlásené integráciou Automation Monitor (inštaluje sa samostatne). Bez vlastných entít.",
-          "purge": "Každú noc maže súbory, ktoré sa nezmenili určitý počet dní, vo zvolených priečinkoch (predvolene mcp_backups: zálohy konfigurácie servera MCP). Vypnuté, kým sa nezapne."
+          "automations": "Automatizácie, ktoré sa dlhšie nespustili, a neúspešné automatizácie a nedostupné entity hlásené integráciou Automation Monitor, keď je nainštalovaná. Bez vlastných entít.",
+          "purge": "Každú noc maže súbory, ktoré sa nezmenili určitý počet dní, vo zvolených priečinkoch (predvolene mcp_backups: zálohy konfigurácie servera MCP). Vypnuté, kým sa nezapne.",
+          "startup": "Ako dlho trvá spustenie Home Assistant a ktoré integrácie ho spomaľujú, v porovnaní posledných spustení. Bez vlastných entít."
         }
       },
       "containers": {
@@ -165,7 +170,8 @@
           "ignored_ips": "Ignorované adresy",
           "allowed_addons": "Doplnky povolené bez ochrany",
           "track_bans": "Sledovať blokovania IP",
-          "outbound": "Sledovať odchádzajúce pripojenia"
+          "outbound": "Sledovať odchádzajúce pripojenia",
+          "certificate_days": "Upozornenie na certifikát"
         },
         "data_description": {
           "notify": "Trvalé oznámenie, najviac raz za hodinu na adresu; lokálne adresy sa nikdy neoznamujú.",
@@ -174,7 +180,8 @@
           "ignored_ips": "Ich odmietnuté prihlásenia sa označia ako ignorované a nikdy sa neoznamujú.",
           "allowed_addons": "Doplnky, ktoré môžu bežať s vypnutým chráneným režimom (napríklad terminál SSH): stále v zozname, už nie sú problém.",
           "track_bans": "Adresy zablokované Home Assistantom (ip_bans.yaml): uvedené v Prihláseniach a počítané ako problém 24 h. Vypnuté: blokovania sa nezaznamenávajú ani nezobrazujú.",
-          "outbound": "Hostitelia, ktorých kontaktuje Home Assistant Core, podľa integrácie; nový je označený. Vypnuté: nič sa nezachytáva, žiadne náklady."
+          "outbound": "Hostitelia, ktorých kontaktuje Home Assistant Core, podľa integrácie; nový je označený. Vypnuté: nič sa nezachytáva, žiadne náklady.",
+          "certificate_days": "Certifikát, ktorý vyprší do toľkých dní, treba sledovať; po vypršaní je to problém."
         }
       },
       "logs": {
@@ -406,11 +413,15 @@
         "title": "Automatizácie",
         "data": {
           "exclude_devices": "Ignorované zariadenia",
-          "exclude_entities": "Ignorované entity"
+          "exclude_entities": "Ignorované entity",
+          "inactive_days": "Neaktívna po",
+          "ignored_inactive": "Ignorované neaktívne automatizácie"
         },
         "data_description": {
           "exclude_devices": "Ich nedostupné prepojené entity a k nim priradené neúspešné automatizácie sa vynechávajú zo zoznamov, počítadiel a stavu.",
-          "exclude_entities": "ID entít alebo vzory s * a ?: zodpovedajúce automatizácie a entity sa vynechajú zo zoznamov, počítadiel a stavu"
+          "exclude_entities": "ID entít alebo vzory s * a ?: zodpovedajúce automatizácie a entity sa vynechajú zo zoznamov, počítadiel a stavu",
+          "inactive_days": "Automatizácia, ktorá sa toľko dní nespustila, je uvedená ako neaktívna.",
+          "ignored_inactive": "Nikdy nie je uvedená ako neaktívna (napríklad sezónna automatizácia)."
         }
       },
       "git_sync_add_repository": {
@@ -509,6 +520,24 @@
           "directories": "Každý čistený priečinok, relatívne ku konfiguračnému priečinku, napr. mcp_backups. Vyprázdnite zoznam, aby sa nič nečistilo.",
           "max_age": "Dni bez zmeny, po ktorých sa súbor zmaže, každú noc a tlačidlom Vyčistiť teraz."
         }
+      },
+      "report": {
+        "title": "Týždenný prehľad",
+        "description": "Súhrn stavu inštancie, posielaný raz týždenne. Počas údržby sa nikdy neposiela.",
+        "data": {
+          "enabled": "Posielať týždenný prehľad",
+          "weekday": "Deň",
+          "time": "Čas",
+          "notify_services": "Akcie oznámení",
+          "persistent": "Trvalé upozornenie",
+          "skip_if_ok": "Neposielať, keď je všetko v poriadku",
+          "sections": "Obsah"
+        },
+        "data_description": {
+          "notify_services": "Posielané týmto akciám upozornenia (napríklad do vášho telefónu).",
+          "persistent": "Aj ako trvalé upozornenie v Home Assistant (vždy, bez akcie upozornenia).",
+          "sections": "Jeden riadok na časť; vypnutý modul riadok nedáva."
+        }
       }
     },
     "error": {
@@ -563,6 +592,9 @@
     },
     "purge": {
       "name": "System Hub Čistenie"
+    },
+    "maintenance": {
+      "name": "System Hub Údržba"
     }
   },
   "entity": {
@@ -915,6 +947,11 @@
       "purge_last_run": {
         "name": "Posledné čistenie"
       }
+    },
+    "switch": {
+      "maintenance_mode": {
+        "name": "Režim"
+      }
     }
   },
   "services": {
@@ -1113,6 +1150,28 @@
           "description": "Iba povie, čo by sa zmazalo, nič nezmaže."
         }
       }
+    },
+    "maintenance_start": {
+      "name": "Spustiť režim údržby",
+      "description": "Pozastaví upozornenia System Hub, opätovné načítania a cykly napájania modulu Strážca a nočné čistenie, na chvíľu alebo do zastavenia.",
+      "fields": {
+        "duration": {
+          "name": "Trvanie",
+          "description": "V minútach; bez neho do zastavenia režimu údržby."
+        },
+        "reason": {
+          "name": "Dôvod",
+          "description": "Zobrazený v páse panela."
+        }
+      }
+    },
+    "maintenance_stop": {
+      "name": "Zastaviť režim údržby",
+      "description": "Ukončí režim údržby teraz."
+    },
+    "report_send": {
+      "name": "Posielať týždenný prehľad",
+      "description": "Pošle týždenný prehľad teraz s jeho nastaveniami, aj keď je vypnutý."
     }
   },
   "common": {
@@ -1133,7 +1192,26 @@
     "watchdog_power_cycle_gave_up_title": "Zariadenie je stále nedostupné",
     "watchdog_power_cycle_gave_up": "{title} je stále nedostupné po reštartoch: {attempt}. {switch} sa už nevypne, kým nebude dostupná niektorá z jeho entít.",
     "security_refused_title": "Odmietnuté prihlásenie z internetu",
-    "security_refused": "Home Assistant odmietol prihlásenie z {ip} (požiadavka: {url})."
+    "security_refused": "Home Assistant odmietol prihlásenie z {ip} (požiadavka: {url}).",
+    "report_title": "Týždenný prehľad System Hub · {date}",
+    "report_empty": "Nič na hlásenie.",
+    "report_updates": "Čakajúce aktualizácie ({n}): {names}",
+    "report_updates_none": "Všetko je aktuálne",
+    "report_backups": "Posledná záloha {when}",
+    "report_backups_none": "Žiadna úspešná automatická záloha",
+    "report_batteries": "Slabé batérie ({n}): {names}",
+    "report_batteries_none": "Žiadna slabá batéria",
+    "report_security": "Odmietnuté prihlásenia za 7 dní: {n}",
+    "report_disk": "Disk plný približne o {days} dní ({date})",
+    "report_startup": "Posledné spustenie za {seconds} s",
+    "report_startup_slower": "Posledné spustenie za {seconds} s, pomalšie než zvyčajne: {names}",
+    "report_cleanup": "Osirelé entity: {orphans} · poškodené odkazy: {broken}",
+    "report_automations": "Automatizácie nespustené {days} dní: {n}",
+    "report_containers": "Zastavené kontajnery ({n}): {names}",
+    "report_containers_none": "Všetky kontajnery bežia",
+    "report_sentinel": "Nedostupné integrácie ({n}): {names}",
+    "report_sentinel_none": "Všetky integrácie sú dostupné",
+    "report_firmware": "Aktualizácie firmvéru zariadení: {n}"
   },
   "exceptions": {
     "not_loaded": {
@@ -2044,12 +2122,144 @@
         "sl_net_grid_hint": "RSSI v dBm: zelené nad −70, jantárové do −80, červené pod; orámované: skener, ktorý používa Home Assistant.",
         "sc_ack": "Potvrdiť",
         "sc_unack": "Zrušiť potvrdenie",
-        "sc_acked": "Potvrdené"
+        "sc_acked": "Potvrdené",
+        "tab_startup": "Spustenie",
+        "mt_on": "Režim údržby",
+        "mt_until": "do {when}",
+        "mt_no_end": "do zastavenia",
+        "mt_paused": "Upozornenia, opätovné načítania modulu Strážca a nočné čistenie sú pozastavené",
+        "mt_extend": "+1 h",
+        "mt_stop": "Ukončiť",
+        "mt_start": "Režim údržby",
+        "mt_explain": "Pozastaviť na chvíľu upozornenia System Hub, opätovné načítania a cykly napájania modulu Strážca a nočné čistenie.",
+        "mt_reason": "Dôvod (voliteľné)",
+        "mt_min": "{n} min",
+        "mt_hours": "{n} h",
+        "mt_no_end_short": "Bez konca",
+        "mt_go": "Spustiť",
+        "bc_n": "Nekompatibilné zmeny, ktoré sa vás týkajú: {n}",
+        "bc_none": "Žiadna nekompatibilná zmena sa vás netýka",
+        "bc_title": "Nekompatibilné zmeny, ktoré sa vás týkajú",
+        "bc_others": "Ďalšie nekompatibilné zmeny ({n}) sa netýkajú žiadnej nainštalovanej integrácie",
+        "bc_flag": "Nekompatibilná zmena",
+        "bc_unreachable": "Poznámky k vydaniu sa nepodarilo prečítať.",
+        "bc_no_notes": "Žiadne poznámky k vydaniu na kontrolu.",
+        "bc_confirm": "Aktualizácia Home Assistant obsahuje nekompatibilné zmeny, ktoré sa vás týkajú ({n}): najprv si ich prečítajte na jej karte.",
+        "rf_view_orphans": "Osirelé",
+        "rf_view_refs": "Poškodené odkazy",
+        "rf_kind_automation": "Automatizácie",
+        "rf_kind_script": "Skripty",
+        "rf_kind_scene": "Scény",
+        "rf_kind_dashboard": "Panely",
+        "rf_kind1_automation": "Automatizácia",
+        "rf_kind1_script": "Skript",
+        "rf_kind1_scene": "Scéna",
+        "rf_kind1_dashboard": "Panel",
+        "rf_scan": "Skontrolovať znova",
+        "rf_gone_entity": "Entita zmizla",
+        "rf_gone_device": "Zariadenie zmizlo",
+        "rf_suggest": "premenovaná na {id}?",
+        "rf_ran": "spustená {when}",
+        "rf_n": "Poškodené: {n}",
+        "rf_edit": "Upraviť",
+        "rf_title": "Čo odkazuje na niečo zmiznuté",
+        "rf_none": "Nič neodkazuje na zmiznutú entitu ani zariadenie.",
+        "rf_ignored": "Ignorované: {n}",
+        "rf_n_short": "Poškodené odkazy: {n}",
+        "su_none": "Zatiaľ nie je zaznamenané žiadne spustenie: ďalšie spustenie Home Assistant sa zmeria.",
+        "su_s": "{n} s",
+        "su_last": "Posledné spustenie · {when}",
+        "su_median": "Zvyčajne (medián z {n})",
+        "su_delta": "Oproti zvyčajnému",
+        "su_version": "Verzia pri poslednom spustení",
+        "su_runs": "Posledné spustenia (sekundy)",
+        "su_integrations": "Integrácie, najpomalšie najprv",
+        "su_no_timings": "Žiadne načítané meranie.",
+        "su_note": "Čas nastavenia každej integrácie pri poslednom spustení v porovnaní s jej mediánom z predchádzajúcich spustení. Integrácie nastavované súbežne sa nesčítavajú.",
+        "su_usual": "zvyčajne {n}",
+        "su_slower": "Pomalšie než zvyčajne: {names}",
+        "su_slower_short": "pomalšie: {names}",
+        "su_unknown": "Neznáme trvanie",
+        "fc_title": "Predpoveď disku",
+        "fc_disks": "Disky",
+        "fc_full": "Plný približne o {n} dní ({date})",
+        "fc_full_short": "Disk plný približne o {n} dní",
+        "fc_stable": "Nerastie",
+        "fc_unknown": "Málo histórie",
+        "fc_need_days": "Predpoveď potrebuje 7 dní štatistík",
+        "fc_pace": "{n} bodov týždenne",
+        "fc_note": "Priamka cez posledných 30 dní využitia disku (dlhodobé štatistiky). Plný do 30 dní treba sledovať, do 7 dní je problém.",
+        "fc_grows": "Čo rastie najviac",
+        "fc_measured": "merané {when}",
+        "fc_measuring": "Znova sa zmeria zajtra",
+        "fc_week": "{size} týždenne",
+        "fc_backups": "Lokálne zálohy",
+        "fc_media": "Médiá",
+        "fc_share": "Zdieľanie",
+        "fc_database": "Databáza",
+        "fc_logs": "Záznamy",
+        "ce_title": "Certifikáty",
+        "ce_seen_at": "Videný na {where}",
+        "ce_self_signed": "samopodpísaný",
+        "ce_until": "do {date}",
+        "ce_days": "Zostáva dní: {n}",
+        "ce_expired": "Vypršal pred {n} dňami",
+        "ce_none": "Nenašiel sa žiadny certifikát v /ssl ani na externej adrese.",
+        "ce_note": "Načítané v /ssl, z integrácie http a na externej adrese. Oranžová pod {n} dní, červená po vypršaní.",
+        "ce_n_expired": "Vypršané certifikáty: {n}",
+        "ce_n_soon": "Čoskoro vypršiace certifikáty: {n}",
+        "ai_title": "Nespustené {n} dní",
+        "ai_last": "naposledy spustená {when}",
+        "ai_never": "nikdy nespustená",
+        "ai_off": "Vypnutá",
+        "ai_disable": "Vypnúť",
+        "ai_none": "Všetky automatizácie sa spustili za posledných {n} dní.",
+        "ai_n": "Neaktívne: {n}",
+        "fw_view": "Firmvér",
+        "fw_title": "Aktualizácie zariadení (OTA)",
+        "fw_none": "Všetky zariadenia sietí sú aktuálne.",
+        "fw_note": "Inštalujú sa po jednej, aby sa mesh sieť nepreťažila; zariadenia na batériu nakoniec, môžu trvať dlho.",
+        "fw_battery": "na batériu",
+        "fw_progress": "Inštaluje sa {n} z {total}: {name}",
+        "fw_net_zigbee": "Zigbee",
+        "fw_net_zwave": "Z-Wave",
+        "fw_net_matter": "Matter",
+        "fw_net_thread": "Thread",
+        "rp_preview": "Poslať náhľad",
+        "rp_sent": "Prehľad odoslaný",
+        "fw_net_esphome": "ESPHome",
+        "bc_skipped": "Kontrolujú sa iba poznámky k {version}: prečítajte si aj poznámky k medziľahlým verziám."
       }
     },
     "battery_type": {
       "options": {
         "rechargeable": "Vstavaný akumulátor"
+      }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Pondelok",
+        "tue": "Utorok",
+        "wed": "Streda",
+        "thu": "Štvrtok",
+        "fri": "Piatok",
+        "sat": "Sobota",
+        "sun": "Nedeľa"
+      }
+    },
+    "report_section": {
+      "options": {
+        "updates": "Aktualizácie",
+        "backups": "Zálohy",
+        "batteries": "Batérie",
+        "security": "Zabezpečenie",
+        "disk": "Predpoveď disku",
+        "startup": "Spustenie",
+        "cleanup": "Čistenie",
+        "automations": "Neaktívne automatizácie",
+        "containers": "Containers",
+        "sentinel": "Strážca",
+        "firmware": "Firmvér"
       }
     }
   }

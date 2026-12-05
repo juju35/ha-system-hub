@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.21.0 - 2026-12-05
+
+### Features
+- **Updates, breaking changes**: Home Assistant Core's card lists the *Backward-incompatible changes* of the new release that concern the integrations set up here (read once per version from the release notes, not for a patch release), the others counted; **Update all** says so before installing. A Marketplace or device update whose notes speak of a breaking change is flagged.
+- **Cleanup, broken references**: a second view lists the automations, scripts, scenes and dashboards pointing at an entity or a device that no longer exists, with the entity it was probably renamed to, **Edit** and **Ignore**; counted on the Status tab.
+- **Startup**: a new module (System group, on by default, also turned on in existing installations) with the duration of the last starts of Home Assistant and the setup time of each integration against its usual time, the ones that got slower flagged.
+- **Resources, disk forecast**: the day each disk would be full at the pace of its last 30 days of statistics, and the folders that grow the most (backups, media, share, database, logs, Purge folders; only on the configuration's disk, a network share is never walked), measured once a night; full within 30 days is to watch on the Status tab, within 7 days a problem.
+- **Security, certificates**: the certificates of `/ssl`, of the http integration and of the external address with their days left; within **Certificate warning** (30 days) to watch, expired a problem.
+- **Automations, inactive automations**: those that haven't run for **Inactive after** (60 days), with **Turn off** and **Ignore**, read from the automations themselves; the module now works without Automation Monitor and is on by default.
+- **Silent devices, firmware**: a **Firmware** view with the coordinators' firmware and every device update (OTA), installed one at a time with **Update all**, battery devices last.
+- **Maintenance mode**: pauses System Hub's notifications (not the refused logins from the Internet), the Sentinel's reloads and power cycles, the night's purge and the weekly report for a while or until ended, from the Status tab, `switch.system_hub_maintenance_mode` (with at least one module on) or `system_hub.maintenance_start` / `maintenance_stop`; a band shows it on every tab.
+- **Weekly report**: a health summary sent once a week to notify actions and/or as a persistent notification (Settings → Status ⚙, off by default), one line per part with its level; **Send a preview** (`system_hub.report_send`).
+
 ## 3.20.0 - 2026-12-04
 
 ### Features

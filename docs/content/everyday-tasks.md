@@ -18,6 +18,9 @@ Pick what you want to do; each one takes a few minutes.
 
 The Marketplace is checked on the server every 24 h; **Check for updates** checks now.
 
+> [!TIP]
+> Before updating Home Assistant, look at its card: **Breaking changes for you** lists the changes of the new version that concern the integrations you use. Fix them first, or right after the update.
+
 ## Bring back integrations that drop
 
 Sentinel works on its own: when every entity of an integration has been unavailable for 15 minutes, it reloads it — up to 3 times, then it notifies you and raises a repair.
@@ -86,6 +89,35 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 2. Fix what is red first; **Acknowledge** a banned address you have dealt with, **Allow** an add-on that needs its protection off.
 3. Bans are tracked by default: turn off **Track IP bans** in **Settings → Security ⚙** if you don't want them listed or counted.
 4. Optional: turn on **Track outbound connections** in **Settings → Security ⚙** to see which hosts each integration contacts.
+5. In **Logins**, **Certificates** lists those of `/ssl` and of your external address, with their days left: orange within 30 days (**Certificate warning**), red once expired.
+
+> [!EXAMPLE]
+> Your DuckDNS certificate failed to renew: 12 days before it ends, it turns orange in **Logins** and on the Status tab, long before your phone app can no longer connect.
+
+## Get a weekly health report on your phone
+
+1. Open **Settings**, click the **⚙** on **Status**.
+2. Turn on **Send the weekly report**, pick the day and time, and your phone in **Notify actions**.
+3. Click **Send a preview** to see it now.
+
+> [!EXAMPLE]
+> Every Sunday at 19:00: *🟠 7 updates waiting · 🟢 Last backup this morning · 🟠 3 batteries low · 🟢 Disk full in about 99 days*. Turn on **Skip when everything is fine** to hear only when there is something to do.
+
+## Know before the disk is full
+
+1. Open **System → Resources** and scroll to **Disk forecast**: the day the disk would be full at the pace of the last 30 days, and what grows the most.
+2. The local backups usually lead: keep fewer, or move them to a network storage. A growing database: see the next task.
+
+> [!EXAMPLE]
+> The disk went from 70 % to 80 % in ten days: **Full in about 20 days** shows in orange, and **What grows the most** puts the local backups first at +4 GB a week.
+
+## Find why Home Assistant starts slowly
+
+1. Open **System → Startup**: the last starts, and the integrations the slowest first.
+2. An integration flagged **slower than usual** after an update is the one to look at (its issues, its options).
+
+> [!EXAMPLE]
+> Starts used to take 40 s, the last one took 95 s: **Slower than usual: Tuya**. The Tuya integration took 50 s alone, right after its update.
 
 ## Make the database smaller
 
@@ -98,3 +130,16 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 1. Open **Devices → Cleanup**: the entities their integration no longer provides, with what still uses them.
 2. Tick them (or **Select** every match), then **Remove** or **Ignore**.
 3. For old files (the MCP server's `mcp_backups`…), turn **Purge** on and choose the folders: files older than 30 days go every night.
+4. Switch to **Broken references**: the automations, scripts, scenes and dashboards that still point at a removed entity, with the entity it was probably renamed to. **Edit** opens it to fix.
+5. In **Reliability → Automations**, **Not run for 60 days** lists the automations that may no longer be useful: **Turn off** or **Ignore** them.
+
+> [!EXAMPLE]
+> You renamed `light.salon` to `light.salon_ceiling`: *Living room at sunset* still turns on `light.salon` and silently does nothing. Broken references shows it, with *renamed light.salon_ceiling?*.
+
+## Update device firmware
+
+1. Open **Devices → Silent devices → Firmware**: the coordinators and every device with a new firmware.
+2. Click **Update all**: one device at a time, each install waited for before the next (Zigbee2MQTT's included), battery ones last, so the network is never flooded.
+
+> [!EXAMPLE]
+> Six Zigbee plugs and two remotes have a new firmware: **Update all (8)** updates the plugs one after the other, then the remotes, with *Installing 2 of 8: Hallway plug* shown meanwhile.

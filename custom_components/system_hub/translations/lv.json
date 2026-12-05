@@ -17,7 +17,8 @@
           "git_sync": "Versiju pārvaldība",
           "orphans": "Tīrīšana",
           "automations": "Automatizācijas",
-          "purge": "Tīrīšana"
+          "purge": "Tīrīšana",
+          "startup": "Startēšana"
         },
         "data_description": {
           "containers": "Uzrauga Home Assistant Core, Supervisor un papildinājumus: stāvokli, versiju, CPU un atmiņu. Tikai uzraudzība: nekas netiek restartēts.",
@@ -31,8 +32,9 @@
           "batteries": "Divreiz dienā paziņo par ierīcēm, kuru baterija joprojām ir izlādēta.",
           "git_sync": "Home Assistant mape, kuras versijas pārvalda Git un kas tiek nosūtīta uz remote (GitHub, Gitea…).",
           "orphans": "Parāda vienības, ko to integrācija vairs nenodrošina, lai tās varētu noņemt vienlaikus.",
-          "automations": "Rāda neizdevušās automatizācijas un nepieejamās entītijas, par kurām ziņo integrācija Automation Monitor (instalē atsevišķi). Bez savām entītijām.",
-          "purge": "Katru nakti izdzēš failus, kas noteiktu dienu skaitu nav mainīti, izvēlētajās mapēs (pēc noklusējuma mcp_backups: MCP servera konfigurācijas dublējumi). Izslēgts, līdz to ieslēdz."
+          "automations": "Automatizācijas, kas ilgāku laiku nav darbojušās, kā arī neizdevušās automatizācijas un nepieejamās entītijas, par kurām ziņo integrācija Automation Monitor, ja tā ir instalēta. Bez savām entītijām.",
+          "purge": "Katru nakti izdzēš failus, kas noteiktu dienu skaitu nav mainīti, izvēlētajās mapēs (pēc noklusējuma mcp_backups: MCP servera konfigurācijas dublējumi). Izslēgts, līdz to ieslēdz.",
+          "startup": "Cik ilgi Home Assistant startē un kuras integrācijas to palēnina, salīdzinot pēdējās startēšanas. Bez savām entītijām."
         }
       },
       "git_sync_repository": {
@@ -97,7 +99,8 @@
           "git_sync_add_repository": "Versiju pārvaldība: Pievienot repozitoriju",
           "git_sync_other": "Versiju pārvaldība: Cits repozitorijs",
           "git_sync_remove_repository": "Versiju pārvaldība: Noņemt repozitorijus",
-          "purge": "Tīrīšana"
+          "purge": "Tīrīšana",
+          "report": "Nedēļas pārskats"
         }
       },
       "modules": {
@@ -115,7 +118,8 @@
           "batteries": "Baterijas",
           "git_sync": "Versiju pārvaldība",
           "automations": "Automatizācijas",
-          "purge": "Tīrīšana"
+          "purge": "Tīrīšana",
+          "startup": "Startēšana"
         },
         "data_description": {
           "containers": "Uzrauga Home Assistant Core, Supervisor un papildinājumus: stāvokli, versiju, CPU un atmiņu. Tikai uzraudzība: nekas netiek restartēts.",
@@ -128,8 +132,9 @@
           "silent": "Seko ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome un deCONZ ierīcēm: tām, kas vairs nesazinās, un vājajiem signāliem. Bez savām entītijām.",
           "batteries": "Divreiz dienā paziņo par ierīcēm, kuru baterija joprojām ir izlādēta.",
           "git_sync": "Home Assistant mape, kuras versijas pārvalda Git un kas tiek nosūtīta uz remote (GitHub, Gitea…).",
-          "automations": "Rāda neizdevušās automatizācijas un nepieejamās entītijas, par kurām ziņo integrācija Automation Monitor (instalē atsevišķi). Bez savām entītijām.",
-          "purge": "Katru nakti izdzēš failus, kas noteiktu dienu skaitu nav mainīti, izvēlētajās mapēs (pēc noklusējuma mcp_backups: MCP servera konfigurācijas dublējumi). Izslēgts, līdz to ieslēdz."
+          "automations": "Automatizācijas, kas ilgāku laiku nav darbojušās, kā arī neizdevušās automatizācijas un nepieejamās entītijas, par kurām ziņo integrācija Automation Monitor, ja tā ir instalēta. Bez savām entītijām.",
+          "purge": "Katru nakti izdzēš failus, kas noteiktu dienu skaitu nav mainīti, izvēlētajās mapēs (pēc noklusējuma mcp_backups: MCP servera konfigurācijas dublējumi). Izslēgts, līdz to ieslēdz.",
+          "startup": "Cik ilgi Home Assistant startē un kuras integrācijas to palēnina, salīdzinot pēdējās startēšanas. Bez savām entītijām."
         }
       },
       "containers": {
@@ -165,7 +170,8 @@
           "ignored_ips": "Ignorētās adreses",
           "allowed_addons": "Bez aizsardzības atļautie papildinājumi",
           "track_bans": "Sekot IP bloķēšanai",
-          "outbound": "Izsekot izejošos savienojumus"
+          "outbound": "Izsekot izejošos savienojumus",
+          "certificate_days": "Sertifikāta brīdinājums"
         },
         "data_description": {
           "notify": "Pastāvīgs paziņojums, ne biežāk kā reizi stundā katrai adresei; par lokālām adresēm paziņojumu nav.",
@@ -174,7 +180,8 @@
           "ignored_ips": "To noraidītās pieteikšanās tiek atzīmētas kā ignorētas, bez paziņojumiem.",
           "allowed_addons": "Papildinājumi, kas drīkst darboties ar izslēgtu aizsargāto režīmu (piemēram, SSH terminālis): joprojām sarakstā, bet vairs nav problēma.",
           "track_bans": "Home Assistant bloķētās adreses (ip_bans.yaml): uzskaitītas sadaļā Pieteikšanās un 24 h skaitītas kā problēma. Izslēgts: bloķēšana netiek ne reģistrēta, ne rādīta.",
-          "outbound": "Resursdatori, ar kuriem sazinās Home Assistant Core, pa integrācijām; jauns tiek atzīmēts. Izslēgts: nekas netiek pārtverts, bez izmaksām."
+          "outbound": "Resursdatori, ar kuriem sazinās Home Assistant Core, pa integrācijām; jauns tiek atzīmēts. Izslēgts: nekas netiek pārtverts, bez izmaksām.",
+          "certificate_days": "Sertifikāts, kas beidzas tik dienu laikā, jāuzrauga; beidzies tas ir problēma."
         }
       },
       "logs": {
@@ -406,11 +413,15 @@
         "title": "Automatizācijas",
         "data": {
           "exclude_devices": "Ignorētās ierīces",
-          "exclude_entities": "Ignorētās vienības"
+          "exclude_entities": "Ignorētās vienības",
+          "inactive_days": "Neaktīva pēc",
+          "ignored_inactive": "Ignorētās neaktīvās automatizācijas"
         },
         "data_description": {
           "exclude_devices": "To nepieejamās saistītās entītijas un tām piesaistītās neizdevušās automatizācijas tiek izlaistas no sarakstiem, skaitītājiem un statusa.",
-          "exclude_entities": "Vienību ID vai šabloni ar * un ?: atbilstošās automatizācijas un vienības netiek iekļautas sarakstos, skaitītājos un statusā"
+          "exclude_entities": "Vienību ID vai šabloni ar * un ?: atbilstošās automatizācijas un vienības netiek iekļautas sarakstos, skaitītājos un statusā",
+          "inactive_days": "Automatizācija, kas nav darbojusies tik dienas, tiek uzskaitīta kā neaktīva.",
+          "ignored_inactive": "Nekad netiek uzskaitīta kā neaktīva (piemēram, sezonāla automatizācija)."
         }
       },
       "git_sync_add_repository": {
@@ -509,6 +520,24 @@
           "directories": "Katra tīrītā mape attiecībā pret konfigurācijas mapi, piem., mcp_backups. Iztukšojiet sarakstu, lai neko netīrītu.",
           "max_age": "Dienas bez izmaiņām, pēc kurām fails tiek izdzēsts, katru nakti un ar Tīrīt tagad."
         }
+      },
+      "report": {
+        "title": "Nedēļas pārskats",
+        "description": "Instances stāvokļa kopsavilkums, sūtīts reizi nedēļā. Apkopes laikā nekad netiek sūtīts.",
+        "data": {
+          "enabled": "Sūtīt nedēļas pārskatu",
+          "weekday": "Diena",
+          "time": "Laiks",
+          "notify_services": "Paziņojumu darbības",
+          "persistent": "Pastāvīgs paziņojums",
+          "skip_if_ok": "Nesūtīt, ja viss ir kārtībā",
+          "sections": "Saturs"
+        },
+        "data_description": {
+          "notify_services": "Sūtīts šīm paziņošanas darbībām (piemēram, uz jūsu tālruni).",
+          "persistent": "Arī kā pastāvīgs paziņojums Home Assistant (vienmēr, bez paziņošanas darbības).",
+          "sections": "Viena rinda katrai daļai; izslēgts modulis rindu nedod."
+        }
       }
     },
     "error": {
@@ -563,6 +592,9 @@
     },
     "purge": {
       "name": "System Hub Tīrīšana"
+    },
+    "maintenance": {
+      "name": "System Hub Apkope"
     }
   },
   "entity": {
@@ -915,6 +947,11 @@
       "purge_last_run": {
         "name": "Pēdējā tīrīšana"
       }
+    },
+    "switch": {
+      "maintenance_mode": {
+        "name": "Režīms"
+      }
     }
   },
   "services": {
@@ -1113,6 +1150,28 @@
           "description": "Tikai pasaka, kas tiktu izdzēsts, neko neizdzēšot."
         }
       }
+    },
+    "maintenance_start": {
+      "name": "Sākt apkopes režīmu",
+      "description": "Aptur System Hub paziņojumus, moduļa Sargs pārlādes un barošanas ciklus un nakts tīrīšanu uz laiku vai līdz apturēšanai.",
+      "fields": {
+        "duration": {
+          "name": "Ilgums",
+          "description": "Minūtēs; bez tā līdz apkopes režīma apturēšanai."
+        },
+        "reason": {
+          "name": "Iemesls",
+          "description": "Parādīts paneļa joslā."
+        }
+      }
+    },
+    "maintenance_stop": {
+      "name": "Apturēt apkopes režīmu",
+      "description": "Tūlīt beidz apkopes režīmu."
+    },
+    "report_send": {
+      "name": "Sūtīt nedēļas pārskatu",
+      "description": "Tūlīt nosūta nedēļas pārskatu ar tā iestatījumiem, pat ja tas ir izslēgts."
     }
   },
   "common": {
@@ -1133,7 +1192,26 @@
     "watchdog_power_cycle_gave_up_title": "Ierīce joprojām nepieejama",
     "watchdog_power_cycle_gave_up": "{title} joprojām ir nepieejama pēc restartēšanām: {attempt}. {switch} vairs netiks izslēgta, līdz kāda no tās entītijām būs pieejama.",
     "security_refused_title": "Noraidīta pieteikšanās no interneta",
-    "security_refused": "Home Assistant noraidīja pieteikšanos no {ip} (pieprasījums: {url})."
+    "security_refused": "Home Assistant noraidīja pieteikšanos no {ip} (pieprasījums: {url}).",
+    "report_title": "System Hub nedēļas pārskats · {date}",
+    "report_empty": "Nav par ko ziņot.",
+    "report_updates": "Gaidošie atjauninājumi ({n}): {names}",
+    "report_updates_none": "Viss ir atjaunināts",
+    "report_backups": "Pēdējā dublējumkopija {when}",
+    "report_backups_none": "Nav veiksmīgas automātiskās dublējumkopijas",
+    "report_batteries": "Vājas baterijas ({n}): {names}",
+    "report_batteries_none": "Nav vāju bateriju",
+    "report_security": "Noraidītās pieteikšanās 7 dienās: {n}",
+    "report_disk": "Disks būs pilns pēc aptuveni {days} dienām ({date})",
+    "report_startup": "Pēdējā startēšana {seconds} s",
+    "report_startup_slower": "Pēdējā startēšana {seconds} s, lēnāk nekā parasti: {names}",
+    "report_cleanup": "Bāreņu entītijas: {orphans} · bojātas atsauces: {broken}",
+    "report_automations": "Automatizācijas, kas nav darbojušās {days} dienas: {n}",
+    "report_containers": "Apturētie konteineri ({n}): {names}",
+    "report_containers_none": "Visi konteineri darbojas",
+    "report_sentinel": "Nepieejamās integrācijas ({n}): {names}",
+    "report_sentinel_none": "Visas integrācijas ir pieejamas",
+    "report_firmware": "Ierīču programmaparatūras atjauninājumi: {n}"
   },
   "exceptions": {
     "not_loaded": {
@@ -2044,12 +2122,144 @@
         "sl_net_grid_hint": "RSSI dBm: zaļš virs −70, dzintara līdz −80, sarkans zem; ierāmēts: skeneris, ko izmanto Home Assistant.",
         "sc_ack": "Apstiprināt",
         "sc_unack": "Atcelt apstiprinājumu",
-        "sc_acked": "Apstiprināts"
+        "sc_acked": "Apstiprināts",
+        "tab_startup": "Startēšana",
+        "mt_on": "Apkopes režīms",
+        "mt_until": "līdz {when}",
+        "mt_no_end": "līdz apturēšanai",
+        "mt_paused": "Paziņojumi, moduļa Sargs pārlādes un nakts tīrīšana ir apturēti",
+        "mt_extend": "+1 h",
+        "mt_stop": "Beigt",
+        "mt_start": "Apkopes režīms",
+        "mt_explain": "Uz laiku apturēt System Hub paziņojumus, moduļa Sargs pārlādes un barošanas ciklus un nakts tīrīšanu.",
+        "mt_reason": "Iemesls (neobligāts)",
+        "mt_min": "{n} min",
+        "mt_hours": "{n} h",
+        "mt_no_end_short": "Bez beigām",
+        "mt_go": "Sākt",
+        "bc_n": "Nesaderīgas izmaiņas, kas attiecas uz jums: {n}",
+        "bc_none": "Neviena nesaderīga izmaiņa uz jums neattiecas",
+        "bc_title": "Nesaderīgas izmaiņas, kas attiecas uz jums",
+        "bc_others": "Vēl {n} nesaderīgas izmaiņas neattiecas ne uz vienu instalētu integrāciju",
+        "bc_flag": "Nesaderīga izmaiņa",
+        "bc_unreachable": "Laidiena piezīmes neizdevās nolasīt.",
+        "bc_no_notes": "Nav laidiena piezīmju, ko pārbaudīt.",
+        "bc_confirm": "Home Assistant atjauninājumā ir nesaderīgas izmaiņas, kas attiecas uz jums ({n}): vispirms izlasiet tās tā kartītē.",
+        "rf_view_orphans": "Bāreņi",
+        "rf_view_refs": "Bojātas atsauces",
+        "rf_kind_automation": "Automatizācijas",
+        "rf_kind_script": "Skripti",
+        "rf_kind_scene": "Ainas",
+        "rf_kind_dashboard": "Paneļi",
+        "rf_kind1_automation": "Automatizācija",
+        "rf_kind1_script": "Skripts",
+        "rf_kind1_scene": "Aina",
+        "rf_kind1_dashboard": "Panelis",
+        "rf_scan": "Pārbaudīt vēlreiz",
+        "rf_gone_entity": "Entītija pazudusi",
+        "rf_gone_device": "Ierīce pazudusi",
+        "rf_suggest": "pārdēvēta par {id}?",
+        "rf_ran": "darbojās {when}",
+        "rf_n": "Bojātas: {n}",
+        "rf_edit": "Rediģēt",
+        "rf_title": "Kas norāda uz kaut ko pazudušu",
+        "rf_none": "Nekas nenorāda uz pazudušu entītiju vai ierīci.",
+        "rf_ignored": "Ignorētas: {n}",
+        "rf_n_short": "Bojātas atsauces: {n}",
+        "su_none": "Startēšana vēl nav reģistrēta: nākamā Home Assistant startēšana tiks izmērīta.",
+        "su_s": "{n} s",
+        "su_last": "Pēdējā startēšana · {when}",
+        "su_median": "Parasti ({n} mediāna)",
+        "su_delta": "Salīdzinot ar parasto",
+        "su_version": "Versija pēdējā startēšanā",
+        "su_runs": "Pēdējās startēšanas (sekundes)",
+        "su_integrations": "Integrācijas, lēnākās vispirms",
+        "su_no_timings": "Nav nolasītu mērījumu.",
+        "su_note": "Katras integrācijas iestatīšanas laiks pēdējā startēšanā, salīdzinot ar tās mediānu iepriekšējās startēšanās. Paralēli iestatītas integrācijas nesummējas.",
+        "su_usual": "parasti {n}",
+        "su_slower": "Lēnākas nekā parasti: {names}",
+        "su_slower_short": "lēnākas: {names}",
+        "su_unknown": "Ilgums nezināms",
+        "fc_title": "Diska prognoze",
+        "fc_disks": "Diski",
+        "fc_full": "Pilns pēc aptuveni {n} dienām ({date})",
+        "fc_full_short": "Disks būs pilns pēc aptuveni {n} dienām",
+        "fc_stable": "Neaug",
+        "fc_unknown": "Nepietiek vēstures",
+        "fc_need_days": "Prognozei vajag 7 dienu statistiku",
+        "fc_pace": "{n} punkti nedēļā",
+        "fc_note": "Taisne caur pēdējām 30 dienām diska noslodzes (ilgtermiņa statistika). Pilns 30 dienās jāuzrauga, 7 dienās ir problēma.",
+        "fc_grows": "Kas aug visvairāk",
+        "fc_measured": "izmērīts {when}",
+        "fc_measuring": "Rīt tiks izmērīts vēlreiz",
+        "fc_week": "{size} nedēļā",
+        "fc_backups": "Lokālās dublējumkopijas",
+        "fc_media": "Mediji",
+        "fc_share": "Koplietošana",
+        "fc_database": "Datubāze",
+        "fc_logs": "Žurnāli",
+        "ce_title": "Sertifikāti",
+        "ce_seen_at": "Redzēts {where}",
+        "ce_self_signed": "pašparakstīts",
+        "ce_until": "līdz {date}",
+        "ce_days": "Atlikušas {n} dienas",
+        "ce_expired": "Beidzies pirms {n} dienām",
+        "ce_none": "Ne /ssl, ne ārējā adresē netika atrasts neviens sertifikāts.",
+        "ce_note": "Nolasīti /ssl, no http integrācijas un ārējā adresē. Oranžs zem {n} dienām, sarkans pēc beigām.",
+        "ce_n_expired": "Beigušies sertifikāti: {n}",
+        "ce_n_soon": "Drīz beigsies sertifikāti: {n}",
+        "ai_title": "Nav darbojušās {n} dienas",
+        "ai_last": "pēdējoreiz darbojās {when}",
+        "ai_never": "nekad nav darbojusies",
+        "ai_off": "Izslēgta",
+        "ai_disable": "Izslēgt",
+        "ai_none": "Visas automatizācijas ir darbojušās pēdējās {n} dienās.",
+        "ai_n": "Neaktīvas: {n}",
+        "fw_view": "Programmaparatūra",
+        "fw_title": "Ierīču atjauninājumi (OTA)",
+        "fw_none": "Visas tīklu ierīces ir atjauninātas.",
+        "fw_note": "Instalē pa vienai, lai mesh tīkls netiktu pārslogots; ierīces ar baterijām pēdējās, tās var aizņemt ilgu laiku.",
+        "fw_battery": "ar bateriju",
+        "fw_progress": "Instalē {n} no {total}: {name}",
+        "fw_net_zigbee": "Zigbee",
+        "fw_net_zwave": "Z-Wave",
+        "fw_net_matter": "Matter",
+        "fw_net_thread": "Thread",
+        "rp_preview": "Sūtīt priekšskatījumu",
+        "rp_sent": "Pārskats nosūtīts",
+        "fw_net_esphome": "ESPHome",
+        "bc_skipped": "Tiek pārbaudītas tikai {version} piezīmes: izlasiet arī starpposma versiju piezīmes."
       }
     },
     "battery_type": {
       "options": {
         "rechargeable": "Iebūvēts akumulators"
+      }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Pirmdiena",
+        "tue": "Otrdiena",
+        "wed": "Trešdiena",
+        "thu": "Ceturtdiena",
+        "fri": "Piektdiena",
+        "sat": "Sestdiena",
+        "sun": "Svētdiena"
+      }
+    },
+    "report_section": {
+      "options": {
+        "updates": "Atjauninājumi",
+        "backups": "Dublējumi",
+        "batteries": "Baterijas",
+        "security": "Drošība",
+        "disk": "Diska prognoze",
+        "startup": "Startēšana",
+        "cleanup": "Tīrīšana",
+        "automations": "Neaktīvās automatizācijas",
+        "containers": "Containers",
+        "sentinel": "Sargs",
+        "firmware": "Programmaparatūra"
       }
     }
   }

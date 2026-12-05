@@ -83,3 +83,8 @@ _.async_step_purge  # unused method (custom_components/system_hub/config_flow.py
 _.async_step_backups  # unused method (custom_components/system_hub/config_flow.py:574)
 _.async_step_automations  # unused method (custom_components/system_hub/config_flow.py:344)
 _.async_step_orphans  # unused method (custom_components/system_hub/config_flow.py:344)
+async_migrate_entry  # unused function (custom_components/system_hub/__init__.py)
+_.MINOR_VERSION  # unused variable (custom_components/system_hub/config_flow.py)
+_.async_step_report  # unused method (custom_components/system_hub/config_flow.py)
+_.async_turn_on  # unused method (custom_components/system_hub/switch.py)
+_.async_turn_off  # unused method (custom_components/system_hub/switch.py)

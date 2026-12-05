@@ -29,6 +29,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
+from .. import maintenance
 from ..const import DOMAIN
 from ..notify import async_send_notify
 from ..registry_compat import device_attr
@@ -666,6 +667,8 @@ class BatteryMonitor:
 
     async def _async_send(self, title: str, message: str, *, persistent: bool = True) -> None:
         """Persistent notification (replaced each time), and the notify actions chosen."""
+        if maintenance.active(self.hass):
+            return
         if persistent:
             persistent_notification.async_create(self.hass, message, title=title, notification_id=NOTIFICATION_ID)
         await async_send_notify(self.hass, self.notify_services, title, message)

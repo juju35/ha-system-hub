@@ -20,7 +20,8 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
-from . import automations
+from . import automations, panel_insights
+from . import maintenance as maintenance_module
 from .const import (
     BUTTONS,
     CONF_BACKUP_MAX_AGE,
@@ -60,6 +61,7 @@ from .logs import CONF_IGNORED_MESSAGES
 from .logs import settings as logs_settings
 from .marketplace import refresher as refresher_module
 from .orphans import panel as orphans_panel
+from .orphans.broken import cached_count as references_count
 from .orphans.services import NO_RELOAD_KEY
 from .purge import CONF_DIRECTORIES
 from .purge import flow as purge_flow
@@ -143,6 +145,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_security_ack)
         websocket_api.async_register_command(hass, ws_security_allow_addon)
         websocket_api.async_register_command(hass, ws_security_outbound)
+        panel_insights.async_register(hass)
         data["version"] = await hass.async_add_executor_job(_version)
         frontend.add_extra_js_url(hass, f"{STATIC_URL}/{ICONS_MODULE}?v={data['version']}")
         data["panel_registered"] = True
@@ -570,7 +573,12 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         "system": _system(hass, stoppable_processes(dict(entry.options))),
         "updates": _updates(hass),
         "thresholds": thresholds(dict(entry.options)),
+        "maintenance": maintenance.state() if (maintenance := maintenance_module.get(hass)) else {"active": False},
+        # The disk that fills first at the last read (the System tab reads the rest itself: system_hub/forecast)
+        "forecast": data.forecast.worst() if data.forecast else None,
     }
+    if data.startup is not None:
+        result["startup"] = data.startup.state()
     if data.containers is not None:
         result["containers"] = _containers(data.containers)
     if data.watchdog is not None:
@@ -607,6 +615,8 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         result["automations"] = automations.state(hass, options if isinstance(options, dict) else None)
     if data.orphans is not None:
         result["orphans"] = orphans_panel.summary(data.orphans)
+        # The broken references at the last read (None before the tab first asks: system_hub/references)
+        result["orphans"]["broken"] = references_count(hass, data.ignored_references())
     if (purger := getattr(data, "purge", None)) is not None:
         # The tab asks for the folders itself (system_hub/purge); the state carries the settings and the last purge
         result["purge"] = purger.state()

@@ -17,7 +17,8 @@
           "git_sync": "Wersjonowanie",
           "orphans": "Porządki",
           "automations": "Automatyzacje",
-          "purge": "Czyszczenie"
+          "purge": "Czyszczenie",
+          "startup": "Uruchamianie"
         },
         "data_description": {
           "containers": "Monitoruje Home Assistant Core, Supervisor i dodatki: stan, wersję, CPU i pamięć. Tylko monitorowanie: nic nie jest restartowane.",
@@ -31,8 +32,9 @@
           "batteries": "Dwa razy dziennie powiadamia o urządzeniach, których bateria pozostaje słaba.",
           "git_sync": "Folder Home Assistant wersjonowany w Git i wypychany do remote (GitHub, Gitea…).",
           "orphans": "Wyświetla encje, których ich integracja już nie dostarcza, aby można je było usunąć zbiorczo.",
-          "automations": "Pokazuje nieudane automatyzacje i niedostępne encje zgłaszane przez integrację Automation Monitor (instalowaną osobno). Bez własnych encji.",
-          "purge": "Co noc usuwa pliki niezmieniane od określonej liczby dni w wybranych folderach (domyślnie mcp_backups: kopie konfiguracji serwera MCP). Wyłączone, dopóki nie zostanie włączone."
+          "automations": "Automatyzacje, które od dawna się nie uruchomiły, oraz nieudane automatyzacje i niedostępne encje zgłaszane przez integrację Automation Monitor, gdy jest zainstalowana. Bez własnych encji.",
+          "purge": "Co noc usuwa pliki niezmieniane od określonej liczby dni w wybranych folderach (domyślnie mcp_backups: kopie konfiguracji serwera MCP). Wyłączone, dopóki nie zostanie włączone.",
+          "startup": "Jak długo Home Assistant się uruchamia i które integracje go spowalniają, w porównaniu ostatnich uruchomień. Bez własnych encji."
         }
       },
       "git_sync_repository": {
@@ -97,7 +99,8 @@
           "git_sync_add_repository": "Wersjonowanie: Dodaj repozytorium",
           "git_sync_other": "Wersjonowanie: Inne repozytorium",
           "git_sync_remove_repository": "Wersjonowanie: Usuń repozytoria",
-          "purge": "Czyszczenie"
+          "purge": "Czyszczenie",
+          "report": "Raport tygodniowy"
         }
       },
       "modules": {
@@ -115,7 +118,8 @@
           "batteries": "Baterie",
           "git_sync": "Wersjonowanie",
           "automations": "Automatyzacje",
-          "purge": "Czyszczenie"
+          "purge": "Czyszczenie",
+          "startup": "Uruchamianie"
         },
         "data_description": {
           "containers": "Monitoruje Home Assistant Core, Supervisor i dodatki: stan, wersję, CPU i pamięć. Tylko monitorowanie: nic nie jest restartowane.",
@@ -128,8 +132,9 @@
           "silent": "Obserwuje urządzenia ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome i deCONZ: te, które przestały się odzywać, i słabe sygnały. Bez własnych encji.",
           "batteries": "Dwa razy dziennie powiadamia o urządzeniach, których bateria pozostaje słaba.",
           "git_sync": "Folder Home Assistant wersjonowany w Git i wypychany do remote (GitHub, Gitea…).",
-          "automations": "Pokazuje nieudane automatyzacje i niedostępne encje zgłaszane przez integrację Automation Monitor (instalowaną osobno). Bez własnych encji.",
-          "purge": "Co noc usuwa pliki niezmieniane od określonej liczby dni w wybranych folderach (domyślnie mcp_backups: kopie konfiguracji serwera MCP). Wyłączone, dopóki nie zostanie włączone."
+          "automations": "Automatyzacje, które od dawna się nie uruchomiły, oraz nieudane automatyzacje i niedostępne encje zgłaszane przez integrację Automation Monitor, gdy jest zainstalowana. Bez własnych encji.",
+          "purge": "Co noc usuwa pliki niezmieniane od określonej liczby dni w wybranych folderach (domyślnie mcp_backups: kopie konfiguracji serwera MCP). Wyłączone, dopóki nie zostanie włączone.",
+          "startup": "Jak długo Home Assistant się uruchamia i które integracje go spowalniają, w porównaniu ostatnich uruchomień. Bez własnych encji."
         }
       },
       "containers": {
@@ -165,7 +170,8 @@
           "ignored_ips": "Ignorowane adresy",
           "allowed_addons": "Dodatki dozwolone bez ochrony",
           "track_bans": "Śledź blokady IP",
-          "outbound": "Śledź połączenia wychodzące"
+          "outbound": "Śledź połączenia wychodzące",
+          "certificate_days": "Ostrzeżenie o certyfikacie"
         },
         "data_description": {
           "notify": "Trwałe powiadomienie, najwyżej raz na godzinę na adres; adresy lokalne nigdy nie są powiadamiane.",
@@ -174,7 +180,8 @@
           "ignored_ips": "Ich odrzucone logowania są oznaczane jako ignorowane i nigdy nie są powiadamiane.",
           "allowed_addons": "Dodatki, które mogą działać z wyłączonym trybem chronionym (np. terminal SSH): nadal na liście, ale nie są już problemem.",
           "track_bans": "Adresy zablokowane przez Home Assistant (ip_bans.yaml): wymienione w Logowaniach i liczone jako problem przez 24 h. Wyłączone: blokady nie są ani zapisywane, ani pokazywane.",
-          "outbound": "Hosty, z którymi łączy się Home Assistant Core, według integracji; nowy jest zgłaszany. Wyłączone: nic nie jest przechwytywane, brak kosztów."
+          "outbound": "Hosty, z którymi łączy się Home Assistant Core, według integracji; nowy jest zgłaszany. Wyłączone: nic nie jest przechwytywane, brak kosztów.",
+          "certificate_days": "Certyfikat wygasający w ciągu tylu dni jest do obserwacji; wygasły to problem."
         }
       },
       "logs": {
@@ -406,11 +413,15 @@
         "title": "Automatyzacje",
         "data": {
           "exclude_devices": "Ignorowane urządzenia",
-          "exclude_entities": "Ignorowane encje"
+          "exclude_entities": "Ignorowane encje",
+          "inactive_days": "Nieaktywna po",
+          "ignored_inactive": "Ignorowane nieaktywne automatyzacje"
         },
         "data_description": {
           "exclude_devices": "Ich niedostępne powiązane encje i przypisane do nich nieudane automatyzacje są pomijane na listach, w licznikach i statusie.",
-          "exclude_entities": "Identyfikatory encji lub wzorce z * i ?: pasujące automatyzacje i encje są pomijane na listach, w licznikach i statusie"
+          "exclude_entities": "Identyfikatory encji lub wzorce z * i ?: pasujące automatyzacje i encje są pomijane na listach, w licznikach i statusie",
+          "inactive_days": "Automatyzacja, która nie uruchomiła się przez tyle dni, jest wymieniana jako nieaktywna.",
+          "ignored_inactive": "Nigdy nie wymieniana jako nieaktywna (np. automatyzacja sezonowa)."
         }
       },
       "git_sync_add_repository": {
@@ -509,6 +520,24 @@
           "directories": "Każdy czyszczony folder, względem folderu konfiguracji, np. mcp_backups. Opróżnij listę, aby niczego nie czyścić.",
           "max_age": "Dni bez zmian, po których plik jest usuwany, co noc oraz przyciskiem Wyczyść teraz."
         }
+      },
+      "report": {
+        "title": "Raport tygodniowy",
+        "description": "Podsumowanie stanu instancji, wysyłane raz w tygodniu. Nigdy nie wysyłane podczas konserwacji.",
+        "data": {
+          "enabled": "Wysyłaj raport tygodniowy",
+          "weekday": "Dzień",
+          "time": "Godzina",
+          "notify_services": "Akcje powiadomień",
+          "persistent": "Trwałe powiadomienie",
+          "skip_if_ok": "Nie wysyłaj, gdy wszystko jest w porządku",
+          "sections": "Treść"
+        },
+        "data_description": {
+          "notify_services": "Wysyłane do tych akcji powiadomień (np. do telefonu).",
+          "persistent": "Także jako trwałe powiadomienie w Home Assistant (zawsze, bez akcji powiadomienia).",
+          "sections": "Jeden wiersz na część; wyłączony moduł nie daje wiersza."
+        }
       }
     },
     "error": {
@@ -563,6 +592,9 @@
     },
     "purge": {
       "name": "System Hub Czyszczenie"
+    },
+    "maintenance": {
+      "name": "System Hub Konserwacja"
     }
   },
   "entity": {
@@ -915,6 +947,11 @@
       "purge_last_run": {
         "name": "Ostatnie czyszczenie"
       }
+    },
+    "switch": {
+      "maintenance_mode": {
+        "name": "Tryb"
+      }
     }
   },
   "services": {
@@ -1113,6 +1150,28 @@
           "description": "Tylko pokazuje, co zostałoby usunięte, niczego nie usuwając."
         }
       }
+    },
+    "maintenance_start": {
+      "name": "Włącz tryb konserwacji",
+      "description": "Wstrzymuje powiadomienia System Hub, przeładowania i cykle zasilania modułu Strażnik oraz nocne czyszczenie, na jakiś czas lub do zatrzymania.",
+      "fields": {
+        "duration": {
+          "name": "Czas trwania",
+          "description": "W minutach; bez tego do zatrzymania trybu konserwacji."
+        },
+        "reason": {
+          "name": "Powód",
+          "description": "Wyświetlany na pasku panelu."
+        }
+      }
+    },
+    "maintenance_stop": {
+      "name": "Wyłącz tryb konserwacji",
+      "description": "Kończy teraz tryb konserwacji."
+    },
+    "report_send": {
+      "name": "Wysyłaj raport tygodniowy",
+      "description": "Wysyła teraz raport tygodniowy z jego ustawieniami, nawet gdy jest wyłączony."
     }
   },
   "common": {
@@ -1133,7 +1192,26 @@
     "watchdog_power_cycle_gave_up_title": "Urządzenie nadal niedostępne",
     "watchdog_power_cycle_gave_up": "{title} jest nadal niedostępne po {attempt} restartach. {switch} nie zostanie ponownie wyłączone, dopóki któraś z jego encji nie będzie dostępna.",
     "security_refused_title": "Odrzucono logowanie z Internetu",
-    "security_refused": "Home Assistant odrzucił logowanie z {ip} (żądanie: {url})."
+    "security_refused": "Home Assistant odrzucił logowanie z {ip} (żądanie: {url}).",
+    "report_title": "Raport tygodniowy System Hub · {date}",
+    "report_empty": "Nic do zgłoszenia.",
+    "report_updates": "Oczekujące aktualizacje ({n}): {names}",
+    "report_updates_none": "Wszystko jest aktualne",
+    "report_backups": "Ostatnia kopia zapasowa {when}",
+    "report_backups_none": "Brak udanej automatycznej kopii zapasowej",
+    "report_batteries": "Słabe baterie ({n}): {names}",
+    "report_batteries_none": "Brak słabych baterii",
+    "report_security": "Odrzucone logowania w 7 dni: {n}",
+    "report_disk": "Dysk pełny za około {days} dni ({date})",
+    "report_startup": "Ostatnie uruchomienie w {seconds} s",
+    "report_startup_slower": "Ostatnie uruchomienie w {seconds} s, wolniej niż zwykle: {names}",
+    "report_cleanup": "Osierocone encje: {orphans} · zerwane odwołania: {broken}",
+    "report_automations": "Automatyzacje nieuruchomione od {days} dni: {n}",
+    "report_containers": "Zatrzymane kontenery ({n}): {names}",
+    "report_containers_none": "Wszystkie kontenery działają",
+    "report_sentinel": "Niedostępne integracje ({n}): {names}",
+    "report_sentinel_none": "Wszystkie integracje są dostępne",
+    "report_firmware": "Aktualizacje oprogramowania urządzeń: {n}"
   },
   "exceptions": {
     "not_loaded": {
@@ -2044,12 +2122,144 @@
         "sl_net_grid_hint": "RSSI w dBm: zielone powyżej −70, bursztynowe do −80, czerwone poniżej; obramowane: skaner używany przez Home Assistant.",
         "sc_ack": "Potwierdź",
         "sc_unack": "Cofnij potwierdzenie",
-        "sc_acked": "Potwierdzone"
+        "sc_acked": "Potwierdzone",
+        "tab_startup": "Uruchamianie",
+        "mt_on": "Tryb konserwacji",
+        "mt_until": "do {when}",
+        "mt_no_end": "do zatrzymania",
+        "mt_paused": "Powiadomienia, przeładowania modułu Strażnik i nocne czyszczenie wstrzymane",
+        "mt_extend": "+1 h",
+        "mt_stop": "Zakończ",
+        "mt_start": "Tryb konserwacji",
+        "mt_explain": "Wstrzymaj na jakiś czas powiadomienia System Hub, przeładowania i cykle zasilania modułu Strażnik oraz nocne czyszczenie.",
+        "mt_reason": "Powód (opcjonalnie)",
+        "mt_min": "{n} min",
+        "mt_hours": "{n} godz.",
+        "mt_no_end_short": "Bez końca",
+        "mt_go": "Włącz",
+        "bc_n": "Zmiany niezgodne, które Cię dotyczą: {n}",
+        "bc_none": "Żadna zmiana niezgodna Cię nie dotyczy",
+        "bc_title": "Zmiany niezgodne, które Cię dotyczą",
+        "bc_others": "Pozostałe zmiany niezgodne ({n}) nie dotyczą żadnej zainstalowanej integracji",
+        "bc_flag": "Zmiana niezgodna",
+        "bc_unreachable": "Nie udało się odczytać informacji o wydaniu.",
+        "bc_no_notes": "Brak informacji o wydaniu do sprawdzenia.",
+        "bc_confirm": "Aktualizacja Home Assistant zawiera zmiany niezgodne, które Cię dotyczą ({n}): najpierw przeczytaj je na jej karcie.",
+        "rf_view_orphans": "Osierocone",
+        "rf_view_refs": "Zerwane odwołania",
+        "rf_kind_automation": "Automatyzacje",
+        "rf_kind_script": "Skrypty",
+        "rf_kind_scene": "Sceny",
+        "rf_kind_dashboard": "Pulpity",
+        "rf_kind1_automation": "Automatyzacja",
+        "rf_kind1_script": "Skrypt",
+        "rf_kind1_scene": "Scena",
+        "rf_kind1_dashboard": "Pulpit",
+        "rf_scan": "Sprawdź ponownie",
+        "rf_gone_entity": "Encja usunięta",
+        "rf_gone_device": "Urządzenie usunięte",
+        "rf_suggest": "zmieniona na {id}?",
+        "rf_ran": "uruchomiona {when}",
+        "rf_n": "Zerwane: {n}",
+        "rf_edit": "Edytuj",
+        "rf_title": "Co wskazuje na coś usuniętego",
+        "rf_none": "Nic nie wskazuje na usuniętą encję ani urządzenie.",
+        "rf_ignored": "Ignorowane: {n}",
+        "rf_n_short": "Zerwane odwołania: {n}",
+        "su_none": "Brak zapisanego uruchomienia: następne uruchomienie Home Assistant zostanie zmierzone.",
+        "su_s": "{n} s",
+        "su_last": "Ostatnie uruchomienie · {when}",
+        "su_median": "Zwykle (mediana z {n})",
+        "su_delta": "W porównaniu ze zwykłym",
+        "su_version": "Wersja przy ostatnim uruchomieniu",
+        "su_runs": "Ostatnie uruchomienia (sekundy)",
+        "su_integrations": "Integracje, najwolniejsze najpierw",
+        "su_no_timings": "Brak odczytanych pomiarów.",
+        "su_note": "Czas konfiguracji każdej integracji przy ostatnim uruchomieniu, w porównaniu z jej medianą z poprzednich uruchomień. Integracje konfigurowane równolegle się nie sumują.",
+        "su_usual": "zwykle {n}",
+        "su_slower": "Wolniejsze niż zwykle: {names}",
+        "su_slower_short": "wolniejsze: {names}",
+        "su_unknown": "Czas nieznany",
+        "fc_title": "Prognoza dysku",
+        "fc_disks": "Dyski",
+        "fc_full": "Pełny za około {n} dni ({date})",
+        "fc_full_short": "Dysk pełny za około {n} dni",
+        "fc_stable": "Nie rośnie",
+        "fc_unknown": "Za mało historii",
+        "fc_need_days": "Prognoza wymaga 7 dni statystyk",
+        "fc_pace": "{n} pkt na tydzień",
+        "fc_note": "Prosta wyznaczona z ostatnich 30 dni zajętości dysku (statystyki długoterminowe). Pełny w ciągu 30 dni to do obserwacji, w ciągu 7 dni to problem.",
+        "fc_grows": "Co rośnie najbardziej",
+        "fc_measured": "zmierzono {when}",
+        "fc_measuring": "Ponowny pomiar jutro",
+        "fc_week": "{size} na tydzień",
+        "fc_backups": "Lokalne kopie zapasowe",
+        "fc_media": "Multimedia",
+        "fc_share": "Udział",
+        "fc_database": "Baza danych",
+        "fc_logs": "Dzienniki",
+        "ce_title": "Certyfikaty",
+        "ce_seen_at": "Widziany pod {where}",
+        "ce_self_signed": "samopodpisany",
+        "ce_until": "do {date}",
+        "ce_days": "Pozostało dni: {n}",
+        "ce_expired": "Wygasł {n} dni temu",
+        "ce_none": "Nie znaleziono certyfikatu w /ssl ani pod adresem zewnętrznym.",
+        "ce_note": "Odczytane w /ssl, z integracji http i pod adresem zewnętrznym. Pomarańczowy poniżej {n} dni, czerwony po wygaśnięciu.",
+        "ce_n_expired": "Wygasłe certyfikaty: {n}",
+        "ce_n_soon": "Wkrótce wygasające certyfikaty: {n}",
+        "ai_title": "Nieuruchomione od {n} dni",
+        "ai_last": "ostatnio uruchomiona {when}",
+        "ai_never": "nigdy nieuruchomiona",
+        "ai_off": "Wyłączona",
+        "ai_disable": "Wyłącz",
+        "ai_none": "Wszystkie automatyzacje uruchomiły się w ciągu ostatnich {n} dni.",
+        "ai_n": "Nieaktywne: {n}",
+        "fw_view": "Firmware",
+        "fw_title": "Aktualizacje urządzeń (OTA)",
+        "fw_none": "Wszystkie urządzenia sieci są aktualne.",
+        "fw_note": "Instalowane po jednej, aby nie przeciążyć sieci mesh; urządzenia na baterie na końcu, mogą trwać długo.",
+        "fw_battery": "na baterie",
+        "fw_progress": "Instalowanie {n} z {total}: {name}",
+        "fw_net_zigbee": "Zigbee",
+        "fw_net_zwave": "Z-Wave",
+        "fw_net_matter": "Matter",
+        "fw_net_thread": "Thread",
+        "rp_preview": "Wyślij podgląd",
+        "rp_sent": "Raport wysłany",
+        "fw_net_esphome": "ESPHome",
+        "bc_skipped": "Sprawdzane są tylko informacje o wydaniu {version}: przeczytaj też te o wersjach pośrednich."
       }
     },
     "battery_type": {
       "options": {
         "rechargeable": "Wbudowany akumulator"
+      }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Poniedziałek",
+        "tue": "Wtorek",
+        "wed": "Środa",
+        "thu": "Czwartek",
+        "fri": "Piątek",
+        "sat": "Sobota",
+        "sun": "Niedziela"
+      }
+    },
+    "report_section": {
+      "options": {
+        "updates": "Aktualizacje",
+        "backups": "Kopie zapasowe",
+        "batteries": "Baterie",
+        "security": "Bezpieczeństwo",
+        "disk": "Prognoza dysku",
+        "startup": "Uruchamianie",
+        "cleanup": "Porządki",
+        "automations": "Nieaktywne automatyzacje",
+        "containers": "Containers",
+        "sentinel": "Strażnik",
+        "firmware": "Firmware"
       }
     }
   }

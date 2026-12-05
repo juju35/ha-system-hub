@@ -30,6 +30,21 @@ def auto_enable_custom_integrations(request: pytest.FixtureRequest):
 
 
 @pytest.fixture(autouse=True)
+def current_entry_version():
+    """System Hub's test entries at the current minor version (1.2), so that the migration that turns on the Startup
+    module (test_startup.py) leaves the modules each test lists as they are; a test passes minor_version=1 for it."""
+    original = MockConfigEntry.__init__
+
+    def init(self, *args, **kwargs):
+        if kwargs.get("domain") == DOMAIN:
+            kwargs.setdefault("minor_version", 2)
+        original(self, *args, **kwargs)
+
+    with patch.object(MockConfigEntry, "__init__", init):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def allow_tmp_path(request: pytest.FixtureRequest, tmp_path):
     """Git Sync tests: let the dashboard export write to the test's temporary folder, as allowlist_external_dirs
     would."""

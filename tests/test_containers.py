@@ -167,6 +167,23 @@ async def test_down_and_back_are_notified(
     assert notify[-1].data["title"] == "Container back"
 
 
+async def test_down_during_a_maintenance_told_at_its_end(
+    hass: HomeAssistant, supervisor: FakeSupervisor, freezer: FrozenDateTimeFactory
+) -> None:
+    from custom_components.system_hub import maintenance  # noqa: PLC0415
+
+    await _setup(hass)
+    notifications = persistent_notification._async_get_or_create_notifications(hass)
+    await maintenance.get(hass).async_start(30)
+    supervisor.addons[0]["state"] = "stopped"
+    await _tick(hass, freezer, timedelta(seconds=61))
+    assert not notifications
+    # Still down when the maintenance ends: told then
+    await maintenance.get(hass).async_stop()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert notifications[f"{DOMAIN}_containers_core_mosquitto"]["title"] == "Container stopped"
+
+
 async def test_no_notification_when_turned_off(
     hass: HomeAssistant, supervisor: FakeSupervisor, freezer: FrozenDateTimeFactory
 ) -> None:
@@ -229,7 +246,7 @@ async def test_state_since_and_history(
 async def test_options(hass: HomeAssistant, supervisor: FakeSupervisor) -> None:
     entry = await _setup(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id, context={"source": "system_hub_panel"})
-    assert result["menu_options"] == ["modules", "system", "containers"]
+    assert result["menu_options"] == ["modules", "system", "report", "containers"]
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "containers"})
     assert result["type"] is FlowResultType.FORM
     result = await hass.config_entries.options.async_configure(

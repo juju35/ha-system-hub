@@ -48,6 +48,7 @@ from homeassistant.helpers.translation import async_get_translations
 from homeassistant.loader import async_get_integrations
 from homeassistant.util import dt as dt_util
 
+from .. import maintenance
 from ..const import DOMAIN
 from .const import EVENT_POWER_CYCLED, EVENT_RELOADED, HISTORY_SIZE, STORAGE_KEY, STORAGE_VERSION
 
@@ -543,14 +544,16 @@ class IntegrationWatchdog:
             if attempts.count == 0 or now - attempts.recovered_at >= self._delay(attempts, entry.domain):
                 self._forget(entry_id)
         for item in self.unavailable:
-            # Stop as soon as Home Assistant starts stopping, or the watchdog is unloaded or removed.
-            if self.hass.state is not CoreState.running or self._stopped:
+            # Stop as soon as Home Assistant starts stopping, or the watchdog is unloaded or removed; nothing is
+            # reloaded during a maintenance.
+            if self.hass.state is not CoreState.running or self._stopped or maintenance.active(self.hass):
                 break
             try:
                 await self._async_handle(item)
             except Exception:  # noqa: BLE001 - one integration must not stop the check of the others
                 _LOGGER.exception("Handling %s (%s) failed", item.title, item.domain)
-        await self._async_power_cycles()
+        if not maintenance.active(self.hass):
+            await self._async_power_cycles()
         self.unavailable = self.async_find_unavailable()
 
     async def _async_handle(self, item: UnavailableIntegration) -> None:
@@ -878,6 +881,8 @@ class IntegrationWatchdog:
         **extra: str,
     ) -> None:
         """Persistent notification (one per integration or device, replaced), and the notify services chosen."""
+        if maintenance.active(self.hass):
+            return
         strings = await async_get_translations(self.hass, self.hass.config.language, "common", [DOMAIN])
         placeholders = {
             "title": item.title,

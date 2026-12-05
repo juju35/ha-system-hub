@@ -45,6 +45,7 @@ def test_internet_addresses() -> None:
         "allowed_addons": [],
         "outbound": False,
         "track_bans": True,
+        "certificate_days": 30,
     }
 
 
@@ -203,6 +204,7 @@ async def test_settings_step(hass: HomeAssistant) -> None:
         "allowed_addons": ["a0d7b954_ssh"],
         "outbound": False,
         "track_bans": True,
+        "certificate_days": 30,
     }
 
 

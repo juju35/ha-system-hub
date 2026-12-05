@@ -33,7 +33,9 @@ async def test_flow_with_marketplace(hass: HomeAssistant, fake_marketplace) -> N
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"watchdog": True, "marketplace": True})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "System Hub"
-    assert result["options"] == {CONF_MODULES: ["security", "logs", "watchdog", "marketplace", "batteries", "orphans"]}
+    assert result["options"] == {
+        CONF_MODULES: ["startup", "security", "logs", "watchdog", "marketplace", "batteries", "automations", "orphans"]
+    }
 
     again = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert again["type"] is FlowResultType.ABORT
@@ -48,6 +50,7 @@ async def test_flow_without_marketplace(hass: HomeAssistant) -> None:
         "containers": False,
         "logs": True,
         "database": False,
+        "startup": True,
         "security": True,
         "watchdog": True,
         "marketplace": False,
@@ -56,7 +59,7 @@ async def test_flow_without_marketplace(hass: HomeAssistant) -> None:
         "silent": False,
         "batteries": True,
         "git_sync": False,
-        "automations": False,
+        "automations": True,
         "orphans": True,
     }
     result = await hass.config_entries.flow.async_configure(
@@ -65,7 +68,9 @@ async def test_flow_without_marketplace(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"marketplace": "marketplace_not_loaded"}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"watchdog": True, "marketplace": False})
-    assert result["options"] == {CONF_MODULES: ["security", "logs", "watchdog", "batteries", "orphans"]}
+    assert result["options"] == {
+        CONF_MODULES: ["startup", "security", "logs", "watchdog", "batteries", "automations", "orphans"]
+    }
 
 
 async def test_backups_module(hass: HomeAssistant) -> None:
@@ -83,7 +88,7 @@ async def test_backups_module(hass: HomeAssistant) -> None:
 
 
 async def test_no_module(hass: HomeAssistant) -> None:
-    """Every module off: loads, with no entity."""
+    """Every module off: loads, with no entity (not even the maintenance mode's switch: nothing to pause)."""
     entry = await _setup(hass, [])
     assert entry.state is ConfigEntryState.LOADED
     assert not er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
@@ -137,7 +142,14 @@ async def test_turning_a_module_off_removes_its_entities_and_device(hass: HomeAs
 
     result = await hass.config_entries.options.async_init(entry.entry_id, context={"source": "system_hub_panel"})
     assert result["type"] is FlowResultType.MENU
-    assert result["menu_options"] == ["modules", "system", "watchdog", "watchdog_add_power_cycle", "marketplace"]
+    assert result["menu_options"] == [
+        "modules",
+        "system",
+        "report",
+        "watchdog",
+        "watchdog_add_power_cycle",
+        "marketplace",
+    ]
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "modules"})
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"watchdog": False, "marketplace": True}
@@ -158,7 +170,7 @@ async def test_turning_a_module_off_removes_its_entities_and_device(hass: HomeAs
     assert (DOMAIN, f"{entry.entry_id}_marketplace") in identifiers
 
     result = await hass.config_entries.options.async_init(entry.entry_id, context={"source": "system_hub_panel"})
-    assert result["menu_options"] == ["modules", "system", "marketplace"]
+    assert result["menu_options"] == ["modules", "system", "report", "marketplace"]
 
 
 async def test_options_cannot_turn_on_marketplace_without_it(hass: HomeAssistant) -> None:

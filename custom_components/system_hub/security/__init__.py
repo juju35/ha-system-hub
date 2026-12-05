@@ -27,6 +27,8 @@ from homeassistant.helpers.translation import async_get_translations
 
 from ..const import DOMAIN
 from ..notify import async_send_notify
+from .certificates import CONF_CERT_DAYS, DEFAULT_CERT_DAYS, async_certificates
+from .certificates import tone as cert_tone
 from .outbound import OutboundMonitor
 
 _LOGGER = logging.getLogger(__name__)
@@ -79,6 +81,7 @@ def settings(options: Any) -> dict[str, Any]:
         CONF_ALLOWED_ADDONS: [str(s) for s in options.get(CONF_ALLOWED_ADDONS) or []],
         CONF_OUTBOUND: bool(options.get(CONF_OUTBOUND, False)),
         CONF_TRACK_BANS: bool(options.get(CONF_TRACK_BANS, True)),
+        CONF_CERT_DAYS: int(options.get(CONF_CERT_DAYS) or DEFAULT_CERT_DAYS),
     }
 
 
@@ -101,7 +104,11 @@ class _Handler(logging.Handler):
             message = record.getMessage()
         except Exception:  # noqa: BLE001 - a record that cannot be formatted is skipped
             return
-        self.watcher.hass.loop.call_soon_threadsafe(self.watcher.record, message, record.created)
+        loop = self.watcher.hass.loop
+        # A handler left behind by a setup that ended with its loop (a failed unload) does nothing
+        if loop.is_closed():
+            return
+        loop.call_soon_threadsafe(self.watcher.record, message, record.created)
 
 
 class SecurityWatcher:
@@ -193,7 +200,8 @@ class SecurityWatcher:
         self.hass.async_create_task(self._async_notify(ip, url))
 
     async def _async_notify(self, ip: str, url: str | None) -> None:
-        """The persistent notification (the latest refusal) and the notify actions chosen."""
+        """The persistent notification (the latest refusal) and the notify actions chosen; kept during a maintenance
+        (an intrusion is never silenced)."""
         strings = await async_get_translations(self.hass, self.hass.config.language, "common", [DOMAIN])
         prefix = f"component.{DOMAIN}.common.security_refused"
         title = strings.get(f"{prefix}_title", "Login refused from the Internet")
@@ -400,7 +408,17 @@ async def security_state(
             _LOGGER.debug("Could not read the add-ons: %s", err)
             addons = cached["addons"] if cached else None
         config = await hass.async_add_executor_job(scan_config, hass.config.config_dir)
-        cached = store[CACHE_KEY] = {"at": time.time(), "addons": addons, "config": config}
+        try:
+            certificates = await async_certificates(hass, chosen[CONF_CERT_DAYS])
+        except Exception:  # noqa: BLE001 - a certificate that can't be read must not hide the rest
+            _LOGGER.debug("Could not read the certificates", exc_info=True)
+            certificates = cached.get("certificates", []) if cached else []
+        cached = store[CACHE_KEY] = {
+            "at": time.time(),
+            "addons": addons,
+            "config": config,
+            "certificates": certificates,
+        }
     allowed = set(chosen[CONF_ALLOWED_ADDONS])
     addons = None if cached["addons"] is None else [{**a, "allowed": a["slug"] in allowed} for a in cached["addons"]]
     return {
@@ -414,6 +432,10 @@ async def security_state(
         "config": cached["config"],
         "scanned_at": cached["at"],
         "token_unused_days": chosen[CONF_TOKEN_DAYS],
+        "certificates": [
+            {**c, "tone": cert_tone(c["days"], chosen[CONF_CERT_DAYS])} for c in cached.get("certificates", [])
+        ],
+        "certificate_days": chosen[CONF_CERT_DAYS],
         # None: not tracked (turned off in the settings)
         "outbound": watcher.outbound.state() if watcher and watcher.outbound else None,
     }

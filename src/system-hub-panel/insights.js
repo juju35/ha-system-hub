@@ -1,0 +1,474 @@
+// 3.21.0: breaking changes (Updates), broken references (Cleanup), Startup tab, disk forecast (Resources), certificates
+// (Security · Logins), inactive automations (Automations), firmware (Silent devices) and the maintenance mode (a
+// band over every tab, started from Status). Each reads its own command (system_hub/…) when its tab is shown, kept a
+// while, as the Purge and Security tabs do.
+import { SH_DOMAIN, shErr, shEsc } from "./core.js";
+import { shBytes } from "./network-graphs.js";
+import { SystemHubPanel } from "./panel.js";
+
+// The durations offered for the maintenance mode, in minutes (0: until turned off)
+export var SH_MT_DURATIONS = [30, 60, 120, 240, 0];
+export var SH_FW_NETWORKS = { zigbee: 'mdi:zigbee', zwave: 'mdi:z-wave', matter: 'mdi:hexagon-multiple-outline', thread: 'mdi:access-point-network', esphome: 'mdi:chip' };
+
+// A day ("YYYY-MM-DD") as a local date: new Date() would read it as UTC midnight, a day early west of UTC
+export function shDay(day) {
+  var [y, m, d] = String(day).split('-').map(Number);
+  return d ? new Date(y, m - 1, d) : new Date(day);
+}
+
+export var SH_INSIGHTS_METHODS = {
+  // A command read once and kept `ttl` ms (or read again at once with force); the tab drawn again once read
+  async _inLoad(key, msg, ttl, force, tab) {
+    var cur = (this._in ??= {})[key];
+    if (!this._hass?.callWS || (!force && cur && (cur.busy || (cur.at && Date.now() - cur.at < ttl)))) return;
+    this._in[key] = { ...(cur || {}), busy: true };
+    try {
+      this._in[key] = { data: await this._hass.callWS(msg), at: Date.now(), error: null };
+    } catch (err) {
+      this._in[key] = { ...(cur || {}), busy: false, at: Date.now(), error: shErr(err) };
+    }
+    if (this.isConnected && (!tab || this._tab === tab)) this._render();
+  },
+
+  _inData(key) {
+    return this._in?.[key]?.data;
+  },
+
+  _inRow(icon, name, sub, tone = '', end = '') {
+    return this._scRow(icon, name, sub, tone, end);
+  },
+
+  _inPill(text, tone = '') {
+    return `<span class="pill${tone ? ` ${tone}` : ''}">${shEsc(text)}</span>`;
+  },
+
+  _inLink(href, icon, label) {
+    return href ? `<a class="act quiet" href="${shEsc(href)}" data-nav="${shEsc(href)}"><ha-icon icon="${icon}"></ha-icon>${shEsc(label)}</a>` : '';
+  },
+
+  // ── Maintenance mode ──
+  // The band over every tab while it is on: until when, why, +1 h and End
+  _mtBand() {
+    var m = this._state?.maintenance;
+    if (!m?.active) return '';
+    var until = m.until ? this._t('mt_until', { when: this._mtClock(m.until) }) : this._t('mt_no_end');
+    return `<ha-card class="mtband" role="status"><div class="avatar"><ha-icon icon="mdi:account-wrench-outline"></ha-icon></div>
+      <div class="who"><div class="n">${shEsc(this._t('mt_on'))} · ${shEsc(until)}</div><div class="s">${shEsc([this._t('mt_paused'), m.reason ? `« ${m.reason} »` : ''].filter(Boolean).join(' · '))}</div></div>
+      ${m.until ? this._button('mt_extend', 'mdi:clock-plus-outline', this._t('mt_extend'), { quiet: true }) : ''}${this._button('mt_stop', 'mdi:stop-circle-outline', this._t('mt_stop'), { quiet: true })}</ha-card>`;
+  },
+
+  _mtClock(iso) {
+    var d = new Date(iso);
+    var opts = { hour: '2-digit', minute: '2-digit' };
+    if (d.toDateString() !== new Date().toDateString()) Object.assign(opts, { weekday: 'short', day: 'numeric' });
+    return d.toLocaleString(this._hass?.language, opts);
+  },
+
+  // Status tab: the button that opens the form, or the form (motif, duration)
+  _mtControl() {
+    if (this._state?.maintenance?.active) return '';
+    if (!this._mtForm) return this._button('mt_open', 'mdi:account-wrench-outline', this._t('mt_start'), { quiet: true });
+    var chosen = this._mtForm.minutes;
+    var chips = SH_MT_DURATIONS.map(
+      (m) => `<button class="btab${m === chosen ? ' on' : ''}" data-action="mt_minutes" data-minutes="${m}" aria-pressed="${m === chosen}">${shEsc(m ? this._t(m < 60 ? 'mt_min' : 'mt_hours', { n: m < 60 ? m : m / 60 }) : this._t('mt_no_end_short'))}</button>`,
+    ).join('');
+    return `<div class="confirm mtform" role="dialog" aria-label="${shEsc(this._t('mt_start'))}">
+      <span class="s">${shEsc(this._t('mt_explain'))}</span>
+      <label class="box"><input data-draft="mt_reason" type="text" maxlength="100" placeholder="${shEsc(this._t('mt_reason'))}" aria-label="${shEsc(this._t('mt_reason'))}" value="${shEsc(this._draft.mt_reason || '')}"></label>
+      <div class="btabs" role="group">${chips}</div>
+      ${this._button('mt_go', 'mdi:account-wrench-outline', this._t('mt_go'), { busy: this._busy.mt_start })}${this._button('mt_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
+  },
+
+  async _mtCall(action, extra = {}) {
+    if (this._busy[`mt_${action}`]) return; // a double click starts it once
+    this._busy[`mt_${action}`] = true;
+    this._render();
+    try {
+      var state = await this._hass.callWS({ type: 'system_hub/maintenance', action, ...extra });
+      this._state = { ...this._state, maintenance: state };
+      this._mtForm = null;
+      if (action === 'start') delete this._draft.mt_reason;
+    } catch (err) {
+      this._toast(this._t('failed', { error: shErr(err) }));
+    }
+    delete this._busy[`mt_${action}`];
+    this._render();
+  },
+
+  // ── Breaking changes (Updates tab, Core's card) ──
+  _bcCore() {
+    if (!this._state?.modules?.includes('marketplace')) return null;
+    this._inLoad('bc', { type: 'system_hub/breaking_changes' }, 3600000, false, 'marketplace');
+    return this._inData('bc');
+  },
+
+  // The pill and the list on Core's card: the changes that concern this instance, the others counted
+  _bcBlock(u) {
+    var bc = this._bcCore();
+    if (!bc || (u.latest && bc.version && bc.version !== u.latest)) return { pill: '', body: '' };
+    if (bc.error) return { pill: '', body: `<div class="s bcnote">${shEsc(this._t(bc.error === 'unreachable' ? 'bc_unreachable' : 'bc_no_notes'))}</div>` };
+    var n = bc.relevant.length;
+    var pill = n ? this._inPill(this._t('bc_n', { n }), 'bad') : this._inPill(this._t('bc_none'), 'good');
+    var rows = bc.relevant
+      .map((r) => `<div class="bcitem"><ha-icon icon="mdi:alert-outline"></ha-icon><div><b>${shEsc(r.name)}</b><div class="s">${shEsc(r.summary)}</div></div></div>`)
+      .join('');
+    var others = bc.others ? `<div class="s bcnote"><ha-icon icon="mdi:check"></ha-icon>${shEsc(this._t('bc_others', { n: bc.others }))}</div>` : '';
+    // Several releases skipped: only the latest one's notes are read
+    if (bc.skipped) others += `<div class="s bcnote">${shEsc(this._t('bc_skipped', { version: bc.version }))}</div>`;
+    return { pill, body: n || others ? `<div class="bclist">${n ? `<div class="bchead">${shEsc(this._t('bc_title'))}</div>${rows}` : ''}${others}</div>` : '' };
+  },
+
+  // A Marketplace or device update whose release notes speak of a breaking change ("no breaking change" is not one)
+  _bcFlag(notes) {
+    if (typeof notes !== 'string') return '';
+    var told = notes.replace(/\b(no|without|non|not any|zero)\b[\s*_-]*(\w+[\s*_-]+)?breaking\b/gi, '');
+    return /\bbreaking\b/i.test(told) ? this._inPill(this._t('bc_flag'), 'bad') : '';
+  },
+
+  // ── Broken references (Cleanup tab) ──
+  _rfViews(view) {
+    var count = this._state?.orphans?.broken;
+    var tab = (v, label) => `<button class="btab${v === view ? ' on' : ''}" data-action="rf_view" data-view="${v}" aria-pressed="${v === view}">${shEsc(label)}</button>`;
+    return `<div class="btabs nviews" role="group">${tab('orphans', this._t('rf_view_orphans'))}${tab('refs', count ? `${this._t('rf_view_refs')} · ${count}` : this._t('rf_view_refs'))}</div>`;
+  },
+
+  _references() {
+    this._inLoad('rf', { type: 'system_hub/references' }, 300000, false, 'orphans');
+    var rf = this._in?.rf;
+    var head = this._rfViews('refs');
+    if (!rf?.data) {
+      var note = rf?.error ? shEsc(this._t('failed', { error: rf.error })) : this._spinner(this._t('loading'));
+      return `${head}<ha-card class="note">${note}</ha-card>`;
+    }
+    var d = rf.data;
+    var kinds = ['automation', 'script', 'scene', 'dashboard'];
+    var icons = { automation: 'mdi:robot-outline', script: 'mdi:script-text-outline', scene: 'mdi:palette-outline', dashboard: 'mdi:view-dashboard-outline' };
+    var tiles = kinds.map((k) => this._tile(icons[k], `<b>${d.counts[k] || 0}</b>`, this._t(`rf_kind_${k}`), d.counts[k] ? 'warn' : 'good'));
+    var actions = `<div class="actions">${head}<span class="grow"></span><span class="scnote">${shEsc(this._t('sc_scanned', { when: this._scWhen(d.checked) }))}</span>
+      ${this._button('rf_scan', 'mdi:magnify-scan', this._t('rf_scan'), { quiet: true, busy: rf.busy })}</div>`;
+    var items = d.items
+      .map((item) => {
+        var refs = item.refs
+          .map((r) => {
+            var key = `${item.id}|${r.id}`;
+            var sub = [this._t(r.type === 'device' ? 'rf_gone_device' : 'rf_gone_entity'), r.suggestion ? this._t('rf_suggest', { id: r.suggestion }) : ''].filter(Boolean).join(' · ');
+            var ignore = this._button('rf_ignore', 'mdi:eye-off-outline', this._t('sc_ignore'), { quiet: true, data: { key }, busy: this._busy[`rf_ignore:${key}`] });
+            return this._inRow(r.type === 'device' ? 'mdi:devices' : 'mdi:link-variant-off', `<code>${shEsc(r.id)}</code>`, shEsc(sub), 'warn', ignore);
+          })
+          .join('');
+        var sub = [this._t(`rf_kind1_${item.kind}`), item.last_triggered ? this._t('rf_ran', { when: this._rel(item.last_triggered) }) : ''].filter(Boolean).join(' · ');
+        var end = this._inPill(this._t('rf_n', { n: item.refs.length }), 'bad') + this._inLink(item.edit, 'mdi:pencil-outline', this._t('rf_edit'));
+        return `<div class="rfgroup">${this._inRow(icons[item.kind], shEsc(item.name), shEsc(sub), '', end)}<div class="rfrefs">${refs}</div></div>`;
+      })
+      .join('');
+    var list = this._scList(
+      'mdi:link-variant-off',
+      this._t('rf_title'),
+      String(d.count),
+      items || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('rf_none'))),
+      d.ignored ? shEsc(this._t('rf_ignored', { n: d.ignored })) : '',
+    );
+    return `<div class="tiles">${tiles.join('')}</div>${actions}${this._message('rf')}${list}`;
+  },
+
+  // ── Startup tab ──
+  _startup() {
+    var s = this._state.startup;
+    if (!s) return `<ha-card class="note">${this._spinner(this._t('loading'))}</ha-card>`;
+    var last = s.last;
+    if (!last) return `<ha-card class="note">${shEsc(this._t('su_none'))}</ha-card>`;
+    var secs = (v) => (v === null || v === undefined ? '—' : this._t('su_s', { n: v.toLocaleString(this._hass?.language, { maximumFractionDigits: 1 }) }));
+    var delta = s.delta;
+    var deltaTone = delta === null ? '' : delta > 5 ? 'warn' : 'good';
+    var tiles = [
+      this._tile('mdi:timer-outline', shEsc(secs(last.duration)), this._t('su_last', { when: this._rel(last.at) }), deltaTone),
+      this._tile('mdi:chart-bell-curve', shEsc(secs(s.median)), this._t('su_median', { n: Math.max(s.runs.length - 1, 0) }), ''),
+      this._tile('mdi:trending-up', shEsc(delta === null ? '—' : `${delta > 0 ? '+' : ''}${secs(delta)}`), this._t('su_delta'), deltaTone),
+      this._tile('mdi:home-assistant', shEsc(last.version || '—'), this._t('su_version'), ''),
+    ];
+    var max = Math.max(...s.runs.map((r) => r.duration || 0), 1);
+    var bars = s.runs
+      .map((r, i) => {
+        var h = r.duration ? Math.max(6, Math.round((r.duration / max) * 120)) : 4;
+        var lastOne = i === s.runs.length - 1;
+        var title = `${new Date(r.at).toLocaleString(this._hass?.language)} · ${secs(r.duration)} · ${r.version || ''}`;
+        return `<div class="subar${lastOne ? ' last' : ''}" title="${shEsc(title)}"><span class="s">${shEsc(r.duration ? Math.round(r.duration) : '—')}</span><i style="height:${h}px"></i><span class="s">${shEsc(new Date(r.at).toLocaleDateString(this._hass?.language, { day: 'numeric', month: 'numeric' }))}</span></div>`;
+      })
+      .join('');
+    var top = Math.max(...s.integrations.map((i) => i.seconds), 0.01);
+    var rows = s.integrations
+      .map((i) => {
+        var tone = i.slower ? 'warn' : '';
+        var end = `<div class="subarrow"><div class="dbbar"><span style="width:${Math.max(2, Math.round((i.seconds / top) * 100))}%"></span></div></div><b class="sunum">${shEsc(secs(i.seconds))}</b>${
+          i.delta !== null && Math.abs(i.delta) >= 0.5 ? this._inPill(`${i.delta > 0 ? '+' : ''}${secs(i.delta)}`, i.slower ? 'warn' : i.delta < 0 ? 'good' : '') : ''
+        }`;
+        return this._inRow(i.slower ? 'mdi:speedometer-slow' : 'mdi:puzzle-outline', shEsc(this._integrationName(i.domain)), `<code>${shEsc(i.domain)}</code>${i.median !== null ? ` · ${shEsc(this._t('su_usual', { n: secs(i.median) }))}` : ''}`, tone, end);
+      })
+      .join('');
+    var slower = s.slower.length ? `<ha-card class="note warn"><ha-icon icon="mdi:speedometer-slow"></ha-icon>${shEsc(this._t('su_slower', { names: s.slower.map((d) => this._integrationName(d)).join(', ') }))}</ha-card>` : '';
+    return `<div class="tiles">${tiles.join('')}</div>${slower}
+      <ha-card class="list"><div class="lhead"><ha-icon icon="mdi:chart-bar"></ha-icon><span class="lname">${shEsc(this._t('su_runs'))}</span><span class="muted">${s.runs.length}</span></div><div class="subars">${bars}</div></ha-card>
+      ${this._scList('mdi:puzzle-outline', this._t('su_integrations'), String(s.integrations.length), rows || this._inRow('mdi:information-outline', '', shEsc(this._t('su_no_timings'))), shEsc(this._t('su_note')))}`;
+  },
+
+  // An integration's name from the translations Home Assistant has loaded, else its domain
+  _integrationName(domain) {
+    return this._hass?.localize?.(`component.${domain}.title`) || domain;
+  },
+
+  // ── Disk forecast (System tab, Resources) ──
+  _forecast() {
+    this._inLoad('fc', { type: 'system_hub/forecast' }, 600000, false, 'system');
+    var d = this._inData('fc');
+    if (!d || (!d.disks.length && !d.folders.length)) return '';
+    var disks = d.disks
+      .map((k) => {
+        var when = k.days === null ? this._t(k.per_week === null ? 'fc_unknown' : 'fc_stable') : this._t('fc_full', { n: k.days, date: shDay(k.full).toLocaleDateString(this._hass?.language) });
+        var pace = k.per_week === null ? this._t('fc_need_days') : this._t('fc_pace', { n: `${k.per_week > 0 ? '+' : ''}${k.per_week}` });
+        return this._inRow('mdi:harddisk', shEsc(`${k.name} · ${k.percent === null ? '—' : `${Math.round(k.percent)} %`}`), shEsc(pace), k.tone === 'good' || !k.tone ? '' : k.tone, `${this._fcSpark(k.history, k.tone)}${this._inPill(when, k.tone || '')}`);
+      })
+      .join('');
+    var top = Math.max(...d.folders.map((f) => f.size), 1);
+    var folders = d.folders
+      .map((f) => {
+        var name = f.key.startsWith('folder:') ? f.key.slice(7) : this._t(`fc_${f.key}`);
+        var grow = f.weekly === null ? this._t('fc_measuring') : this._t('fc_week', { size: `${f.weekly >= 0 ? '+' : '−'}${shBytes(Math.abs(f.weekly))}` });
+        return this._inRow(
+          { backups: 'mdi:backup-restore', media: 'mdi:image-multiple-outline', share: 'mdi:folder-network-outline', database: 'mdi:database-outline', logs: 'mdi:text-box-outline' }[f.key] || 'mdi:folder-outline',
+          shEsc(name),
+          shEsc(shBytes(f.size)),
+          '',
+          `<div class="subarrow"><div class="dbbar"><span style="width:${Math.max(2, Math.round((f.size / top) * 100))}%"></span></div></div>${this._inPill(grow, f.weekly > 0 ? 'warn' : '')}`,
+        );
+      })
+      .join('');
+    return `<h2 class="stsec">${shEsc(this._t('fc_title'))}</h2><div class="sctwo">${
+      d.disks.length ? this._scList('mdi:harddisk', this._t('fc_disks'), String(d.disks.length), disks, shEsc(this._t('fc_note'))) : ''
+    }${d.folders.length ? this._scList('mdi:folder-arrow-up-outline', this._t('fc_grows'), d.measured ? this._t('fc_measured', { when: shDay(d.measured).toLocaleDateString(this._hass?.language) }) : '', folders) : ''}</div>`;
+  },
+
+  // The disk use of the last 30 days, a line in the tone of its forecast
+  _fcSpark(values, tone) {
+    if (!values || values.length < 2) return '';
+    var min = Math.min(...values);
+    var max = Math.max(...values);
+    var span = max - min || 1;
+    var pts = values.map((v, i) => `${((i / (values.length - 1)) * 80).toFixed(1)},${(22 - ((v - min) / span) * 20).toFixed(1)}`).join(' ');
+    return `<svg class="fcspark ${tone || ''}" viewBox="0 0 80 24" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--tone, var(--primary-color))" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  },
+
+  // ── Certificates (Security · Logins) ──
+  _ceCard(d) {
+    var certs = d.certificates;
+    if (!certs) return '';
+    var rows = certs
+      .map((c) => {
+        var name = (c.names || []).slice(0, 2).join(', ') || c.where;
+        var sub = [c.source === 'url' ? this._t('ce_seen_at', { where: c.where }) : c.where, c.issuer, c.self_signed ? this._t('ce_self_signed') : ''].filter(Boolean).join(' · ');
+        var when = c.days < 0 ? this._t('ce_expired', { n: -c.days }) : this._t('ce_days', { n: c.days });
+        var date = new Date(c.not_after).toLocaleDateString(this._hass?.language);
+        return this._inRow(c.tone === 'good' ? 'mdi:certificate-outline' : 'mdi:certificate', shEsc(name), shEsc(`${sub} · ${this._t('ce_until', { date })}`), c.tone === 'good' ? '' : c.tone, this._inPill(when, c.tone));
+      })
+      .join('');
+    return this._scList(
+      'mdi:certificate-outline',
+      this._t('ce_title'),
+      String(certs.length),
+      rows || this._inRow('mdi:information-outline', '', shEsc(this._t('ce_none'))),
+      shEsc(this._t('ce_note', { n: d.certificate_days ?? 30 })),
+    );
+  },
+
+  // ── Inactive automations (Automations tab) ──
+  _aiSection() {
+    var ai = this._state.automations?.inactive;
+    if (!ai) return '';
+    var rows = ai.list
+      .map((a) => {
+        var sub = [a.last_triggered ? this._t('ai_last', { when: this._rel(a.last_triggered) }) : this._t('ai_never'), a.enabled ? '' : this._t('ai_off')].filter(Boolean).join(' · ');
+        var end = (a.enabled ? '' : this._inPill(this._t('ai_off'), '')) +
+          this._inLink(a.trace, 'mdi:timeline-text-outline', this._t('auto_trace')) +
+          this._inLink(a.edit, 'mdi:pencil-outline', this._t('rf_edit')) +
+          (a.enabled ? this._button('ai_disable', 'mdi:toggle-switch-off-outline', this._t('ai_disable'), { quiet: true, data: { entity: a.entity_id }, busy: this._busy[`ai_disable:${a.entity_id}`] }) : '') +
+          this._button('ai_ignore', 'mdi:eye-off-outline', this._t('sc_ignore'), { quiet: true, data: { entity: a.entity_id }, busy: this._busy[`ai_ignore:${a.entity_id}`] });
+        return this._inRow(a.enabled ? 'mdi:robot-off-outline' : 'mdi:robot-dead-outline', shEsc(a.name), shEsc(sub), a.enabled ? 'warn' : '', end);
+      })
+      .join('');
+    return this._scList(
+      'mdi:sleep',
+      this._t('ai_title', { n: ai.days }),
+      String(ai.list.length),
+      rows || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('ai_none', { n: ai.days }))),
+      ai.ignored ? shEsc(this._t('rf_ignored', { n: ai.ignored })) : '',
+    );
+  },
+
+  // ── Firmware (Silent devices, a view of its own) ──
+  _firmware(views) {
+    this._inLoad('fw', { type: 'system_hub/firmware' }, 60000, false, 'silent');
+    var fw = this._in?.fw;
+    if (!fw?.data) {
+      var note = fw?.error ? shEsc(this._t('failed', { error: fw.error })) : this._spinner(this._t('loading'));
+      return `${views}<ha-card class="note">${note}</ha-card>`;
+    }
+    var d = fw.data;
+    var coords = d.coordinators
+      .map((c) => {
+        var tone = c.latest ? 'warn' : 'good';
+        var version = c.latest ? `${c.version || '—'} → ${c.latest}` : c.version || '—';
+        return `<ha-card class="tile ${tone}${c.entity_id ? ' link' : ''}"${c.entity_id ? ` data-more="${shEsc(c.entity_id)}"` : ''}><div class="avatar"><ha-icon icon="${SH_FW_NETWORKS[c.network] || 'mdi:chip'}"></ha-icon></div>
+          <div class="who"><div class="n">${shEsc(c.name)}</div><div class="s">${shEsc([c.model, version].filter(Boolean).join(' · '))}</div></div></ha-card>`;
+      })
+      .join('');
+    var running = Boolean(this._busy.fw_all);
+    var rows = d.updates
+      .map((u) => {
+        var busy = u.installing || this._busy[`fw_install:${u.entity_id}`];
+        var status = u.percentage !== null ? `<span class="mkpct">${Math.round(u.percentage)} %</span>` : '';
+        var end = `${status}${this._button('fw_install', 'mdi:package-down', this._t('mk_install'), { data: { entity: u.entity_id }, busy, disabled: running })}`;
+        var sub = [this._t(`fw_net_${u.network}`), u.battery ? this._t('fw_battery') : '', `${u.installed || '—'} → ${u.latest || '—'}`].filter(Boolean).join(' · ');
+        return this._inRow(SH_FW_NETWORKS[u.network] || 'mdi:chip', shEsc(u.name), shEsc(sub), '', end).replace('<div class="item"', `<div class="item link" data-more="${shEsc(u.entity_id)}"`);
+      })
+      .join('');
+    var all = d.updates.length ? this._button('fw_all', 'mdi:package-down', `${this._t('install_all')} (${d.updates.length})`, { busy: running }) : '';
+    var progress = this._fwRun ? `<span class="msg">${shEsc(this._t('fw_progress', { n: this._fwRun.done + 1, total: this._fwRun.total, name: this._fwRun.name }))}</span>` : '';
+    return `${views}${coords ? `<div class="tiles">${coords}</div>` : ''}<div class="actions">${progress}${this._message('fw')}<span class="grow"></span>
+      ${this._button('fw_refresh', 'mdi:refresh', this._t('refresh'), { quiet: true, busy: fw.busy })}${all}</div>
+      ${this._scList('mdi:chip', this._t('fw_title'), String(d.updates.length), rows || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('fw_none'))), shEsc(this._t('fw_note')))}`;
+  },
+
+  // One at a time, mains devices first (the server's order): each install waited for before the next
+  // An install's end: ZHA, Z-Wave JS and Matter wait for it in update.install; Zigbee2MQTT only asks for it
+  async _fwWait(entityId) {
+    var end = Date.now() + 30 * 60 * 1000;
+    await this._fwSleep(2000);
+    while (Date.now() < end) {
+      var st = this._hass.states?.[entityId];
+      if (!st || st.state !== 'on' || !st.attributes?.in_progress) return;
+      await this._fwSleep(5000);
+    }
+  },
+
+  _fwSleep(ms) {
+    return new Promise((r) => setTimeout(r, ms));
+  },
+
+  async _fwAll() {
+    var list = this._inData('fw')?.updates || [];
+    this._busy.fw_all = true;
+    delete this._messages.fw;
+    try {
+      for (var [i, u] of list.entries()) {
+        this._fwRun = { done: i, total: list.length, name: u.name };
+        this._busy[`fw_install:${u.entity_id}`] = true;
+        this._render();
+        await this._hass.callService('update', 'install', { entity_id: u.entity_id });
+        await this._fwWait(u.entity_id);
+        delete this._busy[`fw_install:${u.entity_id}`];
+      }
+      this._toast(this._t('done'));
+    } catch (err) {
+      this._messages.fw = { text: this._t('failed', { error: shErr(err) }), tone: 'bad' };
+    }
+    for (var key of Object.keys(this._busy)) if (key.startsWith('fw_install:')) delete this._busy[key];
+    delete this._busy.fw_all;
+    this._fwRun = null;
+    await this._inLoad('fw', { type: 'system_hub/firmware' }, 0, true, 'silent');
+  },
+
+  // The clicks of these parts: true when handled
+  _inClick(button, action) {
+    var data = button.dataset;
+    var call = async (busyKey, msg, after) => {
+      this._busy[busyKey] = true;
+      this._render();
+      try {
+        await (msg.service ? this._hass.callService(msg.domain, msg.service, msg.data) : this._hass.callWS(msg));
+        if (after) await after();
+      } catch (err) {
+        this._toast(this._t('failed', { error: shErr(err) }));
+      }
+      delete this._busy[busyKey];
+      this._render();
+    };
+    switch (action) {
+      case 'mt_open':
+        this._mtForm = { minutes: 60 };
+        return this._render();
+      case 'mt_cancel':
+        this._mtForm = null;
+        return this._render();
+      case 'mt_minutes':
+        this._mtForm = { ...(this._mtForm || {}), minutes: Number(data.minutes) };
+        return this._render();
+      case 'mt_go':
+        return this._mtCall('start', { minutes: this._mtForm?.minutes || null, reason: this._draft.mt_reason || '' });
+      case 'mt_extend':
+        return this._mtCall('extend', { minutes: 60 });
+      case 'mt_stop':
+        return this._mtCall('stop');
+      case 'rf_view':
+        this._rfView = data.view;
+        return this._render();
+      case 'rf_scan':
+        return this._inLoad('rf', { type: 'system_hub/references', force: true }, 0, true, 'orphans').then(() => this._load());
+      case 'rf_ignore':
+        return call(`rf_ignore:${data.key}`, { type: 'system_hub/references_ignore', key: data.key }, () => this._inLoad('rf', { type: 'system_hub/references' }, 0, true, 'orphans'));
+      case 'ai_ignore':
+        return call(`ai_ignore:${data.entity}`, { type: 'system_hub/automations_ignore', entity_id: data.entity }, () => this._load());
+      case 'ai_disable':
+        return call(`ai_disable:${data.entity}`, { domain: 'automation', service: 'turn_off', data: { entity_id: data.entity } }, () => this._load());
+      case 'fw_refresh':
+        return this._inLoad('fw', { type: 'system_hub/firmware' }, 0, true, 'silent');
+      case 'fw_install':
+        return call(`fw_install:${data.entity}`, { domain: 'update', service: 'install', data: { entity_id: data.entity } }, () => this._inLoad('fw', { type: 'system_hub/firmware' }, 0, true, 'silent'));
+      case 'fw_all':
+        return this._fwAll();
+      case 'rp_send':
+        return call('rp_send', { domain: SH_DOMAIN, service: 'report_send', data: {} }, () => this._toast(this._t('rp_sent')));
+      default:
+        return false;
+    }
+  },
+};
+
+Object.assign(SystemHubPanel.prototype, SH_INSIGHTS_METHODS);
+
+SystemHubPanel.STYLE += `
+    ha-card.mtband { display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:12px 16px; color:#fff; background:#5b4bc4; }
+    ha-card.mtband .avatar { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.18); color:#fff; flex:none; }
+    ha-card.mtband .avatar ha-icon { color:#fff; }
+    ha-card.mtband .who { flex:1; min-width:200px; }
+    ha-card.mtband .n { font-weight:500; color:#fff; }
+    ha-card.mtband .s { color:rgba(255,255,255,.85); font-size:13px; }
+    ha-card.mtband .act, ha-card.mtband .act ha-icon { color:#fff; }
+    ha-card.mtband .act { background:rgba(255,255,255,.16); box-shadow:none; }
+    .mtform { flex-wrap:wrap; }
+    .mtform .box { flex:1 1 200px; }
+    .bclist { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:10px; background:var(--card-background-color, #fff); box-shadow:0 0 0 1px var(--divider-color); }
+    .bchead { font-size:12px; font-weight:500; letter-spacing:.06em; text-transform:uppercase; color:var(--secondary-text-color); }
+    .bcitem { display:flex; gap:10px; align-items:flex-start; font-size:14px; }
+    .bcitem ha-icon { --mdc-icon-size:18px; color:var(--error-color, #db4437); flex:none; margin-top:1px; }
+    .bcnote { display:flex; align-items:center; gap:6px; font-size:13px; }
+    .bcpill { display:flex; }
+    .bcitem .s { font-size:13px; }
+    .bcnote ha-icon { --mdc-icon-size:16px; color:var(--success-color, #43a047); }
+    .rfgroup { border-top:1px solid var(--divider-color); }
+    .rfgroup:first-of-type { border-top:0; }
+    .rfrefs { padding-left:28px; }
+    .rfrefs code, .item code { font-size:12px; }
+    .subars { display:flex; align-items:flex-end; gap:8px; height:170px; padding:12px 16px 14px; }
+    .subar { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; }
+    .subar i { display:block; width:100%; max-width:42px; border-radius:8px 8px 4px 4px; background:color-mix(in srgb, var(--primary-color) 35%, transparent); }
+    .subar.last i { background:var(--primary-color); }
+    .subar .s { font-size:11px; white-space:nowrap; }
+    .subarrow { width:clamp(60px, 18vw, 220px); }
+    .subarrow .dbbar { margin-top:0; height:6px; border-radius:3px; }
+    .sunum { min-width:56px; text-align:right; font-weight:500; }
+    .fcspark { width:80px; height:24px; flex:none; }
+    .fcspark.warn { --tone:var(--warning-color, #ffa600); }
+    .fcspark.bad { --tone:var(--error-color, #db4437); }
+    @media (max-width: 600px) {
+      .subarrow, .fcspark { display:none; }
+      .rfrefs { padding-left:0; }
+    }`;

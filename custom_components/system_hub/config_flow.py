@@ -20,7 +20,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
 )
 
-from .automations import AUTOMATION_MONITOR
+from . import report as report_module
 from .automations import flow as automations_flow
 from .batteries import flow as batteries_flow
 from .batteries import importer as batteries_importer
@@ -101,8 +101,6 @@ def _available(hass: HomeAssistant) -> list[str]:
         and (m != MODULE_DATABASE or RECORDER_DOMAIN in hass.config.components)
         # Follows radio devices: on by default where one of their integrations is set up
         and (m != MODULE_SILENT or any(i in hass.config.components for i in DEFAULT_INTEGRATIONS))
-        # Shows what Automation Monitor reports: on by default where it is set up.
-        and (m != MODULE_AUTOMATIONS or AUTOMATION_MONITOR in hass.config.components)
         # Needs a repository set up first: turned on by choice.
         and m != MODULE_GIT_SYNC
         # Deletes files: turned on by choice.
@@ -142,6 +140,7 @@ class SystemHubConfigFlow(ConfigFlow, domain=DOMAIN):
     """Creates the single System Hub entry with the modules chosen."""
 
     VERSION = 1
+    MINOR_VERSION = 2
     _chosen_modules: list[str]
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -222,7 +221,7 @@ class SystemHubOptionsFlow(OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         # Started by Configure on the integration's page, or by the panel's Settings tab: the same menu.
-        menu = ["modules", "system"]
+        menu = ["modules", "system", "report"]
         modules = self._modules()
         if MODULE_CONTAINERS in modules:
             menu.append("containers")
@@ -637,6 +636,15 @@ class SystemHubOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="purge", data_schema=schema, errors=errors, description_placeholders=placeholders
         )
+
+    # Weekly report
+
+    async def async_step_report(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The weekly report: day and time, where it goes, what it says."""
+        if user_input is not None:
+            return self._save(**{report_module.CONF_REPORT: report_module.settings_options(user_input)})
+        schema = report_module.settings_schema(self.hass, self.config_entry.options.get(report_module.CONF_REPORT))
+        return self.async_show_form(step_id="report", data_schema=schema)
 
     # Database
 

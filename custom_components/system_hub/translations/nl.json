@@ -17,7 +17,8 @@
           "git_sync": "Versiebeheer",
           "orphans": "Opruimen",
           "automations": "Automatiseringen",
-          "purge": "Opschonen"
+          "purge": "Opschonen",
+          "startup": "Opstarten"
         },
         "data_description": {
           "containers": "Bewaakt Home Assistant Core, de Supervisor en de add-ons: status, versie, CPU en geheugen. Alleen bewaking: er wordt niets herstart.",
@@ -31,8 +32,9 @@
           "batteries": "Meldt twee keer per dag de apparaten waarvan de batterij bijna leeg is gebleven.",
           "git_sync": "Home Assistant-map, met Git geversioneerd en naar een remote gepusht (GitHub, Gitea…).",
           "orphans": "Toont de entiteiten die hun integratie niet meer levert, zodat je ze in één keer kunt verwijderen.",
-          "automations": "Toont de mislukte automatiseringen en de niet-beschikbare entiteiten die de integratie Automation Monitor meldt (apart te installeren). Geen eigen entiteiten.",
-          "purge": "Verwijdert elke nacht de bestanden die al een aantal dagen niet zijn gewijzigd in de gekozen mappen (standaard mcp_backups: de configuratieback-ups van de MCP-server). Uit tot het wordt ingeschakeld."
+          "automations": "De automatiseringen die al een tijd niet zijn uitgevoerd, en de mislukte automatiseringen en niet-beschikbare entiteiten die de integratie Automation Monitor meldt als die geïnstalleerd is. Geen eigen entiteiten.",
+          "purge": "Verwijdert elke nacht de bestanden die al een aantal dagen niet zijn gewijzigd in de gekozen mappen (standaard mcp_backups: de configuratieback-ups van de MCP-server). Uit tot het wordt ingeschakeld.",
+          "startup": "Hoe lang Home Assistant nodig heeft om op te starten en welke integraties het vertragen, met de laatste starts vergeleken. Geen eigen entiteiten."
         }
       },
       "git_sync_repository": {
@@ -97,7 +99,8 @@
           "git_sync_add_repository": "Versiebeheer: Repository toevoegen",
           "git_sync_other": "Versiebeheer: Andere repository",
           "git_sync_remove_repository": "Versiebeheer: Repository's verwijderen",
-          "purge": "Opschonen"
+          "purge": "Opschonen",
+          "report": "Weekrapport"
         }
       },
       "modules": {
@@ -115,7 +118,8 @@
           "batteries": "Batterijen",
           "git_sync": "Versiebeheer",
           "automations": "Automatiseringen",
-          "purge": "Opschonen"
+          "purge": "Opschonen",
+          "startup": "Opstarten"
         },
         "data_description": {
           "containers": "Bewaakt Home Assistant Core, de Supervisor en de add-ons: status, versie, CPU en geheugen. Alleen bewaking: er wordt niets herstart.",
@@ -128,8 +132,9 @@
           "silent": "Volgt de apparaten van ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome en deCONZ: de apparaten die niets meer laten horen en de zwakke signalen. Geen eigen entiteiten.",
           "batteries": "Meldt twee keer per dag de apparaten waarvan de batterij bijna leeg is gebleven.",
           "git_sync": "Home Assistant-map, met Git geversioneerd en naar een remote gepusht (GitHub, Gitea…).",
-          "automations": "Toont de mislukte automatiseringen en de niet-beschikbare entiteiten die de integratie Automation Monitor meldt (apart te installeren). Geen eigen entiteiten.",
-          "purge": "Verwijdert elke nacht de bestanden die al een aantal dagen niet zijn gewijzigd in de gekozen mappen (standaard mcp_backups: de configuratieback-ups van de MCP-server). Uit tot het wordt ingeschakeld."
+          "automations": "De automatiseringen die al een tijd niet zijn uitgevoerd, en de mislukte automatiseringen en niet-beschikbare entiteiten die de integratie Automation Monitor meldt als die geïnstalleerd is. Geen eigen entiteiten.",
+          "purge": "Verwijdert elke nacht de bestanden die al een aantal dagen niet zijn gewijzigd in de gekozen mappen (standaard mcp_backups: de configuratieback-ups van de MCP-server). Uit tot het wordt ingeschakeld.",
+          "startup": "Hoe lang Home Assistant nodig heeft om op te starten en welke integraties het vertragen, met de laatste starts vergeleken. Geen eigen entiteiten."
         }
       },
       "containers": {
@@ -165,7 +170,8 @@
           "ignored_ips": "Genegeerde adressen",
           "allowed_addons": "Add-ons toegestaan zonder bescherming",
           "track_bans": "IP-blokkades volgen",
-          "outbound": "Uitgaande verbindingen volgen"
+          "outbound": "Uitgaande verbindingen volgen",
+          "certificate_days": "Certificaatwaarschuwing"
         },
         "data_description": {
           "notify": "Een blijvende melding, hoogstens eens per uur per adres; lokale adressen worden nooit gemeld.",
@@ -174,7 +180,8 @@
           "ignored_ips": "Hun geweigerde aanmeldingen worden als genegeerd gemarkeerd en nooit gemeld.",
           "allowed_addons": "Add-ons die zonder beschermingsmodus mogen draaien (een SSH-terminal bijvoorbeeld): nog steeds getoond, geen probleem meer.",
           "track_bans": "Door Home Assistant geblokkeerde adressen (ip_bans.yaml): vermeld bij Aanmeldingen en 24 u als probleem geteld. Uit: blokkades worden niet vastgelegd of getoond.",
-          "outbound": "De hosts die Home Assistant Core contacteert, per integratie; een nieuwe wordt gemeld. Uit: niets wordt onderschept, geen kosten."
+          "outbound": "De hosts die Home Assistant Core contacteert, per integratie; een nieuwe wordt gemeld. Uit: niets wordt onderschept, geen kosten.",
+          "certificate_days": "Een certificaat dat binnen zoveel dagen verloopt, is om in de gaten te houden; verlopen is het een probleem."
         }
       },
       "logs": {
@@ -406,11 +413,15 @@
         "title": "Automatiseringen",
         "data": {
           "exclude_devices": "Genegeerde apparaten",
-          "exclude_entities": "Genegeerde entiteiten"
+          "exclude_entities": "Genegeerde entiteiten",
+          "inactive_days": "Inactief na",
+          "ignored_inactive": "Genegeerde inactieve automatiseringen"
         },
         "data_description": {
           "exclude_devices": "Hun niet-beschikbare gekoppelde entiteiten en de mislukte automatiseringen die erbij horen worden weggelaten uit de lijsten, tellers en status.",
-          "exclude_entities": "Entiteit-ID’s, of patronen met * en ?: overeenkomende automatiseringen en entiteiten worden weggelaten uit de lijsten, tellers en status"
+          "exclude_entities": "Entiteit-ID’s, of patronen met * en ?: overeenkomende automatiseringen en entiteiten worden weggelaten uit de lijsten, tellers en status",
+          "inactive_days": "Een automatisering die zoveel dagen niet is uitgevoerd, staat in de lijst als inactief.",
+          "ignored_inactive": "Nooit als inactief vermeld (een seizoensgebonden automatisering, bijvoorbeeld)."
         }
       },
       "git_sync_add_repository": {
@@ -509,6 +520,24 @@
           "directories": "Elke opgeschoonde map, relatief aan de configuratiemap, bijv. mcp_backups. Maak de lijst leeg om niets op te schonen.",
           "max_age": "Dagen zonder wijziging waarna een bestand wordt verwijderd, elke nacht en met Nu opschonen."
         }
+      },
+      "report": {
+        "title": "Weekrapport",
+        "description": "Een samenvatting van de gezondheid van de instantie, eens per week verzonden. Nooit verzonden tijdens onderhoud.",
+        "data": {
+          "enabled": "Het weekrapport verzenden",
+          "weekday": "Dag",
+          "time": "Tijd",
+          "notify_services": "Meldingsacties",
+          "persistent": "Blijvende melding",
+          "skip_if_ok": "Niet verzenden als alles in orde is",
+          "sections": "Inhoud"
+        },
+        "data_description": {
+          "notify_services": "Verzonden naar deze meldingsacties (uw telefoon, bijvoorbeeld).",
+          "persistent": "Ook als blijvende melding in Home Assistant (altijd, zonder meldingsactie).",
+          "sections": "Eén regel per onderdeel; een uitgeschakelde module geeft geen regel."
+        }
       }
     },
     "error": {
@@ -563,6 +592,9 @@
     },
     "purge": {
       "name": "System Hub Opschonen"
+    },
+    "maintenance": {
+      "name": "System Hub Onderhoud"
     }
   },
   "entity": {
@@ -915,6 +947,11 @@
       "purge_last_run": {
         "name": "Laatste opschoning"
       }
+    },
+    "switch": {
+      "maintenance_mode": {
+        "name": "Modus"
+      }
     }
   },
   "services": {
@@ -1113,6 +1150,28 @@
           "description": "Alleen aangeven wat zou worden verwijderd, zonder iets te verwijderen."
         }
       }
+    },
+    "maintenance_start": {
+      "name": "De onderhoudsmodus starten",
+      "description": "Pauzeert de meldingen van System Hub, de herladingen en stroomcycli van de Wachter en de nachtelijke opschoning, een tijdje of tot het stoppen.",
+      "fields": {
+        "duration": {
+          "name": "Duur",
+          "description": "In minuten; zonder, tot de onderhoudsmodus gestopt wordt."
+        },
+        "reason": {
+          "name": "Reden",
+          "description": "Getoond in de band van het paneel."
+        }
+      }
+    },
+    "maintenance_stop": {
+      "name": "De onderhoudsmodus stoppen",
+      "description": "Beëindigt de onderhoudsmodus nu."
+    },
+    "report_send": {
+      "name": "Het weekrapport verzenden",
+      "description": "Verzendt het weekrapport nu, met zijn instellingen, ook als het uitgeschakeld is."
     }
   },
   "common": {
@@ -1133,7 +1192,26 @@
     "watchdog_power_cycle_gave_up_title": "Apparaat nog steeds onbeschikbaar",
     "watchdog_power_cycle_gave_up": "{title} is na {attempt} herstarts nog steeds onbeschikbaar. {switch} wordt niet meer uitgeschakeld tot een van zijn entiteiten beschikbaar is.",
     "security_refused_title": "Aanmelding vanaf internet geweigerd",
-    "security_refused": "Home Assistant weigerde een aanmelding vanaf {ip} (verzoek: {url})."
+    "security_refused": "Home Assistant weigerde een aanmelding vanaf {ip} (verzoek: {url}).",
+    "report_title": "System Hub weekrapport · {date}",
+    "report_empty": "Niets te melden.",
+    "report_updates": "{n} updates wachten: {names}",
+    "report_updates_none": "Alles is bijgewerkt",
+    "report_backups": "Laatste back-up {when}",
+    "report_backups_none": "Geen geslaagde automatische back-up",
+    "report_batteries": "{n} batterijen bijna leeg: {names}",
+    "report_batteries_none": "Geen batterij bijna leeg",
+    "report_security": "Geweigerde aanmeldingen in 7 dagen: {n}",
+    "report_disk": "Schijf vol over ongeveer {days} dagen ({date})",
+    "report_startup": "Laatste start in {seconds} s",
+    "report_startup_slower": "Laatste start in {seconds} s, trager dan gewoonlijk: {names}",
+    "report_cleanup": "Verweesde entiteiten: {orphans} · verbroken verwijzingen: {broken}",
+    "report_automations": "Automatiseringen al {days} dagen niet uitgevoerd: {n}",
+    "report_containers": "{n} containers gestopt: {names}",
+    "report_containers_none": "Alle containers draaien",
+    "report_sentinel": "{n} integraties niet beschikbaar: {names}",
+    "report_sentinel_none": "Alle integraties zijn beschikbaar",
+    "report_firmware": "Firmware-updates van apparaten: {n}"
   },
   "exceptions": {
     "not_loaded": {
@@ -2044,12 +2122,144 @@
         "sl_net_grid_hint": "RSSI in dBm: groen boven −70, oranje tot −80, rood daaronder; omlijnd: de scanner die Home Assistant gebruikt.",
         "sc_ack": "Bevestigen",
         "sc_unack": "Bevestiging intrekken",
-        "sc_acked": "Bevestigd"
+        "sc_acked": "Bevestigd",
+        "tab_startup": "Opstarten",
+        "mt_on": "Onderhoudsmodus",
+        "mt_until": "tot {when}",
+        "mt_no_end": "tot het stoppen",
+        "mt_paused": "Meldingen, herladingen van de Wachter en nachtelijke opschoning gepauzeerd",
+        "mt_extend": "+1 h",
+        "mt_stop": "Beëindigen",
+        "mt_start": "Onderhoudsmodus",
+        "mt_explain": "De meldingen van System Hub, de herladingen en stroomcycli van de Wachter en de nachtelijke opschoning een tijdje pauzeren.",
+        "mt_reason": "Reden (optioneel)",
+        "mt_min": "{n} min",
+        "mt_hours": "{n} u",
+        "mt_no_end_short": "Zonder einde",
+        "mt_go": "Starten",
+        "bc_n": "Brekende wijzigingen voor u: {n}",
+        "bc_none": "Geen brekende wijziging voor u",
+        "bc_title": "Brekende wijzigingen die u aangaan",
+        "bc_others": "{n} andere brekende wijzigingen gaan geen hier ingestelde integratie aan",
+        "bc_flag": "Brekende wijziging",
+        "bc_unreachable": "De release-opmerkingen konden niet gelezen worden.",
+        "bc_no_notes": "Geen release-opmerkingen om te controleren.",
+        "bc_confirm": "De update van Home Assistant bevat brekende wijzigingen die u aangaan ({n}): lees ze eerst op zijn kaart.",
+        "rf_view_orphans": "Verweesd",
+        "rf_view_refs": "Verbroken verwijzingen",
+        "rf_kind_automation": "Automatiseringen",
+        "rf_kind_script": "Scripts",
+        "rf_kind_scene": "Scènes",
+        "rf_kind_dashboard": "Dashboards",
+        "rf_kind1_automation": "Automatisering",
+        "rf_kind1_script": "Script",
+        "rf_kind1_scene": "Scène",
+        "rf_kind1_dashboard": "Dashboard",
+        "rf_scan": "Opnieuw controleren",
+        "rf_gone_entity": "Entiteit verdwenen",
+        "rf_gone_device": "Apparaat verdwenen",
+        "rf_suggest": "hernoemd tot {id}?",
+        "rf_ran": "uitgevoerd {when}",
+        "rf_n": "Verbroken: {n}",
+        "rf_edit": "Bewerken",
+        "rf_title": "Wat verwijst naar iets dat verdwenen is",
+        "rf_none": "Niets verwijst naar een verdwenen entiteit of apparaat.",
+        "rf_ignored": "Genegeerd: {n}",
+        "rf_n_short": "Verbroken verwijzingen: {n}",
+        "su_none": "Nog geen start vastgelegd: de volgende start van Home Assistant wordt gemeten.",
+        "su_s": "{n} s",
+        "su_last": "Laatste start · {when}",
+        "su_median": "Gewoonlijk (mediaan van {n})",
+        "su_delta": "Ten opzichte van gewoonlijk",
+        "su_version": "Versie bij de laatste start",
+        "su_runs": "Laatste starts (seconden)",
+        "su_integrations": "Integraties, de traagste eerst",
+        "su_no_timings": "Geen meting gelezen.",
+        "su_note": "Insteltijd van elke integratie bij de laatste start, vergeleken met haar mediaan over de vorige starts. Integraties die naast elkaar worden ingesteld, tellen niet op.",
+        "su_usual": "gewoonlijk {n}",
+        "su_slower": "Trager dan gewoonlijk: {names}",
+        "su_slower_short": "trager: {names}",
+        "su_unknown": "Duur onbekend",
+        "fc_title": "Schijfprognose",
+        "fc_disks": "Schijven",
+        "fc_full": "Vol over ongeveer {n} dagen ({date})",
+        "fc_full_short": "Schijf vol over ongeveer {n} dagen",
+        "fc_stable": "Groeit niet",
+        "fc_unknown": "Niet genoeg geschiedenis",
+        "fc_need_days": "Een prognose heeft 7 dagen statistieken nodig",
+        "fc_pace": "{n} punten per week",
+        "fc_note": "Een rechte lijn door de laatste 30 dagen schijfgebruik (langetermijnstatistieken). Vol binnen 30 dagen is om in de gaten te houden, binnen 7 dagen een probleem.",
+        "fc_grows": "Wat het meest groeit",
+        "fc_measured": "gemeten {when}",
+        "fc_measuring": "Morgen opnieuw gemeten",
+        "fc_week": "{size} per week",
+        "fc_backups": "Lokale back-ups",
+        "fc_media": "Media",
+        "fc_share": "Share",
+        "fc_database": "Database",
+        "fc_logs": "Logboeken",
+        "ce_title": "Certificaten",
+        "ce_seen_at": "Gezien op {where}",
+        "ce_self_signed": "zelfondertekend",
+        "ce_until": "tot {date}",
+        "ce_days": "Nog {n} dagen",
+        "ce_expired": "{n} dagen geleden verlopen",
+        "ce_none": "Geen certificaat gevonden in /ssl of op het externe adres.",
+        "ce_note": "Gelezen in /ssl, uit de http-integratie en op het externe adres. Oranje onder {n} dagen, rood eenmaal verlopen.",
+        "ce_n_expired": "Verlopen certificaten: {n}",
+        "ce_n_soon": "Binnenkort verlopende certificaten: {n}",
+        "ai_title": "Al {n} dagen niet uitgevoerd",
+        "ai_last": "laatst uitgevoerd {when}",
+        "ai_never": "nooit uitgevoerd",
+        "ai_off": "Uitgeschakeld",
+        "ai_disable": "Uitschakelen",
+        "ai_none": "Alle automatiseringen zijn in de laatste {n} dagen uitgevoerd.",
+        "ai_n": "Inactief: {n}",
+        "fw_view": "Firmware",
+        "fw_title": "Apparaatupdates (OTA)",
+        "fw_none": "Alle apparaten van de netwerken zijn bijgewerkt.",
+        "fw_note": "Eén voor één geïnstalleerd zodat het mesh niet overbelast raakt; apparaten op batterij als laatste, ze kunnen lang duren.",
+        "fw_battery": "op batterij",
+        "fw_progress": "Installeren {n} van {total}: {name}",
+        "fw_net_zigbee": "Zigbee",
+        "fw_net_zwave": "Z-Wave",
+        "fw_net_matter": "Matter",
+        "fw_net_thread": "Thread",
+        "rp_preview": "Een voorbeeld verzenden",
+        "rp_sent": "Rapport verzonden",
+        "fw_net_esphome": "ESPHome",
+        "bc_skipped": "Alleen de opmerkingen van {version} worden gecontroleerd: lees ook die van de tussenliggende versies."
       }
     },
     "battery_type": {
       "options": {
         "rechargeable": "Ingebouwde oplaadbare batterij"
+      }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Maandag",
+        "tue": "Dinsdag",
+        "wed": "Woensdag",
+        "thu": "Donderdag",
+        "fri": "Vrijdag",
+        "sat": "Zaterdag",
+        "sun": "Zondag"
+      }
+    },
+    "report_section": {
+      "options": {
+        "updates": "Updates",
+        "backups": "Back-ups",
+        "batteries": "Batterijen",
+        "security": "Beveiliging",
+        "disk": "Schijfprognose",
+        "startup": "Opstarten",
+        "cleanup": "Opruimen",
+        "automations": "Inactieve automatiseringen",
+        "containers": "Containers",
+        "sentinel": "Wachter",
+        "firmware": "Firmware"
       }
     }
   }
