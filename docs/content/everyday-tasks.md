@@ -89,6 +89,10 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 2. Fix what is red first; **Acknowledge** a banned address you have dealt with, **Allow** an add-on that needs its protection off.
 3. Bans are tracked by default: turn off **Track IP bans** in **Settings → Security ⚙** if you don't want them listed or counted.
 4. Optional: turn on **Track outbound connections** in **Settings → Security ⚙** to see which hosts each integration contacts.
+5. In **Logins**, **Certificates** lists those of `/ssl` and of your external address, with their days left: orange within 30 days (**Certificate warning**), red once expired.
+
+> [!EXAMPLE]
+> Your DuckDNS certificate failed to renew: 12 days before it ends, it turns orange in **Logins** and on the Status tab, long before your phone app can no longer connect.
 
 ## Get a weekly health report on your phone
 
@@ -104,10 +108,16 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 1. Open **System → Resources** and scroll to **Disk forecast**: the day the disk would be full at the pace of the last 30 days, and what grows the most.
 2. The local backups usually lead: keep fewer, or move them to a network storage. A growing database: see the next task.
 
+> [!EXAMPLE]
+> The disk went from 70 % to 80 % in ten days: **Full in about 20 days** shows in orange, and **What grows the most** puts the local backups first at +4 GB a week.
+
 ## Find why Home Assistant starts slowly
 
 1. Open **System → Startup**: the last starts, and the integrations the slowest first.
 2. An integration flagged **slower than usual** after an update is the one to look at (its issues, its options).
+
+> [!EXAMPLE]
+> Starts used to take 40 s, the last one took 95 s: **Slower than usual: Tuya**. The Tuya integration took 50 s alone, right after its update.
 
 ## Make the database smaller
 
@@ -129,4 +139,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 ## Update device firmware
 
 1. Open **Devices → Silent devices → Firmware**: the coordinators and every device with a new firmware.
-2. Click **Update all**: one device at a time, battery ones last, so the network is never flooded.
+2. Click **Update all**: one device at a time, each install waited for before the next (Zigbee2MQTT's included), battery ones last, so the network is never flooded.
+
+> [!EXAMPLE]
+> Six Zigbee plugs and two remotes have a new firmware: **Update all (8)** updates the plugs one after the other, then the remotes, with *Installing 2 of 8: Hallway plug* shown meanwhile.
