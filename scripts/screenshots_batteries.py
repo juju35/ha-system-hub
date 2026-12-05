@@ -9,7 +9,6 @@ through ffmpeg): a re-encode that looks the same leaves the repository untouched
 """
 
 import json
-import os
 import shutil
 import subprocess
 import tempfile
@@ -19,7 +18,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 # The stand-ins for Home Assistant's elements and the pixel compare are those of the panel screenshots.
-from screenshot_cards import COMMON, THEMES
+from screenshot_cards import COMMON, THEMES, launch
 
 from screenshots import HA_ELEMENTS as HUB_ELEMENTS
 from screenshots import pixels
@@ -310,7 +309,7 @@ def animate(browser, shot, config, viewport, *, fps=20, seconds=3):
 
 def main():
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
+        browser = launch(p)
         for shot in SHOTS:
             page, path = open_card(browser, shot, shot["config"], (1000, 1600))
             # The card with the 16 px page padding around it, on the theme background.

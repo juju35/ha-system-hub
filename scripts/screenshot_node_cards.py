@@ -6,11 +6,11 @@ pixels differ from the one already there (scripts/screenshots.py).
 """
 
 import json
-import os
 import subprocess
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from screenshot_cards import launch
 
 from screenshots import NOW, ROOT, capture, open_page, page_html
 
@@ -62,7 +62,7 @@ def render(card_file: str, shots: list[dict], mount: str, args) -> None:
     out = ROOT / "screenshots"
     out.mkdir(exist_ok=True)
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
+        browser = launch(p)
         for shot in shots:
             page = open_page(browser, shot["file"], (1000, 2000), page_html(shot["theme"], shot["width"], padding=16))
             page.add_script_tag(content=HA_CARD)

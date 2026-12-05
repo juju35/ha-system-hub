@@ -9,12 +9,11 @@ image is not a change), so an unchanged card never produces a screenshot commit.
 """
 
 import json
-import os
 from datetime import datetime, timedelta
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from screenshot_cards import open_card_page, shoot
+from screenshot_cards import launch, open_card_page, shoot
 
 import screenshots as panel_screenshots
 
@@ -177,7 +176,7 @@ MOUNT = """([hass, dark, card, opts]) => {
 
 def main():
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
+        browser = launch(p)
         for shot in SHOTS:
             width = shot.get("width", WIDTH)
             page = open_card_page(browser, shot["file"], shot["theme"], width, HA_ELEMENTS, CARD_JS, now=NOW)

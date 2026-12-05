@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from screenshot_cards import open_card_page, shoot
+from screenshot_cards import launch, open_card_page, shoot
 
 ROOT = Path(__file__).resolve().parent.parent
 ICONS = (ROOT / "custom_components/system_hub/frontend/system-hub-icons.js").read_text()
@@ -44,7 +44,7 @@ SHOTS = [("sidebar-badge", "light"), ("sidebar-badge-dark", "dark")]
 
 def main() -> None:
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = launch(p)
         for name, theme in SHOTS:
             page = open_card_page(browser, name, theme, WIDTH)
             page.evaluate("html => { document.getElementById('root').innerHTML = html; }", ROW)

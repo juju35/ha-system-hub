@@ -9,12 +9,11 @@ differ from the file already there, so an unchanged card never produces a screen
 
 import copy
 import json
-import os
 from datetime import datetime
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from screenshot_cards import open_card_page, shoot
+from screenshot_cards import launch, open_card_page, shoot
 
 from screenshots import HA_ELEMENTS as HUB_ELEMENTS
 from screenshots import NOW as PANEL_NOW
@@ -104,7 +103,7 @@ def capture(browser, shot):
 
 if __name__ == "__main__":
     with sync_playwright() as playwright:
-        chromium = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
+        chromium = launch(playwright)
         for each in SHOTS:
             capture(chromium, each)
         chromium.close()
