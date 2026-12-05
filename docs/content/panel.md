@@ -17,12 +17,21 @@ The score starts at 100 and loses **15** per area needing action, **5** per area
 
 ![Status tab header with the score](shot:status-score|640)
 
+## Maintenance mode
+
+Before works or a migration, click **Maintenance mode** on the Status tab, give a reason and a duration: System Hub's notifications, the Sentinel's reloads and the night's purge pause. A purple band shows it on every tab, with **+1 h** and **End**; it ends by itself.
+
+> [!EXAMPLE]
+> You move your Zigbee stick to a new coordinator: start a 2-hour maintenance. Devices drop and come back without a single notification, and the Sentinel doesn't reload ZHA under your feet.
+
+![Maintenance mode band](shot:panel-maintenance|760)
+
 ## Five groups of tabs
 
 **System**, **Security**, **Reliability**, **Maintenance** and **Devices**, with their modules as sub-tabs. A group's tab carries a badge when one of its modules needs a look. The tab is in the address bar, so you can bookmark it.
 
 ## Settings: one place for everything
 
-Turn modules on or off, drag them to order the tabs (the first opens by default), and open any module's settings with its **⚙**. Under **Display**: hide the top bar, pick the shortcuts and the restart buttons.
+Turn modules on or off, drag them to order the tabs (the first opens by default), and open any module's settings with its **⚙**. The **⚙** on **Status** sets the weekly report. Under **Display**: hide the top bar, pick the shortcuts and the restart buttons.
 
 ![Settings tab](shot:panel-settings|760)

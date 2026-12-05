@@ -42,23 +42,26 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
 
 - **One admin panel** in the sidebar, with a **Status** tab that scores the health of the instance out of 100 and points at what needs a look, and a count badge on its sidebar entry
 - **System** group
-  - **Resources**: CPU, RAM, disks, temperature, network and processes (from System Monitor), with **Reload configuration**, **Restart** and **Reboot the host** buttons and shortcuts
+  - **Resources**: CPU, RAM, disks, temperature, network and processes (from System Monitor), a **disk forecast** (when the disk will be full, what grows the most), with **Reload configuration**, **Restart** and **Reboot the host** buttons and shortcuts
   - **Containers**: Home Assistant Core, the Supervisor and every add-on — state, version, CPU, memory. Monitoring only, nothing is restarted
   - **Database**: size and growth of the recorder's database (SQLite, MariaDB / MySQL, PostgreSQL), its tables, the devices that write the most, and an advised `recorder:` configuration to copy
-- **Security** group: refused logins, accounts and 2FA, long-lived tokens, exposure, unprotected add-ons, passwords written in clear in the YAML files and, optionally, the hosts Home Assistant contacts
+  - **Startup**: how long Home Assistant takes to start, the last starts compared, and the integrations that slow it down
+- **Security** group: refused logins, accounts and 2FA, long-lived tokens, exposure, certificates about to expire, unprotected add-ons, passwords written in clear in the YAML files and, optionally, the hosts Home Assistant contacts
 - **Reliability** group
   - **Logs**: the log grouped by integration, only frequent errors counted as a problem
   - **Sentinel**: reloads the integrations whose entities are all unavailable, and power cycles hung devices through their smart plug
-  - **Automations**: failed automations and unavailable entities, as reported by [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor)
+  - **Automations**: automations that haven't run for a while, and failed automations and unavailable entities as reported by [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) when installed
 - **Maintenance** group
-  - **Updates**: every update in one place — Core, Supervisor, OS, add-ons, firmware and Marketplace repositories — with **Update all** and a server-side Marketplace check
+  - **Updates**: every update in one place — Core, Supervisor, OS, add-ons, firmware and Marketplace repositories — with **Update all**, a server-side Marketplace check and the **breaking changes** of a Home Assistant release that concern your integrations
   - **Backups**: last and next backup, each location, the last 30 days, **Back up now**
   - **Purge**: deletes old files every night in the folders you pick (`mcp_backups` by default)
   - **Versioning**: commits and pushes the configuration to Git, with AI commit messages, and exports the dashboards
 - **Devices** group
-  - **Silent devices**: Zigbee, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth devices not heard from, weak signals, and an interactive map of each network
+  - **Silent devices**: Zigbee, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth devices not heard from, weak signals, an interactive map of each network, and the **firmware** of the coordinators and devices
   - **Batteries**: low batteries notified twice a day, replacement forecast, spare batteries to buy
-  - **Cleanup**: entities their integration no longer provides and devices left behind, removed or ignored in bulk
+  - **Cleanup**: entities their integration no longer provides and devices left behind, removed or ignored in bulk, and the **broken references** of automations, scripts, scenes and dashboards
+- **Maintenance mode**: notifications, the Sentinel and the night's purge paused for a while (works, a migration)
+- **Weekly report**: a health summary sent to your phone once a week
 - **Lovelace cards** for the status and every module, served by the integration: nothing else to install
 - Light and dark themes, 22 languages
 
@@ -128,10 +131,11 @@ Copy `custom_components/system_hub/` to `/config/custom_components/system_hub/`,
 | [Resources](#resources) | System → Resources | always | `system` |
 | [Containers](#containers) | System → Containers | with the Supervisor | `containers` |
 | [Database](#database) | System → Database | with the recorder | `database` |
+| [Startup](#startup) | System → Startup | yes | `startup` |
 | [Security](#security) | Security | yes | `security` |
 | [Logs](#logs) | Reliability → Logs | yes | `logs` |
 | [Sentinel](#sentinel) | Reliability → Sentinel | yes | `watchdog` |
-| [Automations](#automations) | Reliability → Automations | with Automation Monitor | `automations` |
+| [Automations](#automations) | Reliability → Automations | yes | `automations` |
 | [Updates](#updates) | Maintenance → Updates | with the Marketplace | `marketplace` |
 | [Backups](#backups) | Maintenance → Backups | with the Backup integration | `backups` |
 | [Purge](#purge) | Maintenance → Purge | no (deletes files) | `purge` |
@@ -147,6 +151,7 @@ Each module has its own device (**System Hub Sentinel**, **System Hub Updates**�
 ### Settings tab
 
 - **Modules**: a switch per module, a handle ═ (or ↑ ↓) to order the groups and the tabs — the first one opens by default — then **Save** or **Discard**
+- **⚙ on Status**: the [weekly report](#weekly-report), with **Send a preview**
 - **⚙ on a module**: opens its settings in place (Home Assistant's own forms, with the same checks as the integration's options), with its further steps: power cycles, battery types, the Git repository…
 - **Display**: **Hide the top bar** (for everyone or for non-admins only), the **Shortcuts** next to the restart buttons (File editor, Marketplace and Settings by default; also Integrations, Logs and Developer tools) and the **Buttons** shown (Reload configuration, Restart, Reboot the host)
 
@@ -159,6 +164,7 @@ Each module has its own device (**System Hub Sentinel**, **System Hub Updates**�
 
 | Settings | Light | Dark |
 |---|---|---|
+| Weekly report | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-report.png" alt="Settings tab, Weekly report" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-report-dark.png" alt="Settings tab, Weekly report, dark theme" width="300"> |
 | System thresholds | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-system.png" alt="Settings tab, System thresholds" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-system-dark.png" alt="Settings tab, System thresholds, dark theme" width="300"> |
 | Containers | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-containers.png" alt="Settings tab, Containers" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-containers-dark.png" alt="Settings tab, Containers, dark theme" width="300"> |
 | Database | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-database.png" alt="Settings tab, Database" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-database-dark.png" alt="Settings tab, Database, dark theme" width="300"> |
@@ -210,6 +216,7 @@ The sidebar entry carries a badge with the number of points to check, in the Sta
 | Resources | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-system.png" alt="Resources tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-system-dark.png" alt="Resources tab, dark theme" width="400"> |
 | Containers | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-containers.png" alt="Containers tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-containers-dark.png" alt="Containers tab, dark theme" width="400"> |
 | Database | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-database.png" alt="Database tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-database-dark.png" alt="Database tab, dark theme" width="400"> |
+| Startup | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-startup.png" alt="Startup tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-startup-dark.png" alt="Startup tab, dark theme" width="400"> |
 | Security · Logins | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-security.png" alt="Security · Logins tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-security-dark.png" alt="Security · Logins tab, dark theme" width="400"> |
 | Security · Accounts | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-security-accounts.png" alt="Security · Accounts tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-security-accounts-dark.png" alt="Security · Accounts tab, dark theme" width="400"> |
 | Security · Add-ons & config | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-security-system.png" alt="Security · Add-ons & config tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-security-system-dark.png" alt="Security · Add-ons & config tab, dark theme" width="400"> |
@@ -224,6 +231,7 @@ The sidebar entry carries a badge with the number of points to check, in the Sta
 | Silent devices | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent.png" alt="Silent devices tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-dark.png" alt="Silent devices tab, dark theme" width="400"> |
 | Batteries | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-batteries.png" alt="Batteries tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-batteries-dark.png" alt="Batteries tab, dark theme" width="400"> |
 | Cleanup | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans.png" alt="Cleanup tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-dark.png" alt="Cleanup tab, dark theme" width="400"> |
+| Maintenance mode | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-maintenance.png" alt="Maintenance mode band over the Status tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-maintenance-dark.png" alt="Maintenance mode band over the Status tab, dark theme" width="400"> |
 | On a phone | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-phone.png" alt="Panel on a phone" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-phone-dark.png" alt="Panel on a phone, dark theme" width="300"> |
 
 </details>
@@ -241,6 +249,7 @@ Each tab opens on an illustrated header whose scene follows the module's status,
 | Resources | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/header-system.gif" alt="Resources header animation" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/header-system-dark.gif" alt="Resources header animation, dark theme" width="400"> |
 | Containers | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/header-containers.gif" alt="Containers header animation" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/header-containers-dark.gif" alt="Containers header animation, dark theme" width="400"> |
 | Database | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/header-database.gif" alt="Database header animation" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/header-database-dark.gif" alt="Database header animation, dark theme" width="400"> |
+| Startup | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/header-startup.gif" alt="Startup header animation" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/header-startup-dark.gif" alt="Startup header animation, dark theme" width="400"> |
 | Security | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/header-security.gif" alt="Security header animation" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/header-security-dark.gif" alt="Security header animation, dark theme" width="400"> |
 | Security · Accounts | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/header-security-accounts.gif" alt="Security · Accounts header animation" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/header-security-accounts-dark.gif" alt="Security · Accounts header animation, dark theme" width="400"> |
 | Security · Add-ons & config | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/header-security-system.gif" alt="Security · Add-ons & config header animation" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/header-security-system-dark.gif" alt="Security · Add-ons & config header animation, dark theme" width="400"> |
@@ -271,6 +280,11 @@ The **Resources** tab shows CPU, RAM, temperature and disk as rings with their l
 Buttons: **Reload configuration**, **Restart Home Assistant** (refused while the configuration is invalid) and, with Home Assistant OS or Supervised, **Reboot the host** — each confirmed first — next to the shortcuts chosen in **Settings → Display**.
 
 It reads the System Monitor sensors: see [System Monitor](#system-monitor) for the sensors to enable.
+
+**Disk forecast**, under the charts:
+
+- **Disks**: a straight line through the last 30 days of each disk's use (Home Assistant's long-term statistics of the System Monitor sensor), its pace in points a week and the day it would be full. Full within 30 days is to watch on the Status tab, within 7 days a problem. A forecast needs 7 days of statistics.
+- **What grows the most**: the size of the local backups (`/backup`), media (`/media`), share (`/share`), the database, the logs and the Purge module's folders, measured once a night (and 10 minutes after a start when today is not measured yet), with their growth a week. Kept 35 days; a folder with more than 500,000 files is counted in part.
 
 ### Containers
 
@@ -324,16 +338,28 @@ The **Database** tab reads the recorder's database (SQLite, MariaDB / MySQL or P
 
 With MySQL 8, sizes can lag up to a day (`information_schema_stats_expiry`); MariaDB reads them live.
 
+### Startup
+
+The **Startup** tab measures each start of Home Assistant: the time from its process starting to *Home Assistant has started*, and the setup time of each integration (Home Assistant's own timings). The last 10 starts are kept.
+
+- Tiles: the last start, the usual one (median of the starts before), the difference, the version at the last start
+- **Last starts**: a bar per start, the last one highlighted
+- **Integrations, the slowest first**: each with its time and its usual time; one at least 1 s and 30 % slower than usual is flagged, so a slowdown after an update shows at once
+
+Turned on (or System Hub added) after a start, that start is kept without its duration. No settings, no entities.
+
 ### Security
 
 Four sub-tabs, each with its own address:
 
-- **Logins**: refused logins over 7 days by address (Internet or local, banned or not), with **Ignore** or **Acknowledge**; the IP ban and `ip_bans.yaml`; exposure (HTTPS, trusted proxies, IP ban, Home Assistant Cloud). Each refused login from the Internet makes a notification (once an hour per address). Bans are tracked by default; turn off **Track IP bans** to neither record nor show them (refused logins are still recorded)
+- **Logins**: the **certificates** (below), refused logins over 7 days by address (Internet or local, banned or not), with **Ignore** or **Acknowledge**; the IP ban and `ip_bans.yaml`; exposure (HTTPS, trusted proxies, IP ban, Home Assistant Cloud). Each refused login from the Internet makes a notification (once an hour per address). Bans are tracked by default; turn off **Track IP bans** to neither record nor show them (refused logins are still recorded)
 - **Accounts**: role, 2FA, last activity, sessions; long-lived tokens, the unused ones (90 days by default) flagged, **Revoke**
 - **Add-ons & config**: add-ons with their protection mode off, full hardware access or host network (**Allow** one that needs it); passwords, tokens and keys written in clear in the YAML files instead of `!secret` (never the value)
 - **Outbound** (off by default, **Track outbound connections**): the hosts Home Assistant contacts, grouped by integration, new hosts flagged until marked **Known**
 
 Home Assistant keeps no history of refused logins: the module records them from when it is turned on. Settings in **Settings → Security ⚙**.
+
+**Certificates**: the certificates of `/ssl` (Let's Encrypt, DuckDNS, your own: `*.pem`, `*.crt`, `*.cer`, keys left out), the one the http integration serves (`ssl_certificate`) and the one shown at the external address when it is `https` (a reverse proxy's included), each with its names, issuer and days left. One that expires within **Certificate warning** (30 days by default) is to watch, an expired one is a problem. Read with the rest of the tab, kept an hour.
 
 <details>
 <summary>How outbound tracking works</summary>
@@ -413,12 +439,16 @@ actions:
 
 ### Automations
 
-Shows what [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) reports (installed separately): the automations whose last run failed — error, failed step, failures in a row, **Trace**, **Edit**, **Clear** — and the unavailable entities used by automations, scripts and scenes. **Refresh** rebuilds the list of linked entities. The module has no entities of its own.
+**Not run for 60 days**: the automations whose last run (`last_triggered`) is older than **Inactive after** (60 days by default), or that never ran, those turned off last — each with **Trace**, **Edit**, **Turn off** and **Ignore**. Read from the automations themselves: no other integration needed. Shown on the Status tab as something to know.
+
+With [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) installed, the tab also shows what it reports: the automations whose last run failed — error, failed step, failures in a row, **Trace**, **Edit**, **Clear** — and the unavailable entities used by automations, scripts and scenes. **Refresh** rebuilds the list of linked entities. The module has no entities of its own.
 
 | Setting | Description |
 |---|---|
 | Ignored devices | Their unavailable entities and failed automations are left out |
 | Ignored entities | Entity ids or patterns with `*` and `?` (`automation.test_*`), case-insensitive |
+| Inactive after | 60 days by default: an automation that hasn't run for this long is listed |
+| Inactive automations ignored | Never listed as inactive (a seasonal automation); **Ignore** in the tab adds one |
 
 ### Updates
 
@@ -427,6 +457,7 @@ Every update in one tab (formerly Marketplace Refresh):
 - **Home Assistant** (Core, Supervisor, OS), **Add-ons**, **Devices and services** (firmware…) and **Marketplace** repositories, each with its logo, versions and release notes
 - **Install** per update, **Update all** for everything (Core last, as it restarts), optionally after a backup, with the progress of each install
 - A server-side check of the Marketplace at the interval you choose, with the GitHub requests left
+- **Breaking changes**: Home Assistant Core's card reads the release notes of the new version (once per version) and lists the *Backward-incompatible changes* of the integrations set up here, the others only counted; **Update all** says so before installing. A Marketplace or device update whose notes speak of a breaking change is flagged
 
 | Setting | Default | Description |
 |---|---|---|
@@ -615,6 +646,9 @@ The devices of ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth n
 | Z-Wave | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-zwave.png" alt="Z-Wave network map and tree" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-zwave-dark.png" alt="Z-Wave network map and tree, dark theme" width="400"> |
 | Matter | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-matter.png" alt="Matter network map and tree" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-matter-dark.png" alt="Matter network map and tree, dark theme" width="400"> |
 | Bluetooth | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-bluetooth.png" alt="Bluetooth network map and who hears whom" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-bluetooth-dark.png" alt="Bluetooth network map and who hears whom, dark theme" width="400"> |
+| Firmware | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-firmware.png" alt="Firmware of the coordinators and the device updates" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-firmware-dark.png" alt="Firmware of the coordinators and the device updates, dark theme" width="400"> |
+
+**Firmware**: the coordinators (ZHA's coordinator, the Z-Wave controller, the Thread border router, the Zigbee2MQTT bridge, a Home Assistant radio) with their firmware version, then every device of these networks whose update entity offers a newer firmware (OTA). **Update** installs one; **Update all** installs them one at a time, mains devices first and battery ones last, so the mesh is never flooded.
 
 <details>
 <summary>How the networks are read</summary>
@@ -703,8 +737,11 @@ Lists the entities their integration no longer provides, and the devices left be
 
 The registry is scanned every 15 minutes and a few seconds after it changes, but not during the 10 minutes after a start. Every removal checks again first: an entity no longer orphaned is kept. The history stays in the database.
 
+**Broken references**: the second view of the tab lists the automations, scripts, scenes and dashboards (storage mode) that point at an entity or a device that no longer exists — not in the states nor in the registries, a disabled entity counts as existing. For a gone entity, an entity of the same domain with a close name is suggested (a rename). Each item links to its editor; **Ignore** leaves one reference out (Settings → Cleanup keeps the list). Read when the view is shown, kept 5 minutes; the count shows on the Status tab as something to watch.
+
 | View | Light | Dark |
 |---|---|---|
+| Broken references | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-refs.png" alt="Cleanup tab, broken references" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-refs-dark.png" alt="Cleanup tab, broken references, dark theme" width="400"> |
 | Remove, asked first | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-confirm.png" alt="Cleanup tab asking to confirm a removal" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-confirm-dark.png" alt="Cleanup tab asking to confirm a removal, dark theme" width="400"> |
 
 | Entity | Description |
@@ -721,6 +758,30 @@ The registry is scanned every 15 minutes and a few seconds after it changes, but
 | `system_hub.orphans_ignore` | Ignores `entities` or `devices` |
 
 Events: `system_hub_orphans_removed` (`entities`) and `system_hub_orphans_devices_removed` (`devices`).
+
+## Maintenance mode
+
+During works or a migration, the maintenance mode pauses for a while System Hub's notifications (persistent and notify actions), the Sentinel's reloads and power cycles, the night's purge and the weekly report. It is shown as a band over every tab, with **+1 h** and **End**, and ends by itself; it survives a restart.
+
+- **Status → Maintenance mode**: a reason and a duration (30 min, 1 h, 2 h, 4 h or no end)
+- `switch.system_hub_maintenance_mode`: on until turned off; attributes `until` and `reason`
+- Actions `system_hub.maintenance_start` (`duration` in minutes, optional; `reason`) and `system_hub.maintenance_stop`
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-maintenance.png" alt="Maintenance mode band over the Status tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-maintenance-dark.png" alt="Maintenance mode band over the Status tab, dark theme" width="400"> |
+
+## Weekly report
+
+A health summary sent once a week, set in **Settings → Status ⚙** (off by default): the day and time (Sunday 19:00), the notify actions and/or a persistent notification, **Skip when everything is fine**, and the parts to include — updates, backups, batteries, refused logins, disk forecast, startup, cleanup, inactive automations, containers, Sentinel, firmware. One line per part, each with its level (🔴 🟠 🟢); a module turned off leaves its line out. Never sent during a maintenance. **Send a preview** (action `system_hub.report_send`) sends it now with the settings saved.
+
+```text
+System Hub weekly report · 2026-12-06
+🟠 7 updates waiting: Home Assistant Core, Mushroom, …
+🟢 Last backup 2026-12-06 03:12
+🟠 3 batteries low: Front door, Kitchen remote, Cellar sensor
+🟢 Disk full in about 99 days (2027-03-14)
+```
 
 ## Lovelace cards
 
