@@ -10,6 +10,12 @@ import { SystemHubPanel } from "./panel.js";
 export var SH_MT_DURATIONS = [30, 60, 120, 240, 0];
 export var SH_FW_NETWORKS = { zigbee: 'mdi:zigbee', zwave: 'mdi:z-wave', matter: 'mdi:hexagon-multiple-outline', thread: 'mdi:access-point-network', esphome: 'mdi:chip' };
 
+// A day ("YYYY-MM-DD") as a local date: new Date() would read it as UTC midnight, a day early west of UTC
+export function shDay(day) {
+  var [y, m, d] = String(day).split('-').map(Number);
+  return d ? new Date(y, m - 1, d) : new Date(day);
+}
+
 export var SH_INSIGHTS_METHODS = {
   // A command read once and kept `ttl` ms (or read again at once with force); the tab drawn again once read
   async _inLoad(key, msg, ttl, force, tab) {
@@ -70,16 +76,18 @@ export var SH_INSIGHTS_METHODS = {
       <span class="s">${shEsc(this._t('mt_explain'))}</span>
       <label class="box"><input data-draft="mt_reason" type="text" maxlength="100" placeholder="${shEsc(this._t('mt_reason'))}" aria-label="${shEsc(this._t('mt_reason'))}" value="${shEsc(this._draft.mt_reason || '')}"></label>
       <div class="btabs" role="group">${chips}</div>
-      ${this._button('mt_go', 'mdi:account-wrench-outline', this._t('mt_go'))}${this._button('mt_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
+      ${this._button('mt_go', 'mdi:account-wrench-outline', this._t('mt_go'), { busy: this._busy.mt_start })}${this._button('mt_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
   },
 
   async _mtCall(action, extra = {}) {
+    if (this._busy[`mt_${action}`]) return; // a double click starts it once
     this._busy[`mt_${action}`] = true;
     this._render();
     try {
       var state = await this._hass.callWS({ type: 'system_hub/maintenance', action, ...extra });
       this._state = { ...this._state, maintenance: state };
       this._mtForm = null;
+      if (action === 'start') delete this._draft.mt_reason;
     } catch (err) {
       this._toast(this._t('failed', { error: shErr(err) }));
     }
@@ -110,9 +118,11 @@ export var SH_INSIGHTS_METHODS = {
     return { pill, body: n || others ? `<div class="bclist">${n ? `<div class="bchead">${shEsc(this._t('bc_title'))}</div>${rows}` : ''}${others}</div>` : '' };
   },
 
-  // A Marketplace or device update whose release notes speak of a breaking change
+  // A Marketplace or device update whose release notes speak of a breaking change ("no breaking change" is not one)
   _bcFlag(notes) {
-    return typeof notes === 'string' && /\bbreaking\b/i.test(notes) ? this._inPill(this._t('bc_flag'), 'bad') : '';
+    if (typeof notes !== 'string') return '';
+    var told = notes.replace(/\b(no|without|non|not any|zero)\b[\s*_-]*(\w+[\s*_-]+)?breaking\b/gi, '');
+    return /\bbreaking\b/i.test(told) ? this._inPill(this._t('bc_flag'), 'bad') : '';
   },
 
   // ── Broken references (Cleanup tab) ──
@@ -213,7 +223,7 @@ export var SH_INSIGHTS_METHODS = {
     if (!d || (!d.disks.length && !d.folders.length)) return '';
     var disks = d.disks
       .map((k) => {
-        var when = k.days === null ? this._t(k.per_week === null ? 'fc_unknown' : 'fc_stable') : this._t('fc_full', { n: k.days, date: new Date(k.full).toLocaleDateString(this._hass?.language) });
+        var when = k.days === null ? this._t(k.per_week === null ? 'fc_unknown' : 'fc_stable') : this._t('fc_full', { n: k.days, date: shDay(k.full).toLocaleDateString(this._hass?.language) });
         var pace = k.per_week === null ? this._t('fc_need_days') : this._t('fc_pace', { n: `${k.per_week > 0 ? '+' : ''}${k.per_week}` });
         return this._inRow('mdi:harddisk', shEsc(`${k.name} · ${k.percent === null ? '—' : `${Math.round(k.percent)} %`}`), shEsc(pace), k.tone === 'good' || !k.tone ? '' : k.tone, `${this._fcSpark(k.history, k.tone)}${this._inPill(when, k.tone || '')}`);
       })
@@ -234,7 +244,7 @@ export var SH_INSIGHTS_METHODS = {
       .join('');
     return `<h2 class="stsec">${shEsc(this._t('fc_title'))}</h2><div class="sctwo">${
       d.disks.length ? this._scList('mdi:harddisk', this._t('fc_disks'), String(d.disks.length), disks, shEsc(this._t('fc_note'))) : ''
-    }${d.folders.length ? this._scList('mdi:folder-arrow-up-outline', this._t('fc_grows'), d.measured ? this._t('fc_measured', { when: new Date(d.measured).toLocaleDateString(this._hass?.language) }) : '', folders) : ''}</div>`;
+    }${d.folders.length ? this._scList('mdi:folder-arrow-up-outline', this._t('fc_grows'), d.measured ? this._t('fc_measured', { when: shDay(d.measured).toLocaleDateString(this._hass?.language) }) : '', folders) : ''}</div>`;
   },
 
   // The disk use of the last 30 days, a line in the tone of its forecast
@@ -328,6 +338,21 @@ export var SH_INSIGHTS_METHODS = {
   },
 
   // One at a time, mains devices first (the server's order): each install waited for before the next
+  // An install's end: ZHA, Z-Wave JS and Matter wait for it in update.install; Zigbee2MQTT only asks for it
+  async _fwWait(entityId) {
+    var end = Date.now() + 30 * 60 * 1000;
+    await this._fwSleep(2000);
+    while (Date.now() < end) {
+      var st = this._hass.states?.[entityId];
+      if (!st || st.state !== 'on' || !st.attributes?.in_progress) return;
+      await this._fwSleep(5000);
+    }
+  },
+
+  _fwSleep(ms) {
+    return new Promise((r) => setTimeout(r, ms));
+  },
+
   async _fwAll() {
     var list = this._inData('fw')?.updates || [];
     this._busy.fw_all = true;
@@ -338,6 +363,7 @@ export var SH_INSIGHTS_METHODS = {
         this._busy[`fw_install:${u.entity_id}`] = true;
         this._render();
         await this._hass.callService('update', 'install', { entity_id: u.entity_id });
+        await this._fwWait(u.entity_id);
         delete this._busy[`fw_install:${u.entity_id}`];
       }
       this._toast(this._t('done'));

@@ -359,7 +359,7 @@ Four sub-tabs, each with its own address:
 
 Home Assistant keeps no history of refused logins: the module records them from when it is turned on. Settings in **Settings → Security ⚙**.
 
-**Certificates**: the certificates of `/ssl` (Let's Encrypt, DuckDNS, your own: `*.pem`, `*.crt`, `*.cer`, keys left out), the one the http integration serves (`ssl_certificate`) and the one shown at the external address when it is `https` (a reverse proxy's included), each with its names, issuer and days left. One that expires within **Certificate warning** (30 days by default) is to watch, an expired one is a problem. Read with the rest of the tab, kept an hour.
+**Certificates**: the certificates of `/ssl` (Let's Encrypt, DuckDNS, your own: `*.pem`, `*.crt`, `*.cer`; keys, CA chains and certbot's `archive/` left out, only the latest for the same names), the one the http integration serves (`ssl_certificate`) and the one shown at the external address when it is `https` (a reverse proxy's included), each with its names, issuer and days left. One that expires within **Certificate warning** (30 days by default) is to watch, an expired one is a problem. Read with the rest of the tab, kept an hour.
 
 <details>
 <summary>How outbound tracking works</summary>
@@ -648,7 +648,7 @@ The devices of ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth n
 | Bluetooth | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-bluetooth.png" alt="Bluetooth network map and who hears whom" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-bluetooth-dark.png" alt="Bluetooth network map and who hears whom, dark theme" width="400"> |
 | Firmware | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-firmware.png" alt="Firmware of the coordinators and the device updates" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-firmware-dark.png" alt="Firmware of the coordinators and the device updates, dark theme" width="400"> |
 
-**Firmware**: the coordinators (ZHA's coordinator, the Z-Wave controller, the Thread border router, the Zigbee2MQTT bridge, a Home Assistant radio) with their firmware version, then every device of these networks (ZHA, Zigbee2MQTT, deCONZ, Z-Wave, Matter, Thread, ESPHome nodes) whose update entity offers a newer firmware (OTA); MQTT devices outside Zigbee2MQTT (Tasmota…) are left out. **Update** installs one; **Update all** installs them one at a time, mains devices first and battery ones last, so the mesh is never flooded.
+**Firmware**: the coordinators (ZHA's coordinator, the Z-Wave controller, the Thread border router, the Zigbee2MQTT bridge, a Home Assistant radio) with their firmware version, then every device of these networks (ZHA, Zigbee2MQTT, deCONZ, Z-Wave, Matter, Thread, ESPHome nodes) whose update entity offers a newer firmware (OTA); MQTT devices outside Zigbee2MQTT (Tasmota…) are left out. **Update** installs one; **Update all** installs them one at a time (each waited for until its install ends, Zigbee2MQTT's included), mains devices first and battery ones last, so the mesh is never flooded.
 
 <details>
 <summary>How the networks are read</summary>
@@ -761,10 +761,10 @@ Events: `system_hub_orphans_removed` (`entities`) and `system_hub_orphans_device
 
 ## Maintenance mode
 
-During works or a migration, the maintenance mode pauses for a while System Hub's notifications (persistent and notify actions; refused logins from the Internet are still notified), the Sentinel's reloads and power cycles, the night's purge and the weekly report. It is shown as a band over every tab, with **+1 h** and **End**, and ends by itself; it survives a restart.
+During works or a migration, the maintenance mode pauses for a while System Hub's notifications (persistent and notify actions; refused logins from the Internet are still notified), the Sentinel's reloads and power cycles, the night's purge and the weekly report. It is shown as a band over every tab, with **+1 h** and **End**; a timed one ends by itself, one with no end lasts until **End** (a week at most from the switch). It survives a restart, and a container still down at its end is notified then.
 
 - **Status → Maintenance mode**: a reason and a duration (30 min, 1 h, 2 h, 4 h or no end)
-- `switch.system_hub_maintenance_mode` (with at least one module on): on until turned off; attributes `until` and `reason`
+- `switch.system_hub_maintenance_mode` (with at least one module on): on for a week at most, or until turned off; attributes `until` and `reason`
 - Actions `system_hub.maintenance_start` (`duration` in minutes, optional; `reason`) and `system_hub.maintenance_stop`
 
 | Light | Dark |

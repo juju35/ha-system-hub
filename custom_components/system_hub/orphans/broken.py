@@ -71,10 +71,12 @@ class Checker:
         self.hass = hass
         self.entities = er.async_get(hass)
         self.devices = dr.async_get(hass)
-        self._by_domain: dict[str, list[str]] = {}
+        by_domain: dict[str, set[str]] = {}
         for entity_id in [*hass.states.async_entity_ids(), *self.entities.entities]:
             domain, object_id = entity_id.split(".", 1)
-            self._by_domain.setdefault(domain, []).append(object_id)
+            by_domain.setdefault(domain, set()).add(object_id)
+        # Sorted once: a suggestion is looked for in them for every entity gone
+        self._by_domain: dict[str, list[str]] = {domain: sorted(ids) for domain, ids in by_domain.items()}
 
     def entity_gone(self, entity_id: str) -> bool:
         if not valid_entity_id(entity_id) or NOT_ENTITIES.match(entity_id.split(".", 1)[1]):
@@ -86,7 +88,7 @@ class Checker:
 
     def suggestion(self, entity_id: str) -> str | None:
         domain, object_id = entity_id.split(".", 1)
-        close = difflib.get_close_matches(object_id, sorted(set(self._by_domain.get(domain, []))), n=1, cutoff=0.6)
+        close = difflib.get_close_matches(object_id, self._by_domain.get(domain, []), n=1, cutoff=0.6)
         return f"{domain}.{close[0]}" if close else None
 
     def refs(self, entities: set[str], devices: set[str]) -> list[dict[str, Any]]:

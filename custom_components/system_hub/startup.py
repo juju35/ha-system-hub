@@ -140,4 +140,6 @@ class StartupTracker:
 
 
 async def async_remove(hass: HomeAssistant) -> None:
+    # Added back without a restart: today's start is recorded again
+    hass.data.get(DOMAIN, {}).pop(DATA_KEY, None)
     await Store(hass, STORAGE_VERSION, STORAGE_KEY).async_remove()

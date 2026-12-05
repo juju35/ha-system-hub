@@ -18,7 +18,7 @@ from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
-from custom_components.system_hub import maintenance, report, startup
+from custom_components.system_hub import forecast, maintenance, report, startup
 from custom_components.system_hub.automations.inactive import inactive
 from custom_components.system_hub.const import CONF_MODULES, DOMAIN
 from custom_components.system_hub.forecast import growth, measure, projection, slope
@@ -266,10 +266,16 @@ def test_disk_projection() -> None:
 
 
 def test_folder_growth(tmp_path: Path) -> None:
+    (tmp_path / "backup").mkdir()
+    (tmp_path / "backup" / "full.tar").write_bytes(b"z" * 50)
     (tmp_path / "home-assistant_v2.db").write_bytes(b"x" * 1000)
     (tmp_path / "mcp_backups").mkdir()
     (tmp_path / "mcp_backups" / "a.yaml").write_bytes(b"y" * 300)
-    sizes = measure(str(tmp_path), ["mcp_backups", "missing"])
+    # Never the test machine's own /backup, /media, /share
+    with patch.object(forecast, "FOLDERS", (("backups", str(tmp_path / "backup")),)):
+        sizes = measure(str(tmp_path), ["mcp_backups", "missing"])
+    assert sizes["backups"] == 50
+    assert "media" not in sizes
     assert sizes["database"] == 1000
     assert sizes["folder:mcp_backups"] == 300
     assert "folder:missing" not in sizes
@@ -291,12 +297,46 @@ async def test_forecast_command(hass: HomeAssistant, hass_ws_client) -> None:
     assert response["result"]["disks"] == []
 
 
+async def test_forecast_from_the_recorder(hass: HomeAssistant, hass_ws_client) -> None:
+    """The disk's day means of 30 days: +1 point a day from 80 %, full in 20 days."""
+    er.async_get(hass).async_get_or_create(
+        "sensor",
+        "systemmonitor",
+        "disk_use_percent_/",
+        suggested_object_id="disk_use",
+        translation_key="disk_use_percent",
+    )
+    hass.states.async_set("sensor.disk_use", "80", {"friendly_name": "Disk usage /"})
+    hass.config.components.add("recorder")
+    seen = {}
+
+    def stats(_hass, start, _end, ids, period, _units, types):
+        seen.update(ids=ids, period=period, types=types)
+        return {"sensor.disk_use": [{"start": start.timestamp() + i * 86400, "mean": 70.0 + i} for i in range(11)]}
+
+    recorder = AsyncMock()
+    recorder.async_add_executor_job = hass.async_add_executor_job
+    await _setup(hass, [])
+    with (
+        patch("homeassistant.components.recorder.get_instance", return_value=recorder),
+        patch("homeassistant.components.recorder.statistics.statistics_during_period", side_effect=stats),
+    ):
+        response = await _ws(hass, hass_ws_client, {"type": "system_hub/forecast"})
+    assert seen == {"ids": {"sensor.disk_use"}, "period": "day", "types": {"mean"}}
+    [disk] = response["result"]["disks"]
+    assert disk["entity_id"] == "sensor.disk_use"
+    assert disk["percent"] == 80.0
+    assert len(disk["history"]) == 11
+    assert disk["days"] == 20
+    assert disk["tone"] == "warn"
+
+
 # ── Certificates ──
 
 
-def _certificate(path: Path, days: int) -> None:
+def _certificate(path: Path, days: int, common: str = "ha.example.org", ca: bool = False) -> x509.Certificate:
     key = ec.generate_private_key(ec.SECP256R1())
-    name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "ha.example.org")])
+    name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, common)])
     now = dt.datetime.now(dt.UTC)
     cert = (
         x509.CertificateBuilder()
@@ -304,16 +344,23 @@ def _certificate(path: Path, days: int) -> None:
         .issuer_name(name)
         .public_key(key.public_key())
         .serial_number(1)
-        .not_valid_before(now - dt.timedelta(days=1))
+        .not_valid_before(now - dt.timedelta(days=90))
         .not_valid_after(now + dt.timedelta(days=days, hours=1))
+        .add_extension(x509.BasicConstraints(ca=ca, path_length=None), critical=True)
         .sign(key, hashes.SHA256())
     )
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    return cert
 
 
 async def test_certificates(hass: HomeAssistant, tmp_path: Path) -> None:
     _certificate(tmp_path / "fullchain.pem", 12)
-    _certificate(tmp_path / "other.crt", 200)
+    _certificate(tmp_path / "other.crt", 200, "other.example.org")
+    # Left out: a CA's chain, certbot's archive, a renewal's older twin
+    _certificate(tmp_path / "chain.pem", 2, "R11", ca=True)
+    _certificate(tmp_path / "archive" / "ha.example.org" / "cert1.pem", -40)
+    _certificate(tmp_path / "old" / "fullchain.pem", 3)
     (tmp_path / "privkey.pem").write_text("-----BEGIN PRIVATE KEY-----\n")
     (tmp_path / "notes.pem").write_text("not a certificate")
     with patch.object(certificates, "SSL_DIR", tmp_path):
@@ -325,6 +372,27 @@ async def test_certificates(hass: HomeAssistant, tmp_path: Path) -> None:
     assert found[0]["names"] == ["ha.example.org"]
     assert found[0]["self_signed"] is True
     assert certificates.tone(-1, 30) == "bad"
+
+
+async def test_certificate_of_the_external_address(hass: HomeAssistant, tmp_path: Path) -> None:
+    cert = _certificate(tmp_path / "site.pem", 5, "home.example.org")
+    der = cert.public_bytes(serialization.Encoding.DER)
+    ssl_object = type("SSLObject", (), {"getpeercert": lambda self, binary_form: der})()
+    writer = AsyncMock()
+    writer.close = lambda: None
+    writer.get_extra_info = lambda name: ssl_object
+    hass.config.external_url = "https://home.example.org:8443"
+    with (
+        patch.object(certificates, "SSL_DIR", tmp_path / "none"),
+        patch("asyncio.open_connection", AsyncMock(return_value=(None, writer))) as connect,
+    ):
+        found = await certificates.async_certificates(hass, 30)
+    assert connect.await_args.args[:2] == ("home.example.org", 8443)
+    assert connect.await_args.kwargs["server_hostname"] == "home.example.org"
+    assert [(c["source"], c["where"], c["days"], c["tone"]) for c in found] == [
+        ("url", "home.example.org:8443", 5, "warn")
+    ]
+    assert await certificates.read_url("http://home.example.org", dt_util.utcnow()) is None
 
 
 # ── Inactive automations ──
@@ -437,8 +505,10 @@ async def test_maintenance_mode(hass: HomeAssistant, hass_ws_client, freezer, ha
     assert not maintenance.active(hass)
     assert hass.states.get(switch).state == "off"
 
+    # From the switch (anyone, a voice assistant): a week at most
     await hass.services.async_call("switch", "turn_on", {"entity_id": switch}, blocking=True)
-    assert maintenance.get(hass).until is None
+    mode = maintenance.get(hass)
+    assert mode.until - mode.started == dt.timedelta(minutes=maintenance.MAX_MINUTES)
     await hass.services.async_call(DOMAIN, "maintenance_stop", {}, blocking=True)
     assert not maintenance.active(hass)
     await hass.services.async_call(DOMAIN, "maintenance_start", {"duration": 5, "reason": "x"}, blocking=True)
@@ -537,3 +607,10 @@ async def test_report_settings_step(hass: HomeAssistant) -> None:
     assert done["type"] == "create_entry"
     assert entry.options["report"]["time"] == "08:15"
     assert entry.options["report"]["weekday"] == "mon"
+
+
+async def test_startup_recorded_again_once_added_back(hass: HomeAssistant) -> None:
+    """Removed then added back without a restart: the flag that records a start once per run is gone."""
+    hass.data.setdefault(DOMAIN, {})[startup.DATA_KEY] = True
+    await startup.async_remove(hass)
+    assert startup.DATA_KEY not in hass.data[DOMAIN]

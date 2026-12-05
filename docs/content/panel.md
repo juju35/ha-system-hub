@@ -19,7 +19,7 @@ The score starts at 100 and loses **15** per area needing action, **5** per area
 
 ## Maintenance mode
 
-Before works or a migration, click **Maintenance mode** on the Status tab, give a reason and a duration: System Hub's notifications, the Sentinel's reloads and the night's purge pause (a refused login from the Internet is still notified). A purple band shows it on every tab, with **+1 h** and **End**; it ends by itself.
+Before works or a migration, click **Maintenance mode** on the Status tab, give a reason and a duration: System Hub's notifications, the Sentinel's reloads and the night's purge pause (a refused login from the Internet is still notified). A purple band shows it on every tab, with **+1 h** and **End**; a timed one ends by itself, **No end** lasts until you click **End**. A container still down when it ends is notified then.
 
 > [!EXAMPLE]
 > You move your Zigbee stick to a new coordinator: start a 2-hour maintenance. Devices drop and come back without a single notification, and the Sentinel doesn't reload ZHA under your feet.

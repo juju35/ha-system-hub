@@ -51,7 +51,8 @@ class MaintenanceSwitch(SystemHubEntity, SwitchEntity):
         return {"until": state["until"], "reason": state["reason"]}
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await self.maintenance.async_start()
+        # Anyone (a voice assistant, an automation) can turn it on: never left on for more than a week
+        await self.maintenance.async_start(maintenance_module.MAX_MINUTES)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self.maintenance.async_stop()

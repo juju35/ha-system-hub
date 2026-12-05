@@ -70,7 +70,27 @@ def read_file(path: Path, now: datetime) -> dict[str, Any] | None:
         )
     except ValueError:
         return None
-    return describe(certs[0], now) if certs else None
+    if not certs or is_ca(certs[0]):
+        return None
+    return describe(certs[0], now)
+
+
+def is_ca(cert: x509.Certificate) -> bool:
+    """A CA's certificate (a chain.pem, an intermediate): not a server's, its end is not the site's."""
+    try:
+        return bool(cert.extensions.get_extension_for_class(x509.BasicConstraints).value.ca)
+    except x509.ExtensionNotFound:
+        return False
+
+
+def latest(found: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One certificate per set of names, the one that ends last (a renewal leaves the old one behind)."""
+    best: dict[tuple[str, ...], dict[str, Any]] = {}
+    for cert in found:
+        key = tuple(sorted(cert["names"])) or (cert["where"],)
+        if key not in best or cert["not_after"] > best[key]["not_after"]:
+            best[key] = cert
+    return list(best.values())
 
 
 def read_files(paths: list[Path], now: datetime) -> list[dict[str, Any]]:
@@ -81,14 +101,18 @@ def read_files(paths: list[Path], now: datetime) -> list[dict[str, Any]]:
             files = sorted(
                 p
                 for p in SSL_DIR.rglob("*")
-                if p.is_file() and p.suffix.lower() in SUFFIXES and not any(k in p.name.lower() for k in KEY_NAMES)
+                if p.is_file()
+                and p.suffix.lower() in SUFFIXES
+                and not any(k in p.name.lower() for k in KEY_NAMES)
+                # certbot's archive/ keeps every past renewal; live/ links to the current one
+                and "archive" not in p.relative_to(SSL_DIR).parts[:-1]
             )[:MAX_FILES]
         except OSError:
             files = []
     seen = {p.resolve() for p in files}
     files += [p for p in paths if p.is_file() and p.resolve() not in seen]
     read = ((path, read_file(path, now)) for path in files)
-    return [{"source": "file", "where": str(path), **cert} for path, cert in read if cert is not None]
+    return latest([{"source": "file", "where": str(path), **cert} for path, cert in read if cert is not None])
 
 
 async def read_url(url: str, now: datetime) -> dict[str, Any] | None:

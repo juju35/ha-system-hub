@@ -104,7 +104,11 @@ class _Handler(logging.Handler):
             message = record.getMessage()
         except Exception:  # noqa: BLE001 - a record that cannot be formatted is skipped
             return
-        self.watcher.hass.loop.call_soon_threadsafe(self.watcher.record, message, record.created)
+        loop = self.watcher.hass.loop
+        # A handler left behind by a setup that ended with its loop (a failed unload) does nothing
+        if loop.is_closed():
+            return
+        loop.call_soon_threadsafe(self.watcher.record, message, record.created)
 
 
 class SecurityWatcher:

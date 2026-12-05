@@ -118,6 +118,8 @@ class ContainerMonitor:
         self._last_point: datetime | None = None
         self._listeners: list[Callable[[], None]] = []
         self._lock = asyncio.Lock()
+        # Changes not notified during a maintenance: slug -> went down
+        self._held: dict[str, bool] = {}
 
     @callback
     def async_add_listener(self, update: Callable[[], None]) -> CALLBACK_TYPE:
@@ -253,6 +255,7 @@ class ContainerMonitor:
     async def _async_send(self, container: Container, went_down: bool) -> None:
         """Persistent notification (one per container, replaced) and the notify actions chosen."""
         if maintenance.active(self.hass):
+            self._held[container.slug] = went_down
             return
         key = "down" if went_down else "back"
         strings = await async_get_translations(self.hass, self.hass.config.language, "common", [DOMAIN])
@@ -271,6 +274,18 @@ class ContainerMonitor:
         else:
             persistent_notification.async_dismiss(self.hass, notification)
         await async_send_notify(self.hass, self.notify_services, title, message)
+
+    async def async_maintenance_over(self) -> None:
+        """At a maintenance's end, a container still down is told (one that came back only clears its notice)."""
+        held, self._held = self._held, {}
+        for slug, went_down in held.items():
+            container = self.containers.get(slug)
+            if container is None or container.down != went_down:
+                continue
+            if went_down:
+                await self._async_send(container, True)
+            else:
+                persistent_notification.async_dismiss(self.hass, notification_id(slug))
 
     @callback
     def async_dismiss_all(self) -> None:

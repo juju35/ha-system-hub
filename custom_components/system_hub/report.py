@@ -50,8 +50,9 @@ SECTIONS: Final = (
 WEEKDAYS: Final = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 NOTIFICATION_ID: Final = f"{DOMAIN}_weekly_report"
 MARKS: Final = {"bad": "🔴", "warn": "🟠", "good": "🟢"}
-# A backup older than this many days is to watch, the System tab's default
+# A backup older than this many days is to watch, the System tab's default; older than a week, a problem
 BACKUP_DAYS: Final = 3
+BACKUP_BAD_DAYS: Final = 7
 
 
 def settings(options: Any) -> dict[str, Any]:
@@ -108,7 +109,7 @@ def _backups(hass: HomeAssistant, _data: Any) -> Line | None:
         return ("bad", "backups_none", {})
     days = (dt_util.utcnow() - when).days
     return (
-        "good" if days < BACKUP_DAYS else "warn",
+        "good" if days < BACKUP_DAYS else "warn" if days < BACKUP_BAD_DAYS else "bad",
         "backups",
         {"when": dt_util.as_local(when).strftime("%Y-%m-%d %H:%M")},
     )

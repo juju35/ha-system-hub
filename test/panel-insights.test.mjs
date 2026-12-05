@@ -134,6 +134,9 @@ test('updates: Core lists the breaking changes that concern this instance; a Mar
   assert.match(html, /11 other breaking changes/);
   assert.match(p._bcFlag('Breaking: the card editor is new'), /Breaking change/);
   assert.equal(p._bcFlag('A fix'), '');
+  assert.equal(p._bcFlag('Fixes only.\nNo breaking changes in this release'), '');
+  assert.equal(p._bcFlag('There are no **breaking** changes'), '');
+  assert.match(p._bcFlag('No new feature. Breaking: removed `foo`'), /Breaking change/);
   p._confirm = 'upd_all';
   assert.match(p._sysUpdates(p._state.system_updates), /breaking changes that concern you \(1\)/);
 });
@@ -256,7 +259,15 @@ test('silent devices: the firmware view, installed one at a time', async () => {
   assert.match(html, /Coordinator/);
   assert.match(html, /Update all \(2\)/);
   assert.match(html, /on battery/);
+  // Zigbee2MQTT only asks for the install: the next one waits until this one is over
+  let sleeps = 0;
+  p._hass.states = { 'update.plug': { state: 'on', attributes: { in_progress: true } } };
+  p._fwSleep = async () => {
+    sleeps += 1;
+    if (sleeps === 3) p._hass.states['update.plug'] = { state: 'off', attributes: { in_progress: false } };
+  };
   await p._fwAll();
+  assert.equal(sleeps, 4); // plug: 2 s then two polls; remote: 2 s
   assert.deepEqual(
     plain(calls).filter((c) => c.service === 'install').map((c) => c.data.entity_id),
     ['update.plug', 'update.remote'],
