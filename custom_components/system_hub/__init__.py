@@ -21,6 +21,8 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 
+from . import maintenance as maintenance_module
+from . import report as report_module
 from .admin import admin_only
 from .batteries import async_disable_batteries, async_remove_batteries, async_setup_batteries
 from .batteries.const import ATTR_BATTERY_TYPE, ATTR_COUNT, ATTR_PATH, SERVICE_EXPORT, SERVICE_NOTIFY, SERVICE_SET_STOCK
@@ -31,6 +33,7 @@ from .cards_migration import async_migrate_dashboards
 from .const import (
     CONF_MODULES,
     DOMAIN,
+    MODULE_AUTOMATIONS,
     MODULE_BATTERIES,
     MODULE_CONTAINERS,
     MODULE_DATABASE,
@@ -39,6 +42,8 @@ from .const import (
     MODULE_ORPHANS,
     MODULE_PURGE,
     MODULE_SECURITY,
+    MODULE_SILENT,
+    MODULE_STARTUP,
     MODULE_WATCHDOG,
     MODULES,
 )
@@ -46,6 +51,8 @@ from .containers import async_setup_containers
 from .containers.const import SERVICE_REFRESH
 from .containers.monitor import ContainerMonitor
 from .database.monitor import DatabaseMonitor
+from .forecast import DiskForecast
+from .forecast import async_remove as async_remove_forecast
 from .git_sync import async_remove_git_sync, async_setup_git_sync, configured, further_repositories
 from .git_sync.const import CONF_REPO_ID
 from .git_sync.coordinator import GitSyncCoordinator
@@ -55,22 +62,31 @@ from .marketplace import async_options_changed, async_remove_marketplace, async_
 from .marketplace.const import SERVICE_CHECK_REPOSITORY, SERVICE_CHECK_UPDATES, SERVICE_INSTALL_UPDATES
 from .marketplace.refresher import MarketplaceNotAvailableError, MarketplaceRefresher
 from .orphans import async_setup_orphans
+from .orphans.const import CONF_IGNORED_REFERENCES
 from .orphans.scanner import OrphanScanner
 from .orphans.services import NO_RELOAD_KEY, async_setup_orphans_services
 from .panel import async_register_panel, async_remove_panel
-from .purge import ATTR_DRY_RUN, SERVICE_PURGE
+from .purge import ATTR_DRY_RUN, CONF_DIRECTORIES, SERVICE_PURGE
+from .purge import settings as purge_settings
 from .purge.purger import FilePurger
 from .security import SecurityWatcher
+from .startup import StartupTracker
+from .startup import async_remove as async_remove_startup
 from .watchdog import async_disable_watchdog, async_remove_watchdog, async_setup_watchdog, async_wait_idle
 from .watchdog.const import ATTR_ENTRY_ID, SERVICE_CHECK, SERVICE_RESET
 from .watchdog.core import IntegrationWatchdog
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = [Platform.BUTTON, Platform.SENSOR]
+PLATFORMS = [Platform.BUTTON, Platform.SENSOR, Platform.SWITCH]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 ATTR_WAIT = "wait"
+ATTR_DURATION = "duration"
+ATTR_REASON = "reason"
+SERVICE_MAINTENANCE_START = "maintenance_start"
+SERVICE_MAINTENANCE_STOP = "maintenance_stop"
+SERVICE_REPORT_SEND = "report_send"
 ATTR_BACKUP = "backup"
 CHECK_UPDATES_SCHEMA = vol.Schema({vol.Optional(ATTR_WAIT, default=False): cv.boolean})
 CHECK_REPOSITORY_SCHEMA = vol.Schema({vol.Required(ATTR_ENTITY_ID): cv.entity_ids})
@@ -98,6 +114,18 @@ class SystemHubData:
     security: SecurityWatcher | None = None
     database: DatabaseMonitor | None = None
     purge: FilePurger | None = None
+    startup: StartupTracker | None = None
+    # Always set up: the disk forecast of the System tab, the weekly report's schedule
+    forecast: DiskForecast | None = None
+    # The Automations module's settings when it is on (the weekly report reads its inactive automations)
+    automations_options: dict[str, Any] | None = None
+    silent_on: bool = False
+    orphans_options: dict[str, Any] = field(default_factory=dict)
+
+    def ignored_references(self) -> list[str]:
+        """The broken references ignored (Cleanup tab)."""
+        value = self.orphans_options.get(CONF_IGNORED_REFERENCES)
+        return [str(v) for v in value] if isinstance(value, list) else []
 
 
 type SystemHubConfigEntry = ConfigEntry[SystemHubData]
@@ -116,11 +144,15 @@ def module_options(entry: ConfigEntry, module: str) -> dict[str, Any]:
     return dict(options) if isinstance(options, dict) else {}
 
 
-def _loaded_data(hass: HomeAssistant) -> SystemHubData:
+def _loaded_entry(hass: HomeAssistant) -> SystemHubConfigEntry:
     entries = [e for e in hass.config_entries.async_entries(DOMAIN) if e.state is ConfigEntryState.LOADED]
     if not entries:
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_loaded")
-    return entries[0].runtime_data
+    return entries[0]
+
+
+def _loaded_data(hass: HomeAssistant) -> SystemHubData:
+    return _loaded_entry(hass).runtime_data
 
 
 def loaded_monitor(hass: HomeAssistant) -> ContainerMonitor:
@@ -352,8 +384,52 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         supports_response=SupportsResponse.OPTIONAL,
     )
 
+    async def maintenance_start(call: ServiceCall) -> None:
+        maintenance = await maintenance_module.async_setup(hass)
+        await maintenance.async_start(call.data.get(ATTR_DURATION), call.data.get(ATTR_REASON, ""))
+
+    async def maintenance_stop(_call: ServiceCall) -> None:
+        await (await maintenance_module.async_setup(hass)).async_stop()
+
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        SERVICE_MAINTENANCE_START,
+        maintenance_start,
+        vol.Schema(
+            {
+                vol.Optional(ATTR_DURATION): vol.All(
+                    vol.Coerce(int), vol.Range(min=1, max=maintenance_module.MAX_MINUTES)
+                ),
+                vol.Optional(ATTR_REASON, default=""): vol.All(cv.string, vol.Length(max=100)),
+            }
+        ),
+    )
+    async_register_admin_service(hass, DOMAIN, SERVICE_MAINTENANCE_STOP, maintenance_stop)
+
+    async def report_send(_call: ServiceCall) -> None:
+        entry = _loaded_entry(hass)
+        await report_module.async_send(
+            hass, entry.runtime_data, report_module.settings(entry.options.get(report_module.CONF_REPORT)), preview=True
+        )
+
+    async_register_admin_service(hass, DOMAIN, SERVICE_REPORT_SEND, report_send)
+
     async_setup_git_sync_services(hass, lambda: loaded_git_syncs(hass))
     async_setup_orphans_services(hass, lambda: loaded_orphans(hass))
+    return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """1.2: the Startup module (3.21.0) turned on in an entry that lists its modules, as it is by default."""
+    if entry.version > 1:
+        return False
+    if entry.minor_version < 2:
+        options = dict(entry.options)
+        modules = options.get(CONF_MODULES)
+        if isinstance(modules, list) and MODULE_STARTUP not in modules:
+            options[CONF_MODULES] = [m for m in MODULES if m in [*modules, MODULE_STARTUP]]
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
     return True
 
 
@@ -361,6 +437,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SystemHubConfigEntry) ->
     """Set up the modules turned on; drop the entities and the device of those turned off."""
     modules = enabled_modules(entry)
     data = SystemHubData()
+    await maintenance_module.async_setup(hass)
     if MODULE_CONTAINERS in modules:
         data.containers = await async_setup_containers(hass, entry, module_options(entry, MODULE_CONTAINERS))
         entry.async_on_unload(data.containers.async_dismiss_all)
@@ -414,6 +491,18 @@ async def _async_setup_rest(
         data.purge = FilePurger(hass, module_options(entry, MODULE_PURGE))
         await data.purge.async_start()
         entry.async_on_unload(data.purge.async_stop)
+    if MODULE_STARTUP in modules:
+        data.startup = StartupTracker(hass)
+        await data.startup.async_start()
+    folders = purge_settings(module_options(entry, MODULE_PURGE))[CONF_DIRECTORIES] if MODULE_PURGE in modules else []
+    data.forecast = DiskForecast(hass, folders)
+    await data.forecast.async_start()
+    entry.async_on_unload(data.forecast.async_stop)
+    data.automations_options = module_options(entry, MODULE_AUTOMATIONS) if MODULE_AUTOMATIONS in modules else None
+    data.silent_on = MODULE_SILENT in modules
+    data.orphans_options = module_options(entry, MODULE_ORPHANS)
+    if (unsub := report_module.async_schedule(hass, data, entry.options.get(report_module.CONF_REPORT))) is not None:
+        entry.async_on_unload(unsub)
     entry.runtime_data = data
     # Added again after a removal (which drops the panel and the cards) without a restart: they come back.
     await async_register_panel(hass)
@@ -476,6 +565,9 @@ async def async_remove_entry(hass: HomeAssistant, entry: SystemHubConfigEntry) -
     await async_remove_marketplace(hass)
     await async_remove_batteries(hass)
     await FilePurger.async_remove_store(hass)
+    await async_remove_startup(hass)
+    await async_remove_forecast(hass)
+    await maintenance_module.async_remove(hass)
     await async_remove_git_sync(hass, [item[CONF_REPO_ID] for item in further_repositories(entry.options)])
 
 
