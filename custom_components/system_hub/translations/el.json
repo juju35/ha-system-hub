@@ -2265,7 +2265,10 @@
         "fw_inventory": "Υλικολογισμικό κάθε συσκευής",
         "fw_unknown": "Δεν ελέγχθηκε",
         "fw_no_ota": "Χωρίς ενημέρωση OTA",
-        "fw_inventory_note": "Δεν ελέγχθηκε: η ενσωμάτωσή της δεν γνωρίζει νεότερο υλικολογισμικό (για το ZHA, πάροχος OTA ή εικόνα στον φάκελο του zha: zigpy_config: ota: otau_directory). Χωρίς ενημέρωση OTA: η ενσωμάτωσή της δεν προσφέρει."
+        "fw_inventory_note": "Δεν ελέγχθηκε: η ενσωμάτωσή της δεν γνωρίζει νεότερο υλικολογισμικό. Χωρίς ενημέρωση OTA: η ενσωμάτωσή της δεν προσφέρει.",
+        "fw_unknown_zha": "προσθέστε πάροχο OTA ή βάλτε την εικόνα στον φάκελο του zha: zigpy_config: ota: otau_directory και επανεκκινήστε.",
+        "fw_unknown_z2m": "ελέγξτε τη από τη σελίδα OTA στο Zigbee2MQTT ή ορίστε ota: update_check_interval για τακτικούς ελέγχους.",
+        "fw_unknown_deconz": "το deCONZ δεν δίνει OTA στο Home Assistant: ενημερώστε τη από την εφαρμογή Phoscon."
       }
     },
     "battery_type": {

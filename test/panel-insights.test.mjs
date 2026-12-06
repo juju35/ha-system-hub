@@ -393,7 +393,7 @@ test('firmware: every device with its firmware, by network', () => {
   const p = panel({ modules: ['silent'] }, 'silent');
   p._render = () => {};
   const devices = [
-    { device_id: 'a', name: 'ZLinky', network: 'zigbee', version: '0x00000001', latest: null, status: 'unknown', entity_id: 'update.zlinky', battery: false },
+    { device_id: 'a', name: 'ZLinky', network: 'zigbee', integration: 'zha', version: '0x00000001', latest: null, status: 'unknown', entity_id: 'update.zlinky', battery: false },
     { device_id: 'b', name: 'Blind', network: 'matter', version: '2.1', latest: null, status: 'none', entity_id: null, battery: false },
   ];
   let html = p._fwInventory(devices);
@@ -401,6 +401,10 @@ test('firmware: every device with its firmware, by network', () => {
   assert.match(html, /Not checked/);
   assert.match(html, /No OTA update/);
   assert.match(html, /data-more="update.zlinky"/);
+  // Its integration named, and why it is not checked for it (ZHA only: no Zigbee2MQTT device in the list)
+  assert.match(html, /Zigbee · ZHA/);
+  assert.match(html, /ZHA — add an OTA provider/);
+  assert.doesNotMatch(html, /Zigbee2MQTT —/);
   p._inClick({ dataset: { value: 'matter' } }, 'fw_net');
   html = p._fwInventory(devices);
   assert.doesNotMatch(html, /ZLinky/);

@@ -2265,7 +2265,10 @@
         "fw_inventory": "Vdelana programska oprema vsake naprave",
         "fw_unknown": "Ni preverjeno",
         "fw_no_ota": "Brez posodobitve OTA",
-        "fw_inventory_note": "Ni preverjeno: njena integracija ne pozna novejše programske opreme (za ZHA ponudnik OTA ali slika v mapi iz zha: zigpy_config: ota: otau_directory). Brez posodobitve OTA: njena integracija je ne ponuja."
+        "fw_inventory_note": "Ni preverjeno: njena integracija ne pozna novejše programske opreme. Brez posodobitve OTA: njena integracija je ne ponuja.",
+        "fw_unknown_zha": "dodajte ponudnika OTA ali shranite sliko v mapo iz zha: zigpy_config: ota: otau_directory in znova zaženite.",
+        "fw_unknown_z2m": "preverite jo na njeni strani OTA v Zigbee2MQTT ali nastavite ota: update_check_interval za redna preverjanja.",
+        "fw_unknown_deconz": "deCONZ ne daje OTA Home Assistantu: posodobite jo v aplikaciji Phoscon."
       }
     },
     "battery_type": {

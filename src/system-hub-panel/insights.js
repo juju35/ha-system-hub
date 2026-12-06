@@ -8,6 +8,8 @@ import { SystemHubPanel } from "./panel.js";
 
 // The durations offered for the maintenance mode, in minutes (0: until turned off)
 export var SH_MT_DURATIONS = [30, 60, 120, 240, 0];
+// The Zigbee integrations (their firmware sources differ), as their own names
+export var SH_FW_INTEGRATIONS = { zha: 'ZHA', z2m: 'Zigbee2MQTT', deconz: 'deCONZ' };
 export var SH_FW_NETWORKS = { zigbee: 'mdi:zigbee', zwave: 'mdi:z-wave', matter: 'mdi:hexagon-multiple-outline', thread: 'mdi:access-point-network', esphome: 'mdi:chip' };
 
 // A day ("YYYY-MM-DD") as a local date: new Date() would read it as UTC midnight, a day early west of UTC
@@ -328,7 +330,7 @@ export var SH_INSIGHTS_METHODS = {
         var pill = this._inPill(this._t(c.latest ? 'fw_available' : 'fw_current'), tone);
         var more = c.entity_id ? ` data-more="${shEsc(c.entity_id)}"` : '';
         return `<div class="fwtile${c.entity_id ? ' link' : ''}"${more}><div class="fwhead"><span class="fwico ${tone}"><ha-icon icon="${SH_FW_NETWORKS[c.network] || 'mdi:chip'}"></ha-icon></span><span class="n">${shEsc(c.name)}</span></div>
-          <span class="s">${shEsc([this._t(`fw_net_${c.network}`), c.model].filter(Boolean).join(' · '))}</span><span class="fwver">${version}</span><div class="fwfoot">${pill}${c.latest && c.entity_id ? this._button('fw_install', 'mdi:package-down', this._t('mk_install'), { data: { entity: c.entity_id }, busy: this._busy[`fw_install:${c.entity_id}`], disabled: Boolean(this._busy.fw_all) }) : ''}</div></div>`;
+          <span class="s">${shEsc([this._fwWhere(c), c.model].filter(Boolean).join(' · '))}</span><span class="fwver">${version}</span><div class="fwfoot">${pill}${c.latest && c.entity_id ? this._button('fw_install', 'mdi:package-down', this._t('mk_install'), { data: { entity: c.entity_id }, busy: this._busy[`fw_install:${c.entity_id}`], disabled: Boolean(this._busy.fw_all) }) : ''}</div></div>`;
       })
       .join('');
     var running = Boolean(this._busy.fw_all);
@@ -337,7 +339,7 @@ export var SH_INSIGHTS_METHODS = {
         var busy = u.installing || this._busy[`fw_install:${u.entity_id}`];
         var status = u.percentage !== null ? `<span class="mkpct">${Math.round(u.percentage)} %</span>` : '';
         var end = `${status}${this._button('fw_install', 'mdi:package-down', this._t('mk_install'), { data: { entity: u.entity_id }, busy, disabled: running })}`;
-        var sub = [this._t(`fw_net_${u.network}`), u.battery ? this._t('fw_battery') : '', `${u.installed || '—'} → ${u.latest || '—'}`].filter(Boolean).join(' · ');
+        var sub = [this._fwWhere(u), u.battery ? this._t('fw_battery') : '', `${u.installed || '—'} → ${u.latest || '—'}`].filter(Boolean).join(' · ');
         return this._inRow(SH_FW_NETWORKS[u.network] || 'mdi:chip', shEsc(u.name), shEsc(sub), '', end).replace('<div class="item"', `<div class="item link" data-more="${shEsc(u.entity_id)}"`);
       })
       .join('');
@@ -349,6 +351,11 @@ export var SH_INSIGHTS_METHODS = {
       : '';
     var actions = `<div class="actions fwactions">${progress}${this._message('fw')}<span class="grow"></span>${refresh}${all}</div>`;
     return `${views}${coordCard}${this._scList('mdi:chip', this._t('fw_title'), String(d.updates.length), actions + (rows || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('fw_none')))), shEsc(this._t('fw_note')))}${this._fwInventory(d.devices || [])}`;
+  },
+
+  // "Zigbee · ZHA": a device's network, and its Zigbee integration when it has one
+  _fwWhere(x) {
+    return [this._t(`fw_net_${x.network}`), SH_FW_INTEGRATIONS[x.integration]].filter(Boolean).join(' · ');
   },
 
   // Every device of the networks with its firmware and where it stands, by network (the mockup's chips)
@@ -365,12 +372,15 @@ export var SH_INSIGHTS_METHODS = {
       .map((x) => {
         var [label, tone] = pills[x.status];
         var version = x.latest ? `${x.version || '—'} → ${x.latest}` : x.version || '—';
-        var sub = [this._t(`fw_net_${x.network}`), x.battery ? this._t('fw_battery') : '', version].filter(Boolean).join(' · ');
+        var sub = [this._fwWhere(x), x.battery ? this._t('fw_battery') : '', version].filter(Boolean).join(' · ');
         var row = this._inRow(SH_FW_NETWORKS[x.network] || 'mdi:chip', shEsc(x.name), shEsc(sub), '', this._inPill(this._t(label), tone));
         return x.entity_id ? row.replace('<div class="item"', `<div class="item link" data-more="${shEsc(x.entity_id)}"`) : row;
       })
       .join('');
-    return this._scList('mdi:format-list-bulleted', this._t('fw_inventory'), String(devices.length), chips + rows, shEsc(this._t('fw_inventory_note')));
+    // Why one is not checked, for each Zigbee integration of the list (their firmware sources differ)
+    var unknown = new Set(devices.filter((x) => x.status === 'unknown').map((x) => x.integration).filter(Boolean));
+    var notes = [this._t('fw_inventory_note'), ...['zha', 'z2m', 'deconz'].filter((i) => unknown.has(i)).map((i) => `${SH_FW_INTEGRATIONS[i]} — ${this._t(`fw_unknown_${i}`)}`)];
+    return this._scList('mdi:format-list-bulleted', this._t('fw_inventory'), String(devices.length), chips + rows, notes.map((n) => shEsc(n)).join('<br>'));
   },
 
   // One at a time, mains devices first (the server's order): each install waited for before the next
