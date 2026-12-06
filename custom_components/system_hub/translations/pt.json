@@ -2260,7 +2260,12 @@
         "rp_part_none": "Ainda nada a assinalar",
         "fw_coordinators": "Coordenadores e routers de fronteira",
         "fw_current": "Atualizado",
-        "fw_available": "Atualização disponível"
+        "fw_available": "Atualização disponível",
+        "fw_net_all": "Todos",
+        "fw_inventory": "Firmware de cada dispositivo",
+        "fw_unknown": "Não verificado",
+        "fw_no_ota": "Sem atualização OTA",
+        "fw_inventory_note": "Não verificado: a sua integração não lhe conhece firmware mais recente (no ZHA, um fornecedor OTA ou uma imagem na pasta de zha: zigpy_config: ota: otau_directory). Sem atualização OTA: a sua integração não oferece nenhuma."
       }
     },
     "battery_type": {

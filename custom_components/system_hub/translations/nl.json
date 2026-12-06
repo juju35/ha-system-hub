@@ -2260,7 +2260,12 @@
         "rp_part_none": "Nog niets te melden",
         "fw_coordinators": "Coördinatoren en border routers",
         "fw_current": "Bijgewerkt",
-        "fw_available": "Update beschikbaar"
+        "fw_available": "Update beschikbaar",
+        "fw_net_all": "Alle",
+        "fw_inventory": "Firmware van elk apparaat",
+        "fw_unknown": "Niet gecontroleerd",
+        "fw_no_ota": "Geen OTA-update",
+        "fw_inventory_note": "Niet gecontroleerd: de integratie kent er geen nieuwere firmware voor (bij ZHA een OTA-provider of een image in de map van zha: zigpy_config: ota: otau_directory). Geen OTA-update: de integratie biedt er geen voor."
       }
     },
     "battery_type": {

@@ -2260,7 +2260,12 @@
         "rp_part_none": "Vēl nav ko ziņot",
         "fw_coordinators": "Koordinatori un robežmaršrutētāji",
         "fw_current": "Atjaunināts",
-        "fw_available": "Pieejams atjauninājums"
+        "fw_available": "Pieejams atjauninājums",
+        "fw_net_all": "Visi",
+        "fw_inventory": "Katras ierīces programmaparatūra",
+        "fw_unknown": "Nav pārbaudīts",
+        "fw_no_ota": "Nav OTA atjauninājuma",
+        "fw_inventory_note": "Nav pārbaudīts: tās integrācija nezina jaunāku programmaparatūru (ZHA gadījumā OTA nodrošinātājs vai attēls mapē no zha: zigpy_config: ota: otau_directory). Nav OTA atjauninājuma: tās integrācija to nepiedāvā."
       }
     },
     "battery_type": {

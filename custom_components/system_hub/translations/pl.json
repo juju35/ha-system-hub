@@ -2260,7 +2260,12 @@
         "rp_part_none": "Na razie nic do zgłoszenia",
         "fw_coordinators": "Koordynatory i routery brzegowe",
         "fw_current": "Aktualne",
-        "fw_available": "Dostępna aktualizacja"
+        "fw_available": "Dostępna aktualizacja",
+        "fw_net_all": "Wszystkie",
+        "fw_inventory": "Oprogramowanie każdego urządzenia",
+        "fw_unknown": "Niesprawdzone",
+        "fw_no_ota": "Brak aktualizacji OTA",
+        "fw_inventory_note": "Niesprawdzone: jego integracja nie zna nowszego oprogramowania (w ZHA dostawca OTA lub obraz w folderze z zha: zigpy_config: ota: otau_directory). Brak aktualizacji OTA: jego integracja żadnej nie oferuje."
       }
     },
     "battery_type": {

@@ -348,7 +348,29 @@ export var SH_INSIGHTS_METHODS = {
       ? `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:access-point-network"></ha-icon><span class="lname">${shEsc(this._t('fw_coordinators'))}</span><span class="muted">${d.coordinators.length}</span></div><div class="fwtiles">${coords}</div></ha-card>`
       : '';
     var actions = `<div class="actions fwactions">${progress}${this._message('fw')}<span class="grow"></span>${refresh}${all}</div>`;
-    return `${views}${coordCard}${this._scList('mdi:chip', this._t('fw_title'), String(d.updates.length), actions + (rows || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('fw_none')))), shEsc(this._t('fw_note')))}`;
+    return `${views}${coordCard}${this._scList('mdi:chip', this._t('fw_title'), String(d.updates.length), actions + (rows || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('fw_none')))), shEsc(this._t('fw_note')))}${this._fwInventory(d.devices || [])}`;
+  },
+
+  // Every device of the networks with its firmware and where it stands, by network (the mockup's chips)
+  _fwInventory(devices) {
+    if (!devices.length) return '';
+    var nets = [...new Set(devices.map((x) => x.network))];
+    var net = nets.includes(this._fwNet) ? this._fwNet : 'all';
+    var chip = (key, label, count) =>
+      `<button class="seg${key === net ? ' active' : ''}" data-action="fw_net" data-value="${key}" aria-pressed="${key === net}">${shEsc(label)} <span class="muted">${count}</span></button>`;
+    var chips = `<div class="segs scsegs fwnets" role="group">${chip('all', this._t('fw_net_all'), devices.length)}${nets.map((n) => chip(n, this._t(`fw_net_${n}`), devices.filter((x) => x.network === n).length)).join('')}</div>`;
+    var pills = { update: ['fw_available', 'warn'], current: ['fw_current', 'good'], unknown: ['fw_unknown', ''], none: ['fw_no_ota', ''] };
+    var rows = devices
+      .filter((x) => net === 'all' || x.network === net)
+      .map((x) => {
+        var [label, tone] = pills[x.status];
+        var version = x.latest ? `${x.version || '—'} → ${x.latest}` : x.version || '—';
+        var sub = [this._t(`fw_net_${x.network}`), x.battery ? this._t('fw_battery') : '', version].filter(Boolean).join(' · ');
+        var row = this._inRow(SH_FW_NETWORKS[x.network] || 'mdi:chip', shEsc(x.name), shEsc(sub), '', this._inPill(this._t(label), tone));
+        return x.entity_id ? row.replace('<div class="item"', `<div class="item link" data-more="${shEsc(x.entity_id)}"`) : row;
+      })
+      .join('');
+    return this._scList('mdi:format-list-bulleted', this._t('fw_inventory'), String(devices.length), chips + rows, shEsc(this._t('fw_inventory_note')));
   },
 
   // One at a time, mains devices first (the server's order): each install waited for before the next
@@ -553,6 +575,9 @@ export var SH_INSIGHTS_METHODS = {
         return call(`fw_install:${data.entity}`, { domain: 'update', service: 'install', data: { entity_id: data.entity } }, () => this._inLoad('fw', { type: 'system_hub/firmware' }, 0, true, 'silent'));
       case 'fw_all':
         return this._fwAll();
+      case 'fw_net':
+        this._fwNet = data.value;
+        return this._render();
       case 'su_ack':
         return call('su_ack', { type: 'system_hub/startup_ack' }, () => this._load());
       case 'rp_send':
@@ -624,6 +649,7 @@ SystemHubPanel.STYLE += `
     .fwver { font-family:var(--code-font-family, ui-monospace, monospace); font-size:14px; overflow-wrap:anywhere; }
     .fwarrow { color:var(--primary-color); }
     .fwactions { margin:0 0 8px; }
+    .fwnets { margin:0 0 10px; flex-wrap:wrap; }
     .fwfoot { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; width:100%; }
     .rpgrid { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; }
     .rpform { flex:1 1 520px; min-width:0; display:flex; flex-direction:column; gap:14px; }

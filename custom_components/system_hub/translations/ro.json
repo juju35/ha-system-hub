@@ -2260,7 +2260,12 @@
         "rp_part_none": "Încă nimic de semnalat",
         "fw_coordinators": "Coordonatoare și routere de graniță",
         "fw_current": "Actualizat",
-        "fw_available": "Actualizare disponibilă"
+        "fw_available": "Actualizare disponibilă",
+        "fw_net_all": "Toate",
+        "fw_inventory": "Firmware-ul fiecărui dispozitiv",
+        "fw_unknown": "Neverificat",
+        "fw_no_ota": "Fără actualizare OTA",
+        "fw_inventory_note": "Neverificat: integrarea sa nu îi cunoaște un firmware mai nou (pentru ZHA, un furnizor OTA sau o imagine în dosarul din zha: zigpy_config: ota: otau_directory). Fără actualizare OTA: integrarea sa nu oferă."
       }
     },
     "battery_type": {

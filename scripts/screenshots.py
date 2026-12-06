@@ -1544,6 +1544,66 @@ def mock_firmware():
                 "percentage": None,
             },
         ],
+        "devices": [
+            {
+                "device_id": f"d{i}",
+                "name": n,
+                "network": net,
+                "model": m,
+                "version": v,
+                "latest": latest,
+                "status": st,
+                "entity_id": e,
+                "battery": b,
+            }
+            for i, (n, net, m, v, latest, st, e, b) in enumerate(
+                [
+                    (
+                        "Washing machine plug",
+                        "zigbee",
+                        "IKEA TRETAKT",
+                        "0x1001",
+                        "0x1007",
+                        "update",
+                        "update.plug",
+                        False,
+                    ),
+                    ("Office Eve Energy", "matter", "Eve Energy", "3.5.0", "3.6.1", "update", "update.eve", False),
+                    (
+                        "Linky meter module",
+                        "zigbee",
+                        "LiXee ZLinky_TIC",
+                        "0x00000001",
+                        None,
+                        "unknown",
+                        "update.zlinky",
+                        False,
+                    ),
+                    (
+                        "Hallway motion",
+                        "zigbee",
+                        "Aqara RTCGQ11LM",
+                        "0x0000001c",
+                        None,
+                        "unknown",
+                        "update.motion",
+                        True,
+                    ),
+                    (
+                        "Kitchen light",
+                        "matter",
+                        "Nanoleaf Essentials",
+                        "4.1.3",
+                        None,
+                        "current",
+                        "update.nanoleaf",
+                        False,
+                    ),
+                    ("Living room blind", "matter", "Eve MotionBlinds", "2.1", None, "none", None, False),
+                    ("Desk lamp", "zigbee", "Philips Hue", "1.122.2", None, "current", "update.hue", False),
+                ]
+            )
+        ],
     }
 
 

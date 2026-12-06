@@ -165,4 +165,56 @@ def firmware_state(hass: HomeAssistant) -> dict[str, Any]:
         )
     coordinators = _merge_sticks(coordinators)
     coordinators.sort(key=lambda c: (c["network"], str(c["name"]).lower()))
-    return {"coordinators": coordinators, "updates": updates}
+    coordinator_ids = {c["device_id"] for c in coordinators}
+    return {
+        "coordinators": coordinators,
+        "updates": updates,
+        "devices": _inventory(hass, devices, updates_by_device, battery_devices, coordinator_ids),
+    }
+
+
+def _inventory(
+    hass: HomeAssistant,
+    devices: dr.DeviceRegistry,
+    updates_by_device: dict[str, er.RegistryEntry],
+    battery_devices: set[str],
+    coordinator_ids: set[str],
+) -> list[dict[str, Any]]:
+    """Every device of the networks (the coordinators aside) with its firmware version and where it stands: an update
+    available, up to date, not checked (its update entity knows no latest version: no firmware source for it), or no
+    update entity at all (its integration offers no OTA for it)."""
+    found = []
+    for device in all_devices(devices):
+        if device.disabled_by or device.id in coordinator_ids or device.entry_type is dr.DeviceEntryType.SERVICE:
+            continue
+        update = updates_by_device.get(device.id)
+        network = _network(update.platform if update else "", device, devices)
+        if network is None or _coordinator(device) is not None:
+            continue
+        state = hass.states.get(update.entity_id) if update else None
+        attrs = state.attributes if state else {}
+        latest = attrs.get("latest_version")
+        if update is None:
+            status = "none"
+        elif state is not None and state.state == "on":
+            status = "update"
+        elif state is not None and state.state == "off" and latest:
+            status = "current"
+        else:
+            status = "unknown"
+        found.append(
+            {
+                "device_id": device.id,
+                "name": device.name_by_user or device.name or device.model or "",
+                "network": network,
+                "model": " ".join(p for p in (device.manufacturer, device.model) if p),
+                "version": attrs.get("installed_version") or device.sw_version,
+                "latest": latest if status == "update" else None,
+                "status": status,
+                "entity_id": update.entity_id if update else None,
+                "battery": device.id in battery_devices,
+            }
+        )
+    order = {"update": 0, "unknown": 1, "current": 2, "none": 3}
+    found.sort(key=lambda d: (order[d["status"]], d["network"], str(d["name"]).lower()))
+    return found
