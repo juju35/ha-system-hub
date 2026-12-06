@@ -2245,7 +2245,7 @@
         "rp_hint": "Souhrn stavu instance",
         "rp_content": "Obsah, část po části",
         "rp_notif": "Náhled oznámení",
-        "rp_part_off": "Jeho modul je vypnutý",
+        "rp_part_off": "Vyžaduje {module}, vypnutý v Modulech",
         "su_ack": "Potvrdit",
         "su_acked": "Viděno: {names}. Bez upozornění do dalšího spuštění.",
         "su_rule": "Označí se integrace pomalejší než obvykle alespoň o {seconds} s a {percent} %.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Trvalé oznámení",
         "nt_off": "Oznámení vypnuta",
         "nt_maintenance": "Údržba je všechna pozastaví, kromě odmítnutých přihlášení z internetu.",
-        "nt_paused": "Pozastaveno: probíhá údržba (odmítnutá přihlášení z internetu se stále hlásí)."
+        "nt_paused": "Pozastaveno: probíhá údržba (odmítnutá přihlášení z internetu se stále hlásí).",
+        "rp_part_failed": "Zatím nedostupné (viz protokol)",
+        "rp_part_none": "Zatím nic k hlášení"
       }
     },
     "battery_type": {

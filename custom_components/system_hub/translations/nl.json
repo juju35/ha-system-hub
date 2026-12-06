@@ -2245,7 +2245,7 @@
         "rp_hint": "Een gezondheidsoverzicht van de instantie",
         "rp_content": "Inhoud, deel voor deel",
         "rp_notif": "Voorbeeld van de melding",
-        "rp_part_off": "Zijn module staat uit",
+        "rp_part_off": "Vereist {module}, uitgeschakeld in Modules",
         "su_ack": "Bevestigen",
         "su_acked": "Gezien: {names}. Geen waarschuwing tot de volgende start.",
         "su_rule": "Een integratie die minstens {seconds} s en {percent} % trager is dan normaal wordt aangewezen.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Blijvende melding",
         "nt_off": "Meldingen uit",
         "nt_maintenance": "Onderhoud pauzeert ze allemaal, behalve geweigerde aanmeldingen vanaf internet.",
-        "nt_paused": "Gepauzeerd: er loopt onderhoud (geweigerde aanmeldingen vanaf internet worden nog gemeld)."
+        "nt_paused": "Gepauzeerd: er loopt onderhoud (geweigerde aanmeldingen vanaf internet worden nog gemeld).",
+        "rp_part_failed": "Nu niet beschikbaar (zie het logboek)",
+        "rp_part_none": "Nog niets te melden"
       }
     },
     "battery_type": {

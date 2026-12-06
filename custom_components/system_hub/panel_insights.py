@@ -238,8 +238,10 @@ async def ws_report(hass: HomeAssistant, connection: websocket_api.ActiveConnect
     if (entry := _entry(hass)) is None:
         connection.send_error(msg["id"], "not_loaded", "System Hub is not loaded")
         return
+    from . import enabled_modules  # noqa: PLC0415 - avoids a circular import
+
     state = await report_module.async_panel_state(
-        hass, entry.runtime_data, entry.options.get(report_module.CONF_REPORT)
+        hass, entry.runtime_data, entry.options.get(report_module.CONF_REPORT), enabled_modules(entry)
     )
     connection.send_result(msg["id"], state)
 

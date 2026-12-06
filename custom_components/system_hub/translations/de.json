@@ -2245,7 +2245,7 @@
         "rp_hint": "Eine Gesundheitsübersicht der Instanz",
         "rp_content": "Inhalt, Teil für Teil",
         "rp_notif": "Vorschau der Benachrichtigung",
-        "rp_part_off": "Sein Modul ist aus",
+        "rp_part_off": "Benötigt {module}, in Module ausgeschaltet",
         "su_ack": "Bestätigen",
         "su_acked": "Gesehen: {names}. Keine Warnung bis zum nächsten Start.",
         "su_rule": "Eine Integration, die mindestens {seconds} s und {percent} % langsamer als üblich ist, wird markiert.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Dauerhafte Benachrichtigung",
         "nt_off": "Benachrichtigungen aus",
         "nt_maintenance": "Eine Wartung pausiert sie alle, außer abgelehnten Anmeldungen aus dem Internet.",
-        "nt_paused": "Pausiert: Eine Wartung läuft (abgelehnte Anmeldungen aus dem Internet werden weiter gemeldet)."
+        "nt_paused": "Pausiert: Eine Wartung läuft (abgelehnte Anmeldungen aus dem Internet werden weiter gemeldet).",
+        "rp_part_failed": "Derzeit nicht verfügbar (siehe Protokoll)",
+        "rp_part_none": "Noch nichts zu melden"
       }
     },
     "battery_type": {

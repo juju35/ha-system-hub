@@ -13,7 +13,7 @@ from typing import Any
 
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.const import ATTR_ENTITY_ID, EVENT_HOMEASSISTANT_STARTED, Platform
+from homeassistant.const import ATTR_ENTITY_ID, EVENT_HOMEASSISTANT_STARTED, EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import (
     CoreState,
     Event,
@@ -522,6 +522,22 @@ async def _async_setup_rest(
             data.report_unsub = None
 
     entry.async_on_unload(_stop_report)
+
+    # Before Home Assistant 2025.x an entry is not always unloaded at shutdown: the schedule ends with it
+    shutdown: list[Callable[[], None]] = []
+
+    @callback
+    def _stop_report_at_shutdown(_event: Event) -> None:
+        shutdown.clear()  # fired: nothing to remove at unload
+        _stop_report()
+
+    @callback
+    def _forget_shutdown() -> None:
+        while shutdown:
+            shutdown.pop()()
+
+    shutdown.append(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop_report_at_shutdown))
+    entry.async_on_unload(_forget_shutdown)
     entry.runtime_data = data
     # Added again after a removal (which drops the panel and the cards) without a restart: they come back.
     await async_register_panel(hass)
@@ -563,7 +579,7 @@ def _async_remove_disabled(hass: HomeAssistant, entry: ConfigEntry, modules: lis
     }
     further = f"{entry.entry_id}_{MODULE_GIT_SYNC}_"
     for device in dr.async_entries_for_config_entry(devices, entry.entry_id):
-        idents = {i for d, i in device.identifiers if d == DOMAIN and i.startswith(further)}
+        idents = {i[1] for i in device.identifiers if len(i) > 1 and i[0] == DOMAIN and str(i[1]).startswith(further)}
         if idents and not idents & kept:
             for item in er.async_entries_for_device(entities, device.id, include_disabled_entities=True):
                 entities.async_remove(item.entity_id)

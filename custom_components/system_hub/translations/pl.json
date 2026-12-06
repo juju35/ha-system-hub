@@ -2245,7 +2245,7 @@
         "rp_hint": "Podsumowanie stanu instancji",
         "rp_content": "Treść, część po części",
         "rp_notif": "Podgląd powiadomienia",
-        "rp_part_off": "Jego moduł jest wyłączony",
+        "rp_part_off": "Wymaga modułu {module}, wyłączonego w Moduły",
         "su_ack": "Potwierdź",
         "su_acked": "Widziano: {names}. Bez ostrzeżeń do następnego uruchomienia.",
         "su_rule": "Wskazywana jest integracja wolniejsza niż zwykle o co najmniej {seconds} s i {percent} %.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Powiadomienie trwałe",
         "nt_off": "Powiadomienia wyłączone",
         "nt_maintenance": "Konserwacja wstrzymuje je wszystkie, poza odrzuconymi logowaniami z internetu.",
-        "nt_paused": "Wstrzymane: trwa konserwacja (odrzucone logowania z internetu są nadal zgłaszane)."
+        "nt_paused": "Wstrzymane: trwa konserwacja (odrzucone logowania z internetu są nadal zgłaszane).",
+        "rp_part_failed": "Na razie niedostępne (zobacz dziennik)",
+        "rp_part_none": "Na razie nic do zgłoszenia"
       }
     },
     "battery_type": {

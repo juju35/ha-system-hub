@@ -2245,7 +2245,7 @@
         "rp_hint": "Instances veselības kopsavilkums",
         "rp_content": "Saturs, pa daļām",
         "rp_notif": "Paziņojuma priekšskatījums",
-        "rp_part_off": "Tā modulis ir izslēgts",
+        "rp_part_off": "Nepieciešams {module}, izslēgts sadaļā Moduļi",
         "su_ack": "Apstiprināt",
         "su_acked": "Redzēts: {names}. Bez brīdinājuma līdz nākamajai palaišanai.",
         "su_rule": "Tiek norādīta integrācija, kas ir vismaz par {seconds} s un {percent} % lēnāka nekā parasti.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Pastāvīgs paziņojums",
         "nt_off": "Paziņojumi izslēgti",
         "nt_maintenance": "Apkope tos visus aptur, izņemot noraidītās pieteikšanās no interneta.",
-        "nt_paused": "Apturēts: notiek apkope (par noraidītām pieteikšanās reizēm no interneta joprojām tiek ziņots)."
+        "nt_paused": "Apturēts: notiek apkope (par noraidītām pieteikšanās reizēm no interneta joprojām tiek ziņots).",
+        "rp_part_failed": "Pagaidām nav pieejams (skatiet žurnālu)",
+        "rp_part_none": "Vēl nav ko ziņot"
       }
     },
     "battery_type": {

@@ -2245,7 +2245,7 @@
         "rp_hint": "Povzetek stanja instance",
         "rp_content": "Vsebina, del za delom",
         "rp_notif": "Predogled obvestila",
-        "rp_part_off": "Njegov modul je izklopljen",
+        "rp_part_off": "Potrebuje {module}, izklopljen v Modulih",
         "su_ack": "Potrdi",
         "su_acked": "Videno: {names}. Brez opozorila do naslednjega zagona.",
         "su_rule": "Označena je integracija, ki je vsaj {seconds} s in {percent} % počasnejša kot običajno.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Trajno obvestilo",
         "nt_off": "Obvestila izklopljena",
         "nt_maintenance": "Vzdrževanje jih vse zaustavi, razen zavrnjenih prijav iz interneta.",
-        "nt_paused": "Zaustavljeno: poteka vzdrževanje (zavrnjene prijave iz interneta se še vedno sporočajo)."
+        "nt_paused": "Zaustavljeno: poteka vzdrževanje (zavrnjene prijave iz interneta se še vedno sporočajo).",
+        "rp_part_failed": "Trenutno ni na voljo (glej dnevnik)",
+        "rp_part_none": "Še ničesar za sporočiti"
       }
     },
     "battery_type": {

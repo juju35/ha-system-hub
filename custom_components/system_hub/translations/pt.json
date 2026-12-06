@@ -2245,7 +2245,7 @@
         "rp_hint": "Um resumo de saúde da instância",
         "rp_content": "Conteúdo, parte a parte",
         "rp_notif": "Pré-visualização da notificação",
-        "rp_part_off": "O seu módulo está desligado",
+        "rp_part_off": "Precisa de {module}, desligado em Módulos",
         "su_ack": "Confirmar",
         "su_acked": "Visto: {names}. Sem aviso até ao próximo arranque.",
         "su_rule": "É assinalada uma integração pelo menos {seconds} s e {percent} % mais lenta do que o habitual.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Notificação persistente",
         "nt_off": "Notificações desligadas",
         "nt_maintenance": "Uma manutenção pausa-as todas, exceto os inícios de sessão recusados a partir da Internet.",
-        "nt_paused": "Em pausa: está em curso uma manutenção (os inícios de sessão recusados a partir da Internet continuam a ser notificados)."
+        "nt_paused": "Em pausa: está em curso uma manutenção (os inícios de sessão recusados a partir da Internet continuam a ser notificados).",
+        "rp_part_failed": "Indisponível por agora (ver o registo)",
+        "rp_part_none": "Ainda nada a assinalar"
       }
     },
     "battery_type": {

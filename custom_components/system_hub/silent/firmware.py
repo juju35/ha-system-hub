@@ -39,7 +39,8 @@ BATTERY_CLASS: Final = "battery"
 
 
 def _domains(device: dr.DeviceEntry) -> set[str]:
-    return {domain for domain, _ in device.identifiers}
+    # An identifier is (domain, id) but some integrations give more parts: only the first two are read
+    return {ident[0] for ident in device.identifiers if ident}
 
 
 def _z2m_bridge(device: dr.DeviceEntry | None) -> bool:
@@ -69,7 +70,7 @@ def _coordinator(device: dr.DeviceEntry) -> str | None:
     if _z2m_bridge(device):
         return "zigbee"
     # The Z-Wave controller is node 1 of its network (identifier "<home id>-1")
-    if any(d == "zwave_js" and str(i).endswith("-1") for d, i in device.identifiers):
+    if any(len(i) > 1 and i[0] == "zwave_js" and str(i[1]).endswith("-1") for i in device.identifiers):
         return "zwave"
     return None
 

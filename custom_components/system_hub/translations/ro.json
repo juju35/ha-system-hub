@@ -2245,7 +2245,7 @@
         "rp_hint": "Un rezumat al stării instanței",
         "rp_content": "Conținut, parte cu parte",
         "rp_notif": "Previzualizarea notificării",
-        "rp_part_off": "Modulul său este oprit",
+        "rp_part_off": "Necesită {module}, oprit în Module",
         "su_ack": "Confirmă",
         "su_acked": "Văzut: {names}. Fără avertisment până la următoarea pornire.",
         "su_rule": "Este semnalată o integrare mai lentă decât de obicei cu cel puțin {seconds} s și {percent} %.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Notificare persistentă",
         "nt_off": "Notificări oprite",
         "nt_maintenance": "O mentenanță le pune pe toate pe pauză, cu excepția autentificărilor refuzate de pe Internet.",
-        "nt_paused": "Pe pauză: o mentenanță este în curs (autentificările refuzate de pe Internet sunt în continuare notificate)."
+        "nt_paused": "Pe pauză: o mentenanță este în curs (autentificările refuzate de pe Internet sunt în continuare notificate).",
+        "rp_part_failed": "Indisponibil momentan (vezi jurnalul)",
+        "rp_part_none": "Încă nimic de semnalat"
       }
     },
     "battery_type": {

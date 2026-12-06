@@ -2245,7 +2245,7 @@
         "rp_hint": "Un résumé de santé de l'instance",
         "rp_content": "Contenu, partie par partie",
         "rp_notif": "Aperçu de la notification",
-        "rp_part_off": "Son module est désactivé",
+        "rp_part_off": "Nécessite {module}, désactivé dans Modules",
         "su_ack": "Acquitter",
         "su_acked": "Vu : {names}. Plus d'alerte jusqu'au prochain démarrage.",
         "su_rule": "Une intégration plus lente que d'habitude d'au moins {seconds} s et {percent} % est signalée.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Notification persistante",
         "nt_off": "Notifications désactivées",
         "nt_maintenance": "Une maintenance les met toutes en pause, sauf les connexions refusées depuis Internet.",
-        "nt_paused": "En pause : une maintenance est en cours (les connexions refusées depuis Internet restent notifiées)."
+        "nt_paused": "En pause : une maintenance est en cours (les connexions refusées depuis Internet restent notifiées).",
+        "rp_part_failed": "Indisponible pour l'instant (voir le journal)",
+        "rp_part_none": "Rien à signaler pour l'instant"
       }
     },
     "battery_type": {

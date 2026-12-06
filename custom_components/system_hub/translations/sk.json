@@ -2245,7 +2245,7 @@
         "rp_hint": "Súhrn stavu inštancie",
         "rp_content": "Obsah, časť po časti",
         "rp_notif": "Ukážka upozornenia",
-        "rp_part_off": "Jeho modul je vypnutý",
+        "rp_part_off": "Vyžaduje {module}, vypnutý v Moduloch",
         "su_ack": "Potvrdiť",
         "su_acked": "Videné: {names}. Bez upozornenia do ďalšieho spustenia.",
         "su_rule": "Označí sa integrácia pomalšia ako zvyčajne aspoň o {seconds} s a {percent} %.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Trvalé upozornenie",
         "nt_off": "Upozornenia vypnuté",
         "nt_maintenance": "Údržba ich všetky pozastaví, okrem odmietnutých prihlásení z internetu.",
-        "nt_paused": "Pozastavené: prebieha údržba (odmietnuté prihlásenia z internetu sa stále hlásia)."
+        "nt_paused": "Pozastavené: prebieha údržba (odmietnuté prihlásenia z internetu sa stále hlásia).",
+        "rp_part_failed": "Zatiaľ nedostupné (pozri denník)",
+        "rp_part_none": "Zatiaľ nič na hlásenie"
       }
     },
     "battery_type": {
