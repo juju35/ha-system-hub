@@ -320,12 +320,15 @@ export var SH_INSIGHTS_METHODS = {
       return `${views}<ha-card class="note">${note}</ha-card>`;
     }
     var d = fw.data;
+    // As its mockup: the coordinators as tiles, their firmware version first, then the devices' updates with the actions
     var coords = d.coordinators
       .map((c) => {
         var tone = c.latest ? 'warn' : 'good';
-        var version = c.latest ? `${c.version || '—'} → ${c.latest}` : c.version || '—';
-        return `<ha-card class="tile ${tone}${c.entity_id ? ' link' : ''}"${c.entity_id ? ` data-more="${shEsc(c.entity_id)}"` : ''}><div class="avatar"><ha-icon icon="${SH_FW_NETWORKS[c.network] || 'mdi:chip'}"></ha-icon></div>
-          <div class="who"><div class="n">${shEsc(c.name)}</div><div class="s">${shEsc([c.model, version].filter(Boolean).join(' · '))}</div></div></ha-card>`;
+        var version = c.latest ? `${shEsc(c.version || '—')} <span class="fwarrow">→</span> <b>${shEsc(c.latest)}</b>` : shEsc(c.version || '—');
+        var pill = this._inPill(this._t(c.latest ? 'fw_available' : 'fw_current'), tone);
+        var more = c.entity_id ? ` data-more="${shEsc(c.entity_id)}" role="button" tabindex="0"` : '';
+        return `<div class="fwtile${c.entity_id ? ' link' : ''}"${more}><div class="fwhead"><span class="fwico ${tone}"><ha-icon icon="${SH_FW_NETWORKS[c.network] || 'mdi:chip'}"></ha-icon></span><span class="n">${shEsc(c.name)}</span></div>
+          <span class="s">${shEsc([this._t(`fw_net_${c.network}`), c.model].filter(Boolean).join(' · '))}</span><span class="fwver">${version}</span><div class="fwfoot">${pill}${c.latest && c.entity_id ? this._button('fw_install', 'mdi:package-down', this._t('mk_install'), { data: { entity: c.entity_id }, busy: this._busy[`fw_install:${c.entity_id}`], disabled: Boolean(this._busy.fw_all) }) : ''}</div></div>`;
       })
       .join('');
     var running = Boolean(this._busy.fw_all);
@@ -340,9 +343,12 @@ export var SH_INSIGHTS_METHODS = {
       .join('');
     var all = d.updates.length ? this._button('fw_all', 'mdi:package-down', `${this._t('install_all')} (${d.updates.length})`, { busy: running }) : '';
     var progress = this._fwRun ? `<span class="msg">${shEsc(this._t('fw_progress', { n: this._fwRun.done + 1, total: this._fwRun.total, name: this._fwRun.name }))}</span>` : '';
-    return `${views}${coords ? `<div class="tiles">${coords}</div>` : ''}<div class="actions">${progress}${this._message('fw')}<span class="grow"></span>
-      ${this._button('fw_refresh', 'mdi:refresh', this._t('refresh'), { quiet: true, busy: fw.busy })}${all}</div>
-      ${this._scList('mdi:chip', this._t('fw_title'), String(d.updates.length), rows || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('fw_none'))), shEsc(this._t('fw_note')))}`;
+    var refresh = this._button('fw_refresh', 'mdi:refresh', this._t('refresh'), { quiet: true, busy: fw.busy });
+    var coordCard = coords
+      ? `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:access-point-network"></ha-icon><span class="lname">${shEsc(this._t('fw_coordinators'))}</span><span class="muted">${d.coordinators.length}</span></div><div class="fwtiles">${coords}</div></ha-card>`
+      : '';
+    var actions = `<div class="actions fwactions">${progress}${this._message('fw')}<span class="grow"></span>${refresh}${all}</div>`;
+    return `${views}${coordCard}${this._scList('mdi:chip', this._t('fw_title'), String(d.updates.length), actions + (rows || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('fw_none')))), shEsc(this._t('fw_note')))}`;
   },
 
   // One at a time, mains devices first (the server's order): each install waited for before the next
@@ -606,6 +612,19 @@ SystemHubPanel.STYLE += `
     .sunum { min-width:56px; text-align:right; font-weight:500; }
     .fcspark { width:80px; height:24px; flex:none; }
     .suack { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .fwtiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px; }
+    .fwtile { display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:14px 16px; border-radius:14px; background:var(--secondary-background-color); min-width:0; }
+    .fwtile.link { cursor:pointer; }
+    .fwhead { display:flex; align-items:center; gap:10px; width:100%; min-width:0; }
+    .fwhead .n { font-weight:500; flex:1; min-width:0; overflow-wrap:anywhere; }
+    .fwtile > .s { font-size:13px; color:var(--secondary-text-color); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .fwico { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; flex:none; background:color-mix(in srgb, var(--success-color, #43a047) 18%, transparent); color:var(--success-color, #43a047); }
+    .fwico.warn { background:color-mix(in srgb, var(--warning-color, #ffa600) 18%, transparent); color:var(--warning-color, #ffa600); }
+    .fwico ha-icon { --mdc-icon-size:20px; }
+    .fwver { font-family:var(--code-font-family, ui-monospace, monospace); font-size:14px; overflow-wrap:anywhere; }
+    .fwarrow { color:var(--primary-color); }
+    .fwactions { margin:0 0 8px; }
+    .fwfoot { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; width:100%; }
     .rpgrid { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; }
     .rpform { flex:1 1 520px; min-width:0; display:flex; flex-direction:column; gap:14px; }
     .rphead { display:flex; align-items:center; gap:12px; }

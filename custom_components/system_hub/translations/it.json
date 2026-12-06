@@ -2257,7 +2257,10 @@
         "nt_maintenance": "Una manutenzione le mette tutte in pausa, tranne gli accessi rifiutati da Internet.",
         "nt_paused": "In pausa: è in corso una manutenzione (gli accessi rifiutati da Internet sono ancora notificati).",
         "rp_part_failed": "Non disponibile per ora (vedi il registro)",
-        "rp_part_none": "Ancora niente da segnalare"
+        "rp_part_none": "Ancora niente da segnalare",
+        "fw_coordinators": "Coordinatori e border router",
+        "fw_current": "Aggiornato",
+        "fw_available": "Aggiornamento disponibile"
       }
     },
     "battery_type": {

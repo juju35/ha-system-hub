@@ -2257,7 +2257,10 @@
         "nt_maintenance": "Údržba je všechna pozastaví, kromě odmítnutých přihlášení z internetu.",
         "nt_paused": "Pozastaveno: probíhá údržba (odmítnutá přihlášení z internetu se stále hlásí).",
         "rp_part_failed": "Zatím nedostupné (viz protokol)",
-        "rp_part_none": "Zatím nic k hlášení"
+        "rp_part_none": "Zatím nic k hlášení",
+        "fw_coordinators": "Koordinátory a hraniční směrovače",
+        "fw_current": "Aktuální",
+        "fw_available": "Dostupná aktualizace"
       }
     },
     "battery_type": {

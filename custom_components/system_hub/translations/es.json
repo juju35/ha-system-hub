@@ -2257,7 +2257,10 @@
         "nt_maintenance": "Un mantenimiento las pausa todas, salvo los inicios de sesión rechazados desde Internet.",
         "nt_paused": "En pausa: hay un mantenimiento en curso (los inicios de sesión rechazados desde Internet se siguen notificando).",
         "rp_part_failed": "No disponible por ahora (ver el registro)",
-        "rp_part_none": "Nada que señalar aún"
+        "rp_part_none": "Nada que señalar aún",
+        "fw_coordinators": "Coordinadores y routers frontera",
+        "fw_current": "Actualizado",
+        "fw_available": "Actualización disponible"
       }
     },
     "battery_type": {

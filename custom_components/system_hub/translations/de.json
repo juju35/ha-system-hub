@@ -2257,7 +2257,10 @@
         "nt_maintenance": "Eine Wartung pausiert sie alle, außer abgelehnten Anmeldungen aus dem Internet.",
         "nt_paused": "Pausiert: Eine Wartung läuft (abgelehnte Anmeldungen aus dem Internet werden weiter gemeldet).",
         "rp_part_failed": "Derzeit nicht verfügbar (siehe Protokoll)",
-        "rp_part_none": "Noch nichts zu melden"
+        "rp_part_none": "Noch nichts zu melden",
+        "fw_coordinators": "Koordinatoren und Border-Router",
+        "fw_current": "Aktuell",
+        "fw_available": "Update verfügbar"
       }
     },
     "battery_type": {

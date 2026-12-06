@@ -2257,7 +2257,10 @@
         "nt_maintenance": "Apkope tos visus aptur, izņemot noraidītās pieteikšanās no interneta.",
         "nt_paused": "Apturēts: notiek apkope (par noraidītām pieteikšanās reizēm no interneta joprojām tiek ziņots).",
         "rp_part_failed": "Pagaidām nav pieejams (skatiet žurnālu)",
-        "rp_part_none": "Vēl nav ko ziņot"
+        "rp_part_none": "Vēl nav ko ziņot",
+        "fw_coordinators": "Koordinatori un robežmaršrutētāji",
+        "fw_current": "Atjaunināts",
+        "fw_available": "Pieejams atjauninājums"
       }
     },
     "battery_type": {

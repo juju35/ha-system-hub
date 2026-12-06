@@ -2257,7 +2257,10 @@
         "nt_maintenance": "Ett underhåll pausar dem alla, utom nekade inloggningar från internet.",
         "nt_paused": "Pausade: ett underhåll pågår (nekade inloggningar från internet aviseras fortfarande).",
         "rp_part_failed": "Inte tillgänglig just nu (se loggen)",
-        "rp_part_none": "Inget att rapportera än"
+        "rp_part_none": "Inget att rapportera än",
+        "fw_coordinators": "Koordinatorer och gränsroutrar",
+        "fw_current": "Uppdaterad",
+        "fw_available": "Uppdatering tillgänglig"
       }
     },
     "battery_type": {

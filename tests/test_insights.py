@@ -718,3 +718,39 @@ async def test_notifications_command(hass: HomeAssistant, hass_ws_client) -> Non
         {"module": "batteries", "on": True, "services": ["notify.mobile_app_tablet"], "persistent": True},
         {"module": "report", "on": False, "services": [], "persistent": True},
     ]
+
+
+async def test_firmware_stick_and_coordinator_one_tile(hass: HomeAssistant) -> None:
+    """A ZBT-2 and the ZHA coordinator running on it: one tile, named as the stick, with ZHA's firmware version and
+    the stick's update."""
+    from custom_components.system_hub.silent.firmware import firmware_state  # noqa: PLC0415
+
+    zha = MockConfigEntry(domain="zha")
+    stick_entry = MockConfigEntry(domain="homeassistant_connect_zbt2")
+    zha.add_to_hass(hass)
+    stick_entry.add_to_hass(hass)
+    devices = dr.async_get(hass)
+    devices.async_get_or_create(
+        config_entry_id=zha.entry_id,
+        identifiers={("zha", "e0:72:a1")},
+        name="Home Assistant Connect ZBT-2 (E072A1DAAFB4)",
+        manufacturer="Nabu Casa",
+        model="Home Assistant Connect ZBT-2",
+        sw_version="EmberZNet 7.4.4.0",
+    )
+    stick = devices.async_get_or_create(
+        config_entry_id=stick_entry.entry_id,
+        identifiers={("homeassistant_connect_zbt2", "E072A1DAAFB4")},
+        name="Home Assistant Connect ZBT-2",
+        manufacturer="Nabu Casa",
+        model="Home Assistant Connect ZBT-2",
+    )
+    er.async_get(hass).async_get_or_create(
+        "update", "homeassistant_connect_zbt2", "fw", device_id=stick.id, suggested_object_id="zbt2_firmware"
+    )
+    hass.states.async_set("update.zbt2_firmware", "off", {"installed_version": None, "latest_version": None})
+    [tile] = firmware_state(hass)["coordinators"]
+    assert tile["name"] == "Home Assistant Connect ZBT-2"
+    assert tile["version"] == "EmberZNet 7.4.4.0"
+    assert tile["entity_id"] == "update.zbt2_firmware"
+    assert "stick" not in tile

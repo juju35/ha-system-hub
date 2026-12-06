@@ -2257,7 +2257,10 @@
         "nt_maintenance": "Une maintenance les met toutes en pause, sauf les connexions refusées depuis Internet.",
         "nt_paused": "En pause : une maintenance est en cours (les connexions refusées depuis Internet restent notifiées).",
         "rp_part_failed": "Indisponible pour l'instant (voir le journal)",
-        "rp_part_none": "Rien à signaler pour l'instant"
+        "rp_part_none": "Rien à signaler pour l'instant",
+        "fw_coordinators": "Coordinateurs et routeurs de bordure",
+        "fw_current": "À jour",
+        "fw_available": "Mise à jour dispo"
       }
     },
     "battery_type": {

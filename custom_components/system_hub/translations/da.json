@@ -2257,7 +2257,10 @@
         "nt_maintenance": "En vedligeholdelse sætter dem alle på pause, undtagen afviste logins fra internettet.",
         "nt_paused": "På pause: en vedligeholdelse er i gang (afviste logins fra internettet meldes stadig).",
         "rp_part_failed": "Ikke tilgængelig lige nu (se loggen)",
-        "rp_part_none": "Intet at melde endnu"
+        "rp_part_none": "Intet at melde endnu",
+        "fw_coordinators": "Koordinatorer og border routere",
+        "fw_current": "Opdateret",
+        "fw_available": "Opdatering tilgængelig"
       }
     },
     "battery_type": {

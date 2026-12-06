@@ -2257,7 +2257,10 @@
         "nt_maintenance": "Onderhoud pauzeert ze allemaal, behalve geweigerde aanmeldingen vanaf internet.",
         "nt_paused": "Gepauzeerd: er loopt onderhoud (geweigerde aanmeldingen vanaf internet worden nog gemeld).",
         "rp_part_failed": "Nu niet beschikbaar (zie het logboek)",
-        "rp_part_none": "Nog niets te melden"
+        "rp_part_none": "Nog niets te melden",
+        "fw_coordinators": "Coördinatoren en border routers",
+        "fw_current": "Bijgewerkt",
+        "fw_available": "Update beschikbaar"
       }
     },
     "battery_type": {

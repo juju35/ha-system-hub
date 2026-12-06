@@ -2257,7 +2257,10 @@
         "nt_maintenance": "Uma manutenção pausa todas, exceto os logins recusados vindos da Internet.",
         "nt_paused": "Em pausa: há uma manutenção em andamento (logins recusados vindos da Internet continuam notificados).",
         "rp_part_failed": "Indisponível no momento (veja o log)",
-        "rp_part_none": "Ainda nada a informar"
+        "rp_part_none": "Ainda nada a informar",
+        "fw_coordinators": "Coordenadores e roteadores de borda",
+        "fw_current": "Atualizado",
+        "fw_available": "Atualização disponível"
       }
     },
     "battery_type": {

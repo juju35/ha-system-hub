@@ -2257,7 +2257,10 @@
         "nt_maintenance": "A karbantartás mindet szünetelteti, kivéve az internetről elutasított bejelentkezéseket.",
         "nt_paused": "Szünetel: karbantartás zajlik (az internetről elutasított bejelentkezésekről továbbra is értesítés megy).",
         "rp_part_failed": "Egyelőre nem érhető el (lásd a naplót)",
-        "rp_part_none": "Még nincs mit jelenteni"
+        "rp_part_none": "Még nincs mit jelenteni",
+        "fw_coordinators": "Koordinátorok és határrouterek",
+        "fw_current": "Naprakész",
+        "fw_available": "Frissítés érhető el"
       }
     },
     "battery_type": {

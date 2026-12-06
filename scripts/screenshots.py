@@ -1461,12 +1461,12 @@ def mock_firmware():
         "coordinators": [
             {
                 "device_id": "c1",
-                "name": "Zigbee coordinator",
+                "name": "Home Assistant Connect ZBT-2",
                 "network": "zigbee",
-                "model": "SONOFF EZSP",
-                "version": "7.4.4",
-                "entity_id": None,
-                "latest": None,
+                "model": "Nabu Casa Home Assistant Connect ZBT-2",
+                "version": "EmberZNet 7.4.4.0",
+                "entity_id": "update.connect_zbt_2_firmware",
+                "latest": "8.0.2.0",
             },
             {
                 "device_id": "c2",

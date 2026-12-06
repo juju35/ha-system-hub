@@ -2257,7 +2257,10 @@
         "nt_maintenance": "Údržba ich všetky pozastaví, okrem odmietnutých prihlásení z internetu.",
         "nt_paused": "Pozastavené: prebieha údržba (odmietnuté prihlásenia z internetu sa stále hlásia).",
         "rp_part_failed": "Zatiaľ nedostupné (pozri denník)",
-        "rp_part_none": "Zatiaľ nič na hlásenie"
+        "rp_part_none": "Zatiaľ nič na hlásenie",
+        "fw_coordinators": "Koordinátory a hraničné smerovače",
+        "fw_current": "Aktuálne",
+        "fw_available": "Dostupná aktualizácia"
       }
     },
     "battery_type": {

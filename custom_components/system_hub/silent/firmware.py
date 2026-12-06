@@ -34,6 +34,9 @@ RADIOS: Final = {
     "homeassistant_yellow": "zigbee",
     "otbr": "thread",
 }
+# The sticks themselves (their firmware update is theirs), as opposed to the protocol's coordinator they run (ZHA's,
+# OTBR's): the two are one radio, shown as one
+STICKS: Final = {"homeassistant_sky_connect", "homeassistant_connect_zbt2", "homeassistant_yellow"}
 # A device that holds a battery: its update is slow, done last
 BATTERY_CLASS: Final = "battery"
 
@@ -75,6 +78,31 @@ def _coordinator(device: dr.DeviceEntry) -> str | None:
     return None
 
 
+def _merge_sticks(coordinators: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """A stick and the one coordinator its network runs on it are one radio: one tile, named as the stick, with the
+    coordinator's firmware version (EmberZNet…) unless the stick's update says one, and the stick's update."""
+    merged = []
+    for network in dict.fromkeys(c["network"] for c in coordinators):
+        mine = [c for c in coordinators if c["network"] == network]
+        sticks = [c for c in mine if c["stick"]]
+        others = [c for c in mine if not c["stick"]]
+        if len(sticks) == 1 and len(others) == 1:
+            stick, coordinator = sticks[0], others[0]
+            mine = [
+                {
+                    **coordinator,
+                    "device_id": stick["device_id"],
+                    "name": stick["name"],
+                    "model": stick["model"] or coordinator["model"],
+                    "version": stick["version"] or coordinator["version"],
+                    "entity_id": stick["entity_id"] or coordinator["entity_id"],
+                    "latest": stick["latest"] or coordinator["latest"],
+                }
+            ]
+        merged.extend({k: v for k, v in c.items() if k != "stick"} for c in mine)
+    return merged
+
+
 def firmware_state(hass: HomeAssistant) -> dict[str, Any]:
     """The coordinators and the device updates available, by network."""
     devices = dr.async_get(hass)
@@ -92,10 +120,11 @@ def firmware_state(hass: HomeAssistant) -> dict[str, Any]:
         device = full_device(devices, devices.async_get(entry.device_id))
         if device is None:
             continue
+        # A coordinator's update, its stick's included (an integration of no network): read below
+        updates_by_device[device.id] = entry
         network = _network(entry.platform, device, devices)
         if network is None:
             continue
-        updates_by_device[device.id] = entry
         state = hass.states.get(entry.entity_id)
         if state is None or state.state != "on":
             continue
@@ -128,10 +157,12 @@ def firmware_state(hass: HomeAssistant) -> dict[str, Any]:
                 "name": device.name_by_user or device.name or device.model or "",
                 "network": network,
                 "model": " ".join(p for p in (device.manufacturer, device.model) if p),
-                "version": device.sw_version,
+                "version": device.sw_version or (state.attributes.get("installed_version") if state else None),
                 "entity_id": update.entity_id if update else None,
                 "latest": state.attributes.get("latest_version") if state and state.state == "on" else None,
+                "stick": bool(_domains(device) & STICKS),
             }
         )
+    coordinators = _merge_sticks(coordinators)
     coordinators.sort(key=lambda c: (c["network"], str(c["name"]).lower()))
     return {"coordinators": coordinators, "updates": updates}

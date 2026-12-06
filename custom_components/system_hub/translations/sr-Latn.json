@@ -2257,7 +2257,10 @@
         "nt_maintenance": "Održavanje ih sve pauzira, osim odbijenih prijava sa interneta.",
         "nt_paused": "Pauzirano: održavanje je u toku (odbijene prijave sa interneta se i dalje prijavljuju).",
         "rp_part_failed": "Trenutno nedostupno (pogledaj dnevnik)",
-        "rp_part_none": "Još nema šta da se prijavi"
+        "rp_part_none": "Još nema šta da se prijavi",
+        "fw_coordinators": "Koordinatori i granični ruteri",
+        "fw_current": "Ažurno",
+        "fw_available": "Dostupno ažuriranje"
       }
     },
     "battery_type": {

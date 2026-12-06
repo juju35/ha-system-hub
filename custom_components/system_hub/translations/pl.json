@@ -2257,7 +2257,10 @@
         "nt_maintenance": "Konserwacja wstrzymuje je wszystkie, poza odrzuconymi logowaniami z internetu.",
         "nt_paused": "Wstrzymane: trwa konserwacja (odrzucone logowania z internetu są nadal zgłaszane).",
         "rp_part_failed": "Na razie niedostępne (zobacz dziennik)",
-        "rp_part_none": "Na razie nic do zgłoszenia"
+        "rp_part_none": "Na razie nic do zgłoszenia",
+        "fw_coordinators": "Koordynatory i routery brzegowe",
+        "fw_current": "Aktualne",
+        "fw_available": "Dostępna aktualizacja"
       }
     },
     "battery_type": {
