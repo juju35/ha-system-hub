@@ -2265,7 +2265,10 @@
         "fw_inventory": "Firmware-ul fiecărui dispozitiv",
         "fw_unknown": "Neverificat",
         "fw_no_ota": "Fără actualizare OTA",
-        "fw_inventory_note": "Neverificat: integrarea sa nu îi cunoaște un firmware mai nou (pentru ZHA, un furnizor OTA sau o imagine în dosarul din zha: zigpy_config: ota: otau_directory). Fără actualizare OTA: integrarea sa nu oferă."
+        "fw_inventory_note": "Neverificat: integrarea sa nu îi cunoaște un firmware mai nou. Fără actualizare OTA: integrarea sa nu oferă.",
+        "fw_unknown_zha": "adaugă un furnizor OTA sau pune imaginea în dosarul din zha: zigpy_config: ota: otau_directory, apoi repornește.",
+        "fw_unknown_z2m": "verifică-l din pagina OTA din Zigbee2MQTT sau setează ota: update_check_interval pentru verificări regulate.",
+        "fw_unknown_deconz": "deCONZ nu oferă OTA către Home Assistant: actualizează-l din aplicația Phoscon."
       }
     },
     "battery_type": {

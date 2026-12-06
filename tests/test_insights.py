@@ -807,3 +807,48 @@ async def test_firmware_device_with_two_updates(hass: HomeAssistant) -> None:
         )
     [device] = firmware_state(hass)["devices"]
     assert (device["status"], device["entity_id"], device["latest"]) == ("update", "update.proxy_fw", "2026.11.2")
+
+
+async def test_firmware_zha_and_zigbee2mqtt(hass: HomeAssistant) -> None:
+    """ZHA and Zigbee2MQTT side by side: each device names its integration; Zigbee2MQTT's bridge gives its
+    coordinator's firmware (hw_version), not its own version; MQTT devices outside the bridge (Tasmota) are left out."""
+    from custom_components.system_hub.silent.firmware import firmware_state  # noqa: PLC0415
+
+    zha, mqtt = MockConfigEntry(domain="zha"), MockConfigEntry(domain="mqtt")
+    zha.add_to_hass(hass)
+    mqtt.add_to_hass(hass)
+    devices = dr.async_get(hass)
+    entities = er.async_get(hass)
+    coordinator = devices.async_get_or_create(
+        config_entry_id=zha.entry_id, identifiers={("zha", "00:01")}, name="ZHA coordinator", sw_version="7.4.4"
+    )
+    plug = devices.async_get_or_create(config_entry_id=zha.entry_id, identifiers={("zha", "00:02")}, name="Plug")
+    devices.async_update_device(plug.id, via_device_id=coordinator.id)
+    bridge = devices.async_get_or_create(
+        config_entry_id=mqtt.entry_id,
+        identifiers={("mqtt", "zigbee2mqtt_bridge_0x00124b")},
+        name="Zigbee2MQTT Bridge",
+        model="Bridge",
+        sw_version="2.1.3",
+        hw_version="EmberZNet 7.4.4 [GA]",
+    )
+    sensor = devices.async_get_or_create(
+        config_entry_id=mqtt.entry_id, identifiers={("mqtt", "zigbee2mqtt_0x00158d")}, name="Z2M sensor"
+    )
+    devices.async_update_device(sensor.id, via_device_id=bridge.id)
+    devices.async_get_or_create(config_entry_id=mqtt.entry_id, identifiers={("mqtt", "tasmota_1")}, name="Tasmota")
+    entities.async_get_or_create("update", "mqtt", "z2m_fw", device_id=sensor.id, suggested_object_id="z2m_fw")
+    hass.states.async_set("update.z2m_fw", "on", {"installed_version": "1", "latest_version": "2"})
+
+    state = firmware_state(hass)
+    coordinators = {c["name"]: c for c in state["coordinators"]}
+    assert coordinators["Zigbee2MQTT Bridge"]["version"] == "EmberZNet 7.4.4 [GA]"
+    assert coordinators["Zigbee2MQTT Bridge"]["model"] == "Zigbee2MQTT 2.1.3"
+    assert coordinators["Zigbee2MQTT Bridge"]["integration"] == "z2m"
+    assert coordinators["ZHA coordinator"]["integration"] == "zha"
+    inventory = {d["name"]: d for d in state["devices"]}
+    assert set(inventory) == {"Plug", "Z2M sensor"}
+    assert (inventory["Z2M sensor"]["integration"], inventory["Z2M sensor"]["status"]) == ("z2m", "update")
+    assert (inventory["Plug"]["integration"], inventory["Plug"]["status"]) == ("zha", "none")
+    [update] = state["updates"]
+    assert (update["integration"], update["network"]) == ("z2m", "zigbee")

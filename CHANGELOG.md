@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.24.0 - 2026-12-06
+
+### Features
+- **Firmware**: ZHA, Zigbee2MQTT and deCONZ named on each Zigbee coordinator, update and device; Zigbee2MQTT's bridge shows its coordinator's firmware (its `hw_version`, EmberZNet / Z-Stack) instead of Zigbee2MQTT's own version, shown as its model; *Not checked* explained for each Zigbee integration in the list (ZHA: OTA provider or `otau_directory`; Zigbee2MQTT: its OTA page or `ota: update_check_interval`; deCONZ: Phoscon).
+
 ## 3.23.0 - 2026-12-06
 
 ### Features

@@ -2265,7 +2265,10 @@
         "fw_inventory": "Фърмуер на всяко устройство",
         "fw_unknown": "Непроверено",
         "fw_no_ota": "Няма OTA актуализация",
-        "fw_inventory_note": "Непроверено: интеграцията му не знае по-нов фърмуер (за ZHA – OTA доставчик или образ в папката от zha: zigpy_config: ota: otau_directory). Няма OTA актуализация: интеграцията му не предлага такава."
+        "fw_inventory_note": "Непроверено: интеграцията му не знае по-нов фърмуер. Няма OTA актуализация: интеграцията му не предлага такава.",
+        "fw_unknown_zha": "добавете OTA доставчик или поставете образа в папката от zha: zigpy_config: ota: otau_directory и рестартирайте.",
+        "fw_unknown_z2m": "проверете го от OTA страницата му в Zigbee2MQTT или задайте ota: update_check_interval за редовни проверки.",
+        "fw_unknown_deconz": "deCONZ не дава OTA на Home Assistant: актуализирайте го от приложението Phoscon."
       }
     },
     "battery_type": {

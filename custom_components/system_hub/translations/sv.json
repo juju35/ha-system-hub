@@ -2265,7 +2265,10 @@
         "fw_inventory": "Firmware för varje enhet",
         "fw_unknown": "Inte kontrollerad",
         "fw_no_ota": "Ingen OTA-uppdatering",
-        "fw_inventory_note": "Inte kontrollerad: dess integration känner ingen nyare firmware (för ZHA en OTA-leverantör eller en avbildning i mappen från zha: zigpy_config: ota: otau_directory). Ingen OTA-uppdatering: dess integration erbjuder ingen."
+        "fw_inventory_note": "Inte kontrollerad: dess integration känner ingen nyare firmware. Ingen OTA-uppdatering: dess integration erbjuder ingen.",
+        "fw_unknown_zha": "lägg till en OTA-leverantör eller lägg avbildningen i mappen från zha: zigpy_config: ota: otau_directory och starta om.",
+        "fw_unknown_z2m": "kontrollera den från dess OTA-sida i Zigbee2MQTT eller ställ in ota: update_check_interval för regelbundna kontroller.",
+        "fw_unknown_deconz": "deCONZ ger ingen OTA till Home Assistant: uppdatera den i Phoscon-appen."
       }
     },
     "battery_type": {

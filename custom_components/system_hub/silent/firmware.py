@@ -37,6 +37,8 @@ RADIOS: Final = {
 # The sticks themselves (their firmware update is theirs), as opposed to the protocol's coordinator they run (ZHA's,
 # OTBR's): the two are one radio, shown as one
 STICKS: Final = {"homeassistant_sky_connect", "homeassistant_connect_zbt2", "homeassistant_yellow"}
+# The Zigbee integrations, as the tab names them
+ZIGBEE: Final = {"zha": "zha", "mqtt": "z2m", "deconz": "deconz"}
 # A device that holds a battery: its update is slow, done last
 BATTERY_CLASS: Final = "battery"
 
@@ -87,14 +89,32 @@ def _rank(hass: HomeAssistant, entry: er.RegistryEntry | None) -> int:
     return (2 if state is not None and state.state == "on" else 0) + (1 if firmware else 0)
 
 
+def _integration(device: dr.DeviceEntry, network: str) -> str | None:
+    """The Zigbee integration a device is on (ZHA, Zigbee2MQTT, deCONZ): their firmware sources differ."""
+    if network != "zigbee":
+        return None
+    domains = _domains(device)
+    return next((key for domain, key in ZIGBEE.items() if domain in domains), None)
+
+
 def _described(device: dr.DeviceEntry, network: str) -> dict[str, Any]:
-    """What a tile or a row shows of a device: its name, network and model."""
+    """What a tile or a row shows of a device: its name, network, Zigbee integration and model."""
+    model = " ".join(p for p in (device.manufacturer, device.model) if p)
+    if _z2m_bridge(device):
+        # The bridge's own version is Zigbee2MQTT's; its coordinator's firmware is its hw_version
+        model = f"Zigbee2MQTT {device.sw_version}" if device.sw_version else "Zigbee2MQTT"
     return {
         "device_id": device.id,
         "name": device.name_by_user or device.name or device.model or "",
         "network": network,
-        "model": " ".join(p for p in (device.manufacturer, device.model) if p),
+        "integration": _integration(device, network),
+        "model": model,
     }
+
+
+def _firmware(device: dr.DeviceEntry) -> str | None:
+    """A device's firmware as its registry says: the coordinator's for Zigbee2MQTT's bridge (its hw_version)."""
+    return device.hw_version if _z2m_bridge(device) else device.sw_version
 
 
 def _merge_sticks(coordinators: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -159,6 +179,7 @@ def firmware_state(hass: HomeAssistant) -> dict[str, Any]:
                 "device_id": device.id,
                 "name": device.name_by_user or device.name or state.name,
                 "network": network,
+                "integration": _integration(device, network),
                 "installed": attrs.get("installed_version"),
                 "latest": attrs.get("latest_version"),
                 "battery": device.id in battery_devices,
@@ -177,7 +198,7 @@ def firmware_state(hass: HomeAssistant) -> dict[str, Any]:
         coordinators.append(
             {
                 **_described(device, network),
-                "version": device.sw_version or (state.attributes.get("installed_version") if state else None),
+                "version": _firmware(device) or (state.attributes.get("installed_version") if state else None),
                 "entity_id": update.entity_id if update else None,
                 "latest": state.attributes.get("latest_version") if state and state.state == "on" else None,
                 "stick": bool(_domains(device) & STICKS),
@@ -225,7 +246,7 @@ def _inventory(
         found.append(
             {
                 **_described(device, network),
-                "version": attrs.get("installed_version") or device.sw_version,
+                "version": attrs.get("installed_version") or _firmware(device),
                 "latest": latest if status == "update" else None,
                 "status": status,
                 "entity_id": update.entity_id if update else None,

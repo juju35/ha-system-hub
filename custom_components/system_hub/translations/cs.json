@@ -2265,7 +2265,10 @@
         "fw_inventory": "Firmware každého zařízení",
         "fw_unknown": "Neověřeno",
         "fw_no_ota": "Bez aktualizace OTA",
-        "fw_inventory_note": "Neověřeno: jeho integrace nezná novější firmware (pro ZHA poskytovatel OTA nebo obraz ve složce ze zha: zigpy_config: ota: otau_directory). Bez aktualizace OTA: jeho integrace žádnou nenabízí."
+        "fw_inventory_note": "Neověřeno: jeho integrace nezná novější firmware. Bez aktualizace OTA: jeho integrace žádnou nenabízí.",
+        "fw_unknown_zha": "přidejte poskytovatele OTA nebo vložte obraz do složky ze zha: zigpy_config: ota: otau_directory a restartujte.",
+        "fw_unknown_z2m": "ověřte jej na jeho stránce OTA v Zigbee2MQTT nebo nastavte ota: update_check_interval pro pravidelné kontroly.",
+        "fw_unknown_deconz": "deCONZ neposkytuje OTA pro Home Assistant: aktualizujte jej v aplikaci Phoscon."
       }
     },
     "battery_type": {

@@ -2265,7 +2265,10 @@
         "fw_inventory": "Firmware de chaque appareil",
         "fw_unknown": "Non vérifié",
         "fw_no_ota": "Pas de mise à jour OTA",
-        "fw_inventory_note": "Non vérifié : son intégration ne lui connaît pas de firmware plus récent (pour ZHA, un fournisseur OTA ou une image dans le dossier de zha: zigpy_config: ota: otau_directory). Pas de mise à jour OTA : son intégration n'en propose pas pour lui."
+        "fw_inventory_note": "Non vérifié : son intégration ne lui connaît pas de firmware plus récent. Pas de mise à jour OTA : son intégration n'en propose pas pour lui.",
+        "fw_unknown_zha": "ajoutez un fournisseur OTA, ou déposez l'image dans le dossier de zha: zigpy_config: ota: otau_directory, puis redémarrez.",
+        "fw_unknown_z2m": "vérifiez-le depuis sa page OTA dans Zigbee2MQTT, ou réglez ota: update_check_interval pour des vérifications régulières.",
+        "fw_unknown_deconz": "deCONZ ne donne pas d'OTA à Home Assistant : mettez-le à jour depuis l'app Phoscon."
       }
     },
     "battery_type": {
