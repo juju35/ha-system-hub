@@ -1,10 +1,12 @@
 # Changelog
 
-## 3.22.2 - 2026-12-06
+## 3.23.0 - 2026-12-06
+
+### Features
+- **Firmware of every device**: under the updates, every device of the networks (Zigbee, Matter, Z-Wave, Thread, ESPHome) with its firmware version and where it stands — *Update available*, *Up to date*, *Not checked* (its integration knows no newer firmware: for ZHA, no OTA provider or no image in `otau_directory`) or *No OTA update* — filtered by network. A device with no update available no longer goes unseen.
 
 ### Fixes
 - Silent devices → Firmware, as its mockup: the coordinators in their own card (*Coordinators and border routers*), each tile with its network, its firmware version in full, *Up to date* or *Update available* with **Update**; **Refresh** and **Update all** in the devices' updates card.
-- **Firmware of every device**: under the updates, every device of the networks (Zigbee, Matter, Z-Wave, Thread, ESPHome) with its firmware version and where it stands — *Update available*, *Up to date*, *Not checked* (its integration knows no newer firmware: for ZHA, no OTA provider or no image in `otau_directory`) or *No OTA update* — filtered by network. A device with no update available no longer goes unseen.
 - A radio stick (Connect ZBT-2, SkyConnect, Yellow) and the coordinator its network runs on it (ZHA's, OTBR's) are one tile, named as the stick, with the coordinator's firmware version and the stick's own update (it was shown twice, the stick without a version).
 
 ## 3.22.1 - 2026-12-06
