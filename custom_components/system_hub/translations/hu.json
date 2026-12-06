@@ -2245,7 +2245,7 @@
         "rp_hint": "A példány állapotának összefoglalója",
         "rp_content": "Tartalom, részenként",
         "rp_notif": "Az értesítés előnézete",
-        "rp_part_off": "A modulja ki van kapcsolva",
+        "rp_part_off": "Szükséges hozzá: {module}, kikapcsolva a Modulokban",
         "su_ack": "Nyugtázás",
         "su_acked": "Látva: {names}. Nincs figyelmeztetés a következő indulásig.",
         "su_rule": "Jelölve az az integráció, amely legalább {seconds} s-mal és {percent} %-kal lassabb a szokásosnál.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Állandó értesítés",
         "nt_off": "Értesítések kikapcsolva",
         "nt_maintenance": "A karbantartás mindet szünetelteti, kivéve az internetről elutasított bejelentkezéseket.",
-        "nt_paused": "Szünetel: karbantartás zajlik (az internetről elutasított bejelentkezésekről továbbra is értesítés megy)."
+        "nt_paused": "Szünetel: karbantartás zajlik (az internetről elutasított bejelentkezésekről továbbra is értesítés megy).",
+        "rp_part_failed": "Egyelőre nem érhető el (lásd a naplót)",
+        "rp_part_none": "Még nincs mit jelenteni"
       }
     },
     "battery_type": {

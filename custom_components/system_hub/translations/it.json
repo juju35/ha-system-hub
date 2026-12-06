@@ -2245,7 +2245,7 @@
         "rp_hint": "Un riepilogo dello stato dell'istanza",
         "rp_content": "Contenuto, parte per parte",
         "rp_notif": "Anteprima della notifica",
-        "rp_part_off": "Il suo modulo è disattivato",
+        "rp_part_off": "Richiede {module}, disattivato in Moduli",
         "su_ack": "Conferma",
         "su_acked": "Visto: {names}. Nessun avviso fino al prossimo avvio.",
         "su_rule": "Viene segnalata un'integrazione più lenta del solito di almeno {seconds} s e del {percent} %.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Notifica persistente",
         "nt_off": "Notifiche disattivate",
         "nt_maintenance": "Una manutenzione le mette tutte in pausa, tranne gli accessi rifiutati da Internet.",
-        "nt_paused": "In pausa: è in corso una manutenzione (gli accessi rifiutati da Internet sono ancora notificati)."
+        "nt_paused": "In pausa: è in corso una manutenzione (gli accessi rifiutati da Internet sono ancora notificati).",
+        "rp_part_failed": "Non disponibile per ora (vedi il registro)",
+        "rp_part_none": "Ancora niente da segnalare"
       }
     },
     "battery_type": {

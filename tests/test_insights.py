@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import datetime as dt
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
@@ -610,10 +610,22 @@ async def test_report_settings_section(hass: HomeAssistant, hass_ws_client) -> N
     assert state["settings"]["enabled"] is False
     assert state["weekdays"][0] == "mon"
     parts = {p["key"]: p for p in state["parts"]}
-    assert parts["updates"] == {"key": "updates", "tone": "warn", "text": "1 updates waiting: Mushroom"}
+    assert parts["updates"]["tone"] == "warn"
+    assert parts["updates"]["text"] == "1 updates waiting: Mushroom"
     assert parts["batteries"]["tone"] == "good"
-    # Its module off: no line
-    assert parts["containers"] == {"key": "containers", "tone": None, "text": None}
+    # Its module off, named: no line; a part that fails says so, the others still read
+    assert {k: parts["firmware"][k] for k in ("text", "module", "off", "failed")} == {
+        "text": None,
+        "module": "silent",
+        "off": True,
+        "failed": False,
+    }
+    with patch.dict(report.PARTS, {"disk": Mock(side_effect=RuntimeError("boom"))}):
+        failed = {
+            p["key"]: p for p in (await _ws(hass, hass_ws_client, {"type": "system_hub/report"}))["result"]["parts"]
+        }
+    assert (failed["disk"]["failed"], failed["disk"]["off"]) == (True, False)
+    assert failed["updates"]["text"] == "1 updates waiting: Mushroom"
 
     chosen = {
         "enabled": True,

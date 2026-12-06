@@ -2245,7 +2245,7 @@
         "rp_hint": "Et sundhedsoverblik over instansen",
         "rp_content": "Indhold, del for del",
         "rp_notif": "Forhåndsvisning af notifikationen",
-        "rp_part_off": "Dets modul er slået fra",
+        "rp_part_off": "Kræver {module}, slået fra i Moduler",
         "su_ack": "Kvittér",
         "su_acked": "Set: {names}. Ingen advarsel før næste start.",
         "su_rule": "En integration, der er mindst {seconds} s og {percent} % langsommere end normalt, udpeges.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Vedvarende notifikation",
         "nt_off": "Notifikationer slået fra",
         "nt_maintenance": "En vedligeholdelse sætter dem alle på pause, undtagen afviste logins fra internettet.",
-        "nt_paused": "På pause: en vedligeholdelse er i gang (afviste logins fra internettet meldes stadig)."
+        "nt_paused": "På pause: en vedligeholdelse er i gang (afviste logins fra internettet meldes stadig).",
+        "rp_part_failed": "Ikke tilgængelig lige nu (se loggen)",
+        "rp_part_none": "Intet at melde endnu"
       }
     },
     "battery_type": {

@@ -419,7 +419,15 @@ export var SH_INSIGHTS_METHODS = {
     var tiles = d.parts
       .map((p) => {
         var on = r.sections.includes(p.key);
-        var sub = p.text === null ? this._t('rp_part_off') : p.text;
+        // Nothing said: its module is off (named, to turn on in Modules), it failed, or nothing to say yet
+        var sub =
+          p.text !== null
+            ? p.text
+            : p.off
+              ? this._t('rp_part_off', { module: this._tabName(p.module) })
+              : p.failed
+                ? this._t('rp_part_failed')
+                : this._t('rp_part_none');
         return `<button class="rptile${on ? ' on' : ''}${p.text === null ? ' off' : ''}" data-action="rp_part" data-value="${p.key}" aria-pressed="${on}">${check(on)}
           <span class="who"><span class="n">${shEsc(partName(p.key))}</span><span class="s">${p.tone ? `<i class="rpdot ${p.tone}"></i>` : ''}<span class="rptext">${shEsc(sub)}</span></span></span></button>`;
       })

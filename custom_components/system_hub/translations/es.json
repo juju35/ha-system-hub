@@ -2245,7 +2245,7 @@
         "rp_hint": "Un resumen de salud de la instancia",
         "rp_content": "Contenido, parte por parte",
         "rp_notif": "Vista previa de la notificación",
-        "rp_part_off": "Su módulo está desactivado",
+        "rp_part_off": "Necesita {module}, desactivado en Módulos",
         "su_ack": "Confirmar",
         "su_acked": "Visto: {names}. Sin aviso hasta el próximo arranque.",
         "su_rule": "Se señala una integración al menos {seconds} s y un {percent} % más lenta de lo habitual.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Notificación persistente",
         "nt_off": "Notificaciones desactivadas",
         "nt_maintenance": "Un mantenimiento las pausa todas, salvo los inicios de sesión rechazados desde Internet.",
-        "nt_paused": "En pausa: hay un mantenimiento en curso (los inicios de sesión rechazados desde Internet se siguen notificando)."
+        "nt_paused": "En pausa: hay un mantenimiento en curso (los inicios de sesión rechazados desde Internet se siguen notificando).",
+        "rp_part_failed": "No disponible por ahora (ver el registro)",
+        "rp_part_none": "Nada que señalar aún"
       }
     },
     "battery_type": {

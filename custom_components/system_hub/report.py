@@ -226,7 +226,7 @@ def lines(hass: HomeAssistant, data: Any, sections: list[str]) -> list[Line]:
         try:
             line = PARTS[section](hass, data)
         except Exception:  # noqa: BLE001 - one part that fails must not stop the report
-            _LOGGER.debug("The %s part of the weekly report failed", section, exc_info=True)
+            _LOGGER.warning("The %s part of the weekly report failed", section, exc_info=True)
             continue
         if line is not None:
             found.append(line)
@@ -258,7 +258,23 @@ async def _async_refresh(hass: HomeAssistant, data: Any, sections: list[str]) ->
         await async_broken_references(hass, data.ignored_references(), force=True)
 
 
-async def async_panel_state(hass: HomeAssistant, data: Any, options: Any) -> dict[str, Any]:
+# The module each part reads; the disk's forecast and the backups' sensor need none
+PART_MODULES: Final = {
+    "updates": "marketplace",
+    "batteries": "batteries",
+    "security": "security",
+    "startup": "startup",
+    "cleanup": "orphans",
+    "automations": "automations",
+    "containers": "containers",
+    "sentinel": "watchdog",
+    "firmware": "silent",
+}
+
+
+async def async_panel_state(
+    hass: HomeAssistant, data: Any, options: Any, modules: list[str] | None = None
+) -> dict[str, Any]:
     """The Settings tab's report section: its settings, the notify actions to offer and each part as it reads now
     (None when its module is off), so the preview follows the parts ticked before they are saved."""
     from .notify import notify_choices  # noqa: PLC0415
@@ -268,16 +284,22 @@ async def async_panel_state(hass: HomeAssistant, data: Any, options: Any) -> dic
     await _async_refresh(hass, data, list(SECTIONS))
     parts = []
     for section in SECTIONS:
+        module = PART_MODULES.get(section)
+        failed = False
         try:
             line = PARTS[section](hass, data)
-        except Exception:  # noqa: BLE001 - one part that fails is shown as unavailable
-            _LOGGER.debug("The %s part of the weekly report failed", section, exc_info=True)
-            line = None
+        except Exception:  # noqa: BLE001 - one part that fails is shown as unavailable, the others still are
+            _LOGGER.warning("The %s part of the weekly report failed", section, exc_info=True)
+            line, failed = None, True
         parts.append(
             {
                 "key": section,
                 "tone": line[0] if line else None,
                 "text": text(line[1], **line[2]) if line else None,
+                # Why a part says nothing: its module is off, it failed, or it has nothing to say yet
+                "module": module,
+                "off": module is not None and modules is not None and module not in modules,
+                "failed": failed,
             }
         )
     return {

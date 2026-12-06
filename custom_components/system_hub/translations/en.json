@@ -2245,7 +2245,7 @@
         "rp_hint": "A health summary of the instance",
         "rp_content": "Content, part by part",
         "rp_notif": "Notification preview",
-        "rp_part_off": "Its module is off",
+        "rp_part_off": "Needs {module}, turned off in Modules",
         "su_ack": "Acknowledge",
         "su_acked": "Seen: {names}. No warning until the next start.",
         "su_rule": "An integration at least {seconds} s and {percent} % slower than usual is pointed at.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Persistent notification",
         "nt_off": "Notifications off",
         "nt_maintenance": "A maintenance pauses them all, but for refused logins from the Internet.",
-        "nt_paused": "Paused now: a maintenance is on (refused logins from the Internet are still notified)."
+        "nt_paused": "Paused now: a maintenance is on (refused logins from the Internet are still notified).",
+        "rp_part_failed": "Unavailable for now (see the log)",
+        "rp_part_none": "Nothing to say yet"
       }
     },
     "battery_type": {

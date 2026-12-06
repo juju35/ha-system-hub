@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.22.1 - 2026-12-06
+
+### Fixes
+- Weekly report settings: a part that says nothing tells why — the module it needs, turned off in Modules (Firmware is part of **Silent devices**), unavailable (the reason now logged as a warning), or nothing to say yet — instead of always "Its module is off".
+
 ## 3.22.0 - 2026-12-06
 
 ### Features

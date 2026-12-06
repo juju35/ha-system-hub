@@ -2245,7 +2245,7 @@
         "rp_hint": "Pregled zdravlja instance",
         "rp_content": "Sadržaj, deo po deo",
         "rp_notif": "Pregled obaveštenja",
-        "rp_part_off": "Njegov modul je isključen",
+        "rp_part_off": "Potreban je {module}, isključen u Modulima",
         "su_ack": "Potvrdi",
         "su_acked": "Viđeno: {names}. Bez upozorenja do sledećeg pokretanja.",
         "su_rule": "Označava se integracija sporija nego obično za najmanje {seconds} s i {percent} %.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Trajno obaveštenje",
         "nt_off": "Obaveštenja isključena",
         "nt_maintenance": "Održavanje ih sve pauzira, osim odbijenih prijava sa interneta.",
-        "nt_paused": "Pauzirano: održavanje je u toku (odbijene prijave sa interneta se i dalje prijavljuju)."
+        "nt_paused": "Pauzirano: održavanje je u toku (odbijene prijave sa interneta se i dalje prijavljuju).",
+        "rp_part_failed": "Trenutno nedostupno (pogledaj dnevnik)",
+        "rp_part_none": "Još nema šta da se prijavi"
       }
     },
     "battery_type": {

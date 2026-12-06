@@ -316,7 +316,9 @@ test('settings: the weekly report section, edited then saved, and its preview', 
       parts: [
         { key: 'updates', tone: 'warn', text: '2 updates waiting: Core, Mushroom' },
         { key: 'backups', tone: 'good', text: 'Last backup 2026-12-05 03:12' },
-        { key: 'firmware', tone: null, text: null },
+        { key: 'firmware', tone: null, text: null, module: 'silent', off: true, failed: false },
+        { key: 'disk', tone: null, text: null, module: null, off: false, failed: true },
+        { key: 'startup', tone: null, text: null, module: 'startup', off: false, failed: false },
       ],
       title: 'System Hub weekly report · 2026-12-06',
       empty: 'Nothing to report.',
@@ -329,7 +331,9 @@ test('settings: the weekly report section, edited then saved, and its preview', 
   await tick();
   let html = p._settings();
   assert.match(html, /Weekly report/);
-  assert.match(html, /Its module is off/);
+  assert.match(html, /Needs Silent devices, turned off in Modules/);
+  assert.match(html, /Unavailable for now/);
+  assert.match(html, /Nothing to say yet/);
   // The preview shows only the parts ticked
   assert.match(html, /rpbubble[\s\S]*2 updates waiting/);
   assert.doesNotMatch(html.slice(html.indexOf('rpbubble')), /Last backup/);

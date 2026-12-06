@@ -2245,7 +2245,7 @@
         "rp_hint": "En hälsosammanfattning av instansen",
         "rp_content": "Innehåll, del för del",
         "rp_notif": "Förhandsvisning av aviseringen",
-        "rp_part_off": "Dess modul är avstängd",
+        "rp_part_off": "Kräver {module}, avstängd i Moduler",
         "su_ack": "Kvittera",
         "su_acked": "Sett: {names}. Ingen varning förrän nästa start.",
         "su_rule": "En integration som är minst {seconds} s och {percent} % långsammare än vanligt pekas ut.",
@@ -2255,7 +2255,9 @@
         "nt_persistent": "Beständig avisering",
         "nt_off": "Aviseringar avstängda",
         "nt_maintenance": "Ett underhåll pausar dem alla, utom nekade inloggningar från internet.",
-        "nt_paused": "Pausade: ett underhåll pågår (nekade inloggningar från internet aviseras fortfarande)."
+        "nt_paused": "Pausade: ett underhåll pågår (nekade inloggningar från internet aviseras fortfarande).",
+        "rp_part_failed": "Inte tillgänglig just nu (se loggen)",
+        "rp_part_none": "Inget att rapportera än"
       }
     },
     "battery_type": {
