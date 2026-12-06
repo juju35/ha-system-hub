@@ -78,6 +78,16 @@ def _coordinator(device: dr.DeviceEntry) -> str | None:
     return None
 
 
+def _described(device: dr.DeviceEntry, network: str) -> dict[str, Any]:
+    """What a tile or a row shows of a device: its name, network and model."""
+    return {
+        "device_id": device.id,
+        "name": device.name_by_user or device.name or device.model or "",
+        "network": network,
+        "model": " ".join(p for p in (device.manufacturer, device.model) if p),
+    }
+
+
 def _merge_sticks(coordinators: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """A stick and the one coordinator its network runs on it are one radio: one tile, named as the stick, with the
     coordinator's firmware version (EmberZNet…) unless the stick's update says one, and the stick's update."""
@@ -153,10 +163,7 @@ def firmware_state(hass: HomeAssistant) -> dict[str, Any]:
         state = hass.states.get(update.entity_id) if update else None
         coordinators.append(
             {
-                "device_id": device.id,
-                "name": device.name_by_user or device.name or device.model or "",
-                "network": network,
-                "model": " ".join(p for p in (device.manufacturer, device.model) if p),
+                **_described(device, network),
                 "version": device.sw_version or (state.attributes.get("installed_version") if state else None),
                 "entity_id": update.entity_id if update else None,
                 "latest": state.attributes.get("latest_version") if state and state.state == "on" else None,
@@ -204,10 +211,7 @@ def _inventory(
             status = "unknown"
         found.append(
             {
-                "device_id": device.id,
-                "name": device.name_by_user or device.name or device.model or "",
-                "network": network,
-                "model": " ".join(p for p in (device.manufacturer, device.model) if p),
+                **_described(device, network),
                 "version": attrs.get("installed_version") or device.sw_version,
                 "latest": latest if status == "update" else None,
                 "status": status,
