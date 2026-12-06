@@ -78,6 +78,15 @@ def _coordinator(device: dr.DeviceEntry) -> str | None:
     return None
 
 
+def _rank(hass: HomeAssistant, entry: er.RegistryEntry | None) -> int:
+    """How much an update entity tells of its device's firmware: one with an update first, then a firmware one."""
+    if entry is None:
+        return -1
+    state = hass.states.get(entry.entity_id)
+    firmware = (entry.device_class or entry.original_device_class) == "firmware"
+    return (2 if state is not None and state.state == "on" else 0) + (1 if firmware else 0)
+
+
 def _described(device: dr.DeviceEntry, network: str) -> dict[str, Any]:
     """What a tile or a row shows of a device: its name, network and model."""
     return {
@@ -98,6 +107,8 @@ def _merge_sticks(coordinators: list[dict[str, Any]]) -> list[dict[str, Any]]:
         others = [c for c in mine if not c["stick"]]
         if len(sticks) == 1 and len(others) == 1:
             stick, coordinator = sticks[0], others[0]
+            # The update and its newer version come from the same device: the one with an update, else the stick's
+            source = coordinator if coordinator["latest"] and not stick["latest"] else stick
             mine = [
                 {
                     **coordinator,
@@ -105,8 +116,8 @@ def _merge_sticks(coordinators: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     "name": stick["name"],
                     "model": stick["model"] or coordinator["model"],
                     "version": stick["version"] or coordinator["version"],
-                    "entity_id": stick["entity_id"] or coordinator["entity_id"],
-                    "latest": stick["latest"] or coordinator["latest"],
+                    "entity_id": source["entity_id"] or coordinator["entity_id"],
+                    "latest": source["latest"],
                 }
             ]
         merged.extend({k: v for k, v in c.items() if k != "stick"} for c in mine)
@@ -130,8 +141,10 @@ def firmware_state(hass: HomeAssistant) -> dict[str, Any]:
         device = full_device(devices, devices.async_get(entry.device_id))
         if device is None:
             continue
-        # A coordinator's update, its stick's included (an integration of no network): read below
-        updates_by_device[device.id] = entry
+        # A coordinator's update, its stick's included (an integration of no network): read below. A device with more
+        # than one (ESPHome) is shown with the one that has an update, else its firmware's
+        if _rank(hass, entry) > _rank(hass, updates_by_device.get(device.id)):
+            updates_by_device[device.id] = entry
         network = _network(entry.platform, device, devices)
         if network is None:
             continue

@@ -326,7 +326,7 @@ export var SH_INSIGHTS_METHODS = {
         var tone = c.latest ? 'warn' : 'good';
         var version = c.latest ? `${shEsc(c.version || '—')} <span class="fwarrow">→</span> <b>${shEsc(c.latest)}</b>` : shEsc(c.version || '—');
         var pill = this._inPill(this._t(c.latest ? 'fw_available' : 'fw_current'), tone);
-        var more = c.entity_id ? ` data-more="${shEsc(c.entity_id)}" role="button" tabindex="0"` : '';
+        var more = c.entity_id ? ` data-more="${shEsc(c.entity_id)}"` : '';
         return `<div class="fwtile${c.entity_id ? ' link' : ''}"${more}><div class="fwhead"><span class="fwico ${tone}"><ha-icon icon="${SH_FW_NETWORKS[c.network] || 'mdi:chip'}"></ha-icon></span><span class="n">${shEsc(c.name)}</span></div>
           <span class="s">${shEsc([this._t(`fw_net_${c.network}`), c.model].filter(Boolean).join(' · '))}</span><span class="fwver">${version}</span><div class="fwfoot">${pill}${c.latest && c.entity_id ? this._button('fw_install', 'mdi:package-down', this._t('mk_install'), { data: { entity: c.entity_id }, busy: this._busy[`fw_install:${c.entity_id}`], disabled: Boolean(this._busy.fw_all) }) : ''}</div></div>`;
       })

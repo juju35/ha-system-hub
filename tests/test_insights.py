@@ -788,3 +788,22 @@ async def test_firmware_inventory(hass: HomeAssistant) -> None:
     assert (found["Light"]["status"], found["Light"]["network"]) == ("current", "matter")
     assert (found["Blind"]["status"], found["Blind"]["version"], found["Blind"]["entity_id"]) == ("none", "2.1", None)
     assert [d["status"] for d in firmware_state(hass)["devices"]] == ["unknown", "current", "none"]
+
+
+async def test_firmware_device_with_two_updates(hass: HomeAssistant) -> None:
+    """An ESPHome node with two update entities: shown with the one that has an update, whatever their order."""
+    from custom_components.system_hub.silent.firmware import firmware_state  # noqa: PLC0415
+
+    esphome = MockConfigEntry(domain="esphome")
+    esphome.add_to_hass(hass)
+    node = dr.async_get(hass).async_get_or_create(
+        config_entry_id=esphome.entry_id, identifiers={("esphome", "aa")}, name="Proxy"
+    )
+    entities = er.async_get(hass)
+    for object_id, state, latest in (("proxy_fw", "on", "2026.11.2"), ("proxy_other", "off", "1.0")):
+        entities.async_get_or_create("update", "esphome", object_id, device_id=node.id, suggested_object_id=object_id)
+        hass.states.async_set(
+            f"update.{object_id}", state, {"installed_version": "2026.10.3", "latest_version": latest}
+        )
+    [device] = firmware_state(hass)["devices"]
+    assert (device["status"], device["entity_id"], device["latest"]) == ("update", "update.proxy_fw", "2026.11.2")
