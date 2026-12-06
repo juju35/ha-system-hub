@@ -563,7 +563,7 @@ def _async_remove_disabled(hass: HomeAssistant, entry: ConfigEntry, modules: lis
     }
     further = f"{entry.entry_id}_{MODULE_GIT_SYNC}_"
     for device in dr.async_entries_for_config_entry(devices, entry.entry_id):
-        idents = {i for d, i in device.identifiers if d == DOMAIN and i.startswith(further)}
+        idents = {i[1] for i in device.identifiers if len(i) > 1 and i[0] == DOMAIN and str(i[1]).startswith(further)}
         if idents and not idents & kept:
             for item in er.async_entries_for_device(entities, device.id, include_disabled_entities=True):
                 entities.async_remove(item.entity_id)

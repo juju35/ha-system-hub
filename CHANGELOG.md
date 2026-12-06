@@ -3,6 +3,7 @@
 ## 3.22.1 - 2026-12-06
 
 ### Fixes
+- Silent devices: the **Firmware** view failed (*Unknown error*), and the weekly report's firmware line with it, when an integration gives its devices identifiers of more than two parts.
 - Weekly report settings: a part that says nothing tells why — the module it needs, turned off in Modules (Firmware is part of **Silent devices**), unavailable (the reason now logged as a warning), or nothing to say yet — instead of always "Its module is off".
 
 ## 3.22.0 - 2026-12-06

@@ -470,6 +470,10 @@ async def test_firmware(hass: HomeAssistant, hass_ws_client) -> None:
     )
     plug = devices.async_get_or_create(config_entry_id=zha.entry_id, identifiers={("zha", "00:22")}, name="Plug")
     remote = devices.async_get_or_create(config_entry_id=zha.entry_id, identifiers={("zha", "00:33")}, name="Remote")
+    # Some integrations give identifiers of three parts: read, never a crash
+    other = MockConfigEntry(domain="other")
+    other.add_to_hass(hass)
+    devices.async_get_or_create(config_entry_id=other.entry_id, identifiers={("other", "cn", "123")}, name="Heater")
     # Routed through the coordinator (set after: via_device is deprecated in async_get_or_create)
     plug = devices.async_update_device(plug.id, via_device_id=coordinator.id)
     remote = devices.async_update_device(remote.id, via_device_id=coordinator.id)
