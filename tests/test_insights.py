@@ -718,3 +718,92 @@ async def test_notifications_command(hass: HomeAssistant, hass_ws_client) -> Non
         {"module": "batteries", "on": True, "services": ["notify.mobile_app_tablet"], "persistent": True},
         {"module": "report", "on": False, "services": [], "persistent": True},
     ]
+
+
+async def test_firmware_stick_and_coordinator_one_tile(hass: HomeAssistant) -> None:
+    """A ZBT-2 and the ZHA coordinator running on it: one tile, named as the stick, with ZHA's firmware version and
+    the stick's update."""
+    from custom_components.system_hub.silent.firmware import firmware_state  # noqa: PLC0415
+
+    zha = MockConfigEntry(domain="zha")
+    stick_entry = MockConfigEntry(domain="homeassistant_connect_zbt2")
+    zha.add_to_hass(hass)
+    stick_entry.add_to_hass(hass)
+    devices = dr.async_get(hass)
+    devices.async_get_or_create(
+        config_entry_id=zha.entry_id,
+        identifiers={("zha", "e0:72:a1")},
+        name="Home Assistant Connect ZBT-2 (E072A1DAAFB4)",
+        manufacturer="Nabu Casa",
+        model="Home Assistant Connect ZBT-2",
+        sw_version="EmberZNet 7.4.4.0",
+    )
+    stick = devices.async_get_or_create(
+        config_entry_id=stick_entry.entry_id,
+        identifiers={("homeassistant_connect_zbt2", "E072A1DAAFB4")},
+        name="Home Assistant Connect ZBT-2",
+        manufacturer="Nabu Casa",
+        model="Home Assistant Connect ZBT-2",
+    )
+    er.async_get(hass).async_get_or_create(
+        "update", "homeassistant_connect_zbt2", "fw", device_id=stick.id, suggested_object_id="zbt2_firmware"
+    )
+    hass.states.async_set("update.zbt2_firmware", "off", {"installed_version": None, "latest_version": None})
+    [tile] = firmware_state(hass)["coordinators"]
+    assert tile["name"] == "Home Assistant Connect ZBT-2"
+    assert tile["version"] == "EmberZNet 7.4.4.0"
+    assert tile["entity_id"] == "update.zbt2_firmware"
+    assert "stick" not in tile
+
+
+async def test_firmware_inventory(hass: HomeAssistant) -> None:
+    """Every device of the networks with its firmware: not checked (its update knows no newer version, the ZLinky with
+    no image in ZHA's folder), up to date, no update entity (a Matter device without OTA)."""
+    from custom_components.system_hub.silent.firmware import firmware_state  # noqa: PLC0415
+
+    zha, matter = MockConfigEntry(domain="zha"), MockConfigEntry(domain="matter")
+    zha.add_to_hass(hass)
+    matter.add_to_hass(hass)
+    devices = dr.async_get(hass)
+    entities = er.async_get(hass)
+    coordinator = devices.async_get_or_create(
+        config_entry_id=zha.entry_id, identifiers={("zha", "00:01")}, name="Coord"
+    )
+    zlinky = devices.async_get_or_create(config_entry_id=zha.entry_id, identifiers={("zha", "00:02")}, name="ZLinky")
+    zlinky = devices.async_update_device(zlinky.id, via_device_id=coordinator.id)
+    devices.async_get_or_create(
+        config_entry_id=matter.entry_id, identifiers={("matter", "b")}, name="Blind", sw_version="2.1"
+    )
+    light = devices.async_get_or_create(config_entry_id=matter.entry_id, identifiers={("matter", "l")}, name="Light")
+    for device, object_id, state, attrs in (
+        (zlinky, "zlinky_fw", "unknown", {"installed_version": "0x00000001", "latest_version": None}),
+        (light, "light_fw", "off", {"installed_version": "4.1.3", "latest_version": "4.1.3"}),
+    ):
+        platform = "zha" if device is zlinky else "matter"
+        entities.async_get_or_create("update", platform, object_id, device_id=device.id, suggested_object_id=object_id)
+        hass.states.async_set(f"update.{object_id}", state, attrs)
+    found = {d["name"]: d for d in firmware_state(hass)["devices"]}
+    assert set(found) == {"ZLinky", "Light", "Blind"}  # the coordinator apart
+    assert (found["ZLinky"]["status"], found["ZLinky"]["version"]) == ("unknown", "0x00000001")
+    assert (found["Light"]["status"], found["Light"]["network"]) == ("current", "matter")
+    assert (found["Blind"]["status"], found["Blind"]["version"], found["Blind"]["entity_id"]) == ("none", "2.1", None)
+    assert [d["status"] for d in firmware_state(hass)["devices"]] == ["unknown", "current", "none"]
+
+
+async def test_firmware_device_with_two_updates(hass: HomeAssistant) -> None:
+    """An ESPHome node with two update entities: shown with the one that has an update, whatever their order."""
+    from custom_components.system_hub.silent.firmware import firmware_state  # noqa: PLC0415
+
+    esphome = MockConfigEntry(domain="esphome")
+    esphome.add_to_hass(hass)
+    node = dr.async_get(hass).async_get_or_create(
+        config_entry_id=esphome.entry_id, identifiers={("esphome", "aa")}, name="Proxy"
+    )
+    entities = er.async_get(hass)
+    for object_id, state, latest in (("proxy_fw", "on", "2026.11.2"), ("proxy_other", "off", "1.0")):
+        entities.async_get_or_create("update", "esphome", object_id, device_id=node.id, suggested_object_id=object_id)
+        hass.states.async_set(
+            f"update.{object_id}", state, {"installed_version": "2026.10.3", "latest_version": latest}
+        )
+    [device] = firmware_state(hass)["devices"]
+    assert (device["status"], device["entity_id"], device["latest"]) == ("update", "update.proxy_fw", "2026.11.2")

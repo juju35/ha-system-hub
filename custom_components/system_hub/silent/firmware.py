@@ -34,6 +34,9 @@ RADIOS: Final = {
     "homeassistant_yellow": "zigbee",
     "otbr": "thread",
 }
+# The sticks themselves (their firmware update is theirs), as opposed to the protocol's coordinator they run (ZHA's,
+# OTBR's): the two are one radio, shown as one
+STICKS: Final = {"homeassistant_sky_connect", "homeassistant_connect_zbt2", "homeassistant_yellow"}
 # A device that holds a battery: its update is slow, done last
 BATTERY_CLASS: Final = "battery"
 
@@ -75,6 +78,52 @@ def _coordinator(device: dr.DeviceEntry) -> str | None:
     return None
 
 
+def _rank(hass: HomeAssistant, entry: er.RegistryEntry | None) -> int:
+    """How much an update entity tells of its device's firmware: one with an update first, then a firmware one."""
+    if entry is None:
+        return -1
+    state = hass.states.get(entry.entity_id)
+    firmware = (entry.device_class or entry.original_device_class) == "firmware"
+    return (2 if state is not None and state.state == "on" else 0) + (1 if firmware else 0)
+
+
+def _described(device: dr.DeviceEntry, network: str) -> dict[str, Any]:
+    """What a tile or a row shows of a device: its name, network and model."""
+    return {
+        "device_id": device.id,
+        "name": device.name_by_user or device.name or device.model or "",
+        "network": network,
+        "model": " ".join(p for p in (device.manufacturer, device.model) if p),
+    }
+
+
+def _merge_sticks(coordinators: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """A stick and the one coordinator its network runs on it are one radio: one tile, named as the stick, with the
+    coordinator's firmware version (EmberZNet…) unless the stick's update says one, and the stick's update."""
+    merged = []
+    for network in dict.fromkeys(c["network"] for c in coordinators):
+        mine = [c for c in coordinators if c["network"] == network]
+        sticks = [c for c in mine if c["stick"]]
+        others = [c for c in mine if not c["stick"]]
+        if len(sticks) == 1 and len(others) == 1:
+            stick, coordinator = sticks[0], others[0]
+            # The update and its newer version come from the same device: the one with an update, else the stick's
+            source = coordinator if coordinator["latest"] and not stick["latest"] else stick
+            mine = [
+                {
+                    **coordinator,
+                    "device_id": stick["device_id"],
+                    "name": stick["name"],
+                    "model": stick["model"] or coordinator["model"],
+                    "version": stick["version"] or coordinator["version"],
+                    "entity_id": source["entity_id"] or coordinator["entity_id"],
+                    "latest": source["latest"],
+                }
+            ]
+        merged.extend({k: v for k, v in c.items() if k != "stick"} for c in mine)
+    return merged
+
+
 def firmware_state(hass: HomeAssistant) -> dict[str, Any]:
     """The coordinators and the device updates available, by network."""
     devices = dr.async_get(hass)
@@ -92,10 +141,13 @@ def firmware_state(hass: HomeAssistant) -> dict[str, Any]:
         device = full_device(devices, devices.async_get(entry.device_id))
         if device is None:
             continue
+        # A coordinator's update, its stick's included (an integration of no network): read below. A device with more
+        # than one (ESPHome) is shown with the one that has an update, else its firmware's
+        if _rank(hass, entry) > _rank(hass, updates_by_device.get(device.id)):
+            updates_by_device[device.id] = entry
         network = _network(entry.platform, device, devices)
         if network is None:
             continue
-        updates_by_device[device.id] = entry
         state = hass.states.get(entry.entity_id)
         if state is None or state.state != "on":
             continue
@@ -124,14 +176,62 @@ def firmware_state(hass: HomeAssistant) -> dict[str, Any]:
         state = hass.states.get(update.entity_id) if update else None
         coordinators.append(
             {
-                "device_id": device.id,
-                "name": device.name_by_user or device.name or device.model or "",
-                "network": network,
-                "model": " ".join(p for p in (device.manufacturer, device.model) if p),
-                "version": device.sw_version,
+                **_described(device, network),
+                "version": device.sw_version or (state.attributes.get("installed_version") if state else None),
                 "entity_id": update.entity_id if update else None,
                 "latest": state.attributes.get("latest_version") if state and state.state == "on" else None,
+                "stick": bool(_domains(device) & STICKS),
             }
         )
+    coordinators = _merge_sticks(coordinators)
     coordinators.sort(key=lambda c: (c["network"], str(c["name"]).lower()))
-    return {"coordinators": coordinators, "updates": updates}
+    coordinator_ids = {c["device_id"] for c in coordinators}
+    return {
+        "coordinators": coordinators,
+        "updates": updates,
+        "devices": _inventory(hass, devices, updates_by_device, battery_devices, coordinator_ids),
+    }
+
+
+def _inventory(
+    hass: HomeAssistant,
+    devices: dr.DeviceRegistry,
+    updates_by_device: dict[str, er.RegistryEntry],
+    battery_devices: set[str],
+    coordinator_ids: set[str],
+) -> list[dict[str, Any]]:
+    """Every device of the networks (the coordinators aside) with its firmware version and where it stands: an update
+    available, up to date, not checked (its update entity knows no latest version: no firmware source for it), or no
+    update entity at all (its integration offers no OTA for it)."""
+    found = []
+    for device in all_devices(devices):
+        if device.disabled_by or device.id in coordinator_ids or device.entry_type is dr.DeviceEntryType.SERVICE:
+            continue
+        update = updates_by_device.get(device.id)
+        network = _network(update.platform if update else "", device, devices)
+        if network is None or _coordinator(device) is not None:
+            continue
+        state = hass.states.get(update.entity_id) if update else None
+        attrs = state.attributes if state else {}
+        latest = attrs.get("latest_version")
+        if update is None:
+            status = "none"
+        elif state is not None and state.state == "on":
+            status = "update"
+        elif state is not None and state.state == "off" and latest:
+            status = "current"
+        else:
+            status = "unknown"
+        found.append(
+            {
+                **_described(device, network),
+                "version": attrs.get("installed_version") or device.sw_version,
+                "latest": latest if status == "update" else None,
+                "status": status,
+                "entity_id": update.entity_id if update else None,
+                "battery": device.id in battery_devices,
+            }
+        )
+    order = {"update": 0, "unknown": 1, "current": 2, "none": 3}
+    found.sort(key=lambda d: (order[d["status"]], d["network"], str(d["name"]).lower()))
+    return found

@@ -2257,7 +2257,15 @@
         "nt_maintenance": "Una manutenzione le mette tutte in pausa, tranne gli accessi rifiutati da Internet.",
         "nt_paused": "In pausa: è in corso una manutenzione (gli accessi rifiutati da Internet sono ancora notificati).",
         "rp_part_failed": "Non disponibile per ora (vedi il registro)",
-        "rp_part_none": "Ancora niente da segnalare"
+        "rp_part_none": "Ancora niente da segnalare",
+        "fw_coordinators": "Coordinatori e border router",
+        "fw_current": "Aggiornato",
+        "fw_available": "Aggiornamento disponibile",
+        "fw_net_all": "Tutti",
+        "fw_inventory": "Firmware di ogni dispositivo",
+        "fw_unknown": "Non verificato",
+        "fw_no_ota": "Nessun aggiornamento OTA",
+        "fw_inventory_note": "Non verificato: la sua integrazione non conosce un firmware più recente (per ZHA, un fornitore OTA o un'immagine nella cartella di zha: zigpy_config: ota: otau_directory). Nessun aggiornamento OTA: la sua integrazione non ne offre."
       }
     },
     "battery_type": {

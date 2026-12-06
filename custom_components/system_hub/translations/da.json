@@ -2257,7 +2257,15 @@
         "nt_maintenance": "En vedligeholdelse sætter dem alle på pause, undtagen afviste logins fra internettet.",
         "nt_paused": "På pause: en vedligeholdelse er i gang (afviste logins fra internettet meldes stadig).",
         "rp_part_failed": "Ikke tilgængelig lige nu (se loggen)",
-        "rp_part_none": "Intet at melde endnu"
+        "rp_part_none": "Intet at melde endnu",
+        "fw_coordinators": "Koordinatorer og border routere",
+        "fw_current": "Opdateret",
+        "fw_available": "Opdatering tilgængelig",
+        "fw_net_all": "Alle",
+        "fw_inventory": "Firmware for hver enhed",
+        "fw_unknown": "Ikke tjekket",
+        "fw_no_ota": "Ingen OTA-opdatering",
+        "fw_inventory_note": "Ikke tjekket: dens integration kender ingen nyere firmware (for ZHA en OTA-udbyder eller et image i mappen fra zha: zigpy_config: ota: otau_directory). Ingen OTA-opdatering: dens integration tilbyder ingen."
       }
     },
     "battery_type": {

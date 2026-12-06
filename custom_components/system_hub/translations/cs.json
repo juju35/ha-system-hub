@@ -2257,7 +2257,15 @@
         "nt_maintenance": "Údržba je všechna pozastaví, kromě odmítnutých přihlášení z internetu.",
         "nt_paused": "Pozastaveno: probíhá údržba (odmítnutá přihlášení z internetu se stále hlásí).",
         "rp_part_failed": "Zatím nedostupné (viz protokol)",
-        "rp_part_none": "Zatím nic k hlášení"
+        "rp_part_none": "Zatím nic k hlášení",
+        "fw_coordinators": "Koordinátory a hraniční směrovače",
+        "fw_current": "Aktuální",
+        "fw_available": "Dostupná aktualizace",
+        "fw_net_all": "Vše",
+        "fw_inventory": "Firmware každého zařízení",
+        "fw_unknown": "Neověřeno",
+        "fw_no_ota": "Bez aktualizace OTA",
+        "fw_inventory_note": "Neověřeno: jeho integrace nezná novější firmware (pro ZHA poskytovatel OTA nebo obraz ve složce ze zha: zigpy_config: ota: otau_directory). Bez aktualizace OTA: jeho integrace žádnou nenabízí."
       }
     },
     "battery_type": {

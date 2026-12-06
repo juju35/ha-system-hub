@@ -2257,7 +2257,15 @@
         "nt_maintenance": "Održavanje ih sve pauzira, osim odbijenih prijava sa interneta.",
         "nt_paused": "Pauzirano: održavanje je u toku (odbijene prijave sa interneta se i dalje prijavljuju).",
         "rp_part_failed": "Trenutno nedostupno (pogledaj dnevnik)",
-        "rp_part_none": "Još nema šta da se prijavi"
+        "rp_part_none": "Još nema šta da se prijavi",
+        "fw_coordinators": "Koordinatori i granični ruteri",
+        "fw_current": "Ažurno",
+        "fw_available": "Dostupno ažuriranje",
+        "fw_net_all": "Svi",
+        "fw_inventory": "Firmver svakog uređaja",
+        "fw_unknown": "Nije provereno",
+        "fw_no_ota": "Nema OTA ažuriranja",
+        "fw_inventory_note": "Nije provereno: njegova integracija ne zna noviji firmver (za ZHA, OTA dobavljač ili slika u fascikli iz zha: zigpy_config: ota: otau_directory). Nema OTA ažuriranja: njegova integracija ga ne nudi."
       }
     },
     "battery_type": {

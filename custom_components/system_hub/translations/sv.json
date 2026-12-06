@@ -2257,7 +2257,15 @@
         "nt_maintenance": "Ett underhåll pausar dem alla, utom nekade inloggningar från internet.",
         "nt_paused": "Pausade: ett underhåll pågår (nekade inloggningar från internet aviseras fortfarande).",
         "rp_part_failed": "Inte tillgänglig just nu (se loggen)",
-        "rp_part_none": "Inget att rapportera än"
+        "rp_part_none": "Inget att rapportera än",
+        "fw_coordinators": "Koordinatorer och gränsroutrar",
+        "fw_current": "Uppdaterad",
+        "fw_available": "Uppdatering tillgänglig",
+        "fw_net_all": "Alla",
+        "fw_inventory": "Firmware för varje enhet",
+        "fw_unknown": "Inte kontrollerad",
+        "fw_no_ota": "Ingen OTA-uppdatering",
+        "fw_inventory_note": "Inte kontrollerad: dess integration känner ingen nyare firmware (för ZHA en OTA-leverantör eller en avbildning i mappen från zha: zigpy_config: ota: otau_directory). Ingen OTA-uppdatering: dess integration erbjuder ingen."
       }
     },
     "battery_type": {

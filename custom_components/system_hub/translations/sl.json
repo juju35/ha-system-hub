@@ -2257,7 +2257,15 @@
         "nt_maintenance": "Vzdrževanje jih vse zaustavi, razen zavrnjenih prijav iz interneta.",
         "nt_paused": "Zaustavljeno: poteka vzdrževanje (zavrnjene prijave iz interneta se še vedno sporočajo).",
         "rp_part_failed": "Trenutno ni na voljo (glej dnevnik)",
-        "rp_part_none": "Še ničesar za sporočiti"
+        "rp_part_none": "Še ničesar za sporočiti",
+        "fw_coordinators": "Koordinatorji in mejni usmerjevalniki",
+        "fw_current": "Posodobljeno",
+        "fw_available": "Na voljo posodobitev",
+        "fw_net_all": "Vsi",
+        "fw_inventory": "Vdelana programska oprema vsake naprave",
+        "fw_unknown": "Ni preverjeno",
+        "fw_no_ota": "Brez posodobitve OTA",
+        "fw_inventory_note": "Ni preverjeno: njena integracija ne pozna novejše programske opreme (za ZHA ponudnik OTA ali slika v mapi iz zha: zigpy_config: ota: otau_directory). Brez posodobitve OTA: njena integracija je ne ponuja."
       }
     },
     "battery_type": {

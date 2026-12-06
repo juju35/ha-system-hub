@@ -388,3 +388,22 @@ test('settings: four sub-tabs, as the mockups; Notifications lists where each mo
   p._setView = 'display';
   assert.match(p._settings(), /data-action="hide_header"/);
 });
+
+test('firmware: every device with its firmware, by network', () => {
+  const p = panel({ modules: ['silent'] }, 'silent');
+  p._render = () => {};
+  const devices = [
+    { device_id: 'a', name: 'ZLinky', network: 'zigbee', version: '0x00000001', latest: null, status: 'unknown', entity_id: 'update.zlinky', battery: false },
+    { device_id: 'b', name: 'Blind', network: 'matter', version: '2.1', latest: null, status: 'none', entity_id: null, battery: false },
+  ];
+  let html = p._fwInventory(devices);
+  assert.match(html, /ZLinky/);
+  assert.match(html, /Not checked/);
+  assert.match(html, /No OTA update/);
+  assert.match(html, /data-more="update.zlinky"/);
+  p._inClick({ dataset: { value: 'matter' } }, 'fw_net');
+  html = p._fwInventory(devices);
+  assert.doesNotMatch(html, /ZLinky/);
+  assert.match(html, /Blind/);
+  assert.equal(p._fwInventory([]), '');
+});
