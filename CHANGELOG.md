@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.25.3 - 2026-12-10
+
+### Fixes
+- **Sidebar**: the panel's icon and its badge no longer go missing on a page left open while Home Assistant restarts, is updated or reconnects. The sidebar rebuilt without a page reload is now taken up again (on reconnection, when the page comes back to the foreground, and checked every 5 seconds), and a new version of the icon module takes over on a page that ran an older one.
+
 ## 3.25.2 - 2026-12-09
 
 ### Fixes

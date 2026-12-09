@@ -283,15 +283,35 @@ async function shIconFollow() {
   }
 }
 
-if (!window.__systemHubIcons) {
-  window.__systemHubIcons = true;
+// The sidebar as this page last drew it. Home Assistant can rebuild it without reloading the page (restart or update of
+// Home Assistant, connection lost and back, app resumed): the observers and the redraws are tied to the sidebar element,
+// so a new one is taken up again — otherwise the icon and the badge stayed missing until the page was reloaded.
+function shSidebarCheck(force) {
+  var root = shSidebarRoot();
+  if (!root || (!force && root === window.__systemHubSidebarRoot)) return;
+  window.__systemHubSidebarRoot = root;
   shIconRedraw(document.querySelector('home-assistant')?.shadowRoot);
-  shIconWatch();
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') shIconWatch(1);
-  });
+  shIconWatch(1);
   shBadgeRedrawSoon();
   shBadgeObserve();
+}
+
+// At each load of this module (a new version included), even on a page that already ran an older one
+shIconRedraw(document.querySelector('home-assistant')?.shadowRoot);
+shIconWatch();
+shBadgeRedrawSoon();
+shBadgeObserve();
+
+if (!window.__systemHubIcons) {
+  window.__systemHubIcons = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') shSidebarCheck(true);
+  });
+  window.addEventListener('connection-status', (ev) => {
+    if (ev.detail === 'connected') setTimeout(() => shSidebarCheck(true), 1000);
+  });
+  // A sidebar replaced without any event: looked for every 5 seconds (a single element lookup)
+  setInterval(() => shSidebarCheck(false), 5000);
   // The status read a few seconds after the page, once Home Assistant has drawn it, then every 5 minutes
   setTimeout(shIconFollow, 5000);
   setInterval(shIconFollow, SH_ICON_EVERY_MS);
