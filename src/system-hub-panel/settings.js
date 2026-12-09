@@ -265,6 +265,8 @@ export var SH_SETTINGS_METHODS = {
   _ntAlerts(d) {
     if (!d.alerts?.length) return '';
     var services = Object.fromEntries(d.modules.map((m) => [m.module, m.services]));
+    // A module whose notifications are off sends none of its alerts, whatever their channels: its rows say so, dimmed
+    var off = new Set(d.modules.filter((m) => !m.on).map((m) => m.module));
     var channel = (a, key, icon) => {
       // A channel this kind has not (a container back makes no persistent notification): its place kept, empty
       if (!(key in a.channels)) return `<span class="nach none" aria-hidden="true"><ha-icon icon="${icon}"></ha-icon><span>${shEsc(this._t(`na_${key}`))}</span></span>`;
@@ -276,8 +278,8 @@ export var SH_SETTINGS_METHODS = {
     };
     var rows = d.alerts
       .map(
-        (a) => `<div class="row cfgrow narow"><ha-icon icon="${SH_MODULE_ICONS[a.module]}"></ha-icon>
-          <div class="who"><div class="n">${shEsc(this._t(`na_${a.kind}`))}</div><div class="s"><i class="nadot ${a.severity}"></i>${shEsc(this._tabName(a.module))}</div></div>
+        (a) => `<div class="row cfgrow narow${off.has(a.module) ? ' off' : ''}"><ha-icon icon="${SH_MODULE_ICONS[a.module]}"></ha-icon>
+          <div class="who"><div class="n">${shEsc(this._t(`na_${a.kind}`))}</div><div class="s"><i class="nadot ${a.severity}"></i>${shEsc(this._tabName(a.module))}${off.has(a.module) ? ` · ${shEsc(this._t('nt_off'))}` : ''}</div></div>
           <div class="nachs">${channel(a, 'persistent', 'mdi:bell-outline')}${channel(a, 'mobile', 'mdi:cellphone-message')}</div></div>`,
       )
       .join('');
@@ -537,7 +539,9 @@ SystemHubPanel.STYLE += `
     .nach { display:inline-flex; align-items:center; gap:6px; min-width:44px; min-height:32px; padding:4px 12px; border-radius:999px; border:1px solid var(--divider-color); background:transparent; color:var(--secondary-text-color); font:inherit; font-size:13px; cursor:pointer; }
     .nach ha-icon { --mdc-icon-size:16px; }
     .nach.on { border-color:transparent; background:color-mix(in srgb, var(--primary-color) 14%, transparent); color:var(--primary-color); }
-    .nach.on.empty { background:var(--secondary-background-color); color:var(--secondary-text-color); }
+    .nach.empty { border-style:dashed; }
+    .nach.on.empty { border-color:var(--divider-color); background:transparent; color:var(--secondary-text-color); }
+    .narow.off > ha-icon, .narow.off .who, .narow.off .nachs { opacity:.55; }
     .nach.none { visibility:hidden; }
     .nach:disabled { opacity:.6; cursor:progress; }
     @media (max-width: 600px) { .nach span { display:none; } .narow { flex-wrap:nowrap; } }

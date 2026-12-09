@@ -420,6 +420,8 @@ test('settings: alert channels, each switched and saved at once', async () => {
   assert.match(html, /data-action="cfg_alert" data-kind="batteries_reminder" data-channel="persistent" aria-pressed="true"/);
   // No notify action for the batteries: the mobile channel says so
   assert.match(html, /class="nach on empty"[^>]*data-channel="mobile"[^>]*title="No notify action chosen/);
+  // Containers' notifications on: its rows are not dimmed
+  assert.doesNotMatch(html, /narow off/);
   // A container back has no persistent channel: its place is kept, empty
   assert.match(html, /class="nach none" aria-hidden="true"/);
   assert.doesNotMatch(html, /data-kind="containers_back" data-channel="persistent"/);
@@ -474,6 +476,9 @@ test('settings: one alert channel save at a time, and a failed one is undone', a
   assert.doesNotMatch(html, /data-action="cfg_alert"[^>]* disabled/);
   assert.equal(toasts.length, 1);
   assert.match(toasts[0], /boom/);
+  // The batteries' notifications turned off: their rows dimmed, saying so
+  p._inData('nt').modules[0].on = false;
+  assert.match(p._settings(), /class="row cfgrow narow off"[\s\S]*Notifications off/);
 });
 
 test('firmware: every device with its firmware, by network', () => {
