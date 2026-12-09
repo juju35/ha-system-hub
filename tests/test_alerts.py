@@ -187,3 +187,15 @@ async def test_notifications_commands(hass: HomeAssistant, hass_ws_client) -> No
     # An unknown kind is refused
     await client.send_json_auto_id({"type": "system_hub/notifications_save", "alerts": {"nope": {"mobile": False}}})
     assert (await client.receive_json())["success"] is False
+
+
+async def test_choices_hold_before_the_entry_is_loaded(hass: HomeAssistant) -> None:
+    """During System Hub's setup or a reload, an alert still follows the channels chosen."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=DOMAIN,
+        options={"modules": ["batteries"], "notifications": {"batteries_reminder": {"mobile": False}}},
+    )
+    entry.add_to_hass(hass)
+    assert alerts.wants(hass, "batteries_reminder", alerts.MOBILE) is False
+    assert alerts.wants(hass, "batteries_reminder", alerts.PERSISTENT) is True

@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from typing import Any, Final
 
-from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 
 from .const import DOMAIN, MODULE_BATTERIES, MODULE_CONTAINERS, MODULE_SECURITY, MODULE_WATCHDOG
@@ -54,11 +53,9 @@ def settings(raw: Any) -> dict[str, dict[str, bool]]:
 
 
 def _options(hass: HomeAssistant) -> dict[str, Any]:
-    entry = next(
-        (e for e in hass.config_entries.async_entries(DOMAIN) if e.state is ConfigEntryState.LOADED),
-        None,
-    )
-    return dict(entry.options) if entry is not None else {}
+    # System Hub's single entry, whatever its state: during its setup or a reload, the choices still hold
+    entries = hass.config_entries.async_entries(DOMAIN)
+    return dict(entries[0].options) if entries else {}
 
 
 def wants(hass: HomeAssistant, kind: str, channel: str) -> bool:

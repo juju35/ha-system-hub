@@ -272,7 +272,7 @@ export var SH_SETTINGS_METHODS = {
       var empty = key === 'mobile' && !services[a.module]?.length;
       var label = this._t(`na_${key}`);
       var title = empty ? this._t('na_no_mobile') : label;
-      return `<button class="nach${on ? ' on' : ''}${empty ? ' empty' : ''}" data-action="cfg_alert" data-kind="${a.kind}" data-channel="${key}" aria-pressed="${on}" title="${shEsc(title)}" aria-label="${shEsc(`${this._t(`na_${a.kind}`)} · ${label}`)}"${this._busy[`na:${a.kind}`] ? ' disabled' : ''}><ha-icon icon="${icon}"></ha-icon><span>${shEsc(label)}</span></button>`;
+      return `<button class="nach${on ? ' on' : ''}${empty ? ' empty' : ''}" data-action="cfg_alert" data-kind="${a.kind}" data-channel="${key}" aria-pressed="${on}" title="${shEsc(title)}" aria-label="${shEsc(`${this._t(`na_${a.kind}`)} · ${label}`)}"${this._busy.na ? ' disabled' : ''}><ha-icon icon="${icon}"></ha-icon><span>${shEsc(label)}</span></button>`;
     };
     var rows = d.alerts
       .map(
@@ -287,14 +287,15 @@ export var SH_SETTINGS_METHODS = {
       <div class="ntnote"><ha-icon icon="mdi:lightning-bolt-outline"></ha-icon><span>${shEsc(this._t('na_event'))}</span></div></section>`;
   },
 
-  // A channel switched: saved at once (no reload), the matrix drawn again with what System Hub kept
+  // A channel switched: saved at once (no reload), the matrix drawn again with what System Hub kept. One save at a
+  // time for the whole matrix: two options updates in flight would let the second one reload System Hub.
   async _ntAlertToggle(kind, key) {
     var d = this._inData('nt');
     var alert = d?.alerts?.find((a) => a.kind === kind);
-    if (!alert || this._busy[`na:${kind}`]) return;
+    if (!alert || this._busy.na) return;
     var next = !alert.channels[key];
     alert.channels[key] = next;
-    this._busy[`na:${kind}`] = true;
+    this._busy.na = true;
     this._render();
     try {
       var saved = await this._hass.callWS({ type: 'system_hub/notifications_save', alerts: { [kind]: { [key]: next } } });
@@ -303,7 +304,7 @@ export var SH_SETTINGS_METHODS = {
       alert.channels[key] = !next;
       this._toast(this._t('failed', { error: shErr(err) }));
     }
-    delete this._busy[`na:${kind}`];
+    delete this._busy.na;
     this._render();
   },
 
