@@ -37,7 +37,7 @@ export class SystemHubPanel extends HTMLElement {
   static VERSION = SYSTEM_HUB_PANEL_VERSION;
 
   static STYLE = `
-    :host { display:block; min-height:100%; background:var(--primary-background-color); color:var(--primary-text-color);
+    :host { display:block; min-height:100%; background:transparent; color:var(--primary-text-color);
             --tone-good: var(--success-color, #43a047); --tone-warn: var(--warning-color, #ffa600); --tone-bad: var(--error-color, #db4437); }
     /* The top bar: the tab's illustrated banner, full width, the menu button before its icon */
     .topbar:empty { display:none; }
