@@ -6,6 +6,12 @@ import vm from 'node:vm';
 
 const source = readFileSync(new URL('../custom_components/system_hub/frontend/system-hub-icons.js', import.meta.url), 'utf8');
 
+class HaIcon {
+  _loadIcon() {
+    return this._legacy;
+  }
+}
+
 function load(hass) {
   const loads = [];
   class Panel {
@@ -15,14 +21,17 @@ function load(hass) {
   }
   const context = {
     window: {},
-    document: { hidden: false, querySelector: () => ({ hass, shadowRoot: null }) },
-    customElements: { get: (name) => (name === 'system-hub-panel' ? Panel : undefined) },
+    document: { hidden: false, querySelector: () => ({ hass, shadowRoot: null }), addEventListener: () => {} },
+    customElements: {
+      get: (name) => (name === 'system-hub-panel' ? Panel : name === 'ha-icon' ? HaIcon : undefined),
+      whenDefined: () => Promise.resolve(),
+    },
     requestAnimationFrame: (fn) => fn(),
     setTimeout: () => 0,
     setInterval: () => 0,
   };
   vm.createContext(context);
-  vm.runInContext(`${source}\nthis.follow = shIconFollow;\nthis.redraw = shIconRedraw;`, context);
+  vm.runInContext(`${source}\nthis.follow = shIconFollow;\nthis.fixLegacy = shIconFixLegacy;\nthis.redraw = shIconRedraw;`, context);
   return { context, loads };
 }
 
@@ -206,4 +215,27 @@ test('the sidebar badge: two slots on a new ha-list-item-button, mirroring the n
   // Cleared when there is nothing to check
   context.window.systemHubSetBadge(0, 'good');
   assert.equal(item.children.filter((c) => (c.className || '').includes('system-hub-badge')).length, 0);
+});
+
+test('ha-icon patched: the legacy flag cleared whenever the icon set is known, kept for an unknown set', async () => {
+  load(null);
+  await Promise.resolve();
+  const known = Object.assign(new HaIcon(), { icon: 'system-hub:good', _legacy: true });
+  assert.equal(known._loadIcon(), false);
+  const unknown = Object.assign(new HaIcon(), { icon: 'nope:x', _legacy: true });
+  assert.equal(unknown._loadIcon(), true);
+  assert.equal(HaIcon.prototype.__customIconsLegacyFix, true);
+});
+
+test('sidebar icons stuck in legacy mode drawn again once evaluated, the others left alone', async () => {
+  const { context } = load(null);
+  const stuck = { icon: 'system-hub:status', _legacy: true, updateComplete: Promise.resolve() };
+  const fine = { icon: 'system-hub:status', _legacy: false, updateComplete: Promise.resolve() };
+  const other = { icon: 'mdi:cog', _legacy: true, updateComplete: Promise.resolve() };
+  context.fixLegacy({ querySelectorAll: () => [stuck, fine, other] });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(stuck.icon, 'system-hub:status');
+  assert.equal(stuck._legacy, false);
+  assert.equal(fine.icon, 'system-hub:status');
+  assert.equal(other._legacy, true);
 });
