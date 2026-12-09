@@ -75,10 +75,66 @@ function shIconRedraw(root, depth = 0) {
   return found;
 }
 
-// At once, then until the sidebar has drawn the icon (it may come after this module): every 250 ms for 15 seconds
-function shIconRedrawSoon(tries = 60) {
-  if (shIconRedraw(document.querySelector('home-assistant')?.shadowRoot) || tries <= 1) return;
-  setTimeout(() => shIconRedrawSoon(tries - 1), 250);
+// Home Assistant clears an ha-icon's legacy flag only for MDI icons, so an icon drawn before this set was known stayed
+// blank even when drawn again. Patched once (shared with the other icon sets): ha-icon clears the flag itself whenever
+// the icon's set is known.
+customElements.whenDefined('ha-icon').then(() => {
+  var proto = customElements.get('ha-icon')?.prototype;
+  if (!proto || proto.__customIconsLegacyFix || typeof proto._loadIcon !== 'function') return;
+  proto.__customIconsLegacyFix = true;
+  var load = proto._loadIcon;
+  proto._loadIcon = function (...args) {
+    var prefix = String(this.icon || '').split(':')[0];
+    if (prefix && window.customIcons?.[prefix]) this._legacy = false;
+    return load.apply(this, args);
+  };
+});
+
+// The sidebar's System Hub icons stuck in legacy mode (drawn before this module ran: first load, app resumed, panel
+// added while the page was open), drawn again once evaluated (updateComplete).
+function shIconFixLegacy(root) {
+  for (var el of root?.querySelectorAll('ha-icon') || []) {
+    if (!String(el.icon || '').startsWith('system-hub:')) continue;
+    const icon = el;
+    icon.updateComplete?.then(() => {
+      if (!icon._legacy) return;
+      const name = icon.icon;
+      icon._legacy = false;
+      icon.icon = '';
+      requestAnimationFrame(() => {
+        icon.icon = name;
+      });
+    });
+  }
+}
+
+function shSidebarRoot() {
+  return document
+    .querySelector('home-assistant')
+    ?.shadowRoot?.querySelector('home-assistant-main')
+    ?.shadowRoot?.querySelector('ha-sidebar')?.shadowRoot;
+}
+
+// Until the sidebar exists (every 250 ms, up to 60 s), then for good: its icons fixed now and whenever it rebuilds
+// its items. The one-shot redraw used before stopped at the first icon found, even one not evaluated yet, and missed
+// the sidebar rebuilt later: the emblem stayed blank until the page was reloaded.
+function shIconWatch(tries = 240) {
+  var root = shSidebarRoot();
+  if (!root) {
+    if (tries > 1) setTimeout(() => shIconWatch(tries - 1), 250);
+    return;
+  }
+  shIconFixLegacy(root);
+  if (root.__systemHubIconWatch) return;
+  root.__systemHubIconWatch = true;
+  var queued = 0;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = requestAnimationFrame(() => {
+      queued = 0;
+      shIconFixLegacy(root);
+    });
+  }).observe(root, { childList: true, subtree: true });
 }
 
 // The status read (good, warn or bad): the sidebar icon drawn again when it changes, the tone kept for the next page
@@ -229,7 +285,11 @@ async function shIconFollow() {
 
 if (!window.__systemHubIcons) {
   window.__systemHubIcons = true;
-  shIconRedrawSoon();
+  shIconRedraw(document.querySelector('home-assistant')?.shadowRoot);
+  shIconWatch();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') shIconWatch(1);
+  });
   shBadgeRedrawSoon();
   shBadgeObserve();
   // The status read a few seconds after the page, once Home Assistant has drawn it, then every 5 minutes

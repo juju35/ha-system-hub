@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.24.1 - 2026-12-09
+
+### Fixes
+- **Sidebar**: the panel's custom icon no longer stays blank until the page is reloaded. Home Assistant drew it in its legacy mode when the sidebar came before the icon set (first load, app resumed, panel added with the page open) and never left that mode; the icon set now fixes those icons whenever the sidebar is drawn or rebuilt, and when the page comes back to the foreground.
+
 ## 3.24.0 - 2026-12-06
 
 ### Features
