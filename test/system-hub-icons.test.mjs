@@ -20,7 +20,7 @@ function load(hass) {
     }
   }
   const context = {
-    window: {},
+    window: { addEventListener: () => {} },
     document: { hidden: false, querySelector: () => ({ hass, shadowRoot: null }), addEventListener: () => {} },
     customElements: {
       get: (name) => (name === 'system-hub-panel' ? Panel : name === 'ha-icon' ? HaIcon : undefined),
@@ -31,7 +31,7 @@ function load(hass) {
     setInterval: () => 0,
   };
   vm.createContext(context);
-  vm.runInContext(`${source}\nthis.follow = shIconFollow;\nthis.fixLegacy = shIconFixLegacy;\nthis.redraw = shIconRedraw;`, context);
+  vm.runInContext(`${source}\nthis.follow = shIconFollow;\nthis.fixLegacy = shIconFixLegacy;\nthis.sidebarCheck = shSidebarCheck;\nthis.redraw = shIconRedraw;`, context);
   return { context, loads };
 }
 
@@ -238,4 +238,24 @@ test('sidebar icons stuck in legacy mode drawn again once evaluated, the others 
   assert.equal(stuck._legacy, false);
   assert.equal(fine.icon, 'system-hub:status');
   assert.equal(other._legacy, true);
+});
+
+test('a sidebar rebuilt without reloading the page is taken up again, the same one left alone', () => {
+  const { context } = load(null);
+  context.MutationObserver = class {
+    observe() {}
+  };
+  const makeRoot = () => ({ querySelector: () => null, querySelectorAll: () => [] });
+  let sidebar = makeRoot();
+  const main = { shadowRoot: { querySelector: () => ({ shadowRoot: sidebar }) } };
+  context.document.querySelector = () => ({ shadowRoot: { querySelector: () => main, querySelectorAll: () => [] } });
+  context.sidebarCheck(false);
+  const first = context.window.__systemHubSidebarRoot;
+  assert.equal(first, sidebar);
+  context.sidebarCheck(false);
+  assert.equal(context.window.__systemHubSidebarRoot, first);
+  sidebar = makeRoot();
+  context.sidebarCheck(false);
+  assert.equal(context.window.__systemHubSidebarRoot, sidebar);
+  assert.notEqual(sidebar, first);
 });
