@@ -2268,7 +2268,20 @@
         "fw_inventory_note": "Neverificat: integrarea sa nu îi cunoaște un firmware mai nou. Fără actualizare OTA: integrarea sa nu oferă.",
         "fw_unknown_zha": "adaugă un furnizor OTA sau pune imaginea în dosarul din zha: zigpy_config: ota: otau_directory, apoi repornește.",
         "fw_unknown_z2m": "verifică-l din pagina OTA din Zigbee2MQTT sau setează ota: update_check_interval pentru verificări regulate.",
-        "fw_unknown_deconz": "deCONZ nu oferă OTA către Home Assistant: actualizează-l din aplicația Phoscon."
+        "fw_unknown_deconz": "deCONZ nu oferă OTA către Home Assistant: actualizează-l din aplicația Phoscon.",
+        "na_title": "Canale de alertă",
+        "na_hint": "Monitorizarea, contoarele și istoricul rămân mereu active: alege unde este trimisă fiecare alertă. Mobil = acțiunile de notificare ale modulului.",
+        "na_persistent": "Persistentă",
+        "na_mobile": "Mobil",
+        "na_no_mobile": "Nicio acțiune de notificare aleasă pentru acest modul: nu se trimite nimic pe telefon",
+        "na_event": "Fiecare alertă declanșează și evenimentul system_hub_alert, chiar dacă nu e trimisă nicăieri, pentru automatizările tale.",
+        "na_batteries_reminder": "Mementouri baterii descărcate (programate)",
+        "na_watchdog_recovered": "Recuperată (reîncărcare sau ciclu de alimentare reușit)",
+        "na_watchdog_failed": "Încercare eșuată",
+        "na_watchdog_gave_up": "Renunțat",
+        "na_containers_down": "Container oprit",
+        "na_containers_back": "Container revenit",
+        "na_security_refused": "Autentificare refuzată din Internet"
       }
     },
     "battery_type": {

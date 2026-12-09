@@ -2268,7 +2268,20 @@
         "fw_inventory_note": "Not checked: its integration knows no newer firmware for it. No OTA update: its integration offers none for it.",
         "fw_unknown_zha": "add an OTA provider, or put the image in the folder set by zha: zigpy_config: ota: otau_directory, then restart.",
         "fw_unknown_z2m": "check it from its OTA page in Zigbee2MQTT, or set ota: update_check_interval for regular checks.",
-        "fw_unknown_deconz": "deCONZ gives no OTA to Home Assistant: update it from the Phoscon app."
+        "fw_unknown_deconz": "deCONZ gives no OTA to Home Assistant: update it from the Phoscon app.",
+        "na_title": "Alert channels",
+        "na_hint": "Monitoring, counters and history always stay on: choose where each alert is sent. Mobile = the module's notify actions.",
+        "na_persistent": "Persistent",
+        "na_mobile": "Mobile",
+        "na_no_mobile": "No notify action chosen for this module: nothing is sent to a phone",
+        "na_event": "Every alert also fires the system_hub_alert event, even one sent nowhere, for your automations.",
+        "na_batteries_reminder": "Low battery reminders (scheduled)",
+        "na_watchdog_recovered": "Recovered (reload or power cycle worked)",
+        "na_watchdog_failed": "Attempt failed",
+        "na_watchdog_gave_up": "Gave up",
+        "na_containers_down": "Container down",
+        "na_containers_back": "Container back",
+        "na_security_refused": "Login refused from the Internet"
       }
     },
     "battery_type": {

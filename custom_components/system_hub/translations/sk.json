@@ -2268,7 +2268,20 @@
         "fw_inventory_note": "Neoverené: jeho integrácia nepozná novší firmvér. Bez aktualizácie OTA: jeho integrácia žiadnu neponúka.",
         "fw_unknown_zha": "pridajte poskytovateľa OTA alebo vložte obraz do priečinka zo zha: zigpy_config: ota: otau_directory a reštartujte.",
         "fw_unknown_z2m": "overte ho na jeho stránke OTA v Zigbee2MQTT alebo nastavte ota: update_check_interval na pravidelné kontroly.",
-        "fw_unknown_deconz": "deCONZ neposkytuje OTA pre Home Assistant: aktualizujte ho v aplikácii Phoscon."
+        "fw_unknown_deconz": "deCONZ neposkytuje OTA pre Home Assistant: aktualizujte ho v aplikácii Phoscon.",
+        "na_title": "Kanály upozornení",
+        "na_hint": "Monitorovanie, počítadlá a história zostávajú vždy zapnuté: vyberte, kam sa každé upozornenie pošle. Mobil = akcie notifikácií modulu.",
+        "na_persistent": "Trvalé",
+        "na_mobile": "Mobil",
+        "na_no_mobile": "Pre tento modul nie je vybraná akcia notifikácie: na telefón sa nič nepošle",
+        "na_event": "Každé upozornenie spustí aj udalosť system_hub_alert, aj keď sa nikam nepošle, pre vaše automatizácie.",
+        "na_batteries_reminder": "Pripomienky slabých batérií (plánované)",
+        "na_watchdog_recovered": "Obnovené (opätovné načítanie alebo cyklus napájania úspešný)",
+        "na_watchdog_failed": "Pokus zlyhal",
+        "na_watchdog_gave_up": "Vzdané",
+        "na_containers_down": "Kontajner nebeží",
+        "na_containers_back": "Kontajner opäť beží",
+        "na_security_refused": "Prihlásenie z internetu odmietnuté"
       }
     },
     "battery_type": {

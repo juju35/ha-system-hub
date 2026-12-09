@@ -2268,7 +2268,20 @@
         "fw_inventory_note": "Niesprawdzone: jego integracja nie zna nowszego oprogramowania. Brak aktualizacji OTA: jego integracja żadnej nie oferuje.",
         "fw_unknown_zha": "dodaj dostawcę OTA lub umieść obraz w folderze z zha: zigpy_config: ota: otau_directory, potem uruchom ponownie.",
         "fw_unknown_z2m": "sprawdź na jego stronie OTA w Zigbee2MQTT lub ustaw ota: update_check_interval dla regularnych sprawdzeń.",
-        "fw_unknown_deconz": "deCONZ nie udostępnia OTA dla Home Assistant: zaktualizuj w aplikacji Phoscon."
+        "fw_unknown_deconz": "deCONZ nie udostępnia OTA dla Home Assistant: zaktualizuj w aplikacji Phoscon.",
+        "na_title": "Kanały alertów",
+        "na_hint": "Monitorowanie, liczniki i historia zawsze działają: wybierz, gdzie wysyłany jest każdy alert. Mobilne = akcje powiadomień modułu.",
+        "na_persistent": "Trwałe",
+        "na_mobile": "Mobilne",
+        "na_no_mobile": "Brak wybranej akcji powiadomień dla tego modułu: nic nie trafia na telefon",
+        "na_event": "Każdy alert wyzwala też zdarzenie system_hub_alert, nawet niewysłany nigdzie, dla Twoich automatyzacji.",
+        "na_batteries_reminder": "Przypomnienia o słabych bateriach (zaplanowane)",
+        "na_watchdog_recovered": "Przywrócona (przeładowanie lub cykl zasilania udany)",
+        "na_watchdog_failed": "Próba nieudana",
+        "na_watchdog_gave_up": "Poddano się",
+        "na_containers_down": "Kontener nie działa",
+        "na_containers_back": "Kontener wrócił",
+        "na_security_refused": "Odrzucone logowanie z Internetu"
       }
     },
     "battery_type": {

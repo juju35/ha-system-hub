@@ -25,6 +25,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 
+from .. import alerts
 from ..const import DOMAIN
 from ..notify import async_send_notify
 from .certificates import CONF_CERT_DAYS, DEFAULT_CERT_DAYS, async_certificates
@@ -209,9 +210,12 @@ class SecurityWatcher:
             message = strings.get(prefix, "Refused login from {ip}.").format(ip=ip, url=url or "/")
         except (KeyError, IndexError, ValueError):
             message = f"Refused login from {ip}."
+        alerts.async_fire(self.hass, "security_refused", title, message, subject=ip, ip=ip, url=url or "/")
         # One persistent notification, replaced by the latest refusal: a scan from many addresses does not pile them up
-        persistent_notification.async_create(self.hass, message, title=title, notification_id=NOTIFICATION_ID)
-        await async_send_notify(self.hass, self.options[CONF_NOTIFY_SERVICES], title, message)
+        if alerts.wants(self.hass, "security_refused", alerts.PERSISTENT):
+            persistent_notification.async_create(self.hass, message, title=title, notification_id=NOTIFICATION_ID)
+        if alerts.wants(self.hass, "security_refused", alerts.MOBILE):
+            await async_send_notify(self.hass, self.options[CONF_NOTIFY_SERVICES], title, message)
 
     def refused(self) -> list[dict[str, Any]]:
         """The refused logins by IP, the latest first."""

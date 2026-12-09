@@ -2268,7 +2268,20 @@
         "fw_inventory_note": "Ni preverjeno: njena integracija ne pozna novejše programske opreme. Brez posodobitve OTA: njena integracija je ne ponuja.",
         "fw_unknown_zha": "dodajte ponudnika OTA ali shranite sliko v mapo iz zha: zigpy_config: ota: otau_directory in znova zaženite.",
         "fw_unknown_z2m": "preverite jo na njeni strani OTA v Zigbee2MQTT ali nastavite ota: update_check_interval za redna preverjanja.",
-        "fw_unknown_deconz": "deCONZ ne daje OTA Home Assistantu: posodobite jo v aplikaciji Phoscon."
+        "fw_unknown_deconz": "deCONZ ne daje OTA Home Assistantu: posodobite jo v aplikaciji Phoscon.",
+        "na_title": "Kanali opozoril",
+        "na_hint": "Spremljanje, števci in zgodovina ostanejo vedno vklopljeni: izberite, kam se pošlje vsako opozorilo. Mobilno = dejanja obvestil modula.",
+        "na_persistent": "Trajno",
+        "na_mobile": "Mobilno",
+        "na_no_mobile": "Za ta modul ni izbrano dejanje obvestila: na telefon se nič ne pošlje",
+        "na_event": "Vsako opozorilo sproži tudi dogodek system_hub_alert, tudi če se nikamor ne pošlje, za vaše avtomatizacije.",
+        "na_batteries_reminder": "Opomniki za šibke baterije (načrtovani)",
+        "na_watchdog_recovered": "Obnovljeno (ponovno nalaganje ali cikel napajanja uspel)",
+        "na_watchdog_failed": "Poskus ni uspel",
+        "na_watchdog_gave_up": "Odnehal",
+        "na_containers_down": "Vsebnik ne deluje",
+        "na_containers_back": "Vsebnik spet deluje",
+        "na_security_refused": "Prijava iz interneta zavrnjena"
       }
     },
     "battery_type": {

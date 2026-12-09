@@ -2268,7 +2268,20 @@
         "fw_inventory_note": "Није проверено: његова интеграција не зна новији фирмвер. Нема OTA ажурирања: његова интеграција га не нуди.",
         "fw_unknown_zha": "додај OTA добављача или стави слику у фасциклу из zha: zigpy_config: ota: otau_directory, па поново покрени.",
         "fw_unknown_z2m": "провери на његовој OTA страници у Zigbee2MQTT или подеси ota: update_check_interval за редовне провере.",
-        "fw_unknown_deconz": "deCONZ не даје OTA Home Assistant-у: ажурирај га из апликације Phoscon."
+        "fw_unknown_deconz": "deCONZ не даје OTA Home Assistant-у: ажурирај га из апликације Phoscon.",
+        "na_title": "Канали упозорења",
+        "na_hint": "Праћење, бројачи и историја увек остају активни: изаберите где се шаље свако упозорење. Мобилни = акције обавештења модула.",
+        "na_persistent": "Трајно",
+        "na_mobile": "Мобилни",
+        "na_no_mobile": "За овај модул није изабрана акција обавештења: ништа се не шаље на телефон",
+        "na_event": "Свако упозорење покреће и догађај system_hub_alert, чак и када се нигде не шаље, за ваше аутоматизације.",
+        "na_batteries_reminder": "Подсетници за слабе батерије (заказани)",
+        "na_watchdog_recovered": "Опорављено (поновно учитавање или циклус напајања успео)",
+        "na_watchdog_failed": "Покушај неуспешан",
+        "na_watchdog_gave_up": "Одустало се",
+        "na_containers_down": "Контејнер не ради",
+        "na_containers_back": "Контејнер поново ради",
+        "na_security_refused": "Пријава са интернета одбијена"
       }
     },
     "battery_type": {

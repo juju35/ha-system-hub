@@ -24,7 +24,7 @@ from homeassistant.core import CALLBACK_TYPE, CoreState, HomeAssistant, callback
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
-from .. import maintenance
+from .. import alerts, maintenance
 from ..const import DOMAIN
 from ..notify import async_send_notify
 from .const import (
@@ -269,11 +269,14 @@ class ContainerMonitor:
 
         title, message = text(f"{key}_title"), text(key)
         notification = notification_id(container.slug)
-        if went_down:
+        kind = f"containers_{key}"
+        alerts.async_fire(self.hass, kind, title, message, subject=container.name, slug=container.slug)
+        if went_down and alerts.wants(self.hass, kind, alerts.PERSISTENT):
             persistent_notification.async_create(self.hass, message, title=title, notification_id=notification)
-        else:
+        elif not went_down:
             persistent_notification.async_dismiss(self.hass, notification)
-        await async_send_notify(self.hass, self.notify_services, title, message)
+        if alerts.wants(self.hass, kind, alerts.MOBILE):
+            await async_send_notify(self.hass, self.notify_services, title, message)
 
     async def async_maintenance_over(self) -> None:
         """At a maintenance's end, a container still down is told (one that came back only clears its notice)."""

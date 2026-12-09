@@ -389,6 +389,52 @@ test('settings: four sub-tabs, as the mockups; Notifications lists where each mo
   assert.match(p._settings(), /data-action="hide_header"/);
 });
 
+test('settings: alert channels, each switched and saved at once', async () => {
+  const calls = [];
+  const p = panel({ modules: ['batteries', 'containers'], tabs: [] }, 'settings', calls);
+  p._render = () => {};
+  p._setView = 'notifications';
+  p._answers = {
+    'system_hub/notifications': {
+      maintenance: false,
+      modules: [
+        { module: 'batteries', on: true, services: [], persistent: true },
+        { module: 'containers', on: true, services: ['notify.mobile_app_phone'], persistent: true },
+      ],
+      alerts: [
+        { kind: 'batteries_reminder', module: 'batteries', severity: 'warning', channels: { persistent: true, mobile: true } },
+        { kind: 'containers_back', module: 'containers', severity: 'info', channels: { mobile: true } },
+      ],
+    },
+    'system_hub/notifications_save': {
+      alerts: [
+        { kind: 'batteries_reminder', module: 'batteries', severity: 'warning', channels: { persistent: false, mobile: true } },
+        { kind: 'containers_back', module: 'containers', severity: 'info', channels: { mobile: true } },
+      ],
+    },
+  };
+  p._settings();
+  await tick();
+  let html = p._settings();
+  assert.match(html, /Alert channels/);
+  assert.match(html, /data-action="cfg_alert" data-kind="batteries_reminder" data-channel="persistent" aria-pressed="true"/);
+  // No notify action for the batteries: the mobile channel says so
+  assert.match(html, /class="nach on empty"[^>]*data-channel="mobile"[^>]*title="No notify action chosen/);
+  // A container back has no persistent channel: its place is kept, empty
+  assert.match(html, /class="nach none" aria-hidden="true"/);
+  assert.doesNotMatch(html, /data-kind="containers_back" data-channel="persistent"/);
+  p._onClick({
+    target: {
+      closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'cfg_alert', kind: 'batteries_reminder', channel: 'persistent' } } : null),
+    },
+  });
+  await tick();
+  const save = calls.find((c) => c.type === 'system_hub/notifications_save');
+  assert.equal(JSON.stringify(save.alerts), JSON.stringify({ batteries_reminder: { persistent: false } }));
+  html = p._settings();
+  assert.match(html, /data-kind="batteries_reminder" data-channel="persistent" aria-pressed="false"/);
+});
+
 test('firmware: every device with its firmware, by network', () => {
   const p = panel({ modules: ['silent'] }, 'silent');
   p._render = () => {};

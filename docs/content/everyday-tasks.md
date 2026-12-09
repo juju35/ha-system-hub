@@ -31,6 +31,16 @@ Sentinel works on its own: when every entity of an integration has been unavaila
 1. Open **Settings → Sentinel ⚙** to change the grace period, ignore an integration or add a **Pause entity** (for a planned outage).
 2. For a device that only comes back once unplugged (router, hub, camera): **Add a power cycle**, pick the device and the smart plug that powers it.
 
+## Choose which alerts reach you
+
+Everything stays monitored; you only choose where each alert goes. Open **Settings → Notifications**: under **Alert channels**, each kind of alert has two buttons, **Persistent** (the bell in Home Assistant) and **Mobile** (the module's notify actions). Click one to turn it on or off; it is saved at once.
+
+> [!EXAMPLE]
+> You check the batteries in System Hub every week anyway: turn off both buttons of **Low battery reminders** — the list stays up to date, no more twice-daily message. For the Sentinel, keep only **Mobile** on **Gave up**: the reloads that worked or failed once stay in its history, and your phone buzzes only when it has run out of attempts.
+
+> [!TIP]
+> Every alert also fires the `system_hub_alert` event, even one sent nowhere: an automation can send it elsewhere (a TV, a smart speaker). See the [README](https://github.com/juju35/ha-system-hub#alert-event).
+
 ## Never miss a dead battery
 
 1. Nothing to do: every battery is followed, and those below 20 % for a day are notified at 09:00 and 19:00.
