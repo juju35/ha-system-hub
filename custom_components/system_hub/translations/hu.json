@@ -2268,7 +2268,20 @@
         "fw_inventory_note": "Nincs ellenőrizve: az integrációja nem ismer újabb firmware-t. Nincs OTA-frissítés: az integrációja nem kínál.",
         "fw_unknown_zha": "adjon hozzá OTA-szolgáltatót, vagy tegye a képet a zha: zigpy_config: ota: otau_directory mappába, majd indítsa újra.",
         "fw_unknown_z2m": "ellenőrizze az OTA-oldaláról a Zigbee2MQTT-ben, vagy állítsa be az ota: update_check_interval értéket a rendszeres ellenőrzéshez.",
-        "fw_unknown_deconz": "a deCONZ nem ad OTA-t a Home Assistantnak: frissítse a Phoscon alkalmazásból."
+        "fw_unknown_deconz": "a deCONZ nem ad OTA-t a Home Assistantnak: frissítse a Phoscon alkalmazásból.",
+        "na_title": "Riasztási csatornák",
+        "na_hint": "A felügyelet, a számlálók és az előzmények mindig aktívak: válaszd ki, hová menjen az egyes riasztás. Mobil = a modul értesítési műveletei.",
+        "na_persistent": "Állandó",
+        "na_mobile": "Mobil",
+        "na_no_mobile": "Ehhez a modulhoz nincs értesítési művelet kiválasztva: semmi sem megy telefonra",
+        "na_event": "Minden riasztás kiváltja a system_hub_alert eseményt is, akkor is, ha sehová sem megy, az automatizálásaidhoz.",
+        "na_batteries_reminder": "Gyenge elem emlékeztetők (ütemezett)",
+        "na_watchdog_recovered": "Helyreállt (újratöltés vagy áramciklus sikeres)",
+        "na_watchdog_failed": "Sikertelen kísérlet",
+        "na_watchdog_gave_up": "Feladta",
+        "na_containers_down": "Konténer leállt",
+        "na_containers_back": "Konténer újra fut",
+        "na_security_refused": "Elutasított bejelentkezés az internetről"
       }
     },
     "battery_type": {

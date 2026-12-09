@@ -10,6 +10,7 @@ from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 
+from . import alerts as alerts_module
 from . import maintenance as maintenance_module
 from . import report as report_module
 from .automations.inactive import CONF_IGNORED_INACTIVE
@@ -326,8 +327,56 @@ async def ws_notifications(
         connection.send_error(msg["id"], "not_loaded", "System Hub is not loaded")
         return
     connection.send_result(
-        msg["id"], {"modules": notification_targets(entry), "maintenance": maintenance_module.active(hass)}
+        msg["id"],
+        {
+            "modules": notification_targets(entry),
+            "alerts": alert_channels(entry),
+            "maintenance": maintenance_module.active(hass),
+        },
     )
+
+
+def alert_channels(entry: ConfigEntry) -> list[dict[str, Any]]:
+    """Each kind of alert of the modules turned on, with the channels it is sent on (Settings → Notifications)."""
+    from . import enabled_modules  # noqa: PLC0415 - avoids a circular import
+
+    modules = enabled_modules(entry)
+    chosen = alerts_module.settings(entry.options.get(alerts_module.CONF_NOTIFICATIONS))
+    return [
+        {"kind": kind, "module": module, "severity": severity, "channels": chosen[kind]}
+        for kind, (module, severity, _channels) in alerts_module.ALERTS.items()
+        if module in modules
+    ]
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/notifications_save",
+        vol.Required("alerts"): {
+            vol.In(list(alerts_module.ALERTS)): {
+                vol.Optional(alerts_module.PERSISTENT): bool,
+                vol.Optional(alerts_module.MOBILE): bool,
+            }
+        },
+    }
+)
+@websocket_api.async_response
+async def ws_notifications_save(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Save the channels of the kinds of alert sent, without a reload: each alert reads them when it is raised."""
+    if (entry := _entry(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "System Hub is not loaded")
+        return
+    current = alerts_module.settings(entry.options.get(alerts_module.CONF_NOTIFICATIONS))
+    for kind, channels in msg["alerts"].items():
+        current[kind].update({c: v for c, v in channels.items() if c in current[kind]})
+    options = {**entry.options, alerts_module.CONF_NOTIFICATIONS: current}
+    if options != entry.options:
+        hass.data.setdefault(DOMAIN, {})[NO_RELOAD_KEY] = options
+        hass.config_entries.async_update_entry(entry, options=options)
+    connection.send_result(msg["id"], {"alerts": alert_channels(entry)})
 
 
 @websocket_api.require_admin
@@ -345,6 +394,7 @@ async def ws_startup_ack(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 COMMANDS = (
     ws_notifications,
+    ws_notifications_save,
     ws_startup_ack,
     ws_report,
     ws_report_save,

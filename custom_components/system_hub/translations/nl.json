@@ -2268,7 +2268,20 @@
         "fw_inventory_note": "Niet gecontroleerd: de integratie kent er geen nieuwere firmware voor. Geen OTA-update: de integratie biedt er geen voor.",
         "fw_unknown_zha": "voeg een OTA-provider toe of zet de image in de map van zha: zigpy_config: ota: otau_directory en herstart.",
         "fw_unknown_z2m": "controleer het via de OTA-pagina in Zigbee2MQTT of stel ota: update_check_interval in voor regelmatige controles.",
-        "fw_unknown_deconz": "deCONZ geeft geen OTA aan Home Assistant: werk het bij via de Phoscon-app."
+        "fw_unknown_deconz": "deCONZ geeft geen OTA aan Home Assistant: werk het bij via de Phoscon-app.",
+        "na_title": "Meldingskanalen",
+        "na_hint": "Bewaking, tellers en geschiedenis blijven altijd aan: kies waar elke melding heen gaat. Mobiel = de notify-acties van de module.",
+        "na_persistent": "Blijvend",
+        "na_mobile": "Mobiel",
+        "na_no_mobile": "Geen notify-actie gekozen voor deze module: er wordt niets naar een telefoon gestuurd",
+        "na_event": "Elke melding vuurt ook de gebeurtenis system_hub_alert af, ook als ze nergens heen gaat, voor je automatiseringen.",
+        "na_batteries_reminder": "Herinneringen lege batterij (gepland)",
+        "na_watchdog_recovered": "Hersteld (herladen of stroomcyclus gelukt)",
+        "na_watchdog_failed": "Poging mislukt",
+        "na_watchdog_gave_up": "Opgegeven",
+        "na_containers_down": "Container down",
+        "na_containers_back": "Container terug",
+        "na_security_refused": "Aanmelding vanaf internet geweigerd"
       }
     },
     "battery_type": {

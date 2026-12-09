@@ -2268,7 +2268,20 @@
         "fw_inventory_note": "Não verificado: a sua integração não lhe conhece firmware mais recente. Sem atualização OTA: a sua integração não oferece nenhuma.",
         "fw_unknown_zha": "adicione um fornecedor OTA ou coloque a imagem na pasta de zha: zigpy_config: ota: otau_directory e reinicie.",
         "fw_unknown_z2m": "verifique-o na sua página OTA no Zigbee2MQTT ou defina ota: update_check_interval para verificações regulares.",
-        "fw_unknown_deconz": "o deCONZ não dá OTA ao Home Assistant: atualize-o na app Phoscon."
+        "fw_unknown_deconz": "o deCONZ não dá OTA ao Home Assistant: atualize-o na app Phoscon.",
+        "na_title": "Canais de alerta",
+        "na_hint": "A monitorização, os contadores e o histórico ficam sempre ativos: escolha para onde cada alerta é enviado. Móvel = as ações de notificação do módulo.",
+        "na_persistent": "Persistente",
+        "na_mobile": "Móvel",
+        "na_no_mobile": "Nenhuma ação de notificação escolhida para este módulo: nada é enviado para um telemóvel",
+        "na_event": "Cada alerta também dispara o evento system_hub_alert, mesmo que não seja enviado para lado nenhum, para as suas automatizações.",
+        "na_batteries_reminder": "Lembretes de bateria fraca (agendados)",
+        "na_watchdog_recovered": "Recuperada (recarga ou reinício elétrico bem-sucedido)",
+        "na_watchdog_failed": "Tentativa falhada",
+        "na_watchdog_gave_up": "Desistiu",
+        "na_containers_down": "Contentor em baixo",
+        "na_containers_back": "Contentor de volta",
+        "na_security_refused": "Início de sessão recusado a partir da Internet"
       }
     },
     "battery_type": {

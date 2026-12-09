@@ -2268,7 +2268,20 @@
         "fw_inventory_note": "Inte kontrollerad: dess integration känner ingen nyare firmware. Ingen OTA-uppdatering: dess integration erbjuder ingen.",
         "fw_unknown_zha": "lägg till en OTA-leverantör eller lägg avbildningen i mappen från zha: zigpy_config: ota: otau_directory och starta om.",
         "fw_unknown_z2m": "kontrollera den från dess OTA-sida i Zigbee2MQTT eller ställ in ota: update_check_interval för regelbundna kontroller.",
-        "fw_unknown_deconz": "deCONZ ger ingen OTA till Home Assistant: uppdatera den i Phoscon-appen."
+        "fw_unknown_deconz": "deCONZ ger ingen OTA till Home Assistant: uppdatera den i Phoscon-appen.",
+        "na_title": "Larmkanaler",
+        "na_hint": "Övervakning, räknare och historik är alltid på: välj vart varje larm skickas. Mobil = modulens notify-åtgärder.",
+        "na_persistent": "Beständig",
+        "na_mobile": "Mobil",
+        "na_no_mobile": "Ingen notify-åtgärd vald för den här modulen: inget skickas till en telefon",
+        "na_event": "Varje larm utlöser också händelsen system_hub_alert, även när det inte skickas någonstans, för dina automatiseringar.",
+        "na_batteries_reminder": "Påminnelser om svaga batterier (schemalagda)",
+        "na_watchdog_recovered": "Återställd (omladdning eller strömcykel lyckades)",
+        "na_watchdog_failed": "Försök misslyckades",
+        "na_watchdog_gave_up": "Gav upp",
+        "na_containers_down": "Container nere",
+        "na_containers_back": "Container tillbaka",
+        "na_security_refused": "Inloggning från internet nekad"
       }
     },
     "battery_type": {

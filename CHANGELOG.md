@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.25.0 - 2026-12-09
+
+### Features
+- **Alert channels** (Settings → Notifications): each kind of alert can be sent as a persistent notification, to the module's notify actions, to both or to neither, while the monitoring, counters and history stay on. Kinds: scheduled battery reminders (**Notify now** still always answers), Sentinel recovered / attempt failed / gave up (integrations and power cycles alike; the repair is raised either way), container down / back, login refused from the Internet. Saved at once, without a reload; every channel stays on until changed, as before (#189).
+- **`system_hub_alert` event**: fired for every alert, even one sent nowhere, with its kind, module, severity, title, message, the channels it went to and its details, for automations.
+
 ## 3.24.1 - 2026-12-09
 
 ### Fixes

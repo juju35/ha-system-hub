@@ -48,7 +48,7 @@ from homeassistant.helpers.translation import async_get_translations
 from homeassistant.loader import async_get_integrations
 from homeassistant.util import dt as dt_util
 
-from .. import maintenance
+from .. import alerts, maintenance
 from ..const import DOMAIN
 from .const import EVENT_POWER_CYCLED, EVENT_RELOADED, HISTORY_SIZE, STORAGE_KEY, STORAGE_VERSION
 
@@ -906,9 +906,17 @@ class IntegrationWatchdog:
                 return template
 
         title, message = text(f"{key}_title"), text(key)
-        persistent_notification.async_create(
-            self.hass, message, title=title, notification_id=notification or notification_id(item.entry_id)
+        # A recovery, a failed attempt or giving up: each kind goes on its own channels (Settings → Notifications)
+        kind = alerts.WATCHDOG_ALERTS[key]
+        alerts.async_fire(
+            self.hass, kind, title, message, event=key, subject=item.title, domain=item.domain, attempt=attempt
         )
+        if alerts.wants(self.hass, kind, alerts.PERSISTENT):
+            persistent_notification.async_create(
+                self.hass, message, title=title, notification_id=notification or notification_id(item.entry_id)
+            )
+        if not alerts.wants(self.hass, kind, alerts.MOBILE):
+            return
         for service in self.notify_services:
             name = service.removeprefix("notify.")
             if not self.hass.services.has_service("notify", name):

@@ -2268,7 +2268,20 @@
         "fw_inventory_note": "Ikke tjekket: dens integration kender ingen nyere firmware. Ingen OTA-opdatering: dens integration tilbyder ingen.",
         "fw_unknown_zha": "tilføj en OTA-udbyder, eller læg imaget i mappen fra zha: zigpy_config: ota: otau_directory, og genstart.",
         "fw_unknown_z2m": "tjek den fra dens OTA-side i Zigbee2MQTT, eller sæt ota: update_check_interval for jævnlige tjek.",
-        "fw_unknown_deconz": "deCONZ giver ikke OTA til Home Assistant: opdatér den fra Phoscon-appen."
+        "fw_unknown_deconz": "deCONZ giver ikke OTA til Home Assistant: opdatér den fra Phoscon-appen.",
+        "na_title": "Alarmkanaler",
+        "na_hint": "Overvågning, tællere og historik er altid aktive: vælg, hvor hver alarm sendes. Mobil = modulets notify-handlinger.",
+        "na_persistent": "Vedvarende",
+        "na_mobile": "Mobil",
+        "na_no_mobile": "Ingen notify-handling valgt for dette modul: intet sendes til en telefon",
+        "na_event": "Hver alarm udløser også hændelsen system_hub_alert, selv når den ikke sendes nogen steder, til dine automatiseringer.",
+        "na_batteries_reminder": "Påmindelser om lavt batteri (planlagte)",
+        "na_watchdog_recovered": "Genoprettet (genindlæsning eller strømcyklus lykkedes)",
+        "na_watchdog_failed": "Forsøg mislykkedes",
+        "na_watchdog_gave_up": "Opgivet",
+        "na_containers_down": "Container nede",
+        "na_containers_back": "Container tilbage",
+        "na_security_refused": "Login fra internettet afvist"
       }
     },
     "battery_type": {

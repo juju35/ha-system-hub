@@ -1752,6 +1752,19 @@ def mock_notifications():
             {"module": "git_sync", "on": True, "services": phone, "persistent": False},
             {"module": "report", "on": True, "services": phone, "persistent": True},
         ],
+        # Alert channels: battery reminders kept in Home Assistant, the Sentinel on the phone only when it gives up
+        "alerts": [
+            {"kind": kind, "module": module, "severity": severity, "channels": channels}
+            for kind, module, severity, channels in (
+                ("batteries_reminder", "batteries", "warning", {"persistent": True, "mobile": False}),
+                ("watchdog_recovered", "watchdog", "info", {"persistent": False, "mobile": False}),
+                ("watchdog_failed", "watchdog", "warning", {"persistent": True, "mobile": False}),
+                ("watchdog_gave_up", "watchdog", "error", {"persistent": True, "mobile": True}),
+                ("containers_down", "containers", "error", {"persistent": True, "mobile": True}),
+                ("containers_back", "containers", "info", {"mobile": True}),
+                ("security_refused", "security", "error", {"persistent": True, "mobile": True}),
+            )
+        ],
     }
 
 

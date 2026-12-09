@@ -2268,7 +2268,20 @@
         "fw_inventory_note": "Nicht geprüft: Seine Integration kennt keine neuere Firmware dafür. Kein OTA-Update: Seine Integration bietet keines dafür an.",
         "fw_unknown_zha": "einen OTA-Anbieter hinzufügen oder das Image in den Ordner von zha: zigpy_config: ota: otau_directory legen, dann neu starten.",
         "fw_unknown_z2m": "über seine OTA-Seite in Zigbee2MQTT prüfen oder ota: update_check_interval für regelmäßige Prüfungen setzen.",
-        "fw_unknown_deconz": "deCONZ gibt Home Assistant kein OTA: über die Phoscon-App aktualisieren."
+        "fw_unknown_deconz": "deCONZ gibt Home Assistant kein OTA: über die Phoscon-App aktualisieren.",
+        "na_title": "Alarmkanäle",
+        "na_hint": "Überwachung, Zähler und Verlauf bleiben immer aktiv: Wähle, wohin jeder Alarm gesendet wird. Mobil = die Benachrichtigungsaktionen des Moduls.",
+        "na_persistent": "Dauerhaft",
+        "na_mobile": "Mobil",
+        "na_no_mobile": "Keine Benachrichtigungsaktion für dieses Modul gewählt: Es wird nichts an ein Telefon gesendet",
+        "na_event": "Jeder Alarm löst auch das Ereignis system_hub_alert aus, selbst wenn er nirgends gesendet wird, für deine Automationen.",
+        "na_batteries_reminder": "Erinnerungen an schwache Batterien (geplant)",
+        "na_watchdog_recovered": "Wiederhergestellt (Neuladen oder Stromzyklus erfolgreich)",
+        "na_watchdog_failed": "Versuch fehlgeschlagen",
+        "na_watchdog_gave_up": "Aufgegeben",
+        "na_containers_down": "Container ausgefallen",
+        "na_containers_back": "Container wieder da",
+        "na_security_refused": "Anmeldung aus dem Internet abgelehnt"
       }
     },
     "battery_type": {

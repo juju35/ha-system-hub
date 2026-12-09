@@ -1,0 +1,82 @@
+"""Which channels each kind of alert is sent on, and the `system_hub_alert` event fired for every alert (3.25.0).
+
+The monitoring itself never depends on this: lists, counters and history stay up to date whatever is chosen. Each
+kind of alert can go to a persistent notification, to the module's notify actions ("mobile"), to both or to neither;
+both by default, as before. The event is fired for every alert raised, even one sent nowhere, so an automation can
+take over. A maintenance still holds everything back, as before (the event too: nothing was raised).
+"""
+
+from __future__ import annotations
+
+from typing import Any, Final
+
+from homeassistant.core import HomeAssistant, callback
+
+from .const import DOMAIN, MODULE_BATTERIES, MODULE_CONTAINERS, MODULE_SECURITY, MODULE_WATCHDOG
+
+CONF_NOTIFICATIONS: Final = "notifications"
+EVENT_ALERT: Final = f"{DOMAIN}_alert"
+PERSISTENT: Final = "persistent"
+MOBILE: Final = "mobile"
+
+# Kind of alert → its module, its severity and the channels it can use. A container back only clears its persistent
+# notification (none is made for it), so it has the mobile channel alone.
+ALERTS: Final[dict[str, tuple[str, str, tuple[str, ...]]]] = {
+    "batteries_reminder": (MODULE_BATTERIES, "warning", (PERSISTENT, MOBILE)),
+    "watchdog_recovered": (MODULE_WATCHDOG, "info", (PERSISTENT, MOBILE)),
+    "watchdog_failed": (MODULE_WATCHDOG, "warning", (PERSISTENT, MOBILE)),
+    "watchdog_gave_up": (MODULE_WATCHDOG, "error", (PERSISTENT, MOBILE)),
+    "containers_down": (MODULE_CONTAINERS, "error", (PERSISTENT, MOBILE)),
+    "containers_back": (MODULE_CONTAINERS, "info", (MOBILE,)),
+    "security_refused": (MODULE_SECURITY, "error", (PERSISTENT, MOBILE)),
+}
+
+# The Sentinel's notifications by kind of alert: a recovery, an attempt that failed, giving up
+WATCHDOG_ALERTS: Final = {
+    "reloaded": "watchdog_recovered",
+    "power_cycled": "watchdog_recovered",
+    "reload_failed": "watchdog_failed",
+    "power_cycle_failed": "watchdog_failed",
+    "gave_up": "watchdog_gave_up",
+    "power_cycle_gave_up": "watchdog_gave_up",
+}
+
+
+def settings(raw: Any) -> dict[str, dict[str, bool]]:
+    """Every kind of alert with its channels: what the options say, on for the rest (the behaviour before 3.25.0)."""
+    raw = raw if isinstance(raw, dict) else {}
+    chosen: dict[str, dict[str, bool]] = {}
+    for kind, (_module, _severity, channels) in ALERTS.items():
+        saved = raw.get(kind) if isinstance(raw.get(kind), dict) else {}
+        chosen[kind] = {channel: bool(saved.get(channel, True)) for channel in channels}
+    return chosen
+
+
+def _options(hass: HomeAssistant) -> dict[str, Any]:
+    # System Hub's single entry, whatever its state: during its setup or a reload, the choices still hold
+    entries = hass.config_entries.async_entries(DOMAIN)
+    return dict(entries[0].options) if entries else {}
+
+
+def wants(hass: HomeAssistant, kind: str, channel: str) -> bool:
+    """Whether this kind of alert goes to this channel now (read at each alert: a change needs no reload)."""
+    return settings(_options(hass).get(CONF_NOTIFICATIONS)).get(kind, {}).get(channel, True)
+
+
+@callback
+def async_fire(hass: HomeAssistant, kind: str, title: str, message: str, **details: Any) -> None:
+    """The event of an alert, sent on its channels or not."""
+    module, severity, _channels = ALERTS[kind]
+    hass.bus.async_fire(
+        EVENT_ALERT,
+        {
+            "kind": kind,
+            "module": module,
+            "severity": severity,
+            "title": title,
+            "message": message,
+            PERSISTENT: wants(hass, kind, PERSISTENT) if PERSISTENT in ALERTS[kind][2] else False,
+            MOBILE: wants(hass, kind, MOBILE),
+            **details,
+        },
+    )

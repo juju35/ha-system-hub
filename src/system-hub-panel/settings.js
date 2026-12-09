@@ -257,7 +257,57 @@ export var SH_SETTINGS_METHODS = {
     return `<ha-card class="block cfg">${head}
       <div class="cfggrid"><section class="cfgcard ntcard"><div class="cfgsec cfggroup"><ha-icon icon="${SH_SETTINGS_VIEWS.notifications}"></ha-icon><span class="grow">${shEsc(this._t('nt_hint'))}</span></div>
         <div class="ntnote${d.maintenance ? ' warn' : ''}"><ha-icon icon="mdi:account-wrench-outline"></ha-icon><span>${shEsc(this._t(paused))}</span></div>
-        <div class="cfglist">${rows}</div></section></div></ha-card>`;
+        <div class="cfglist">${rows}</div></section>${this._ntAlerts(d)}</div></ha-card>`;
+  },
+
+  // Settings → Notifications → Alert channels: each kind of alert of the modules turned on, sent as a persistent
+  // notification, to the module's notify actions ("mobile"), both or neither. The monitoring stays on either way.
+  _ntAlerts(d) {
+    if (!d.alerts?.length) return '';
+    var services = Object.fromEntries(d.modules.map((m) => [m.module, m.services]));
+    // A module whose notifications are off sends none of its alerts, whatever their channels: its rows say so, dimmed
+    var off = new Set(d.modules.filter((m) => !m.on).map((m) => m.module));
+    var channel = (a, key, icon) => {
+      // A channel this kind has not (a container back makes no persistent notification): its place kept, empty
+      if (!(key in a.channels)) return `<span class="nach none" aria-hidden="true"><ha-icon icon="${icon}"></ha-icon><span>${shEsc(this._t(`na_${key}`))}</span></span>`;
+      var on = a.channels[key];
+      var empty = key === 'mobile' && !services[a.module]?.length;
+      var label = this._t(`na_${key}`);
+      var title = empty ? this._t('na_no_mobile') : label;
+      return `<button class="nach${on ? ' on' : ''}${empty ? ' empty' : ''}" data-action="cfg_alert" data-kind="${a.kind}" data-channel="${key}" aria-pressed="${on}" title="${shEsc(title)}" aria-label="${shEsc(`${this._t(`na_${a.kind}`)} · ${label}`)}"${this._busy.na ? ' disabled' : ''}><ha-icon icon="${icon}"></ha-icon><span>${shEsc(label)}</span></button>`;
+    };
+    var rows = d.alerts
+      .map(
+        (a) => `<div class="row cfgrow narow${off.has(a.module) ? ' off' : ''}"><ha-icon icon="${SH_MODULE_ICONS[a.module]}"></ha-icon>
+          <div class="who"><div class="n">${shEsc(this._t(`na_${a.kind}`))}</div><div class="s"><i class="nadot ${a.severity}"></i>${shEsc(this._tabName(a.module))}${off.has(a.module) ? ` · ${shEsc(this._t('nt_off'))}` : ''}</div></div>
+          <div class="nachs">${channel(a, 'persistent', 'mdi:bell-outline')}${channel(a, 'mobile', 'mdi:cellphone-message')}</div></div>`,
+      )
+      .join('');
+    return `<section class="cfgcard ntcard"><div class="cfgsec cfggroup"><ha-icon icon="mdi:bell-cog-outline"></ha-icon><span class="grow">${shEsc(this._t('na_title'))}</span></div>
+      <div class="ntnote"><ha-icon icon="mdi:radar"></ha-icon><span>${shEsc(this._t('na_hint'))}</span></div>
+      <div class="cfglist">${rows}</div>
+      <div class="ntnote"><ha-icon icon="mdi:lightning-bolt-outline"></ha-icon><span>${shEsc(this._t('na_event'))}</span></div></section>`;
+  },
+
+  // A channel switched: saved at once (no reload), the matrix drawn again with what System Hub kept. One save at a
+  // time for the whole matrix: two options updates in flight would let the second one reload System Hub.
+  async _ntAlertToggle(kind, key) {
+    var d = this._inData('nt');
+    var alert = d?.alerts?.find((a) => a.kind === kind);
+    if (!alert || this._busy.na) return;
+    var next = !alert.channels[key];
+    alert.channels[key] = next;
+    this._busy.na = true;
+    this._render();
+    try {
+      var saved = await this._hass.callWS({ type: 'system_hub/notifications_save', alerts: { [kind]: { [key]: next } } });
+      d.alerts = saved.alerts;
+    } catch (err) {
+      alert.channels[key] = !next;
+      this._toast(this._t('failed', { error: shErr(err) }));
+    }
+    delete this._busy.na;
+    this._render();
   },
 
   _cfgBody(m) {
@@ -427,6 +477,10 @@ export var SH_SETTINGS_METHODS = {
       this._render();
       return true;
     }
+    if (action === 'cfg_alert') {
+      this._ntAlertToggle(button.dataset.kind, button.dataset.channel);
+      return true;
+    }
     if (action === 'cfg_toggle') {
       var module = button.dataset.module;
       if (cfg.module === module) {
@@ -477,4 +531,18 @@ SystemHubPanel.STYLE += `
     .ntnote ha-icon { --mdc-icon-size:20px; flex:none; }
     .ntnote.warn { color:var(--warning-color, #ffa600); }
     .ntrow.off .n { color:var(--secondary-text-color); }
+    .narow .s { display:flex; align-items:center; gap:6px; }
+    .nadot { width:8px; height:8px; border-radius:50%; flex:none; background:var(--info-color, #039be5); }
+    .nadot.warning { background:var(--warning-color, #ffa600); }
+    .nadot.error { background:var(--error-color, #db4437); }
+    .nachs { display:flex; gap:6px; flex:none; }
+    .nach { display:inline-flex; align-items:center; gap:6px; min-width:44px; min-height:32px; padding:4px 12px; border-radius:999px; border:1px solid var(--divider-color); background:transparent; color:var(--secondary-text-color); font:inherit; font-size:13px; cursor:pointer; }
+    .nach ha-icon { --mdc-icon-size:16px; }
+    .nach.on { border-color:transparent; background:color-mix(in srgb, var(--primary-color) 14%, transparent); color:var(--primary-color); }
+    .nach.empty { border-style:dashed; }
+    .nach.on.empty { border-color:var(--divider-color); background:transparent; color:var(--secondary-text-color); }
+    .narow.off > ha-icon, .narow.off .who, .narow.off .nachs { opacity:.55; }
+    .nach.none { visibility:hidden; }
+    .nach:disabled { opacity:.6; cursor:progress; }
+    @media (max-width: 600px) { .nach span { display:none; } .narow { flex-wrap:nowrap; } }
 `;

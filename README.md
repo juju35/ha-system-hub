@@ -154,6 +154,7 @@ Four sub-tabs:
 
 - **Modules**: a switch per module, a handle ═ (or ↑ ↓) to order the groups and the tabs — the first one opens by default — then **Save** or **Discard**. The **⚙** on a module opens its settings in place (Home Assistant's own forms, with the same checks as the integration's options), with its further steps: power cycles, battery types, the Git repository…
 - **Notifications**: where each module turned on sends its notifications (Security, Containers, Sentinel, Batteries, Versioning, the weekly report) — its notify actions and the persistent notification, or off — each with its **⚙** in place; a maintenance pauses them all but for refused logins from the Internet
+- **Alert channels** (under Notifications): for each kind of alert of the modules turned on, send it as a **Persistent** notification, to the module's notify actions (**Mobile**), both or neither — saved at once, without a reload. Monitoring, counters and history stay on whatever is chosen. Kinds: battery reminders (scheduled; **Notify now** always answers on both), Sentinel **recovered** (reload or power cycle worked), **attempt failed** and **gave up** (its repair is raised either way), container **down** / **back** (mobile only: coming back just clears the notice), login refused from the Internet. Both channels by default, as before 3.25.0. See [the alert event](#alert-event)
 - **Weekly report**: the [weekly report](#weekly-report)'s settings, each part with what it says now, and the notification as it would read, then **Send a preview** and **Save**
 - **Display**: **Hide the top bar** (for everyone or for non-admins only), the **Shortcuts** next to the restart buttons (File editor, Marketplace and Settings by default; also Integrations, Logs and Developer tools) and the **Buttons** shown (Reload configuration, Restart, Reboot the host)
 
@@ -188,6 +189,24 @@ Four sub-tabs:
 | Cleanup | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-orphans.png" alt="Settings tab, Cleanup" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-orphans-dark.png" alt="Settings tab, Cleanup, dark theme" width="300"> |
 
 </details>
+
+### Alert event
+
+Every alert raised fires the event `system_hub_alert`, even one sent nowhere, so an automation can take over (a maintenance holds it back, like the notifications). Data: `kind` (`batteries_reminder`, `watchdog_recovered`, `watchdog_failed`, `watchdog_gave_up`, `containers_down`, `containers_back`, `security_refused`), `module`, `severity` (`info`, `warning`, `error`), `title`, `message`, `persistent` and `mobile` (whether it was sent there), `subject` (the integration, container or address), plus `count` (batteries), `event`, `domain`, `attempt` (Sentinel), `slug` (containers), `ip`, `url` (security).
+
+```yaml
+# Battery reminders kept in System Hub, the Sentinel giving up told on the TV
+triggers:
+  - trigger: event
+    event_type: system_hub_alert
+    event_data:
+      kind: watchdog_gave_up
+actions:
+  - action: notify.living_room_tv
+    data:
+      title: "{{ trigger.event.data.title }}"
+      message: "{{ trigger.event.data.message }}"
+```
 
 ### Diagnostics
 
@@ -299,7 +318,7 @@ A container **should run** when it is Core, the Supervisor, a plugin, or an add-
 |---|---|---|
 | Refresh interval | 60 s | Between two reads of the Supervisor, 10 to 3600 s |
 | Notify | on | Notify when a container that should run stops, and when it is back |
-| Notify actions | none | Also send with these actions (`notify.mobile_app_phone`…); a persistent notification is always created |
+| Notify actions | none | Also send with these actions (`notify.mobile_app_phone`…); a persistent notification is created too, unless turned off in **Settings → Notifications → Alert channels** |
 | Processes that may be stopped | none | System Monitor process sensors allowed to be stopped: shown grey, no problem on the Status tab or the cards |
 
 | Entity | Description |
@@ -388,7 +407,7 @@ Reloads the integrations whose entities are all unavailable, and power cycles hu
 | Reloads in a row | 3 | Reloads before giving up, 1 to 10 |
 | Ignored entries / integrations | none | Never reloaded |
 | Pause entity | none | An `input_boolean`, `switch`, `binary_sensor` or `schedule`: nothing is reloaded while it is on |
-| Notify actions | none | Also send each notification with these actions; a persistent notification is always created |
+| Notify actions | none | Also send each notification with these actions; a persistent notification is created too, unless turned off in **Settings → Notifications → Alert channels** |
 
 **When is an integration reloaded?** When it is loaded or its setup failed, it is not a helper (template, group…), **every** enabled entity is `unavailable` for at least the grace period, and Home Assistant has run for at least the grace period. The check is per integration entry, not per device.
 
@@ -681,7 +700,7 @@ Every battery of the house (formerly Battery Monitor): a `sensor` or `binary_sen
 | Low battery threshold | 20 % | A battery is low below this level |
 | Low for at least | 24 h | Before it is notified (`0`: at the next notification) |
 | Morning / evening notification | 09:00 / 19:00 | The two daily notifications |
-| Notify actions | — | Also send with these actions; a persistent notification is always created |
+| Notify actions | — | Also send with these actions; a persistent notification is created too, unless turned off in **Settings → Notifications → Alert channels** |
 | Ignored batteries / integrations | `mobile_app` | Never monitored |
 | Battery types | — | Per battery or per device model; else from [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes) |
 

@@ -389,6 +389,98 @@ test('settings: four sub-tabs, as the mockups; Notifications lists where each mo
   assert.match(p._settings(), /data-action="hide_header"/);
 });
 
+test('settings: alert channels, each switched and saved at once', async () => {
+  const calls = [];
+  const p = panel({ modules: ['batteries', 'containers'], tabs: [] }, 'settings', calls);
+  p._render = () => {};
+  p._setView = 'notifications';
+  p._answers = {
+    'system_hub/notifications': {
+      maintenance: false,
+      modules: [
+        { module: 'batteries', on: true, services: [], persistent: true },
+        { module: 'containers', on: true, services: ['notify.mobile_app_phone'], persistent: true },
+      ],
+      alerts: [
+        { kind: 'batteries_reminder', module: 'batteries', severity: 'warning', channels: { persistent: true, mobile: true } },
+        { kind: 'containers_back', module: 'containers', severity: 'info', channels: { mobile: true } },
+      ],
+    },
+    'system_hub/notifications_save': {
+      alerts: [
+        { kind: 'batteries_reminder', module: 'batteries', severity: 'warning', channels: { persistent: false, mobile: true } },
+        { kind: 'containers_back', module: 'containers', severity: 'info', channels: { mobile: true } },
+      ],
+    },
+  };
+  p._settings();
+  await tick();
+  let html = p._settings();
+  assert.match(html, /Alert channels/);
+  assert.match(html, /data-action="cfg_alert" data-kind="batteries_reminder" data-channel="persistent" aria-pressed="true"/);
+  // No notify action for the batteries: the mobile channel says so
+  assert.match(html, /class="nach on empty"[^>]*data-channel="mobile"[^>]*title="No notify action chosen/);
+  // Containers' notifications on: its rows are not dimmed
+  assert.doesNotMatch(html, /narow off/);
+  // A container back has no persistent channel: its place is kept, empty
+  assert.match(html, /class="nach none" aria-hidden="true"/);
+  assert.doesNotMatch(html, /data-kind="containers_back" data-channel="persistent"/);
+  p._onClick({
+    target: {
+      closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'cfg_alert', kind: 'batteries_reminder', channel: 'persistent' } } : null),
+    },
+  });
+  await tick();
+  const save = calls.find((c) => c.type === 'system_hub/notifications_save');
+  assert.equal(JSON.stringify(save.alerts), JSON.stringify({ batteries_reminder: { persistent: false } }));
+  html = p._settings();
+  assert.match(html, /data-kind="batteries_reminder" data-channel="persistent" aria-pressed="false"/);
+});
+
+test('settings: one alert channel save at a time, and a failed one is undone', async () => {
+  const calls = [];
+  const p = panel({ modules: ['batteries'], tabs: [] }, 'settings', calls);
+  p._render = () => {};
+  p._setView = 'notifications';
+  const toasts = [];
+  p._toast = (text) => toasts.push(text);
+  const alerts = () => [{ kind: 'batteries_reminder', module: 'batteries', severity: 'warning', channels: { persistent: true, mobile: true } }];
+  p._answers = {
+    'system_hub/notifications': { maintenance: false, modules: [{ module: 'batteries', on: true, services: ['notify.x'], persistent: true }], alerts: alerts() },
+  };
+  p._settings();
+  await tick();
+  // The first save hangs: the whole matrix waits, a second switch is ignored
+  let release;
+  p._hass.callWS = (msg) => {
+    calls.push(msg);
+    return msg.type === 'system_hub/notifications_save' ? new Promise((_res, rej) => (release = rej)) : Promise.resolve(p._answers[msg.type]);
+  };
+  const click = (channel) =>
+    p._onClick({
+      target: {
+        closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'cfg_alert', kind: 'batteries_reminder', channel } } : null),
+      },
+    });
+  click('persistent');
+  await tick();
+  assert.match(p._settings(), /data-channel="mobile" aria-pressed="true"[^>]* disabled/);
+  click('mobile');
+  await tick();
+  assert.equal(calls.filter((c) => c.type === 'system_hub/notifications_save').length, 1);
+  // It fails: the switch goes back, the error is shown, the matrix is free again
+  release(new Error('boom'));
+  await tick();
+  const html = p._settings();
+  assert.match(html, /data-channel="persistent" aria-pressed="true"/);
+  assert.doesNotMatch(html, /data-action="cfg_alert"[^>]* disabled/);
+  assert.equal(toasts.length, 1);
+  assert.match(toasts[0], /boom/);
+  // The batteries' notifications turned off: their rows dimmed, saying so
+  p._inData('nt').modules[0].on = false;
+  assert.match(p._settings(), /class="row cfgrow narow off"[\s\S]*Notifications off/);
+});
+
 test('firmware: every device with its firmware, by network', () => {
   const p = panel({ modules: ['silent'] }, 'silent');
   p._render = () => {};

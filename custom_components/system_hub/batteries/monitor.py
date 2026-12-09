@@ -29,7 +29,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
-from .. import maintenance
+from .. import alerts, maintenance
 from ..const import DOMAIN
 from ..notify import async_send_notify
 from ..registry_compat import device_attr
@@ -649,7 +649,7 @@ class BatteryMonitor:
         title = text(f"{kind}_one" if len(due) == 1 else f"{kind}_many", count=len(due))
         if short := [f"{v['short']} {kind}" for kind, v in self.spares().items() if v["short"]]:
             lines += ["", text("spares_short", spares=", ".join(short))]
-        await self._async_send(title, "\n".join(lines))
+        await self._async_send(title, "\n".join(lines), reminder=not manual, count=len(due))
         self._notify_listeners()
 
     async def _texts(self) -> Callable[..., str]:
@@ -665,10 +665,25 @@ class BatteryMonitor:
 
         return text
 
-    async def _async_send(self, title: str, message: str, *, persistent: bool = True) -> None:
-        """Persistent notification (replaced each time), and the notify actions chosen."""
+    async def _async_send(
+        self, title: str, message: str, *, persistent: bool = True, reminder: bool = False, count: int = 0
+    ) -> None:
+        """Persistent notification (replaced each time), and the notify actions chosen.
+
+        A scheduled reminder goes only on the channels chosen for it (Settings → Notifications) and fires the
+        `system_hub_alert` event; asked for (button, action), it always answers on both.
+        """
         if maintenance.active(self.hass):
             return
+        mobile = True
+        if reminder:
+            alerts.async_fire(self.hass, "batteries_reminder", title, message, count=count)
+            persistent = alerts.wants(self.hass, "batteries_reminder", alerts.PERSISTENT)
+            mobile = alerts.wants(self.hass, "batteries_reminder", alerts.MOBILE)
         if persistent:
             persistent_notification.async_create(self.hass, message, title=title, notification_id=NOTIFICATION_ID)
-        await async_send_notify(self.hass, self.notify_services, title, message)
+        elif reminder:
+            # Turned off since the last one: an old reminder must not stay on screen as if it were current
+            persistent_notification.async_dismiss(self.hass, NOTIFICATION_ID)
+        if mobile:
+            await async_send_notify(self.hass, self.notify_services, title, message)

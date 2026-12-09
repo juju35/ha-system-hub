@@ -2268,7 +2268,20 @@
         "fw_inventory_note": "Nav pārbaudīts: tās integrācija nezina jaunāku programmaparatūru. Nav OTA atjauninājuma: tās integrācija to nepiedāvā.",
         "fw_unknown_zha": "pievienojiet OTA nodrošinātāju vai ievietojiet attēlu mapē no zha: zigpy_config: ota: otau_directory un restartējiet.",
         "fw_unknown_z2m": "pārbaudiet to tās OTA lapā Zigbee2MQTT vai iestatiet ota: update_check_interval regulārām pārbaudēm.",
-        "fw_unknown_deconz": "deCONZ nedod OTA Home Assistant: atjauniniet to lietotnē Phoscon."
+        "fw_unknown_deconz": "deCONZ nedod OTA Home Assistant: atjauniniet to lietotnē Phoscon.",
+        "na_title": "Brīdinājumu kanāli",
+        "na_hint": "Uzraudzība, skaitītāji un vēsture vienmēr paliek ieslēgti: izvēlieties, kur sūtīt katru brīdinājumu. Mobilais = moduļa paziņojumu darbības.",
+        "na_persistent": "Pastāvīgs",
+        "na_mobile": "Mobilais",
+        "na_no_mobile": "Šim modulim nav izvēlēta paziņojumu darbība: uz tālruni nekas netiek sūtīts",
+        "na_event": "Katrs brīdinājums arī izraisa notikumu system_hub_alert, pat ja netiek nekur sūtīts, jūsu automatizācijām.",
+        "na_batteries_reminder": "Atgādinājumi par vājām baterijām (ieplānoti)",
+        "na_watchdog_recovered": "Atjaunots (pārlāde vai barošanas cikls izdevās)",
+        "na_watchdog_failed": "Mēģinājums neizdevās",
+        "na_watchdog_gave_up": "Padevās",
+        "na_containers_down": "Konteiners nedarbojas",
+        "na_containers_back": "Konteiners atkal darbojas",
+        "na_security_refused": "Pieteikšanās no interneta noraidīta"
       }
     },
     "battery_type": {
