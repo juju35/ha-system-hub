@@ -60,6 +60,23 @@ def bluetooth_macs(device: Any) -> list[str]:
     return [_mac(m) for kind, m in getattr(device, "connections", ()) if kind == dr.CONNECTION_BLUETOOTH]
 
 
+def scanner_sources(hass: HomeAssistant) -> set[str]:
+    """The addresses Home Assistant's Bluetooth scanners hear with: the running scanners (its own adapters and the
+    Bluetooth proxies) and the adapters it has an entry for, offline ones too. A device of the registry holding one of
+    them as a Bluetooth connection is that scanner (Home Assistant registers its adapters so, ESPHome adds a proxy's
+    Bluetooth address to its device), not a Bluetooth device: it never advertises."""
+    if "bluetooth" not in hass.config.components:
+        return set()
+    from homeassistant.components import bluetooth  # noqa: PLC0415
+
+    sources = {_mac(s.source) for s in bluetooth.async_current_scanners(hass)}
+    for entry in hass.config_entries.async_entries("bluetooth"):
+        source = _mac(entry.unique_id)
+        if len(source) == 17 and not entry.disabled_by:
+            sources.add(source)
+    return sources
+
+
 def bluetooth_presence(hass: HomeAssistant) -> Any:
     """For the Silent devices list: a function giving, for a device's Bluetooth addresses, whether Home Assistant still
     counts it present, when it last heard it (any scanner, even an advertisement whose content did not change) and its

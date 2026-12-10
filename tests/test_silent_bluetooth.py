@@ -176,3 +176,29 @@ async def test_silent_list_follows_bluetooth_devices(hass: HomeAssistant, scanne
     assert rows["Tag"]["signal"] == {"kind": "rssi", "value": -88, "weak": True}
     # Bluetooth left out of the integrations followed: neither is followed
     assert silent_state(hass, {"integrations": ["zha"]})["tracked"] == 0
+
+
+async def test_silent_list_leaves_scanners_out(hass: HomeAssistant, scanners: list[_Scanner], freezer) -> None:
+    """A proxy's device holding its Bluetooth address, its own integration not followed: a scanner, never silent."""
+    from homeassistant.helpers import entity_registry as er  # noqa: PLC0415
+
+    from custom_components.system_hub.silent import silent_state  # noqa: PLC0415
+
+    hass.config.components.add("bluetooth")
+    registry = er.async_get(hass)
+    proxy = _device(
+        hass,
+        "Proxy",
+        {(dr.CONNECTION_BLUETOOTH, "aa:aa:aa:aa:aa:01"), (dr.CONNECTION_NETWORK_MAC, "11:11:11:11:11:11")},
+    )
+    entity = registry.async_get_or_create("sensor", "esphome", "proxy_uptime", device_id=proxy)
+    hass.states.async_set(entity.entity_id, "3600")
+    # An adapter offline, known by its entry only, with a device and an entity of its own
+    MockConfigEntry(domain="bluetooth", unique_id="00:00:00:00:00:B0").add_to_hass(hass)
+    adapter = _device(hass, "Spare adapter", {(dr.CONNECTION_BLUETOOTH, "00:00:00:00:00:b0")})
+    entity = registry.async_get_or_create("sensor", "xiaomi_ble", "adapter_t", device_id=adapter)
+    hass.states.async_set(entity.entity_id, "1")
+    freezer.tick(timedelta(days=2))
+    state = silent_state(hass, {"integrations": ["bluetooth"]})
+    assert state["tracked"] == 0
+    assert state["devices"] == []

@@ -26,7 +26,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from ..registry_compat import all_devices
-from .bluetooth import bluetooth_macs, bluetooth_presence
+from .bluetooth import bluetooth_macs, bluetooth_presence, scanner_sources
 
 CONF_INTEGRATIONS: Final = "integrations"
 CONF_BATTERY_HOURS: Final = "battery_hours"
@@ -103,10 +103,17 @@ def silent_state(hass: HomeAssistant, options: Any) -> dict[str, Any]:
     entities = er.async_get(hass)
     devices = dr.async_get(hass)
     areas = ar.async_get(hass)
-    # The Bluetooth devices, whatever their integration, when Bluetooth is chosen: device id → its addresses
+    # The Bluetooth devices, whatever their integration, when Bluetooth is chosen: device id → its addresses. A
+    # scanner's own device (an adapter, a proxy) is left out: it never advertises, so Home Assistant never counts it
+    # present
     bt_macs: dict[str, list[str]] = {}
     if "bluetooth" in integrations:
-        bt_macs = {d.id: macs for d in all_devices(devices) if (macs := bluetooth_macs(d))}
+        scanners = scanner_sources(hass)
+        bt_macs = {
+            d.id: macs
+            for d in all_devices(devices)
+            if (macs := bluetooth_macs(d)) and not any(m in scanners for m in macs)
+        }
     presence = bluetooth_presence(hass) if bt_macs else None
     by_device: dict[str, list[er.RegistryEntry]] = {}
     for item in entities.entities.values():
