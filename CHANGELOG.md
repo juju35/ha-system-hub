@@ -5,6 +5,9 @@
 ### Features
 - **Silent devices → Z-Wave network**: each node now shows what Z-Wave JS tells of it, as ha-zwave-card does — on hover and in its detail, its node id, status (alive, awake, asleep, dead), security class (S2 Access, S2 Auth, S2, S0 or *Not secure*), Long Range, Z-Wave Plus version, its last working route's data rate and its round trip time, and its battery; the sleeping nodes get a dashed ring on the map (in the legend) and are counted at the top (*3 asleep*). The controller shows its home id, RF region, SDK, firmware and the Z-Wave JS driver version. Read from the same `zwave_js/network_status` and node statistics as before, nothing more is asked of the radio.
 
+### Fixes
+- **Silent devices → network maps** (Zigbee, Z-Wave, Matter, Bluetooth): a node's tooltip no longer covers the node pointed at nor its name. It goes beside them (right, else left, below, above), clear of the node's shape and label together, and stays inside the map near its edges.
+
 ## 3.25.4 - 2026-12-10
 
 ### Fixes

@@ -586,3 +586,21 @@ export function shSpark(values) {
   var d = points.map((v, i) => `${(i * step).toFixed(1)},${(30 - (Math.min(Math.max(v, 0), 100) * 30) / 100).toFixed(1)}`);
   return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${d.join(' ')}"/></svg>`;
 }
+
+// Where a map's tooltip goes so it never covers the node pointed at nor its name: `node` is the box of the node and
+// its label ({ l, t, r, b }), `tip` the tooltip's size ({ w, h }) and `box` the map's ({ w, h }), all in the map's
+// pixels. Right of the node first, then left, below, above; when none fits, the side with the most room, kept inside
+export function shTipPlace(node, tip, box, gap = 12, edge = 8) {
+  var clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+  var cy = clamp((node.t + node.b) / 2 - tip.h / 2, edge, box.h - tip.h - edge);
+  var cx = clamp((node.l + node.r) / 2 - tip.w / 2, edge, box.w - tip.w - edge);
+  var sides = [
+    { room: box.w - edge - (node.r + gap), need: tip.w, at: () => ({ x: node.r + gap, y: cy }) },
+    { room: node.l - gap - edge, need: tip.w, at: () => ({ x: node.l - gap - tip.w, y: cy }) },
+    { room: box.h - edge - (node.b + gap), need: tip.h, at: () => ({ x: cx, y: node.b + gap }) },
+    { room: node.t - gap - edge, need: tip.h, at: () => ({ x: cx, y: node.t - gap - tip.h }) },
+  ];
+  var side = sides.find((s) => s.room >= s.need) || sides.reduce((a, b) => (b.room - b.need > a.room - a.need ? b : a));
+  var at = side.at();
+  return { x: Math.round(clamp(at.x, edge, Math.max(edge, box.w - tip.w - edge))), y: Math.round(clamp(at.y, edge, Math.max(edge, box.h - tip.h - edge))) };
+}

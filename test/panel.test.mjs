@@ -31,8 +31,8 @@ const context = {
   clearTimeout() {},
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shNetLayout };`, context);
-const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shNetLayout } = context.panel;
+vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shNetLayout, shTipPlace };`, context);
+const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shNetLayout, shTipPlace } = context.panel;
 
 // The strings as Home Assistant's localize returns them from the integration's English translations
 function localize(key, vars = {}) {
@@ -1729,6 +1729,32 @@ test('silent devices networks: Z-Wave nodes carry what Z-Wave JS tells (status, 
   assert.match(p._slHover.tips.get('3824032301-1'), /0xE3EE1A2D[\s\S]*?EU[\s\S]*?7\.21\.4[\s\S]*?15\.4\.1/);
   p._slSel = '3824032301-257';
   assert.match(p._slNetwork('zwave'), /class="ndetail[^"]*"[\s\S]*?Long Range · 100 kbit\/s LR/);
+});
+
+test('network map tooltip: beside the node and its name, never over them, inside the map', () => {
+  const box = { w: 1000, h: 600 };
+  const tip = { w: 200, h: 180 };
+  const over = (n, at) => at.x < n.r && at.x + tip.w > n.l && at.y < n.b && at.y + tip.h > n.t;
+  const inside = (at) => at.x >= 8 && at.y >= 8 && at.x + tip.w <= box.w - 8 && at.y + tip.h <= box.h - 8;
+  // Room on the right: right of the label, centred on it
+  const mid = { l: 400, t: 300, r: 560, b: 330 };
+  assert.deepEqual({ ...shTipPlace(mid, tip, box) }, { x: 572, y: 225 });
+  // Near each edge and corner: another side, still clear of the node and inside the map
+  for (const n of [
+    { l: 760, t: 280, r: 990, b: 310 },
+    { l: 10, t: 10, r: 980, b: 40 },
+    { l: 10, t: 560, r: 980, b: 590 },
+    { l: 850, t: 520, r: 995, b: 595 },
+    { l: 5, t: 5, r: 120, b: 40 },
+  ]) {
+    const at = shTipPlace(n, tip, box);
+    assert.ok(!over(n, at), JSON.stringify([n, at]));
+    assert.ok(inside(at), JSON.stringify([n, at]));
+  }
+  // A controller's name centred under it, the tip bigger than the room under: right of it
+  const ctrl = { l: 480, t: 420, r: 620, b: 520 };
+  const at = shTipPlace(ctrl, { w: 260, h: 260 }, box);
+  assert.ok(at.x >= ctrl.r);
 });
 
 test('z-wave node statistics: read once, unsubscribed once even when more messages come', async () => {

@@ -1,6 +1,6 @@
 // ── End of the folded top bar ──
 import { SH_AUTO_MAX, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shProject, shTabBase } from "./core.js";
-import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shNetBox, shNetForce, shNetTree, shSignal, shSpark, shTone, shZ2mGraph, shZhaGraph, shZwaveGraph } from "./network-graphs.js";
+import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shNetBox, shNetForce, shNetTree, shSignal, shSpark, shTipPlace, shTone, shZ2mGraph, shZhaGraph, shZwaveGraph } from "./network-graphs.js";
 import { SH_BUTTONS, SH_DEFAULT_SHORTCUTS, SH_HIDE_BAR_KEY, SH_SHORTCUTS } from "./diff-dialog.js";
 import { SH_BUCKETS, SH_COLORS, SH_ORPHANS_STYLE, SH_THRESHOLDS, SH_VIRTUAL_IF, shArea, shBuckets, shDiskPct, shDisks, shIface, shMount, shNiceMax, shPoints, shProcess, shRate, shRound } from "./monitor-helpers.js";
 import { systemHubPanelFold } from "./fold.js";
@@ -2498,11 +2498,19 @@ export class SystemHubPanel extends HTMLElement {
     if (!tip) return;
     tip.innerHTML = this._slHover.tips.get(id) || '';
     tip.hidden = false;
+    // Beside the node and its name (their shape and label boxes together), never over them, kept inside the map
     var box = card.getBoundingClientRect();
-    var x = ev.clientX - box.left + 16;
-    var y = ev.clientY - box.top + 16;
-    tip.style.left = `${Math.min(x, box.width - tip.offsetWidth - 8)}px`;
-    tip.style.top = `${Math.min(y, box.height - tip.offsetHeight - 8)}px`;
+    var rect = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
+    for (var part of svg.querySelectorAll('[data-node]')) {
+      if (part.dataset.node !== id) continue;
+      var pr = part.getBoundingClientRect();
+      rect = { l: Math.min(rect.l, pr.left), t: Math.min(rect.t, pr.top), r: Math.max(rect.r, pr.right), b: Math.max(rect.b, pr.bottom) };
+    }
+    if (!Number.isFinite(rect.l)) rect = { l: ev.clientX, t: ev.clientY, r: ev.clientX, b: ev.clientY };
+    var node = { l: rect.l - box.left, t: rect.t - box.top, r: rect.r - box.left, b: rect.b - box.top };
+    var at = shTipPlace(node, { w: tip.offsetWidth, h: tip.offsetHeight }, { w: box.width, h: box.height });
+    tip.style.left = `${at.x}px`;
+    tip.style.top = `${at.y}px`;
   }
 
   _slHoverEnd(card) {
