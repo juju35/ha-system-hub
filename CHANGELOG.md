@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.25.4 - 2026-12-10
+
+### Fixes
+- Silent devices: a Bluetooth scanner's own device is no longer listed as silent when Bluetooth is followed without the scanner's own integration (ESPHome left out, a proxy of another brand). ESPHome adds a proxy's Bluetooth address to its device, and Home Assistant registers its adapters with theirs; a scanner never advertises, so Home Assistant never counts it present. The devices holding the address of a running scanner, or of an adapter Home Assistant has an entry for, are now left out of the Bluetooth devices followed, as the Bluetooth network view already did.
+
 ## 3.25.3 - 2026-12-10
 
 ### Fixes
