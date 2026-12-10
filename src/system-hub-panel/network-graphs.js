@@ -109,6 +109,32 @@ export function shMatterGraph(registry, diagnostics) {
   return { source: 'matter', nodes: [...hubs.values(), ...nodes], links: [] };
 }
 
+// Z-Wave JS node statuses (NodeStatus), its security classes (SecurityClass, the highest one a node was included
+// with), its RF regions (RFRegion) and its data rates (ProtocolDataRate), by their usual short names
+export var SH_ZW_STATUS = ['unknown', 'asleep', 'awake', 'dead', 'alive'];
+export var SH_ZW_SECURITY = { 2: 'S2 Access', 1: 'S2 Auth', 0: 'S2', 7: 'S0' };
+export var SH_ZW_REGIONS = { 0: 'EU', 1: 'US', 2: 'ANZ', 3: 'HK', 5: 'IN', 6: 'IL', 7: 'RU', 8: 'CN', 9: 'US LR', 10: 'US LR', 11: 'EU LR', 32: 'JP', 33: 'KR' };
+export var SH_ZW_RATES = { 1: '9.6 kbit/s', 2: '40 kbit/s', 3: '100 kbit/s', 4: '100 kbit/s LR' };
+
+// A Z-Wave node's security: its highest class's name, 'none' when it was included without security, else null
+export function shZwSecurity(z) {
+  var v = z?.highest_security_class;
+  if (v !== null && v !== undefined && SH_ZW_SECURITY[v]) return SH_ZW_SECURITY[v];
+  return z?.is_secure === false || v === -1 ? 'none' : null;
+}
+
+// A Z-Wave controller's facts: its home id in hex, its region, its SDK and firmware, the Z-Wave JS driver
+export function shZwController(net) {
+  var home = shNum(net?.home_id);
+  return {
+    home: home === null ? null : `0x${home.toString(16).toUpperCase().padStart(8, '0')}`,
+    region: SH_ZW_REGIONS[net?.rf_region] ?? null,
+    sdk: net?.sdk_version || null,
+    firmware: net?.firmware_version || null,
+    driver: net?.client?.driver_version || null,
+  };
+}
+
 // A Z-Wave network as Z-Wave JS gives it: the nodes of zwave_js/network_status (the controller, the always listening
 // nodes that route, the others) and each node's last working route (zwave_js node statistics: the repeaters from the
 // controller to it, as Home Assistant device ids); a node hangs from its last repeater, else from the controller, the
@@ -135,7 +161,9 @@ export function shZwaveGraph(networks, registry, stats) {
       var key = `${home}-${z.node_id}`;
       var device = ids.get(key) || null;
       // Its RSSI, else its last route's (Z-Wave JS reports 125 to 127 when it has no reading)
-      var rssi = [info.get(device)?.rssi, info.get(device)?.lwr?.rssi].map(shNum).find((v) => v !== null && v < 0) ?? null;
+      var st = info.get(device);
+      var rssi = [st?.rssi, st?.lwr?.rssi].map(shNum).find((v) => v !== null && v < 0) ?? null;
+      var rtt = shNum(st?.rtt);
       var node = {
         id: key,
         device_id: device,
@@ -147,6 +175,18 @@ export function shZwaveGraph(networks, registry, stats) {
         seen: null,
         parent: null,
         home,
+        // What Z-Wave JS tells of it: its node id, status, security, protocol, Z-Wave Plus version, its last working
+        // route's data rate and its round trip time (ms)
+        zwave: {
+          node: z.node_id,
+          status: SH_ZW_STATUS[z.status] || 'unknown',
+          security: z.is_controller_node ? null : shZwSecurity(z),
+          lr: z.node_id >= 256 || z.long_range === true,
+          plus: shNum(z.zwave_plus_version),
+          rate: SH_ZW_RATES[st?.lwr?.protocol_data_rate] || null,
+          rtt: rtt !== null && rtt >= 0 ? Math.round(rtt) : null,
+          controller: z.is_controller_node ? shZwController(net) : null,
+        },
       };
       nodes.push(node);
       if (device) byDevice.set(device, node);

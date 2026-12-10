@@ -429,8 +429,9 @@ export class SystemHubPanel extends HTMLElement {
     .nn { cursor:pointer; } .nn circle, .nn rect { fill:#26a69a; stroke:var(--card-background-color, #fff); stroke-width:2; }
     .nn.coordinator rect, .nn.coordinator circle { fill:var(--primary-color); } .nn.thread rect { fill:#8e6fd6; } .nn.ip rect { fill:#f2a03d; }
     .nn.router circle { fill:#4fb3e0; } .nn.silent circle, .nn.silent rect { fill:var(--tone-bad); }
+    .nn.asleep .nring { stroke:var(--secondary-text-color); stroke-width:1.5; stroke-dasharray:3 3; }
     .nn .nring { fill:none; stroke:none; }
-    .nn.sel .nring, .nn.hit .nring { stroke:var(--primary-color); stroke-width:3; }
+    .nn.sel .nring, .nn.hit .nring { stroke:var(--primary-color); stroke-width:3; stroke-dasharray:none; }
     .nn text { font-size:16px; fill:var(--primary-text-color); pointer-events:none; paint-order:stroke;
                stroke:var(--card-background-color, #fff); stroke-width:4px; stroke-linejoin:round; }
     .nn text.sub { font-size:13px; fill:var(--secondary-text-color); }
@@ -451,6 +452,7 @@ export class SystemHubPanel extends HTMLElement {
     .nlegend .nd { width:11px; height:11px; border-radius:50%; background:#26a69a; }
     .nlegend .nd.sq { border-radius:3px; } .nlegend .nd.coordinator { background:var(--primary-color); } .nlegend .nd.thread { background:#8e6fd6; }
     .nlegend .nd.ip { background:#f2a03d; } .nlegend .nd.router { background:#4fb3e0; } .nlegend .nd.silent { background:var(--tone-bad); }
+    .nlegend .nd.asleep { background:none; border:1.5px dashed var(--secondary-text-color); box-sizing:border-box; }
     .nlegend .nlq { flex-basis:100%; justify-content:center; }
     .ntree { margin-top:12px; padding:4px 6px; }
     .ntoggle { display:flex; align-items:center; gap:6px; width:100%; border:0; background:none; font:inherit; font-size:14px; font-weight:500;
@@ -2145,7 +2147,7 @@ export class SystemHubPanel extends HTMLElement {
       }
     }
     var networks = (await Promise.all([...homes.values()].map((device_id) => this._hass.callWS({ type: 'zwave_js/network_status', device_id }).catch(() => null))))
-      .map((s) => s?.controller)
+      .map((s) => s?.controller && { ...s.controller, client: s.client })
       .filter(Boolean);
     if (!networks.length) throw new Error('zwave_js/network_status');
     var graph = shZwaveGraph(networks, registry, []);
@@ -2205,6 +2207,34 @@ export class SystemHubPanel extends HTMLElement {
     return { coordinator: 'sl_role_coordinator', hub: 'sl_role_hub', router: 'sl_role_router', bridge: 'sl_role_bridge', end: 'sl_role_end' }[n?.role];
   }
 
+  // What Z-Wave JS tells of a node (as ha-zwave-card shows it): the controller's home id, region, SDK, firmware and
+  // driver; a node's id, status, security, protocol, Z-Wave Plus version, data rate, round trip and battery
+  _slZwFacts(n) {
+    var zw = n?.zwave;
+    if (!zw) return [];
+    var c = zw.controller;
+    if (c) {
+      return [
+        [this._t('sl_zw_home'), c.home],
+        [this._t('sl_zw_region'), c.region],
+        ['SDK', c.sdk],
+        [this._t('sl_zw_firmware'), c.firmware],
+        [this._t('sl_zw_driver'), c.driver],
+      ].filter(([, v]) => v);
+    }
+    var level = n.row?.battery ? n.row.level : null;
+    return [
+      [this._t('sl_zw_node'), zw.node],
+      [this._t('sl_zw_state'), zw.status !== 'unknown' ? this._t(`sl_zw_${zw.status}`) : ''],
+      [this._t('sl_zw_security'), zw.security === 'none' ? this._t('sl_zw_not_secure') : zw.security],
+      [this._t('sl_zw_protocol'), zw.lr ? 'Long Range' : ''],
+      ['Z-Wave Plus', zw.plus ? `v${zw.plus}` : ''],
+      [this._t('sl_zw_rate'), zw.rate],
+      [this._t('sl_zw_rtt'), zw.rtt !== null && zw.rtt !== undefined ? `${zw.rtt} ms` : ''],
+      [this._t('sl_zw_battery'), level !== null && level !== undefined ? `${level} %` : ''],
+    ].filter(([, v]) => v !== '' && v !== null && v !== undefined);
+  }
+
   // What a Bluetooth scanner does: its scan mode and its connection slots in use
   _slScanner(n) {
     var sc = n?.scanner;
@@ -2252,6 +2282,8 @@ export class SystemHubPanel extends HTMLElement {
     var counts = `<span class="pill good">${shEsc(this._t('sl_net_heard', { n: devices.length - silentCount }))}</span>
       <span class="pill ${silentCount ? 'warn' : 'good'}">${shEsc(this._t('sl_n_silent', { n: silentCount }))}</span>
       ${net === 'bluetooth' ? `<span class="pill info">${shEsc(this._t('sl_net_scanners', { n: nodes.filter((x) => x.scanner).length }))}</span><span class="pill">${shEsc(this._t('sl_net_unknown', { n: map.unknown ?? 0 }))}</span>` : `<span class="pill">${shEsc({ zha: 'ZHA', z2m: 'Zigbee2MQTT', zwave: 'Z-Wave JS' }[map.source] || 'Matter')}</span>`}`;
+    var asleep = net === 'zwave' ? devices.filter((x) => !x.silent && x.zwave?.status === 'asleep').length : 0;
+    if (asleep) counts += `<span class="pill">${shEsc(this._t('sl_zw_n_asleep', { n: asleep }))}</span>`;
     var hint = net === 'matter' || net === 'zwave' || net === 'bluetooth' ? `<span class="msg">${shEsc(this._t(`sl_net_${net}_hint`))}</span>` : '';
     var treeOpen = Boolean(this._slTreeOpen);
     var tree = `<ha-card class="ntree"><button class="ntoggle" data-action="sl_tree" aria-expanded="${treeOpen}">
@@ -2324,6 +2356,7 @@ export class SystemHubPanel extends HTMLElement {
           ['LQI', z.lqi ?? ''],
           ['RSSI', z.rssi !== null && z.rssi !== undefined ? `${z.rssi} dBm` : ''],
           [this._t('sl_net_parent'), parent && z.role !== 'hub' ? this._slName(parent) : ''],
+          ...this._slZwFacts(z),
           [this._t('sl_net_model'), z.maker],
           [this._t('sl_net_area'), z.area],
         ].filter(([, v]) => v !== '' && v !== null && v !== undefined);
@@ -2341,7 +2374,7 @@ export class SystemHubPanel extends HTMLElement {
       var r = size[y.role] || 9;
       var kind = y.role === 'hub' ? (y.hub === 'thread' ? 'thread' : 'ip') : y.role === 'bridge' ? 'router' : y.role;
       var hit = query && shown(y) ? ' hit' : '';
-      var cls = `nn ${kind}${y.silent ? ' silent' : ''}${y.id === sel ? ' sel' : ''}${hit}${fade(y)}`;
+      var cls = `nn ${kind}${y.silent ? ' silent' : ''}${!y.silent && y.zwave?.status === 'asleep' ? ' asleep' : ''}${y.id === sel ? ' sel' : ''}${hit}${fade(y)}`;
       var name = this._slName(y);
       var shape =
         y.role === 'coordinator' || y.role === 'hub'
@@ -2370,7 +2403,7 @@ export class SystemHubPanel extends HTMLElement {
     var key = (cls, label) => `<span><i class="nd ${cls}"></i>${shEsc(label)}</span>`;
     var bt = net === 'bluetooth';
     var legend = `<div class="nlegend">${net === 'matter' ? key('thread sq', 'Thread') + key('ip sq', this._t('sl_net_ip')) : key('coordinator sq', this._t(bt ? 'sl_role_hub_ha' : 'sl_role_coordinator'))}
-      ${key('router', this._t(bt ? 'sl_net_scan' : 'sl_role_router'))}${key('end', this._t(bt ? 'sl_role_device' : 'sl_role_end'))}${key('silent', this._t('sl_silent'))}
+      ${key('router', this._t(bt ? 'sl_net_scan' : 'sl_role_router'))}${key('end', this._t(bt ? 'sl_role_device' : 'sl_role_end'))}${key('silent', this._t('sl_silent'))}${net === 'zwave' ? key('asleep', this._t('sl_zw_asleep')) : ''}
       ${net === 'zigbee' || net === 'zwave' || bt ? `<span class="nlq">${shEsc(this._t(bt ? 'sl_net_bt_legend' : 'sl_net_legend'))}</span>` : ''}</div>`;
     return `<ha-card class="nmap">${search}${tools}<div class="ntip" hidden></div>
       <svg class="nsvg" data-net="${net}" viewBox="${box.map((v) => v.toFixed(1)).join(' ')}" role="img" aria-label="${shEsc(this._t('sl_net_map'))}">
@@ -2552,7 +2585,13 @@ export class SystemHubPanel extends HTMLElement {
         : '';
     var power = row?.battery ? (row.level === null || row.level === undefined ? this._t('sl_battery_unknown') : this._t('sl_battery', { n: row.level })) : '';
     var via = parent && n.role !== 'hub' ? this._t('sl_net_via', { name: this._slName(parent) }) + (shSignal(n) ? ` (${shSignal(n).text})` : '') : '';
-    var bits = [this._t(role), row?.area || n.area, this._slScanner(n), heard, via, n.connected ? this._t('sl_net_connected') : '', power].filter(Boolean).join(' · ');
+    var zw = n.zwave;
+    var zfacts = zw?.controller
+      ? this._slZwFacts(n).map(([k, v]) => `${k} ${v}`)
+      : zw
+        ? [this._t('sl_zw_node_n', { n: zw.node }), zw.status === 'asleep' || zw.status === 'awake' ? this._t(`sl_zw_${zw.status}`) : '', zw.security === 'none' ? this._t('sl_zw_not_secure') : zw.security, zw.lr ? 'Long Range' : '', zw.rate]
+        : [];
+    var bits = [this._t(role), row?.area || n.area, this._slScanner(n), heard, via, n.connected ? this._t('sl_net_connected') : '', power, ...zfacts].filter(Boolean).join(' · ');
     var open = n.device_id ? `<a class="act quiet" href="/config/devices/device/${encodeURIComponent(n.device_id)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${shEsc(this._t('open_device'))}</a>` : '';
     var ignore = row ? this._button('sl_ignore', 'mdi:eye-off-outline', this._t('sl_ignore'), { quiet: true, data: { device: row.device_id, name: row.name }, busy: this._busy[`sl_ignore:${row.device_id}`] }) : '';
     return `<ha-card class="ndetail${n.silent ? ' silent' : ''}"><div class="who"><div class="n">${shEsc(this._slName(n))}</div><div class="s">${shEsc(bits)}</div></div>

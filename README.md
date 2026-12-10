@@ -677,7 +677,7 @@ The devices of ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth n
 <summary>How the networks are read</summary>
 
 - **ZHA**: `zha/devices`; **Zigbee2MQTT**: its network map (`zigbee2mqtt/bridge/request/networkmap`, a scan of a minute or more)
-- **Z-Wave JS**: `zwave_js/network_status`, then each node's last working route from its statistics; the radio is never interrupted to read neighbour tables
+- **Z-Wave JS**: `zwave_js/network_status`, then each node's last working route from its statistics; the radio is never interrupted to read neighbour tables; on hover and in the detail of a node, what Z-Wave JS tells of it: its node id, status (alive, awake, asleep, dead; the sleeping ones in a dashed ring, counted at the top), security class (S2 Access, S2 Auth, S2, S0 or not secure), Long Range, Z-Wave Plus version, its last route's data rate and its round trip time, its battery; for the controller, its home id, RF region, SDK, firmware and the Z-Wave JS driver
 - **Matter** has no neighbour table: each node is shown under its network (Thread, Wi-Fi, Ethernet), a bridge's devices under it
 - **Bluetooth** has no mesh: Home Assistant and its scanners (adapters and proxies), each device under the scanner in use, dotted lines to the others that hear it
 

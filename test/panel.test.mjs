@@ -1687,6 +1687,50 @@ test('silent devices networks: Z-Wave from Z-Wave JS, each node under the last r
   assert.match(p._slHover.tips.get('42-4'), /RSSI<\/span>-88 dBm[\s\S]*?Parent<\/span>Attic plug/);
 });
 
+test('silent devices networks: Z-Wave nodes carry what Z-Wave JS tells (status, security, rate, controller)', async () => {
+  const reg = [
+    { id: 'zc', name: 'Z-Stick', identifiers: [['zwave_js', '3824032301-1']] },
+    { id: 'za', name: 'Sensor', identifiers: [['zwave_js', '3824032301-4']] },
+    { id: 'zl', name: 'LR plug', identifiers: [['zwave_js', '3824032301-257']] },
+  ];
+  const status = {
+    home_id: 3824032301,
+    rf_region: 0,
+    sdk_version: '7.21.4',
+    firmware_version: '7.21.3',
+    client: { driver_version: '15.4.1' },
+    nodes: [
+      { node_id: 1, is_controller_node: true, is_routing: true, status: 4 },
+      { node_id: 4, is_routing: false, status: 1, is_secure: true, highest_security_class: 7, zwave_plus_version: 2 },
+      { node_id: 257, is_routing: false, status: 4, is_secure: false, highest_security_class: -1 },
+    ],
+  };
+  const stats = [
+    ['za', { rssi: -70, rtt: 34.6, lwr: { repeaters: [], protocol_data_rate: 2 } }],
+    ['zl', { rssi: -60, rtt: -1, lwr: { repeaters: [], protocol_data_rate: 4 } }],
+  ];
+  const graph = shZwaveGraph([status], reg, stats);
+  const zw = (id) => graph.nodes.find((n) => n.id === id).zwave;
+  assert.deepEqual({ ...zw('3824032301-1').controller }, { home: '0xE3EE1A2D', region: 'EU', sdk: '7.21.4', firmware: '7.21.3', driver: '15.4.1' });
+  assert.deepEqual([zw('3824032301-4').status, zw('3824032301-4').security, zw('3824032301-4').plus, zw('3824032301-4').rate, zw('3824032301-4').rtt, zw('3824032301-4').lr], ['asleep', 'S0', 2, '40 kbit/s', 35, false]);
+  assert.deepEqual([zw('3824032301-257').security, zw('3824032301-257').lr, zw('3824032301-257').rate, zw('3824032301-257').rtt], ['none', true, '100 kbit/s LR', null]);
+
+  // The panel: the asleep pill and ring, the facts in the tooltip and the detail
+  const state = { loaded: true, modules: ['silent'], tabs: ['silent'], silent: { tracked: 2, ignored: 0, integrations: ['zwave_js'], devices: [] } };
+  const p = panel(state, 'silent');
+  p._slReg = { devices: reg };
+  p._slMap = { zwave: { ...graph, loading: false, at: Date.now() } };
+  p._slView = 'zwave';
+  p._render = () => {};
+  const html = p._slNetwork('zwave');
+  assert.match(html, /sl_zw_n_asleep|1 asleep/);
+  assert.match(html, /class="nn end asleep" data-action="sl_pick" data-node="3824032301-4"/);
+  assert.match(p._slHover.tips.get('3824032301-4'), /S0[\s\S]*?40 kbit\/s[\s\S]*?35 ms/);
+  assert.match(p._slHover.tips.get('3824032301-1'), /0xE3EE1A2D[\s\S]*?EU[\s\S]*?7\.21\.4[\s\S]*?15\.4\.1/);
+  p._slSel = '3824032301-257';
+  assert.match(p._slNetwork('zwave'), /class="ndetail[^"]*"[\s\S]*?Long Range · 100 kbit\/s LR/);
+});
+
 test('z-wave node statistics: read once, unsubscribed once even when more messages come', async () => {
   const p = panel({ loaded: true, modules: ['silent'], tabs: ['silent'] }, 'silent');
   let stops = 0;
