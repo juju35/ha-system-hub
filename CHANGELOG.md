@@ -7,7 +7,7 @@
 
 ### Fixes
 - **Silent devices → network maps** (Zigbee, Z-Wave, Matter, Bluetooth): a node's tooltip no longer covers the node pointed at nor its name. It goes beside them (right, else left, below, above), clear of the node's shape and label together, and stays inside the map near its edges, on the side that covers the fewest other nodes.
-- **Panel buttons**: the buttons and the map tools now follow the ha-* cards' style — transparent with a thin outline, the accent on hover; the main actions outlined in the accent with their icon in it, *danger* ones the same in red. Same size as before.
+- **Panel buttons**: the buttons and the map tools now follow the ha-* cards' style — transparent with a thin outline, the accent on hover; only the main action of each block (Update, Update all, Commit and push, Save, the confirmation of a pop-up…) outlined in the accent with its icon in it, *danger* ones the same in red, the others neutral; rounded ends (18 px) as in the cards, the changes viewer's buttons too. Same size as before.
 
 ## 3.25.4 - 2026-12-10
 

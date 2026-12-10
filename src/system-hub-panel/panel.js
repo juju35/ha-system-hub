@@ -128,15 +128,14 @@ export class SystemHubPanel extends HTMLElement {
     .empty.good ha-icon { color:var(--tone-text); }
     .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
     /* Buttons as in the other ha-* cards: transparent with a 1 px outline (18 % of the text), the accent on hover (8 % fill,
-       40 % outline); a primary one (the default .act) with a 60 % accent outline, its icon in the accent and its text the
-       accent mixed into the text; .quiet plain, .danger the same in red. The padding is 1 px less for the outline. */
+       40 % outline); the main action of a block (.primary) with a 60 % accent outline, its icon in the accent and its text
+       the accent mixed into the text; .danger the same in red. The padding is 1 px less for the outline. */
     .act { display:inline-flex; align-items:center; gap:6px; cursor:pointer; font:inherit; font-size:13px; font-weight:500; box-sizing:border-box;
-           padding:6px 11px; border-radius:8px; --mdc-icon-size:16px; text-decoration:none; background:transparent; --act:var(--primary-color);
-           border:1px solid color-mix(in srgb, var(--act) 60%, transparent); color:color-mix(in srgb, var(--act) 40%, var(--primary-text-color)); }
-    .act ha-icon { color:var(--act); }
-    .act.quiet { color:var(--primary-text-color); border-color:color-mix(in srgb, var(--primary-text-color) 18%, transparent); }
-    .act.quiet ha-icon { color:inherit; }
+           padding:6px 11px; border-radius:18px; --mdc-icon-size:16px; text-decoration:none; background:transparent; --act:var(--primary-color);
+           border:1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); color:var(--primary-text-color); }
     .act.danger { --act:var(--error-color, #db4437); }
+    .act.primary, .act.danger { border-color:color-mix(in srgb, var(--act) 60%, transparent); color:color-mix(in srgb, var(--act) 40%, var(--primary-text-color)); }
+    .act.primary ha-icon, .act.danger ha-icon { color:var(--act); }
     .act:hover:not([disabled]) { background:color-mix(in srgb, var(--act) 8%, transparent); border-color:color-mix(in srgb, var(--act) 40%, transparent); }
     .act.sc { text-decoration:none; padding-inline:8px; }
     .act[disabled] { opacity:.5; cursor:default; }
@@ -1182,7 +1181,7 @@ export class SystemHubPanel extends HTMLElement {
     var attrs = Object.entries(opts.data || {})
       .map(([k, v]) => ` data-${k}="${shEsc(v)}"`)
       .join('');
-    var cls = `act${opts.quiet ? ' quiet' : ''}${opts.danger ? ' danger' : ''}`;
+    var cls = `act${opts.primary ? ' primary' : ''}${opts.quiet ? ' quiet' : ''}${opts.danger ? ' danger' : ''}`;
     return `<button class="${cls}" data-action="${action}"${attrs}${busy || opts.disabled ? ' disabled' : ''}${busy ? ' aria-busy="true"' : ''}>
       <ha-icon${busy ? ' class="spin"' : ''} icon="${busy ? 'mdi:loading' : icon}"></ha-icon>${shEsc(label)}</button>`;
   }
@@ -1253,7 +1252,7 @@ export class SystemHubPanel extends HTMLElement {
     var sensors = this._state.system || [];
     if (!sensors.length) {
       return `${this._haControls()}<ha-card class="note">${shEsc(this._t('no_system'))}
-        <a class="act" href="/config/integrations/dashboard/add?domain=systemmonitor"><ha-icon icon="mdi:plus"></ha-icon>System Monitor</a></ha-card>`;
+        <a class="act primary" href="/config/integrations/dashboard/add?domain=systemmonitor"><ha-icon icon="mdi:plus"></ha-icon>System Monitor</a></ha-card>`;
     }
     var one = (key) => sensors.find((s) => s.key === key);
     var all = (key) => sensors.filter((s) => s.key === key);
@@ -1482,7 +1481,7 @@ export class SystemHubPanel extends HTMLElement {
         <div class="ha-dhead ${danger ? 'bad' : ''}"><ha-icon icon="${icon}"></ha-icon><span id="ha-dialog-title">${shEsc(this._t(`ha_${kind}_title`))}</span></div>
         <p>${shEsc(this._t(`ha_${kind}_text`))}</p>${status}
         <div class="actions"><span class="grow"></span>${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}
-          ${this._button(`ha_ok:${kind}`, icon, this._t(`ha_${kind}`), { danger, disabled: blocked })}</div></div>`;
+          ${this._button(`ha_ok:${kind}`, icon, this._t(`ha_${kind}`), { primary: true, danger, disabled: blocked })}</div></div>`;
   }
 
   async _haAction(action) {
@@ -1820,7 +1819,7 @@ export class SystemHubPanel extends HTMLElement {
     ].filter(Boolean);
     var confirm = this._confirm === 'install'
       ? `<div class="confirm" role="alertdialog">${shEsc(this._t('confirm_install'))}
-          ${this._button('marketplace_install_updates', 'mdi:package-down', this._t('install_all'))}
+          ${this._button('marketplace_install_updates', 'mdi:package-down', this._t('install_all'), { primary: true })}
           ${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`
       : '';
     var header = `<ha-card class="mkhead ${tone}"><div class="avatar"><ha-icon icon="${running ? 'mdi:archive-sync' : n ? 'mdi:archive-alert-outline' : 'mdi:archive-check-outline'}"></ha-icon></div>
@@ -1833,7 +1832,7 @@ export class SystemHubPanel extends HTMLElement {
         disabled: data.installing_updates,
         busy: running || this._busy.marketplace_check_updates,
       })}
-      ${n ? this._button('confirm_install', 'mdi:package-down', `${this._t(this._state.system_updates ? 'mk_update_marketplace' : 'install_all')} (${n})`, { disabled: running, busy: installing }) : ''}
+      ${n ? this._button('confirm_install', 'mdi:package-down', `${this._t(this._state.system_updates ? 'mk_update_marketplace' : 'install_all')} (${n})`, { primary: true, disabled: running, busy: installing }) : ''}
       <button class="act quiet mkgear" data-action="open_settings:marketplace" title="${shEsc(this._t('configure'))}" aria-label="${shEsc(this._t('configure'))}"><ha-icon icon="mdi:cog-outline"></ha-icon></button></div></ha-card>`;
     var cards = list.map((u) => this._mkCard(u)).join('');
     var failed = failedNames
@@ -2696,7 +2695,7 @@ export class SystemHubPanel extends HTMLElement {
     var actions = `<div class="actions">${bk.old && !bk.failed ? `<span class="msg warn-text">${shEsc(this._t('bk_old', { n: bk.max }))}</span>` : ''}${this._message('bk')}
       <span class="grow"></span>
       <a class="act quiet" href="/config/backup/settings"><ha-icon icon="mdi:cog-outline"></ha-icon>${shEsc(this._t('bk_settings'))}</a>
-      ${this._button('bk_now', 'mdi:content-save-outline', this._t('bk_now'), { busy: running || this._busy.bk_now })}</div>`;
+      ${this._button('bk_now', 'mdi:content-save-outline', this._t('bk_now'), { primary: true, busy: running || this._busy.bk_now })}</div>`;
     var agents = bk.agents
       .map(
         (a) => `<div class="item${a.failed ? ' warn' : ''}"><ha-icon icon="${a.failed ? 'mdi:alert-outline' : 'mdi:check-circle-outline'}"></ha-icon>
@@ -2870,7 +2869,7 @@ export class SystemHubPanel extends HTMLElement {
           ${this._button('db_purge', 'mdi:delete-clock-outline', this._t('db_purge'))}${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`
         : '';
     var picked = chosen.length
-      ? `<div class="dbpick"><div class="actions">${this._button('db_purge_confirm', 'mdi:delete-clock-outline', `${this._t('db_purge')} (${chosen.length})`, { busy: this._busy.db_purge })}</div>${purge}
+      ? `<div class="dbpick"><div class="actions">${this._button('db_purge_confirm', 'mdi:delete-clock-outline', `${this._t('db_purge')} (${chosen.length})`, { primary: true, busy: this._busy.db_purge })}</div>${purge}
         <div class="s">${shEsc(this._t('db_exclude'))}</div>
         <div class="dbyaml"><pre class="lgpre">${shEsc(this._dbYaml(chosen))}</pre>${this._button('db_copy', 'mdi:content-copy', this._t('db_copy'), { quiet: true })}</div></div>`
       : `<div class="item"><div class="who"><div class="s">${shEsc(this._t(top.length ? 'db_pick_hint' : 'db_none'))}</div></div></div>`;
@@ -3027,7 +3026,7 @@ export class SystemHubPanel extends HTMLElement {
     var plan = this._updPlan();
     var running = Boolean(this._busy.upd_all);
     var all = plan.count
-      ? this._button('upd_all_confirm', 'mdi:package-down', `${this._t('install_all')} (${plan.count})`, {
+      ? this._button('upd_all_confirm', 'mdi:package-down', `${this._t('install_all')} (${plan.count})`, { primary: true,
           busy: running,
           disabled: this._state.marketplace?.state === 'running' || this._state.marketplace?.installing_updates,
         })
@@ -3044,7 +3043,7 @@ export class SystemHubPanel extends HTMLElement {
               .filter(Boolean)
               .join(' '),
           )}
-          ${this._button('upd_all', 'mdi:package-down', this._t('install_all'))}
+          ${this._button('upd_all', 'mdi:package-down', this._t('install_all'), { primary: true })}
           ${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`
         : '';
     var now = this._updRunNow();
@@ -3125,10 +3124,10 @@ export class SystemHubPanel extends HTMLElement {
     var restart = { core: 'upd_restart_core', supervisor: 'upd_restart_supervisor', os: 'upd_restart_os' }[u.kind];
     var install = system
       ? this._confirm === `upd:${u.entity_id}`
-        ? `${this._button('upd_install', 'mdi:package-down', this._t('mk_install'), { data: { entity: u.entity_id, backup: backup && u.backup ? '1' : '' }, busy })}
+        ? `${this._button('upd_install', 'mdi:package-down', this._t('mk_install'), { primary: true, data: { entity: u.entity_id, backup: backup && u.backup ? '1' : '' }, busy })}
            ${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}`
-        : this._button('upd_confirm', 'mdi:package-down', this._t('mk_install'), { data: { entity: u.entity_id }, busy })
-      : this._button('mk_install', 'mdi:package-down', this._t('mk_install'), { data: { entity: u.entity_id }, busy, disabled: this._state.marketplace?.installing_updates });
+        : this._button('upd_confirm', 'mdi:package-down', this._t('mk_install'), { primary: true, data: { entity: u.entity_id }, busy })
+      : this._button('mk_install', 'mdi:package-down', this._t('mk_install'), { primary: true, data: { entity: u.entity_id }, busy, disabled: this._state.marketplace?.installing_updates });
     var notes = u.release_summary || this._mkNotes?.[`${u.entity_id}@${u.latest}`];
     var tone = change === 'major' ? 'bad' : change === 'minor' ? 'warn' : 'good';
     // Core: the breaking changes of the release that concern this instance; another update: a "breaking" in its notes
@@ -3347,7 +3346,7 @@ export class SystemHubPanel extends HTMLElement {
   _battStockForm() {
     return `<div class="stockform"><label class="box"><input data-draft="stock_type" placeholder="${shEsc(this._t('stock_type'))}" value="${shEsc(this._draft.stock_type || '')}"></label>
       <label class="box count"><input data-draft="stock_count" type="number" min="0" max="999" placeholder="${shEsc(this._t('stock_count'))}" value="${shEsc(this._draft.stock_count ?? '')}"></label>
-      ${this._button('set_stock', 'mdi:content-save-outline', this._t('save'))}${this._button('stock_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
+      ${this._button('set_stock', 'mdi:content-save-outline', this._t('save'), { primary: true })}${this._button('stock_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
   }
 
   // Every battery as a CSV file, downloaded by the browser (as the Battery Monitor card)
@@ -3556,7 +3555,7 @@ export class SystemHubPanel extends HTMLElement {
     return `${picker}<div class="tiles">${tiles.join('')}</div>
       <ha-card class="block"><div class="actions"><label class="box"><input data-draft="message" placeholder="${shEsc(this._t('message'))}" value="${shEsc(this._draft.message || '')}"></label>
         ${data.ai_task ? this._button('git_sync_generate_message', 'mdi:creation-outline', this._t('generate'), { quiet: true }) : ''}</div>
-        <div class="actions">${this._button('git_sync_commit_push', 'mdi:source-commit-end', this._entityName('button', 'git_sync_commit_push'))}
+        <div class="actions">${this._button('git_sync_commit_push', 'mdi:source-commit-end', this._entityName('button', 'git_sync_commit_push'), { primary: true })}
         ${this._button('git_sync_diff', 'mdi:file-compare', this._t('diff'), { quiet: true, disabled: !data.changed && !data.ahead })}
         ${this._button('git_sync_pull', 'mdi:source-pull', this._serviceName('git_sync_pull'), { quiet: true })}
         ${this._button('git_sync_export_dashboards', 'mdi:export', this._entityName('button', 'git_sync_export_dashboards'), { quiet: true })}
@@ -3586,7 +3585,7 @@ export class SystemHubPanel extends HTMLElement {
         changed || this._busy.save
           ? `<div class="savebar" role="region" aria-label="${shEsc(this._t('unsaved'))}"><span class="grow">${shEsc(this._t('unsaved'))}</span>
           ${this._button('discard', 'mdi:undo', this._t('discard'), { quiet: true, disabled: this._busy.save })}
-          ${this._button('save', 'mdi:content-save-outline', this._t('save'))}</div>`
+          ${this._button('save', 'mdi:content-save-outline', this._t('save'), { primary: true })}</div>`
           : ''
       }
       <div class="actions">${this._message('save')}</div>`;
@@ -3915,7 +3914,7 @@ export class SystemHubPanel extends HTMLElement {
     var data = this._state.automations || {};
     if (!data.available) {
       return `${this._aiSection()}<ha-card class="note">${shEsc(this._t('auto_not_found'))}
-        <a class="act" href="/config/integrations/dashboard/add?domain=automation_monitor"><ha-icon icon="mdi:plus"></ha-icon>Automation Monitor</a></ha-card>`;
+        <a class="act primary" href="/config/integrations/dashboard/add?domain=automation_monitor"><ha-icon icon="mdi:plus"></ha-icon>Automation Monitor</a></ha-card>`;
     }
     var failures = data.failures || [];
     var linked = data.linked || [];
@@ -3940,7 +3939,7 @@ export class SystemHubPanel extends HTMLElement {
       var entity = all ? '' : this._confirm.slice('auto_clear:'.length);
       var name = failures.find((f) => f.entity_id === entity)?.name || entity;
       confirm = `<div class="confirm" role="alertdialog">${shEsc(all ? this._t('auto_confirm_clear_all') : this._t('auto_confirm_clear', { name }))}
-        ${this._button(all ? 'auto_clear_all_ok' : 'auto_clear_ok', 'mdi:notification-clear-all', this._t(all ? 'auto_clear_all' : 'auto_clear'), { data: { entity }, danger: true })}
+        ${this._button(all ? 'auto_clear_all_ok' : 'auto_clear_ok', 'mdi:notification-clear-all', this._t(all ? 'auto_clear_all' : 'auto_clear'), { primary: true, data: { entity }, danger: true })}
         ${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
     }
     var both = data.failed_na && data.linked_na;

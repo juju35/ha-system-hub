@@ -332,7 +332,7 @@ export var SH_SETTINGS_METHODS = {
       <div class="cfgform" data-step="${shEsc(cfg.step)}"></div>
       ${base ? `<span class="msg bad">${shEsc(base)}</span>` : ''}
       <div class="actions">${browse}<span class="grow"></span>${this._button('cfg_close', 'mdi:close', this._t('cancel'), { quiet: true, disabled: cfg.busy })}
-        ${this._button('cfg_submit', 'mdi:content-save-outline', this._t('save'), { busy: cfg.busy })}</div>${cfg.step === 'purge' ? this._pkDialog() : ''}</div>`;
+        ${this._button('cfg_submit', 'mdi:content-save-outline', this._t('save'), { primary: true, busy: cfg.busy })}</div>${cfg.step === 'purge' ? this._pkDialog() : ''}</div>`;
   },
 
   _cfgTitle(step) {
