@@ -622,7 +622,7 @@ SystemHubPanel.STYLE += `
     ha-card.mtband .n { font-weight:500; color:#fff; }
     ha-card.mtband .s { color:rgba(255,255,255,.85); font-size:13px; }
     ha-card.mtband .act, ha-card.mtband .act ha-icon { color:#fff; }
-    ha-card.mtband .act { background:rgba(255,255,255,.16); box-shadow:none; }
+    ha-card.mtband .act { background:transparent; border-color:rgba(255,255,255,.6); box-shadow:none; }
     .mtform { flex-wrap:wrap; }
     .mtform .box { flex:1 1 200px; }
     .bclist { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:10px; background:var(--card-background-color, #fff); box-shadow:0 0 0 1px var(--divider-color); }

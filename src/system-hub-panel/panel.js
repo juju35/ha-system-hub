@@ -127,16 +127,20 @@ export class SystemHubPanel extends HTMLElement {
     .empty { padding:18px 14px; color:var(--secondary-text-color); display:flex; align-items:center; gap:10px; --mdc-icon-size:20px; }
     .empty.good ha-icon { color:var(--tone-text); }
     .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    .act { display:inline-flex; align-items:center; gap:6px; border:0; cursor:pointer; font:inherit; font-size:13px; font-weight:500;
-           padding:7px 12px; border-radius:8px; --mdc-icon-size:16px; color:var(--primary-color); text-decoration:none;
-           background:color-mix(in srgb, var(--primary-color) 14%, transparent); }
-    .act:hover:not([disabled]) { background:color-mix(in srgb, var(--primary-color) 22%, transparent); }
-    .act.quiet { color:var(--primary-text-color); background:var(--secondary-background-color, rgba(127,127,127,.12)); }
-    .act.sc { text-decoration:none; padding-inline:9px; }
+    /* Buttons as in the other ha-* cards: transparent with a 1 px outline (18 % of the text), the accent on hover (8 % fill,
+       40 % outline); a primary one (the default .act) with a 60 % accent outline, its icon in the accent and its text the
+       accent mixed into the text; .quiet plain, .danger the same in red. The padding is 1 px less for the outline. */
+    .act { display:inline-flex; align-items:center; gap:6px; cursor:pointer; font:inherit; font-size:13px; font-weight:500; box-sizing:border-box;
+           padding:6px 11px; border-radius:8px; --mdc-icon-size:16px; text-decoration:none; background:transparent; --act:var(--primary-color);
+           border:1px solid color-mix(in srgb, var(--act) 60%, transparent); color:color-mix(in srgb, var(--act) 40%, var(--primary-text-color)); }
+    .act ha-icon { color:var(--act); }
+    .act.quiet { color:var(--primary-text-color); border-color:color-mix(in srgb, var(--primary-text-color) 18%, transparent); }
+    .act.quiet ha-icon { color:inherit; }
+    .act.danger { --act:var(--error-color, #db4437); }
+    .act:hover:not([disabled]) { background:color-mix(in srgb, var(--act) 8%, transparent); border-color:color-mix(in srgb, var(--act) 40%, transparent); }
+    .act.sc { text-decoration:none; padding-inline:8px; }
     .act[disabled] { opacity:.5; cursor:default; }
     .act[aria-busy="true"] { opacity:.8; cursor:progress; }
-    .act.danger { color:var(--error-color, #db4437); background:color-mix(in srgb, var(--error-color, #db4437) 12%, transparent); }
-    .act.danger:hover:not([disabled]) { background:color-mix(in srgb, var(--error-color, #db4437) 20%, transparent); }
     .spin { animation:sh-spin 1s linear infinite; }
     .stgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; }
     .sttile { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:stretch; gap:8px; text-align:left; cursor:pointer;
@@ -286,7 +290,7 @@ export class SystemHubPanel extends HTMLElement {
     .stockform .box { flex:0 1 200px; min-width:140px; }
     .stockform .box.count { flex:0 1 110px; min-width:90px; }
     .warn-text { color:color-mix(in srgb, var(--tone-warn) 50%, var(--primary-text-color)) !important; }
-    .lhead .act { font-size:12px; padding:4px 10px; }
+    .lhead .act { font-size:12px; padding:3px 9px; }
     .mono { font-family:var(--code-font-family, monospace); font-size:15px; }
     .progress { padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
     .phead { display:flex; align-items:center; gap:10px; --mdc-icon-size:20px; color:var(--primary-color); }
@@ -414,9 +418,11 @@ export class SystemHubPanel extends HTMLElement {
                background:var(--card-background-color, #fff); --mdc-icon-size:18px; color:var(--secondary-text-color); }
     .nsearch input { flex:1; min-width:0; border:0; outline:none; background:none; font:inherit; font-size:14px; color:var(--primary-text-color); }
     .ntools { position:absolute; top:12px; right:12px; z-index:1; display:flex; flex-direction:column; gap:6px; }
-    .ntool { width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:8px; cursor:pointer; font:inherit; font-size:16px;
-             border:1px solid var(--divider-color, rgba(127,127,127,.3)); background:var(--card-background-color, #fff); color:var(--secondary-text-color); --mdc-icon-size:20px; }
-    .ntool.on { color:var(--primary-color); border-color:var(--primary-color); }
+    .ntool { width:36px; height:36px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; border-radius:8px; cursor:pointer;
+             font:inherit; font-size:16px; border:1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent);
+             background:var(--card-background-color, #fff); color:var(--secondary-text-color); --mdc-icon-size:20px; }
+    .ntool:hover { background:color-mix(in srgb, var(--primary-color) 8%, var(--card-background-color, #fff)); border-color:color-mix(in srgb, var(--primary-color) 40%, transparent); }
+    .ntool.on { color:var(--primary-color); border-color:color-mix(in srgb, var(--primary-color) 60%, transparent); }
     .ntool ha-icon[icon="mdi:loading"] { animation:sh-spin 1s linear infinite; }
     .nl { stroke:var(--disabled-text-color, #9e9e9e); stroke-width:1.5; fill:none; vector-effect:non-scaling-stroke; }
     .nl.end { stroke-dasharray:8 6; }
@@ -2428,6 +2434,8 @@ export class SystemHubPanel extends HTMLElement {
     this._slBox = { net: svg.dataset.net, box: next };
     svg.setAttribute('viewBox', next.map((v) => v.toFixed(1)).join(' '));
     this._slFixZoom(svg);
+    // The nodes moved: the tooltip is placed again at the next pointer move
+    this._slHoverEnd(svg.closest('.nmap'));
   }
 
   // The map's units per screen pixel, given to the shapes and names (which keep their size) and to the arrows
@@ -2495,20 +2503,32 @@ export class SystemHubPanel extends HTMLElement {
     svg.classList.add('focusing');
     for (var el of svg.querySelectorAll('[data-node]')) el.classList.toggle('near', near.has(el.dataset.node));
     for (var line of svg.querySelectorAll('.nl[data-a]')) line.classList.toggle('near', line.dataset.a === id || line.dataset.b === id);
-    if (!tip) return;
+    // Placed once per node (it does not follow the pointer): beside the node and its name (their shape and label boxes
+    // together), never over them, over the fewest other nodes, kept inside the map
+    if (!tip || (!tip.hidden && tip.dataset.node === id)) return;
     tip.innerHTML = this._slHover.tips.get(id) || '';
     tip.hidden = false;
-    // Beside the node and its name (their shape and label boxes together), never over them, kept inside the map
+    tip.dataset.node = id;
     var box = card.getBoundingClientRect();
-    var rect = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
+    var mine = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
+    var others = [];
     for (var part of svg.querySelectorAll('[data-node]')) {
-      if (part.dataset.node !== id) continue;
       var pr = part.getBoundingClientRect();
-      rect = { l: Math.min(rect.l, pr.left), t: Math.min(rect.t, pr.top), r: Math.max(rect.r, pr.right), b: Math.max(rect.b, pr.bottom) };
+      // A name hidden when zoomed out has no box
+      if (!pr.width && !pr.height) continue;
+      var rel = { l: pr.left - box.left, t: pr.top - box.top, r: pr.right - box.left, b: pr.bottom - box.top };
+      if (part.dataset.node !== id) {
+        others.push(rel);
+        continue;
+      }
+      mine = { l: Math.min(mine.l, rel.l), t: Math.min(mine.t, rel.t), r: Math.max(mine.r, rel.r), b: Math.max(mine.b, rel.b) };
     }
-    if (!Number.isFinite(rect.l)) rect = { l: ev.clientX, t: ev.clientY, r: ev.clientX, b: ev.clientY };
-    var node = { l: rect.l - box.left, t: rect.t - box.top, r: rect.r - box.left, b: rect.b - box.top };
-    var at = shTipPlace(node, { w: tip.offsetWidth, h: tip.offsetHeight }, { w: box.width, h: box.height });
+    if (!Number.isFinite(mine.l)) {
+      var px = ev.clientX - box.left;
+      var py = ev.clientY - box.top;
+      mine = { l: px, t: py, r: px, b: py };
+    }
+    var at = shTipPlace(mine, { w: tip.offsetWidth, h: tip.offsetHeight }, { w: box.width, h: box.height }, others);
     tip.style.left = `${at.x}px`;
     tip.style.top = `${at.y}px`;
   }

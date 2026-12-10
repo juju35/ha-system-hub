@@ -588,19 +588,28 @@ export function shSpark(values) {
 }
 
 // Where a map's tooltip goes so it never covers the node pointed at nor its name: `node` is the box of the node and
-// its label ({ l, t, r, b }), `tip` the tooltip's size ({ w, h }) and `box` the map's ({ w, h }), all in the map's
-// pixels. Right of the node first, then left, below, above; when none fits, the side with the most room, kept inside
-export function shTipPlace(node, tip, box, gap = 12, edge = 8) {
+// its label ({ l, t, r, b }), `tip` the tooltip's size ({ w, h }), `box` the map's ({ w, h }) and `others` the boxes of
+// the other nodes and names, all in the map's pixels. Beside the node (right, left, below, above; centred on it, else
+// aligned on one of its edges), the place that fits and covers the fewest other nodes, the first of them on a tie; when
+// none fits, the side with the most room, kept inside
+export function shTipPlace(node, tip, box, others = [], gap = 12, edge = 8) {
   var clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
-  var cy = clamp((node.t + node.b) / 2 - tip.h / 2, edge, box.h - tip.h - edge);
-  var cx = clamp((node.l + node.r) / 2 - tip.w / 2, edge, box.w - tip.w - edge);
+  var ys = [(node.t + node.b) / 2 - tip.h / 2, node.t, node.b - tip.h].map((y) => clamp(y, edge, box.h - tip.h - edge));
+  var xs = [(node.l + node.r) / 2 - tip.w / 2, node.l, node.r - tip.w].map((x) => clamp(x, edge, box.w - tip.w - edge));
   var sides = [
-    { room: box.w - edge - (node.r + gap), need: tip.w, at: () => ({ x: node.r + gap, y: cy }) },
-    { room: node.l - gap - edge, need: tip.w, at: () => ({ x: node.l - gap - tip.w, y: cy }) },
-    { room: box.h - edge - (node.b + gap), need: tip.h, at: () => ({ x: cx, y: node.b + gap }) },
-    { room: node.t - gap - edge, need: tip.h, at: () => ({ x: cx, y: node.t - gap - tip.h }) },
+    { room: box.w - edge - (node.r + gap), need: tip.w, at: ys.map((y) => ({ x: node.r + gap, y })) },
+    { room: node.l - gap - edge, need: tip.w, at: ys.map((y) => ({ x: node.l - gap - tip.w, y })) },
+    { room: box.h - edge - (node.b + gap), need: tip.h, at: xs.map((x) => ({ x, y: node.b + gap })) },
+    { room: node.t - gap - edge, need: tip.h, at: xs.map((x) => ({ x, y: node.t - gap - tip.h })) },
   ];
-  var side = sides.find((s) => s.room >= s.need) || sides.reduce((a, b) => (b.room - b.need > a.room - a.need ? b : a));
-  var at = side.at();
-  return { x: Math.round(clamp(at.x, edge, Math.max(edge, box.w - tip.w - edge))), y: Math.round(clamp(at.y, edge, Math.max(edge, box.h - tip.h - edge))) };
+  var covers = (at) => others.filter((o) => at.x < o.r && at.x + tip.w > o.l && at.y < o.b && at.y + tip.h > o.t).length;
+  var best = null;
+  for (var side of sides.filter((x) => x.room >= x.need)) {
+    for (var at of side.at) {
+      var n = covers(at);
+      if (!best || n < best.n) best = { at, n };
+    }
+  }
+  if (!best) best = { at: sides.reduce((a, b) => (b.room - b.need > a.room - a.need ? b : a)).at[0] };
+  return { x: Math.round(clamp(best.at.x, edge, Math.max(edge, box.w - tip.w - edge))), y: Math.round(clamp(best.at.y, edge, Math.max(edge, box.h - tip.h - edge))) };
 }

@@ -1755,6 +1755,15 @@ test('network map tooltip: beside the node and its name, never over them, inside
   const ctrl = { l: 480, t: 420, r: 620, b: 520 };
   const at = shTipPlace(ctrl, { w: 260, h: 260 }, box);
   assert.ok(at.x >= ctrl.r);
+  // A neighbour on the right: the side that covers no other node (left), not the first one
+  const n = { l: 400, t: 300, r: 500, b: 330 };
+  const right = { l: 530, t: 290, r: 650, b: 340 };
+  const left = { ...shTipPlace(n, tip, box, [right]) };
+  assert.ok(left.x + tip.w <= n.l, JSON.stringify(left));
+  // Neighbours all around but one corner free: the place that covers the fewest
+  const crowd = [right, { l: 150, t: 290, r: 380, b: 340 }, { l: 380, t: 360, r: 520, b: 400 }];
+  const free = { ...shTipPlace(n, tip, box, crowd) };
+  assert.equal(crowd.filter((o) => free.x < o.r && free.x + tip.w > o.l && free.y < o.b && free.y + tip.h > o.t).length, 0, JSON.stringify(free));
 });
 
 test('z-wave node statistics: read once, unsubscribed once even when more messages come', async () => {

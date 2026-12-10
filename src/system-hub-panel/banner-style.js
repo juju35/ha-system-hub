@@ -85,9 +85,8 @@ export var SH_BANNER_STYLE = `
                                         color:var(--tone-text, var(--primary-text-color));
                                         background:color-mix(in srgb, var(--tone, var(--secondary-text-color)) 16%, transparent); }
     .list .item.good > :is(ha-icon:first-child, input[type='checkbox'] + ha-icon) { color:var(--primary-text-color); background:color-mix(in srgb, var(--secondary-text-color) 14%, transparent); }
-    .act { min-height:34px; box-sizing:border-box; padding:0 14px; border-radius:18px; }
-    .lhead .act { min-height:30px; padding:0 12px; }
-    .act.quiet { background:var(--sh-sec); }
+    .act { min-height:34px; box-sizing:border-box; padding:0 13px; border-radius:18px; }
+    .lhead .act { min-height:30px; padding:0 11px; }
     .sttile, .stic { border-radius:12px; }
     .stic { border-radius:50%; }
     /* Status: the counts in the header card, the areas to handle first, then a compact tile per area in four columns */
@@ -120,7 +119,6 @@ export var SH_BANNER_STYLE = `
     .mksec .mkcard { padding:12px; }
     .mksec .mkcard.link:hover { background:color-mix(in srgb, var(--primary-color) 8%, var(--sh-sec)); }
     div.mklogo:not(.mkproj) { border-radius:50%; }
-    .mksec :is(.mkcard, .mkhead) .act.quiet { background:var(--card-background-color, #fff); }
     /* System: the rings as tiles, the charts' titles as the sections' */
     .ring { background:var(--sh-sec); box-shadow:none; border:1px solid transparent; border-radius:12px; }
     .ctitle { font-size:12px; font-weight:500; letter-spacing:.05em; text-transform:uppercase; color:var(--secondary-text-color); }
