@@ -157,6 +157,8 @@ export function shZuiNetworks(gateways, registry) {
       client: { driver_version: g.info.zwaveVersion ?? null },
       nodes: list.map((n) => ({
         node_id: n.id,
+        // Its name in Z-Wave JS UI, else the controller's product (not a discovered device)
+        name: n.name || (n.isControllerNode ? n.productLabel : '') || '',
         status: Math.max(0, SH_ZW_STATUS.indexOf(String(n.status ?? '').toLowerCase())),
         is_controller_node: !!n.isControllerNode,
         is_routing: !!n.isRouting,
@@ -227,7 +229,7 @@ export function shZwaveGraph(networks, registry, stats) {
       var node = {
         id: key,
         device_id: device,
-        name: names.get(device) || `Node ${z.node_id}`,
+        name: names.get(device) || z.name || `Node ${z.node_id}`,
         role: z.is_controller_node ? 'coordinator' : z.is_routing ? 'router' : 'end',
         lqi: null,
         rssi,

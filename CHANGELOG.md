@@ -3,7 +3,7 @@
 ## 3.27.0 - 2026-12-12
 
 ### Features
-- **Silent devices → Z-Wave network**: Z-Wave JS UI in MQTT mode, without the Z-Wave integration, is now read too. The view appears for Z-Wave JS UI's discovered devices and asks its MQTT gateway's API through Home Assistant (`getInfo`, `getNodes`, any one-level prefix): the same map and list by router, each node's status, security class, Z-Wave Plus version, signal, round trip and last working route, and the controller's home id, RF region, SDK, firmware and driver. When the Z-Wave integration is there too, it is the one read.
+- **Silent devices → Z-Wave network**: Z-Wave JS UI in MQTT mode, without the Z-Wave integration, is now read too. The view appears for Z-Wave JS UI's discovered devices and asks its MQTT gateway's API through Home Assistant (`getInfo`, `getNodes`), found from its discovered devices' MQTT topics: any prefix, with or without *Retain*: the same map and list by router, each node's status, security class, Z-Wave Plus version, signal, round trip and last working route, and the controller's home id, RF region, SDK, firmware and driver. When the Z-Wave integration is there too, it is the one read.
 
 ## 3.26.0 - 2026-12-10
 

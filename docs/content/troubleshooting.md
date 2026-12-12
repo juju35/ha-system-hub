@@ -34,7 +34,7 @@ They are read from the release notes on home-assistant.io when the Updates tab o
 
 ## The Z-Wave network says no Z-Wave JS UI gateway answered
 
-Without the Z-Wave integration, the view asks Z-Wave JS UI over MQTT. In Z-Wave JS UI, check **Settings → MQTT** (connected to the broker Home Assistant uses, with a one-level **Prefix** such as `zwave`) and **Settings → Home Assistant → MQTT Discovery**, then select **Read again**.
+Without the Z-Wave integration, the view asks Z-Wave JS UI over MQTT. In Z-Wave JS UI, check **Settings → MQTT** (connected to the broker Home Assistant uses) and **Settings → Home Assistant → MQTT Discovery**, then select **Read again**.
 
 ## I only want the cards
 

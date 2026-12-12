@@ -2167,16 +2167,34 @@ export class SystemHubPanel extends HTMLElement {
 
   // Without the Z-Wave integration, Z-Wave JS UI over MQTT: its gateways' nodes and their last routes
   async _slZuiGraph(registry) {
-    var zui = shZuiNetworks(await this._slZui(), registry);
+    var zui = shZuiNetworks(await this._slZui(registry), registry);
     if (!zui.networks.length) throw new Error(this._t('sl_zui_none'));
     return shZwaveGraph(zui.networks, registry, zui.stats);
   }
 
-  // Z-Wave JS UI's MQTT gateways: the answers of their API subscribed first (`<prefix>/_CLIENTS/<gateway>/api/getInfo`
-  // and `getNodes`), then their status (retained); each gateway online is asked on `…/api/<name>/set`. The `+` finds
-  // the MQTT prefix (`zwave` by default). Done once every gateway online has answered, else after 15 s
-  async _slZui() {
+  // Z-Wave JS UI's MQTT gateways (prefix and client id), from the topics Home Assistant subscribes to for a few of its
+  // discovered devices (their availability, `<prefix>/_CLIENTS/<gateway>/status`): any prefix, retained or not
+  async _slZuiGateways(registry) {
+    var found = new Map();
+    var mine = (registry || []).filter((d) => !d.disabled_by && (d.identifiers || []).some(([dom, id]) => dom === 'mqtt' && shZwKey(dom, id)));
+    for (var d of mine.slice(0, 3)) {
+      var info = await this._hass.callWS({ type: 'mqtt/device/debug_info', device_id: d.id }).catch(() => null);
+      var topics = (info?.entities || []).flatMap((e) => [...(e?.subscriptions || []).map((x) => x?.topic), JSON.stringify(e?.discovery_data?.payload ?? '')]);
+      for (var t of topics) {
+        for (var m of String(t ?? '').matchAll(/([^"\s+#]+)\/_CLIENTS\/([^/"\s+#]+)\/status/g)) found.set(`${m[1]}/${m[2]}`, { prefix: m[1], client: m[2] });
+      }
+      if (found.size) break;
+    }
+    return [...found.values()];
+  }
+
+  // Z-Wave JS UI's gateways answering their MQTT API: the answers subscribed first (`…/api/getInfo` and `getNodes`),
+  // then each gateway asked on `…/api/<name>/set`. The gateways come from the discovery's topics; without them, from
+  // their status (retained) under any one-level prefix (`+`). Done once every gateway asked has answered (or failed),
+  // else after 15 s
+  async _slZui(registry) {
     var conn = this._hass.connection;
+    var known = await this._slZuiGateways(registry);
     var gateways = new Map();
     var subs = [];
     var timer;
@@ -2187,46 +2205,54 @@ export class SystemHubPanel extends HTMLElement {
         return p;
       }
     };
+    var gateway = (prefix, client) => {
+      var key = `${prefix}/${client}`;
+      if (!gateways.has(key)) gateways.set(key, { prefix, client, asked: false, failed: false, info: null, nodes: null });
+      return gateways.get(key);
+    };
     try {
       await new Promise((resolve, reject) => {
-        var online = () => [...gateways.values()].filter((g) => g.online);
-        timer = setTimeout(() => (online().length ? resolve() : reject(new Error(this._t('sl_zui_none')))), 15000);
+        var asked = () => [...gateways.values()].filter((g) => g.asked);
+        var ask = (g) => {
+          if (g.asked) return;
+          g.asked = true;
+          for (var api of ['getInfo', 'getNodes']) {
+            Promise.resolve(this._hass.callService('mqtt', 'publish', { topic: `${g.prefix}/_CLIENTS/${g.client}/api/${api}/set`, payload: JSON.stringify({ args: [] }) })).catch(() => {});
+          }
+        };
+        timer = setTimeout(() => (asked().some((g) => g.info && g.nodes) ? resolve() : reject(new Error(this._t('sl_zui_none')))), 15000);
         var onMsg = (msg) => {
-          var m = /^([^/]+)\/_CLIENTS\/([^/]+)\/(status|api\/getInfo|api\/getNodes)$/.exec(String(msg?.topic ?? ''));
+          var m = /^(.+)\/_CLIENTS\/([^/]+)\/(status|api\/getInfo|api\/getNodes)$/.exec(String(msg?.topic ?? ''));
           if (!m) return;
-          var key = `${m[1]}/${m[2]}`;
-          var g = gateways.get(key) || { prefix: m[1], client: m[2], online: false, asked: false, info: null, nodes: null };
-          gateways.set(key, g);
+          var g = gateway(m[1], m[2]);
           var data = parse(msg.payload);
           if (m[3] === 'status') {
-            g.online = data && typeof data === 'object' ? !!data.value : data === true || data === 'true';
-            if (g.online && !g.asked) {
-              g.asked = true;
-              for (var api of ['getInfo', 'getNodes']) {
-                Promise.resolve(this._hass.callService('mqtt', 'publish', { topic: `${g.prefix}/_CLIENTS/${g.client}/api/${api}/set`, payload: JSON.stringify({ args: [] }) })).catch(() => {});
-              }
-            }
+            if (data && typeof data === 'object' ? data.value : data === true || data === 'true') ask(g);
           } else if (data?.success === true) {
             if (m[3] === 'api/getNodes' && Array.isArray(data.result)) g.nodes = data.result;
             else if (m[3] === 'api/getInfo' && data.result && typeof data.result === 'object') g.info = data.result;
-          }
-          var on = online();
-          if (on.length && on.every((x) => x.info && x.nodes)) resolve();
+          } else if (data && typeof data === 'object' && data.success === false) g.failed = true;
+          var all = asked();
+          if (all.length && all.every((x) => x.failed || (x.info && x.nodes))) resolve();
         };
         var sub = (topic) => {
           var s = Promise.resolve(conn.subscribeMessage(onMsg, { type: 'mqtt/subscribe', topic }));
           subs.push(s);
           return s;
         };
-        Promise.all([sub('+/_CLIENTS/+/api/getInfo'), sub('+/_CLIENTS/+/api/getNodes')])
-          .then(() => sub('+/_CLIENTS/+/status'))
+        var answers = known.length ? known.flatMap((g) => ['getInfo', 'getNodes'].map((api) => `${g.prefix}/_CLIENTS/${g.client}/api/${api}`)) : ['+/_CLIENTS/+/api/getInfo', '+/_CLIENTS/+/api/getNodes'];
+        Promise.all(answers.map(sub))
+          .then(() => {
+            if (!known.length) return sub('+/_CLIENTS/+/status');
+            for (var g of known) ask(gateway(g.prefix, g.client));
+          })
           .catch(reject);
       });
     } finally {
       clearTimeout(timer);
       for (var s of subs) s.then((stop) => stop?.()).catch(() => {});
     }
-    return [...gateways.values()].filter((g) => g.online);
+    return [...gateways.values()].filter((g) => g.info && g.nodes);
   }
 
   _slZwaveStats(device_id) {

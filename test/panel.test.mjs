@@ -1699,7 +1699,7 @@ test('silent devices networks: Z-Wave from Z-Wave JS UI over MQTT, without the Z
   ];
   const gw = 'ZWAVE_GATEWAY-zui';
   const nodes = [
-    { id: 1, isControllerNode: true, status: 'Alive', sdkVersion: '7.21.4', firmwareVersion: '1.50', RFRegion: 0 },
+    { id: 1, isControllerNode: true, productLabel: 'ZST39', status: 'Alive', sdkVersion: '7.21.4', firmwareVersion: '1.50', RFRegion: 0 },
     { id: 2, status: 'Alive', isRouting: true, security: 'S2_Authenticated', zwavePlusVersion: 2, statistics: { rssi: -60, rtt: 32.4, lwr: { repeaters: [], protocolDataRate: 3 } } },
     { id: 5, status: 'Asleep', isRouting: false, security: 'None', isSecure: false, statistics: { rssi: -84, lwr: { repeaters: [2], protocolDataRate: 2 } } },
   ];
@@ -1714,47 +1714,76 @@ test('silent devices networks: Z-Wave from Z-Wave JS UI over MQTT, without the Z
   assert.deepEqual([node(`${home}-5`).zwave.status, node(`${home}-5`).zwave.security, node(`${home}-5`).rssi], ['asleep', 'none', -84]);
   assert.deepEqual({ ...node(`${home}-1`).zwave.controller }, { home: '0xE1C2B3A4', region: 'EU', sdk: '7.21.4', firmware: '1.50', driver: '15.0.0' });
 
-  // The panel: the Z-Wave view shows for Z-Wave JS UI's MQTT devices, read over MQTT (any prefix)
-  const state = { loaded: true, modules: ['silent'], tabs: ['silent'], silent: { tracked: 3, ignored: 0, integrations: ['mqtt'], devices: [] } };
-  const p = panel(state, 'silent');
-  p._hass.config = { components: ['mqtt'] };
-  p._hass.callWS = async (msg) => (msg.type === 'config/device_registry/list' ? reg : state);
-  const subs = [];
-  const published = [];
-  let onMsg = null;
-  const send = (topic, payload) => onMsg?.({ topic, payload: JSON.stringify(payload) });
-  p._hass.callService = async (domain, service, data) => {
-    published.push([domain, service, data.topic, data.payload]);
-    if (data.topic.endsWith('/getInfo/set')) setImmediate(() => send(`zw2/_CLIENTS/${gw}/api/getInfo`, { success: true, result: info }));
-    if (data.topic.endsWith('/getNodes/set')) setImmediate(() => send(`zw2/_CLIENTS/${gw}/api/getNodes`, { success: true, result: nodes }));
+  // Z-Wave JS UI doesn't discover its controller as a device: named after its product
+  const bare = shZwaveGraph(networks, reg.filter((d) => d.id !== 'uc'), stats);
+  assert.equal(bare.nodes.find((n) => n.id === `${home}-1`).name, 'ZST39');
+
+  // The panel, over MQTT: `debug` is what mqtt/device/debug_info answers, `fail` makes getNodes fail
+  const open = async ({ debug, prefix, fail = false }) => {
+    const state = { loaded: true, modules: ['silent'], tabs: ['silent'], silent: { tracked: 3, ignored: 0, integrations: ['mqtt'], devices: [] } };
+    const p = panel(state, 'silent');
+    p._hass.config = { components: ['mqtt'] };
+    const asked = [];
+    p._hass.callWS = async (msg) => {
+      if (msg.type === 'config/device_registry/list') return reg;
+      if (msg.type === 'mqtt/device/debug_info') {
+        asked.push(msg.device_id);
+        if (!debug) throw new Error('unknown_command');
+        return debug;
+      }
+      return state;
+    };
+    const subs = [];
+    const published = [];
+    const handlers = [];
+    const send = (topic, payload) => {
+      for (const cb of handlers) cb({ topic, payload: JSON.stringify(payload) });
+    };
+    p._hass.callService = async (domain, service, data) => {
+      published.push([domain, service, data.topic, data.payload]);
+      if (data.topic.endsWith('/getInfo/set')) setImmediate(() => send(`${prefix}/_CLIENTS/${gw}/api/getInfo`, { success: true, result: info }));
+      if (data.topic.endsWith('/getNodes/set')) setImmediate(() => send(`${prefix}/_CLIENTS/${gw}/api/getNodes`, fail ? { success: false, message: 'Driver not ready' } : { success: true, result: nodes }));
+    };
+    p._hass.connection = {
+      subscribeMessage: async (cb, msg) => {
+        subs.push(msg.topic);
+        handlers.push(cb);
+        if (msg.topic === '+/_CLIENTS/+/status') setImmediate(() => send(`${prefix}/_CLIENTS/${gw}/status`, { value: true, time: 1 }));
+        return () => {};
+      },
+    };
+    p._render = () => {};
+    p._content();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.match(p._content(), /data-action="sl_view" data-view="zwave"/);
+    p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'sl_view', view: 'zwave' } } : null) } });
+    p._content();
+    for (let i = 0; i < 12; i++) await new Promise((resolve) => setImmediate(resolve));
+    return { p, subs, published, asked };
   };
-  p._hass.connection = {
-    subscribeMessage: async (cb, msg) => {
-      subs.push(msg);
-      onMsg = cb;
-      if (msg.topic.endsWith('/status')) setImmediate(() => send(`zw2/_CLIENTS/${gw}/status`, { value: true, time: 1 }));
-      return () => {};
-    },
-  };
-  p._render = () => {};
-  p._content();
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.match(p._content(), /data-action="sl_view" data-view="zwave"/);
-  p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'sl_view', view: 'zwave' } } : null) } });
-  p._content();
-  for (let i = 0; i < 10; i++) await new Promise((resolve) => setImmediate(resolve));
-  assert.deepEqual(subs.map((m) => [m.type, m.topic]), [
-    ['mqtt/subscribe', '+/_CLIENTS/+/api/getInfo'],
-    ['mqtt/subscribe', '+/_CLIENTS/+/api/getNodes'],
-    ['mqtt/subscribe', '+/_CLIENTS/+/status'],
-  ]);
-  assert.deepEqual(published, [
-    ['mqtt', 'publish', `zw2/_CLIENTS/${gw}/api/getInfo/set`, '{"args":[]}'],
-    ['mqtt', 'publish', `zw2/_CLIENTS/${gw}/api/getNodes/set`, '{"args":[]}'],
-  ]);
-  const html = p._content();
-  assert.match(html, /<svg class="nsvg" data-net="zwave"/);
-  assert.match(html, new RegExp(`data-node="${home}-5"`));
+  const asks = (prefix) => [
+    ['mqtt', 'publish', `${prefix}/_CLIENTS/${gw}/api/getInfo/set`, '{"args":[]}'],
+    ['mqtt', 'publish', `${prefix}/_CLIENTS/${gw}/api/getNodes/set`, '{"args":[]}'],
+  ];
+
+  // The gateway from the discovery's topics: any prefix, even of several levels, and no status needed (not retained)
+  const debug = { entities: [{ subscriptions: [{ topic: `home/zwave/_CLIENTS/${gw}/status` }, { topic: 'home/zwave/hall/plug/37/0/currentValue' }], discovery_data: { payload: {} } }] };
+  const a = await open({ debug, prefix: 'home/zwave' });
+  assert.deepEqual(a.asked, ['uc']);
+  assert.deepEqual(a.subs, [`home/zwave/_CLIENTS/${gw}/api/getInfo`, `home/zwave/_CLIENTS/${gw}/api/getNodes`]);
+  assert.deepEqual(a.published, asks('home/zwave'));
+  assert.match(a.p._content(), /<svg class="nsvg" data-net="zwave"/);
+  assert.match(a.p._content(), new RegExp(`data-node="${home}-5"`));
+
+  // Without the discovery's topics: the gateways from their retained status, under any one-level prefix
+  const b = await open({ prefix: 'zw2' });
+  assert.deepEqual(b.subs, ['+/_CLIENTS/+/api/getInfo', '+/_CLIENTS/+/api/getNodes', '+/_CLIENTS/+/status']);
+  assert.deepEqual(b.published, asks('zw2'));
+  assert.match(b.p._content(), /<svg class="nsvg" data-net="zwave"/);
+
+  // A gateway that can't answer (driver not ready): the error at once, without waiting
+  const c = await open({ debug, prefix: 'home/zwave', fail: true });
+  assert.equal(c.p._slMap.zwave.error, en.selector.panel.options.sl_zui_none);
 });
 
 test('silent devices networks: Z-Wave nodes carry what Z-Wave JS tells (status, security, rate, controller)', async () => {
