@@ -115,7 +115,7 @@ export var SH_ORPHANS_METHODS = {
     var label = kind.startsWith('ignore') ? this._t('orph_ignore') : warn ? this._t('orph_remove_anyway') : this._t('orph_remove');
     return `<div class="confirm" role="alertdialog"><div class="who"><div class="n">${shEsc(title)}</div>
         ${text ? `<div class="s">${shEsc(this._t(text))}</div>` : ''}${warn ? `<div class="s warn-text">${shEsc(warn)}</div>` : ''}</div>
-      ${this._button('orph_do', kind.startsWith('ignore') ? 'mdi:eye-off-outline' : 'mdi:delete-outline', label, { danger: !kind.startsWith('ignore') })}
+      ${this._button('orph_do', kind.startsWith('ignore') ? 'mdi:eye-off-outline' : 'mdi:delete-outline', label, { primary: true, danger: !kind.startsWith('ignore') })}
       ${this._button('orph_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
   },
 

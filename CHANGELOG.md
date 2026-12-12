@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.26.0 - 2026-12-10
+
+### Features
+- **Silent devices → Z-Wave network**: each node now shows what Z-Wave JS tells of it, as ha-zwave-card does — on hover and in its detail, its node id, status (alive, awake, asleep, dead), security class (S2 Access, S2 Auth, S2, S0 or *Not secure*), Long Range, Z-Wave Plus version, its last working route's data rate and its round trip time, and its battery; the sleeping nodes get a dashed ring on the map (in the legend) and are counted at the top (*3 asleep*). The controller shows its home id, RF region, SDK, firmware and the Z-Wave JS driver version. Read from the same `zwave_js/network_status` and node statistics as before, nothing more is asked of the radio.
+
+### Fixes
+- **Silent devices → network maps** (Zigbee, Z-Wave, Matter, Bluetooth): a node's tooltip no longer covers the node pointed at nor its name. It goes beside them (right, else left, below, above), clear of the node's shape and label together, and stays inside the map near its edges, on the side that covers the fewest other nodes.
+- **Cards, languages**: a card built before its language file was in (a masonry view, a cached view, a cold start of the app) is redrawn in its language once the file loads, even when it is not attached to the page yet; a language file that fails to load is fetched again (after 1, 2, 4, 8 then 16 s), and the language picked in Home Assistant is fetched at start-up with the page's.
+- **Panel buttons**: the buttons and the map tools now follow the ha-* cards' style — transparent with a thin outline, the accent on hover; only the main action of each block (Update, Update all, Commit and push, Save, the confirmation of a pop-up…) outlined in the accent with its icon in it, *danger* ones the same in red, the others neutral; rounded ends (18 px) as in the cards, the changes viewer's buttons too. Same size as before.
+- Folded top bar: the tab pills and the round buttons look as in the other ha-* panels — a thin grey outline at rest, the selected tab and the active button outlined in the accent (1.5 px) with the icon in the accent, without a tinted fill.
+
 ## 3.25.4 - 2026-12-10
 
 ### Fixes

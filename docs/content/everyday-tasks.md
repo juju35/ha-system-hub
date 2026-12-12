@@ -88,6 +88,9 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 2. Switch to **Zigbee network**, **Z-Wave network**, **Matter network** or **Bluetooth network**: silent devices show in red on their last link.
 3. **Ignore** a device you know is off, so it no longer counts.
 
+> [!TIP]
+> On **Z-Wave network**, point at a node for what Z-Wave JS knows of it: status (asleep battery devices have a dashed ring), security class, data rate, round trip and battery. Point at the controller for its home id, region, SDK, firmware and driver.
+
 > [!EXAMPLE]
 > The garage Zigbee sensor hasn't reported since yesterday. In **Zigbee network**, it shows in red, hanging from the hallway plug it used to talk through: move it closer, or check its battery.
 

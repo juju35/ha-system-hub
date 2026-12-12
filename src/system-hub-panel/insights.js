@@ -78,7 +78,7 @@ export var SH_INSIGHTS_METHODS = {
       <span class="s">${shEsc(this._t('mt_explain'))}</span>
       <label class="box"><input data-draft="mt_reason" type="text" maxlength="100" placeholder="${shEsc(this._t('mt_reason'))}" aria-label="${shEsc(this._t('mt_reason'))}" value="${shEsc(this._draft.mt_reason || '')}"></label>
       <div class="btabs" role="group">${chips}</div>
-      ${this._button('mt_go', 'mdi:account-wrench-outline', this._t('mt_go'), { busy: this._busy.mt_start })}${this._button('mt_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
+      ${this._button('mt_go', 'mdi:account-wrench-outline', this._t('mt_go'), { primary: true, busy: this._busy.mt_start })}${this._button('mt_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
   },
 
   async _mtCall(action, extra = {}) {
@@ -330,7 +330,7 @@ export var SH_INSIGHTS_METHODS = {
         var pill = this._inPill(this._t(c.latest ? 'fw_available' : 'fw_current'), tone);
         var more = c.entity_id ? ` data-more="${shEsc(c.entity_id)}"` : '';
         return `<div class="fwtile${c.entity_id ? ' link' : ''}"${more}><div class="fwhead"><span class="fwico ${tone}"><ha-icon icon="${SH_FW_NETWORKS[c.network] || 'mdi:chip'}"></ha-icon></span><span class="n">${shEsc(c.name)}</span></div>
-          <span class="s">${shEsc([this._fwWhere(c), c.model].filter(Boolean).join(' · '))}</span><span class="fwver">${version}</span><div class="fwfoot">${pill}${c.latest && c.entity_id ? this._button('fw_install', 'mdi:package-down', this._t('mk_install'), { data: { entity: c.entity_id }, busy: this._busy[`fw_install:${c.entity_id}`], disabled: Boolean(this._busy.fw_all) }) : ''}</div></div>`;
+          <span class="s">${shEsc([this._fwWhere(c), c.model].filter(Boolean).join(' · '))}</span><span class="fwver">${version}</span><div class="fwfoot">${pill}${c.latest && c.entity_id ? this._button('fw_install', 'mdi:package-down', this._t('mk_install'), { primary: true, data: { entity: c.entity_id }, busy: this._busy[`fw_install:${c.entity_id}`], disabled: Boolean(this._busy.fw_all) }) : ''}</div></div>`;
       })
       .join('');
     var running = Boolean(this._busy.fw_all);
@@ -338,12 +338,12 @@ export var SH_INSIGHTS_METHODS = {
       .map((u) => {
         var busy = u.installing || this._busy[`fw_install:${u.entity_id}`];
         var status = u.percentage !== null ? `<span class="mkpct">${Math.round(u.percentage)} %</span>` : '';
-        var end = `${status}${this._button('fw_install', 'mdi:package-down', this._t('mk_install'), { data: { entity: u.entity_id }, busy, disabled: running })}`;
+        var end = `${status}${this._button('fw_install', 'mdi:package-down', this._t('mk_install'), { primary: true, data: { entity: u.entity_id }, busy, disabled: running })}`;
         var sub = [this._fwWhere(u), u.battery ? this._t('fw_battery') : '', `${u.installed || '—'} → ${u.latest || '—'}`].filter(Boolean).join(' · ');
         return this._inRow(SH_FW_NETWORKS[u.network] || 'mdi:chip', shEsc(u.name), shEsc(sub), '', end).replace('<div class="item"', `<div class="item link" data-more="${shEsc(u.entity_id)}"`);
       })
       .join('');
-    var all = d.updates.length ? this._button('fw_all', 'mdi:package-down', `${this._t('install_all')} (${d.updates.length})`, { busy: running }) : '';
+    var all = d.updates.length ? this._button('fw_all', 'mdi:package-down', `${this._t('install_all')} (${d.updates.length})`, { primary: true, busy: running }) : '';
     var progress = this._fwRun ? `<span class="msg">${shEsc(this._t('fw_progress', { n: this._fwRun.done + 1, total: this._fwRun.total, name: this._fwRun.name }))}</span>` : '';
     var refresh = this._button('fw_refresh', 'mdi:refresh', this._t('refresh'), { quiet: true, busy: fw.busy });
     var coordCard = coords
@@ -491,7 +491,7 @@ export var SH_INSIGHTS_METHODS = {
         </div>
         <div class="actions">${this._message('rp')}<span class="grow"></span>
           ${this._button('rp_send', 'mdi:send-outline', this._t('rp_preview'), { quiet: true, busy: this._busy.rp_send })}
-          ${this._button('rp_save', 'mdi:content-save-outline', this._t('save'), { busy: this._busy.rp_save, disabled: !changed })}</div>
+          ${this._button('rp_save', 'mdi:content-save-outline', this._t('save'), { primary: true, busy: this._busy.rp_save, disabled: !changed })}</div>
       </div>
       <div class="rpprev"><div class="rpcap">${shEsc(this._t('rp_notif'))}</div>
         <div class="rpbubble"><div class="rpapp"><i></i>HOME ASSISTANT · ${shEsc(dayName(r.weekday).slice(0, 3))}. ${shEsc(r.time)}</div>
@@ -622,7 +622,7 @@ SystemHubPanel.STYLE += `
     ha-card.mtband .n { font-weight:500; color:#fff; }
     ha-card.mtband .s { color:rgba(255,255,255,.85); font-size:13px; }
     ha-card.mtband .act, ha-card.mtband .act ha-icon { color:#fff; }
-    ha-card.mtband .act { background:rgba(255,255,255,.16); box-shadow:none; }
+    ha-card.mtband .act { background:transparent; border-color:rgba(255,255,255,.6); box-shadow:none; }
     .mtform { flex-wrap:wrap; }
     .mtform .box { flex:1 1 200px; }
     .bclist { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:10px; background:var(--card-background-color, #fff); box-shadow:0 0 0 1px var(--divider-color); }

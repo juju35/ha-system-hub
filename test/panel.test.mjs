@@ -31,8 +31,8 @@ const context = {
   clearTimeout() {},
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shNetLayout };`, context);
-const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shNetLayout } = context.panel;
+vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shNetLayout, shTipPlace };`, context);
+const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shNetLayout, shTipPlace } = context.panel;
 
 // The strings as Home Assistant's localize returns them from the integration's English translations
 function localize(key, vars = {}) {
@@ -1685,6 +1685,85 @@ test('silent devices networks: Z-Wave from Z-Wave JS, each node under the last r
   assert.match(html, /last working route/);
   assert.match(html, /class="nn end silent" data-action="sl_pick" data-node="42-5"/);
   assert.match(p._slHover.tips.get('42-4'), /RSSI<\/span>-88 dBm[\s\S]*?Parent<\/span>Attic plug/);
+});
+
+test('silent devices networks: Z-Wave nodes carry what Z-Wave JS tells (status, security, rate, controller)', async () => {
+  const reg = [
+    { id: 'zc', name: 'Z-Stick', identifiers: [['zwave_js', '3824032301-1']] },
+    { id: 'za', name: 'Sensor', identifiers: [['zwave_js', '3824032301-4']] },
+    { id: 'zl', name: 'LR plug', identifiers: [['zwave_js', '3824032301-257']] },
+  ];
+  const status = {
+    home_id: 3824032301,
+    rf_region: 0,
+    sdk_version: '7.21.4',
+    firmware_version: '7.21.3',
+    client: { driver_version: '15.4.1' },
+    nodes: [
+      { node_id: 1, is_controller_node: true, is_routing: true, status: 4 },
+      { node_id: 4, is_routing: false, status: 1, is_secure: true, highest_security_class: 7, zwave_plus_version: 2 },
+      { node_id: 257, is_routing: false, status: 4, is_secure: false, highest_security_class: -1 },
+    ],
+  };
+  const stats = [
+    ['za', { rssi: -70, rtt: 34.6, lwr: { repeaters: [], protocol_data_rate: 2 } }],
+    ['zl', { rssi: -60, rtt: -1, lwr: { repeaters: [], protocol_data_rate: 4 } }],
+  ];
+  const graph = shZwaveGraph([status], reg, stats);
+  const zw = (id) => graph.nodes.find((n) => n.id === id).zwave;
+  assert.deepEqual({ ...zw('3824032301-1').controller }, { home: '0xE3EE1A2D', region: 'EU', sdk: '7.21.4', firmware: '7.21.3', driver: '15.4.1' });
+  assert.deepEqual([zw('3824032301-4').status, zw('3824032301-4').security, zw('3824032301-4').plus, zw('3824032301-4').rate, zw('3824032301-4').rtt, zw('3824032301-4').lr], ['asleep', 'S0', 2, '40 kbit/s', 35, false]);
+  assert.deepEqual([zw('3824032301-257').security, zw('3824032301-257').lr, zw('3824032301-257').rate, zw('3824032301-257').rtt], ['none', true, '100 kbit/s LR', null]);
+
+  // The panel: the asleep pill and ring, the facts in the tooltip and the detail
+  const state = { loaded: true, modules: ['silent'], tabs: ['silent'], silent: { tracked: 2, ignored: 0, integrations: ['zwave_js'], devices: [] } };
+  const p = panel(state, 'silent');
+  p._slReg = { devices: reg };
+  p._slMap = { zwave: { ...graph, loading: false, at: Date.now() } };
+  p._slView = 'zwave';
+  p._render = () => {};
+  const html = p._slNetwork('zwave');
+  assert.match(html, /sl_zw_n_asleep|1 asleep/);
+  assert.match(html, /class="nn end asleep" data-action="sl_pick" data-node="3824032301-4"/);
+  assert.match(p._slHover.tips.get('3824032301-4'), /S0[\s\S]*?40 kbit\/s[\s\S]*?35 ms/);
+  assert.match(p._slHover.tips.get('3824032301-1'), /0xE3EE1A2D[\s\S]*?EU[\s\S]*?7\.21\.4[\s\S]*?15\.4\.1/);
+  p._slSel = '3824032301-257';
+  assert.match(p._slNetwork('zwave'), /class="ndetail[^"]*"[\s\S]*?Long Range · 100 kbit\/s LR/);
+});
+
+test('network map tooltip: beside the node and its name, never over them, inside the map', () => {
+  const box = { w: 1000, h: 600 };
+  const tip = { w: 200, h: 180 };
+  const over = (n, at) => at.x < n.r && at.x + tip.w > n.l && at.y < n.b && at.y + tip.h > n.t;
+  const inside = (at) => at.x >= 8 && at.y >= 8 && at.x + tip.w <= box.w - 8 && at.y + tip.h <= box.h - 8;
+  // Room on the right: right of the label, centred on it
+  const mid = { l: 400, t: 300, r: 560, b: 330 };
+  assert.deepEqual({ ...shTipPlace(mid, tip, box) }, { x: 572, y: 225 });
+  // Near each edge and corner: another side, still clear of the node and inside the map
+  for (const n of [
+    { l: 760, t: 280, r: 990, b: 310 },
+    { l: 10, t: 10, r: 980, b: 40 },
+    { l: 10, t: 560, r: 980, b: 590 },
+    { l: 850, t: 520, r: 995, b: 595 },
+    { l: 5, t: 5, r: 120, b: 40 },
+  ]) {
+    const at = shTipPlace(n, tip, box);
+    assert.ok(!over(n, at), JSON.stringify([n, at]));
+    assert.ok(inside(at), JSON.stringify([n, at]));
+  }
+  // A controller's name centred under it, the tip bigger than the room under: right of it
+  const ctrl = { l: 480, t: 420, r: 620, b: 520 };
+  const at = shTipPlace(ctrl, { w: 260, h: 260 }, box);
+  assert.ok(at.x >= ctrl.r);
+  // A neighbour on the right: the side that covers no other node (left), not the first one
+  const n = { l: 400, t: 300, r: 500, b: 330 };
+  const right = { l: 530, t: 290, r: 650, b: 340 };
+  const left = { ...shTipPlace(n, tip, box, [right]) };
+  assert.ok(left.x + tip.w <= n.l, JSON.stringify(left));
+  // Neighbours all around but one corner free: the place that covers the fewest
+  const crowd = [right, { l: 150, t: 290, r: 380, b: 340 }, { l: 380, t: 360, r: 520, b: 400 }];
+  const free = { ...shTipPlace(n, tip, box, crowd) };
+  assert.equal(crowd.filter((o) => free.x < o.r && free.x + tip.w > o.l && free.y < o.b && free.y + tip.h > o.t).length, 0, JSON.stringify(free));
 });
 
 test('z-wave node statistics: read once, unsubscribed once even when more messages come', async () => {

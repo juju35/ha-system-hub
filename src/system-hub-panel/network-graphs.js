@@ -109,6 +109,32 @@ export function shMatterGraph(registry, diagnostics) {
   return { source: 'matter', nodes: [...hubs.values(), ...nodes], links: [] };
 }
 
+// Z-Wave JS node statuses (NodeStatus), its security classes (SecurityClass, the highest one a node was included
+// with), its RF regions (RFRegion) and its data rates (ProtocolDataRate), by their usual short names
+export var SH_ZW_STATUS = ['unknown', 'asleep', 'awake', 'dead', 'alive'];
+export var SH_ZW_SECURITY = { 2: 'S2 Access', 1: 'S2 Auth', 0: 'S2', 7: 'S0' };
+export var SH_ZW_REGIONS = { 0: 'EU', 1: 'US', 2: 'ANZ', 3: 'HK', 5: 'IN', 6: 'IL', 7: 'RU', 8: 'CN', 9: 'US LR', 10: 'US LR', 11: 'EU LR', 32: 'JP', 33: 'KR' };
+export var SH_ZW_RATES = { 1: '9.6 kbit/s', 2: '40 kbit/s', 3: '100 kbit/s', 4: '100 kbit/s LR' };
+
+// A Z-Wave node's security: its highest class's name, 'none' when it was included without security, else null
+export function shZwSecurity(z) {
+  var v = z?.highest_security_class;
+  if (v !== null && v !== undefined && SH_ZW_SECURITY[v]) return SH_ZW_SECURITY[v];
+  return z?.is_secure === false || v === -1 ? 'none' : null;
+}
+
+// A Z-Wave controller's facts: its home id in hex, its region, its SDK and firmware, the Z-Wave JS driver
+export function shZwController(net) {
+  var home = shNum(net?.home_id);
+  return {
+    home: home === null ? null : `0x${home.toString(16).toUpperCase().padStart(8, '0')}`,
+    region: SH_ZW_REGIONS[net?.rf_region] ?? null,
+    sdk: net?.sdk_version || null,
+    firmware: net?.firmware_version || null,
+    driver: net?.client?.driver_version || null,
+  };
+}
+
 // A Z-Wave network as Z-Wave JS gives it: the nodes of zwave_js/network_status (the controller, the always listening
 // nodes that route, the others) and each node's last working route (zwave_js node statistics: the repeaters from the
 // controller to it, as Home Assistant device ids); a node hangs from its last repeater, else from the controller, the
@@ -135,7 +161,9 @@ export function shZwaveGraph(networks, registry, stats) {
       var key = `${home}-${z.node_id}`;
       var device = ids.get(key) || null;
       // Its RSSI, else its last route's (Z-Wave JS reports 125 to 127 when it has no reading)
-      var rssi = [info.get(device)?.rssi, info.get(device)?.lwr?.rssi].map(shNum).find((v) => v !== null && v < 0) ?? null;
+      var st = info.get(device);
+      var rssi = [st?.rssi, st?.lwr?.rssi].map(shNum).find((v) => v !== null && v < 0) ?? null;
+      var rtt = shNum(st?.rtt);
       var node = {
         id: key,
         device_id: device,
@@ -147,6 +175,18 @@ export function shZwaveGraph(networks, registry, stats) {
         seen: null,
         parent: null,
         home,
+        // What Z-Wave JS tells of it: its node id, status, security, protocol, Z-Wave Plus version, its last working
+        // route's data rate and its round trip time (ms)
+        zwave: {
+          node: z.node_id,
+          status: SH_ZW_STATUS[z.status] || 'unknown',
+          security: z.is_controller_node ? null : shZwSecurity(z),
+          lr: z.node_id >= 256 || z.long_range === true,
+          plus: shNum(z.zwave_plus_version),
+          rate: SH_ZW_RATES[st?.lwr?.protocol_data_rate] || null,
+          rtt: rtt !== null && rtt >= 0 ? Math.round(rtt) : null,
+          controller: z.is_controller_node ? shZwController(net) : null,
+        },
       };
       nodes.push(node);
       if (device) byDevice.set(device, node);
@@ -545,4 +585,31 @@ export function shSpark(values) {
   var step = w / (points.length - 1);
   var d = points.map((v, i) => `${(i * step).toFixed(1)},${(30 - (Math.min(Math.max(v, 0), 100) * 30) / 100).toFixed(1)}`);
   return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${d.join(' ')}"/></svg>`;
+}
+
+// Where a map's tooltip goes so it never covers the node pointed at nor its name: `node` is the box of the node and
+// its label ({ l, t, r, b }), `tip` the tooltip's size ({ w, h }), `box` the map's ({ w, h }) and `others` the boxes of
+// the other nodes and names, all in the map's pixels. Beside the node (right, left, below, above; centred on it, else
+// aligned on one of its edges), the place that fits and covers the fewest other nodes, the first of them on a tie; when
+// none fits, the side with the most room, kept inside
+export function shTipPlace(node, tip, box, others = [], gap = 12, edge = 8) {
+  var clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+  var ys = [(node.t + node.b) / 2 - tip.h / 2, node.t, node.b - tip.h].map((y) => clamp(y, edge, box.h - tip.h - edge));
+  var xs = [(node.l + node.r) / 2 - tip.w / 2, node.l, node.r - tip.w].map((x) => clamp(x, edge, box.w - tip.w - edge));
+  var sides = [
+    { room: box.w - edge - (node.r + gap), need: tip.w, at: ys.map((y) => ({ x: node.r + gap, y })) },
+    { room: node.l - gap - edge, need: tip.w, at: ys.map((y) => ({ x: node.l - gap - tip.w, y })) },
+    { room: box.h - edge - (node.b + gap), need: tip.h, at: xs.map((x) => ({ x, y: node.b + gap })) },
+    { room: node.t - gap - edge, need: tip.h, at: xs.map((x) => ({ x, y: node.t - gap - tip.h })) },
+  ];
+  var covers = (at) => others.filter((o) => at.x < o.r && at.x + tip.w > o.l && at.y < o.b && at.y + tip.h > o.t).length;
+  var best = null;
+  for (var side of sides.filter((x) => x.room >= x.need)) {
+    for (var at of side.at) {
+      var n = covers(at);
+      if (!best || n < best.n) best = { at, n };
+    }
+  }
+  if (!best) best = { at: sides.reduce((a, b) => (b.room - b.need > a.room - a.need ? b : a)).at[0] };
+  return { x: Math.round(clamp(best.at.x, edge, Math.max(edge, box.w - tip.w - edge))), y: Math.round(clamp(best.at.y, edge, Math.max(edge, box.h - tip.h - edge))) };
 }

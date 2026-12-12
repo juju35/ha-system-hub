@@ -363,12 +363,13 @@ export class SystemHubDiffDialog extends HTMLElement {
       .d-msg input { flex: 1; min-width: 0; min-height: 40px; box-sizing: border-box; padding: 0 18px; border: 1px solid transparent; border-radius: 20px;
                      font: inherit; font-size: 14px; color: var(--primary-text-color); background: var(--sh-sec); outline: none; }
       .d-msg input:focus { border-color: color-mix(in srgb, var(--sh-accent) 55%, transparent); }
-      .d-btn { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; cursor: pointer;
-               font: inherit; font-size: 14px; font-weight: 500; color: var(--primary-text-color); background: var(--sh-sec); white-space: nowrap; }
-      .d-btn:hover { background: color-mix(in srgb, var(--sh-accent) 10%, var(--sh-sec)); }
+      .d-btn { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 15px; box-sizing: border-box; cursor: pointer;
+               border: 1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); border-radius: 20px;
+               font: inherit; font-size: 14px; font-weight: 500; color: var(--primary-text-color); background: transparent; white-space: nowrap; }
+      .d-btn:hover:not([disabled]) { background: color-mix(in srgb, var(--sh-accent) 8%, transparent); border-color: color-mix(in srgb, var(--sh-accent) 40%, transparent); }
       .d-btn[disabled] { cursor: default; opacity: .7; }
-      .d-btn.primary { color: color-mix(in srgb, var(--sh-accent) 75%, var(--primary-text-color)); background: color-mix(in srgb, var(--sh-accent) 16%, transparent); }
-      .d-btn.primary:hover { background: color-mix(in srgb, var(--sh-accent) 24%, transparent); }
+      .d-btn.primary { border-color: color-mix(in srgb, var(--sh-accent) 60%, transparent); color: color-mix(in srgb, var(--sh-accent) 40%, var(--primary-text-color)); }
+      .d-btn.primary ha-icon { color: var(--sh-accent); }
       .d-btn ha-icon { --mdc-icon-size: 18px; }
 
       @media (max-width: 719px) {

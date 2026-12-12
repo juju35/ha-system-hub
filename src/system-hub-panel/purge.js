@@ -206,7 +206,7 @@ export var SH_PURGE_METHODS = {
           <div class="pklist"><div class="pkth"><span></span><span>${shEsc(this._t('pk_name'))}</span><span>${shEsc(this._t('pk_content'))}</span><span class="pkmod">${shEsc(this._t('pk_modified'))}</span></div>${body}</div></div>
         ${pk.error ? `<div class="pkerr msg bad" role="alert">${shEsc(pk.error)}</div>` : ''}
         <div class="pkft"><div class="pkchips">${chips}</div>
-          ${this._button('pk_close', 'mdi:close', this._t('cancel'), { quiet: true })}${this._button('pk_apply', 'mdi:check', this._t('pk_use', { n: pk.selected.length }), { busy: this._busy.pk_apply })}</div></div>`;
+          ${this._button('pk_close', 'mdi:close', this._t('cancel'), { quiet: true })}${this._button('pk_apply', 'mdi:check', this._t('pk_use', { n: pk.selected.length }), { primary: true, busy: this._busy.pk_apply })}</div></div>`;
   },
 
   // The picker's buttons, and the tab's folder buttons

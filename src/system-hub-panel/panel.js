@@ -1,6 +1,6 @@
 // ── End of the folded top bar ──
 import { SH_AUTO_MAX, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shProject, shTabBase } from "./core.js";
-import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shNetBox, shNetForce, shNetTree, shSignal, shSpark, shTone, shZ2mGraph, shZhaGraph, shZwaveGraph } from "./network-graphs.js";
+import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shNetBox, shNetForce, shNetTree, shSignal, shSpark, shTipPlace, shTone, shZ2mGraph, shZhaGraph, shZwaveGraph } from "./network-graphs.js";
 import { SH_BUTTONS, SH_DEFAULT_SHORTCUTS, SH_HIDE_BAR_KEY, SH_SHORTCUTS } from "./diff-dialog.js";
 import { SH_BUCKETS, SH_COLORS, SH_ORPHANS_STYLE, SH_THRESHOLDS, SH_VIRTUAL_IF, shArea, shBuckets, shDiskPct, shDisks, shIface, shMount, shNiceMax, shPoints, shProcess, shRate, shRound } from "./monitor-helpers.js";
 import { systemHubPanelFold } from "./fold.js";
@@ -127,16 +127,19 @@ export class SystemHubPanel extends HTMLElement {
     .empty { padding:18px 14px; color:var(--secondary-text-color); display:flex; align-items:center; gap:10px; --mdc-icon-size:20px; }
     .empty.good ha-icon { color:var(--tone-text); }
     .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    .act { display:inline-flex; align-items:center; gap:6px; border:0; cursor:pointer; font:inherit; font-size:13px; font-weight:500;
-           padding:7px 12px; border-radius:8px; --mdc-icon-size:16px; color:var(--primary-color); text-decoration:none;
-           background:color-mix(in srgb, var(--primary-color) 14%, transparent); }
-    .act:hover:not([disabled]) { background:color-mix(in srgb, var(--primary-color) 22%, transparent); }
-    .act.quiet { color:var(--primary-text-color); background:var(--secondary-background-color, rgba(127,127,127,.12)); }
-    .act.sc { text-decoration:none; padding-inline:9px; }
+    /* Buttons as in the other ha-* cards: transparent with a 1 px outline (18 % of the text), the accent on hover (8 % fill,
+       40 % outline); the main action of a block (.primary) with a 60 % accent outline, its icon in the accent and its text
+       the accent mixed into the text; .danger the same in red. The padding is 1 px less for the outline. */
+    .act { display:inline-flex; align-items:center; gap:6px; cursor:pointer; font:inherit; font-size:13px; font-weight:500; box-sizing:border-box;
+           padding:6px 11px; border-radius:18px; --mdc-icon-size:16px; text-decoration:none; background:transparent; --act:var(--primary-color);
+           border:1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); color:var(--primary-text-color); }
+    .act.danger { --act:var(--error-color, #db4437); }
+    .act.primary, .act.danger { border-color:color-mix(in srgb, var(--act) 60%, transparent); color:color-mix(in srgb, var(--act) 40%, var(--primary-text-color)); }
+    .act.primary ha-icon, .act.danger ha-icon { color:var(--act); }
+    .act:hover:not([disabled]) { background:color-mix(in srgb, var(--act) 8%, transparent); border-color:color-mix(in srgb, var(--act) 40%, transparent); }
+    .act.sc { text-decoration:none; padding-inline:8px; }
     .act[disabled] { opacity:.5; cursor:default; }
     .act[aria-busy="true"] { opacity:.8; cursor:progress; }
-    .act.danger { color:var(--error-color, #db4437); background:color-mix(in srgb, var(--error-color, #db4437) 12%, transparent); }
-    .act.danger:hover:not([disabled]) { background:color-mix(in srgb, var(--error-color, #db4437) 20%, transparent); }
     .spin { animation:sh-spin 1s linear infinite; }
     .stgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; }
     .sttile { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:stretch; gap:8px; text-align:left; cursor:pointer;
@@ -286,7 +289,7 @@ export class SystemHubPanel extends HTMLElement {
     .stockform .box { flex:0 1 200px; min-width:140px; }
     .stockform .box.count { flex:0 1 110px; min-width:90px; }
     .warn-text { color:color-mix(in srgb, var(--tone-warn) 50%, var(--primary-text-color)) !important; }
-    .lhead .act { font-size:12px; padding:4px 10px; }
+    .lhead .act { font-size:12px; padding:3px 9px; }
     .mono { font-family:var(--code-font-family, monospace); font-size:15px; }
     .progress { padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
     .phead { display:flex; align-items:center; gap:10px; --mdc-icon-size:20px; color:var(--primary-color); }
@@ -414,9 +417,11 @@ export class SystemHubPanel extends HTMLElement {
                background:var(--card-background-color, #fff); --mdc-icon-size:18px; color:var(--secondary-text-color); }
     .nsearch input { flex:1; min-width:0; border:0; outline:none; background:none; font:inherit; font-size:14px; color:var(--primary-text-color); }
     .ntools { position:absolute; top:12px; right:12px; z-index:1; display:flex; flex-direction:column; gap:6px; }
-    .ntool { width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:8px; cursor:pointer; font:inherit; font-size:16px;
-             border:1px solid var(--divider-color, rgba(127,127,127,.3)); background:var(--card-background-color, #fff); color:var(--secondary-text-color); --mdc-icon-size:20px; }
-    .ntool.on { color:var(--primary-color); border-color:var(--primary-color); }
+    .ntool { width:36px; height:36px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; border-radius:8px; cursor:pointer;
+             font:inherit; font-size:16px; border:1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent);
+             background:var(--card-background-color, #fff); color:var(--secondary-text-color); --mdc-icon-size:20px; }
+    .ntool:hover { background:color-mix(in srgb, var(--primary-color) 8%, var(--card-background-color, #fff)); border-color:color-mix(in srgb, var(--primary-color) 40%, transparent); }
+    .ntool.on { color:var(--primary-color); border-color:color-mix(in srgb, var(--primary-color) 60%, transparent); }
     .ntool ha-icon[icon="mdi:loading"] { animation:sh-spin 1s linear infinite; }
     .nl { stroke:var(--disabled-text-color, #9e9e9e); stroke-width:1.5; fill:none; vector-effect:non-scaling-stroke; }
     .nl.end { stroke-dasharray:8 6; }
@@ -429,8 +434,9 @@ export class SystemHubPanel extends HTMLElement {
     .nn { cursor:pointer; } .nn circle, .nn rect { fill:#26a69a; stroke:var(--card-background-color, #fff); stroke-width:2; }
     .nn.coordinator rect, .nn.coordinator circle { fill:var(--primary-color); } .nn.thread rect { fill:#8e6fd6; } .nn.ip rect { fill:#f2a03d; }
     .nn.router circle { fill:#4fb3e0; } .nn.silent circle, .nn.silent rect { fill:var(--tone-bad); }
+    .nn.asleep .nring { stroke:var(--secondary-text-color); stroke-width:1.5; stroke-dasharray:3 3; }
     .nn .nring { fill:none; stroke:none; }
-    .nn.sel .nring, .nn.hit .nring { stroke:var(--primary-color); stroke-width:3; }
+    .nn.sel .nring, .nn.hit .nring { stroke:var(--primary-color); stroke-width:3; stroke-dasharray:none; }
     .nn text { font-size:16px; fill:var(--primary-text-color); pointer-events:none; paint-order:stroke;
                stroke:var(--card-background-color, #fff); stroke-width:4px; stroke-linejoin:round; }
     .nn text.sub { font-size:13px; fill:var(--secondary-text-color); }
@@ -451,6 +457,7 @@ export class SystemHubPanel extends HTMLElement {
     .nlegend .nd { width:11px; height:11px; border-radius:50%; background:#26a69a; }
     .nlegend .nd.sq { border-radius:3px; } .nlegend .nd.coordinator { background:var(--primary-color); } .nlegend .nd.thread { background:#8e6fd6; }
     .nlegend .nd.ip { background:#f2a03d; } .nlegend .nd.router { background:#4fb3e0; } .nlegend .nd.silent { background:var(--tone-bad); }
+    .nlegend .nd.asleep { background:none; border:1.5px dashed var(--secondary-text-color); box-sizing:border-box; }
     .nlegend .nlq { flex-basis:100%; justify-content:center; }
     .ntree { margin-top:12px; padding:4px 6px; }
     .ntoggle { display:flex; align-items:center; gap:6px; width:100%; border:0; background:none; font:inherit; font-size:14px; font-weight:500;
@@ -1174,7 +1181,7 @@ export class SystemHubPanel extends HTMLElement {
     var attrs = Object.entries(opts.data || {})
       .map(([k, v]) => ` data-${k}="${shEsc(v)}"`)
       .join('');
-    var cls = `act${opts.quiet ? ' quiet' : ''}${opts.danger ? ' danger' : ''}`;
+    var cls = `act${opts.primary ? ' primary' : ''}${opts.quiet ? ' quiet' : ''}${opts.danger ? ' danger' : ''}`;
     return `<button class="${cls}" data-action="${action}"${attrs}${busy || opts.disabled ? ' disabled' : ''}${busy ? ' aria-busy="true"' : ''}>
       <ha-icon${busy ? ' class="spin"' : ''} icon="${busy ? 'mdi:loading' : icon}"></ha-icon>${shEsc(label)}</button>`;
   }
@@ -1245,7 +1252,7 @@ export class SystemHubPanel extends HTMLElement {
     var sensors = this._state.system || [];
     if (!sensors.length) {
       return `${this._haControls()}<ha-card class="note">${shEsc(this._t('no_system'))}
-        <a class="act" href="/config/integrations/dashboard/add?domain=systemmonitor"><ha-icon icon="mdi:plus"></ha-icon>System Monitor</a></ha-card>`;
+        <a class="act primary" href="/config/integrations/dashboard/add?domain=systemmonitor"><ha-icon icon="mdi:plus"></ha-icon>System Monitor</a></ha-card>`;
     }
     var one = (key) => sensors.find((s) => s.key === key);
     var all = (key) => sensors.filter((s) => s.key === key);
@@ -1474,7 +1481,7 @@ export class SystemHubPanel extends HTMLElement {
         <div class="ha-dhead ${danger ? 'bad' : ''}"><ha-icon icon="${icon}"></ha-icon><span id="ha-dialog-title">${shEsc(this._t(`ha_${kind}_title`))}</span></div>
         <p>${shEsc(this._t(`ha_${kind}_text`))}</p>${status}
         <div class="actions"><span class="grow"></span>${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}
-          ${this._button(`ha_ok:${kind}`, icon, this._t(`ha_${kind}`), { danger, disabled: blocked })}</div></div>`;
+          ${this._button(`ha_ok:${kind}`, icon, this._t(`ha_${kind}`), { primary: true, danger, disabled: blocked })}</div></div>`;
   }
 
   async _haAction(action) {
@@ -1812,7 +1819,7 @@ export class SystemHubPanel extends HTMLElement {
     ].filter(Boolean);
     var confirm = this._confirm === 'install'
       ? `<div class="confirm" role="alertdialog">${shEsc(this._t('confirm_install'))}
-          ${this._button('marketplace_install_updates', 'mdi:package-down', this._t('install_all'))}
+          ${this._button('marketplace_install_updates', 'mdi:package-down', this._t('install_all'), { primary: true })}
           ${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`
       : '';
     var header = `<ha-card class="mkhead ${tone}"><div class="avatar"><ha-icon icon="${running ? 'mdi:archive-sync' : n ? 'mdi:archive-alert-outline' : 'mdi:archive-check-outline'}"></ha-icon></div>
@@ -1825,7 +1832,7 @@ export class SystemHubPanel extends HTMLElement {
         disabled: data.installing_updates,
         busy: running || this._busy.marketplace_check_updates,
       })}
-      ${n ? this._button('confirm_install', 'mdi:package-down', `${this._t(this._state.system_updates ? 'mk_update_marketplace' : 'install_all')} (${n})`, { disabled: running, busy: installing }) : ''}
+      ${n ? this._button('confirm_install', 'mdi:package-down', `${this._t(this._state.system_updates ? 'mk_update_marketplace' : 'install_all')} (${n})`, { primary: true, disabled: running, busy: installing }) : ''}
       <button class="act quiet mkgear" data-action="open_settings:marketplace" title="${shEsc(this._t('configure'))}" aria-label="${shEsc(this._t('configure'))}"><ha-icon icon="mdi:cog-outline"></ha-icon></button></div></ha-card>`;
     var cards = list.map((u) => this._mkCard(u)).join('');
     var failed = failedNames
@@ -2145,7 +2152,7 @@ export class SystemHubPanel extends HTMLElement {
       }
     }
     var networks = (await Promise.all([...homes.values()].map((device_id) => this._hass.callWS({ type: 'zwave_js/network_status', device_id }).catch(() => null))))
-      .map((s) => s?.controller)
+      .map((s) => s?.controller && { ...s.controller, client: s.client })
       .filter(Boolean);
     if (!networks.length) throw new Error('zwave_js/network_status');
     var graph = shZwaveGraph(networks, registry, []);
@@ -2205,6 +2212,34 @@ export class SystemHubPanel extends HTMLElement {
     return { coordinator: 'sl_role_coordinator', hub: 'sl_role_hub', router: 'sl_role_router', bridge: 'sl_role_bridge', end: 'sl_role_end' }[n?.role];
   }
 
+  // What Z-Wave JS tells of a node (as ha-zwave-card shows it): the controller's home id, region, SDK, firmware and
+  // driver; a node's id, status, security, protocol, Z-Wave Plus version, data rate, round trip and battery
+  _slZwFacts(n) {
+    var zw = n?.zwave;
+    if (!zw) return [];
+    var c = zw.controller;
+    if (c) {
+      return [
+        [this._t('sl_zw_home'), c.home],
+        [this._t('sl_zw_region'), c.region],
+        ['SDK', c.sdk],
+        [this._t('sl_zw_firmware'), c.firmware],
+        [this._t('sl_zw_driver'), c.driver],
+      ].filter(([, v]) => v);
+    }
+    var level = n.row?.battery ? n.row.level : null;
+    return [
+      [this._t('sl_zw_node'), zw.node],
+      [this._t('sl_zw_state'), zw.status !== 'unknown' ? this._t(`sl_zw_${zw.status}`) : ''],
+      [this._t('sl_zw_security'), zw.security === 'none' ? this._t('sl_zw_not_secure') : zw.security],
+      [this._t('sl_zw_protocol'), zw.lr ? 'Long Range' : ''],
+      ['Z-Wave Plus', zw.plus ? `v${zw.plus}` : ''],
+      [this._t('sl_zw_rate'), zw.rate],
+      [this._t('sl_zw_rtt'), zw.rtt !== null && zw.rtt !== undefined ? `${zw.rtt} ms` : ''],
+      [this._t('sl_zw_battery'), level !== null && level !== undefined ? `${level} %` : ''],
+    ].filter(([, v]) => v !== '' && v !== null && v !== undefined);
+  }
+
   // What a Bluetooth scanner does: its scan mode and its connection slots in use
   _slScanner(n) {
     var sc = n?.scanner;
@@ -2252,6 +2287,8 @@ export class SystemHubPanel extends HTMLElement {
     var counts = `<span class="pill good">${shEsc(this._t('sl_net_heard', { n: devices.length - silentCount }))}</span>
       <span class="pill ${silentCount ? 'warn' : 'good'}">${shEsc(this._t('sl_n_silent', { n: silentCount }))}</span>
       ${net === 'bluetooth' ? `<span class="pill info">${shEsc(this._t('sl_net_scanners', { n: nodes.filter((x) => x.scanner).length }))}</span><span class="pill">${shEsc(this._t('sl_net_unknown', { n: map.unknown ?? 0 }))}</span>` : `<span class="pill">${shEsc({ zha: 'ZHA', z2m: 'Zigbee2MQTT', zwave: 'Z-Wave JS' }[map.source] || 'Matter')}</span>`}`;
+    var asleep = net === 'zwave' ? devices.filter((x) => !x.silent && x.zwave?.status === 'asleep').length : 0;
+    if (asleep) counts += `<span class="pill">${shEsc(this._t('sl_zw_n_asleep', { n: asleep }))}</span>`;
     var hint = net === 'matter' || net === 'zwave' || net === 'bluetooth' ? `<span class="msg">${shEsc(this._t(`sl_net_${net}_hint`))}</span>` : '';
     var treeOpen = Boolean(this._slTreeOpen);
     var tree = `<ha-card class="ntree"><button class="ntoggle" data-action="sl_tree" aria-expanded="${treeOpen}">
@@ -2324,6 +2361,7 @@ export class SystemHubPanel extends HTMLElement {
           ['LQI', z.lqi ?? ''],
           ['RSSI', z.rssi !== null && z.rssi !== undefined ? `${z.rssi} dBm` : ''],
           [this._t('sl_net_parent'), parent && z.role !== 'hub' ? this._slName(parent) : ''],
+          ...this._slZwFacts(z),
           [this._t('sl_net_model'), z.maker],
           [this._t('sl_net_area'), z.area],
         ].filter(([, v]) => v !== '' && v !== null && v !== undefined);
@@ -2341,7 +2379,7 @@ export class SystemHubPanel extends HTMLElement {
       var r = size[y.role] || 9;
       var kind = y.role === 'hub' ? (y.hub === 'thread' ? 'thread' : 'ip') : y.role === 'bridge' ? 'router' : y.role;
       var hit = query && shown(y) ? ' hit' : '';
-      var cls = `nn ${kind}${y.silent ? ' silent' : ''}${y.id === sel ? ' sel' : ''}${hit}${fade(y)}`;
+      var cls = `nn ${kind}${y.silent ? ' silent' : ''}${!y.silent && y.zwave?.status === 'asleep' ? ' asleep' : ''}${y.id === sel ? ' sel' : ''}${hit}${fade(y)}`;
       var name = this._slName(y);
       var shape =
         y.role === 'coordinator' || y.role === 'hub'
@@ -2370,7 +2408,7 @@ export class SystemHubPanel extends HTMLElement {
     var key = (cls, label) => `<span><i class="nd ${cls}"></i>${shEsc(label)}</span>`;
     var bt = net === 'bluetooth';
     var legend = `<div class="nlegend">${net === 'matter' ? key('thread sq', 'Thread') + key('ip sq', this._t('sl_net_ip')) : key('coordinator sq', this._t(bt ? 'sl_role_hub_ha' : 'sl_role_coordinator'))}
-      ${key('router', this._t(bt ? 'sl_net_scan' : 'sl_role_router'))}${key('end', this._t(bt ? 'sl_role_device' : 'sl_role_end'))}${key('silent', this._t('sl_silent'))}
+      ${key('router', this._t(bt ? 'sl_net_scan' : 'sl_role_router'))}${key('end', this._t(bt ? 'sl_role_device' : 'sl_role_end'))}${key('silent', this._t('sl_silent'))}${net === 'zwave' ? key('asleep', this._t('sl_zw_asleep')) : ''}
       ${net === 'zigbee' || net === 'zwave' || bt ? `<span class="nlq">${shEsc(this._t(bt ? 'sl_net_bt_legend' : 'sl_net_legend'))}</span>` : ''}</div>`;
     return `<ha-card class="nmap">${search}${tools}<div class="ntip" hidden></div>
       <svg class="nsvg" data-net="${net}" viewBox="${box.map((v) => v.toFixed(1)).join(' ')}" role="img" aria-label="${shEsc(this._t('sl_net_map'))}">
@@ -2395,6 +2433,8 @@ export class SystemHubPanel extends HTMLElement {
     this._slBox = { net: svg.dataset.net, box: next };
     svg.setAttribute('viewBox', next.map((v) => v.toFixed(1)).join(' '));
     this._slFixZoom(svg);
+    // The nodes moved: the tooltip is placed again at the next pointer move
+    this._slHoverEnd(svg.closest('.nmap'));
   }
 
   // The map's units per screen pixel, given to the shapes and names (which keep their size) and to the arrows
@@ -2462,14 +2502,34 @@ export class SystemHubPanel extends HTMLElement {
     svg.classList.add('focusing');
     for (var el of svg.querySelectorAll('[data-node]')) el.classList.toggle('near', near.has(el.dataset.node));
     for (var line of svg.querySelectorAll('.nl[data-a]')) line.classList.toggle('near', line.dataset.a === id || line.dataset.b === id);
-    if (!tip) return;
+    // Placed once per node (it does not follow the pointer): beside the node and its name (their shape and label boxes
+    // together), never over them, over the fewest other nodes, kept inside the map
+    if (!tip || (!tip.hidden && tip.dataset.node === id)) return;
     tip.innerHTML = this._slHover.tips.get(id) || '';
     tip.hidden = false;
+    tip.dataset.node = id;
     var box = card.getBoundingClientRect();
-    var x = ev.clientX - box.left + 16;
-    var y = ev.clientY - box.top + 16;
-    tip.style.left = `${Math.min(x, box.width - tip.offsetWidth - 8)}px`;
-    tip.style.top = `${Math.min(y, box.height - tip.offsetHeight - 8)}px`;
+    var mine = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
+    var others = [];
+    for (var part of svg.querySelectorAll('[data-node]')) {
+      var pr = part.getBoundingClientRect();
+      // A name hidden when zoomed out has no box
+      if (!pr.width && !pr.height) continue;
+      var rel = { l: pr.left - box.left, t: pr.top - box.top, r: pr.right - box.left, b: pr.bottom - box.top };
+      if (part.dataset.node !== id) {
+        others.push(rel);
+        continue;
+      }
+      mine = { l: Math.min(mine.l, rel.l), t: Math.min(mine.t, rel.t), r: Math.max(mine.r, rel.r), b: Math.max(mine.b, rel.b) };
+    }
+    if (!Number.isFinite(mine.l)) {
+      var px = ev.clientX - box.left;
+      var py = ev.clientY - box.top;
+      mine = { l: px, t: py, r: px, b: py };
+    }
+    var at = shTipPlace(mine, { w: tip.offsetWidth, h: tip.offsetHeight }, { w: box.width, h: box.height }, others);
+    tip.style.left = `${at.x}px`;
+    tip.style.top = `${at.y}px`;
   }
 
   _slHoverEnd(card) {
@@ -2552,7 +2612,13 @@ export class SystemHubPanel extends HTMLElement {
         : '';
     var power = row?.battery ? (row.level === null || row.level === undefined ? this._t('sl_battery_unknown') : this._t('sl_battery', { n: row.level })) : '';
     var via = parent && n.role !== 'hub' ? this._t('sl_net_via', { name: this._slName(parent) }) + (shSignal(n) ? ` (${shSignal(n).text})` : '') : '';
-    var bits = [this._t(role), row?.area || n.area, this._slScanner(n), heard, via, n.connected ? this._t('sl_net_connected') : '', power].filter(Boolean).join(' · ');
+    var zw = n.zwave;
+    var zfacts = zw?.controller
+      ? this._slZwFacts(n).map(([k, v]) => `${k} ${v}`)
+      : zw
+        ? [this._t('sl_zw_node_n', { n: zw.node }), zw.status === 'asleep' || zw.status === 'awake' ? this._t(`sl_zw_${zw.status}`) : '', zw.security === 'none' ? this._t('sl_zw_not_secure') : zw.security, zw.lr ? 'Long Range' : '', zw.rate]
+        : [];
+    var bits = [this._t(role), row?.area || n.area, this._slScanner(n), heard, via, n.connected ? this._t('sl_net_connected') : '', power, ...zfacts].filter(Boolean).join(' · ');
     var open = n.device_id ? `<a class="act quiet" href="/config/devices/device/${encodeURIComponent(n.device_id)}"><ha-icon icon="mdi:open-in-new"></ha-icon>${shEsc(this._t('open_device'))}</a>` : '';
     var ignore = row ? this._button('sl_ignore', 'mdi:eye-off-outline', this._t('sl_ignore'), { quiet: true, data: { device: row.device_id, name: row.name }, busy: this._busy[`sl_ignore:${row.device_id}`] }) : '';
     return `<ha-card class="ndetail${n.silent ? ' silent' : ''}"><div class="who"><div class="n">${shEsc(this._slName(n))}</div><div class="s">${shEsc(bits)}</div></div>
@@ -2629,7 +2695,7 @@ export class SystemHubPanel extends HTMLElement {
     var actions = `<div class="actions">${bk.old && !bk.failed ? `<span class="msg warn-text">${shEsc(this._t('bk_old', { n: bk.max }))}</span>` : ''}${this._message('bk')}
       <span class="grow"></span>
       <a class="act quiet" href="/config/backup/settings"><ha-icon icon="mdi:cog-outline"></ha-icon>${shEsc(this._t('bk_settings'))}</a>
-      ${this._button('bk_now', 'mdi:content-save-outline', this._t('bk_now'), { busy: running || this._busy.bk_now })}</div>`;
+      ${this._button('bk_now', 'mdi:content-save-outline', this._t('bk_now'), { primary: true, busy: running || this._busy.bk_now })}</div>`;
     var agents = bk.agents
       .map(
         (a) => `<div class="item${a.failed ? ' warn' : ''}"><ha-icon icon="${a.failed ? 'mdi:alert-outline' : 'mdi:check-circle-outline'}"></ha-icon>
@@ -2803,7 +2869,7 @@ export class SystemHubPanel extends HTMLElement {
           ${this._button('db_purge', 'mdi:delete-clock-outline', this._t('db_purge'))}${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`
         : '';
     var picked = chosen.length
-      ? `<div class="dbpick"><div class="actions">${this._button('db_purge_confirm', 'mdi:delete-clock-outline', `${this._t('db_purge')} (${chosen.length})`, { busy: this._busy.db_purge })}</div>${purge}
+      ? `<div class="dbpick"><div class="actions">${this._button('db_purge_confirm', 'mdi:delete-clock-outline', `${this._t('db_purge')} (${chosen.length})`, { primary: true, busy: this._busy.db_purge })}</div>${purge}
         <div class="s">${shEsc(this._t('db_exclude'))}</div>
         <div class="dbyaml"><pre class="lgpre">${shEsc(this._dbYaml(chosen))}</pre>${this._button('db_copy', 'mdi:content-copy', this._t('db_copy'), { quiet: true })}</div></div>`
       : `<div class="item"><div class="who"><div class="s">${shEsc(this._t(top.length ? 'db_pick_hint' : 'db_none'))}</div></div></div>`;
@@ -2960,7 +3026,7 @@ export class SystemHubPanel extends HTMLElement {
     var plan = this._updPlan();
     var running = Boolean(this._busy.upd_all);
     var all = plan.count
-      ? this._button('upd_all_confirm', 'mdi:package-down', `${this._t('install_all')} (${plan.count})`, {
+      ? this._button('upd_all_confirm', 'mdi:package-down', `${this._t('install_all')} (${plan.count})`, { primary: true,
           busy: running,
           disabled: this._state.marketplace?.state === 'running' || this._state.marketplace?.installing_updates,
         })
@@ -2977,7 +3043,7 @@ export class SystemHubPanel extends HTMLElement {
               .filter(Boolean)
               .join(' '),
           )}
-          ${this._button('upd_all', 'mdi:package-down', this._t('install_all'))}
+          ${this._button('upd_all', 'mdi:package-down', this._t('install_all'), { primary: true })}
           ${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`
         : '';
     var now = this._updRunNow();
@@ -3058,10 +3124,10 @@ export class SystemHubPanel extends HTMLElement {
     var restart = { core: 'upd_restart_core', supervisor: 'upd_restart_supervisor', os: 'upd_restart_os' }[u.kind];
     var install = system
       ? this._confirm === `upd:${u.entity_id}`
-        ? `${this._button('upd_install', 'mdi:package-down', this._t('mk_install'), { data: { entity: u.entity_id, backup: backup && u.backup ? '1' : '' }, busy })}
+        ? `${this._button('upd_install', 'mdi:package-down', this._t('mk_install'), { primary: true, data: { entity: u.entity_id, backup: backup && u.backup ? '1' : '' }, busy })}
            ${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}`
-        : this._button('upd_confirm', 'mdi:package-down', this._t('mk_install'), { data: { entity: u.entity_id }, busy })
-      : this._button('mk_install', 'mdi:package-down', this._t('mk_install'), { data: { entity: u.entity_id }, busy, disabled: this._state.marketplace?.installing_updates });
+        : this._button('upd_confirm', 'mdi:package-down', this._t('mk_install'), { primary: true, data: { entity: u.entity_id }, busy })
+      : this._button('mk_install', 'mdi:package-down', this._t('mk_install'), { primary: true, data: { entity: u.entity_id }, busy, disabled: this._state.marketplace?.installing_updates });
     var notes = u.release_summary || this._mkNotes?.[`${u.entity_id}@${u.latest}`];
     var tone = change === 'major' ? 'bad' : change === 'minor' ? 'warn' : 'good';
     // Core: the breaking changes of the release that concern this instance; another update: a "breaking" in its notes
@@ -3280,7 +3346,7 @@ export class SystemHubPanel extends HTMLElement {
   _battStockForm() {
     return `<div class="stockform"><label class="box"><input data-draft="stock_type" placeholder="${shEsc(this._t('stock_type'))}" value="${shEsc(this._draft.stock_type || '')}"></label>
       <label class="box count"><input data-draft="stock_count" type="number" min="0" max="999" placeholder="${shEsc(this._t('stock_count'))}" value="${shEsc(this._draft.stock_count ?? '')}"></label>
-      ${this._button('set_stock', 'mdi:content-save-outline', this._t('save'))}${this._button('stock_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
+      ${this._button('set_stock', 'mdi:content-save-outline', this._t('save'), { primary: true })}${this._button('stock_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
   }
 
   // Every battery as a CSV file, downloaded by the browser (as the Battery Monitor card)
@@ -3489,7 +3555,7 @@ export class SystemHubPanel extends HTMLElement {
     return `${picker}<div class="tiles">${tiles.join('')}</div>
       <ha-card class="block"><div class="actions"><label class="box"><input data-draft="message" placeholder="${shEsc(this._t('message'))}" value="${shEsc(this._draft.message || '')}"></label>
         ${data.ai_task ? this._button('git_sync_generate_message', 'mdi:creation-outline', this._t('generate'), { quiet: true }) : ''}</div>
-        <div class="actions">${this._button('git_sync_commit_push', 'mdi:source-commit-end', this._entityName('button', 'git_sync_commit_push'))}
+        <div class="actions">${this._button('git_sync_commit_push', 'mdi:source-commit-end', this._entityName('button', 'git_sync_commit_push'), { primary: true })}
         ${this._button('git_sync_diff', 'mdi:file-compare', this._t('diff'), { quiet: true, disabled: !data.changed && !data.ahead })}
         ${this._button('git_sync_pull', 'mdi:source-pull', this._serviceName('git_sync_pull'), { quiet: true })}
         ${this._button('git_sync_export_dashboards', 'mdi:export', this._entityName('button', 'git_sync_export_dashboards'), { quiet: true })}
@@ -3519,7 +3585,7 @@ export class SystemHubPanel extends HTMLElement {
         changed || this._busy.save
           ? `<div class="savebar" role="region" aria-label="${shEsc(this._t('unsaved'))}"><span class="grow">${shEsc(this._t('unsaved'))}</span>
           ${this._button('discard', 'mdi:undo', this._t('discard'), { quiet: true, disabled: this._busy.save })}
-          ${this._button('save', 'mdi:content-save-outline', this._t('save'))}</div>`
+          ${this._button('save', 'mdi:content-save-outline', this._t('save'), { primary: true })}</div>`
           : ''
       }
       <div class="actions">${this._message('save')}</div>`;
@@ -3848,7 +3914,7 @@ export class SystemHubPanel extends HTMLElement {
     var data = this._state.automations || {};
     if (!data.available) {
       return `${this._aiSection()}<ha-card class="note">${shEsc(this._t('auto_not_found'))}
-        <a class="act" href="/config/integrations/dashboard/add?domain=automation_monitor"><ha-icon icon="mdi:plus"></ha-icon>Automation Monitor</a></ha-card>`;
+        <a class="act primary" href="/config/integrations/dashboard/add?domain=automation_monitor"><ha-icon icon="mdi:plus"></ha-icon>Automation Monitor</a></ha-card>`;
     }
     var failures = data.failures || [];
     var linked = data.linked || [];
@@ -3873,7 +3939,7 @@ export class SystemHubPanel extends HTMLElement {
       var entity = all ? '' : this._confirm.slice('auto_clear:'.length);
       var name = failures.find((f) => f.entity_id === entity)?.name || entity;
       confirm = `<div class="confirm" role="alertdialog">${shEsc(all ? this._t('auto_confirm_clear_all') : this._t('auto_confirm_clear', { name }))}
-        ${this._button(all ? 'auto_clear_all_ok' : 'auto_clear_ok', 'mdi:notification-clear-all', this._t(all ? 'auto_clear_all' : 'auto_clear'), { data: { entity }, danger: true })}
+        ${this._button(all ? 'auto_clear_all_ok' : 'auto_clear_ok', 'mdi:notification-clear-all', this._t(all ? 'auto_clear_all' : 'auto_clear'), { primary: true, data: { entity }, danger: true })}
         ${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
     }
     var both = data.failed_na && data.linked_na;

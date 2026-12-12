@@ -1044,34 +1044,49 @@ def mock_matter():
 def mock_zwave():
     """A Z-Wave network: the stick, four plugs (one routed through another), their sensors; the back door dead.
 
-    Returns the device registry entries, what zwave_js/network_status answers and each node's statistics.
+    The battery sensors asleep, each node with its security class, data rate and round trip, the stick with its
+    region, SDK, firmware and driver. Returns the device registry entries, what zwave_js/network_status answers and
+    each node's statistics.
     """
     nodes = [
-        # node id, name, routes, RSSI, last working route (repeaters), alive
-        (1, "Z-Wave stick", True, None, None, True),
-        (2, "Entrance plug", True, -58, [], True),
-        (3, "Office plug", True, -66, [], True),
-        (4, "Attic plug", True, -79, ["z3"], True),
-        (5, "Porch light", True, -71, ["z2"], True),
-        (6, "Office motion", False, -63, ["z3"], True),
-        (7, "Attic thermostat", False, -86, ["z3", "z4"], True),
-        (8, "Back door", False, -82, ["z2"], False),
-        (9, "Entrance keypad", False, -61, ["z2"], True),
-        (10, "Porch sensor", False, -74, ["z2", "z5"], True),
+        # node id, name, routes, RSSI, last working route (repeaters), status (1 asleep, 3 dead, 4 alive),
+        # security class (2 S2 Access, 1 S2 Auth, 0 S2, 7 S0, -1 none), data rate (1 9.6k, 2 40k, 3 100k), RTT
+        (1, "Z-Wave stick", True, None, None, 4, None, None, None),
+        (2, "Entrance plug", True, -58, [], 4, 1, 3, 18),
+        (3, "Office plug", True, -66, [], 4, 1, 3, 24),
+        (4, "Attic plug", True, -79, ["z3"], 4, 0, 3, 61),
+        (5, "Porch light", True, -71, ["z2"], 4, -1, 2, 47),
+        (6, "Office motion", False, -63, ["z3"], 1, 1, 3, 35),
+        (7, "Attic thermostat", False, -86, ["z3", "z4"], 1, 7, 2, 112),
+        (8, "Back door", False, -82, ["z2"], 3, 1, 1, None),
+        (9, "Entrance keypad", False, -61, ["z2"], 4, 2, 3, 29),
+        (10, "Porch sensor", False, -74, ["z2", "z5"], 1, 0, 2, 58),
     ]
     registry = [{"id": f"z{n}", "name": name, "identifiers": [["zwave_js", f"3901-{n}"]]} for n, name, *_ in nodes]
     status = {
+        "client": {"state": "connected", "driver_version": "15.4.1"},
         "controller": {
             "home_id": 3901,
+            "rf_region": 0,
+            "sdk_version": "7.21.4",
+            "firmware_version": "7.21.4",
             "nodes": [
-                {"node_id": n, "is_controller_node": n == 1, "is_routing": routing, "status": 4 if up else 3}
-                for n, _, routing, _, _, up in nodes
+                {
+                    "node_id": n,
+                    "is_controller_node": n == 1,
+                    "is_routing": routing,
+                    "status": st,
+                    "is_secure": sec is not None and sec >= 0,
+                    "highest_security_class": sec,
+                    "zwave_plus_version": None if n == 1 else 2,
+                }
+                for n, _, routing, _, _, st, sec, _, _ in nodes
             ],
-        }
+        },
     }
     stats = {
-        f"z{n}": {"rssi": rssi, "lwr": {"repeaters": route, "rssi": rssi}}
-        for n, _, _, rssi, route, _ in nodes
+        f"z{n}": {"rssi": rssi, "rtt": rtt, "lwr": {"repeaters": route, "rssi": rssi, "protocol_data_rate": rate}}
+        for n, _, _, rssi, route, _, _, rate, rtt in nodes
         if route is not None
     }
     return registry, status, stats
