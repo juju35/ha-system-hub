@@ -116,6 +116,67 @@ export var SH_ZW_SECURITY = { 2: 'S2 Access', 1: 'S2 Auth', 0: 'S2', 7: 'S0' };
 export var SH_ZW_REGIONS = { 0: 'EU', 1: 'US', 2: 'ANZ', 3: 'HK', 5: 'IN', 6: 'IL', 7: 'RU', 8: 'CN', 9: 'US LR', 10: 'US LR', 11: 'EU LR', 32: 'JP', 33: 'KR' };
 export var SH_ZW_RATES = { 1: '9.6 kbit/s', 2: '40 kbit/s', 3: '100 kbit/s', 4: '100 kbit/s LR' };
 
+// Z-Wave JS UI over MQTT (without the Z-Wave integration): its discovery identifier of a node,
+// `zwavejs2mqtt_0x<home id in hex>_node<node id>`, and its security classes (SecurityClass names)
+export var SH_ZUI_UID = /^zwavejs2mqtt_0x([0-9a-f]+)_node(\d+)$/i;
+export var SH_ZUI_SECURITY = { S2_AccessControl: 2, S2_Authenticated: 1, S2_Unauthenticated: 0, S0_Legacy: 7, None: -1 };
+
+// A Z-Wave node's "<home id>-<node id>" from a device identifier: Z-Wave JS's, or Z-Wave JS UI's MQTT discovery one
+export function shZwKey(dom, id) {
+  var m = dom === 'zwave_js' && /^(\d+)-(\d+)$/.exec(String(id));
+  if (m) return `${m[1]}-${m[2]}`;
+  m = dom === 'mqtt' && SH_ZUI_UID.exec(String(id));
+  return m ? `${Number.parseInt(m[1], 16)}-${m[2]}` : null;
+}
+
+// Z-Wave JS UI's gateways (their getInfo and getNodes answers over MQTT) in the shape of zwave_js/network_status, and
+// each node's statistics with its routes' repeaters as Home Assistant device ids, as shZwaveGraph reads them
+export function shZuiNetworks(gateways, registry) {
+  var ids = new Map();
+  for (var d of registry || []) {
+    if (d.disabled_by) continue;
+    for (var [dom, id] of d.identifiers || []) {
+      var k = dom === 'mqtt' && shZwKey(dom, id);
+      if (k) ids.set(k, d.id);
+    }
+  }
+  var networks = [];
+  var stats = [];
+  for (var g of gateways || []) {
+    var home = g?.info?.homeid;
+    if (home === null || home === undefined || !Array.isArray(g.nodes)) continue;
+    var list = g.nodes.filter((n) => n && typeof n.id === 'number');
+    var ctrl = list.find((n) => n.isControllerNode) || null;
+    var dev = (n) => ids.get(`${home}-${n}`) || null;
+    var route = (r) => r && { repeaters: (r.repeaters || []).map(dev).filter(Boolean), protocol_data_rate: r.protocolDataRate, rssi: r.rssi };
+    networks.push({
+      home_id: home,
+      sdk_version: ctrl?.sdkVersion ?? null,
+      firmware_version: ctrl?.firmwareVersion ?? null,
+      rf_region: ctrl?.RFRegion,
+      client: { driver_version: g.info.zwaveVersion ?? null },
+      nodes: list.map((n) => ({
+        node_id: n.id,
+        // Its name in Z-Wave JS UI, else the controller's product (not a discovered device)
+        name: n.name || (n.isControllerNode ? n.productLabel : '') || '',
+        status: Math.max(0, SH_ZW_STATUS.indexOf(String(n.status ?? '').toLowerCase())),
+        is_controller_node: !!n.isControllerNode,
+        is_routing: !!n.isRouting,
+        highest_security_class: SH_ZUI_SECURITY[n.security] ?? null,
+        is_secure: typeof n.isSecure === 'boolean' ? n.isSecure : undefined,
+        zwave_plus_version: n.zwavePlusVersion ?? null,
+        long_range: n.protocol === 1,
+      })),
+    });
+    for (var n of list) {
+      var device = !n.isControllerNode && dev(n.id);
+      var st = n.statistics;
+      if (device && st) stats.push([device, { rssi: st.rssi, rtt: st.rtt, lwr: route(st.lwr), nlwr: route(st.nlwr) }]);
+    }
+  }
+  return { networks, stats };
+}
+
 // A Z-Wave node's security: its highest class's name, 'none' when it was included without security, else null
 export function shZwSecurity(z) {
   var v = z?.highest_security_class;
@@ -144,9 +205,10 @@ export function shZwaveGraph(networks, registry, stats) {
   var names = new Map();
   for (var dev of registry || []) {
     for (var [dom, id] of dev.identifiers || []) {
-      var m = dom === 'zwave_js' && /^(\d+)-(\d+)$/.exec(String(id));
-      if (m && !dev.disabled_by) {
-        ids.set(`${m[1]}-${m[2]}`, dev.id);
+      // Z-Wave JS's device first, when Z-Wave JS UI's MQTT discovery also names the node
+      var zk = shZwKey(dom, id);
+      if (zk && !dev.disabled_by && (dom === 'zwave_js' || !ids.has(zk))) {
+        ids.set(zk, dev.id);
         names.set(dev.id, dev.name_by_user || dev.name || '');
       }
     }
@@ -167,7 +229,7 @@ export function shZwaveGraph(networks, registry, stats) {
       var node = {
         id: key,
         device_id: device,
-        name: names.get(device) || `Node ${z.node_id}`,
+        name: names.get(device) || z.name || `Node ${z.node_id}`,
         role: z.is_controller_node ? 'coordinator' : z.is_routing ? 'router' : 'end',
         lqi: null,
         rssi,

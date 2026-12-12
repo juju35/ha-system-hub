@@ -1844,6 +1844,7 @@
         "sl_net_scanning": "Zigbee2MQTT prehľadáva svoju sieť, môže to trvať minútu až dve…",
         "sl_net_failed": "Sieť sa nepodarilo načítať: {error}",
         "sl_net_timeout": "Zigbee2MQTT neodpovedal na {topic}.",
+        "sl_zui_none": "Žiadna brána Z-Wave JS UI neodpovedala cez MQTT: skontrolujte jej bránu MQTT a zisťovanie Home Assistant.",
         "sl_net_heard": "Počuté: {n}",
         "sl_net_only": "Len nemé",
         "sl_net_matter_hint": "Matter neposkytuje tabuľku susedov: každé zariadenie je pod svojou sieťou (Thread, Wi-Fi, Ethernet), najprv routery, zariadenia mosta pod ním.",

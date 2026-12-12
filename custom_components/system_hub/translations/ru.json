@@ -1844,6 +1844,7 @@
         "sl_net_scanning": "Zigbee2MQTT сканирует свою сеть, это может занять минуту-две…",
         "sl_net_failed": "Не удалось прочитать сеть: {error}",
         "sl_net_timeout": "Zigbee2MQTT не ответил на {topic}.",
+        "sl_zui_none": "Ни один шлюз Z-Wave JS UI не ответил по MQTT: проверьте его MQTT-шлюз и обнаружение Home Assistant.",
         "sl_net_heard": "Слышно: {n}",
         "sl_net_only": "Только молчащие",
         "sl_net_matter_hint": "Matter не даёт таблицу соседей: каждое устройство показано под своей сетью (Thread, Wi-Fi, Ethernet), сначала роутеры, устройства моста под ним.",

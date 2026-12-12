@@ -1844,6 +1844,7 @@
         "sl_net_scanning": "Zigbee2MQTT scanne son réseau, cela peut prendre une à deux minutes…",
         "sl_net_failed": "Lecture du réseau impossible : {error}",
         "sl_net_timeout": "Zigbee2MQTT n'a pas répondu sur {topic}.",
+        "sl_zui_none": "Aucune passerelle Z-Wave JS UI n'a répondu par MQTT : vérifiez sa passerelle MQTT et sa découverte Home Assistant.",
         "sl_net_heard": "{n} entendus",
         "sl_net_only": "Muets seuls",
         "sl_net_matter_hint": "Matter ne donne pas de table de voisins : chaque appareil est rangé sous son réseau (Thread, Wi-Fi, Ethernet), les routeurs d'abord, les appareils d'un pont sous lui.",
