@@ -417,6 +417,30 @@ test('updates tab: Update all, the Marketplace first and Home Assistant itself l
   );
 });
 
+test('updates tab: an update its integration cannot install is shown without Install and left out of Update all (#197)', async () => {
+  const sys = (entity_id, installable) => ({ entity_id, kind: 'device', title: entity_id, installed: '1', latest: '2', backup: false, installable });
+  const state = {
+    loaded: true,
+    modules: ['marketplace'],
+    tabs: ['marketplace'],
+    marketplace: { state: 'idle', list: [], backup_before_install: false },
+    system_updates: { available: [sys('update.plug', true), sys('update.pi_hole_core_update_available', false)], up_to_date: {} },
+  };
+  const p = panel(state, 'marketplace');
+  const html = p._content();
+  // Still listed with its versions, but no Install button
+  assert.match(html, /Device · update\.pi_hole_core_update_available/);
+  assert.doesNotMatch(html, /data-action="upd_confirm" data-entity="update\.pi_hole_core_update_available"/);
+  assert.match(html, /data-action="upd_confirm" data-entity="update\.plug"/);
+  assert.match(html, /Update all \(1\)/);
+  p._render = () => {};
+  const calls = [];
+  p._hass.callService = async (domain, service, data) => calls.push(`${domain}.${service} ${data.entity_id}`);
+  p._hass.callWS = async () => state;
+  await p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'upd_all' } } : null) } });
+  assert.deepEqual(calls, ['update.install update.plug']);
+});
+
 test('marketplace tab: the progress of a check running', () => {
   const started = new Date(Date.now() - 40000).toISOString();
   const html = panel(

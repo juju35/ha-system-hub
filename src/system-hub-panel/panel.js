@@ -3061,7 +3061,8 @@ export class SystemHubPanel extends HTMLElement {
   // add-ons, the devices and services, the Supervisor, then Home Assistant itself last as it restarts: Core, or OS when
   // Core is up to date (both would need two restarts, so OS is left for afterwards)
   _updPlan() {
-    var available = this._state.system_updates?.available || [];
+    // Only the updates Home Assistant can install (an entity without the INSTALL feature only reports a version)
+    var available = (this._state.system_updates?.available || []).filter((u) => u.installable !== false);
     var repos = (this._state.marketplace?.list || []).map((u) => u.entity_id);
     var of = (kind) => available.filter((u) => u.kind === kind);
     var core = of('core');
@@ -3122,8 +3123,11 @@ export class SystemHubPanel extends HTMLElement {
     var status = live.pct !== null ? `<span class="mkpct">${live.pct} %</span>` : queued ? `<span class="mkpct muted">${shEsc(this._t('mk_queued'))}</span>` : '';
     var bar = busy && !queued ? `<div class="pbar mkbar${live.pct === null ? ' busy' : ''}" aria-hidden="true"><span style="width:${live.pct ?? 30}%"></span></div>` : '';
     var restart = { core: 'upd_restart_core', supervisor: 'upd_restart_supervisor', os: 'upd_restart_os' }[u.kind];
-    var install = system
-      ? this._confirm === `upd:${u.entity_id}`
+    // An update its integration can't install (Pi-hole's only report a version): versions and notes, no button
+    var install = system && u.installable === false
+      ? ''
+      : system
+        ? this._confirm === `upd:${u.entity_id}`
         ? `${this._button('upd_install', 'mdi:package-down', this._t('mk_install'), { primary: true, data: { entity: u.entity_id, backup: backup && u.backup ? '1' : '' }, busy })}
            ${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}`
         : this._button('upd_confirm', 'mdi:package-down', this._t('mk_install'), { primary: true, data: { entity: u.entity_id }, busy })

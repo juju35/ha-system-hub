@@ -300,6 +300,8 @@ HASSIO_KINDS = {
 }
 # Their order in the Updates tab, then the add-ons, then the devices and services
 UPDATE_KIND_ORDER = ("core", "supervisor", "os", "addon", "device")
+# UpdateEntityFeature.INSTALL: the integration can install the update (Pi-hole's only report one)
+UPDATE_FEATURE_INSTALL = 1
 # UpdateEntityFeature.BACKUP: the update can make a backup first
 UPDATE_FEATURE_BACKUP = 8
 # Repositories of the Marketplace or of HACS: the Updates tab lists them with the Marketplace
@@ -342,6 +344,8 @@ def _system_updates(hass: HomeAssistant) -> dict[str, Any]:
                 **_update(entry.entity_id, state),
                 "kind": kind,
                 "backup": bool(features & UPDATE_FEATURE_BACKUP),
+                # Without it, update.install fails: no Install button, left out of Update all
+                "installable": bool(features & UPDATE_FEATURE_INSTALL),
                 # The integration of the update, whose logo stands in for a picture it doesn't have (device firmware)
                 "integration": entry.platform,
             }
