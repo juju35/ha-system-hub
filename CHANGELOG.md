@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.27.1 - 2026-12-12
+
+### Fixes
+- **Updates**: an update entity its integration can't install (no *Install* feature, such as Pi-hole's) no longer gets an *Install* button nor stops *Update all*: its card shows the versions and the release notes only, and *Update all* skips it (#197).
+
 ## 3.27.0 - 2026-12-12
 
 ### Features

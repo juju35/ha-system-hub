@@ -488,7 +488,9 @@ async def test_system_updates_for_the_panel(hass: HomeAssistant) -> None:
 
     registry = er.async_get(hass)
     entities = (
-        ("zha", "lamp", "Lamp", "on", 0),
+        ("zha", "lamp", "Lamp", "on", 1),
+        # Pi-hole only reports a new version: no INSTALL feature (#197)
+        ("pi_hole", "core", "Pi-hole Core", "on", 0),
         ("hassio", "mosquitto_version_latest", "Mosquitto broker", "on", 9),
         ("hassio", "home_assistant_os_version_latest", "Home Assistant Operating System", "on", 9),
         ("hassio", "home_assistant_core_version_latest", "Home Assistant Core", "on", 9),
@@ -512,7 +514,9 @@ async def test_system_updates_for_the_panel(hass: HomeAssistant) -> None:
         ("os", "Home Assistant Operating System"),
         ("addon", "Mosquitto broker"),
         ("device", "Lamp"),
+        ("device", "Pi-hole Core"),
     ]
+    assert [u["installable"] for u in result["available"]] == [True, True, True, True, False]
     assert result["available"][0]["backup"] is True
     assert result["available"][3]["backup"] is False
     # Its integration, whose logo stands in for the picture the firmware has not
