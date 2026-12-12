@@ -1844,6 +1844,7 @@
         "sl_net_scanning": "Zigbee2MQTT skanuje swoją sieć, może to potrwać minutę lub dwie…",
         "sl_net_failed": "Nie udało się odczytać sieci: {error}",
         "sl_net_timeout": "Zigbee2MQTT nie odpowiedział na {topic}.",
+        "sl_zui_none": "Żadna bramka Z-Wave JS UI nie odpowiedziała przez MQTT: sprawdź jej bramkę MQTT i wykrywanie Home Assistant.",
         "sl_net_heard": "Słyszane: {n}",
         "sl_net_only": "Tylko nieme",
         "sl_net_matter_hint": "Matter nie podaje tablicy sąsiadów: każde urządzenie jest pod swoją siecią (Thread, Wi-Fi, Ethernet), najpierw routery, urządzenia mostka pod nim.",

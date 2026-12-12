@@ -91,6 +91,9 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 > [!TIP]
 > On **Z-Wave network**, point at a node for what Z-Wave JS knows of it: status (asleep battery devices have a dashed ring), security class, data rate, round trip and battery. Point at the controller for its home id, region, SDK, firmware and driver.
 
+> [!NOTE]
+> Z-Wave JS UI in MQTT mode, without the Z-Wave integration, works too: turn on its **Home Assistant discovery** and keep its MQTT gateway's API on (the default). The **Z-Wave network** view then reads its nodes over MQTT, whatever its MQTT prefix.
+
 > [!EXAMPLE]
 > The garage Zigbee sensor hasn't reported since yesterday. In **Zigbee network**, it shows in red, hanging from the hallway plug it used to talk through: move it closer, or check its battery.
 

@@ -1844,6 +1844,7 @@
         "sl_net_scanning": "O Zigbee2MQTT está escaneando a rede, pode levar um ou dois minutos…",
         "sl_net_failed": "Não foi possível ler a rede: {error}",
         "sl_net_timeout": "O Zigbee2MQTT não respondeu em {topic}.",
+        "sl_zui_none": "Nenhum gateway do Z-Wave JS UI respondeu via MQTT: verifique o gateway MQTT e a descoberta do Home Assistant.",
         "sl_net_heard": "{n} ouvidos",
         "sl_net_only": "Só silenciosos",
         "sl_net_matter_hint": "O Matter não fornece tabela de vizinhos: cada dispositivo fica sob sua rede (Thread, Wi-Fi, Ethernet), primeiro os roteadores, os dispositivos de uma ponte abaixo dela.",

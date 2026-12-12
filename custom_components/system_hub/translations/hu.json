@@ -1844,6 +1844,7 @@
         "sl_net_scanning": "A Zigbee2MQTT átvizsgálja a hálózatát, ez egy-két percig tarthat…",
         "sl_net_failed": "A hálózat nem olvasható: {error}",
         "sl_net_timeout": "A Zigbee2MQTT nem válaszolt ezen: {topic}.",
+        "sl_zui_none": "Egyetlen Z-Wave JS UI átjáró sem válaszolt MQTT-n: ellenőrizd az MQTT átjárót és a Home Assistant felderítést.",
         "sl_net_heard": "{n} hallott",
         "sl_net_only": "Csak némák",
         "sl_net_matter_hint": "A Matter nem ad szomszédtáblát: minden eszköz a hálózata alatt jelenik meg (Thread, Wi-Fi, Ethernet), előbb a routerek, egy híd eszközei alatta.",

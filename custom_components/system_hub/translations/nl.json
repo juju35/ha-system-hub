@@ -1844,6 +1844,7 @@
         "sl_net_scanning": "Zigbee2MQTT scant zijn netwerk, dit kan een à twee minuten duren…",
         "sl_net_failed": "Netwerk kon niet worden gelezen: {error}",
         "sl_net_timeout": "Zigbee2MQTT antwoordde niet op {topic}.",
+        "sl_zui_none": "Geen Z-Wave JS UI-gateway antwoordde via MQTT: controleer de MQTT-gateway en de Home Assistant-detectie.",
         "sl_net_heard": "{n} gehoord",
         "sl_net_only": "Alleen stille",
         "sl_net_matter_hint": "Matter geeft geen burentabel: elk apparaat staat onder zijn netwerk (Thread, wifi, ethernet), routers eerst, de apparaten van een bridge eronder.",

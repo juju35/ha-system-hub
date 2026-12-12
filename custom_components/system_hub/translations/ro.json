@@ -1844,6 +1844,7 @@
         "sl_net_scanning": "Zigbee2MQTT își scanează rețeaua, poate dura un minut sau două…",
         "sl_net_failed": "Rețeaua nu a putut fi citită: {error}",
         "sl_net_timeout": "Zigbee2MQTT nu a răspuns pe {topic}.",
+        "sl_zui_none": "Niciun gateway Z-Wave JS UI nu a răspuns prin MQTT: verifică gateway-ul MQTT și descoperirea Home Assistant.",
         "sl_net_heard": "{n} auzite",
         "sl_net_only": "Doar cele mute",
         "sl_net_matter_hint": "Matter nu oferă tabel de vecini: fiecare dispozitiv apare sub rețeaua sa (Thread, Wi-Fi, Ethernet), întâi routerele, dispozitivele unei punți sub ea.",
