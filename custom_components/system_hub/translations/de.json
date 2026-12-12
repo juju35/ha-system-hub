@@ -1844,6 +1844,7 @@
         "sl_net_scanning": "Zigbee2MQTT scannt sein Netz, das kann ein bis zwei Minuten dauern…",
         "sl_net_failed": "Netz konnte nicht gelesen werden: {error}",
         "sl_net_timeout": "Zigbee2MQTT hat auf {topic} nicht geantwortet.",
+        "sl_zui_none": "Kein Z-Wave JS UI-Gateway hat über MQTT geantwortet: Prüfe sein MQTT-Gateway und seine Home Assistant-Erkennung.",
         "sl_net_heard": "{n} gehört",
         "sl_net_only": "Nur stumme",
         "sl_net_matter_hint": "Matter liefert keine Nachbartabelle: Jedes Gerät steht unter seinem Netz (Thread, WLAN, Ethernet), Router zuerst, die Geräte einer Bridge darunter.",

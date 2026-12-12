@@ -1844,6 +1844,7 @@
         "sl_net_scanning": "Zigbee2MQTT skenē savu tīklu, tas var aizņemt minūti vai divas…",
         "sl_net_failed": "Neizdevās nolasīt tīklu: {error}",
         "sl_net_timeout": "Zigbee2MQTT neatbildēja uz {topic}.",
+        "sl_zui_none": "Neviena Z-Wave JS UI vārteja neatbildēja caur MQTT: pārbaudiet tās MQTT vārteju un Home Assistant atklāšanu.",
         "sl_net_heard": "Dzirdēti: {n}",
         "sl_net_only": "Tikai klusējošās",
         "sl_net_matter_hint": "Matter nesniedz kaimiņu tabulu: katra ierīce ir zem sava tīkla (Thread, Wi-Fi, Ethernet), vispirms maršrutētāji, tilta ierīces zem tā.",

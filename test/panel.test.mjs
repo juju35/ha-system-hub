@@ -31,8 +31,8 @@ const context = {
   clearTimeout() {},
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shNetLayout, shTipPlace };`, context);
-const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shNetLayout, shTipPlace } = context.panel;
+vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shNetLayout, shTipPlace };`, context);
+const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shNetLayout, shTipPlace } = context.panel;
 
 // The strings as Home Assistant's localize returns them from the integration's English translations
 function localize(key, vars = {}) {
@@ -1685,6 +1685,76 @@ test('silent devices networks: Z-Wave from Z-Wave JS, each node under the last r
   assert.match(html, /last working route/);
   assert.match(html, /class="nn end silent" data-action="sl_pick" data-node="42-5"/);
   assert.match(p._slHover.tips.get('42-4'), /RSSI<\/span>-88 dBm[\s\S]*?Parent<\/span>Attic plug/);
+});
+
+test('silent devices networks: Z-Wave from Z-Wave JS UI over MQTT, without the Z-Wave integration', async () => {
+  const hex = 'e1c2b3a4';
+  const home = Number.parseInt(hex, 16);
+  const uid = (n) => ['mqtt', `zwavejs2mqtt_0x${hex}_node${n}`];
+  const reg = [
+    { id: 'uc', name: 'Z-Stick', identifiers: [uid(1)] },
+    { id: 'ur', name: 'Hall plug', identifiers: [uid(2)] },
+    { id: 'ue', name: 'Door sensor', identifiers: [uid(5)] },
+    { id: 'zb', name: 'Zigbee plug', identifiers: [['mqtt', 'zigbee2mqtt_0x00124b']] },
+  ];
+  const gw = 'ZWAVE_GATEWAY-zui';
+  const nodes = [
+    { id: 1, isControllerNode: true, status: 'Alive', sdkVersion: '7.21.4', firmwareVersion: '1.50', RFRegion: 0 },
+    { id: 2, status: 'Alive', isRouting: true, security: 'S2_Authenticated', zwavePlusVersion: 2, statistics: { rssi: -60, rtt: 32.4, lwr: { repeaters: [], protocolDataRate: 3 } } },
+    { id: 5, status: 'Asleep', isRouting: false, security: 'None', isSecure: false, statistics: { rssi: -84, lwr: { repeaters: [2], protocolDataRate: 2 } } },
+  ];
+  const info = { homeid: home, controllerId: 1, zwaveVersion: '15.0.0' };
+  const { networks, stats } = shZuiNetworks([{ info, nodes }], reg);
+  const graph = shZwaveGraph(networks, reg, stats);
+  const node = (id) => graph.nodes.find((n) => n.id === id);
+  assert.deepEqual([node(`${home}-1`).role, node(`${home}-2`).role, node(`${home}-5`).role], ['coordinator', 'router', 'end']);
+  assert.equal(node(`${home}-5`).parent, `${home}-2`);
+  assert.equal(node(`${home}-5`).name, 'Door sensor');
+  assert.deepEqual([node(`${home}-2`).zwave.security, node(`${home}-2`).zwave.rate, node(`${home}-2`).zwave.rtt], ['S2 Auth', '100 kbit/s', 32]);
+  assert.deepEqual([node(`${home}-5`).zwave.status, node(`${home}-5`).zwave.security, node(`${home}-5`).rssi], ['asleep', 'none', -84]);
+  assert.deepEqual({ ...node(`${home}-1`).zwave.controller }, { home: '0xE1C2B3A4', region: 'EU', sdk: '7.21.4', firmware: '1.50', driver: '15.0.0' });
+
+  // The panel: the Z-Wave view shows for Z-Wave JS UI's MQTT devices, read over MQTT (any prefix)
+  const state = { loaded: true, modules: ['silent'], tabs: ['silent'], silent: { tracked: 3, ignored: 0, integrations: ['mqtt'], devices: [] } };
+  const p = panel(state, 'silent');
+  p._hass.config = { components: ['mqtt'] };
+  p._hass.callWS = async (msg) => (msg.type === 'config/device_registry/list' ? reg : state);
+  const subs = [];
+  const published = [];
+  let onMsg = null;
+  const send = (topic, payload) => onMsg?.({ topic, payload: JSON.stringify(payload) });
+  p._hass.callService = async (domain, service, data) => {
+    published.push([domain, service, data.topic, data.payload]);
+    if (data.topic.endsWith('/getInfo/set')) setImmediate(() => send(`zw2/_CLIENTS/${gw}/api/getInfo`, { success: true, result: info }));
+    if (data.topic.endsWith('/getNodes/set')) setImmediate(() => send(`zw2/_CLIENTS/${gw}/api/getNodes`, { success: true, result: nodes }));
+  };
+  p._hass.connection = {
+    subscribeMessage: async (cb, msg) => {
+      subs.push(msg);
+      onMsg = cb;
+      if (msg.topic.endsWith('/status')) setImmediate(() => send(`zw2/_CLIENTS/${gw}/status`, { value: true, time: 1 }));
+      return () => {};
+    },
+  };
+  p._render = () => {};
+  p._content();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.match(p._content(), /data-action="sl_view" data-view="zwave"/);
+  p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'sl_view', view: 'zwave' } } : null) } });
+  p._content();
+  for (let i = 0; i < 10; i++) await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(subs.map((m) => [m.type, m.topic]), [
+    ['mqtt/subscribe', '+/_CLIENTS/+/api/getInfo'],
+    ['mqtt/subscribe', '+/_CLIENTS/+/api/getNodes'],
+    ['mqtt/subscribe', '+/_CLIENTS/+/status'],
+  ]);
+  assert.deepEqual(published, [
+    ['mqtt', 'publish', `zw2/_CLIENTS/${gw}/api/getInfo/set`, '{"args":[]}'],
+    ['mqtt', 'publish', `zw2/_CLIENTS/${gw}/api/getNodes/set`, '{"args":[]}'],
+  ]);
+  const html = p._content();
+  assert.match(html, /<svg class="nsvg" data-net="zwave"/);
+  assert.match(html, new RegExp(`data-node="${home}-5"`));
 });
 
 test('silent devices networks: Z-Wave nodes carry what Z-Wave JS tells (status, security, rate, controller)', async () => {

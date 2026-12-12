@@ -1844,6 +1844,7 @@
         "sl_net_scanning": "Zigbee2MQTT scanner sit netværk, det kan tage et par minutter…",
         "sl_net_failed": "Netværket kunne ikke læses: {error}",
         "sl_net_timeout": "Zigbee2MQTT svarede ikke på {topic}.",
+        "sl_zui_none": "Ingen Z-Wave JS UI-gateway svarede via MQTT: tjek dens MQTT-gateway og Home Assistant-registrering.",
         "sl_net_heard": "{n} hørt",
         "sl_net_only": "Kun tavse",
         "sl_net_matter_hint": "Matter giver ingen nabotabel: hver enhed vises under sit netværk (Thread, Wi-Fi, Ethernet), routere først, en bros enheder under den.",

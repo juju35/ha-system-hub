@@ -1844,6 +1844,7 @@
         "sl_net_scanning": "Zigbee2MQTT pregleduje svoje omrežje, to lahko traja minuto ali dve…",
         "sl_net_failed": "Omrežja ni bilo mogoče prebrati: {error}",
         "sl_net_timeout": "Zigbee2MQTT se ni odzval na {topic}.",
+        "sl_zui_none": "Noben prehod Z-Wave JS UI se ni odzval prek MQTT: preverite njegov prehod MQTT in odkrivanje Home Assistant.",
         "sl_net_heard": "Slišanih: {n}",
         "sl_net_only": "Samo nemi",
         "sl_net_matter_hint": "Matter ne daje tabele sosedov: vsaka naprava je pod svojim omrežjem (Thread, Wi-Fi, Ethernet), najprej usmerjevalniki, naprave mostu pod njim.",
