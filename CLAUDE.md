@@ -46,6 +46,9 @@ carries the new version, updated together in one commit:
 2. `custom_components/system_hub/manifest.json` → `"version": "X.Y.Z"`.
 3. `custom_components/system_hub/const.py` → `VERSION: Final = "X.Y.Z"`.
 4. `src/system-hub-panel/core.js` → `SYSTEM_HUB_PANEL_VERSION = 'X.Y.Z'`.
+- The cards (`src/*-card/core.js`) carry **no version of their own**: their `*_VERSION` constant is the `"__VERSION__"`
+  placeholder, replaced by the manifest's version when the release is built (`scripts/split-frontend.mjs`); the
+  `Version consistency` check fails on a card that hardcodes one.
 - Bump rule: `fix` → patch, `feat` → minor, breaking change → major.
 - **Bump only when what users install changes** (shipped code, translations, assets of the
   release). CI, workflows, tests, screenshots, README, lint config, CLAUDE.md: no bump, no
