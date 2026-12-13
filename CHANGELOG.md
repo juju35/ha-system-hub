@@ -3,7 +3,7 @@
 ## 3.28.2 - 2026-12-13
 
 ### Fixes
-- **Cards**: the version each card logs in the browser console is the release's again, as the panel's (it read 3.15.3 since that release): the cards take the integration's version when the release is built, and a check stops a card that hardcodes its own (#205).
+- **Cards**: the version each card logs in the browser console is the release's again, as the panel's (it had been stuck at 3.15.3): the cards take the integration's version when the release is built, and a check stops a card that hardcodes its own (#205).
 
 ## 3.28.1 - 2026-12-13
 

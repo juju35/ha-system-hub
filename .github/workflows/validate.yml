@@ -37,7 +37,7 @@ jobs:
           grep -q "VERSION: Final = \"$VERSION\"" custom_components/system_hub/const.py || { echo "::error file=custom_components/system_hub/const.py::version $VERSION not found in custom_components/system_hub/const.py"; exit 1; }
           grep -q "SYSTEM_HUB_PANEL_VERSION = '$VERSION'" src/system-hub-panel/core.js || { echo "::error file=src/system-hub-panel/core.js::version $VERSION not found in SYSTEM_HUB_PANEL_VERSION"; exit 1; }
           # The cards carry no version of their own: their "__VERSION__" placeholder becomes the release's at the split
-          if grep -nE "VERSION = ['\"][0-9]+\.[0-9]+\.[0-9]+" src/*-card/*.js; then echo "::error::a card hardcodes its version: use the \"__VERSION__\" placeholder"; exit 1; fi
+          if grep -rnE --include='*.js' "VERSION[[:space:]]*=[[:space:]]*['\"][0-9]+\.[0-9]+\.[0-9]+" src/*-card/; then echo "::error::a card hardcodes its version: use the \"__VERSION__\" placeholder"; exit 1; fi
           grep -q "^## $VERSION " CHANGELOG.md || { echo "::error file=CHANGELOG.md::no '## $VERSION' entry in CHANGELOG.md"; exit 1; }
           echo "Version $VERSION everywhere"
 
