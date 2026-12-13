@@ -161,8 +161,16 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 ## Update device firmware
 
-1. Open **Devices → Silent devices → Firmware**: the coordinators and every device with a new firmware.
+1. Open **Devices → Silent devices → Firmware**: first the coordinators and border routers (a radio stick and the coordinator running on it are one tile), then every device with a new firmware.
 2. Click **Update all**: one device at a time, each install waited for before the next (Zigbee2MQTT's included), battery ones last, so the network is never flooded.
 
 > [!EXAMPLE]
 > Six Zigbee plugs and two remotes have a new firmware: **Update all (8)** updates the plugs one after the other, then the remotes, with *Installing 2 of 8: Hallway plug* shown meanwhile.
+
+Below, **Firmware of every device** lists all the devices of your networks with their firmware version, even those with nothing to install. Filter it by network. Each one says where it stands: *Update available*, *Up to date*, *No OTA update*, or *Not checked* — its integration knows of no newer firmware for it.
+
+> [!EXAMPLE]
+> Your ZHA bulbs all show *Not checked*: ZHA has no firmware to compare them with. Add an OTA provider (or images in `otau_directory`) and they show *Up to date* or *Update available*.
+
+> [!TIP]
+> *Not checked* depends on the Zigbee integration, named on each device: on ZHA, add an OTA provider; on Zigbee2MQTT, check from its OTA page or set `ota: update_check_interval`; on deCONZ, update from Phoscon. See [Silent devices](https://github.com/juju35/ha-system-hub#silent-devices) in the README.
