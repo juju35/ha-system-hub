@@ -9,7 +9,7 @@ export default {
   no_batteries: 'Nenašla sa žiadna batéria',
   not_loaded: 'System Hub nie je nastavený',
   low: 'Slabá',
-  fine: 'V poriadku',
+  ok: 'OK',
   unavailable: 'Nedostupná',
   notify_now: 'Upozorniť teraz',
   notify_sent: 'Upozornenie odoslané',

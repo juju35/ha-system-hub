@@ -9,7 +9,7 @@ export default {
   no_batteries: 'Батареї не знайдено',
   not_loaded: 'System Hub не налаштовано',
   low: 'Розряджена',
-  fine: 'У порядку',
+  ok: 'OK',
   unavailable: 'Недоступна',
   notify_now: 'Сповістити зараз',
   notify_sent: 'Сповіщення надіслано',

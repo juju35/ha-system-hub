@@ -9,7 +9,7 @@ export default {
   no_batteries: 'Nav atrasta neviena baterija',
   not_loaded: 'System Hub nav iestatīts',
   low: 'Izlādēta',
-  fine: 'Kārtībā',
+  ok: 'OK',
   unavailable: 'Nav pieejama',
   notify_now: 'Paziņot tagad',
   notify_sent: 'Paziņojums nosūtīts',

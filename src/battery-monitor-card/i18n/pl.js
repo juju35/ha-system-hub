@@ -9,7 +9,7 @@ export default {
   no_batteries: 'Nie znaleziono żadnej baterii',
   not_loaded: 'System Hub nie jest skonfigurowany',
   low: 'Słaba',
-  fine: 'W porządku',
+  ok: 'OK',
   unavailable: 'Niedostępna',
   notify_now: 'Powiadom teraz',
   notify_sent: 'Powiadomienie wysłane',

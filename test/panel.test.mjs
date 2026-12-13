@@ -279,7 +279,7 @@ test('batteries tab: what to replace, and the fine batteries hidden when asked',
   assert.match(panel(state, 'batteries')._content(), /class="brow ok" data-more="sensor.c"/);
 });
 
-// #202: a battery without a level (Tado X binary sensor `off`, a "normal" state) is fine, not "Low" nor 0 %
+// #202: a battery without a level (Tado X binary sensor `off`, a "normal" state) reads "OK", not "Low" nor 0 %
 test('batteries tab: a battery without a level follows what the integration worked out', () => {
   const state = {
     loaded: true,
@@ -298,8 +298,8 @@ test('batteries tab: a battery without a level follows what the integration work
   };
   const p = panel(state, 'batteries');
   const row = (id) => new RegExp(`<button class="brow ([^"]*)" data-more="${id.replace('.', '\\.')}"[^>]*>[\\s\\S]*?<span class="lvl">([^<]*)<`).exec(p._content()).slice(1);
-  assert.deepEqual(row('binary_sensor.tado_battery'), ['ok', 'Fine']);
-  assert.deepEqual(row('sensor.tado_enum'), ['ok', 'Fine']);
+  assert.deepEqual(row('binary_sensor.tado_battery'), ['ok', 'OK']);
+  assert.deepEqual(row('sensor.tado_enum'), ['ok', 'OK']);
   assert.deepEqual(row('binary_sensor.smoke'), ['warn', 'Low batteries']);
   assert.deepEqual(row('sensor.door'), ['warn', '8 %']);
   const groups = JSON.parse(JSON.stringify(p._battGroups(state.batteries.batteries, 'level').map((g) => [g.key, g.items.map((x) => x.b.name)])));

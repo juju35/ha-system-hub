@@ -1577,7 +1577,7 @@
         "cells_many": "{n} batterijen",
         "to_replace": "Te vervangen",
         "batt_fine": "In orde",
-        "batt_fine_one": "In orde",
+        "batt_ok_one": "OK",
         "nothing_to_replace": "Niets te vervangen",
         "next_replacement": "Volgende vervanging",
         "hours": "{n} u",

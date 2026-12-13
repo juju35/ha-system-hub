@@ -9,7 +9,7 @@ export default {
   no_batteries: 'Inga batterier hittades',
   not_loaded: 'System Hub är inte konfigurerat',
   low: 'Lågt',
-  fine: 'Bra',
+  ok: 'OK',
   unavailable: 'Otillgängligt',
   notify_now: 'Avisera nu',
   notify_sent: 'Avisering skickad',

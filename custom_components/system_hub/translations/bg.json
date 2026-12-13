@@ -1577,7 +1577,7 @@
         "cells_many": "{n} батерии",
         "to_replace": "За смяна",
         "batt_fine": "Наред",
-        "batt_fine_one": "Наред",
+        "batt_ok_one": "OK",
         "nothing_to_replace": "Няма нищо за смяна",
         "next_replacement": "Следваща смяна",
         "hours": "{n} ч",

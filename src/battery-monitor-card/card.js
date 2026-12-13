@@ -389,7 +389,7 @@ export class BatteryMonitorCard extends HTMLElement {
     // replacement is an alert.
     const kind = `${b.unavailable || b.due ? 'alert' : b.low ? 'warn' : 'ok'}${b.unavailable ? ' na' : ''}${b.due ? ' due' : ''}`;
     // Without a level (a binary sensor, a "normal" / "low" state): what the integration worked out, never a level of 0
-    const value = b.unavailable ? this._t('unavailable') : b.level != null ? `${b.level} %` : this._t(b.low ? 'low' : 'fine');
+    const value = b.unavailable ? this._t('unavailable') : b.level != null ? `${b.level} %` : this._t(b.low ? 'low' : 'ok');
     const since = b.below_since ? this._since(b.below_since, b.unavailable ? 'since_unavailable' : 'since') : null;
     // Replacement forecast from the measured drain: shown once the threshold is less than two months away.
     const forecast =

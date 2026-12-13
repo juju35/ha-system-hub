@@ -453,7 +453,7 @@ test('only_low hides the batteries in good shape', () => {
   assert.ok(html(card).includes('Leak'));
 });
 
-// #202: a battery without a level (Tado X binary sensor `off`, a "normal" state) is fine, not "Low"
+// #202: a battery without a level (Tado X binary sensor `off`, a "normal" state) reads "OK", not "Low"
 test('a battery without a level shows what the integration worked out', () => {
   const card = makeCard();
   const batteries = [
@@ -463,7 +463,7 @@ test('a battery without a level shows what the integration worked out', () => {
   ];
   card.hass = hassWith(registry(), { [SENSOR]: { state: '2', attributes: { batteries } } });
   const row = (id) => new RegExp(`<button class="row ([^"]*)" data-id="${id}" title="[^"]* — ([^"]*)"`).exec(html(card)).slice(1);
-  assert.deepEqual(row('binary_sensor.tado_battery'), ['ok', 'Fine']);
+  assert.deepEqual(row('binary_sensor.tado_battery'), ['ok', 'OK']);
   assert.deepEqual(row('binary_sensor.smoke_battery'), ['warn', 'Low']);
   assert.deepEqual(row('sensor.door_battery'), ['warn', '8 %']);
 });

@@ -1577,7 +1577,7 @@
         "cells_many": "{n} batterier",
         "to_replace": "Att byta",
         "batt_fine": "Bra",
-        "batt_fine_one": "Bra",
+        "batt_ok_one": "OK",
         "nothing_to_replace": "Inget att byta",
         "next_replacement": "Nästa byte",
         "hours": "{n} h",
