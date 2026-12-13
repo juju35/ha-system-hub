@@ -53,6 +53,7 @@ jobs:
           VERSION="$(jq -r .version custom_components/system_hub/manifest.json)"
           grep -q "VERSION: Final = \"$VERSION\"" custom_components/system_hub/const.py
           grep -q "SYSTEM_HUB_PANEL_VERSION = '$VERSION'" src/system-hub-panel/core.js
+          if grep -rnE --include='*.js' "VERSION[[:space:]]*=[[:space:]]*['\"][0-9]+\.[0-9]+\.[0-9]+" src/*-card/; then echo "::error::a card hardcodes its version: use the \"__VERSION__\" placeholder"; exit 1; fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           PREVIOUS="$(git tag -l 'v*' --sort=-v:refname | head -n 1)"
           echo "previous=${PREVIOUS#v}" >> "$GITHUB_OUTPUT"
