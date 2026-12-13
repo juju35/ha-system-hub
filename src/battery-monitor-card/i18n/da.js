@@ -9,6 +9,7 @@ export default {
   no_batteries: 'Ingen batterier fundet',
   not_loaded: 'System Hub er ikke sat op',
   low: 'Lavt',
+  fine: 'I orden',
   unavailable: 'Utilgængeligt',
   notify_now: 'Underret nu',
   notify_sent: 'Notifikation sendt',

@@ -9,6 +9,7 @@ export default {
   no_batteries: 'Geen batterij gevonden',
   not_loaded: 'System Hub is niet ingesteld',
   low: 'Laag',
+  fine: 'In orde',
   unavailable: 'Niet beschikbaar',
   notify_now: 'Nu melden',
   notify_sent: 'Melding verzonden',

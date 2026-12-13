@@ -164,6 +164,26 @@ def _level(state: State) -> int | None:
         return None
 
 
+# A battery sensor that reports a state rather than a level (Tado X: "normal" / "low"): low on these states.
+LOW_STATES = frozenset({"low", "critical", "empty"})
+
+
+def _reads_low(state: State) -> bool:
+    """A battery without a level: a binary sensor `on`, or a sensor in one of LOW_STATES."""
+    if state.entity_id.startswith("binary_sensor."):
+        return state.state == "on"
+    return str(state.state).strip().casefold() in LOW_STATES
+
+
+def _rank(state: State) -> int:
+    """Which battery entity speaks for a device: a level sensor, then a binary sensor, then a sensor without a level."""
+    if state.domain == "binary_sensor":
+        return 1
+    if state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN) or _level(state) is not None:
+        return 2
+    return 0
+
+
 # "2× AA", "2x AA", "AA x2": the quantity is already in the type.
 _HAS_QUANTITY = re.compile(r"^\d+\s*[x×]|[x×]\s*\d+$", re.IGNORECASE)
 
@@ -359,22 +379,20 @@ class BatteryMonitor:
             except Exception:  # noqa: BLE001 - the history only makes the start time more accurate
                 _LOGGER.exception("Could not read the history of the low batteries")
 
-    def _needs_attention(self, state: State) -> bool | None:
-        """Low or unavailable: True; fine: False; a level that can't be read: None."""
+    def _needs_attention(self, state: State) -> bool:
+        """Low or unavailable: True; fine: False (a state without a level: low on `on` or LOW_STATES)."""
         if state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
             return True
-        # Recorded states (LazyState) have no `domain`: read it from the entity ID.
-        if state.entity_id.startswith("binary_sensor."):
-            return state.state == "on"
-        level = _level(state)
-        return None if level is None else level < self.threshold
+        # Recorded states (LazyState) have no `domain`: _reads_low reads it from the entity ID.
+        level = None if state.entity_id.startswith("binary_sensor.") else _level(state)
+        return _reads_low(state) if level is None else level < self.threshold
 
     async def _async_backfill(self, entity_ids: list[str]) -> None:
         """Set since when each battery needs attention: right after its last fine state."""
         now = dt_util.utcnow()
         states = await _async_history(self.hass, entity_ids, now - timedelta(hours=MAX_DURATION))
         for entity_id in entity_ids:
-            recorded = [s for s in states.get(entity_id, []) if self._needs_attention(s) is not None]
+            recorded = states.get(entity_id, [])
             if not recorded:
                 continue
             # Needing attention for the whole recorded period, or since the last time it was fine.
@@ -454,7 +472,8 @@ class BatteryMonitor:
         devices = dr.async_get(self.hass)
         areas = ar.async_get(self.hass)
 
-        # One battery per device: its level sensor wins over a low-battery binary sensor.
+        # One battery per device: its level sensor wins over a low-battery binary sensor, which wins over a sensor
+        # that only reports a state ("normal" / "low").
         chosen: dict[str, tuple[State, er.RegistryEntry | None]] = {}
         for state in self.hass.states.async_all(DOMAINS):
             if state.attributes.get(ATTR_DEVICE_CLASS) != BATTERY:
@@ -464,7 +483,7 @@ class BatteryMonitor:
                 continue
             key = (entry.device_id if entry and entry.device_id else None) or state.entity_id
             current = chosen.get(key)
-            if current is None or (current[0].domain == "binary_sensor" and state.domain == "sensor"):
+            if current is None or _rank(state) > _rank(current[0]):
                 chosen[key] = (state, entry)
 
         batteries: list[Battery] = []
@@ -473,10 +492,12 @@ class BatteryMonitor:
             device = devices.async_get(battery_device_id) if battery_device_id else None
             unavailable = state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN)
             level = None if state.domain == "binary_sensor" or unavailable else _level(state)
-            if state.domain == "binary_sensor":
-                low = state.state == "on"
+            if unavailable:
+                low = False
+            elif level is None:
+                low = _reads_low(state)
             else:
-                low = level is not None and level < self.threshold
+                low = level < self.threshold
             # Low and unavailable share the same time: a battery that goes low then unavailable is
             # most likely dead, and keeps counting from when it went low.
             if low or unavailable:

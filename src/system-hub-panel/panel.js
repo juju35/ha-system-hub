@@ -3386,7 +3386,8 @@ export class SystemHubPanel extends HTMLElement {
   _battRow(b, context) {
     var kind = b.unavailable || b.due ? 'alert' : b.low ? 'warn' : 'ok';
     var level = shNum(b.level);
-    var value = b.unavailable ? this._t('unavailable') : level === null ? this._t('low') : `${Math.round(level)} %`;
+    // Without a level (a binary sensor, a "normal" / "low" state): what the integration worked out, never a level of 0
+    var value = b.unavailable ? this._t('unavailable') : level !== null ? `${Math.round(level)} %` : this._t(b.low ? 'low' : 'batt_fine_one');
     var since = b.below_since ? this._battSince(b.below_since, b.unavailable ? 'unavailable_for' : 'low_for') : '';
     var sub = [context, since].filter(Boolean).join(' · ');
     var bar = level === null ? '' : `<span class="track"><span class="bar" style="width:${Math.max(2, Math.min(100, level))}%"></span></span>`;

@@ -9,6 +9,7 @@ export default {
   no_batteries: 'Δεν βρέθηκε καμία μπαταρία',
   not_loaded: 'Το System Hub δεν έχει ρυθμιστεί',
   low: 'Χαμηλή',
+  fine: 'Εντάξει',
   unavailable: 'Μη διαθέσιμη',
   notify_now: 'Ειδοποίηση τώρα',
   notify_sent: 'Η ειδοποίηση στάλθηκε',

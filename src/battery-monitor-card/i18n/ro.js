@@ -9,6 +9,7 @@ export default {
   no_batteries: 'Nicio baterie găsită',
   not_loaded: 'System Hub nu este configurat',
   low: 'Scăzută',
+  fine: 'În regulă',
   unavailable: 'Indisponibilă',
   notify_now: 'Notifică acum',
   notify_sent: 'Notificare trimisă',

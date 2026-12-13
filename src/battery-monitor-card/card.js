@@ -388,7 +388,8 @@ export class BatteryMonitorCard extends HTMLElement {
     // A low battery is a warning; an unavailable one (often a dead one, shown with its own icon) or one due for
     // replacement is an alert.
     const kind = `${b.unavailable || b.due ? 'alert' : b.low ? 'warn' : 'ok'}${b.unavailable ? ' na' : ''}${b.due ? ' due' : ''}`;
-    const value = b.unavailable ? this._t('unavailable') : b.level == null ? this._t('low') : `${b.level} %`;
+    // Without a level (a binary sensor, a "normal" / "low" state): what the integration worked out, never a level of 0
+    const value = b.unavailable ? this._t('unavailable') : b.level != null ? `${b.level} %` : this._t(b.low ? 'low' : 'fine');
     const since = b.below_since ? this._since(b.below_since, b.unavailable ? 'since_unavailable' : 'since') : null;
     // Replacement forecast from the measured drain: shown once the threshold is less than two months away.
     const forecast =

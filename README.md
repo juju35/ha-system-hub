@@ -688,7 +688,7 @@ Links are coloured by LQI (green ≥ 100, amber 50–99, red < 50) or, on Z-Wave
 
 ### Batteries
 
-Every battery of the house (formerly Battery Monitor): a `sensor` or `binary_sensor` with the `battery` device class. The tab lists them by level, room, battery type or replacement date, with the spare batteries to buy, **Export CSV** and **Notify now**.
+Every battery of the house (formerly Battery Monitor): a `sensor` or `binary_sensor` with the `battery` device class. A `binary_sensor` is low when `on`, a `sensor` that reports a state rather than a level (`normal` / `low`) when `low`, `critical` or `empty`; a device is listed once, with its level sensor, else its low-battery binary sensor. The tab lists them by level, room, battery type or replacement date, with the spare batteries to buy, **Export CSV** and **Notify now**.
 
 | View | Light | Dark |
 |---|---|---|

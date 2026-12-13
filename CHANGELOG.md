@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.28.1 - 2026-12-13
+
+### Fixes
+- **Batteries**: a battery without a level (a low-battery binary sensor `off`, such as Tado X's, or a sensor reporting `normal`) no longer reads *Low* in the Batteries tab and on the battery card: it reads *Fine*, as the integration already counted it. A low one without a level is named alone in the Status tab, no longer at "0 %". A sensor reporting `low`, `critical` or `empty` now counts as low, and a device's low-battery binary sensor now wins over its sensor that only reports a state (#202).
+
 ## 3.28.0 - 2026-12-13
 
 ### Features
