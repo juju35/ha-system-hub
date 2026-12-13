@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.28.3 - 2026-12-13
+
+### Fixes
+- **Database**: the two Copy buttons (advised configuration and the entities chosen) copy again when Home Assistant is reached over plain HTTP (by its LAN address), where the browser offers no Clipboard API: the panel falls back to the browser's copy command, and no longer shows *Copied* when nothing was copied (#206).
+
 ## 3.28.2 - 2026-12-13
 
 ### Fixes

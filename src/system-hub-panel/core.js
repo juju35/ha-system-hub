@@ -13,7 +13,7 @@
  *
  * https://github.com/juju35/ha-system-hub
  */
-export var SYSTEM_HUB_PANEL_VERSION = '3.28.2';
+export var SYSTEM_HUB_PANEL_VERSION = '3.28.3';
 export var SH_DOMAIN = 'system_hub';
 export var SH_REFRESH_MS = 10000;
 // A state that could not be read (Home Assistant restarting, connection lost): read again after
@@ -222,6 +222,31 @@ export function shFocusSelector(el) {
   var esc = (v) => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&'));
   var parts = attrs.filter((a) => el.hasAttribute?.(a)).map((a) => `[${a}="${esc(el.getAttribute(a))}"]`);
   return parts.length ? parts.join('') : null;
+}
+
+// Copies text to the clipboard. The Clipboard API exists only in a secure context (HTTPS, localhost): over plain HTTP
+// (Home Assistant reached by its LAN address) it falls back to a hidden textarea and execCommand('copy'), then gives
+// the focus back. Throws when neither works, so that the caller never shows a false success (#206)
+export async function shCopyText(text, root) {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+    await navigator.clipboard.writeText(text);
+  } catch (error) {
+    var previous = root?.activeElement || document.activeElement;
+    var field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    document.body.appendChild(field);
+    try {
+      field.focus({ preventScroll: true });
+      field.select();
+      if (!document.execCommand?.('copy')) throw error;
+    } finally {
+      field.remove();
+      previous?.focus?.({ preventScroll: true });
+    }
+  }
 }
 
 // The words of an error: a WebSocket one is {code, message}, or {error: {code, message}} when the connection was lost;

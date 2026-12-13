@@ -2887,7 +2887,7 @@ export class SystemHubPanel extends HTMLElement {
   // Copies YAML for configuration.yaml: the lines of the entities chosen, or the advised configuration's block
   async _dbCopy(text) {
     try {
-      await navigator.clipboard.writeText(text);
+      await shCopyText(text, this.shadowRoot);
       this._toast(this._t('db_copied'));
     } catch (err) {
       this._messages.db = { text: this._t('failed', { error: shErr(err) }), tone: 'bad' };
