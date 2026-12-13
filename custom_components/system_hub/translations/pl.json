@@ -1577,6 +1577,7 @@
         "cells_many": "Baterie: {n}",
         "to_replace": "Do wymiany",
         "batt_fine": "W porządku",
+        "batt_ok_one": "OK",
         "nothing_to_replace": "Nic do wymiany",
         "next_replacement": "Następna wymiana",
         "hours": "{n} h",

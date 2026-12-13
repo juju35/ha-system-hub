@@ -1577,6 +1577,7 @@
         "cells_many": "{n} комада",
         "to_replace": "За замену",
         "batt_fine": "У реду",
+        "batt_ok_one": "OK",
         "nothing_to_replace": "Ништа за замену",
         "next_replacement": "Следећа замена",
         "hours": "{n} h",

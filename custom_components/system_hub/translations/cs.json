@@ -1577,6 +1577,7 @@
         "cells_many": "Baterie: {n}",
         "to_replace": "K výměně",
         "batt_fine": "V pořádku",
+        "batt_ok_one": "OK",
         "nothing_to_replace": "Nic k výměně",
         "next_replacement": "Další výměna",
         "hours": "{n} h",

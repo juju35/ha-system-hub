@@ -9,6 +9,7 @@ export default {
   no_batteries: 'Nije pronađena nijedna baterija',
   not_loaded: 'System Hub nije podešen',
   low: 'Slaba',
+  ok: 'OK',
   unavailable: 'Nedostupna',
   notify_now: 'Obavesti sada',
   notify_sent: 'Obaveštenje je poslato',

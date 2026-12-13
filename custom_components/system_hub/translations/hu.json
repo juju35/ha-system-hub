@@ -1577,6 +1577,7 @@
         "cells_many": "{n} elem",
         "to_replace": "Cserélendő",
         "batt_fine": "Rendben",
+        "batt_ok_one": "OK",
         "nothing_to_replace": "Nincs mit cserélni",
         "next_replacement": "Következő csere",
         "hours": "{n} ó",

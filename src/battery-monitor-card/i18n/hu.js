@@ -9,6 +9,7 @@ export default {
   no_batteries: 'Nem található elem',
   not_loaded: 'A System Hub nincs beállítva',
   low: 'Gyenge',
+  ok: 'OK',
   unavailable: 'Nem elérhető',
   notify_now: 'Értesítés most',
   notify_sent: 'Értesítés elküldve',

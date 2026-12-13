@@ -1577,6 +1577,7 @@
         "cells_many": "Baterijas: {n}",
         "to_replace": "Jānomaina",
         "batt_fine": "Kārtībā",
+        "batt_ok_one": "OK",
         "nothing_to_replace": "Nav ko nomainīt",
         "next_replacement": "Nākamā nomaiņa",
         "hours": "{n} h",

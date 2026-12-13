@@ -119,6 +119,35 @@ async def test_discovery(hass: HomeAssistant) -> None:
     assert hass.states.get(LOW).state == "3"
 
 
+async def test_batteries_without_level(hass: HomeAssistant) -> None:
+    """#202 (Tado X): a binary sensor `off` and a "normal" state are fine; `on` and "low" are low; a level wins."""
+    # A binary sensor off, alone
+    add_battery(hass, "Valve", "off", domain="binary_sensor")
+    # A sensor that reports "normal" next to the binary sensor: the binary sensor speaks for the device
+    add_battery(hass, "Room", "normal", device="Thermostat")
+    add_battery(hass, "Room bin", "on", domain="binary_sensor", device="Thermostat")
+    # A sensor that only reports a state
+    add_battery(hass, "Sensor", "normal")
+    add_battery(hass, "Bridge", "low")
+    # A true low level, beside its device's binary sensor off
+    add_battery(hass, "Door", "8")
+    add_battery(hass, "Door bin", "off", domain="binary_sensor", device="Door")
+
+    await _setup(hass)
+    found = {b["name"]: (b["entity_id"].split(".")[0], b["level"], b["low"], b["alert"]) for b in _batteries(hass)}
+    assert found == {
+        "Door": ("sensor", 8, True, True),
+        "Thermostat": ("binary_sensor", None, True, True),
+        "Bridge": ("sensor", None, True, True),
+        "Valve": ("binary_sensor", None, False, False),
+        "Sensor": ("sensor", None, False, False),
+    }
+    assert hass.states.get(LOW).state == "3"
+    fine = next(b for b in _batteries(hass) if b["name"] == "Valve")
+    assert fine["icon"] == "mdi:battery"
+    assert fine["below_since"] is None
+
+
 async def test_duration_and_recovery(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
     door = add_battery(hass, "Door", "50")
     await _setup(hass)

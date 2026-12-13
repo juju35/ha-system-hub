@@ -203,7 +203,8 @@ export var SH_STATUS_METHODS = {
       return [
         low.length ? 'warn' : bat.unavailable ? 'info' : 'good',
         low.length ? n('st_to_replace', low.length) : bat.unavailable ? n('st_unavailable', bat.unavailable) : this._t('st_all_good'),
-        join(low.map((b) => `${b.name} ${Math.round(shNum(b.level) ?? 0)} %`)),
+        // A battery without a level (a binary sensor) is named alone, not shown at 0 %
+        join(low.map((b) => (shNum(b.level) === null ? b.name : `${b.name} ${Math.round(shNum(b.level))} %`))),
       ];
     }
     if (tab === 'git_sync') {

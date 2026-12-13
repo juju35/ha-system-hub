@@ -1577,6 +1577,7 @@
         "cells_many": "{n} Batterien",
         "to_replace": "Zu ersetzen",
         "batt_fine": "In Ordnung",
+        "batt_ok_one": "OK",
         "nothing_to_replace": "Nichts zu ersetzen",
         "next_replacement": "Nächster Austausch",
         "hours": "{n} h",

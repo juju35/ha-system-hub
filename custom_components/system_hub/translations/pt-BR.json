@@ -1577,6 +1577,7 @@
         "cells_many": "{n} pilhas",
         "to_replace": "A substituir",
         "batt_fine": "Em bom estado",
+        "batt_ok_one": "OK",
         "nothing_to_replace": "Nada a substituir",
         "next_replacement": "Próxima substituição",
         "hours": "{n} h",

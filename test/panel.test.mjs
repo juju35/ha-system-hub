@@ -279,6 +279,43 @@ test('batteries tab: what to replace, and the fine batteries hidden when asked',
   assert.match(panel(state, 'batteries')._content(), /class="brow ok" data-more="sensor.c"/);
 });
 
+// #202: a battery without a level (Tado X binary sensor `off`, a "normal" state) reads "OK", not "Low" nor 0 %
+test('batteries tab: a battery without a level follows what the integration worked out', () => {
+  const state = {
+    loaded: true,
+    modules: ['batteries'],
+    tabs: ['status', 'batteries'],
+    batteries: {
+      threshold: 20,
+      low: 2,
+      batteries: [
+        { entity_id: 'binary_sensor.tado_battery', name: 'Tado valve', level: null, low: false, alert: false, due: false, unavailable: false, icon: 'mdi:battery' },
+        { entity_id: 'sensor.tado_enum', name: 'Tado room', level: null, low: false, alert: false, unavailable: false, icon: 'mdi:battery' },
+        { entity_id: 'binary_sensor.smoke', name: 'Smoke', level: null, low: true, alert: true, unavailable: false },
+        { entity_id: 'sensor.door', name: 'Door', level: 8, low: true, alert: true, unavailable: false },
+      ],
+    },
+  };
+  const p = panel(state, 'batteries');
+  const row = (id) => new RegExp(`<button class="brow ([^"]*)" data-more="${id.replace('.', '\\.')}"[^>]*>[\\s\\S]*?<span class="lvl">([^<]*)<`).exec(p._content()).slice(1);
+  assert.deepEqual(row('binary_sensor.tado_battery'), ['ok', 'OK']);
+  assert.deepEqual(row('sensor.tado_enum'), ['ok', 'OK']);
+  assert.deepEqual(row('binary_sensor.smoke'), ['warn', 'Low batteries']);
+  assert.deepEqual(row('sensor.door'), ['warn', '8 %']);
+  const groups = JSON.parse(JSON.stringify(p._battGroups(state.batteries.batteries, 'level').map((g) => [g.key, g.items.map((x) => x.b.name)])));
+  assert.deepEqual(groups, [
+    ['replace', ['Door', 'Smoke']],
+    ['fine', ['Tado room', 'Tado valve']],
+  ]);
+  // Status: the low ones only, a binary sensor without "0 %"
+  const status = p._stArea('batteries');
+  assert.equal(status[0], 'warn');
+  assert.doesNotMatch(status[2], /Tado/);
+  assert.doesNotMatch(status[2], /Smoke \d+ %/);
+  assert.match(status[2], /Door 8 %/);
+  assert.match(status[2], /Smoke/);
+});
+
 test('system tab: swap from its use and free, uptime, IP address, database, backups, processes', () => {
   const now = Date.now();
   const html = panel({
