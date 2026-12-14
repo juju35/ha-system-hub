@@ -29,7 +29,9 @@ from .const import (
 )
 from .marketplace.breaking import async_breaking_changes
 from .orphans.broken import async_broken_references
-from .orphans.const import CONF_IGNORED_REFERENCES
+from .orphans.const import CONF_IGNORED_LEFTOVERS, CONF_IGNORED_REFERENCES
+from .orphans.leftovers import KINDS as LEFTOVER_KINDS
+from .orphans.leftovers import async_leftovers, async_remove_leftovers
 from .orphans.services import NO_RELOAD_KEY
 from .silent.firmware import firmware_state
 
@@ -148,6 +150,61 @@ def ws_references_ignore(hass: HomeAssistant, connection: websocket_api.ActiveCo
         return
     ignored_refs = _toggle(hass, entry, MODULE_ORPHANS, CONF_IGNORED_REFERENCES, msg["key"], msg["ignore"])
     connection.send_result(msg["id"], {"ignored": ignored_refs})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/leftovers", vol.Optional("force", default=False): bool}
+)
+@websocket_api.async_response
+async def ws_leftovers(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """What is left behind: resources, www files, blueprints, custom integrations, labels, areas and floors."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    result = await async_leftovers(hass, entry.runtime_data.ignored_leftovers(), msg["force"])
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/leftovers_remove",
+        vol.Required("kind"): vol.In([k for k in LEFTOVER_KINDS if k != "integration"]),
+        vol.Required("ids"): vol.All([str], vol.Length(min=1, max=1000)),
+    }
+)
+@websocket_api.async_response
+async def ws_leftovers_remove(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Remove leftovers of one kind (each checked again first); the panel asks before."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    removed = await async_remove_leftovers(hass, msg["kind"], msg["ids"])
+    connection.send_result(msg["id"], {"removed": removed})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/leftovers_ignore",
+        vol.Required("key"): str,
+        vol.Optional("ignore", default=True): bool,
+    }
+)
+@callback
+def ws_leftovers_ignore(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """A leftover ("<kind>|<id>") left out of the Cleanup tab, or back in."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    ignored = _toggle(hass, entry, MODULE_ORPHANS, CONF_IGNORED_LEFTOVERS, msg["key"], msg["ignore"])
+    connection.send_result(msg["id"], {"ignored": ignored})
 
 
 @websocket_api.require_admin
@@ -401,6 +458,9 @@ COMMANDS = (
     ws_breaking_changes,
     ws_references,
     ws_references_ignore,
+    ws_leftovers,
+    ws_leftovers_remove,
+    ws_leftovers_ignore,
     ws_forecast,
     ws_automations_ignore,
     ws_firmware,

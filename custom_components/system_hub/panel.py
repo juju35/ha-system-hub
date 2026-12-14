@@ -62,6 +62,7 @@ from .logs import settings as logs_settings
 from .marketplace import refresher as refresher_module
 from .orphans import panel as orphans_panel
 from .orphans.broken import cached_count as references_count
+from .orphans.leftovers import cached_count as leftovers_count
 from .orphans.services import NO_RELOAD_KEY
 from .purge import CONF_DIRECTORIES
 from .purge import flow as purge_flow
@@ -621,6 +622,8 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         result["orphans"] = orphans_panel.summary(data.orphans)
         # The broken references at the last read (None before the tab first asks: system_hub/references)
         result["orphans"]["broken"] = references_count(hass, data.ignored_references())
+        # The leftovers at the last read (None before the tab first asks: system_hub/leftovers)
+        result["orphans"]["leftovers"] = leftovers_count(hass, data.ignored_leftovers())
     if (purger := getattr(data, "purge", None)) is not None:
         # The tab asks for the folders itself (system_hub/purge); the state carries the settings and the last purge
         result["purge"] = purger.state()

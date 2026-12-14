@@ -131,7 +131,11 @@ export var SH_INSIGHTS_METHODS = {
   _rfViews(view) {
     var count = this._state?.orphans?.broken;
     var tab = (v, label) => `<button class="btab${v === view ? ' on' : ''}" data-action="rf_view" data-view="${v}" aria-pressed="${v === view}">${shEsc(label)}</button>`;
-    return `<div class="btabs nviews" role="group">${tab('orphans', this._t('rf_view_orphans'))}${tab('refs', count ? `${this._t('rf_view_refs')} · ${count}` : this._t('rf_view_refs'))}</div>`;
+    var left = this._state?.orphans?.leftovers;
+    return `<div class="btabs nviews" role="group">${tab('orphans', this._t('rf_view_orphans'))}${tab('refs', count ? `${this._t('rf_view_refs')} · ${count}` : this._t('rf_view_refs'))}${tab(
+      'leftovers',
+      left ? `${this._t('lo_view')} · ${left}` : this._t('lo_view'),
+    )}</div>`;
   },
 
   _references() {
@@ -205,6 +209,86 @@ export var SH_INSIGHTS_METHODS = {
       d.ignored ? shEsc(this._t('rf_ignored', { n: d.ignored })) : '',
     );
     return `<div class="tiles">${tiles.join('')}</div>${actions}${filter}${this._message('rf')}${list}`;
+  },
+
+  // ── Leftovers (Cleanup tab) ──
+  // What stays behind once nothing uses it: resources, www files, blueprints, custom integrations, labels, areas,
+  // floors. Removing asks first, in a band over the list; the www files are picked with checkboxes.
+  _leftovers() {
+    this._inLoad('lo', { type: 'system_hub/leftovers' }, 300000, false, 'orphans');
+    var lo = this._in?.lo;
+    var head = this._rfViews('leftovers');
+    if (!lo?.data) {
+      var note = lo?.error ? shEsc(this._t('failed', { error: lo.error })) : this._spinner(this._t('loading'));
+      return `${head}<ha-card class="note">${note}</ha-card>`;
+    }
+    var d = lo.data;
+    var c = d.counts || {};
+    var sel = (this._loSel ??= new Set());
+    var places = (c.label || 0) + (c.area || 0) + (c.floor || 0);
+    var tiles = [
+      this._tile('mdi:view-dashboard-outline', `<b>${c.resource || 0}</b>`, this._t('lo_resources'), d.resource.some((r) => r.problem === 'missing') ? 'bad' : c.resource ? 'warn' : 'good'),
+      this._tile('mdi:file-outline', `<b>${c.file || 0}</b>${d.size ? ` · ${shEsc(shBytes(d.size))}` : ''}`, this._t('lo_files'), c.file ? 'warn' : 'good'),
+      this._tile('mdi:script-text-outline', `<b>${c.blueprint || 0}</b>`, this._t('lo_blueprints'), c.blueprint ? 'warn' : 'good'),
+      this._tile('mdi:puzzle-outline', `<b>${c.integration || 0}</b>`, this._t('lo_integrations'), d.integration.some((i) => i.broken) ? 'bad' : c.integration ? 'warn' : 'good'),
+      this._tile('mdi:tag-outline', `<b>${places}</b>`, this._t('lo_places'), ''),
+    ];
+    var actions = `<div class="actions">${head}<span class="grow"></span><span class="scnote">${shEsc(this._t('sc_scanned', { when: this._scWhen(d.checked) }))}</span>
+      ${this._button('rf_lo_scan', 'mdi:magnify-scan', this._t('rf_scan'), { quiet: true, busy: lo.busy })}</div>`;
+    var ignore = (kind, id) => this._button('rf_lo_ignore', 'mdi:eye-off-outline', this._t('sc_ignore'), { quiet: true, data: { key: `${kind}|${id}` }, busy: this._busy[`rf_lo_ignore:${kind}|${id}`] });
+    var remove = (kind, ids, label = this._t('orph_remove')) => this._button('rf_lo_ask', 'mdi:delete-outline', label, { quiet: true, data: { kind, ids: JSON.stringify(ids) } });
+    var ask = this._loAsk;
+    var confirm = (kind) =>
+      ask?.kind === kind
+        ? `<div class="note warn loask"><ha-icon icon="mdi:alert-outline"></ha-icon><span class="grow">${shEsc(this._t(kind === 'file' || kind === 'blueprint' ? 'lo_confirm_files' : 'lo_confirm', { n: ask.ids.length }))}</span>
+          ${this._button('rf_lo_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}${this._button('rf_lo_remove', 'mdi:delete-outline', this._t('orph_remove'), { primary: true, danger: true, busy: this._busy.rf_lo_remove })}</div>`
+        : '';
+    var cards = [];
+    if (d.resource.length) {
+      var rows = d.resource
+        .map((r) => {
+          var sub = r.problem === 'missing' ? this._t('lo_res_missing') : this._t('lo_res_duplicate', { url: r.of });
+          var end = this._inPill(this._t(r.problem === 'missing' ? 'lo_missing' : 'lo_duplicate'), r.problem === 'missing' ? 'bad' : 'warn') + (r.removable ? remove('resource', [r.id], this._t('lo_remove_resource')) : '') + ignore('resource', r.id);
+          return this._inRow('mdi:view-dashboard-outline', `<code>${shEsc(r.url)}</code>`, shEsc(sub), r.problem === 'missing' ? 'bad' : 'warn', end);
+        })
+        .join('');
+      cards.push(this._scList('mdi:view-dashboard-outline', this._t('lo_resources'), String(d.resource.length), confirm('resource') + rows));
+    }
+    if (d.file.length) {
+      var picked = d.file.filter((f) => sel.has(f.id));
+      var bar = `<div class="actions lobar"><input type="checkbox" data-action="rf_lo_all" aria-label="${shEsc(this._t('orph_select_all', { n: d.file.length }))}"${picked.length === d.file.length ? ' checked' : ''}>
+        <span class="muted">${shEsc(this._t('lo_selected', { n: picked.length, size: shBytes(picked.reduce((sum, f) => sum + f.size, 0)) }))}</span><span class="grow"></span>
+        ${picked.length ? remove('file', picked.map((f) => f.id), this._t('lo_remove_selected')) : ''}</div>`;
+      var fileRows = d.file
+        .map((f) => {
+          var box = `<input type="checkbox" data-action="rf_lo_sel" data-id="${shEsc(f.id)}"${sel.has(f.id) ? ' checked' : ''} aria-label="${shEsc(f.id)}">`;
+          var sub = [shBytes(f.size), f.modified ? this._t('lo_modified', { when: this._rel(new Date(f.modified * 1000).toISOString()) }) : '', f.folder ? this._t('lo_card_folder') : ''].filter(Boolean).join(' · ');
+          return `<div class="item">${box}<ha-icon icon="${f.folder ? 'mdi:folder-outline' : 'mdi:file-outline'}"></ha-icon><div class="who"><div class="n"><code>www/${shEsc(f.id)}</code></div><div class="s">${shEsc(sub)}</div></div>${ignore('file', f.id)}</div>`;
+        })
+        .join('');
+      var fileNote = [this._t('lo_files_note'), d.truncated ? this._t('lo_truncated') : ''].filter(Boolean).join(' ');
+      cards.push(this._scList('mdi:file-outline', this._t('lo_files'), String(d.file.length), bar + confirm('file') + fileRows, shEsc(fileNote)));
+    }
+    var other = [
+      ...d.blueprint.map((b) => this._inRow('mdi:script-text-outline', `<code>${shEsc(b.id)}</code>`, shEsc(this._t(b.kind_of === 'script' ? 'lo_blueprint_script' : 'lo_blueprint_automation')), '', remove('blueprint', [b.id]) + ignore('blueprint', b.id))),
+      ...d.integration.map((i) =>
+        this._inRow(
+          'mdi:puzzle-outline',
+          `${shEsc(i.name)} <code>custom_components/${shEsc(i.id)}</code>`,
+          shEsc([this._t(i.broken ? 'lo_integration_broken' : 'lo_integration_unused'), shBytes(i.size)].join(' · ')),
+          i.broken ? 'bad' : 'warn',
+          this._inPill(this._t(i.broken ? 'lo_broken' : 'lo_unused'), i.broken ? 'bad' : 'warn') + ignore('integration', i.id),
+        ),
+      ),
+      ...['label', 'area', 'floor'].flatMap((kind) =>
+        d[kind].map((x) => this._inRow({ label: 'mdi:tag-outline', area: 'mdi:texture-box', floor: 'mdi:home-floor-1' }[kind], shEsc(x.name), shEsc(this._t(`lo_${kind}_empty`)), '', remove(kind, [x.id]) + ignore(kind, x.id))),
+      ),
+    ];
+    var asked = ['blueprint', 'label', 'area', 'floor'].map(confirm).join('');
+    if (other.length) cards.push(this._scList('mdi:broom', this._t('lo_other'), String(other.length), asked + other.join('')));
+    var empty = cards.length ? '' : `<ha-card class="list">${this._inRow('mdi:check-circle-outline', '', shEsc(this._t('lo_none')))}</ha-card>`;
+    var ignored = d.ignored ? `<div class="scnote">${shEsc(this._t('rf_ignored', { n: d.ignored }))}</div>` : '';
+    return `<div class="tiles">${tiles.join('')}</div>${actions}${this._message('lo')}${cards.join('')}${empty}${ignored}`;
   },
 
   // ── Startup tab ──
@@ -605,6 +689,39 @@ export var SH_INSIGHTS_METHODS = {
       case 'rf_view':
         this._rfView = data.view;
         return this._render();
+      case 'rf_lo_scan':
+        this._loAsk = null;
+        return this._inLoad('lo', { type: 'system_hub/leftovers', force: true }, 0, true, 'orphans').then(() => this._load());
+      case 'rf_lo_sel':
+        this._loSel ??= new Set();
+        if (this._loSel.has(data.id)) this._loSel.delete(data.id);
+        else this._loSel.add(data.id);
+        this._loAsk = null;
+        return this._render();
+      case 'rf_lo_all': {
+        var files = this._in?.lo?.data?.file || [];
+        this._loSel = new Set(this._loSel?.size === files.length ? [] : files.map((f) => f.id));
+        this._loAsk = null;
+        return this._render();
+      }
+      case 'rf_lo_ask':
+        this._loAsk = { kind: data.kind, ids: JSON.parse(data.ids) };
+        return this._render();
+      case 'rf_lo_cancel':
+        this._loAsk = null;
+        return this._render();
+      case 'rf_lo_remove': {
+        var ask = this._loAsk;
+        if (!ask) return;
+        return call('rf_lo_remove', { type: 'system_hub/leftovers_remove', kind: ask.kind, ids: ask.ids }, async () => {
+          this._loAsk = null;
+          this._loSel = new Set();
+          await this._inLoad('lo', { type: 'system_hub/leftovers' }, 0, true, 'orphans');
+          await this._load();
+        });
+      }
+      case 'rf_lo_ignore':
+        return call(`rf_lo_ignore:${data.key}`, { type: 'system_hub/leftovers_ignore', key: data.key }, () => this._inLoad('lo', { type: 'system_hub/leftovers' }, 0, true, 'orphans'));
       case 'rf_type':
         this._rfType = data.type;
         return this._render();

@@ -71,7 +71,7 @@ from .marketplace import async_options_changed, async_remove_marketplace, async_
 from .marketplace.const import SERVICE_CHECK_REPOSITORY, SERVICE_CHECK_UPDATES, SERVICE_INSTALL_UPDATES
 from .marketplace.refresher import MarketplaceNotAvailableError, MarketplaceRefresher
 from .orphans import async_setup_orphans
-from .orphans.const import CONF_IGNORED_REFERENCES
+from .orphans.const import CONF_IGNORED_LEFTOVERS, CONF_IGNORED_REFERENCES
 from .orphans.scanner import OrphanScanner
 from .orphans.services import NO_RELOAD_KEY, async_setup_orphans_services
 from .panel import async_register_panel, async_remove_panel
@@ -137,6 +137,11 @@ class SystemHubData:
     def ignored_references(self) -> list[str]:
         """The broken references ignored (Cleanup tab)."""
         value = self.orphans_options.get(CONF_IGNORED_REFERENCES)
+        return [str(v) for v in value] if isinstance(value, list) else []
+
+    def ignored_leftovers(self) -> list[str]:
+        """The leftovers ignored (Cleanup tab)."""
+        value = self.orphans_options.get(CONF_IGNORED_LEFTOVERS)
         return [str(v) for v in value] if isinstance(value, list) else []
 
 

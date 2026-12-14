@@ -2893,3 +2893,50 @@ test('cleanup, broken references: every type in its words, filtered by family, h
   p._rfType = 'device';
   assert.match(p._references(), /sensor\.gone_plug/);
 });
+
+test('cleanup, leftovers: resources, files picked and removed after asking, the rest with ignore', () => {
+  const p = panel({ loaded: true, modules: ['orphans'], tabs: ['orphans'], orphans: { broken: 0, leftovers: 4 } }, 'orphans');
+  p._hass.callWS = async () => ({});
+  p._rfView = 'leftovers';
+  p._render = () => {};
+  p._in = {
+    lo: {
+      at: Date.now(),
+      data: {
+        resource: [{ id: 'r1', url: '/local/gone.js', problem: 'missing', removable: true }],
+        file: [
+          { id: 'floorplan.png', size: 2048, modified: 1700000000, folder: false },
+          { id: 'community/old-card', size: 1024, modified: 0, folder: true },
+        ],
+        blueprint: [],
+        integration: [{ id: 'noversion', name: 'No version', size: 10, broken: true }],
+        label: [],
+        area: [{ kind: 'area', id: 'workshop', name: 'Workshop' }],
+        floor: [],
+        counts: { resource: 1, file: 2, blueprint: 0, integration: 1, label: 0, area: 1, floor: 0 },
+        size: 3072,
+        truncated: false,
+        checked: Date.now() / 1000,
+        ignored: 0,
+      },
+    },
+  };
+  let html = p._content();
+  assert.match(html, /data-view="leftovers" aria-pressed="true">Leftovers · 4</);
+  assert.match(html, /<code>\/local\/gone\.js<\/code>[\s\S]*?The file is gone/);
+  assert.match(html, /<code>www\/community\/old-card<\/code>[\s\S]*?folder of a card no resource loads/);
+  assert.match(html, /Home Assistant refuses to load it/);
+  assert.match(html, /Empty area · no device, no entity/);
+  // The integrations can only be ignored
+  assert.doesNotMatch(html, /data-kind="integration"/);
+  // Files picked: the bar counts them, then Delete asks first
+  p._inClick({ dataset: { action: 'rf_lo_sel', id: 'floorplan.png' } }, 'rf_lo_sel');
+  html = p._content();
+  assert.match(html, /1 selected · 2\.00 KiB/);
+  const ask = html.match(/data-action="rf_lo_ask" data-kind="file" data-ids="([^"]+)"/);
+  assert.ok(ask);
+  p._inClick({ dataset: { action: 'rf_lo_ask', kind: 'file', ids: JSON.stringify(['floorplan.png']) } }, 'rf_lo_ask');
+  assert.match(p._content(), /Delete 1 file\(s\) from the disk\?[\s\S]*?data-action="rf_lo_remove"/);
+  p._inClick({ dataset: {} }, 'rf_lo_cancel');
+  assert.doesNotMatch(p._content(), /rf_lo_remove/);
+});

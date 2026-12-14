@@ -231,10 +231,17 @@ export var SH_STATUS_METHODS = {
       var devices = orph.devices ?? 0;
       // A broken reference breaks an automation, a script or a card: to watch
       var broken = orph.broken || 0;
+      // Leftovers (a resource gone, files nothing uses…): something to know
+      var left = orph.leftovers || 0;
       return [
-        broken ? 'warn' : total || devices ? 'info' : 'good',
-        broken ? n('rf_n_short', broken) : total ? n('st_entities', total) : devices ? n(devices === 1 ? 'st_device' : 'st_devices', devices) : this._t('st_none'),
-        join([broken && total ? n('st_entities', total) : '', devices ? n(devices === 1 ? 'st_device' : 'st_devices', devices) : '', orph.last_scan ? this._t('st_scanned', { when: this._rel(orph.last_scan) }) : '']),
+        broken ? 'warn' : total || devices || left ? 'info' : 'good',
+        broken ? n('rf_n_short', broken) : total ? n('st_entities', total) : devices ? n(devices === 1 ? 'st_device' : 'st_devices', devices) : left ? n('lo_n_short', left) : this._t('st_none'),
+        join([
+          broken && total ? n('st_entities', total) : '',
+          devices ? n(devices === 1 ? 'st_device' : 'st_devices', devices) : '',
+          left && (broken || total || devices) ? n('lo_n_short', left) : '',
+          orph.last_scan ? this._t('st_scanned', { when: this._rel(orph.last_scan) }) : '',
+        ]),
       ];
     }
     return null;
