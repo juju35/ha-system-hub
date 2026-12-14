@@ -945,7 +945,17 @@ async def test_leftovers(hass: HomeAssistant, hass_ws_client, tmp_path: Path) ->
     (www / "button-card.js").write_text("x")
     (www / "floorplan.png").write_bytes(b"0" * 1000)
     (www / "named.png").write_text("x")
-    (tmp_path / "configuration.yaml").write_text("homeassistant:\n  customize: !include named.png\n")
+    (tmp_path / "configuration.yaml").write_text("homeassistant:\n  customize: !include named.png real.png\n")
+    # Named only in .storage (a person's picture), or by another file of www/ (a page loading its script): used
+    (tmp_path / ".storage").mkdir(exist_ok=True)
+    (tmp_path / ".storage" / "person").write_text('{"picture": "/local/me.jpg"}')
+    (www / "me.jpg").write_text("x")
+    (www / "plan").mkdir()
+    (www / "plan" / "index.html").write_text('<script src="app.js"></script>')
+    (www / "plan" / "app.js").write_text("// app.js")
+    # A link nothing names: listed, and removing it leaves what it points at
+    (www / "real.png").write_text("x")
+    (www / "link.png").symlink_to(www / "real.png")
     blueprint = tmp_path / "blueprints" / "automation" / "me"
     blueprint.mkdir(parents=True)
     (blueprint / "motion.yaml").write_text("blueprint: {}\n")
@@ -977,16 +987,16 @@ async def test_leftovers(hass: HomeAssistant, hass_ws_client, tmp_path: Path) ->
     assert problems == {"/local/gone.js": "missing", "/local/sub/button-card.js?v=2": "missing"}
     files = {f["id"]: f for f in result["file"]}
     # The resource's own file and a name in the YAML are used; the card folder no resource loads is one item
-    assert set(files) == {"community/old-card", "floorplan.png"}
+    assert set(files) == {"community/old-card", "floorplan.png", "plan/index.html", "link.png"}
     assert files["community/old-card"]["folder"] is True
-    assert result["size"] == 1002
+    assert result["size"] == 1002 + len('<script src="app.js"></script>') + 1
     assert [b["id"] for b in result["blueprint"]] == ["automation/me/motion.yaml"]
     assert {i["id"]: i["broken"] for i in result["integration"]} == {"noversion": True, "old_tuya": False}
     assert [x["name"] for x in result["label"]] == ["Unused label"]
     assert [x["name"] for x in result["area"]] == ["Workshop"]
     assert [x["name"] for x in result["floor"]] == ["Attic"]
     state = await _ws(hass, hass_ws_client, {"type": "system_hub/state"})
-    assert state["result"]["orphans"]["leftovers"] == 10
+    assert state["result"]["orphans"]["leftovers"] == 12
 
     # Removed: the files (under www/ only), a resource, the label; a path out of www/ is refused
     response = await _ws(
@@ -995,10 +1005,12 @@ async def test_leftovers(hass: HomeAssistant, hass_ws_client, tmp_path: Path) ->
         {
             "type": "system_hub/leftovers_remove",
             "kind": "file",
-            "ids": ["floorplan.png", "community/old-card", "../configuration.yaml"],
+            "ids": ["floorplan.png", "community/old-card", "link.png", "../configuration.yaml"],
         },
     )
-    assert sorted(response["result"]["removed"]) == ["community/old-card", "floorplan.png"]
+    assert sorted(response["result"]["removed"]) == ["community/old-card", "floorplan.png", "link.png"]
+    assert not (www / "link.png").is_symlink()
+    assert (www / "real.png").exists()
     assert not (www / "floorplan.png").exists()
     assert (tmp_path / "configuration.yaml").exists()
     gone = next(r["id"] for r in result["resource"] if r["url"] == "/local/gone.js")

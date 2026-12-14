@@ -42,6 +42,12 @@ MAX_FILES: Final = 5000
 MAX_YAML: Final = 400
 MAX_YAML_BYTES: Final = 2_000_000
 KINDS: Final = ("resource", "file", "blueprint", "integration", "label", "area", "floor")
+# What Home Assistant keeps in .storage (persons' pictures, UI-made helpers, integrations' options) is read too, the
+# biggest files left out; and the text files of www/ (a page of www/ loading a script next to it)
+MAX_STORAGE_FILE: Final = 5_000_000
+MAX_STORAGE_BYTES: Final = 30_000_000
+WWW_TEXT: Final = frozenset({".html", ".htm", ".js", ".mjs", ".css", ".json", ".svg", ".txt", ".yaml", ".yml"})
+MAX_WWW_TEXT: Final = 1_000_000
 SKIP_DIRS: Final = {".storage", ".cloud", "custom_components", "deps", "tts", "www", "node_modules", ".git", "backups"}
 
 
@@ -91,6 +97,41 @@ def _yaml_text(config_dir: Path) -> str:
     return "\n".join(parts)
 
 
+def _storage_text(config_dir: Path) -> str:
+    """The files of .storage, read for the names they hold (bounded; the biggest left out)."""
+    parts: list[str] = []
+    total = 0
+    storage = config_dir / ".storage"
+    try:
+        files = sorted(f for f in storage.iterdir() if f.is_file())
+    except OSError:
+        return ""
+    for file in files:
+        try:
+            size = file.stat().st_size
+            if size > MAX_STORAGE_FILE or total + size > MAX_STORAGE_BYTES:
+                continue
+            parts.append(file.read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            continue
+        total += size
+    return "\n".join(parts)
+
+
+def _www_texts(www: Path, community: Path) -> dict[Path, str]:
+    """The text files of www/ (outside the card folders), for the files they name."""
+    texts: dict[Path, str] = {}
+    for file in www.rglob("*"):
+        if file.suffix.lower() not in WWW_TEXT or community in file.parents or not file.is_file():
+            continue
+        try:
+            if file.stat().st_size <= MAX_WWW_TEXT:
+                texts[file] = file.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+    return texts
+
+
 def _scan_files(config_dir: Path, corpus: str, folders_used: set[str]) -> tuple[list[dict[str, Any]], bool]:
     """The files of www/ nothing names, and the card folders of www/community/ no resource loads."""
     www = config_dir / "www"
@@ -110,6 +151,8 @@ def _scan_files(config_dir: Path, corpus: str, folders_used: set[str]) -> tuple[
             found.append({"id": f"community/{folder.name}", "size": size, "modified": newest, "folder": True})
     if not www.is_dir():
         return found, False
+    # A file named by another file of www/ is used (a page loading its script); naming itself does not count
+    texts = _www_texts(www, community)
     for file in sorted(www.rglob("*")):
         if not file.is_file() or community in file.parents or file.name.startswith("."):
             continue
@@ -118,6 +161,8 @@ def _scan_files(config_dir: Path, corpus: str, folders_used: set[str]) -> tuple[
             return found, True
         relative = file.relative_to(www).as_posix()
         if f"/local/{relative}" in corpus or f"www/{relative}" in corpus or file.name in corpus:
+            continue
+        if any(file.name in text for other, text in texts.items() if other != file):
             continue
         stat = file.stat()
         found.append({"id": relative, "size": stat.st_size, "modified": stat.st_mtime, "folder": False})
@@ -269,7 +314,7 @@ async def async_leftovers(hass: HomeAssistant, ignored: list[str], force: bool =
         folders_used = {f for r in resources if (f := _card_folder(str(r.get("url") or "")))}
 
         def _read() -> tuple[list[dict[str, Any]], bool, list[dict[str, Any]], list[dict[str, Any]]]:
-            corpus = "\n".join([*texts, _yaml_text(config_dir)])
+            corpus = "\n".join([*texts, _yaml_text(config_dir), _storage_text(config_dir)])
             files, truncated = _scan_files(config_dir, corpus, folders_used)
             return files, truncated, _blueprints(hass, config_dir), _integrations(hass, config_dir)
 
@@ -310,10 +355,15 @@ def cached_count(hass: HomeAssistant, ignored: list[str]) -> int | None:
 
 
 def _inside(root: Path, relative: str) -> Path:
-    target = (root / relative).resolve()
-    if root.resolve() not in target.parents:
+    """The path asked for, refused unless it (and what it points at) is under `root`; a link stays a link, so
+    removing it never removes what it points at."""
+    path = root / relative
+    base = root.resolve()
+    if base not in path.parent.resolve().parents and path.parent.resolve() != base:
         raise HomeAssistantError(f"Not under {root.name}/: {relative}")
-    return target
+    if not path.is_symlink() and base not in path.resolve().parents:
+        raise HomeAssistantError(f"Not under {root.name}/: {relative}")
+    return path
 
 
 async def async_remove_leftovers(hass: HomeAssistant, kind: str, ids: list[str]) -> list[str]:
@@ -338,10 +388,10 @@ async def async_remove_leftovers(hass: HomeAssistant, kind: str, ids: list[str])
             done = []
             for relative in wanted:
                 target = _inside(root, relative)
-                if target.is_dir():
-                    shutil.rmtree(target)
-                elif target.is_file():
+                if target.is_symlink() or target.is_file():
                     target.unlink()
+                elif target.is_dir():
+                    shutil.rmtree(target)
                 else:
                     continue
                 done.append(relative)
