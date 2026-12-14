@@ -703,3 +703,48 @@ async def test_devices_used_by(hass: HomeAssistant):
         ("automation", "Hub alert", "/config/automation/edit/hub_alert"),
         ("script", "Hub off", "/config/script/edit/hub_off"),
     ]
+
+
+async def test_unavailable_since_survives_restart(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, hass_storage: dict
+) -> None:
+    """A start gives every entity a new `last_changed`: the moment noted before the restart is kept."""
+    acme = _integration(hass, "acme")
+    dead = _entity(hass, "acme", "dead", STATE_UNAVAILABLE, acme)
+    flaky = _entity(hass, "acme", "flaky", STATE_UNAVAILABLE, acme)
+    back = _entity(hass, "acme", "back", "on", acme)
+    long_ago = dt_util.utcnow() - timedelta(days=18)
+    hass_storage["system_hub.unavailable"] = {
+        "version": 1,
+        "key": "system_hub.unavailable",
+        "data": {
+            "entities": {
+                dead: {"state": STATE_UNAVAILABLE, "since": long_ago.isoformat()},
+                back: {"state": STATE_UNAVAILABLE, "since": long_ago.isoformat()},
+                "sensor.removed": {"state": STATE_UNAVAILABLE, "since": long_ago.isoformat()},
+            }
+        },
+    }
+    await _setup(hass)
+    listed = await _scan(hass)
+    assert listed == {dead: "unavailable"}
+    item = next(e for e in hass.states.get(ORPHANS).attributes["entities"] if e["entity_id"] == dead)
+    assert dt_util.parse_datetime(item["since"]) == long_ago
+
+    # A real change after the start starts a new moment, even with an older one noted.
+    freezer.tick(timedelta(minutes=10))
+    hass.states.async_set(dead, "21")
+    hass.states.async_set(dead, STATE_UNAVAILABLE)
+    assert dead not in await _scan(hass)
+    # Down for longer than the stale delay since that change: listed again, from the new moment.
+    freezer.tick(timedelta(hours=25))
+    assert set(await _scan(hass)) == {dead, flaky}
+
+    freezer.tick(timedelta(minutes=2))
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=2))
+    await hass.async_block_till_done()
+    saved = hass_storage["system_hub.unavailable"]["data"]["entities"]
+    assert back not in saved
+    assert "sensor.removed" not in saved
+    assert dt_util.parse_datetime(saved[dead]["since"]) > long_ago

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.28.4 - 2026-12-14
+
+### Fixes
+- **Cleanup**: an entity down for longer than **Stale after** is listed again when Home Assistant restarts often. A start gives every entity a new *last changed*, so an entity down for weeks looked down for a few minutes after each restart and never reached the delay with daily restarts; System Hub now notes since when each entity is unavailable (or unknown) and keeps it across restarts, and the list shows that moment. A real change after the start still starts a new one.
+
 ## 3.28.3 - 2026-12-13
 
 ### Fixes

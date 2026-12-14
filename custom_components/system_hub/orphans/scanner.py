@@ -18,6 +18,7 @@ from homeassistant.util import dt as dt_util
 
 from ..const import DOMAIN
 from ..registry_compat import device_attr
+from ..unavailable import UnavailableTracker
 from .const import (
     EVENT_DEVICES_REMOVED,
     EVENT_REMOVED,
@@ -104,8 +105,11 @@ class OrphanScanner:
         include_unknown: bool,
         ignored_integrations: Iterable[str],
         ignored_entities: Iterable[str],
+        tracker: UnavailableTracker | None = None,
     ) -> None:
         self.hass = hass
+        # Since when each entity is down, kept across restarts (a start resets `last_changed`).
+        self.tracker = tracker
         self.grace_period = grace_period
         self.stale = timedelta(hours=stale_hours) if stale_hours > 0 else None
         self.stale_hours = stale_hours
@@ -204,6 +208,8 @@ class OrphanScanner:
                     device_id=e.device_id,
                 )
             )
+        if self.tracker is not None:
+            self.tracker.prune(set(registry.entities))
         found.sort(key=lambda o: (REASONS.index(o.reason), o.platform, o.entity_id))
         self.orphans = found
         self.devices = self._orphan_devices(registry, devices)
@@ -271,13 +277,20 @@ class OrphanScanner:
             if not e.config_entry_id and e.platform not in loaded:
                 return REASON_INTEGRATION_MISSING, since
             return REASON_NOT_PROVIDED, since
-        if self.stale is None or now - state.last_changed < self.stale:
-            return None, None
         if state.state == STATE_UNAVAILABLE:
-            return REASON_UNAVAILABLE, state.last_changed
-        if self.include_unknown and state.state == STATE_UNKNOWN and e.domain not in STATELESS_DOMAINS:
-            return REASON_UNKNOWN, state.last_changed
-        return None, None
+            reason = REASON_UNAVAILABLE
+        elif self.include_unknown and state.state == STATE_UNKNOWN and e.domain not in STATELESS_DOMAINS:
+            reason = REASON_UNKNOWN
+        else:
+            if self.tracker is not None:
+                self.tracker.forget(e.entity_id)
+            return None, None
+        if self.stale is None:
+            return None, None
+        since = self.tracker.since(state) if self.tracker is not None else state.last_changed
+        if now - since < self.stale:
+            return None, None
+        return reason, since
 
     def _device_orphaned(self, device: dr.DeviceEntry) -> bool:
         """The device has config entries and none of them exists any more."""
