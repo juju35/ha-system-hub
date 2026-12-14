@@ -1895,6 +1895,10 @@ def mock_house():
     nowhere = [
         dev("Phone", "phone", integration="mobile_app", entities=8),
         dev("Plug without a name", "plug", integration="tuya"),
+        dev("Tablet", "phone", integration="mobile_app", entities=6),
+        dev("Spare sensor", "thermometer", "battery", 7),
+        dev("Old bulb", "light", "unreachable"),
+        *(dev(f"Sensor {i}", "sensor") for i in range(1, 8)),
     ]
     for d in nowhere:
         d["area_id"] = None
@@ -1955,6 +1959,18 @@ def mock_house():
             {"id": "w", "name": "Floor lamp plug"},
         ],
         "depends": 3,
+        "disabled_by": None,
+        "entity_list": [
+            {"entity_id": "switch.hallway_plug", "name": "Hallway plug", "state": "on", "unit": None, "since": None},
+            {"entity_id": "sensor.hallway_plug_power", "name": "Power", "state": "4.2", "unit": "W", "since": None},
+            {
+                "entity_id": "sensor.hallway_plug_energy",
+                "name": "Energy",
+                "state": "12.8",
+                "unit": "kWh",
+                "since": None,
+            },
+        ],
     }
     return house, detail
 
@@ -2671,8 +2687,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
     if (view && tab === "settings") el._setView = view;
     // The House tab: the plan with the hallway plug picked, or the list
     if (tab === "house") {
-        el._hsView = view || "plan";
-        if (!view) el._hsPick = state.house_device.id;
+        el._hsView = view === "list" ? "list" : "plan";
+        if (view === "device") el._hsPick = state.house_device.id;
     }
     // The Cleanup tab on its broken references
     if (view && tab === "orphans") el._rfView = view;
@@ -2825,6 +2841,8 @@ SHOTS = [
     ),
     {"file": "panel-house", "theme": "light", "tab": "house"},
     {"file": "panel-house-dark", "theme": "dark", "tab": "house"},
+    {"file": "panel-house-device", "theme": "light", "tab": "house", "view": "device"},
+    {"file": "panel-house-device-dark", "theme": "dark", "tab": "house", "view": "device"},
     {"file": "panel-house-list", "theme": "light", "tab": "house", "view": "list"},
     {"file": "panel-house-list-dark", "theme": "dark", "tab": "house", "view": "list"},
     {"file": "panel-orphans-confirm", "theme": "light", "tab": "orphans", "orphans_confirm": True},

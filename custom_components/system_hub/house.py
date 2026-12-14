@@ -287,4 +287,29 @@ async def async_device(hass: HomeAssistant, device_id: str) -> dict[str, Any]:
         ),
         "below": [short(d) for d in below],
         "depends": len(depends),
+        "disabled_by": str(device.disabled_by) if device.disabled_by is not None else None,
+        "entity_list": _entity_list(hass, entities, device_id),
     }
+
+
+MAX_ENTITIES: Final = 12
+
+
+def _entity_list(hass: HomeAssistant, entities: er.EntityRegistry, device_id: str) -> list[dict[str, Any]]:
+    """The device's enabled entities with their state, the unavailable ones first (at most MAX_ENTITIES)."""
+    found = []
+    for entry in er.async_entries_for_device(entities, device_id):
+        if entry.disabled_by is not None:
+            continue
+        state = hass.states.get(entry.entity_id)
+        found.append(
+            {
+                "entity_id": entry.entity_id,
+                "name": state.name if state else (entry.name or entry.original_name or entry.entity_id),
+                "state": state.state if state else None,
+                "unit": state.attributes.get("unit_of_measurement") if state else None,
+                "since": state.last_changed.isoformat() if state else None,
+            }
+        )
+    found.sort(key=lambda e: (e["state"] not in (STATE_UNAVAILABLE, None), e["name"].casefold()))
+    return found[:MAX_ENTITIES]
