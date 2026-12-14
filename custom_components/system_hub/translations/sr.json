@@ -2531,7 +2531,8 @@
         "au_audit_numeric_state": "стање поређено са бројем: користи above / below за поређење вредности",
         "au_never_true": "Никад тачно",
         "au_warning": "Упозорење",
-        "au_step": "Корак {n}"
+        "au_step": "Корак {n}",
+        "au_n_entities_one": "1 ентитет"
       }
     },
     "battery_type": {

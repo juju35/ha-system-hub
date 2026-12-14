@@ -2531,7 +2531,8 @@
         "au_audit_numeric_state": "en tilstand sammenlignet med et tal: brug above / below til at sammenligne en værdi",
         "au_never_true": "Aldrig sandt",
         "au_warning": "Advarsel",
-        "au_step": "Trin {n}"
+        "au_step": "Trin {n}",
+        "au_n_entities_one": "1 entitet"
       }
     },
     "battery_type": {

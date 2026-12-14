@@ -2531,7 +2531,8 @@
         "au_audit_numeric_state": "o stare comparată cu un număr: folosește above / below pentru a compara o valoare",
         "au_never_true": "Niciodată adevărat",
         "au_warning": "Avertisment",
-        "au_step": "Pasul {n}"
+        "au_step": "Pasul {n}",
+        "au_n_entities_one": "1 entitate"
       }
     },
     "battery_type": {

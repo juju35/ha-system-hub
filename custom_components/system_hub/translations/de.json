@@ -2531,7 +2531,8 @@
         "au_audit_numeric_state": "ein Zustand mit einer Zahl verglichen: above / below verwenden, um einen Wert zu vergleichen",
         "au_never_true": "Nie wahr",
         "au_warning": "Warnung",
-        "au_step": "Schritt {n}"
+        "au_step": "Schritt {n}",
+        "au_n_entities_one": "1 Entität"
       }
     },
     "battery_type": {

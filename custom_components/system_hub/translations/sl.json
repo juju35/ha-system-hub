@@ -2531,7 +2531,8 @@
         "au_audit_numeric_state": "stanje primerjano s številom: za primerjavo vrednosti uporabi above / below",
         "au_never_true": "Nikoli res",
         "au_warning": "Opozorilo",
-        "au_step": "Korak {n}"
+        "au_step": "Korak {n}",
+        "au_n_entities_one": "1 entiteta"
       }
     },
     "battery_type": {

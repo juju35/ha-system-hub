@@ -2531,7 +2531,8 @@
         "au_audit_numeric_state": "állapot számmal összevetve: érték összevetésére használd az above / below-t",
         "au_never_true": "Soha nem igaz",
         "au_warning": "Figyelmeztetés",
-        "au_step": "Lépés {n}"
+        "au_step": "Lépés {n}",
+        "au_n_entities_one": "1 entitás"
       }
     },
     "battery_type": {

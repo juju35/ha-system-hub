@@ -2531,7 +2531,8 @@
         "au_audit_numeric_state": "stāvoklis salīdzināts ar skaitli: vērtības salīdzināšanai izmantojiet above / below",
         "au_never_true": "Nekad nav patiess",
         "au_warning": "Brīdinājums",
-        "au_step": "Solis {n}"
+        "au_step": "Solis {n}",
+        "au_n_entities_one": "1 vienība"
       }
     },
     "battery_type": {

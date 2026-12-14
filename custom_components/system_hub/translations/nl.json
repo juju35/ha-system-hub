@@ -2531,7 +2531,8 @@
         "au_audit_numeric_state": "een toestand vergeleken met een getal: gebruik above / below om een waarde te vergelijken",
         "au_never_true": "Nooit waar",
         "au_warning": "Waarschuwing",
-        "au_step": "Stap {n}"
+        "au_step": "Stap {n}",
+        "au_n_entities_one": "1 entiteit"
       }
     },
     "battery_type": {

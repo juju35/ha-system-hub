@@ -2531,7 +2531,8 @@
         "au_audit_numeric_state": "κατάσταση συγκρινόμενη με αριθμό: χρησιμοποιήστε above / below για σύγκριση τιμής",
         "au_never_true": "Ποτέ αληθές",
         "au_warning": "Προειδοποίηση",
-        "au_step": "Βήμα {n}"
+        "au_step": "Βήμα {n}",
+        "au_n_entities_one": "1 οντότητα"
       }
     },
     "battery_type": {

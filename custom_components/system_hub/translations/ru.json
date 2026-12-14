@@ -2531,7 +2531,8 @@
         "au_audit_numeric_state": "состояние сравнивается с числом: используйте above / below для сравнения значения",
         "au_never_true": "Никогда не истинно",
         "au_warning": "Предупреждение",
-        "au_step": "Шаг {n}"
+        "au_step": "Шаг {n}",
+        "au_n_entities_one": "1 объект"
       }
     },
     "battery_type": {

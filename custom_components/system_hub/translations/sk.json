@@ -2531,7 +2531,8 @@
         "au_audit_numeric_state": "stav porovnaný s číslom: na porovnanie hodnoty použite above / below",
         "au_never_true": "Nikdy pravda",
         "au_warning": "Upozornenie",
-        "au_step": "Krok {n}"
+        "au_step": "Krok {n}",
+        "au_n_entities_one": "1 entita"
       }
     },
     "battery_type": {
