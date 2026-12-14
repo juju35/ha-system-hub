@@ -1752,6 +1752,392 @@
           "description": "Maksymalna liczba zwracanych encji."
         }
       }
+    },
+    "integration_enable": {
+      "name": "Włącz lub wyłącz integracje",
+      "description": "Włącza lub wyłącza wpisy integracji, jak ich menu.",
+      "fields": {
+        "entry_id": {
+          "name": "Wpis integracji",
+          "description": "Wpisy integracji, po ID wpisu."
+        },
+        "enabled": {
+          "name": "Włączone",
+          "description": "Włączone lub wyłączone."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Zmień integrację",
+      "description": "Zmienia nazwę wpisu integracji albo włącza lub wyłącza jego odpytywanie.",
+      "fields": {
+        "entry_id": {
+          "name": "Wpis integracji",
+          "description": "Wpisy integracji, po ID wpisu."
+        },
+        "title": {
+          "name": "Tytuł",
+          "description": "Nowy tytuł."
+        },
+        "polling": {
+          "name": "Odpytywanie",
+          "description": "Odpytywać o zmiany, czy nie."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Wyświetl integracje",
+      "description": "Zwraca wpisy integracji: domena, tytuł, stan, źródło, wyłączenie, odpytywanie.",
+      "fields": {
+        "domain": {
+          "name": "Integracja",
+          "description": "Tylko te integracje, po domenie, np. hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ignoruj wykryte urządzenia",
+      "description": "Ignoruje każde wykryte urządzenie czekające na konfigurację, jak jego przycisk Ignoruj.",
+      "fields": {
+        "domain": {
+          "name": "Integracja",
+          "description": "Tylko te integracje, po domenie, np. hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Wyświetl użytkowników",
+      "description": "Zwraca użytkowników: nazwa, aktywny, administrator, właściciel, sesje.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Zmień użytkownika",
+      "description": "Zmienia nazwę użytkownika, aktywuje lub dezaktywuje go, nadaje lub odbiera rolę administratora.",
+      "fields": {
+        "user_id": {
+          "name": "Użytkownik",
+          "description": "Użytkownicy, po ID."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "active": {
+          "name": "Aktywny",
+          "description": "Może się logować, czy nie."
+        },
+        "administrator": {
+          "name": "Administrator",
+          "description": "Administrator lub użytkownik."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Ustaw język użytkowników",
+      "description": "Ustawia język, w którym użytkownicy widzą Home Assistant.",
+      "fields": {
+        "user_id": {
+          "name": "Użytkownik",
+          "description": "Użytkownicy, po ID."
+        },
+        "language": {
+          "name": "Język",
+          "description": "Język, np. pl."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Wyloguj użytkowników",
+      "description": "Kończy każdą sesję użytkowników, na żądanie także ich tokeny długoterminowe.",
+      "fields": {
+        "user_id": {
+          "name": "Użytkownik",
+          "description": "Użytkownicy, po ID."
+        },
+        "tokens_too": {
+          "name": "Także tokeny długoterminowe",
+          "description": "Unieważnia także ich tokeny dostępu długoterminowego."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Wyświetl sesje",
+      "description": "Zwraca sesje i tokeny długoterminowe: użytkownik, klient, utworzenie, ostatnie użycie.",
+      "fields": {
+        "user_id": {
+          "name": "Użytkownik",
+          "description": "Użytkownicy, po ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Zakończ sesje",
+      "description": "Kończy sesje lub unieważnia tokeny długoterminowe.",
+      "fields": {
+        "session_id": {
+          "name": "Sesja",
+          "description": "Sesje, po ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Wyświetl dashboardy",
+      "description": "Zwraca dashboardy: adres, tryb, tytuł, ikona, pasek boczny, tylko administratorzy.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Utwórz dashboard",
+      "description": "Tworzy dashboard, z jego konfiguracją, jeśli podana. Zwraca jego adres.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Adres dashboardu, np. moj-dom; domyślny, gdy pusty."
+        },
+        "title": {
+          "name": "Tytuł",
+          "description": "Nowy tytuł."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "Na pasku bocznym",
+          "description": "Pokaż na pasku bocznym."
+        },
+        "require_admin": {
+          "name": "Tylko administratorzy",
+          "description": "Widzą go tylko administratorzy."
+        },
+        "config": {
+          "name": "Konfiguracja",
+          "description": "Konfiguracja dashboardu (widoki, karty)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Zmień dashboard",
+      "description": "Zmienia tytuł, ikonę, miejsce na pasku bocznym lub to, kto widzi dashboard.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Adres dashboardu, np. moj-dom; domyślny, gdy pusty."
+        },
+        "title": {
+          "name": "Tytuł",
+          "description": "Nowy tytuł."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "Na pasku bocznym",
+          "description": "Pokaż na pasku bocznym."
+        },
+        "require_admin": {
+          "name": "Tylko administratorzy",
+          "description": "Widzą go tylko administratorzy."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Usuń dashboardy",
+      "description": "Usuwa dashboardy utworzone w interfejsie.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Adres dashboardu, np. moj-dom; domyślny, gdy pusty."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Odczytaj dashboard",
+      "description": "Zwraca konfigurację dashboardu.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Adres dashboardu, np. moj-dom; domyślny, gdy pusty."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Zapisz dashboard",
+      "description": "Zastępuje konfigurację dashboardu.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Adres dashboardu, np. moj-dom; domyślny, gdy pusty."
+        },
+        "config": {
+          "name": "Konfiguracja",
+          "description": "Konfiguracja dashboardu (widoki, karty)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Dodaj zasób",
+      "description": "Dodaje zasób dashboardów. Istniejący zostaje.",
+      "fields": {
+        "url": {
+          "name": "Adres",
+          "description": "Adres zasobu, np. /local/card.js."
+        },
+        "type": {
+          "name": "Typ",
+          "description": "Czym jest zasób."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Usuń zasoby",
+      "description": "Usuwa zasoby dashboardów, po ID lub adresie.",
+      "fields": {
+        "resource": {
+          "name": "Zasób",
+          "description": "Zasoby, po ID lub adresie."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Ustaw strefę czasową",
+      "description": "Ustawia strefę czasową Home Assistant.",
+      "fields": {
+        "time_zone": {
+          "name": "Strefa czasowa",
+          "description": "Strefa, np. Europe/Warsaw."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Ustaw poziom logowania",
+      "description": "Ustawia poziom logowania integracji, do następnego restartu.",
+      "fields": {
+        "integration": {
+          "name": "Integracja",
+          "description": "Integracje, po domenie, np. zha."
+        },
+        "level": {
+          "name": "Poziom",
+          "description": "Poziom logowania."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Wyczyść zachowane wiadomości MQTT",
+      "description": "Czyści zachowane wiadomości pod tematem. Zwraca wyczyszczone tematy.",
+      "fields": {
+        "topic": {
+          "name": "Temat",
+          "description": "Temat; symbole wieloznaczne + i # dozwolone."
+        },
+        "wait": {
+          "name": "Czekanie",
+          "description": "Sekundy oczekiwania na zachowane wiadomości brokera."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Importuj statystyki",
+      "description": "Importuje godzinowe statystyki, encji lub zewnętrzne.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statystyka",
+          "description": "Encja (sensor.energy) lub statystyka zewnętrzna (domena:nazwa)."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "unit_of_measurement": {
+          "name": "Jednostka",
+          "description": "Jednostka, np. kWh."
+        },
+        "has_mean": {
+          "name": "Ma średnią",
+          "description": "Wiersze podają mean, min i max."
+        },
+        "has_sum": {
+          "name": "Ma sumę",
+          "description": "Wiersze podają state i sum."
+        },
+        "statistics": {
+          "name": "Wiersze",
+          "description": "Jeden wiersz na godzinę: start, potem mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Wyświetl pliki",
+      "description": "Zwraca pliki folderu, który Home Assistant może czytać.",
+      "fields": {
+        "path": {
+          "name": "Ścieżka",
+          "description": "Ścieżka; wzorce * i ? dozwolone."
+        },
+        "recursive": {
+          "name": "Także podfoldery",
+          "description": "Szukaj także w podfolderach."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Usuń pliki",
+      "description": "Usuwa pliki w folderze, który Home Assistant może czytać.",
+      "fields": {
+        "path": {
+          "name": "Ścieżka",
+          "description": "Ścieżka; wzorce * i ? dozwolone."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Wyświetl lokalne multimedia",
+      "description": "Zwraca pliki folderu multimediów.",
+      "fields": {
+        "path": {
+          "name": "Ścieżka",
+          "description": "Ścieżka; wzorce * i ? dozwolone."
+        },
+        "recursive": {
+          "name": "Także podfoldery",
+          "description": "Szukaj także w podfolderach."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Usuń lokalne multimedia",
+      "description": "Usuwa pliki folderu multimediów.",
+      "fields": {
+        "path": {
+          "name": "Ścieżka",
+          "description": "Ścieżka; wzorce * i ? dozwolone."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Włącz lub wyłącz funkcję w podglądzie",
+      "description": "Włącza lub wyłącza funkcję w podglądzie z Labs.",
+      "fields": {
+        "preview_feature": {
+          "name": "Funkcja w podglądzie",
+          "description": "Funkcja, zapisana domena.funkcja."
+        },
+        "enabled": {
+          "name": "Włączone",
+          "description": "Włączone lub wyłączone."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Ustaw preferowanego asystenta Assist",
+      "description": "Ustawia asystenta, którego Assist używa domyślnie.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Asystent",
+          "description": "Asystent Assist."
+        }
+      }
     }
   },
   "common": {
@@ -1964,6 +2350,36 @@
     },
     "admin_one_device": {
       "message": "Nazwę można nadać tylko jednemu urządzeniu naraz."
+    },
+    "admin_unknown_entry": {
+      "message": "Wpis integracji {id} nie istnieje."
+    },
+    "admin_unknown_user": {
+      "message": "Użytkownik {id} nie istnieje."
+    },
+    "admin_unknown_session": {
+      "message": "Sesja {id} nie istnieje."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Dashboard {id} nie istnieje."
+    },
+    "admin_unknown_resource": {
+      "message": "Zasób {id} nie istnieje."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Strefa czasowa {id} nie istnieje."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Funkcja w podglądzie {id} nie istnieje."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Asystent {id} nie istnieje."
+    },
+    "admin_unsupported": {
+      "message": "{what} nie jest dostępne w tym Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} nie jest w folderze, którego Home Assistant może używać."
     }
   },
   "issues": {
@@ -3240,6 +3656,22 @@
         "conversation": "Assist",
         "cloud.alexa": "Amazon Alexa",
         "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Moduł",
+        "js": "JavaScript",
+        "css": "Arkusz stylów"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Debugowanie",
+        "info": "Info",
+        "warning": "Ostrzeżenie",
+        "error": "Błąd",
+        "critical": "Krytyczny"
       }
     }
   }

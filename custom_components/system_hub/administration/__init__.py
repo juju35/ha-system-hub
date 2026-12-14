@@ -29,9 +29,9 @@ class Action:
 
 def async_setup_administration(hass: HomeAssistant) -> None:
     """Register every administration action."""
-    from . import registries
+    from . import registries, system
 
-    for family in (registries,):
+    for family in (registries, system):
         for name, action in family.ACTIONS.items():
             hass.services.async_register(
                 DOMAIN,

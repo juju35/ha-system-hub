@@ -1752,6 +1752,392 @@
           "description": "Най-големият брой обекти в отговора."
         }
       }
+    },
+    "integration_enable": {
+      "name": "Активиране или деактивиране на интеграции",
+      "description": "Активира или деактивира записи на интеграции, като менюто им.",
+      "fields": {
+        "entry_id": {
+          "name": "Запис на интеграция",
+          "description": "Записите на интеграции, по ID на записа."
+        },
+        "enabled": {
+          "name": "Активирано",
+          "description": "Включено или изключено."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Промяна на интеграция",
+      "description": "Преименува запис на интеграция или включва и изключва допитването ѝ.",
+      "fields": {
+        "entry_id": {
+          "name": "Запис на интеграция",
+          "description": "Записите на интеграции, по ID на записа."
+        },
+        "title": {
+          "name": "Заглавие",
+          "description": "Новото заглавие."
+        },
+        "polling": {
+          "name": "Допитване",
+          "description": "Допитване за промени, или не."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Списък с интеграции",
+      "description": "Връща записите на интеграции: домейн, заглавие, състояние, източник, деактивирана, допитване.",
+      "fields": {
+        "domain": {
+          "name": "Интеграция",
+          "description": "Само тези интеграции, по домейн, напр. hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Игнориране на открити устройства",
+      "description": "Игнорира всяко открито устройство, чакащо настройка, като бутона му Игнорирай.",
+      "fields": {
+        "domain": {
+          "name": "Интеграция",
+          "description": "Само тези интеграции, по домейн, напр. hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Списък с потребители",
+      "description": "Връща потребителите: име, активен, администратор, собственик, сесии.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Промяна на потребител",
+      "description": "Преименува потребител, активира или деактивира го, прави го администратор или не.",
+      "fields": {
+        "user_id": {
+          "name": "Потребител",
+          "description": "Потребителите, по ID."
+        },
+        "name": {
+          "name": "Име",
+          "description": "Новото име."
+        },
+        "active": {
+          "name": "Активен",
+          "description": "Може да влиза, или не."
+        },
+        "administrator": {
+          "name": "Администратор",
+          "description": "Администратор или потребител."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Задаване на езика на потребители",
+      "description": "Задава езика, на който потребителите виждат Home Assistant.",
+      "fields": {
+        "user_id": {
+          "name": "Потребител",
+          "description": "Потребителите, по ID."
+        },
+        "language": {
+          "name": "Език",
+          "description": "Езикът, напр. bg."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Отписване на потребители",
+      "description": "Прекратява всяка сесия на потребители, при поискване и дълготрайните им токени.",
+      "fields": {
+        "user_id": {
+          "name": "Потребител",
+          "description": "Потребителите, по ID."
+        },
+        "tokens_too": {
+          "name": "И дълготрайните токени",
+          "description": "Отменя и дълготрайните им токени за достъп."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Списък със сесии",
+      "description": "Връща сесиите и дълготрайните токени: потребител, клиент, създаден, последно ползван.",
+      "fields": {
+        "user_id": {
+          "name": "Потребител",
+          "description": "Потребителите, по ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Прекратяване на сесии",
+      "description": "Прекратява сесии или отменя дълготрайни токени.",
+      "fields": {
+        "session_id": {
+          "name": "Сесия",
+          "description": "Сесиите, по ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Списък с табла",
+      "description": "Връща таблата: адрес, режим, заглавие, икона, странична лента, само администратори.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Създаване на табло",
+      "description": "Създава табло, с конфигурацията му, ако е дадена. Връща адреса му.",
+      "fields": {
+        "url_path": {
+          "name": "Адрес",
+          "description": "Адресът на таблото, напр. my-home; таблото по подразбиране, ако е празно."
+        },
+        "title": {
+          "name": "Заглавие",
+          "description": "Новото заглавие."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона като mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "В страничната лента",
+          "description": "Показване в страничната лента."
+        },
+        "require_admin": {
+          "name": "Само администратори",
+          "description": "Виждат го само администратори."
+        },
+        "config": {
+          "name": "Конфигурация",
+          "description": "Конфигурацията на таблото (изгледи, карти)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Промяна на табло",
+      "description": "Променя заглавието, иконата, мястото в страничната лента или кой вижда таблото.",
+      "fields": {
+        "url_path": {
+          "name": "Адрес",
+          "description": "Адресът на таблото, напр. my-home; таблото по подразбиране, ако е празно."
+        },
+        "title": {
+          "name": "Заглавие",
+          "description": "Новото заглавие."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона като mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "В страничната лента",
+          "description": "Показване в страничната лента."
+        },
+        "require_admin": {
+          "name": "Само администратори",
+          "description": "Виждат го само администратори."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Изтриване на табла",
+      "description": "Изтрива табла, създадени в интерфейса.",
+      "fields": {
+        "url_path": {
+          "name": "Адрес",
+          "description": "Адресът на таблото, напр. my-home; таблото по подразбиране, ако е празно."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Четене на табло",
+      "description": "Връща конфигурацията на табло.",
+      "fields": {
+        "url_path": {
+          "name": "Адрес",
+          "description": "Адресът на таблото, напр. my-home; таблото по подразбиране, ако е празно."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Запазване на табло",
+      "description": "Заменя конфигурацията на табло.",
+      "fields": {
+        "url_path": {
+          "name": "Адрес",
+          "description": "Адресът на таблото, напр. my-home; таблото по подразбиране, ако е празно."
+        },
+        "config": {
+          "name": "Конфигурация",
+          "description": "Конфигурацията на таблото (изгледи, карти)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Добавяне на ресурс",
+      "description": "Добавя ресурс за таблата. Съществуващ се запазва.",
+      "fields": {
+        "url": {
+          "name": "Адрес",
+          "description": "Адресът на ресурса, напр. /local/card.js."
+        },
+        "type": {
+          "name": "Тип",
+          "description": "Какво е ресурсът."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Премахване на ресурси",
+      "description": "Премахва ресурси за таблата, по ID или адрес.",
+      "fields": {
+        "resource": {
+          "name": "Ресурс",
+          "description": "Ресурсите, по ID или адрес."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Задаване на часова зона",
+      "description": "Задава часовата зона на Home Assistant.",
+      "fields": {
+        "time_zone": {
+          "name": "Часова зона",
+          "description": "Зона като Europe/Sofia."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Задаване на ниво на журнала",
+      "description": "Задава нивото на журнала на интеграции до следващото рестартиране.",
+      "fields": {
+        "integration": {
+          "name": "Интеграция",
+          "description": "Интеграциите, по домейн, напр. zha."
+        },
+        "level": {
+          "name": "Ниво",
+          "description": "Нивото на журнала."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Изчистване на запазени MQTT съобщения",
+      "description": "Изчиства запазените съобщения под тема. Връща изчистените теми.",
+      "fields": {
+        "topic": {
+          "name": "Тема",
+          "description": "Темата; заместителите + и # са позволени."
+        },
+        "wait": {
+          "name": "Изчакване",
+          "description": "Секунди изчакване на запазените съобщения на брокера."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Импортиране на статистика",
+      "description": "Импортира почасова статистика, на обект или външна.",
+      "fields": {
+        "statistic_id": {
+          "name": "Статистика",
+          "description": "Обект (sensor.energy) или външна статистика (домейн:име)."
+        },
+        "name": {
+          "name": "Име",
+          "description": "Новото име."
+        },
+        "unit_of_measurement": {
+          "name": "Мерна единица",
+          "description": "Мерната единица, напр. kWh."
+        },
+        "has_mean": {
+          "name": "Има средна стойност",
+          "description": "Редовете дават mean, min и max."
+        },
+        "has_sum": {
+          "name": "Има сума",
+          "description": "Редовете дават state и sum."
+        },
+        "statistics": {
+          "name": "Редове",
+          "description": "Един ред на час: start, после mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Списък с файлове",
+      "description": "Връща файловете на папка, която Home Assistant може да чете.",
+      "fields": {
+        "path": {
+          "name": "Път",
+          "description": "Пътят; шаблоните * и ? са позволени."
+        },
+        "recursive": {
+          "name": "И подпапките",
+          "description": "Търсене и в подпапките."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Изтриване на файлове",
+      "description": "Изтрива файлове в папка, която Home Assistant може да чете.",
+      "fields": {
+        "path": {
+          "name": "Път",
+          "description": "Пътят; шаблоните * и ? са позволени."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Списък с локални медии",
+      "description": "Връща файловете на папка с медии.",
+      "fields": {
+        "path": {
+          "name": "Път",
+          "description": "Пътят; шаблоните * и ? са позволени."
+        },
+        "recursive": {
+          "name": "И подпапките",
+          "description": "Търсене и в подпапките."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Изтриване на локални медии",
+      "description": "Изтрива файлове на папка с медии.",
+      "fields": {
+        "path": {
+          "name": "Път",
+          "description": "Пътят; шаблоните * и ? са позволени."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Включване или изключване на функция в преглед",
+      "description": "Включва или изключва функция в преглед от Labs.",
+      "fields": {
+        "preview_feature": {
+          "name": "Функция в преглед",
+          "description": "Функцията, записана домейн.функция."
+        },
+        "enabled": {
+          "name": "Активирано",
+          "description": "Включено или изключено."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Задаване на предпочитан асистент на Assist",
+      "description": "Задава асистента, който Assist използва по подразбиране.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Асистент",
+          "description": "Асистентът на Assist."
+        }
+      }
     }
   },
   "common": {
@@ -1964,6 +2350,36 @@
     },
     "admin_one_device": {
       "message": "Име може да се даде само на едно устройство наведнъж."
+    },
+    "admin_unknown_entry": {
+      "message": "Записът на интеграция {id} не съществува."
+    },
+    "admin_unknown_user": {
+      "message": "Потребителят {id} не съществува."
+    },
+    "admin_unknown_session": {
+      "message": "Сесията {id} не съществува."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Таблото {id} не съществува."
+    },
+    "admin_unknown_resource": {
+      "message": "Ресурсът {id} не съществува."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Часовата зона {id} не съществува."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Функцията в преглед {id} не съществува."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Асистентът {id} не съществува."
+    },
+    "admin_unsupported": {
+      "message": "{what} не е налично в този Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} не е в папка, която Home Assistant може да използва."
     }
   },
   "issues": {
@@ -3240,6 +3656,22 @@
         "conversation": "Assist",
         "cloud.alexa": "Amazon Alexa",
         "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Модул",
+        "js": "JavaScript",
+        "css": "Стилов лист"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Отстраняване на грешки",
+        "info": "Инфо",
+        "warning": "Предупреждение",
+        "error": "Грешка",
+        "critical": "Критично"
       }
     }
   }

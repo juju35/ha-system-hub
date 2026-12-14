@@ -1752,6 +1752,392 @@
           "description": "Lielākais entītiju skaits atbildē."
         }
       }
+    },
+    "integration_enable": {
+      "name": "Iespējot vai atspējot integrācijas",
+      "description": "Iespējo vai atspējo integrāciju ierakstus, kā to izvēlne.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrācijas ieraksts",
+          "description": "Integrāciju ieraksti pēc ieraksta ID."
+        },
+        "enabled": {
+          "name": "Iespējots",
+          "description": "Ieslēgts vai izslēgts."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Mainīt integrāciju",
+      "description": "Pārdēvē integrācijas ierakstu vai ieslēdz vai izslēdz tā aptauju.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrācijas ieraksts",
+          "description": "Integrāciju ieraksti pēc ieraksta ID."
+        },
+        "title": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "polling": {
+          "name": "Aptauja",
+          "description": "Aptaujāt izmaiņas, vai ne."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Uzskaitīt integrācijas",
+      "description": "Atgriež integrāciju ierakstus: domēns, nosaukums, stāvoklis, avots, atspējots, aptauja.",
+      "fields": {
+        "domain": {
+          "name": "Integrācija",
+          "description": "Tikai šīs integrācijas, pēc domēna, piem., hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ignorēt atklātās ierīces",
+      "description": "Ignorē katru atklāto ierīci, kas gaida iestatīšanu, kā tās poga Ignorēt.",
+      "fields": {
+        "domain": {
+          "name": "Integrācija",
+          "description": "Tikai šīs integrācijas, pēc domēna, piem., hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Uzskaitīt lietotājus",
+      "description": "Atgriež lietotājus: vārds, aktīvs, administrators, īpašnieks, sesijas.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Mainīt lietotāju",
+      "description": "Pārdēvē lietotāju, aktivizē vai deaktivizē to, padara par administratoru vai ne.",
+      "fields": {
+        "user_id": {
+          "name": "Lietotājs",
+          "description": "Lietotāji pēc ID."
+        },
+        "name": {
+          "name": "Vārds",
+          "description": "Jaunais vārds."
+        },
+        "active": {
+          "name": "Aktīvs",
+          "description": "Var pieteikties, vai ne."
+        },
+        "administrator": {
+          "name": "Administrators",
+          "description": "Administrators vai lietotājs."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Iestatīt lietotāju valodu",
+      "description": "Iestata valodu, kurā lietotāji redz Home Assistant.",
+      "fields": {
+        "user_id": {
+          "name": "Lietotājs",
+          "description": "Lietotāji pēc ID."
+        },
+        "language": {
+          "name": "Valoda",
+          "description": "Valoda, piem., lv."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Izrakstīt lietotājus",
+      "description": "Beidz katru lietotāju sesiju, pēc pieprasījuma arī ilgtermiņa marķierus.",
+      "fields": {
+        "user_id": {
+          "name": "Lietotājs",
+          "description": "Lietotāji pēc ID."
+        },
+        "tokens_too": {
+          "name": "Arī ilgtermiņa marķieri",
+          "description": "Atsauc arī viņu ilgtermiņa piekļuves marķierus."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Uzskaitīt sesijas",
+      "description": "Atgriež sesijas un ilgtermiņa marķierus: lietotājs, klients, izveidots, pēdējoreiz lietots.",
+      "fields": {
+        "user_id": {
+          "name": "Lietotājs",
+          "description": "Lietotāji pēc ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Beigt sesijas",
+      "description": "Beidz sesijas vai atsauc ilgtermiņa marķierus.",
+      "fields": {
+        "session_id": {
+          "name": "Sesija",
+          "description": "Sesijas pēc ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Uzskaitīt informācijas paneļus",
+      "description": "Atgriež paneļus: adrese, režīms, nosaukums, ikona, sānjosla, tikai administratoriem.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Izveidot informācijas paneli",
+      "description": "Izveido paneli ar tā konfigurāciju, ja dota. Atgriež tā adresi.",
+      "fields": {
+        "url_path": {
+          "name": "Adrese",
+          "description": "Paneļa adrese, piem., manas-majas; noklusējuma panelis, ja tukšs."
+        },
+        "title": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, piem., mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "Sānjoslā",
+          "description": "Rādīt sānjoslā."
+        },
+        "require_admin": {
+          "name": "Tikai administratoriem",
+          "description": "To redz tikai administratori."
+        },
+        "config": {
+          "name": "Konfigurācija",
+          "description": "Paneļa konfigurācija (skati, kartītes)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Mainīt informācijas paneli",
+      "description": "Maina paneļa nosaukumu, ikonu, vietu sānjoslā vai to, kas to redz.",
+      "fields": {
+        "url_path": {
+          "name": "Adrese",
+          "description": "Paneļa adrese, piem., manas-majas; noklusējuma panelis, ja tukšs."
+        },
+        "title": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, piem., mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "Sānjoslā",
+          "description": "Rādīt sānjoslā."
+        },
+        "require_admin": {
+          "name": "Tikai administratoriem",
+          "description": "To redz tikai administratori."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Dzēst informācijas paneļus",
+      "description": "Dzēš saskarnē izveidotus paneļus.",
+      "fields": {
+        "url_path": {
+          "name": "Adrese",
+          "description": "Paneļa adrese, piem., manas-majas; noklusējuma panelis, ja tukšs."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Nolasīt informācijas paneli",
+      "description": "Atgriež paneļa konfigurāciju.",
+      "fields": {
+        "url_path": {
+          "name": "Adrese",
+          "description": "Paneļa adrese, piem., manas-majas; noklusējuma panelis, ja tukšs."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Saglabāt informācijas paneli",
+      "description": "Aizstāj paneļa konfigurāciju.",
+      "fields": {
+        "url_path": {
+          "name": "Adrese",
+          "description": "Paneļa adrese, piem., manas-majas; noklusējuma panelis, ja tukšs."
+        },
+        "config": {
+          "name": "Konfigurācija",
+          "description": "Paneļa konfigurācija (skati, kartītes)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Pievienot resursu",
+      "description": "Pievieno paneļu resursu. Esošs paliek.",
+      "fields": {
+        "url": {
+          "name": "Adrese",
+          "description": "Resursa adrese, piem., /local/card.js."
+        },
+        "type": {
+          "name": "Tips",
+          "description": "Kas ir resurss."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Noņemt resursus",
+      "description": "Noņem paneļu resursus pēc ID vai adreses.",
+      "fields": {
+        "resource": {
+          "name": "Resurss",
+          "description": "Resursi pēc ID vai adreses."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Iestatīt laika joslu",
+      "description": "Iestata Home Assistant laika joslu.",
+      "fields": {
+        "time_zone": {
+          "name": "Laika josla",
+          "description": "Laika josla, piem., Europe/Riga."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Iestatīt žurnāla līmeni",
+      "description": "Iestata integrāciju žurnāla līmeni līdz nākamajai restartēšanai.",
+      "fields": {
+        "integration": {
+          "name": "Integrācija",
+          "description": "Integrācijas pēc domēna, piem., zha."
+        },
+        "level": {
+          "name": "Līmenis",
+          "description": "Žurnāla līmenis."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Notīrīt saglabātos MQTT ziņojumus",
+      "description": "Notīra saglabātos ziņojumus zem tēmas. Atgriež notīrītās tēmas.",
+      "fields": {
+        "topic": {
+          "name": "Tēma",
+          "description": "Tēma; aizstājējzīmes + un # atļautas."
+        },
+        "wait": {
+          "name": "Gaidīšana",
+          "description": "Sekundes, gaidot brokera saglabātos ziņojumus."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Importēt statistiku",
+      "description": "Importē stundas statistiku, entītijas vai ārēju.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statistika",
+          "description": "Entītija (sensor.energy) vai ārēja statistika (domēns:nosaukums)."
+        },
+        "name": {
+          "name": "Vārds",
+          "description": "Jaunais vārds."
+        },
+        "unit_of_measurement": {
+          "name": "Mērvienība",
+          "description": "Mērvienība, piem., kWh."
+        },
+        "has_mean": {
+          "name": "Ir vidējā vērtība",
+          "description": "Rindas dod mean, min un max."
+        },
+        "has_sum": {
+          "name": "Ir summa",
+          "description": "Rindas dod state un sum."
+        },
+        "statistics": {
+          "name": "Rindas",
+          "description": "Viena rinda stundā: start, tad mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Uzskaitīt failus",
+      "description": "Atgriež mapes failus, kuru Home Assistant drīkst lasīt.",
+      "fields": {
+        "path": {
+          "name": "Ceļš",
+          "description": "Ceļš; šabloni * un ? atļauti."
+        },
+        "recursive": {
+          "name": "Arī apakšmapes",
+          "description": "Meklēt arī apakšmapēs."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Dzēst failus",
+      "description": "Dzēš failus mapē, kuru Home Assistant drīkst lasīt.",
+      "fields": {
+        "path": {
+          "name": "Ceļš",
+          "description": "Ceļš; šabloni * un ? atļauti."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Uzskaitīt vietējos multivides failus",
+      "description": "Atgriež multivides mapes failus.",
+      "fields": {
+        "path": {
+          "name": "Ceļš",
+          "description": "Ceļš; šabloni * un ? atļauti."
+        },
+        "recursive": {
+          "name": "Arī apakšmapes",
+          "description": "Meklēt arī apakšmapēs."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Dzēst vietējos multivides failus",
+      "description": "Dzēš multivides mapes failus.",
+      "fields": {
+        "path": {
+          "name": "Ceļš",
+          "description": "Ceļš; šabloni * un ? atļauti."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Ieslēgt vai izslēgt priekšskatījuma funkciju",
+      "description": "Ieslēdz vai izslēdz Labs priekšskatījuma funkciju.",
+      "fields": {
+        "preview_feature": {
+          "name": "Priekšskatījuma funkcija",
+          "description": "Funkcija, rakstīta domēns.funkcija."
+        },
+        "enabled": {
+          "name": "Iespējots",
+          "description": "Ieslēgts vai izslēgts."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Iestatīt vēlamo Assist asistentu",
+      "description": "Iestata asistentu, ko Assist izmanto pēc noklusējuma.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Asistents",
+          "description": "Assist asistents."
+        }
+      }
     }
   },
   "common": {
@@ -1964,6 +2350,36 @@
     },
     "admin_one_device": {
       "message": "Nosaukumu var piešķirt tikai vienai ierīcei vienlaikus."
+    },
+    "admin_unknown_entry": {
+      "message": "Integrācijas ieraksts {id} neeksistē."
+    },
+    "admin_unknown_user": {
+      "message": "Lietotājs {id} neeksistē."
+    },
+    "admin_unknown_session": {
+      "message": "Sesija {id} neeksistē."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Informācijas panelis {id} neeksistē."
+    },
+    "admin_unknown_resource": {
+      "message": "Resurss {id} neeksistē."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Laika josla {id} neeksistē."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Priekšskatījuma funkcija {id} neeksistē."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Asistents {id} neeksistē."
+    },
+    "admin_unsupported": {
+      "message": "{what} nav pieejams šajā Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} nav mapē, ko Home Assistant drīkst izmantot."
     }
   },
   "issues": {
@@ -3240,6 +3656,22 @@
         "conversation": "Assist",
         "cloud.alexa": "Amazon Alexa",
         "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Modulis",
+        "js": "JavaScript",
+        "css": "Stila lapa"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Atkļūdošana",
+        "info": "Info",
+        "warning": "Brīdinājums",
+        "error": "Kļūda",
+        "critical": "Kritisks"
       }
     }
   }

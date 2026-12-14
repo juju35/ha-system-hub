@@ -1752,6 +1752,392 @@
           "description": "The most entities answered."
         }
       }
+    },
+    "integration_enable": {
+      "name": "Enable or disable integrations",
+      "description": "Enable or disable integration entries, as their menu does.",
+      "fields": {
+        "entry_id": {
+          "name": "Integration entry",
+          "description": "The integration entries, by entry ID."
+        },
+        "enabled": {
+          "name": "Enabled",
+          "description": "On, or off."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Change an integration",
+      "description": "Rename an integration entry, or turn its polling on or off.",
+      "fields": {
+        "entry_id": {
+          "name": "Integration entry",
+          "description": "The integration entries, by entry ID."
+        },
+        "title": {
+          "name": "Title",
+          "description": "The new title."
+        },
+        "polling": {
+          "name": "Polling",
+          "description": "Poll for changes, or not."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "List integrations",
+      "description": "Answers the integration entries: domain, title, state, source, disabled, polling.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Only these integrations, by domain, such as hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ignore discovered devices",
+      "description": "Ignore every discovered device waiting to be set up, as its Ignore button does.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Only these integrations, by domain, such as hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "List users",
+      "description": "Answers the users: name, active, administrator, owner, sessions.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Change a user",
+      "description": "Rename a user, activate or deactivate them, make them an administrator or not.",
+      "fields": {
+        "user_id": {
+          "name": "User",
+          "description": "The users, by user ID."
+        },
+        "name": {
+          "name": "Name",
+          "description": "The new name."
+        },
+        "active": {
+          "name": "Active",
+          "description": "Can sign in, or not."
+        },
+        "administrator": {
+          "name": "Administrator",
+          "description": "An administrator, or a user."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Set the language of users",
+      "description": "Set the language users see Home Assistant in.",
+      "fields": {
+        "user_id": {
+          "name": "User",
+          "description": "The users, by user ID."
+        },
+        "language": {
+          "name": "Language",
+          "description": "The language, such as fr."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Sign users out",
+      "description": "End every session of users, their long-lived tokens too when asked.",
+      "fields": {
+        "user_id": {
+          "name": "User",
+          "description": "The users, by user ID."
+        },
+        "tokens_too": {
+          "name": "Long-lived tokens too",
+          "description": "Also revoke their long-lived access tokens."
+        }
+      }
+    },
+    "session_list": {
+      "name": "List sessions",
+      "description": "Answers the sessions and long-lived tokens: user, client, created, last used.",
+      "fields": {
+        "user_id": {
+          "name": "User",
+          "description": "The users, by user ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "End sessions",
+      "description": "End sessions or revoke long-lived tokens.",
+      "fields": {
+        "session_id": {
+          "name": "Session",
+          "description": "The sessions, by session ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "List dashboards",
+      "description": "Answers the dashboards: address, mode, title, icon, sidebar, administrators only.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Create a dashboard",
+      "description": "Create a dashboard, with its configuration if given. Answers its address.",
+      "fields": {
+        "url_path": {
+          "name": "Address",
+          "description": "The dashboard's address, such as my-home; the default dashboard when empty."
+        },
+        "title": {
+          "name": "Title",
+          "description": "The new title."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "An icon such as mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "In the sidebar",
+          "description": "Show it in the sidebar."
+        },
+        "require_admin": {
+          "name": "Administrators only",
+          "description": "Only administrators see it."
+        },
+        "config": {
+          "name": "Configuration",
+          "description": "The dashboard's configuration (views, cards)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Change a dashboard",
+      "description": "Change a dashboard's title, icon, place in the sidebar or who sees it.",
+      "fields": {
+        "url_path": {
+          "name": "Address",
+          "description": "The dashboard's address, such as my-home; the default dashboard when empty."
+        },
+        "title": {
+          "name": "Title",
+          "description": "The new title."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "An icon such as mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "In the sidebar",
+          "description": "Show it in the sidebar."
+        },
+        "require_admin": {
+          "name": "Administrators only",
+          "description": "Only administrators see it."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Delete dashboards",
+      "description": "Delete dashboards made in the UI.",
+      "fields": {
+        "url_path": {
+          "name": "Address",
+          "description": "The dashboard's address, such as my-home; the default dashboard when empty."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Read a dashboard",
+      "description": "Answers a dashboard's configuration.",
+      "fields": {
+        "url_path": {
+          "name": "Address",
+          "description": "The dashboard's address, such as my-home; the default dashboard when empty."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Save a dashboard",
+      "description": "Replace a dashboard's configuration.",
+      "fields": {
+        "url_path": {
+          "name": "Address",
+          "description": "The dashboard's address, such as my-home; the default dashboard when empty."
+        },
+        "config": {
+          "name": "Configuration",
+          "description": "The dashboard's configuration (views, cards)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Add a resource",
+      "description": "Add a dashboard resource. One already there is kept.",
+      "fields": {
+        "url": {
+          "name": "Address",
+          "description": "The resource's address, such as /local/card.js."
+        },
+        "type": {
+          "name": "Type",
+          "description": "What the resource is."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Remove resources",
+      "description": "Remove dashboard resources, by ID or address.",
+      "fields": {
+        "resource": {
+          "name": "Resource",
+          "description": "The resources, by ID or address."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Set the time zone",
+      "description": "Set Home Assistant's time zone.",
+      "fields": {
+        "time_zone": {
+          "name": "Time zone",
+          "description": "A time zone such as Europe/Paris."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Set the log level",
+      "description": "Set the log level of integrations, until the next restart.",
+      "fields": {
+        "integration": {
+          "name": "Integration",
+          "description": "The integrations, by domain, such as zha."
+        },
+        "level": {
+          "name": "Level",
+          "description": "The log level."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Clear retained MQTT messages",
+      "description": "Clear the retained messages under a topic. Answers the topics cleared.",
+      "fields": {
+        "topic": {
+          "name": "Topic",
+          "description": "The topic; + and # wildcards allowed."
+        },
+        "wait": {
+          "name": "Wait",
+          "description": "Seconds to wait for the broker's retained messages."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Import statistics",
+      "description": "Import hourly statistics, of an entity or external.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statistic",
+          "description": "An entity (sensor.energy) or an external statistic (domain:name)."
+        },
+        "name": {
+          "name": "Name",
+          "description": "The new name."
+        },
+        "unit_of_measurement": {
+          "name": "Unit",
+          "description": "The unit, such as kWh."
+        },
+        "has_mean": {
+          "name": "Has a mean",
+          "description": "The rows give mean, min and max."
+        },
+        "has_sum": {
+          "name": "Has a sum",
+          "description": "The rows give state and sum."
+        },
+        "statistics": {
+          "name": "Rows",
+          "description": "One row per hour: start, then mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "List files",
+      "description": "Answers the files of a folder Home Assistant may read.",
+      "fields": {
+        "path": {
+          "name": "Path",
+          "description": "The path; * and ? patterns allowed."
+        },
+        "recursive": {
+          "name": "Subfolders too",
+          "description": "Look in subfolders too."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Delete files",
+      "description": "Delete files in a folder Home Assistant may read.",
+      "fields": {
+        "path": {
+          "name": "Path",
+          "description": "The path; * and ? patterns allowed."
+        }
+      }
+    },
+    "media_list": {
+      "name": "List local media",
+      "description": "Answers the files of a media folder.",
+      "fields": {
+        "path": {
+          "name": "Path",
+          "description": "The path; * and ? patterns allowed."
+        },
+        "recursive": {
+          "name": "Subfolders too",
+          "description": "Look in subfolders too."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Delete local media",
+      "description": "Delete files of a media folder.",
+      "fields": {
+        "path": {
+          "name": "Path",
+          "description": "The path; * and ? patterns allowed."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Turn a preview feature on or off",
+      "description": "Turn a Labs preview feature on or off.",
+      "fields": {
+        "preview_feature": {
+          "name": "Preview feature",
+          "description": "The feature, written domain.feature."
+        },
+        "enabled": {
+          "name": "Enabled",
+          "description": "On, or off."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Set the preferred Assist assistant",
+      "description": "Set the assistant Assist uses by default.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Assistant",
+          "description": "The Assist assistant."
+        }
+      }
     }
   },
   "common": {
@@ -1964,6 +2350,36 @@
     },
     "admin_one_device": {
       "message": "A name can be given to one device at a time."
+    },
+    "admin_unknown_entry": {
+      "message": "The integration entry {id} doesn't exist."
+    },
+    "admin_unknown_user": {
+      "message": "The user {id} doesn't exist."
+    },
+    "admin_unknown_session": {
+      "message": "The session {id} doesn't exist."
+    },
+    "admin_unknown_dashboard": {
+      "message": "The dashboard {id} doesn't exist."
+    },
+    "admin_unknown_resource": {
+      "message": "The resource {id} doesn't exist."
+    },
+    "admin_unknown_time_zone": {
+      "message": "The time zone {id} doesn't exist."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "The preview feature {id} doesn't exist."
+    },
+    "admin_unknown_pipeline": {
+      "message": "The assistant {id} doesn't exist."
+    },
+    "admin_unsupported": {
+      "message": "{what} isn't available in this Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} isn't in a folder Home Assistant may use."
     }
   },
   "issues": {
@@ -3240,6 +3656,22 @@
         "conversation": "Assist",
         "cloud.alexa": "Amazon Alexa",
         "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Module",
+        "js": "JavaScript",
+        "css": "Style sheet"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Debug",
+        "info": "Info",
+        "warning": "Warning",
+        "error": "Error",
+        "critical": "Critical"
       }
     }
   }

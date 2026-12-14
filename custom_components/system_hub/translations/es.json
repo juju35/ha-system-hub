@@ -1752,6 +1752,392 @@
           "description": "El máximo de entidades respondidas."
         }
       }
+    },
+    "integration_enable": {
+      "name": "Habilitar o deshabilitar integraciones",
+      "description": "Habilita o deshabilita entradas de integración, como su menú.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrada de integración",
+          "description": "Las entradas de integración, por ID de entrada."
+        },
+        "enabled": {
+          "name": "Habilitado",
+          "description": "Activado o desactivado."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Cambiar una integración",
+      "description": "Renombra una entrada de integración, o activa o desactiva su sondeo.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrada de integración",
+          "description": "Las entradas de integración, por ID de entrada."
+        },
+        "title": {
+          "name": "Título",
+          "description": "El nuevo título."
+        },
+        "polling": {
+          "name": "Sondeo",
+          "description": "Sondear cambios, o no."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Listar integraciones",
+      "description": "Devuelve las entradas de integración: dominio, título, estado, origen, deshabilitada, sondeo.",
+      "fields": {
+        "domain": {
+          "name": "Integración",
+          "description": "Solo estas integraciones, por dominio, como hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ignorar dispositivos descubiertos",
+      "description": "Ignora cada dispositivo descubierto pendiente de configurar, como su botón Ignorar.",
+      "fields": {
+        "domain": {
+          "name": "Integración",
+          "description": "Solo estas integraciones, por dominio, como hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Listar usuarios",
+      "description": "Devuelve los usuarios: nombre, activo, administrador, propietario, sesiones.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Cambiar un usuario",
+      "description": "Renombra un usuario, lo activa o desactiva, lo hace administrador o no.",
+      "fields": {
+        "user_id": {
+          "name": "Usuario",
+          "description": "Los usuarios, por ID."
+        },
+        "name": {
+          "name": "Nombre",
+          "description": "El nuevo nombre."
+        },
+        "active": {
+          "name": "Activo",
+          "description": "Puede iniciar sesión, o no."
+        },
+        "administrator": {
+          "name": "Administrador",
+          "description": "Administrador o usuario."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Elegir el idioma de usuarios",
+      "description": "Elige el idioma en que los usuarios ven Home Assistant.",
+      "fields": {
+        "user_id": {
+          "name": "Usuario",
+          "description": "Los usuarios, por ID."
+        },
+        "language": {
+          "name": "Idioma",
+          "description": "El idioma, como es."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Cerrar sesión de usuarios",
+      "description": "Cierra cada sesión de usuarios, y sus tokens de larga duración si se pide.",
+      "fields": {
+        "user_id": {
+          "name": "Usuario",
+          "description": "Los usuarios, por ID."
+        },
+        "tokens_too": {
+          "name": "También tokens de larga duración",
+          "description": "Revoca también sus tokens de acceso de larga duración."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Listar sesiones",
+      "description": "Devuelve las sesiones y tokens de larga duración: usuario, cliente, creación, último uso.",
+      "fields": {
+        "user_id": {
+          "name": "Usuario",
+          "description": "Los usuarios, por ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Cerrar sesiones",
+      "description": "Cierra sesiones o revoca tokens de larga duración.",
+      "fields": {
+        "session_id": {
+          "name": "Sesión",
+          "description": "Las sesiones, por ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Listar paneles",
+      "description": "Devuelve los paneles: dirección, modo, título, icono, barra lateral, solo administradores.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Crear un panel",
+      "description": "Crea un panel, con su configuración si se da. Devuelve su dirección.",
+      "fields": {
+        "url_path": {
+          "name": "Dirección",
+          "description": "La dirección del panel, como mi-casa; el panel predeterminado si está vacío."
+        },
+        "title": {
+          "name": "Título",
+          "description": "El nuevo título."
+        },
+        "icon": {
+          "name": "Icono",
+          "description": "Un icono como mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "En la barra lateral",
+          "description": "Mostrarlo en la barra lateral."
+        },
+        "require_admin": {
+          "name": "Solo administradores",
+          "description": "Solo los administradores lo ven."
+        },
+        "config": {
+          "name": "Configuración",
+          "description": "La configuración del panel (vistas, tarjetas)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Cambiar un panel",
+      "description": "Cambia el título, el icono, el lugar en la barra lateral o quién ve un panel.",
+      "fields": {
+        "url_path": {
+          "name": "Dirección",
+          "description": "La dirección del panel, como mi-casa; el panel predeterminado si está vacío."
+        },
+        "title": {
+          "name": "Título",
+          "description": "El nuevo título."
+        },
+        "icon": {
+          "name": "Icono",
+          "description": "Un icono como mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "En la barra lateral",
+          "description": "Mostrarlo en la barra lateral."
+        },
+        "require_admin": {
+          "name": "Solo administradores",
+          "description": "Solo los administradores lo ven."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Eliminar paneles",
+      "description": "Elimina paneles creados en la interfaz.",
+      "fields": {
+        "url_path": {
+          "name": "Dirección",
+          "description": "La dirección del panel, como mi-casa; el panel predeterminado si está vacío."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Leer un panel",
+      "description": "Devuelve la configuración de un panel.",
+      "fields": {
+        "url_path": {
+          "name": "Dirección",
+          "description": "La dirección del panel, como mi-casa; el panel predeterminado si está vacío."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Guardar un panel",
+      "description": "Reemplaza la configuración de un panel.",
+      "fields": {
+        "url_path": {
+          "name": "Dirección",
+          "description": "La dirección del panel, como mi-casa; el panel predeterminado si está vacío."
+        },
+        "config": {
+          "name": "Configuración",
+          "description": "La configuración del panel (vistas, tarjetas)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Añadir un recurso",
+      "description": "Añade un recurso de panel. Uno ya presente se mantiene.",
+      "fields": {
+        "url": {
+          "name": "Dirección",
+          "description": "La dirección del recurso, como /local/card.js."
+        },
+        "type": {
+          "name": "Tipo",
+          "description": "Qué es el recurso."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Quitar recursos",
+      "description": "Quita recursos de panel, por ID o dirección.",
+      "fields": {
+        "resource": {
+          "name": "Recurso",
+          "description": "Los recursos, por ID o dirección."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Elegir la zona horaria",
+      "description": "Elige la zona horaria de Home Assistant.",
+      "fields": {
+        "time_zone": {
+          "name": "Zona horaria",
+          "description": "Una zona como Europe/Madrid."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Elegir el nivel de registro",
+      "description": "Elige el nivel de registro de integraciones, hasta el próximo reinicio.",
+      "fields": {
+        "integration": {
+          "name": "Integración",
+          "description": "Las integraciones, por dominio, como zha."
+        },
+        "level": {
+          "name": "Nivel",
+          "description": "El nivel de registro."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Borrar mensajes MQTT retenidos",
+      "description": "Borra los mensajes retenidos bajo un tema. Devuelve los temas borrados.",
+      "fields": {
+        "topic": {
+          "name": "Tema",
+          "description": "El tema; comodines + y # permitidos."
+        },
+        "wait": {
+          "name": "Espera",
+          "description": "Segundos de espera de los mensajes retenidos del broker."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Importar estadísticas",
+      "description": "Importa estadísticas horarias, de una entidad o externas.",
+      "fields": {
+        "statistic_id": {
+          "name": "Estadística",
+          "description": "Una entidad (sensor.energy) o una estadística externa (dominio:nombre)."
+        },
+        "name": {
+          "name": "Nombre",
+          "description": "El nuevo nombre."
+        },
+        "unit_of_measurement": {
+          "name": "Unidad",
+          "description": "La unidad, como kWh."
+        },
+        "has_mean": {
+          "name": "Tiene media",
+          "description": "Las filas dan mean, min y max."
+        },
+        "has_sum": {
+          "name": "Tiene suma",
+          "description": "Las filas dan state y sum."
+        },
+        "statistics": {
+          "name": "Filas",
+          "description": "Una fila por hora: start, luego mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Listar archivos",
+      "description": "Devuelve los archivos de una carpeta que Home Assistant puede leer.",
+      "fields": {
+        "path": {
+          "name": "Ruta",
+          "description": "La ruta; patrones * y ? permitidos."
+        },
+        "recursive": {
+          "name": "También subcarpetas",
+          "description": "Buscar también en subcarpetas."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Eliminar archivos",
+      "description": "Elimina archivos de una carpeta que Home Assistant puede leer.",
+      "fields": {
+        "path": {
+          "name": "Ruta",
+          "description": "La ruta; patrones * y ? permitidos."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Listar medios locales",
+      "description": "Devuelve los archivos de una carpeta de medios.",
+      "fields": {
+        "path": {
+          "name": "Ruta",
+          "description": "La ruta; patrones * y ? permitidos."
+        },
+        "recursive": {
+          "name": "También subcarpetas",
+          "description": "Buscar también en subcarpetas."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Eliminar medios locales",
+      "description": "Elimina archivos de una carpeta de medios.",
+      "fields": {
+        "path": {
+          "name": "Ruta",
+          "description": "La ruta; patrones * y ? permitidos."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Activar o desactivar una función en vista previa",
+      "description": "Activa o desactiva una función en vista previa de Labs.",
+      "fields": {
+        "preview_feature": {
+          "name": "Función en vista previa",
+          "description": "La función, escrita dominio.función."
+        },
+        "enabled": {
+          "name": "Habilitado",
+          "description": "Activado o desactivado."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Elegir el asistente Assist preferido",
+      "description": "Elige el asistente que Assist usa por defecto.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Asistente",
+          "description": "El asistente de Assist."
+        }
+      }
     }
   },
   "common": {
@@ -1964,6 +2350,36 @@
     },
     "admin_one_device": {
       "message": "Solo se puede dar un nombre a un dispositivo a la vez."
+    },
+    "admin_unknown_entry": {
+      "message": "La entrada de integración {id} no existe."
+    },
+    "admin_unknown_user": {
+      "message": "El usuario {id} no existe."
+    },
+    "admin_unknown_session": {
+      "message": "La sesión {id} no existe."
+    },
+    "admin_unknown_dashboard": {
+      "message": "El panel {id} no existe."
+    },
+    "admin_unknown_resource": {
+      "message": "El recurso {id} no existe."
+    },
+    "admin_unknown_time_zone": {
+      "message": "La zona horaria {id} no existe."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "La función en vista previa {id} no existe."
+    },
+    "admin_unknown_pipeline": {
+      "message": "El asistente {id} no existe."
+    },
+    "admin_unsupported": {
+      "message": "{what} no está disponible en este Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} no está en una carpeta que Home Assistant pueda usar."
     }
   },
   "issues": {
@@ -3240,6 +3656,22 @@
         "conversation": "Assist",
         "cloud.alexa": "Amazon Alexa",
         "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Módulo",
+        "js": "JavaScript",
+        "css": "Hoja de estilos"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Depuración",
+        "info": "Info",
+        "warning": "Advertencia",
+        "error": "Error",
+        "critical": "Crítico"
       }
     }
   }

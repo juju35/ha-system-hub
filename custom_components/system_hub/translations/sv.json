@@ -1752,6 +1752,392 @@
           "description": "Största antalet entiteter i svaret."
         }
       }
+    },
+    "integration_enable": {
+      "name": "Aktivera eller inaktivera integrationer",
+      "description": "Aktiverar eller inaktiverar integrationsposter, som deras meny.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrationspost",
+          "description": "Integrationsposterna, efter post-ID."
+        },
+        "enabled": {
+          "name": "Aktiverad",
+          "description": "På eller av."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Ändra en integration",
+      "description": "Byter namn på en integrationspost eller slår på eller av dess avfrågning.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrationspost",
+          "description": "Integrationsposterna, efter post-ID."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Den nya titeln."
+        },
+        "polling": {
+          "name": "Avfrågning",
+          "description": "Fråga efter ändringar, eller inte."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Lista integrationer",
+      "description": "Returnerar integrationsposterna: domän, titel, tillstånd, källa, inaktiverad, avfrågning.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Endast dessa integrationer, efter domän, t.ex. hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ignorera upptäckta enheter",
+      "description": "Ignorerar varje upptäckt enhet som väntar på konfiguration, som dess knapp Ignorera.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Endast dessa integrationer, efter domän, t.ex. hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Lista användare",
+      "description": "Returnerar användarna: namn, aktiv, administratör, ägare, sessioner.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Ändra en användare",
+      "description": "Byter namn på en användare, aktiverar eller inaktiverar den, gör den till administratör eller inte.",
+      "fields": {
+        "user_id": {
+          "name": "Användare",
+          "description": "Användarna, efter användar-ID."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Det nya namnet."
+        },
+        "active": {
+          "name": "Aktiv",
+          "description": "Kan logga in, eller inte."
+        },
+        "administrator": {
+          "name": "Administratör",
+          "description": "Administratör eller användare."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Ange användares språk",
+      "description": "Anger språket användare ser Home Assistant på.",
+      "fields": {
+        "user_id": {
+          "name": "Användare",
+          "description": "Användarna, efter användar-ID."
+        },
+        "language": {
+          "name": "Språk",
+          "description": "Språket, t.ex. sv."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Logga ut användare",
+      "description": "Avslutar varje session för användare, även deras långlivade token om så önskas.",
+      "fields": {
+        "user_id": {
+          "name": "Användare",
+          "description": "Användarna, efter användar-ID."
+        },
+        "tokens_too": {
+          "name": "Även långlivade token",
+          "description": "Återkallar även deras långlivade åtkomsttoken."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Lista sessioner",
+      "description": "Returnerar sessioner och långlivade token: användare, klient, skapad, senast använd.",
+      "fields": {
+        "user_id": {
+          "name": "Användare",
+          "description": "Användarna, efter användar-ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Avsluta sessioner",
+      "description": "Avslutar sessioner eller återkallar långlivade token.",
+      "fields": {
+        "session_id": {
+          "name": "Session",
+          "description": "Sessionerna, efter sessions-ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Lista instrumentpaneler",
+      "description": "Returnerar instrumentpanelerna: adress, läge, titel, ikon, sidofält, endast administratörer.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Skapa en instrumentpanel",
+      "description": "Skapar en instrumentpanel, med dess konfiguration om angiven. Returnerar dess adress.",
+      "fields": {
+        "url_path": {
+          "name": "Adress",
+          "description": "Instrumentpanelens adress, t.ex. mitt-hem; standardpanelen när tom."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Den nya titeln."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "En ikon som mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "I sidofältet",
+          "description": "Visa den i sidofältet."
+        },
+        "require_admin": {
+          "name": "Endast administratörer",
+          "description": "Endast administratörer ser den."
+        },
+        "config": {
+          "name": "Konfiguration",
+          "description": "Instrumentpanelens konfiguration (vyer, kort)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Ändra en instrumentpanel",
+      "description": "Ändrar titel, ikon, plats i sidofältet eller vem som ser en instrumentpanel.",
+      "fields": {
+        "url_path": {
+          "name": "Adress",
+          "description": "Instrumentpanelens adress, t.ex. mitt-hem; standardpanelen när tom."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Den nya titeln."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "En ikon som mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "I sidofältet",
+          "description": "Visa den i sidofältet."
+        },
+        "require_admin": {
+          "name": "Endast administratörer",
+          "description": "Endast administratörer ser den."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Ta bort instrumentpaneler",
+      "description": "Tar bort instrumentpaneler skapade i gränssnittet.",
+      "fields": {
+        "url_path": {
+          "name": "Adress",
+          "description": "Instrumentpanelens adress, t.ex. mitt-hem; standardpanelen när tom."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Läs en instrumentpanel",
+      "description": "Returnerar en instrumentpanels konfiguration.",
+      "fields": {
+        "url_path": {
+          "name": "Adress",
+          "description": "Instrumentpanelens adress, t.ex. mitt-hem; standardpanelen när tom."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Spara en instrumentpanel",
+      "description": "Ersätter en instrumentpanels konfiguration.",
+      "fields": {
+        "url_path": {
+          "name": "Adress",
+          "description": "Instrumentpanelens adress, t.ex. mitt-hem; standardpanelen när tom."
+        },
+        "config": {
+          "name": "Konfiguration",
+          "description": "Instrumentpanelens konfiguration (vyer, kort)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Lägg till en resurs",
+      "description": "Lägger till en resurs för instrumentpaneler. En befintlig behålls.",
+      "fields": {
+        "url": {
+          "name": "Adress",
+          "description": "Resursens adress, t.ex. /local/card.js."
+        },
+        "type": {
+          "name": "Typ",
+          "description": "Vad resursen är."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Ta bort resurser",
+      "description": "Tar bort resurser för instrumentpaneler, efter ID eller adress.",
+      "fields": {
+        "resource": {
+          "name": "Resurs",
+          "description": "Resurserna, efter ID eller adress."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Ange tidszon",
+      "description": "Anger Home Assistants tidszon.",
+      "fields": {
+        "time_zone": {
+          "name": "Tidszon",
+          "description": "En tidszon som Europe/Stockholm."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Ange loggnivå",
+      "description": "Anger integrationers loggnivå, till nästa omstart.",
+      "fields": {
+        "integration": {
+          "name": "Integration",
+          "description": "Integrationerna, efter domän, t.ex. zha."
+        },
+        "level": {
+          "name": "Nivå",
+          "description": "Loggnivån."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Rensa sparade MQTT-meddelanden",
+      "description": "Rensar de sparade meddelandena under ett ämne. Returnerar de rensade ämnena.",
+      "fields": {
+        "topic": {
+          "name": "Ämne",
+          "description": "Ämnet; jokertecken + och # tillåtna."
+        },
+        "wait": {
+          "name": "Vänta",
+          "description": "Sekunder att vänta på mäklarens sparade meddelanden."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Importera statistik",
+      "description": "Importerar timstatistik, för en entitet eller extern.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statistik",
+          "description": "En entitet (sensor.energy) eller en extern statistik (domän:namn)."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Det nya namnet."
+        },
+        "unit_of_measurement": {
+          "name": "Enhet",
+          "description": "Måttenheten, t.ex. kWh."
+        },
+        "has_mean": {
+          "name": "Har medelvärde",
+          "description": "Raderna ger mean, min och max."
+        },
+        "has_sum": {
+          "name": "Har summa",
+          "description": "Raderna ger state och sum."
+        },
+        "statistics": {
+          "name": "Rader",
+          "description": "En rad per timme: start, sedan mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Lista filer",
+      "description": "Returnerar filerna i en mapp Home Assistant får läsa.",
+      "fields": {
+        "path": {
+          "name": "Sökväg",
+          "description": "Sökvägen; mönster * och ? tillåtna."
+        },
+        "recursive": {
+          "name": "Även undermappar",
+          "description": "Sök även i undermappar."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Ta bort filer",
+      "description": "Tar bort filer i en mapp Home Assistant får läsa.",
+      "fields": {
+        "path": {
+          "name": "Sökväg",
+          "description": "Sökvägen; mönster * och ? tillåtna."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Lista lokala medier",
+      "description": "Returnerar filerna i en mediemapp.",
+      "fields": {
+        "path": {
+          "name": "Sökväg",
+          "description": "Sökvägen; mönster * och ? tillåtna."
+        },
+        "recursive": {
+          "name": "Även undermappar",
+          "description": "Sök även i undermappar."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Ta bort lokala medier",
+      "description": "Tar bort filer i en mediemapp.",
+      "fields": {
+        "path": {
+          "name": "Sökväg",
+          "description": "Sökvägen; mönster * och ? tillåtna."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Slå på eller av en förhandsfunktion",
+      "description": "Slår på eller av en förhandsfunktion i Labs.",
+      "fields": {
+        "preview_feature": {
+          "name": "Förhandsfunktion",
+          "description": "Funktionen, skriven domän.funktion."
+        },
+        "enabled": {
+          "name": "Aktiverad",
+          "description": "På eller av."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Ange föredragen Assist-assistent",
+      "description": "Anger assistenten som Assist använder som standard.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Assistent",
+          "description": "Assist-assistenten."
+        }
+      }
     }
   },
   "common": {
@@ -1964,6 +2350,36 @@
     },
     "admin_one_device": {
       "message": "Ett namn kan bara ges till en enhet åt gången."
+    },
+    "admin_unknown_entry": {
+      "message": "Integrationsposten {id} finns inte."
+    },
+    "admin_unknown_user": {
+      "message": "Användaren {id} finns inte."
+    },
+    "admin_unknown_session": {
+      "message": "Sessionen {id} finns inte."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Instrumentpanelen {id} finns inte."
+    },
+    "admin_unknown_resource": {
+      "message": "Resursen {id} finns inte."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Tidszonen {id} finns inte."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Förhandsfunktionen {id} finns inte."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Assistenten {id} finns inte."
+    },
+    "admin_unsupported": {
+      "message": "{what} är inte tillgänglig i denna Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} ligger inte i en mapp Home Assistant får använda."
     }
   },
   "issues": {
@@ -3240,6 +3656,22 @@
         "conversation": "Assist",
         "cloud.alexa": "Amazon Alexa",
         "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Modul",
+        "js": "JavaScript",
+        "css": "Stilmall"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Felsökning",
+        "info": "Info",
+        "warning": "Varning",
+        "error": "Fel",
+        "critical": "Kritisk"
       }
     }
   }

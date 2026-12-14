@@ -1752,6 +1752,392 @@
           "description": "Найбільша кількість сутностей у відповіді."
         }
       }
+    },
+    "integration_enable": {
+      "name": "Увімкнути або вимкнути інтеграції",
+      "description": "Вмикає або вимикає записи інтеграцій, як їхнє меню.",
+      "fields": {
+        "entry_id": {
+          "name": "Запис інтеграції",
+          "description": "Записи інтеграцій за ID запису."
+        },
+        "enabled": {
+          "name": "Увімкнено",
+          "description": "Увімкнено або вимкнено."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Змінити інтеграцію",
+      "description": "Перейменовує запис інтеграції або вмикає й вимикає її опитування.",
+      "fields": {
+        "entry_id": {
+          "name": "Запис інтеграції",
+          "description": "Записи інтеграцій за ID запису."
+        },
+        "title": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "polling": {
+          "name": "Опитування",
+          "description": "Опитувати зміни чи ні."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Список інтеграцій",
+      "description": "Повертає записи інтеграцій: домен, назва, стан, джерело, вимкнено, опитування.",
+      "fields": {
+        "domain": {
+          "name": "Інтеграція",
+          "description": "Лише ці інтеграції, за доменом, наприклад hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ігнорувати виявлені пристрої",
+      "description": "Ігнорує кожен виявлений пристрій, що чекає налаштування, як його кнопка Ігнорувати.",
+      "fields": {
+        "domain": {
+          "name": "Інтеграція",
+          "description": "Лише ці інтеграції, за доменом, наприклад hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Список користувачів",
+      "description": "Повертає користувачів: ім'я, активний, адміністратор, власник, сеанси.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Змінити користувача",
+      "description": "Перейменовує користувача, активує або деактивує його, робить адміністратором чи ні.",
+      "fields": {
+        "user_id": {
+          "name": "Користувач",
+          "description": "Користувачі за ID."
+        },
+        "name": {
+          "name": "Ім'я",
+          "description": "Нове ім'я."
+        },
+        "active": {
+          "name": "Активний",
+          "description": "Може входити чи ні."
+        },
+        "administrator": {
+          "name": "Адміністратор",
+          "description": "Адміністратор або користувач."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Задати мову користувачів",
+      "description": "Задає мову, якою користувачі бачать Home Assistant.",
+      "fields": {
+        "user_id": {
+          "name": "Користувач",
+          "description": "Користувачі за ID."
+        },
+        "language": {
+          "name": "Мова",
+          "description": "Мова, наприклад uk."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Вийти з облікових записів користувачів",
+      "description": "Завершує кожен сеанс користувачів, на запит і їхні довгострокові токени.",
+      "fields": {
+        "user_id": {
+          "name": "Користувач",
+          "description": "Користувачі за ID."
+        },
+        "tokens_too": {
+          "name": "І довгострокові токени",
+          "description": "Відкликає також їхні довгострокові токени доступу."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Список сеансів",
+      "description": "Повертає сеанси й довгострокові токени: користувач, клієнт, створено, востаннє використано.",
+      "fields": {
+        "user_id": {
+          "name": "Користувач",
+          "description": "Користувачі за ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Завершити сеанси",
+      "description": "Завершує сеанси або відкликає довгострокові токени.",
+      "fields": {
+        "session_id": {
+          "name": "Сеанс",
+          "description": "Сеанси за ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Список панелей",
+      "description": "Повертає панелі: адреса, режим, назва, значок, бічна панель, лише адміністратори.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Створити панель",
+      "description": "Створює панель, з її конфігурацією, якщо задано. Повертає її адресу.",
+      "fields": {
+        "url_path": {
+          "name": "Адреса",
+          "description": "Адреса панелі, наприклад my-home; типова панель, якщо порожньо."
+        },
+        "title": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок, наприклад mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "На бічній панелі",
+          "description": "Показувати на бічній панелі."
+        },
+        "require_admin": {
+          "name": "Лише адміністратори",
+          "description": "Бачать лише адміністратори."
+        },
+        "config": {
+          "name": "Конфігурація",
+          "description": "Конфігурація панелі (вкладки, картки)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Змінити панель",
+      "description": "Змінює назву, значок, місце на бічній панелі або хто бачить панель.",
+      "fields": {
+        "url_path": {
+          "name": "Адреса",
+          "description": "Адреса панелі, наприклад my-home; типова панель, якщо порожньо."
+        },
+        "title": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок, наприклад mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "На бічній панелі",
+          "description": "Показувати на бічній панелі."
+        },
+        "require_admin": {
+          "name": "Лише адміністратори",
+          "description": "Бачать лише адміністратори."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Видалити панелі",
+      "description": "Видаляє панелі, створені в інтерфейсі.",
+      "fields": {
+        "url_path": {
+          "name": "Адреса",
+          "description": "Адреса панелі, наприклад my-home; типова панель, якщо порожньо."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Прочитати панель",
+      "description": "Повертає конфігурацію панелі.",
+      "fields": {
+        "url_path": {
+          "name": "Адреса",
+          "description": "Адреса панелі, наприклад my-home; типова панель, якщо порожньо."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Зберегти панель",
+      "description": "Замінює конфігурацію панелі.",
+      "fields": {
+        "url_path": {
+          "name": "Адреса",
+          "description": "Адреса панелі, наприклад my-home; типова панель, якщо порожньо."
+        },
+        "config": {
+          "name": "Конфігурація",
+          "description": "Конфігурація панелі (вкладки, картки)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Додати ресурс",
+      "description": "Додає ресурс панелей. Наявний зберігається.",
+      "fields": {
+        "url": {
+          "name": "Адреса",
+          "description": "Адреса ресурсу, наприклад /local/card.js."
+        },
+        "type": {
+          "name": "Тип",
+          "description": "Чим є ресурс."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Видалити ресурси",
+      "description": "Видаляє ресурси панелей за ID або адресою.",
+      "fields": {
+        "resource": {
+          "name": "Ресурс",
+          "description": "Ресурси за ID або адресою."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Задати часовий пояс",
+      "description": "Задає часовий пояс Home Assistant.",
+      "fields": {
+        "time_zone": {
+          "name": "Часовий пояс",
+          "description": "Пояс, наприклад Europe/Kyiv."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Задати рівень журналу",
+      "description": "Задає рівень журналу інтеграцій до наступного перезапуску.",
+      "fields": {
+        "integration": {
+          "name": "Інтеграція",
+          "description": "Інтеграції за доменом, наприклад zha."
+        },
+        "level": {
+          "name": "Рівень",
+          "description": "Рівень журналу."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Очистити збережені повідомлення MQTT",
+      "description": "Очищає збережені повідомлення в темі. Повертає очищені теми.",
+      "fields": {
+        "topic": {
+          "name": "Тема",
+          "description": "Тема; підстановки + і # дозволені."
+        },
+        "wait": {
+          "name": "Очікування",
+          "description": "Секунди очікування збережених повідомлень брокера."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Імпортувати статистику",
+      "description": "Імпортує погодинну статистику, сутності або зовнішню.",
+      "fields": {
+        "statistic_id": {
+          "name": "Статистика",
+          "description": "Сутність (sensor.energy) або зовнішня статистика (домен:ім'я)."
+        },
+        "name": {
+          "name": "Ім'я",
+          "description": "Нове ім'я."
+        },
+        "unit_of_measurement": {
+          "name": "Одиниця",
+          "description": "Одиниця, наприклад kWh."
+        },
+        "has_mean": {
+          "name": "Є середнє",
+          "description": "Рядки містять mean, min і max."
+        },
+        "has_sum": {
+          "name": "Є сума",
+          "description": "Рядки містять state і sum."
+        },
+        "statistics": {
+          "name": "Рядки",
+          "description": "Один рядок на годину: start, потім mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Список файлів",
+      "description": "Повертає файли теки, яку Home Assistant може читати.",
+      "fields": {
+        "path": {
+          "name": "Шлях",
+          "description": "Шлях; шаблони * і ? дозволені."
+        },
+        "recursive": {
+          "name": "І вкладені теки",
+          "description": "Шукати й у вкладених теках."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Видалити файли",
+      "description": "Видаляє файли в теці, яку Home Assistant може читати.",
+      "fields": {
+        "path": {
+          "name": "Шлях",
+          "description": "Шлях; шаблони * і ? дозволені."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Список локальних медіа",
+      "description": "Повертає файли теки медіа.",
+      "fields": {
+        "path": {
+          "name": "Шлях",
+          "description": "Шлях; шаблони * і ? дозволені."
+        },
+        "recursive": {
+          "name": "І вкладені теки",
+          "description": "Шукати й у вкладених теках."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Видалити локальні медіа",
+      "description": "Видаляє файли теки медіа.",
+      "fields": {
+        "path": {
+          "name": "Шлях",
+          "description": "Шлях; шаблони * і ? дозволені."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Увімкнути або вимкнути функцію попереднього перегляду",
+      "description": "Вмикає або вимикає функцію попереднього перегляду Labs.",
+      "fields": {
+        "preview_feature": {
+          "name": "Функція попереднього перегляду",
+          "description": "Функція у вигляді домен.функція."
+        },
+        "enabled": {
+          "name": "Увімкнено",
+          "description": "Увімкнено або вимкнено."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Задати бажаного асистента Assist",
+      "description": "Задає асистента, якого Assist використовує типово.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Асистент",
+          "description": "Асистент Assist."
+        }
+      }
     }
   },
   "common": {
@@ -1964,6 +2350,36 @@
     },
     "admin_one_device": {
       "message": "Назву можна дати лише одному пристрою за раз."
+    },
+    "admin_unknown_entry": {
+      "message": "Запис інтеграції {id} не існує."
+    },
+    "admin_unknown_user": {
+      "message": "Користувач {id} не існує."
+    },
+    "admin_unknown_session": {
+      "message": "Сеанс {id} не існує."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Панель {id} не існує."
+    },
+    "admin_unknown_resource": {
+      "message": "Ресурс {id} не існує."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Часовий пояс {id} не існує."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Функція попереднього перегляду {id} не існує."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Асистент {id} не існує."
+    },
+    "admin_unsupported": {
+      "message": "{what} недоступно в цьому Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} не в теці, яку може використовувати Home Assistant."
     }
   },
   "issues": {
@@ -3240,6 +3656,22 @@
         "conversation": "Assist",
         "cloud.alexa": "Amazon Alexa",
         "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Модуль",
+        "js": "JavaScript",
+        "css": "Таблиця стилів"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Налагодження",
+        "info": "Інфо",
+        "warning": "Попередження",
+        "error": "Помилка",
+        "critical": "Критичний"
       }
     }
   }

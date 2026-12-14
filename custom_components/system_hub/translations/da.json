@@ -1752,6 +1752,392 @@
           "description": "Det største antal entiteter i svaret."
         }
       }
+    },
+    "integration_enable": {
+      "name": "Aktivér eller deaktivér integrationer",
+      "description": "Aktiverer eller deaktiverer integrationsposter, som deres menu.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrationspost",
+          "description": "Integrationsposterne, efter post-ID."
+        },
+        "enabled": {
+          "name": "Aktiveret",
+          "description": "Til eller fra."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Ændr en integration",
+      "description": "Omdøber en integrationspost eller slår dens polling til eller fra.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrationspost",
+          "description": "Integrationsposterne, efter post-ID."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Den nye titel."
+        },
+        "polling": {
+          "name": "Polling",
+          "description": "Spørg efter ændringer, eller ej."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Vis integrationer",
+      "description": "Returnerer integrationsposterne: domæne, titel, tilstand, kilde, deaktiveret, polling.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Kun disse integrationer, efter domæne, fx hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ignorér fundne enheder",
+      "description": "Ignorerer hver fundet enhed, der venter på opsætning, som dens knap Ignorér.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Kun disse integrationer, efter domæne, fx hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Vis brugere",
+      "description": "Returnerer brugerne: navn, aktiv, administrator, ejer, sessioner.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Ændr en bruger",
+      "description": "Omdøber en bruger, aktiverer eller deaktiverer vedkommende, gør vedkommende til administrator eller ej.",
+      "fields": {
+        "user_id": {
+          "name": "Bruger",
+          "description": "Brugerne, efter bruger-ID."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Det nye navn."
+        },
+        "active": {
+          "name": "Aktiv",
+          "description": "Kan logge ind, eller ej."
+        },
+        "administrator": {
+          "name": "Administrator",
+          "description": "Administrator eller bruger."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Angiv brugeres sprog",
+      "description": "Angiver sproget, brugere ser Home Assistant på.",
+      "fields": {
+        "user_id": {
+          "name": "Bruger",
+          "description": "Brugerne, efter bruger-ID."
+        },
+        "language": {
+          "name": "Sprog",
+          "description": "Sproget, fx da."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Log brugere ud",
+      "description": "Afslutter hver session for brugere, også deres langtidstokens hvis ønsket.",
+      "fields": {
+        "user_id": {
+          "name": "Bruger",
+          "description": "Brugerne, efter bruger-ID."
+        },
+        "tokens_too": {
+          "name": "Også langtidstokens",
+          "description": "Tilbagekalder også deres langtidsadgangstokens."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Vis sessioner",
+      "description": "Returnerer sessioner og langtidstokens: bruger, klient, oprettet, sidst brugt.",
+      "fields": {
+        "user_id": {
+          "name": "Bruger",
+          "description": "Brugerne, efter bruger-ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Afslut sessioner",
+      "description": "Afslutter sessioner eller tilbagekalder langtidstokens.",
+      "fields": {
+        "session_id": {
+          "name": "Session",
+          "description": "Sessionerne, efter session-ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Vis dashboards",
+      "description": "Returnerer dashboards: adresse, tilstand, titel, ikon, sidebjælke, kun administratorer.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Opret et dashboard",
+      "description": "Opretter et dashboard, med dets konfiguration hvis angivet. Returnerer dets adresse.",
+      "fields": {
+        "url_path": {
+          "name": "Adresse",
+          "description": "Dashboardets adresse, fx mit-hjem; standarddashboardet når tom."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Den nye titel."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Et ikon som mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "I sidebjælken",
+          "description": "Vis det i sidebjælken."
+        },
+        "require_admin": {
+          "name": "Kun administratorer",
+          "description": "Kun administratorer ser det."
+        },
+        "config": {
+          "name": "Konfiguration",
+          "description": "Dashboardets konfiguration (visninger, kort)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Ændr et dashboard",
+      "description": "Ændrer titel, ikon, plads i sidebjælken eller hvem der ser et dashboard.",
+      "fields": {
+        "url_path": {
+          "name": "Adresse",
+          "description": "Dashboardets adresse, fx mit-hjem; standarddashboardet når tom."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Den nye titel."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Et ikon som mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "I sidebjælken",
+          "description": "Vis det i sidebjælken."
+        },
+        "require_admin": {
+          "name": "Kun administratorer",
+          "description": "Kun administratorer ser det."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Slet dashboards",
+      "description": "Sletter dashboards oprettet i brugerfladen.",
+      "fields": {
+        "url_path": {
+          "name": "Adresse",
+          "description": "Dashboardets adresse, fx mit-hjem; standarddashboardet når tom."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Læs et dashboard",
+      "description": "Returnerer et dashboards konfiguration.",
+      "fields": {
+        "url_path": {
+          "name": "Adresse",
+          "description": "Dashboardets adresse, fx mit-hjem; standarddashboardet når tom."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Gem et dashboard",
+      "description": "Erstatter et dashboards konfiguration.",
+      "fields": {
+        "url_path": {
+          "name": "Adresse",
+          "description": "Dashboardets adresse, fx mit-hjem; standarddashboardet når tom."
+        },
+        "config": {
+          "name": "Konfiguration",
+          "description": "Dashboardets konfiguration (visninger, kort)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Tilføj en ressource",
+      "description": "Tilføjer en dashboardressource. En eksisterende beholdes.",
+      "fields": {
+        "url": {
+          "name": "Adresse",
+          "description": "Ressourcens adresse, fx /local/card.js."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Hvad ressourcen er."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Fjern ressourcer",
+      "description": "Fjerner dashboardressourcer, efter ID eller adresse.",
+      "fields": {
+        "resource": {
+          "name": "Ressource",
+          "description": "Ressourcerne, efter ID eller adresse."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Angiv tidszone",
+      "description": "Angiver Home Assistants tidszone.",
+      "fields": {
+        "time_zone": {
+          "name": "Tidszone",
+          "description": "En tidszone som Europe/Copenhagen."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Angiv logniveau",
+      "description": "Angiver integrationers logniveau, indtil næste genstart.",
+      "fields": {
+        "integration": {
+          "name": "Integration",
+          "description": "Integrationerne, efter domæne, fx zha."
+        },
+        "level": {
+          "name": "Niveau",
+          "description": "Logniveauet."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Ryd gemte MQTT-beskeder",
+      "description": "Rydder de gemte beskeder under et emne. Returnerer de ryddede emner.",
+      "fields": {
+        "topic": {
+          "name": "Emne",
+          "description": "Emnet; jokertegn + og # tilladt."
+        },
+        "wait": {
+          "name": "Vent",
+          "description": "Sekunder at vente på brokerens gemte beskeder."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Importér statistik",
+      "description": "Importerer timestatistik, for en enhed eller ekstern.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statistik",
+          "description": "En enhed (sensor.energy) eller en ekstern statistik (domæne:navn)."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Det nye navn."
+        },
+        "unit_of_measurement": {
+          "name": "Enhed",
+          "description": "Måleenheden, fx kWh."
+        },
+        "has_mean": {
+          "name": "Har et gennemsnit",
+          "description": "Rækkerne giver mean, min og max."
+        },
+        "has_sum": {
+          "name": "Har en sum",
+          "description": "Rækkerne giver state og sum."
+        },
+        "statistics": {
+          "name": "Rækker",
+          "description": "Én række pr. time: start, så mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Vis filer",
+      "description": "Returnerer filerne i en mappe, Home Assistant må læse.",
+      "fields": {
+        "path": {
+          "name": "Sti",
+          "description": "Stien; mønstre * og ? tilladt."
+        },
+        "recursive": {
+          "name": "Også undermapper",
+          "description": "Søg også i undermapper."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Slet filer",
+      "description": "Sletter filer i en mappe, Home Assistant må læse.",
+      "fields": {
+        "path": {
+          "name": "Sti",
+          "description": "Stien; mønstre * og ? tilladt."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Vis lokale medier",
+      "description": "Returnerer filerne i en mediemappe.",
+      "fields": {
+        "path": {
+          "name": "Sti",
+          "description": "Stien; mønstre * og ? tilladt."
+        },
+        "recursive": {
+          "name": "Også undermapper",
+          "description": "Søg også i undermapper."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Slet lokale medier",
+      "description": "Sletter filer i en mediemappe.",
+      "fields": {
+        "path": {
+          "name": "Sti",
+          "description": "Stien; mønstre * og ? tilladt."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Slå en forhåndsvisningsfunktion til eller fra",
+      "description": "Slår en Labs-forhåndsvisningsfunktion til eller fra.",
+      "fields": {
+        "preview_feature": {
+          "name": "Forhåndsvisningsfunktion",
+          "description": "Funktionen, skrevet domæne.funktion."
+        },
+        "enabled": {
+          "name": "Aktiveret",
+          "description": "Til eller fra."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Angiv foretrukken Assist-assistent",
+      "description": "Angiver den assistent, Assist bruger som standard.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Assistent",
+          "description": "Assist-assistenten."
+        }
+      }
     }
   },
   "common": {
@@ -1964,6 +2350,36 @@
     },
     "admin_one_device": {
       "message": "Et navn kan kun gives til én enhed ad gangen."
+    },
+    "admin_unknown_entry": {
+      "message": "Integrationsposten {id} findes ikke."
+    },
+    "admin_unknown_user": {
+      "message": "Brugeren {id} findes ikke."
+    },
+    "admin_unknown_session": {
+      "message": "Sessionen {id} findes ikke."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Dashboardet {id} findes ikke."
+    },
+    "admin_unknown_resource": {
+      "message": "Ressourcen {id} findes ikke."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Tidszonen {id} findes ikke."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Forhåndsvisningsfunktionen {id} findes ikke."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Assistenten {id} findes ikke."
+    },
+    "admin_unsupported": {
+      "message": "{what} er ikke tilgængelig i denne Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} er ikke i en mappe, Home Assistant må bruge."
     }
   },
   "issues": {
@@ -3240,6 +3656,22 @@
         "conversation": "Assist",
         "cloud.alexa": "Amazon Alexa",
         "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Modul",
+        "js": "JavaScript",
+        "css": "Stylesheet"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Fejlsøgning",
+        "info": "Info",
+        "warning": "Advarsel",
+        "error": "Fejl",
+        "critical": "Kritisk"
       }
     }
   }

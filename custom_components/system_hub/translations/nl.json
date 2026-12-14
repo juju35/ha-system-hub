@@ -1752,6 +1752,392 @@
           "description": "Het maximum aantal entiteiten in het antwoord."
         }
       }
+    },
+    "integration_enable": {
+      "name": "Integraties in- of uitschakelen",
+      "description": "Schakelt integratie-items in of uit, zoals hun menu.",
+      "fields": {
+        "entry_id": {
+          "name": "Integratie-item",
+          "description": "De integratie-items, op item-ID."
+        },
+        "enabled": {
+          "name": "Ingeschakeld",
+          "description": "Aan of uit."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Integratie wijzigen",
+      "description": "Hernoemt een integratie-item, of zet het pollen aan of uit.",
+      "fields": {
+        "entry_id": {
+          "name": "Integratie-item",
+          "description": "De integratie-items, op item-ID."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "De nieuwe titel."
+        },
+        "polling": {
+          "name": "Pollen",
+          "description": "Op wijzigingen pollen, of niet."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Integraties weergeven",
+      "description": "Geeft de integratie-items terug: domein, titel, status, bron, uitgeschakeld, pollen.",
+      "fields": {
+        "domain": {
+          "name": "Integratie",
+          "description": "Alleen deze integraties, op domein, zoals hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ontdekte apparaten negeren",
+      "description": "Negeert elk ontdekt apparaat dat op instellen wacht, zoals de knop Negeren.",
+      "fields": {
+        "domain": {
+          "name": "Integratie",
+          "description": "Alleen deze integraties, op domein, zoals hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Gebruikers weergeven",
+      "description": "Geeft de gebruikers terug: naam, actief, beheerder, eigenaar, sessies.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Gebruiker wijzigen",
+      "description": "Hernoemt een gebruiker, activeert of deactiveert hem, maakt hem beheerder of niet.",
+      "fields": {
+        "user_id": {
+          "name": "Gebruiker",
+          "description": "De gebruikers, op gebruikers-ID."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "active": {
+          "name": "Actief",
+          "description": "Kan inloggen, of niet."
+        },
+        "administrator": {
+          "name": "Beheerder",
+          "description": "Beheerder of gebruiker."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Taal van gebruikers instellen",
+      "description": "Stelt de taal in waarin gebruikers Home Assistant zien.",
+      "fields": {
+        "user_id": {
+          "name": "Gebruiker",
+          "description": "De gebruikers, op gebruikers-ID."
+        },
+        "language": {
+          "name": "Taal",
+          "description": "De taal, zoals nl."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Gebruikers afmelden",
+      "description": "Beëindigt elke sessie van gebruikers, ook hun langdurige tokens als gevraagd.",
+      "fields": {
+        "user_id": {
+          "name": "Gebruiker",
+          "description": "De gebruikers, op gebruikers-ID."
+        },
+        "tokens_too": {
+          "name": "Ook langdurige tokens",
+          "description": "Trekt ook hun langdurige toegangstokens in."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Sessies weergeven",
+      "description": "Geeft de sessies en langdurige tokens terug: gebruiker, client, aangemaakt, laatst gebruikt.",
+      "fields": {
+        "user_id": {
+          "name": "Gebruiker",
+          "description": "De gebruikers, op gebruikers-ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Sessies beëindigen",
+      "description": "Beëindigt sessies of trekt langdurige tokens in.",
+      "fields": {
+        "session_id": {
+          "name": "Sessie",
+          "description": "De sessies, op sessie-ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Dashboards weergeven",
+      "description": "Geeft de dashboards terug: adres, modus, titel, pictogram, zijbalk, alleen beheerders.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Dashboard maken",
+      "description": "Maakt een dashboard, met zijn configuratie indien gegeven. Geeft zijn adres terug.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Het adres van het dashboard, zoals mijn-huis; het standaarddashboard als leeg."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "De nieuwe titel."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "In de zijbalk",
+          "description": "Toon het in de zijbalk."
+        },
+        "require_admin": {
+          "name": "Alleen beheerders",
+          "description": "Alleen beheerders zien het."
+        },
+        "config": {
+          "name": "Configuratie",
+          "description": "De configuratie van het dashboard (weergaven, kaarten)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Dashboard wijzigen",
+      "description": "Wijzigt titel, pictogram, plaats in de zijbalk of wie een dashboard ziet.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Het adres van het dashboard, zoals mijn-huis; het standaarddashboard als leeg."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "De nieuwe titel."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "In de zijbalk",
+          "description": "Toon het in de zijbalk."
+        },
+        "require_admin": {
+          "name": "Alleen beheerders",
+          "description": "Alleen beheerders zien het."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Dashboards verwijderen",
+      "description": "Verwijdert dashboards gemaakt in de interface.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Het adres van het dashboard, zoals mijn-huis; het standaarddashboard als leeg."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Dashboard lezen",
+      "description": "Geeft de configuratie van een dashboard terug.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Het adres van het dashboard, zoals mijn-huis; het standaarddashboard als leeg."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Dashboard opslaan",
+      "description": "Vervangt de configuratie van een dashboard.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Het adres van het dashboard, zoals mijn-huis; het standaarddashboard als leeg."
+        },
+        "config": {
+          "name": "Configuratie",
+          "description": "De configuratie van het dashboard (weergaven, kaarten)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Bron toevoegen",
+      "description": "Voegt een dashboardbron toe. Een bestaande blijft.",
+      "fields": {
+        "url": {
+          "name": "Adres",
+          "description": "Het adres van de bron, zoals /local/card.js."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Wat de bron is."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Bronnen verwijderen",
+      "description": "Verwijdert dashboardbronnen, op ID of adres.",
+      "fields": {
+        "resource": {
+          "name": "Bron",
+          "description": "De bronnen, op ID of adres."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Tijdzone instellen",
+      "description": "Stelt de tijdzone van Home Assistant in.",
+      "fields": {
+        "time_zone": {
+          "name": "Tijdzone",
+          "description": "Een tijdzone zoals Europe/Amsterdam."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Logniveau instellen",
+      "description": "Stelt het logniveau van integraties in, tot de volgende herstart.",
+      "fields": {
+        "integration": {
+          "name": "Integratie",
+          "description": "De integraties, op domein, zoals zha."
+        },
+        "level": {
+          "name": "Niveau",
+          "description": "Het logniveau."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Bewaarde MQTT-berichten wissen",
+      "description": "Wist de bewaarde berichten onder een topic. Geeft de gewiste topics terug.",
+      "fields": {
+        "topic": {
+          "name": "Topic",
+          "description": "Het topic; jokers + en # toegestaan."
+        },
+        "wait": {
+          "name": "Wachten",
+          "description": "Seconden wachten op de bewaarde berichten van de broker."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Statistieken importeren",
+      "description": "Importeert statistieken per uur, van een entiteit of extern.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statistiek",
+          "description": "Een entiteit (sensor.energy) of een externe statistiek (domein:naam)."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "unit_of_measurement": {
+          "name": "Eenheid",
+          "description": "De eenheid, zoals kWh."
+        },
+        "has_mean": {
+          "name": "Heeft een gemiddelde",
+          "description": "De rijen geven mean, min en max."
+        },
+        "has_sum": {
+          "name": "Heeft een som",
+          "description": "De rijen geven state en sum."
+        },
+        "statistics": {
+          "name": "Rijen",
+          "description": "Eén rij per uur: start, dan mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Bestanden weergeven",
+      "description": "Geeft de bestanden van een map terug die Home Assistant mag lezen.",
+      "fields": {
+        "path": {
+          "name": "Pad",
+          "description": "Het pad; patronen * en ? toegestaan."
+        },
+        "recursive": {
+          "name": "Ook submappen",
+          "description": "Zoek ook in submappen."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Bestanden verwijderen",
+      "description": "Verwijdert bestanden in een map die Home Assistant mag lezen.",
+      "fields": {
+        "path": {
+          "name": "Pad",
+          "description": "Het pad; patronen * en ? toegestaan."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Lokale media weergeven",
+      "description": "Geeft de bestanden van een mediamap terug.",
+      "fields": {
+        "path": {
+          "name": "Pad",
+          "description": "Het pad; patronen * en ? toegestaan."
+        },
+        "recursive": {
+          "name": "Ook submappen",
+          "description": "Zoek ook in submappen."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Lokale media verwijderen",
+      "description": "Verwijdert bestanden van een mediamap.",
+      "fields": {
+        "path": {
+          "name": "Pad",
+          "description": "Het pad; patronen * en ? toegestaan."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Voorbeeldfunctie aan- of uitzetten",
+      "description": "Zet een Labs-voorbeeldfunctie aan of uit.",
+      "fields": {
+        "preview_feature": {
+          "name": "Voorbeeldfunctie",
+          "description": "De functie, geschreven domein.functie."
+        },
+        "enabled": {
+          "name": "Ingeschakeld",
+          "description": "Aan of uit."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Voorkeursassistent van Assist instellen",
+      "description": "Stelt de assistent in die Assist standaard gebruikt.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Assistent",
+          "description": "De Assist-assistent."
+        }
+      }
     }
   },
   "common": {
@@ -1964,6 +2350,36 @@
     },
     "admin_one_device": {
       "message": "Een naam kan maar aan één apparaat tegelijk worden gegeven."
+    },
+    "admin_unknown_entry": {
+      "message": "Het integratie-item {id} bestaat niet."
+    },
+    "admin_unknown_user": {
+      "message": "De gebruiker {id} bestaat niet."
+    },
+    "admin_unknown_session": {
+      "message": "De sessie {id} bestaat niet."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Het dashboard {id} bestaat niet."
+    },
+    "admin_unknown_resource": {
+      "message": "De bron {id} bestaat niet."
+    },
+    "admin_unknown_time_zone": {
+      "message": "De tijdzone {id} bestaat niet."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "De voorbeeldfunctie {id} bestaat niet."
+    },
+    "admin_unknown_pipeline": {
+      "message": "De assistent {id} bestaat niet."
+    },
+    "admin_unsupported": {
+      "message": "{what} is niet beschikbaar in deze Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} staat niet in een map die Home Assistant mag gebruiken."
     }
   },
   "issues": {
@@ -3240,6 +3656,22 @@
         "conversation": "Assist",
         "cloud.alexa": "Amazon Alexa",
         "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Module",
+        "js": "JavaScript",
+        "css": "Stijlblad"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Debug",
+        "info": "Info",
+        "warning": "Waarschuwing",
+        "error": "Fout",
+        "critical": "Kritiek"
       }
     }
   }

@@ -1752,6 +1752,392 @@
           "description": "Najvyšší počet entít v odpovedi."
         }
       }
+    },
+    "integration_enable": {
+      "name": "Povoliť alebo zakázať integrácie",
+      "description": "Povolí alebo zakáže položky integrácií, ako ich ponuka.",
+      "fields": {
+        "entry_id": {
+          "name": "Položka integrácie",
+          "description": "Položky integrácií, podľa ID položky."
+        },
+        "enabled": {
+          "name": "Povolené",
+          "description": "Zapnuté alebo vypnuté."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Zmeniť integráciu",
+      "description": "Premenuje položku integrácie alebo zapne či vypne jej dopytovanie.",
+      "fields": {
+        "entry_id": {
+          "name": "Položka integrácie",
+          "description": "Položky integrácií, podľa ID položky."
+        },
+        "title": {
+          "name": "Názov",
+          "description": "Nový názov."
+        },
+        "polling": {
+          "name": "Dopytovanie",
+          "description": "Dopytovať sa na zmeny, alebo nie."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Vypísať integrácie",
+      "description": "Vráti položky integrácií: doména, názov, stav, zdroj, zakázané, dopytovanie.",
+      "fields": {
+        "domain": {
+          "name": "Integrácia",
+          "description": "Len tieto integrácie, podľa domény, napr. hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ignorovať objavené zariadenia",
+      "description": "Ignoruje každé objavené zariadenie čakajúce na nastavenie, ako jeho tlačidlo Ignorovať.",
+      "fields": {
+        "domain": {
+          "name": "Integrácia",
+          "description": "Len tieto integrácie, podľa domény, napr. hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Vypísať používateľov",
+      "description": "Vráti používateľov: meno, aktívny, správca, vlastník, relácie.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Zmeniť používateľa",
+      "description": "Premenuje používateľa, aktivuje alebo deaktivuje ho, urobí z neho správcu, alebo nie.",
+      "fields": {
+        "user_id": {
+          "name": "Používateľ",
+          "description": "Používatelia, podľa ID."
+        },
+        "name": {
+          "name": "Meno",
+          "description": "Nové meno."
+        },
+        "active": {
+          "name": "Aktívny",
+          "description": "Môže sa prihlásiť, alebo nie."
+        },
+        "administrator": {
+          "name": "Správca",
+          "description": "Správca, alebo používateľ."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Nastaviť jazyk používateľov",
+      "description": "Nastaví jazyk, v ktorom používatelia vidia Home Assistant.",
+      "fields": {
+        "user_id": {
+          "name": "Používateľ",
+          "description": "Používatelia, podľa ID."
+        },
+        "language": {
+          "name": "Jazyk",
+          "description": "Jazyk, napr. sk."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Odhlásiť používateľov",
+      "description": "Ukončí každú reláciu používateľov, na želanie aj ich dlhodobé tokeny.",
+      "fields": {
+        "user_id": {
+          "name": "Používateľ",
+          "description": "Používatelia, podľa ID."
+        },
+        "tokens_too": {
+          "name": "Aj dlhodobé tokeny",
+          "description": "Zruší aj ich dlhodobé prístupové tokeny."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Vypísať relácie",
+      "description": "Vráti relácie a dlhodobé tokeny: používateľ, klient, vytvorené, naposledy použité.",
+      "fields": {
+        "user_id": {
+          "name": "Používateľ",
+          "description": "Používatelia, podľa ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Ukončiť relácie",
+      "description": "Ukončí relácie alebo zruší dlhodobé tokeny.",
+      "fields": {
+        "session_id": {
+          "name": "Relácia",
+          "description": "Relácie, podľa ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Vypísať ovládacie panely",
+      "description": "Vráti ovládacie panely: adresa, režim, názov, ikona, bočný panel, len správcovia.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Vytvoriť ovládací panel",
+      "description": "Vytvorí ovládací panel, s jeho konfiguráciou, ak je zadaná. Vráti jeho adresu.",
+      "fields": {
+        "url_path": {
+          "name": "Adresa",
+          "description": "Adresa ovládacieho panela, napr. moj-dom; predvolený, ak je prázdna."
+        },
+        "title": {
+          "name": "Názov",
+          "description": "Nový názov."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona ako mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "V bočnom paneli",
+          "description": "Zobraziť v bočnom paneli."
+        },
+        "require_admin": {
+          "name": "Len správcovia",
+          "description": "Vidia ho len správcovia."
+        },
+        "config": {
+          "name": "Konfigurácia",
+          "description": "Konfigurácia ovládacieho panela (zobrazenia, karty)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Zmeniť ovládací panel",
+      "description": "Zmení názov, ikonu, miesto v bočnom paneli alebo kto ovládací panel vidí.",
+      "fields": {
+        "url_path": {
+          "name": "Adresa",
+          "description": "Adresa ovládacieho panela, napr. moj-dom; predvolený, ak je prázdna."
+        },
+        "title": {
+          "name": "Názov",
+          "description": "Nový názov."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona ako mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "V bočnom paneli",
+          "description": "Zobraziť v bočnom paneli."
+        },
+        "require_admin": {
+          "name": "Len správcovia",
+          "description": "Vidia ho len správcovia."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Odstrániť ovládacie panely",
+      "description": "Odstráni ovládacie panely vytvorené v rozhraní.",
+      "fields": {
+        "url_path": {
+          "name": "Adresa",
+          "description": "Adresa ovládacieho panela, napr. moj-dom; predvolený, ak je prázdna."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Prečítať ovládací panel",
+      "description": "Vráti konfiguráciu ovládacieho panela.",
+      "fields": {
+        "url_path": {
+          "name": "Adresa",
+          "description": "Adresa ovládacieho panela, napr. moj-dom; predvolený, ak je prázdna."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Uložiť ovládací panel",
+      "description": "Nahradí konfiguráciu ovládacieho panela.",
+      "fields": {
+        "url_path": {
+          "name": "Adresa",
+          "description": "Adresa ovládacieho panela, napr. moj-dom; predvolený, ak je prázdna."
+        },
+        "config": {
+          "name": "Konfigurácia",
+          "description": "Konfigurácia ovládacieho panela (zobrazenia, karty)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Pridať zdroj",
+      "description": "Pridá zdroj ovládacích panelov. Existujúci zostane.",
+      "fields": {
+        "url": {
+          "name": "Adresa",
+          "description": "Adresa zdroja, napr. /local/card.js."
+        },
+        "type": {
+          "name": "Typ",
+          "description": "Čo je zdroj."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Odobrať zdroje",
+      "description": "Odoberie zdroje ovládacích panelov, podľa ID alebo adresy.",
+      "fields": {
+        "resource": {
+          "name": "Zdroj",
+          "description": "Zdroje, podľa ID alebo adresy."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Nastaviť časové pásmo",
+      "description": "Nastaví časové pásmo Home Assistant.",
+      "fields": {
+        "time_zone": {
+          "name": "Časové pásmo",
+          "description": "Pásmo ako Europe/Bratislava."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Nastaviť úroveň protokolu",
+      "description": "Nastaví úroveň protokolu integrácií, do ďalšieho reštartu.",
+      "fields": {
+        "integration": {
+          "name": "Integrácia",
+          "description": "Integrácie, podľa domény, napr. zha."
+        },
+        "level": {
+          "name": "Úroveň",
+          "description": "Úroveň protokolu."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Vymazať uchované správy MQTT",
+      "description": "Vymaže uchované správy pod témou. Vráti vymazané témy.",
+      "fields": {
+        "topic": {
+          "name": "Téma",
+          "description": "Téma; zástupné znaky + a # povolené."
+        },
+        "wait": {
+          "name": "Čakanie",
+          "description": "Sekundy čakania na uchované správy brokera."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Importovať štatistiky",
+      "description": "Importuje hodinové štatistiky, entity alebo externé.",
+      "fields": {
+        "statistic_id": {
+          "name": "Štatistika",
+          "description": "Entita (sensor.energy) alebo externá štatistika (doména:názov)."
+        },
+        "name": {
+          "name": "Meno",
+          "description": "Nové meno."
+        },
+        "unit_of_measurement": {
+          "name": "Jednotka",
+          "description": "Jednotka, napr. kWh."
+        },
+        "has_mean": {
+          "name": "Má priemer",
+          "description": "Riadky uvádzajú mean, min a max."
+        },
+        "has_sum": {
+          "name": "Má súčet",
+          "description": "Riadky uvádzajú state a sum."
+        },
+        "statistics": {
+          "name": "Riadky",
+          "description": "Jeden riadok za hodinu: start, potom mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Vypísať súbory",
+      "description": "Vráti súbory priečinka, ktorý Home Assistant smie čítať.",
+      "fields": {
+        "path": {
+          "name": "Cesta",
+          "description": "Cesta; vzory * a ? povolené."
+        },
+        "recursive": {
+          "name": "Aj podpriečinky",
+          "description": "Hľadať aj v podpriečinkoch."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Odstrániť súbory",
+      "description": "Odstráni súbory v priečinku, ktorý Home Assistant smie čítať.",
+      "fields": {
+        "path": {
+          "name": "Cesta",
+          "description": "Cesta; vzory * a ? povolené."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Vypísať miestne médiá",
+      "description": "Vráti súbory priečinka médií.",
+      "fields": {
+        "path": {
+          "name": "Cesta",
+          "description": "Cesta; vzory * a ? povolené."
+        },
+        "recursive": {
+          "name": "Aj podpriečinky",
+          "description": "Hľadať aj v podpriečinkoch."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Odstrániť miestne médiá",
+      "description": "Odstráni súbory priečinka médií.",
+      "fields": {
+        "path": {
+          "name": "Cesta",
+          "description": "Cesta; vzory * a ? povolené."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Zapnúť alebo vypnúť funkciu v ukážke",
+      "description": "Zapne alebo vypne funkciu v ukážke z Labs.",
+      "fields": {
+        "preview_feature": {
+          "name": "Funkcia v ukážke",
+          "description": "Funkcia, zapísaná doména.funkcia."
+        },
+        "enabled": {
+          "name": "Povolené",
+          "description": "Zapnuté alebo vypnuté."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Nastaviť preferovaného asistenta Assist",
+      "description": "Nastaví asistenta, ktorého Assist predvolene používa.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Asistent",
+          "description": "Asistent Assist."
+        }
+      }
     }
   },
   "common": {
@@ -1964,6 +2350,36 @@
     },
     "admin_one_device": {
       "message": "Názov možno dať vždy len jednému zariadeniu."
+    },
+    "admin_unknown_entry": {
+      "message": "Položka integrácie {id} neexistuje."
+    },
+    "admin_unknown_user": {
+      "message": "Používateľ {id} neexistuje."
+    },
+    "admin_unknown_session": {
+      "message": "Relácia {id} neexistuje."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Ovládací panel {id} neexistuje."
+    },
+    "admin_unknown_resource": {
+      "message": "Zdroj {id} neexistuje."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Časové pásmo {id} neexistuje."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Funkcia v ukážke {id} neexistuje."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Asistent {id} neexistuje."
+    },
+    "admin_unsupported": {
+      "message": "{what} nie je v tomto Home Assistant k dispozícii."
+    },
+    "admin_path_refused": {
+      "message": "{path} nie je v priečinku, ktorý Home Assistant smie používať."
     }
   },
   "issues": {
@@ -3240,6 +3656,22 @@
         "conversation": "Assist",
         "cloud.alexa": "Amazon Alexa",
         "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Modul",
+        "js": "JavaScript",
+        "css": "Šablóna štýlov"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Ladenie",
+        "info": "Info",
+        "warning": "Varovanie",
+        "error": "Chyba",
+        "critical": "Kritické"
       }
     }
   }

@@ -62,7 +62,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
   - **Silent devices**: Zigbee, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth devices not heard from, weak signals, an interactive map of each network, and the **firmware** of the coordinators and devices
   - **Batteries**: low batteries notified twice a day, replacement forecast, spare batteries to buy
   - **Cleanup**: entities their integration no longer provides and devices left behind, removed or ignored in bulk, and the **broken references** of automations, scripts, scenes and dashboards
-- **Administration actions**: areas, floors, labels, categories, entities and devices created, changed and deleted from an automation, a script or the developer tools (administrators only)
+- **Administration actions**: areas, floors, labels, categories, entities and devices, integrations, users and sessions, dashboards and resources, time zone, log levels, retained MQTT messages, statistics, files and local media, preview features and the preferred Assist assistant, changed from an automation, a script or the developer tools (administrators only)
 - **Maintenance mode**: notifications, the Sentinel and the night's purge paused for a while (works, a migration)
 - **Weekly report**: a health summary sent to your phone once a week
 - **Lovelace cards** for the status and every module, served by the integration: nothing else to install
@@ -950,6 +950,55 @@ Change Home Assistant itself from an automation, a script or **Developer tools �
 | `system_hub.registry_list` | Answers the devices and entities, filtered by domain, integration, area or label. | `domain`, `integration`, `area_id`, `label_id`, `include_disabled` |
 | `system_hub.entity_search` | Answers the entities whose ID, name or aliases hold every word searched. | `query`*, `domain`, `limit` |
 
+### Integrations
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.integration_enable` | Enable or disable integration entries, as their menu does. | `entry_id`*, `enabled`* |
+| `system_hub.integration_update` | Rename an integration entry, or turn its polling on or off. | `entry_id`*, `title`, `polling` |
+| `system_hub.integration_list` | Answers the integration entries: domain, title, state, source, disabled, polling. | `domain` |
+| `system_hub.discovery_ignore` | Ignore every discovered device waiting to be set up, as its Ignore button does. | `domain` |
+
+### Users and sessions
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.user_list` | Answers the users: name, active, administrator, owner, sessions. | — |
+| `system_hub.user_update` | Rename a user, activate or deactivate them, make them an administrator or not. | `user_id`*, `name`, `active`, `administrator` |
+| `system_hub.user_language` | Set the language users see Home Assistant in. | `user_id`*, `language`* |
+| `system_hub.user_sign_out` | End every session of users, their long-lived tokens too when asked. | `user_id`*, `tokens_too` |
+| `system_hub.session_list` | Answers the sessions and long-lived tokens: user, client, created, last used. | `user_id` |
+| `system_hub.session_end` | End sessions or revoke long-lived tokens. | `session_id`* |
+
+### Dashboards and resources
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.dashboard_list` | Answers the dashboards: address, mode, title, icon, sidebar, administrators only. | — |
+| `system_hub.dashboard_create` | Create a dashboard, with its configuration if given. Answers its address. | `url_path`*, `title`*, `icon`, `show_in_sidebar`, `require_admin`, `config` |
+| `system_hub.dashboard_update` | Change a dashboard's title, icon, place in the sidebar or who sees it. | `url_path`*, `title`, `icon`, `show_in_sidebar`, `require_admin` |
+| `system_hub.dashboard_delete` | Delete dashboards made in the UI. | `url_path`* |
+| `system_hub.dashboard_get` | Answers a dashboard's configuration. | `url_path` |
+| `system_hub.dashboard_save` | Replace a dashboard's configuration. | `url_path`, `config`* |
+| `system_hub.resource_add` | Add a dashboard resource. One already there is kept. | `url`*, `type` |
+| `system_hub.resource_remove` | Remove dashboard resources, by ID or address. | `resource`* |
+
+### System
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.time_zone_set` | Set Home Assistant's time zone. | `time_zone`* |
+| `system_hub.log_level` | Set the log level of integrations, until the next restart. | `integration`*, `level`* |
+| `system_hub.mqtt_clear_retained` | Clear the retained messages under a topic. Answers the topics cleared. | `topic`*, `wait` |
+| `system_hub.statistics_import` | Import hourly statistics, of an entity or external. | `statistic_id`*, `name`, `unit_of_measurement`, `has_mean`, `has_sum`, `statistics`* |
+| `system_hub.file_list` | Answers the files of a folder Home Assistant may read. | `path`*, `recursive` |
+| `system_hub.file_delete` | Delete files in a folder Home Assistant may read. | `path`* |
+| `system_hub.media_list` | Answers the files of a media folder. | `path`*, `recursive` |
+| `system_hub.media_delete` | Delete files of a media folder. | `path`* |
+| `system_hub.labs_set` | Turn a Labs preview feature on or off. | `preview_feature`*, `enabled`* |
+| `system_hub.assist_preferred` | Set the assistant Assist uses by default. | `pipeline_id`* |
+Files are listed and deleted only in the folders Home Assistant may use (`allowlist_external_dirs`, plus its own configuration folder); local media are written `<media folder>/<path>`, such as `local/doorbell/*.jpg`, and never reach outside that folder. A dashboard in YAML mode, and resources in YAML mode, are changed in their file, not here. System Hub doesn't disable its own entry. A log level holds until the next restart, as with the logger's own action. `mqtt_clear_retained` needs the MQTT integration; `labs_set` needs a Home Assistant that has Labs. `media_list` answers each path as `media_delete` takes it.
+
 `*` required.
 
 ```yaml
@@ -964,6 +1013,23 @@ actions:
     data:
       label_id: "{{ created.label_id }}"
       area_id: garden
+```
+
+```yaml
+# Every night, clear the snapshots older than the folder holds, and sign out a guest at the end of their stay
+actions:
+  - action: system_hub.media_list
+    data:
+      path: local/doorbell/*.jpg
+    response_variable: shots
+  - action: system_hub.media_delete
+    data:
+      path: >-
+        {{ shots.files | selectattr('modified', 'lt', (now() - timedelta(days=7)).isoformat())
+           | map(attribute='path') | list }}
+  - action: system_hub.user_sign_out
+    data:
+      user_id: 0123456789abcdef0123456789abcdef
 ```
 
 ## Maintenance mode

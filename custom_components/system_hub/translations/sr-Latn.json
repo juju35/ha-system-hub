@@ -1752,6 +1752,392 @@
           "description": "Najveći broj entiteta u odgovoru."
         }
       }
+    },
+    "integration_enable": {
+      "name": "Omogući ili onemogući integracije",
+      "description": "Omogućava ili onemogućava unose integracija, kao njihov meni.",
+      "fields": {
+        "entry_id": {
+          "name": "Unos integracije",
+          "description": "Unosi integracija, po ID unosa."
+        },
+        "enabled": {
+          "name": "Omogućeno",
+          "description": "Uključeno ili isključeno."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Izmeni integraciju",
+      "description": "Preimenuje unos integracije ili uključuje i isključuje njegovo propitivanje.",
+      "fields": {
+        "entry_id": {
+          "name": "Unos integracije",
+          "description": "Unosi integracija, po ID unosa."
+        },
+        "title": {
+          "name": "Naslov",
+          "description": "Novi naslov."
+        },
+        "polling": {
+          "name": "Propitivanje",
+          "description": "Propitivati promene, ili ne."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Navedi integracije",
+      "description": "Vraća unose integracija: domen, naslov, stanje, izvor, onemogućeno, propitivanje.",
+      "fields": {
+        "domain": {
+          "name": "Integracija",
+          "description": "Samo ove integracije, po domenu, npr. hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Zanemari otkrivene uređaje",
+      "description": "Zanemaruje svaki otkriveni uređaj koji čeka podešavanje, kao njegovo dugme Zanemari.",
+      "fields": {
+        "domain": {
+          "name": "Integracija",
+          "description": "Samo ove integracije, po domenu, npr. hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Navedi korisnike",
+      "description": "Vraća korisnike: ime, aktivan, administrator, vlasnik, sesije.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Izmeni korisnika",
+      "description": "Preimenuje korisnika, aktivira ga ili deaktivira, čini ga administratorom ili ne.",
+      "fields": {
+        "user_id": {
+          "name": "Korisnik",
+          "description": "Korisnici, po ID."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Novo ime."
+        },
+        "active": {
+          "name": "Aktivan",
+          "description": "Može da se prijavi, ili ne."
+        },
+        "administrator": {
+          "name": "Administrator",
+          "description": "Administrator ili korisnik."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Podesi jezik korisnika",
+      "description": "Podešava jezik na kom korisnici vide Home Assistant.",
+      "fields": {
+        "user_id": {
+          "name": "Korisnik",
+          "description": "Korisnici, po ID."
+        },
+        "language": {
+          "name": "Jezik",
+          "description": "Jezik, npr. fr."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Odjavi korisnike",
+      "description": "Završava svaku sesiju korisnika, na zahtev i njihove dugotrajne tokene.",
+      "fields": {
+        "user_id": {
+          "name": "Korisnik",
+          "description": "Korisnici, po ID."
+        },
+        "tokens_too": {
+          "name": "I dugotrajni tokeni",
+          "description": "Opoziva i njihove dugotrajne pristupne tokene."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Navedi sesije",
+      "description": "Vraća sesije i dugotrajne tokene: korisnik, klijent, napravljeno, poslednje korišćenje.",
+      "fields": {
+        "user_id": {
+          "name": "Korisnik",
+          "description": "Korisnici, po ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Završi sesije",
+      "description": "Završava sesije ili opoziva dugotrajne tokene.",
+      "fields": {
+        "session_id": {
+          "name": "Sesija",
+          "description": "Sesije, po ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Navedi kontrolne table",
+      "description": "Vraća kontrolne table: adresa, režim, naslov, ikona, bočna traka, samo administratori.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Napravi kontrolnu tablu",
+      "description": "Pravi kontrolnu tablu, sa njenom konfiguracijom ako je data. Vraća njenu adresu.",
+      "fields": {
+        "url_path": {
+          "name": "Adresa",
+          "description": "Adresa kontrolne table, npr. my-home; podrazumevana ako je prazno."
+        },
+        "title": {
+          "name": "Naslov",
+          "description": "Novi naslov."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona kao mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "U bočnoj traci",
+          "description": "Prikaži u bočnoj traci."
+        },
+        "require_admin": {
+          "name": "Samo administratori",
+          "description": "Vide je samo administratori."
+        },
+        "config": {
+          "name": "Konfiguracija",
+          "description": "Konfiguracija kontrolne table (prikazi, kartice)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Izmeni kontrolnu tablu",
+      "description": "Menja naslov, ikonu, mesto u bočnoj traci ili ko vidi kontrolnu tablu.",
+      "fields": {
+        "url_path": {
+          "name": "Adresa",
+          "description": "Adresa kontrolne table, npr. my-home; podrazumevana ako je prazno."
+        },
+        "title": {
+          "name": "Naslov",
+          "description": "Novi naslov."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona kao mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "U bočnoj traci",
+          "description": "Prikaži u bočnoj traci."
+        },
+        "require_admin": {
+          "name": "Samo administratori",
+          "description": "Vide je samo administratori."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Obriši kontrolne table",
+      "description": "Briše kontrolne table napravljene u interfejsu.",
+      "fields": {
+        "url_path": {
+          "name": "Adresa",
+          "description": "Adresa kontrolne table, npr. my-home; podrazumevana ako je prazno."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Pročitaj kontrolnu tablu",
+      "description": "Vraća konfiguraciju kontrolne table.",
+      "fields": {
+        "url_path": {
+          "name": "Adresa",
+          "description": "Adresa kontrolne table, npr. my-home; podrazumevana ako je prazno."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Sačuvaj kontrolnu tablu",
+      "description": "Zamenjuje konfiguraciju kontrolne table.",
+      "fields": {
+        "url_path": {
+          "name": "Adresa",
+          "description": "Adresa kontrolne table, npr. my-home; podrazumevana ako je prazno."
+        },
+        "config": {
+          "name": "Konfiguracija",
+          "description": "Konfiguracija kontrolne table (prikazi, kartice)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Dodaj resurs",
+      "description": "Dodaje resurs kontrolnih tabli. Postojeći ostaje.",
+      "fields": {
+        "url": {
+          "name": "Adresa",
+          "description": "Adresa resursa, npr. /local/card.js."
+        },
+        "type": {
+          "name": "Tip",
+          "description": "Šta je resurs."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Ukloni resurse",
+      "description": "Uklanja resurse kontrolnih tabli, po ID ili adresi.",
+      "fields": {
+        "resource": {
+          "name": "Resurs",
+          "description": "Resursi, po ID ili adresi."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Podesi vremensku zonu",
+      "description": "Podešava vremensku zonu Home Assistant-a.",
+      "fields": {
+        "time_zone": {
+          "name": "Vremenska zona",
+          "description": "Zona kao Europe/Paris."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Podesi nivo dnevnika",
+      "description": "Podešava nivo dnevnika integracija do sledećeg ponovnog pokretanja.",
+      "fields": {
+        "integration": {
+          "name": "Integracija",
+          "description": "Integracije, po domenu, npr. zha."
+        },
+        "level": {
+          "name": "Nivo",
+          "description": "Nivo dnevnika."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Obriši zadržane MQTT poruke",
+      "description": "Briše zadržane poruke pod temom. Vraća obrisane teme.",
+      "fields": {
+        "topic": {
+          "name": "Tema",
+          "description": "Tema; džokeri + i # dozvoljeni."
+        },
+        "wait": {
+          "name": "Čekanje",
+          "description": "Sekunde čekanja zadržanih poruka brokera."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Uvezi statistiku",
+      "description": "Uvozi statistiku po satu, entiteta ili spoljnu.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statistika",
+          "description": "Entitet (sensor.energy) ili spoljna statistika (domen:ime)."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Novo ime."
+        },
+        "unit_of_measurement": {
+          "name": "Jedinica",
+          "description": "Jedinica, npr. kWh."
+        },
+        "has_mean": {
+          "name": "Ima prosek",
+          "description": "Redovi daju mean, min i max."
+        },
+        "has_sum": {
+          "name": "Ima zbir",
+          "description": "Redovi daju state i sum."
+        },
+        "statistics": {
+          "name": "Redovi",
+          "description": "Jedan red po satu: start, zatim mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Navedi datoteke",
+      "description": "Vraća datoteke fascikle koju Home Assistant sme da čita.",
+      "fields": {
+        "path": {
+          "name": "Putanja",
+          "description": "Putanja; obrasci * i ? dozvoljeni."
+        },
+        "recursive": {
+          "name": "I potfascikle",
+          "description": "Traži i u potfasciklama."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Obriši datoteke",
+      "description": "Briše datoteke u fascikli koju Home Assistant sme da čita.",
+      "fields": {
+        "path": {
+          "name": "Putanja",
+          "description": "Putanja; obrasci * i ? dozvoljeni."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Navedi lokalne medije",
+      "description": "Vraća datoteke fascikle medija.",
+      "fields": {
+        "path": {
+          "name": "Putanja",
+          "description": "Putanja; obrasci * i ? dozvoljeni."
+        },
+        "recursive": {
+          "name": "I potfascikle",
+          "description": "Traži i u potfasciklama."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Obriši lokalne medije",
+      "description": "Briše datoteke fascikle medija.",
+      "fields": {
+        "path": {
+          "name": "Putanja",
+          "description": "Putanja; obrasci * i ? dozvoljeni."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Uključi ili isključi funkciju u pregledu",
+      "description": "Uključuje ili isključuje funkciju u pregledu iz Labs.",
+      "fields": {
+        "preview_feature": {
+          "name": "Funkcija u pregledu",
+          "description": "Funkcija, zapisana domen.funkcija."
+        },
+        "enabled": {
+          "name": "Omogućeno",
+          "description": "Uključeno ili isključeno."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Podesi željenog Assist asistenta",
+      "description": "Podešava asistenta kog Assist podrazumevano koristi.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Asistent",
+          "description": "Assist asistent."
+        }
+      }
     }
   },
   "common": {
@@ -1964,6 +2350,36 @@
     },
     "admin_one_device": {
       "message": "Naziv se može dati samo jednom uređaju odjednom."
+    },
+    "admin_unknown_entry": {
+      "message": "Unos integracije {id} ne postoji."
+    },
+    "admin_unknown_user": {
+      "message": "Korisnik {id} ne postoji."
+    },
+    "admin_unknown_session": {
+      "message": "Sesija {id} ne postoji."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Kontrolna tabla {id} ne postoji."
+    },
+    "admin_unknown_resource": {
+      "message": "Resurs {id} ne postoji."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Vremenska zona {id} ne postoji."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Funkcija u pregledu {id} ne postoji."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Asistent {id} ne postoji."
+    },
+    "admin_unsupported": {
+      "message": "{what} nije dostupno u ovom Home Assistant-u."
+    },
+    "admin_path_refused": {
+      "message": "{path} nije u fascikli koju Home Assistant sme da koristi."
     }
   },
   "issues": {
@@ -3240,6 +3656,22 @@
         "conversation": "Assist",
         "cloud.alexa": "Amazon Alexa",
         "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Modul",
+        "js": "JavaScript",
+        "css": "List stilova"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Otklanjanje grešaka",
+        "info": "Info",
+        "warning": "Upozorenje",
+        "error": "Greška",
+        "critical": "Kritično"
       }
     }
   }

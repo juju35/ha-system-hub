@@ -1752,6 +1752,392 @@
           "description": "Numărul maxim de entități din răspuns."
         }
       }
+    },
+    "integration_enable": {
+      "name": "Activează sau dezactivează integrări",
+      "description": "Activează sau dezactivează intrări de integrare, ca meniul lor.",
+      "fields": {
+        "entry_id": {
+          "name": "Intrare de integrare",
+          "description": "Intrările de integrare, după ID."
+        },
+        "enabled": {
+          "name": "Activat",
+          "description": "Pornit sau oprit."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Modifică o integrare",
+      "description": "Redenumește o intrare de integrare sau pornește ori oprește interogarea ei.",
+      "fields": {
+        "entry_id": {
+          "name": "Intrare de integrare",
+          "description": "Intrările de integrare, după ID."
+        },
+        "title": {
+          "name": "Titlu",
+          "description": "Noul titlu."
+        },
+        "polling": {
+          "name": "Interogare",
+          "description": "Interoghează pentru schimbări, sau nu."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Listează integrările",
+      "description": "Returnează intrările de integrare: domeniu, titlu, stare, sursă, dezactivată, interogare.",
+      "fields": {
+        "domain": {
+          "name": "Integrare",
+          "description": "Doar aceste integrări, după domeniu, ca hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ignoră dispozitivele descoperite",
+      "description": "Ignoră fiecare dispozitiv descoperit care așteaptă configurarea, ca butonul său Ignoră.",
+      "fields": {
+        "domain": {
+          "name": "Integrare",
+          "description": "Doar aceste integrări, după domeniu, ca hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Listează utilizatorii",
+      "description": "Returnează utilizatorii: nume, activ, administrator, proprietar, sesiuni.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Modifică un utilizator",
+      "description": "Redenumește un utilizator, îl activează sau dezactivează, îl face administrator sau nu.",
+      "fields": {
+        "user_id": {
+          "name": "Utilizator",
+          "description": "Utilizatorii, după ID."
+        },
+        "name": {
+          "name": "Nume",
+          "description": "Noul nume."
+        },
+        "active": {
+          "name": "Activ",
+          "description": "Se poate conecta, sau nu."
+        },
+        "administrator": {
+          "name": "Administrator",
+          "description": "Administrator sau utilizator."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Setează limba utilizatorilor",
+      "description": "Setează limba în care utilizatorii văd Home Assistant.",
+      "fields": {
+        "user_id": {
+          "name": "Utilizator",
+          "description": "Utilizatorii, după ID."
+        },
+        "language": {
+          "name": "Limbă",
+          "description": "Limba, ca ro."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Deconectează utilizatori",
+      "description": "Închide fiecare sesiune a utilizatorilor, și tokenurile lor de lungă durată la cerere.",
+      "fields": {
+        "user_id": {
+          "name": "Utilizator",
+          "description": "Utilizatorii, după ID."
+        },
+        "tokens_too": {
+          "name": "Și tokenurile de lungă durată",
+          "description": "Revocă și tokenurile lor de acces de lungă durată."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Listează sesiunile",
+      "description": "Returnează sesiunile și tokenurile de lungă durată: utilizator, client, creare, ultima utilizare.",
+      "fields": {
+        "user_id": {
+          "name": "Utilizator",
+          "description": "Utilizatorii, după ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Închide sesiuni",
+      "description": "Închide sesiuni sau revocă tokenuri de lungă durată.",
+      "fields": {
+        "session_id": {
+          "name": "Sesiune",
+          "description": "Sesiunile, după ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Listează tablourile de bord",
+      "description": "Returnează tablourile de bord: adresă, mod, titlu, pictogramă, bară laterală, doar administratori.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Creează un tablou de bord",
+      "description": "Creează un tablou de bord, cu configurația lui dacă e dată. Returnează adresa lui.",
+      "fields": {
+        "url_path": {
+          "name": "Adresă",
+          "description": "Adresa tabloului de bord, ca casa-mea; cel implicit dacă e gol."
+        },
+        "title": {
+          "name": "Titlu",
+          "description": "Noul titlu."
+        },
+        "icon": {
+          "name": "Pictogramă",
+          "description": "O pictogramă ca mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "În bara laterală",
+          "description": "Afișează-l în bara laterală."
+        },
+        "require_admin": {
+          "name": "Doar administratori",
+          "description": "Doar administratorii îl văd."
+        },
+        "config": {
+          "name": "Configurație",
+          "description": "Configurația tabloului de bord (vizualizări, carduri)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Modifică un tablou de bord",
+      "description": "Modifică titlul, pictograma, locul în bara laterală sau cine vede un tablou de bord.",
+      "fields": {
+        "url_path": {
+          "name": "Adresă",
+          "description": "Adresa tabloului de bord, ca casa-mea; cel implicit dacă e gol."
+        },
+        "title": {
+          "name": "Titlu",
+          "description": "Noul titlu."
+        },
+        "icon": {
+          "name": "Pictogramă",
+          "description": "O pictogramă ca mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "În bara laterală",
+          "description": "Afișează-l în bara laterală."
+        },
+        "require_admin": {
+          "name": "Doar administratori",
+          "description": "Doar administratorii îl văd."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Șterge tablouri de bord",
+      "description": "Șterge tablouri de bord create în interfață.",
+      "fields": {
+        "url_path": {
+          "name": "Adresă",
+          "description": "Adresa tabloului de bord, ca casa-mea; cel implicit dacă e gol."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Citește un tablou de bord",
+      "description": "Returnează configurația unui tablou de bord.",
+      "fields": {
+        "url_path": {
+          "name": "Adresă",
+          "description": "Adresa tabloului de bord, ca casa-mea; cel implicit dacă e gol."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Salvează un tablou de bord",
+      "description": "Înlocuiește configurația unui tablou de bord.",
+      "fields": {
+        "url_path": {
+          "name": "Adresă",
+          "description": "Adresa tabloului de bord, ca casa-mea; cel implicit dacă e gol."
+        },
+        "config": {
+          "name": "Configurație",
+          "description": "Configurația tabloului de bord (vizualizări, carduri)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Adaugă o resursă",
+      "description": "Adaugă o resursă de tablou de bord. Una existentă rămâne.",
+      "fields": {
+        "url": {
+          "name": "Adresă",
+          "description": "Adresa resursei, ca /local/card.js."
+        },
+        "type": {
+          "name": "Tip",
+          "description": "Ce este resursa."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Elimină resurse",
+      "description": "Elimină resurse de tablou de bord, după ID sau adresă.",
+      "fields": {
+        "resource": {
+          "name": "Resursă",
+          "description": "Resursele, după ID sau adresă."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Setează fusul orar",
+      "description": "Setează fusul orar al Home Assistant.",
+      "fields": {
+        "time_zone": {
+          "name": "Fus orar",
+          "description": "Un fus ca Europe/Bucharest."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Setează nivelul de jurnalizare",
+      "description": "Setează nivelul de jurnalizare al integrărilor, până la următoarea repornire.",
+      "fields": {
+        "integration": {
+          "name": "Integrare",
+          "description": "Integrările, după domeniu, ca zha."
+        },
+        "level": {
+          "name": "Nivel",
+          "description": "Nivelul de jurnalizare."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Șterge mesajele MQTT reținute",
+      "description": "Șterge mesajele reținute sub un subiect. Returnează subiectele șterse.",
+      "fields": {
+        "topic": {
+          "name": "Subiect",
+          "description": "Subiectul; metacaracterele + și # permise."
+        },
+        "wait": {
+          "name": "Așteptare",
+          "description": "Secunde de așteptare a mesajelor reținute ale brokerului."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Importă statistici",
+      "description": "Importă statistici orare, ale unei entități sau externe.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statistică",
+          "description": "O entitate (sensor.energy) sau o statistică externă (domeniu:nume)."
+        },
+        "name": {
+          "name": "Nume",
+          "description": "Noul nume."
+        },
+        "unit_of_measurement": {
+          "name": "Unitate",
+          "description": "Unitatea, ca kWh."
+        },
+        "has_mean": {
+          "name": "Are medie",
+          "description": "Rândurile dau mean, min și max."
+        },
+        "has_sum": {
+          "name": "Are sumă",
+          "description": "Rândurile dau state și sum."
+        },
+        "statistics": {
+          "name": "Rânduri",
+          "description": "Un rând pe oră: start, apoi mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Listează fișiere",
+      "description": "Returnează fișierele unui folder pe care Home Assistant îl poate citi.",
+      "fields": {
+        "path": {
+          "name": "Cale",
+          "description": "Calea; tiparele * și ? permise."
+        },
+        "recursive": {
+          "name": "Și subfolderele",
+          "description": "Caută și în subfoldere."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Șterge fișiere",
+      "description": "Șterge fișiere dintr-un folder pe care Home Assistant îl poate citi.",
+      "fields": {
+        "path": {
+          "name": "Cale",
+          "description": "Calea; tiparele * și ? permise."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Listează media locale",
+      "description": "Returnează fișierele unui folder media.",
+      "fields": {
+        "path": {
+          "name": "Cale",
+          "description": "Calea; tiparele * și ? permise."
+        },
+        "recursive": {
+          "name": "Și subfolderele",
+          "description": "Caută și în subfoldere."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Șterge media locale",
+      "description": "Șterge fișiere ale unui folder media.",
+      "fields": {
+        "path": {
+          "name": "Cale",
+          "description": "Calea; tiparele * și ? permise."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Pornește sau oprește o funcție în previzualizare",
+      "description": "Pornește sau oprește o funcție în previzualizare din Labs.",
+      "fields": {
+        "preview_feature": {
+          "name": "Funcție în previzualizare",
+          "description": "Funcția, scrisă domeniu.funcție."
+        },
+        "enabled": {
+          "name": "Activat",
+          "description": "Pornit sau oprit."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Setează asistentul Assist preferat",
+      "description": "Setează asistentul pe care Assist îl folosește implicit.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Asistent",
+          "description": "Asistentul Assist."
+        }
+      }
     }
   },
   "common": {
@@ -1964,6 +2350,36 @@
     },
     "admin_one_device": {
       "message": "Un nume poate fi dat unui singur dispozitiv odată."
+    },
+    "admin_unknown_entry": {
+      "message": "Intrarea de integrare {id} nu există."
+    },
+    "admin_unknown_user": {
+      "message": "Utilizatorul {id} nu există."
+    },
+    "admin_unknown_session": {
+      "message": "Sesiunea {id} nu există."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Tabloul de bord {id} nu există."
+    },
+    "admin_unknown_resource": {
+      "message": "Resursa {id} nu există."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Fusul orar {id} nu există."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Funcția în previzualizare {id} nu există."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Asistentul {id} nu există."
+    },
+    "admin_unsupported": {
+      "message": "{what} nu este disponibil în acest Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} nu este într-un folder pe care Home Assistant îl poate folosi."
     }
   },
   "issues": {
@@ -3240,6 +3656,22 @@
         "conversation": "Assist",
         "cloud.alexa": "Amazon Alexa",
         "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Modul",
+        "js": "JavaScript",
+        "css": "Foaie de stil"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Depanare",
+        "info": "Info",
+        "warning": "Avertisment",
+        "error": "Eroare",
+        "critical": "Critic"
       }
     }
   }
