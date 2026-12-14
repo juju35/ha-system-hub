@@ -93,6 +93,9 @@ export var SH_BANNER_STYLE = `
     .stkpis { grid-template-columns:repeat(5, minmax(0, 1fr)); }
     .stprio .stwhere { flex:none; font-size:12px; }
     .rftypes { flex-wrap:wrap; margin:0 0 12px; }
+    .loask { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 8px; }
+    .lobar { margin:0 0 8px; }
+    .list .item > input[type='checkbox'] { width:20px; height:20px; flex:none; accent-color:var(--primary-color); }
     .stgain { flex:none; font-size:13px; font-weight:500; padding:3px 9px; border-radius:10px; color:var(--success-color, #2e7d32); background:color-mix(in srgb, var(--success-color, #2e7d32) 14%, transparent); white-space:nowrap; }
     .stcap { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 16px; border-radius:12px; color:var(--primary-text-color); background:color-mix(in srgb, var(--tone) 13%, var(--sh-sec)); border:1px solid color-mix(in srgb, var(--tone) 28%, transparent); }
     .stcap > ha-icon { color:var(--tone); flex:none; }

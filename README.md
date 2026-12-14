@@ -783,6 +783,18 @@ The registry is scanned every 15 minutes and a few seconds after it changes, but
 
 For a gone entity or action, one of the same domain with a close name is suggested (a rename). Templates are never guessed at. Each item links to its editor; **Ignore** leaves one reference out (Settings → Cleanup keeps the list). Read when the view is shown, kept 5 minutes; the count shows on the Status tab as something to watch.
 
+**Leftovers**: the third view lists what stays behind once nothing uses it:
+
+| Leftover | Listed when | Action |
+|---|---|---|
+| Dashboard resource | its file is gone (`/local/…` under `www/`, `/hacsfiles/…` under `www/community/`), or the same file is loaded twice | **Remove the resource** (storage mode) |
+| File of `www/` | no dashboard, resource, theme, automation, script nor YAML file names it; a card folder of `www/community/` that no resource loads counts as one | ticked, **Delete the selection** |
+| Blueprint | no automation or script uses it | **Remove** |
+| Custom integration | installed but nothing sets it up, or refused by Home Assistant (a manifest without a version) | **Ignore** only |
+| Label, area, floor | no entity, device, area or automation carries the label; no device nor entity in the area; no area on the floor | **Remove** |
+
+Every removal asks first and checks the item again; files are only ever deleted under `www/` and `blueprints/`. **Ignore** leaves an item out (`ignored_leftovers` in the Cleanup settings). Read when the view is shown (5000 files of `www/` at most), kept 5 minutes; the count shows on the Status tab as something to know.
+
 | View | Light | Dark |
 |---|---|---|
 | Broken references | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-refs.png" alt="Cleanup tab, broken references" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-refs-dark.png" alt="Cleanup tab, broken references, dark theme" width="400"> |

@@ -15,6 +15,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import floor_registry as fr
+from homeassistant.helpers import label_registry as lr
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
@@ -930,3 +932,86 @@ async def test_firmware_zha_and_zigbee2mqtt(hass: HomeAssistant) -> None:
     assert (inventory["Plug"]["integration"], inventory["Plug"]["status"]) == ("zha", "none")
     [update] = state["updates"]
     assert (update["integration"], update["network"]) == ("z2m", "zigbee")
+
+
+async def test_leftovers(hass: HomeAssistant, hass_ws_client, tmp_path: Path) -> None:
+    """Missing and duplicate resources, unused www files and card folders, blueprints, custom integrations, places."""
+    hass.config.config_dir = str(tmp_path)
+    www = tmp_path / "www"
+    (www / "community" / "used-card").mkdir(parents=True)
+    (www / "community" / "used-card" / "used-card.js").write_text("x")
+    (www / "community" / "old-card").mkdir()
+    (www / "community" / "old-card" / "old-card.js").write_text("xx")
+    (www / "button-card.js").write_text("x")
+    (www / "floorplan.png").write_bytes(b"0" * 1000)
+    (www / "named.png").write_text("x")
+    (tmp_path / "configuration.yaml").write_text("homeassistant:\n  customize: !include named.png\n")
+    blueprint = tmp_path / "blueprints" / "automation" / "me"
+    blueprint.mkdir(parents=True)
+    (blueprint / "motion.yaml").write_text("blueprint: {}\n")
+    (tmp_path / "custom_components" / "old_tuya").mkdir(parents=True)
+    (tmp_path / "custom_components" / "old_tuya" / "manifest.json").write_text(
+        '{"domain": "old_tuya", "name": "Old Tuya", "version": "1.0"}'
+    )
+    (tmp_path / "custom_components" / "noversion").mkdir()
+    (tmp_path / "custom_components" / "noversion" / "manifest.json").write_text(
+        '{"domain": "noversion", "name": "No version"}'
+    )
+    assert await async_setup_component(hass, "lovelace", {})
+    resources = hass.data["lovelace"].resources
+    await resources.async_get_info()
+    for url in (
+        "/hacsfiles/used-card/used-card.js",
+        "/local/button-card.js",
+        "/local/sub/button-card.js?v=2",
+        "/local/gone.js",
+    ):
+        await resources.async_create_item({"res_type": "module", "url": url})
+    lr.async_get(hass).async_create("Unused label")
+    ar.async_get(hass).async_create("Workshop")
+    fr.async_get(hass).async_create("Attic")
+    await _setup(hass, ["orphans"])
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/leftovers", "force": True})
+    result = response["result"]
+    problems = {r["url"]: r["problem"] for r in result["resource"]}
+    assert problems == {"/local/gone.js": "missing", "/local/sub/button-card.js?v=2": "missing"}
+    files = {f["id"]: f for f in result["file"]}
+    # The resource's own file and a name in the YAML are used; the card folder no resource loads is one item
+    assert set(files) == {"community/old-card", "floorplan.png"}
+    assert files["community/old-card"]["folder"] is True
+    assert result["size"] == 1002
+    assert [b["id"] for b in result["blueprint"]] == ["automation/me/motion.yaml"]
+    assert {i["id"]: i["broken"] for i in result["integration"]} == {"noversion": True, "old_tuya": False}
+    assert [x["name"] for x in result["label"]] == ["Unused label"]
+    assert [x["name"] for x in result["area"]] == ["Workshop"]
+    assert [x["name"] for x in result["floor"]] == ["Attic"]
+    state = await _ws(hass, hass_ws_client, {"type": "system_hub/state"})
+    assert state["result"]["orphans"]["leftovers"] == 10
+
+    # Removed: the files (under www/ only), a resource, the label; a path out of www/ is refused
+    response = await _ws(
+        hass,
+        hass_ws_client,
+        {
+            "type": "system_hub/leftovers_remove",
+            "kind": "file",
+            "ids": ["floorplan.png", "community/old-card", "../configuration.yaml"],
+        },
+    )
+    assert sorted(response["result"]["removed"]) == ["community/old-card", "floorplan.png"]
+    assert not (www / "floorplan.png").exists()
+    assert (tmp_path / "configuration.yaml").exists()
+    gone = next(r["id"] for r in result["resource"] if r["url"] == "/local/gone.js")
+    response = await _ws(
+        hass, hass_ws_client, {"type": "system_hub/leftovers_remove", "kind": "resource", "ids": [gone]}
+    )
+    assert response["result"]["removed"] == [gone]
+    label_id = result["label"][0]["id"]
+    await _ws(hass, hass_ws_client, {"type": "system_hub/leftovers_remove", "kind": "label", "ids": [label_id]})
+    assert lr.async_get(hass).async_get_label(label_id) is None
+    # Ignored: left out
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/leftovers_ignore", "key": "integration|old_tuya"})
+    assert response["result"] == {"ignored": ["integration|old_tuya"]}
+    result = (await _ws(hass, hass_ws_client, {"type": "system_hub/leftovers"}))["result"]
+    assert [i["id"] for i in result["integration"]] == ["noversion"]
+    assert result["ignored"] == 1

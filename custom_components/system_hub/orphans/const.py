@@ -14,6 +14,8 @@ CONF_IGNORED_INTEGRATIONS: Final = "ignored_integrations"
 CONF_IGNORED_ENTITIES: Final = "ignored_entities"
 # Broken references left out of the Cleanup tab: "<automation, script, scene or dashboard>|<entity or device>"
 CONF_IGNORED_REFERENCES: Final = "ignored_references"
+# The leftovers ignored ("<kind>|<id>", Cleanup → Leftovers)
+CONF_IGNORED_LEFTOVERS: Final = "ignored_leftovers"
 
 # Minutes between two scans.
 DEFAULT_SCAN_INTERVAL: Final = 15

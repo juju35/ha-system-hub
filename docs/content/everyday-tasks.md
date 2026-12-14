@@ -154,10 +154,14 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 2. Tick them (or **Select** every match), then **Remove** or **Ignore**.
 3. For old files (the MCP server's `mcp_backups`…), turn **Purge** on and choose the folders: files older than 30 days go every night.
 4. Switch to **Broken references**: the automations, scripts, scenes, dashboards, helpers and groups that still point at something removed — an entity or device, an action, a notification, an area, floor, label or zone, a trigger ID no trigger carries, a helper's source — with what it was probably renamed to. The filters above the list show one kind at a time; **Edit** opens it to fix.
-5. In **Reliability → Automations**, **Not run for 60 days** lists the automations that may no longer be useful: **Turn off** or **Ignore** them.
+5. Switch to **Leftovers**: dashboard resources whose file is gone or loaded twice, files of `www/` nothing names, blueprints, custom integrations and labels, areas and floors nothing uses. Tick the files and **Delete the selection**, or **Remove** / **Ignore** each item: System Hub asks before anything goes.
+6. In **Reliability → Automations**, **Not run for 60 days** lists the automations that may no longer be useful: **Turn off** or **Ignore** them.
 
 > [!EXAMPLE]
 > You renamed `light.salon` to `light.salon_ceiling`: *Living room at sunset* still turns on `light.salon` and silently does nothing. Broken references shows it, with *renamed light.salon_ceiling?*.
+
+> [!EXAMPLE]
+> You uninstalled a card from the Marketplace but its resource stayed: every dashboard logs an error. Leftovers lists `/hacsfiles/old-card/old-card.js` as *Missing* — **Remove the resource** and the error is gone.
 
 > [!EXAMPLE]
 > You replaced your old phone: *Leak alert* still sends `notify.mobile_app_pixel_6`. Broken references reads *Unknown notification · did you mean notify.mobile_app_pixel_9?*.

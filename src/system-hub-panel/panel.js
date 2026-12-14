@@ -831,6 +831,8 @@ export class SystemHubPanel extends HTMLElement {
     // Cleanup: back to the orphans; Status: the maintenance form closed
     this._rfView = 'orphans';
     this._rfType = '';
+    this._loSel = new Set();
+    this._loAsk = null;
     this._mtForm = null;
     this._slSel = null;
     this._slOnly = false;
@@ -1164,7 +1166,7 @@ export class SystemHubPanel extends HTMLElement {
       batteries: () => this._batteries(),
       git_sync: () => this._gitSync(),
       automations: () => this._automations(),
-      orphans: () => (this._rfView === 'refs' ? this._references() : this._orphans()),
+      orphans: () => (this._rfView === 'refs' ? this._references() : this._rfView === 'leftovers' ? this._leftovers() : this._orphans()),
       startup: () => this._startup(),
       settings: () => this._settings(),
     }[this._tab];
