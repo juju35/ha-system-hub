@@ -105,6 +105,12 @@
       },
       "purge_last_run": {
         "default": "mdi:delete-clock-outline"
+      },
+      "automations_failed": {
+        "default": "mdi:robot-confused-outline"
+      },
+      "automations_linked_unavailable": {
+        "default": "mdi:link-variant-off"
       }
     },
     "switch": {
@@ -185,6 +191,12 @@
     },
     "report_send": {
       "service": "mdi:send-outline"
+    },
+    "automations_clear": {
+      "service": "mdi:notification-clear-all"
+    },
+    "automations_rebuild": {
+      "service": "mdi:link-variant"
     }
   }
 }

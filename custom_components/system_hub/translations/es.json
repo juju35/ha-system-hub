@@ -32,7 +32,7 @@
           "batteries": "Notifica dos veces al día los dispositivos cuya batería ha seguido baja.",
           "git_sync": "Carpeta de Home Assistant versionada con Git y enviada a un remoto (GitHub, Gitea…).",
           "orphans": "Muestra las entidades que su integración ya no proporciona, para que puedas eliminarlas en bloque.",
-          "automations": "Las automatizaciones que no se han ejecutado desde hace tiempo, y las automatizaciones fallidas y entidades no disponibles que indica la integración Automation Monitor cuando está instalada. Sin entidades propias.",
+          "automations": "Las automatizaciones que no se han ejecutado desde hace tiempo, las automatizaciones fallidas y las entidades que usan que siguen no disponibles. Dos sensores.",
           "purge": "Elimina cada noche los archivos no modificados desde hace un número de días en las carpetas elegidas (mcp_backups por defecto: las copias de configuración del servidor MCP). Desactivado hasta que se active.",
           "startup": "Cuánto tarda Home Assistant en arrancar y qué integraciones lo ralentizan, comparando los últimos arranques. Sin entidades propias."
         }
@@ -133,7 +133,7 @@
           "silent": "Sigue los dispositivos de ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome y deCONZ: los que ya no dan señales de vida y las señales débiles. Sin entidades propias.",
           "batteries": "Notifica dos veces al día los dispositivos cuya batería ha seguido baja.",
           "git_sync": "Carpeta de Home Assistant versionada con Git y enviada a un remoto (GitHub, Gitea…).",
-          "automations": "Las automatizaciones que no se han ejecutado desde hace tiempo, y las automatizaciones fallidas y entidades no disponibles que indica la integración Automation Monitor cuando está instalada. Sin entidades propias.",
+          "automations": "Las automatizaciones que no se han ejecutado desde hace tiempo, las automatizaciones fallidas y las entidades que usan que siguen no disponibles. Dos sensores.",
           "purge": "Elimina cada noche los archivos no modificados desde hace un número de días en las carpetas elegidas (mcp_backups por defecto: las copias de configuración del servidor MCP). Desactivado hasta que se active.",
           "startup": "Cuánto tarda Home Assistant en arrancar y qué integraciones lo ralentizan, comparando los últimos arranques. Sin entidades propias."
         }
@@ -417,12 +417,36 @@
         "data": {
           "exclude_devices": "Dispositivos ignorados",
           "exclude_entities": "Entidades ignoradas",
+          "excluded_labels": "Etiquetas ignoradas",
+          "unavailable_threshold_minutes": "No disponible durante",
+          "exclude_off_automations": "Omitir automatizaciones desactivadas",
+          "excluded_from_linked": "Automatizaciones sin vigilancia de sus entidades",
+          "failure_streak_threshold": "Fallos seguidos",
+          "entity_streak_overrides": "Fallos seguidos, por entidad",
+          "excluded_from_failures": "Automatizaciones sin vigilancia de sus fallos",
+          "ignored_error_texts": "Errores ignorados",
+          "conditional_labels": "Etiquetas condicionales",
+          "condition_grace_minutes": "Margen tras una condición",
+          "repairs_failed": "Reparación por automatización fallida",
+          "repairs_linked": "Reparación por entidad no disponible",
           "inactive_days": "Inactiva tras",
           "ignored_inactive": "Automatizaciones inactivas ignoradas"
         },
         "data_description": {
           "exclude_devices": "Sus entidades vinculadas no disponibles y las automatizaciones fallidas asociadas a ellos se excluyen de las listas, los contadores y el estado.",
           "exclude_entities": "IDs de entidad, o patrones con * y ?: las automatizaciones y entidades que coinciden se excluyen de las listas, los contadores y el estado",
+          "excluded_labels": "Una automatización, entidad o dispositivo con una de estas etiquetas nunca se vigila.",
+          "unavailable_threshold_minutes": "Una entidad usada por una automatización, un script o una escena se lista cuando lleva este tiempo no disponible.",
+          "exclude_off_automations": "Las entidades de una automatización desactivada no se vigilan a través de ella (las de scripts y escenas sí).",
+          "excluded_from_linked": "Sus fallos se siguen listando; las entidades que usan no se vigilan a través de ellas.",
+          "failure_streak_threshold": "Una automatización se lista tras este número de ejecuciones fallidas seguidas del mismo disparador.",
+          "entity_streak_overrides": "YAML, id de entidad: número. Una automatización que usa una de estas entidades necesita tantos fallos seguidos (gana el mayor).",
+          "excluded_from_failures": "Sus ejecuciones no se comprueban; las entidades que usan se siguen vigilando.",
+          "ignored_error_texts": "Se ignora un fallo cuyo error contiene uno de estos textos (distingue mayúsculas).",
+          "conditional_labels": "YAML, id de etiqueta: {entity_id: …, states: [on]}. Lo que lleva la etiqueta solo se vigila mientras la entidad está en uno de los estados.",
+          "condition_grace_minutes": "Cuando una condición vuelve a cumplirse, las automatizaciones con su etiqueta se dejan tranquilas este tiempo, mientras vuelven los dispositivos.",
+          "repairs_failed": "Una reparación en Ajustes → Reparaciones por cada automatización fallida, retirada cuando vuelve a ejecutarse sin error.",
+          "repairs_linked": "Una reparación en Ajustes → Reparaciones por cada entidad listada, retirada cuando vuelve a estar disponible.",
           "inactive_days": "Una automatización que no se ha ejecutado en este número de días aparece como inactiva.",
           "ignored_inactive": "Nunca aparece como inactiva (una automatización de temporada, por ejemplo)."
         }
@@ -610,6 +634,9 @@
     },
     "maintenance": {
       "name": "System Hub Mantenimiento"
+    },
+    "automations": {
+      "name": "System Hub Automatizaciones"
     }
   },
   "entity": {
@@ -961,6 +988,12 @@
       },
       "purge_last_run": {
         "name": "Última purga"
+      },
+      "automations_failed": {
+        "name": "Automatizaciones fallidas"
+      },
+      "automations_linked_unavailable": {
+        "name": "Entidades vinculadas no disponibles"
       }
     },
     "switch": {
@@ -1187,6 +1220,20 @@
     "report_send": {
       "name": "Enviar el informe semanal",
       "description": "Envía el informe semanal ahora, con sus ajustes, aunque esté desactivado."
+    },
+    "automations_clear": {
+      "name": "Borrar automatizaciones fallidas",
+      "description": "Borra los fallos de una automatización, o de todas. Se lista de nuevo en su próximo fallo.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatización",
+          "description": "La automatización que borrar; todas si se deja vacío."
+        }
+      }
+    },
+    "automations_rebuild": {
+      "name": "Reconstruir entidades vinculadas",
+      "description": "Vuelve a leer las entidades que usan las automatizaciones, scripts y escenas, y lista las que llevan suficiente tiempo no disponibles."
     }
   },
   "common": {
@@ -1414,6 +1461,18 @@
     "cards_yaml": {
       "title": "Tarjetas de System Hub que cambiar en {path}",
       "description": "System Hub 2.0 tiene una tarjeta y una minitarjeta; `module:` elige lo que muestran. {count} tarjetas de {path} usan aún un tipo que ya no existe, y System Hub no reescribe un archivo YAML. Cámbialas así (las opciones no cambian):\n\n{types}\n\nEsta reparación desaparece en el siguiente inicio cuando no quede ninguna."
+    },
+    "automation_failed": {
+      "title": "{name} ha fallado",
+      "description": "{editor_link} falló el {last_error_time}.\n\nPaso: `{error_step}`\nError: {error_message}\n\nEsta reparación desaparece cuando la automatización vuelve a ejecutarse sin error o cuando se borra en System Hub."
+    },
+    "linked_unavailable": {
+      "title": "{name} no está disponible",
+      "description": "{entity_link} (`{entity_id}`) no está disponible desde {unavailable_since}.\n\nUsada por: {used_by}\n\nEsta reparación desaparece cuando vuelve a estar disponible."
+    },
+    "automations_replaced": {
+      "title": "{title} ya no es necesaria",
+      "description": "El módulo Automations de System Hub ahora encuentra por sí mismo las automatizaciones fallidas y las entidades vinculadas no disponibles, con los ajustes de **{title}** retomados.\n\nElimine **{title}** en Ajustes → Dispositivos y servicios y luego en el Marketplace. Esta reparación desaparece una vez eliminada."
     }
   },
   "selector": {
@@ -1684,9 +1743,6 @@
         "no_match": "Ninguna pila coincide",
         "auto_failed": "Automatizaciones fallidas",
         "auto_linked": "Entidades vinculadas no disponibles",
-        "auto_sensor_unavailable": "Sensor no disponible",
-        "auto_unavailable": "Los sensores de Automation Monitor no están disponibles.",
-        "auto_not_found": "No se encontró Automation Monitor. ¿Está instalada la integración Automation Monitor?",
         "auto_all_ok": "Todo bien",
         "auto_step": "Paso",
         "auto_streak": "{n} fallos seguidos",

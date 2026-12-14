@@ -29,8 +29,8 @@ export default {
   just_now: "agora mesmo",
   zoom_in: "Mostrar o cartão completo",
   zoom_out: "Voltar à vista compacta",
-  no_integration: "Automation Monitor não encontrado. A integração Automation Monitor está instalada?",
-  unavailable: "Os sensores do Automation Monitor estão indisponíveis.",
+  no_integration: "O módulo Automations do System Hub está desligado. Ligue-o nas definições do System Hub.",
+  unavailable: "Os sensores das automações estão indisponíveis.",
   no_registry: "Este cartão requer o Home Assistant 2024.8 ou posterior.",
   // Editor
   title: "Título (opcional)",

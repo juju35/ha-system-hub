@@ -32,7 +32,7 @@
           "batteries": "Dwa razy dziennie powiadamia o urządzeniach, których bateria pozostaje słaba.",
           "git_sync": "Folder Home Assistant wersjonowany w Git i wypychany do remote (GitHub, Gitea…).",
           "orphans": "Wyświetla encje, których ich integracja już nie dostarcza, aby można je było usunąć zbiorczo.",
-          "automations": "Automatyzacje, które od dawna się nie uruchomiły, oraz nieudane automatyzacje i niedostępne encje zgłaszane przez integrację Automation Monitor, gdy jest zainstalowana. Bez własnych encji.",
+          "automations": "Automatyzacje, które od dawna się nie uruchomiły, nieudane automatyzacje i używane przez nie encje, które pozostają niedostępne. Dwa sensory.",
           "purge": "Co noc usuwa pliki niezmieniane od określonej liczby dni w wybranych folderach (domyślnie mcp_backups: kopie konfiguracji serwera MCP). Wyłączone, dopóki nie zostanie włączone.",
           "startup": "Jak długo Home Assistant się uruchamia i które integracje go spowalniają, w porównaniu ostatnich uruchomień. Bez własnych encji."
         }
@@ -133,7 +133,7 @@
           "silent": "Obserwuje urządzenia ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome i deCONZ: te, które przestały się odzywać, i słabe sygnały. Bez własnych encji.",
           "batteries": "Dwa razy dziennie powiadamia o urządzeniach, których bateria pozostaje słaba.",
           "git_sync": "Folder Home Assistant wersjonowany w Git i wypychany do remote (GitHub, Gitea…).",
-          "automations": "Automatyzacje, które od dawna się nie uruchomiły, oraz nieudane automatyzacje i niedostępne encje zgłaszane przez integrację Automation Monitor, gdy jest zainstalowana. Bez własnych encji.",
+          "automations": "Automatyzacje, które od dawna się nie uruchomiły, nieudane automatyzacje i używane przez nie encje, które pozostają niedostępne. Dwa sensory.",
           "purge": "Co noc usuwa pliki niezmieniane od określonej liczby dni w wybranych folderach (domyślnie mcp_backups: kopie konfiguracji serwera MCP). Wyłączone, dopóki nie zostanie włączone.",
           "startup": "Jak długo Home Assistant się uruchamia i które integracje go spowalniają, w porównaniu ostatnich uruchomień. Bez własnych encji."
         }
@@ -417,12 +417,36 @@
         "data": {
           "exclude_devices": "Ignorowane urządzenia",
           "exclude_entities": "Ignorowane encje",
+          "excluded_labels": "Ignorowane etykiety",
+          "unavailable_threshold_minutes": "Niedostępna przez",
+          "exclude_off_automations": "Pomijaj wyłączone automatyzacje",
+          "excluded_from_linked": "Automatyzacje bez nadzoru ich encji",
+          "failure_streak_threshold": "Błędy z rzędu",
+          "entity_streak_overrides": "Błędy z rzędu, według encji",
+          "excluded_from_failures": "Automatyzacje bez nadzoru błędów",
+          "ignored_error_texts": "Ignorowane błędy",
+          "conditional_labels": "Etykiety warunkowe",
+          "condition_grace_minutes": "Okres ochronny po warunku",
+          "repairs_failed": "Naprawa dla każdej nieudanej automatyzacji",
+          "repairs_linked": "Naprawa dla każdej niedostępnej encji",
           "inactive_days": "Nieaktywna po",
           "ignored_inactive": "Ignorowane nieaktywne automatyzacje"
         },
         "data_description": {
           "exclude_devices": "Ich niedostępne powiązane encje i przypisane do nich nieudane automatyzacje są pomijane na listach, w licznikach i statusie.",
           "exclude_entities": "Identyfikatory encji lub wzorce z * i ?: pasujące automatyzacje i encje są pomijane na listach, w licznikach i statusie",
+          "excluded_labels": "Automatyzacja, encja lub urządzenie z jedną z tych etykiet nigdy nie jest nadzorowane.",
+          "unavailable_threshold_minutes": "Encja używana przez automatyzację, skrypt lub scenę jest wymieniona, gdy jest niedostępna tak długo.",
+          "exclude_off_automations": "Encje wyłączonej automatyzacji nie są przez nią nadzorowane (encje skryptów i scen nadal są).",
+          "excluded_from_linked": "Ich błędy są nadal wymieniane; używane przez nie encje nie są przez nie nadzorowane.",
+          "failure_streak_threshold": "Automatyzacja jest wymieniona po tylu nieudanych uruchomieniach z rzędu tego samego wyzwalacza.",
+          "entity_streak_overrides": "YAML, id encji: liczba. Automatyzacja używająca jednej z tych encji potrzebuje tylu błędów z rzędu (wygrywa najwyższa).",
+          "excluded_from_failures": "Ich uruchomienia nie są sprawdzane; używane przez nie encje są nadal nadzorowane.",
+          "ignored_error_texts": "Błąd, którego komunikat zawiera jeden z tych tekstów (z rozróżnieniem wielkości liter), jest ignorowany.",
+          "conditional_labels": "YAML, id etykiety: {entity_id: …, states: [on]}. To, co ma etykietę, jest nadzorowane tylko, gdy encja jest w jednym ze stanów.",
+          "condition_grace_minutes": "Gdy warunek znów jest spełniony, automatyzacje z jego etykietą są pozostawione w spokoju przez ten czas, aż urządzenia wrócą.",
+          "repairs_failed": "Jedna naprawa w Ustawienia → Naprawy dla każdej nieudanej automatyzacji, usuwana, gdy znów działa bez błędu.",
+          "repairs_linked": "Jedna naprawa w Ustawienia → Naprawy dla każdej wymienionej encji, usuwana, gdy znów jest dostępna.",
           "inactive_days": "Automatyzacja, która nie uruchomiła się przez tyle dni, jest wymieniana jako nieaktywna.",
           "ignored_inactive": "Nigdy nie wymieniana jako nieaktywna (np. automatyzacja sezonowa)."
         }
@@ -610,6 +634,9 @@
     },
     "maintenance": {
       "name": "System Hub Konserwacja"
+    },
+    "automations": {
+      "name": "System Hub Automatyzacje"
     }
   },
   "entity": {
@@ -961,6 +988,12 @@
       },
       "purge_last_run": {
         "name": "Ostatnie czyszczenie"
+      },
+      "automations_failed": {
+        "name": "Nieudane automatyzacje"
+      },
+      "automations_linked_unavailable": {
+        "name": "Niedostępne powiązane encje"
       }
     },
     "switch": {
@@ -1187,6 +1220,20 @@
     "report_send": {
       "name": "Wysyłaj raport tygodniowy",
       "description": "Wysyła teraz raport tygodniowy z jego ustawieniami, nawet gdy jest wyłączony."
+    },
+    "automations_clear": {
+      "name": "Wyczyść nieudane automatyzacje",
+      "description": "Czyści błędy automatyzacji lub wszystkich. Zostanie ponownie wymieniona przy następnym błędzie.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatyzacja",
+          "description": "Automatyzacja do wyczyszczenia; wszystkie, gdy puste."
+        }
+      }
+    },
+    "automations_rebuild": {
+      "name": "Odbuduj powiązane encje",
+      "description": "Ponownie odczytuje encje używane przez automatyzacje, skrypty i sceny oraz wymienia te niedostępne wystarczająco długo."
     }
   },
   "common": {
@@ -1414,6 +1461,18 @@
     "cards_yaml": {
       "title": "Karty System Hub do zmiany w {path}",
       "description": "System Hub 2.0 ma jedną kartę i jedną mini kartę; `module:` wybiera, co pokazują. {count} kart w {path} nadal używa typu, który już nie istnieje, a System Hub nie przepisuje pliku YAML. Zmień je tak (opcje się nie zmieniają):\n\n{types}\n\nTa naprawa zniknie przy następnym uruchomieniu, gdy żadna nie zostanie."
+    },
+    "automation_failed": {
+      "title": "{name} nie powiodła się",
+      "description": "{editor_link} nie powiodła się {last_error_time}.\n\nKrok: `{error_step}`\nBłąd: {error_message}\n\nTa naprawa znika, gdy automatyzacja znów działa bez błędu lub zostanie wyczyszczona w System Hub."
+    },
+    "linked_unavailable": {
+      "title": "{name} jest niedostępna",
+      "description": "{entity_link} (`{entity_id}`) jest niedostępna od {unavailable_since}.\n\nUżywana przez: {used_by}\n\nTa naprawa znika, gdy znów jest dostępna."
+    },
+    "automations_replaced": {
+      "title": "{title} nie jest już potrzebna",
+      "description": "Moduł Automations w System Hub sam znajduje teraz nieudane automatyzacje i niedostępne powiązane encje, z przejętymi ustawieniami **{title}**.\n\nUsuń **{title}** w Ustawienia → Urządzenia i usługi, a potem w Marketplace. Ta naprawa znika po usunięciu."
     }
   },
   "selector": {
@@ -1684,9 +1743,6 @@
         "no_match": "Żadna bateria nie pasuje",
         "auto_failed": "Nieudane automatyzacje",
         "auto_linked": "Niedostępne powiązane encje",
-        "auto_sensor_unavailable": "Czujnik niedostępny",
-        "auto_unavailable": "Sensory Automation Monitor są niedostępne.",
-        "auto_not_found": "Nie znaleziono Automation Monitor. Czy integracja Automation Monitor jest zainstalowana?",
         "auto_all_ok": "Wszystko OK",
         "auto_step": "Krok",
         "auto_streak": "Błędy z rzędu: {n}",

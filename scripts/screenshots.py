@@ -2820,7 +2820,7 @@ SHOTS = [
     {"file": "panel-git-sync-diff-dark", "theme": "dark", "tab": "git_sync", "diff": True},
     {"file": "panel-git-sync-diff-phone", "theme": "light", "tab": "git_sync", "diff": True, "phone": True},
     {"file": "panel-git-sync-diff-phone-dark", "theme": "dark", "tab": "git_sync", "diff": True, "phone": True},
-    # The Status tab with every area, Automation Monitor's included
+    # The Status tab with every area, the Automations module's included
     {"file": "panel-status", "theme": "light", "tab": "status", "automations": True, "scored": True},
     {"file": "panel-status-dark", "theme": "dark", "tab": "status", "automations": True, "scored": True},
     {"file": "status-score", "theme": "light", "tab": "status", "health": True, "hero": True},
@@ -2992,7 +2992,7 @@ def fine_state(state):
 
 
 def automations_state(state):
-    """The Automations module turned on, with what Automation Monitor reports (only in its own screenshots)."""
+    """The Automations module turned on, with the failures and linked entities found (only in its own screenshots)."""
     edit = "/config/automation/edit/"
     trace = "/config/automation/trace/"
     failures = [

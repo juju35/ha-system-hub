@@ -252,7 +252,7 @@ test('security: the certificates, the one that expires first first, counted on L
   assert.match(p._stArea('security')[2], /Certificates expiring soon: 1/);
 });
 
-test('automations: the inactive ones, without Automation Monitor too', async () => {
+test('automations: the inactive ones, with nothing else found', async () => {
   const calls = [];
   const inactive = { days: 60, ignored: 0, list: [{ entity_id: 'automation.garden', name: 'Garden', last_triggered: null, enabled: true, edit: '/config/automation/edit/9', trace: null }] };
   const p = panel({ modules: ['automations'], automations: { available: false, inactive } }, 'automations', calls);
@@ -262,7 +262,7 @@ test('automations: the inactive ones, without Automation Monitor too', async () 
   assert.match(html, /Not run for 60 days/);
   assert.match(html, /never run/);
   assert.match(html, /data-action="ai_disable"/);
-  assert.match(html, /Automation Monitor/);
+  assert.doesNotMatch(html, /dashboard\/add\?domain=/);
   assert.deepEqual(plain(p._stArea('automations').slice(0, 2)), ['info', 'Inactive: 1']);
   await p._inClick({ dataset: { entity: 'automation.garden' } }, 'ai_ignore');
   assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/automations_ignore', entity_id: 'automation.garden' });

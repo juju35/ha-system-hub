@@ -32,7 +32,7 @@
           "batteries": "Dvakrát denne upozorní na zariadenia, ktorých batéria zostala slabá.",
           "git_sync": "Priečinok Home Assistanta verzovaný v Gite a odosielaný na remote (GitHub, Gitea…).",
           "orphans": "Zobrazuje entity, ktoré ich integrácia už neposkytuje, aby ste ich mohli hromadne odstrániť.",
-          "automations": "Automatizácie, ktoré sa dlhšie nespustili, a neúspešné automatizácie a nedostupné entity hlásené integráciou Automation Monitor, keď je nainštalovaná. Bez vlastných entít.",
+          "automations": "Automatizácie, ktoré istý čas nebežali, neúspešné automatizácie a nimi používané entity, ktoré zostávajú nedostupné. Dva senzory.",
           "purge": "Každú noc maže súbory, ktoré sa nezmenili určitý počet dní, vo zvolených priečinkoch (predvolene mcp_backups: zálohy konfigurácie servera MCP). Vypnuté, kým sa nezapne.",
           "startup": "Ako dlho trvá spustenie Home Assistant a ktoré integrácie ho spomaľujú, v porovnaní posledných spustení. Bez vlastných entít."
         }
@@ -133,7 +133,7 @@
           "silent": "Sleduje zariadenia ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome a deCONZ: tie, ktoré sa už neozývajú, a slabé signály. Bez vlastných entít.",
           "batteries": "Dvakrát denne upozorní na zariadenia, ktorých batéria zostala slabá.",
           "git_sync": "Priečinok Home Assistanta verzovaný v Gite a odosielaný na remote (GitHub, Gitea…).",
-          "automations": "Automatizácie, ktoré sa dlhšie nespustili, a neúspešné automatizácie a nedostupné entity hlásené integráciou Automation Monitor, keď je nainštalovaná. Bez vlastných entít.",
+          "automations": "Automatizácie, ktoré istý čas nebežali, neúspešné automatizácie a nimi používané entity, ktoré zostávajú nedostupné. Dva senzory.",
           "purge": "Každú noc maže súbory, ktoré sa nezmenili určitý počet dní, vo zvolených priečinkoch (predvolene mcp_backups: zálohy konfigurácie servera MCP). Vypnuté, kým sa nezapne.",
           "startup": "Ako dlho trvá spustenie Home Assistant a ktoré integrácie ho spomaľujú, v porovnaní posledných spustení. Bez vlastných entít."
         }
@@ -417,12 +417,36 @@
         "data": {
           "exclude_devices": "Ignorované zariadenia",
           "exclude_entities": "Ignorované entity",
+          "excluded_labels": "Ignorované štítky",
+          "unavailable_threshold_minutes": "Nedostupná počas",
+          "exclude_off_automations": "Preskočiť vypnuté automatizácie",
+          "excluded_from_linked": "Automatizácie bez sledovania ich entít",
+          "failure_streak_threshold": "Zlyhania za sebou",
+          "entity_streak_overrides": "Zlyhania za sebou podľa entity",
+          "excluded_from_failures": "Automatizácie bez sledovania zlyhaní",
+          "ignored_error_texts": "Ignorované chyby",
+          "conditional_labels": "Podmienené štítky",
+          "condition_grace_minutes": "Odklad po podmienke",
+          "repairs_failed": "Oprava pre každú neúspešnú automatizáciu",
+          "repairs_linked": "Oprava pre každú nedostupnú entitu",
           "inactive_days": "Neaktívna po",
           "ignored_inactive": "Ignorované neaktívne automatizácie"
         },
         "data_description": {
           "exclude_devices": "Ich nedostupné prepojené entity a k nim priradené neúspešné automatizácie sa vynechávajú zo zoznamov, počítadiel a stavu.",
           "exclude_entities": "ID entít alebo vzory s * a ?: zodpovedajúce automatizácie a entity sa vynechajú zo zoznamov, počítadiel a stavu",
+          "excluded_labels": "Automatizácia, entita alebo zariadenie s niektorým z týchto štítkov sa nikdy nesleduje.",
+          "unavailable_threshold_minutes": "Entita používaná automatizáciou, skriptom alebo scénou sa zobrazí, keď je takto dlho nedostupná.",
+          "exclude_off_automations": "Entity vypnutej automatizácie sa cez ňu nesledujú (entity skriptov a scén áno).",
+          "excluded_from_linked": "Ich zlyhania sa naďalej zobrazujú; nimi používané entity sa cez ne nesledujú.",
+          "failure_streak_threshold": "Automatizácia sa zobrazí po toľkých neúspešných behoch toho istého spúšťača za sebou.",
+          "entity_streak_overrides": "YAML, id entity: počet. Automatizácia, ktorá používa niektorú z týchto entít, potrebuje toľko zlyhaní za sebou (platí najvyššie).",
+          "excluded_from_failures": "Ich behy sa nekontrolujú; nimi používané entity sa naďalej sledujú.",
+          "ignored_error_texts": "Zlyhanie, ktorého chyba obsahuje niektorý z týchto textov (rozlišuje veľkosť písmen), sa ignoruje.",
+          "conditional_labels": "YAML, id štítka: {entity_id: …, states: [on]}. Čo nesie štítok, sa sleduje len kým je entita v niektorom zo stavov.",
+          "condition_grace_minutes": "Keď je podmienka znova splnená, automatizácie s jej štítkom sa počas tohto času nechávajú tak, kým sa zariadenia vrátia.",
+          "repairs_failed": "Jedna oprava v Nastavenia → Opravy pre každú neúspešnú automatizáciu, odstránená, keď znova beží bez chyby.",
+          "repairs_linked": "Jedna oprava v Nastavenia → Opravy pre každú zobrazenú entitu, odstránená, keď je znova dostupná.",
           "inactive_days": "Automatizácia, ktorá sa toľko dní nespustila, je uvedená ako neaktívna.",
           "ignored_inactive": "Nikdy nie je uvedená ako neaktívna (napríklad sezónna automatizácia)."
         }
@@ -610,6 +634,9 @@
     },
     "maintenance": {
       "name": "System Hub Údržba"
+    },
+    "automations": {
+      "name": "System Hub Automatizácie"
     }
   },
   "entity": {
@@ -961,6 +988,12 @@
       },
       "purge_last_run": {
         "name": "Posledné čistenie"
+      },
+      "automations_failed": {
+        "name": "Neúspešné automatizácie"
+      },
+      "automations_linked_unavailable": {
+        "name": "Nedostupné prepojené entity"
       }
     },
     "switch": {
@@ -1187,6 +1220,20 @@
     "report_send": {
       "name": "Posielať týždenný prehľad",
       "description": "Pošle týždenný prehľad teraz s jeho nastaveniami, aj keď je vypnutý."
+    },
+    "automations_clear": {
+      "name": "Vymazať neúspešné automatizácie",
+      "description": "Vymaže zlyhania automatizácie alebo všetkých. Pri ďalšom zlyhaní sa zobrazí znova.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatizácia",
+          "description": "Automatizácia na vymazanie; všetky, ak je prázdne."
+        }
+      }
+    },
+    "automations_rebuild": {
+      "name": "Znova zostaviť prepojené entity",
+      "description": "Znova načíta entity používané automatizáciami, skriptmi a scénami a zobrazí tie, ktoré sú dosť dlho nedostupné."
     }
   },
   "common": {
@@ -1414,6 +1461,18 @@
     "cards_yaml": {
       "title": "Karty System Hub na zmenu v {path}",
       "description": "System Hub 2.0 má jednu kartu a jednu mini kartu; `module:` vyberá, čo zobrazujú. {count} kariet v {path} ešte používa typ, ktorý už neexistuje, a System Hub neprepisuje súbory YAML. Zmeňte ich takto (možnosti zostávajú rovnaké):\n\n{types}\n\nTáto oprava zmizne pri ďalšom spustení, keď už žiadna nezostane."
+    },
+    "automation_failed": {
+      "title": "{name} zlyhala",
+      "description": "{editor_link} zlyhala {last_error_time}.\n\nKrok: `{error_step}`\nChyba: {error_message}\n\nTáto oprava zmizne, keď automatizácia znova pobeží bez chyby alebo bude vymazaná v System Hub."
+    },
+    "linked_unavailable": {
+      "title": "{name} je nedostupná",
+      "description": "{entity_link} (`{entity_id}`) je nedostupná od {unavailable_since}.\n\nPoužíva: {used_by}\n\nTáto oprava zmizne, keď bude znova dostupná."
+    },
+    "automations_replaced": {
+      "title": "{title} už nie je potrebná",
+      "description": "Modul Automations v System Hub teraz sám nachádza neúspešné automatizácie a nedostupné prepojené entity, s prevzatými nastaveniami **{title}**.\n\nOdstráňte **{title}** v Nastavenia → Zariadenia a služby a potom v Marketplace. Táto oprava po odstránení zmizne."
     }
   },
   "selector": {
@@ -1684,9 +1743,6 @@
         "no_match": "Žiadna batéria nezodpovedá",
         "auto_failed": "Neúspešné automatizácie",
         "auto_linked": "Nedostupné prepojené entity",
-        "auto_sensor_unavailable": "Senzor nedostupný",
-        "auto_unavailable": "Senzory Automation Monitor sú nedostupné.",
-        "auto_not_found": "Automation Monitor sa nenašiel. Je integrácia Automation Monitor nainštalovaná?",
         "auto_all_ok": "Všetko OK",
         "auto_step": "Krok",
         "auto_streak": "Zlyhania po sebe: {n}",

@@ -32,7 +32,7 @@
           "batteries": "Giver besked to gange om dagen om de enheder, hvis batteri er forblevet lavt.",
           "git_sync": "Home Assistant-mappe versioneret med Git og pushet til en remote (GitHub, Gitea…).",
           "orphans": "Viser de entiteter, som deres integration ikke længere leverer, så du kan fjerne dem samlet.",
-          "automations": "Automatiseringer der ikke har kørt i et stykke tid, samt fejlede automatiseringer og utilgængelige entiteter som integrationen Automation Monitor melder, når den er installeret. Ingen egne entiteter.",
+          "automations": "Automatiseringer, der ikke har kørt i et stykke tid, mislykkede automatiseringer og de enheder, de bruger, som forbliver utilgængelige. To sensorer.",
           "purge": "Sletter hver nat filer, der ikke er ændret i et antal dage, i de valgte mapper (som standard mcp_backups: MCP-serverens konfigurationssikkerhedskopier). Slået fra, indtil det slås til.",
           "startup": "Hvor lang tid Home Assistant tager om at starte, og de integrationer der forsinker den, med de seneste opstarter sammenlignet. Ingen egne entiteter."
         }
@@ -133,7 +133,7 @@
           "silent": "Følger enhederne fra ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome og deCONZ: dem, der ikke længere giver lyd fra sig, og de svage signaler. Ingen egne entiteter.",
           "batteries": "Giver besked to gange om dagen om de enheder, hvis batteri er forblevet lavt.",
           "git_sync": "Home Assistant-mappe versioneret med Git og pushet til en remote (GitHub, Gitea…).",
-          "automations": "Automatiseringer der ikke har kørt i et stykke tid, samt fejlede automatiseringer og utilgængelige entiteter som integrationen Automation Monitor melder, når den er installeret. Ingen egne entiteter.",
+          "automations": "Automatiseringer, der ikke har kørt i et stykke tid, mislykkede automatiseringer og de enheder, de bruger, som forbliver utilgængelige. To sensorer.",
           "purge": "Sletter hver nat filer, der ikke er ændret i et antal dage, i de valgte mapper (som standard mcp_backups: MCP-serverens konfigurationssikkerhedskopier). Slået fra, indtil det slås til.",
           "startup": "Hvor lang tid Home Assistant tager om at starte, og de integrationer der forsinker den, med de seneste opstarter sammenlignet. Ingen egne entiteter."
         }
@@ -417,12 +417,36 @@
         "data": {
           "exclude_devices": "Ignorerede enheder",
           "exclude_entities": "Ignorerede entiteter",
+          "excluded_labels": "Ignorerede etiketter",
+          "unavailable_threshold_minutes": "Utilgængelig i",
+          "exclude_off_automations": "Spring slåede fra automatiseringer over",
+          "excluded_from_linked": "Automatiseringer uden overvågning af deres enheder",
+          "failure_streak_threshold": "Fejl i træk",
+          "entity_streak_overrides": "Fejl i træk, pr. enhed",
+          "excluded_from_failures": "Automatiseringer uden overvågning af fejl",
+          "ignored_error_texts": "Ignorerede fejl",
+          "conditional_labels": "Betingede etiketter",
+          "condition_grace_minutes": "Henstand efter en betingelse",
+          "repairs_failed": "Reparation pr. mislykket automatisering",
+          "repairs_linked": "Reparation pr. utilgængelig enhed",
           "inactive_days": "Inaktiv efter",
           "ignored_inactive": "Ignorerede inaktive automatiseringer"
         },
         "data_description": {
           "exclude_devices": "Deres utilgængelige tilknyttede entiteter og de mislykkede automatiseringer, der hører til dem, udelades af lister, tællere og status.",
           "exclude_entities": "Entitets-id’er eller mønstre med * og ?: matchende automatiseringer og entiteter udelades af lister, tællere og status",
+          "excluded_labels": "En automatisering, enhed eller et apparat med en af disse etiketter overvåges aldrig.",
+          "unavailable_threshold_minutes": "En enhed, som en automatisering, et script eller en scene bruger, vises, når den har været utilgængelig så længe.",
+          "exclude_off_automations": "Enhederne i en slået fra automatisering overvåges ikke gennem den (scripts og scener stadig).",
+          "excluded_from_linked": "Deres fejl vises stadig; de enheder, de bruger, overvåges ikke gennem dem.",
+          "failure_streak_threshold": "En automatisering vises efter så mange mislykkede kørsler i træk af samme udløser.",
+          "entity_streak_overrides": "YAML, enheds-id: antal. En automatisering, der bruger en af disse enheder, kræver så mange fejl i træk (det højeste gælder).",
+          "excluded_from_failures": "Deres kørsler kontrolleres ikke; de enheder, de bruger, overvåges stadig.",
+          "ignored_error_texts": "En fejl, hvis besked indeholder en af disse tekster (store og små bogstaver skelnes), ignoreres.",
+          "conditional_labels": "YAML, etiket-id: {entity_id: …, states: [on]}. Det, der har etiketten, overvåges kun, mens enheden er i en af tilstandene.",
+          "condition_grace_minutes": "Når en betingelse igen er opfyldt, lades automatiseringer med dens etiket være så længe, mens apparaterne kommer tilbage.",
+          "repairs_failed": "En reparation i Indstillinger → Reparationer for hver mislykket automatisering, fjernet når den igen kører uden fejl.",
+          "repairs_linked": "En reparation i Indstillinger → Reparationer for hver viste enhed, fjernet når den igen er tilgængelig.",
           "inactive_days": "En automatisering der ikke har kørt i så mange dage, vises som inaktiv.",
           "ignored_inactive": "Vises aldrig som inaktiv (en sæsonautomatisering, f.eks.)."
         }
@@ -610,6 +634,9 @@
     },
     "maintenance": {
       "name": "System Hub Vedligeholdelse"
+    },
+    "automations": {
+      "name": "System Hub Automatiseringer"
     }
   },
   "entity": {
@@ -961,6 +988,12 @@
       },
       "purge_last_run": {
         "name": "Seneste oprydning"
+      },
+      "automations_failed": {
+        "name": "Mislykkede automatiseringer"
+      },
+      "automations_linked_unavailable": {
+        "name": "Utilgængelige tilknyttede enheder"
       }
     },
     "switch": {
@@ -1187,6 +1220,20 @@
     "report_send": {
       "name": "Send ugerapporten",
       "description": "Sender ugerapporten nu med dens indstillinger, også når den er slået fra."
+    },
+    "automations_clear": {
+      "name": "Ryd mislykkede automatiseringer",
+      "description": "Rydder fejlene for en automatisering eller for alle. Den vises igen ved næste fejl.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatisering",
+          "description": "Automatiseringen, der skal ryddes; alle hvis tom."
+        }
+      }
+    },
+    "automations_rebuild": {
+      "name": "Genopbyg tilknyttede enheder",
+      "description": "Læser igen de enheder, automatiseringer, scripts og scener bruger, og viser dem, der har været utilgængelige længe nok."
     }
   },
   "common": {
@@ -1414,6 +1461,18 @@
     "cards_yaml": {
       "title": "System Hub-kort, der skal ændres i {path}",
       "description": "System Hub 2.0 har ét kort og ét minikort; `module:` vælger, hvad de viser. {count} kort i {path} bruger stadig en type, der ikke findes længere, og System Hub omskriver ikke en YAML-fil. Ret dem sådan (indstillingerne er de samme):\n\n{types}\n\nDenne reparation forsvinder ved næste start, når der ikke er flere tilbage."
+    },
+    "automation_failed": {
+      "title": "{name} mislykkedes",
+      "description": "{editor_link} mislykkedes {last_error_time}.\n\nTrin: `{error_step}`\nFejl: {error_message}\n\nDenne reparation forsvinder, når automatiseringen igen kører uden fejl, eller når den ryddes i System Hub."
+    },
+    "linked_unavailable": {
+      "title": "{name} er utilgængelig",
+      "description": "{entity_link} (`{entity_id}`) har været utilgængelig siden {unavailable_since}.\n\nBrugt af: {used_by}\n\nDenne reparation forsvinder, når den igen er tilgængelig."
+    },
+    "automations_replaced": {
+      "title": "{title} er ikke længere nødvendig",
+      "description": "Automations-modulet i System Hub finder nu selv mislykkede automatiseringer og utilgængelige tilknyttede enheder, med indstillingerne fra **{title}** overtaget.\n\nFjern **{title}** under Indstillinger → Enheder og tjenester og derefter i Marketplace. Denne reparation forsvinder, når den er fjernet."
     }
   },
   "selector": {
@@ -1684,9 +1743,6 @@
         "no_match": "Intet batteri passer",
         "auto_failed": "Mislykkede automatiseringer",
         "auto_linked": "Utilgængelige tilknyttede entiteter",
-        "auto_sensor_unavailable": "Sensor utilgængelig",
-        "auto_unavailable": "Automation Monitor-sensorerne er utilgængelige.",
-        "auto_not_found": "Automation Monitor blev ikke fundet. Er Automation Monitor-integrationen installeret?",
         "auto_all_ok": "Alt er i orden",
         "auto_step": "Trin",
         "auto_streak": "{n} fejl i træk",

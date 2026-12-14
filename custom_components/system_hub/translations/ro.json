@@ -32,7 +32,7 @@
           "batteries": "Trimite de două ori pe zi notificări pentru dispozitivele a căror baterie a rămas scăzută.",
           "git_sync": "Folderul Home Assistant versionat cu Git și trimis către un remote (GitHub, Gitea…).",
           "orphans": "Listează entitățile pe care integrarea lor nu le mai furnizează, pentru a le putea elimina în masă.",
-          "automations": "Automatizările care nu au mai rulat de ceva timp, precum și automatizările eșuate și entitățile indisponibile raportate de integrarea Automation Monitor când este instalată. Fără entități proprii.",
+          "automations": "Automatizările care nu au rulat de ceva timp, automatizările eșuate și entitățile pe care le folosesc care rămân indisponibile. Doi senzori.",
           "purge": "Șterge în fiecare noapte fișierele nemodificate de un număr de zile din folderele alese (implicit mcp_backups: copiile de configurație ale serverului MCP). Oprit până când este pornit.",
           "startup": "Cât durează pornirea Home Assistant și integrările care o încetinesc, comparând ultimele porniri. Fără entități proprii."
         }
@@ -133,7 +133,7 @@
           "silent": "Urmărește dispozitivele ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome și deCONZ: cele care nu mai dau semn de viață și semnalele slabe. Fără entități proprii.",
           "batteries": "Trimite de două ori pe zi notificări pentru dispozitivele a căror baterie a rămas scăzută.",
           "git_sync": "Folderul Home Assistant versionat cu Git și trimis către un remote (GitHub, Gitea…).",
-          "automations": "Automatizările care nu au mai rulat de ceva timp, precum și automatizările eșuate și entitățile indisponibile raportate de integrarea Automation Monitor când este instalată. Fără entități proprii.",
+          "automations": "Automatizările care nu au rulat de ceva timp, automatizările eșuate și entitățile pe care le folosesc care rămân indisponibile. Doi senzori.",
           "purge": "Șterge în fiecare noapte fișierele nemodificate de un număr de zile din folderele alese (implicit mcp_backups: copiile de configurație ale serverului MCP). Oprit până când este pornit.",
           "startup": "Cât durează pornirea Home Assistant și integrările care o încetinesc, comparând ultimele porniri. Fără entități proprii."
         }
@@ -417,12 +417,36 @@
         "data": {
           "exclude_devices": "Dispozitive ignorate",
           "exclude_entities": "Entități ignorate",
+          "excluded_labels": "Etichete ignorate",
+          "unavailable_threshold_minutes": "Indisponibilă timp de",
+          "exclude_off_automations": "Omite automatizările dezactivate",
+          "excluded_from_linked": "Automatizări fără supravegherea entităților lor",
+          "failure_streak_threshold": "Eșecuri la rând",
+          "entity_streak_overrides": "Eșecuri la rând, pe entitate",
+          "excluded_from_failures": "Automatizări fără supravegherea eșecurilor",
+          "ignored_error_texts": "Erori ignorate",
+          "conditional_labels": "Etichete condiționale",
+          "condition_grace_minutes": "Perioadă de grație după o condiție",
+          "repairs_failed": "Reparație pentru fiecare automatizare eșuată",
+          "repairs_linked": "Reparație pentru fiecare entitate indisponibilă",
           "inactive_days": "Inactivă după",
           "ignored_inactive": "Automatizări inactive ignorate"
         },
         "data_description": {
           "exclude_devices": "Entitățile lor legate indisponibile și automatizările eșuate asociate sunt excluse din liste, contoare și stare.",
           "exclude_entities": "ID-uri de entitate sau modele cu * și ?: automatizările și entitățile potrivite sunt excluse din liste, contoare și stare",
+          "excluded_labels": "O automatizare, entitate sau un dispozitiv cu una dintre aceste etichete nu este niciodată supravegheat.",
+          "unavailable_threshold_minutes": "O entitate folosită de o automatizare, un script sau o scenă este listată după ce a fost indisponibilă atât timp.",
+          "exclude_off_automations": "Entitățile unei automatizări dezactivate nu sunt supravegheate prin ea (cele ale scripturilor și scenelor rămân).",
+          "excluded_from_linked": "Eșecurile lor rămân listate; entitățile pe care le folosesc nu sunt supravegheate prin ele.",
+          "failure_streak_threshold": "O automatizare este listată după atâtea rulări eșuate la rând ale aceluiași declanșator.",
+          "entity_streak_overrides": "YAML, id entitate: număr. O automatizare care folosește una dintre aceste entități are nevoie de atâtea eșecuri la rând (câștigă cel mai mare).",
+          "excluded_from_failures": "Rulările lor nu sunt verificate; entitățile pe care le folosesc rămân supravegheate.",
+          "ignored_error_texts": "Un eșec a cărui eroare conține unul dintre aceste texte (cu majuscule distinse) este ignorat.",
+          "conditional_labels": "YAML, id etichetă: {entity_id: …, states: [on]}. Ce poartă eticheta este supravegheat doar cât timp entitatea este într-una dintre stări.",
+          "condition_grace_minutes": "Când o condiție este din nou îndeplinită, automatizările cu eticheta ei sunt lăsate în pace atât timp, cât revin dispozitivele.",
+          "repairs_failed": "O reparație în Setări → Reparații pentru fiecare automatizare eșuată, eliminată când rulează din nou fără eroare.",
+          "repairs_linked": "O reparație în Setări → Reparații pentru fiecare entitate listată, eliminată când este din nou disponibilă.",
           "inactive_days": "O automatizare care nu a rulat de atâtea zile apare ca inactivă.",
           "ignored_inactive": "Nu apare niciodată ca inactivă (o automatizare sezonieră, de exemplu)."
         }
@@ -610,6 +634,9 @@
     },
     "maintenance": {
       "name": "System Hub Mentenanță"
+    },
+    "automations": {
+      "name": "System Hub Automatizări"
     }
   },
   "entity": {
@@ -961,6 +988,12 @@
       },
       "purge_last_run": {
         "name": "Ultima curățare"
+      },
+      "automations_failed": {
+        "name": "Automatizări eșuate"
+      },
+      "automations_linked_unavailable": {
+        "name": "Entități legate indisponibile"
       }
     },
     "switch": {
@@ -1187,6 +1220,20 @@
     "report_send": {
       "name": "Trimite raportul săptămânal",
       "description": "Trimite acum raportul săptămânal, cu setările lui, chiar dacă este dezactivat."
+    },
+    "automations_clear": {
+      "name": "Șterge automatizările eșuate",
+      "description": "Șterge eșecurile unei automatizări sau ale tuturor. Este listată din nou la următorul eșec.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatizare",
+          "description": "Automatizarea de șters; toate dacă este gol."
+        }
+      }
+    },
+    "automations_rebuild": {
+      "name": "Reconstruiește entitățile legate",
+      "description": "Recitește entitățile folosite de automatizări, scripturi și scene și le listează pe cele indisponibile de suficient timp."
     }
   },
   "common": {
@@ -1414,6 +1461,18 @@
     "cards_yaml": {
       "title": "Carduri System Hub de modificat în {path}",
       "description": "System Hub 2.0 are un card și un mini card; `module:` alege ce afișează. {count} carduri din {path} folosesc încă un tip care nu mai există, iar System Hub nu rescrie un fișier YAML. Modificați-le astfel (opțiunile rămân aceleași):\n\n{types}\n\nAceastă reparație dispare la pornirea următoare când nu mai rămâne niciunul."
+    },
+    "automation_failed": {
+      "title": "{name} a eșuat",
+      "description": "{editor_link} a eșuat pe {last_error_time}.\n\nPas: `{error_step}`\nEroare: {error_message}\n\nAceastă reparație dispare când automatizarea rulează din nou fără eroare sau este ștearsă în System Hub."
+    },
+    "linked_unavailable": {
+      "title": "{name} este indisponibilă",
+      "description": "{entity_link} (`{entity_id}`) este indisponibilă din {unavailable_since}.\n\nFolosită de: {used_by}\n\nAceastă reparație dispare când este din nou disponibilă."
+    },
+    "automations_replaced": {
+      "title": "{title} nu mai este necesară",
+      "description": "Modulul Automations din System Hub găsește acum singur automatizările eșuate și entitățile legate indisponibile, cu setările lui **{title}** preluate.\n\nEliminați **{title}** din Setări → Dispozitive și servicii, apoi din Marketplace. Această reparație dispare după eliminare."
     }
   },
   "selector": {
@@ -1684,9 +1743,6 @@
         "no_match": "Nicio baterie nu corespunde",
         "auto_failed": "Automatizări eșuate",
         "auto_linked": "Entități legate indisponibile",
-        "auto_sensor_unavailable": "Senzor indisponibil",
-        "auto_unavailable": "Senzorii Automation Monitor sunt indisponibili.",
-        "auto_not_found": "Automation Monitor nu a fost găsit. Integrarea Automation Monitor este instalată?",
         "auto_all_ok": "Totul în regulă",
         "auto_step": "Pas",
         "auto_streak": "{n} eșecuri consecutive",

@@ -32,7 +32,7 @@
           "batteries": "Divreiz dienā paziņo par ierīcēm, kuru baterija joprojām ir izlādēta.",
           "git_sync": "Home Assistant mape, kuras versijas pārvalda Git un kas tiek nosūtīta uz remote (GitHub, Gitea…).",
           "orphans": "Parāda vienības, ko to integrācija vairs nenodrošina, lai tās varētu noņemt vienlaikus.",
-          "automations": "Automatizācijas, kas ilgāku laiku nav darbojušās, kā arī neizdevušās automatizācijas un nepieejamās entītijas, par kurām ziņo integrācija Automation Monitor, ja tā ir instalēta. Bez savām entītijām.",
+          "automations": "Automatizācijas, kas kādu laiku nav izpildītas, neizdevušās automatizācijas un to izmantotās entītijas, kas paliek nepieejamas. Divi sensori.",
           "purge": "Katru nakti izdzēš failus, kas noteiktu dienu skaitu nav mainīti, izvēlētajās mapēs (pēc noklusējuma mcp_backups: MCP servera konfigurācijas dublējumi). Izslēgts, līdz to ieslēdz.",
           "startup": "Cik ilgi Home Assistant startē un kuras integrācijas to palēnina, salīdzinot pēdējās startēšanas. Bez savām entītijām."
         }
@@ -133,7 +133,7 @@
           "silent": "Seko ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome un deCONZ ierīcēm: tām, kas vairs nesazinās, un vājajiem signāliem. Bez savām entītijām.",
           "batteries": "Divreiz dienā paziņo par ierīcēm, kuru baterija joprojām ir izlādēta.",
           "git_sync": "Home Assistant mape, kuras versijas pārvalda Git un kas tiek nosūtīta uz remote (GitHub, Gitea…).",
-          "automations": "Automatizācijas, kas ilgāku laiku nav darbojušās, kā arī neizdevušās automatizācijas un nepieejamās entītijas, par kurām ziņo integrācija Automation Monitor, ja tā ir instalēta. Bez savām entītijām.",
+          "automations": "Automatizācijas, kas kādu laiku nav izpildītas, neizdevušās automatizācijas un to izmantotās entītijas, kas paliek nepieejamas. Divi sensori.",
           "purge": "Katru nakti izdzēš failus, kas noteiktu dienu skaitu nav mainīti, izvēlētajās mapēs (pēc noklusējuma mcp_backups: MCP servera konfigurācijas dublējumi). Izslēgts, līdz to ieslēdz.",
           "startup": "Cik ilgi Home Assistant startē un kuras integrācijas to palēnina, salīdzinot pēdējās startēšanas. Bez savām entītijām."
         }
@@ -417,12 +417,36 @@
         "data": {
           "exclude_devices": "Ignorētās ierīces",
           "exclude_entities": "Ignorētās vienības",
+          "excluded_labels": "Ignorētās etiķetes",
+          "unavailable_threshold_minutes": "Nepieejama",
+          "exclude_off_automations": "Izlaist izslēgtās automatizācijas",
+          "excluded_from_linked": "Automatizācijas bez to entītiju uzraudzības",
+          "failure_streak_threshold": "Kļūdas pēc kārtas",
+          "entity_streak_overrides": "Kļūdas pēc kārtas pa entītijām",
+          "excluded_from_failures": "Automatizācijas bez kļūdu uzraudzības",
+          "ignored_error_texts": "Ignorētās kļūdas",
+          "conditional_labels": "Nosacījuma etiķetes",
+          "condition_grace_minutes": "Labvēlības laiks pēc nosacījuma",
+          "repairs_failed": "Labojums katrai neizdevušajai automatizācijai",
+          "repairs_linked": "Labojums katrai nepieejamajai entītijai",
           "inactive_days": "Neaktīva pēc",
           "ignored_inactive": "Ignorētās neaktīvās automatizācijas"
         },
         "data_description": {
           "exclude_devices": "To nepieejamās saistītās entītijas un tām piesaistītās neizdevušās automatizācijas tiek izlaistas no sarakstiem, skaitītājiem un statusa.",
           "exclude_entities": "Vienību ID vai šabloni ar * un ?: atbilstošās automatizācijas un vienības netiek iekļautas sarakstos, skaitītājos un statusā",
+          "excluded_labels": "Automatizācija, entītija vai ierīce ar kādu no šīm etiķetēm netiek uzraudzīta nekad.",
+          "unavailable_threshold_minutes": "Automatizācijas, skripta vai ainas izmantota entītija tiek uzskaitīta, kad tā ir nepieejama tik ilgi.",
+          "exclude_off_automations": "Izslēgtas automatizācijas entītijas netiek uzraudzītas caur to (skriptu un ainu entītijas joprojām tiek).",
+          "excluded_from_linked": "To kļūdas joprojām tiek uzskaitītas; to izmantotās entītijas netiek uzraudzītas caur tām.",
+          "failure_streak_threshold": "Automatizācija tiek uzskaitīta pēc tik daudzām neizdevušām tā paša aktivizētāja izpildēm pēc kārtas.",
+          "entity_streak_overrides": "YAML, entītijas id: skaits. Automatizācijai, kas izmanto kādu no šīm entītijām, vajag tik daudz kļūdu pēc kārtas (uzvar lielākais).",
+          "excluded_from_failures": "To izpildes netiek pārbaudītas; to izmantotās entītijas joprojām tiek uzraudzītas.",
+          "ignored_error_texts": "Kļūda, kuras ziņojumā ir kāds no šiem tekstiem (reģistrjutīgi), tiek ignorēta.",
+          "conditional_labels": "YAML, etiķetes id: {entity_id: …, states: [on]}. Tas, kam ir etiķete, tiek uzraudzīts tikai, kamēr entītija ir kādā no stāvokļiem.",
+          "condition_grace_minutes": "Kad nosacījums atkal ir izpildīts, automatizācijas ar tā etiķeti tiek atstātas mierā tik ilgi, kamēr ierīces atgriežas.",
+          "repairs_failed": "Viens labojums sadaļā Iestatījumi → Labojumi katrai neizdevušajai automatizācijai, noņemts, kad tā atkal darbojas bez kļūdām.",
+          "repairs_linked": "Viens labojums sadaļā Iestatījumi → Labojumi katrai uzskaitītajai entītijai, noņemts, kad tā atkal ir pieejama.",
           "inactive_days": "Automatizācija, kas nav darbojusies tik dienas, tiek uzskaitīta kā neaktīva.",
           "ignored_inactive": "Nekad netiek uzskaitīta kā neaktīva (piemēram, sezonāla automatizācija)."
         }
@@ -610,6 +634,9 @@
     },
     "maintenance": {
       "name": "System Hub Apkope"
+    },
+    "automations": {
+      "name": "System Hub Automatizācijas"
     }
   },
   "entity": {
@@ -961,6 +988,12 @@
       },
       "purge_last_run": {
         "name": "Pēdējā tīrīšana"
+      },
+      "automations_failed": {
+        "name": "Neizdevušās automatizācijas"
+      },
+      "automations_linked_unavailable": {
+        "name": "Nepieejamas saistītās entītijas"
       }
     },
     "switch": {
@@ -1187,6 +1220,20 @@
     "report_send": {
       "name": "Sūtīt nedēļas pārskatu",
       "description": "Tūlīt nosūta nedēļas pārskatu ar tā iestatījumiem, pat ja tas ir izslēgts."
+    },
+    "automations_clear": {
+      "name": "Notīrīt neizdevušās automatizācijas",
+      "description": "Notīra automatizācijas vai visu automatizāciju kļūdas. Nākamajā kļūdā tā tiek uzskaitīta atkal.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatizācija",
+          "description": "Notīrāmā automatizācija; visas, ja tukšs."
+        }
+      }
+    },
+    "automations_rebuild": {
+      "name": "Pārbūvēt saistītās entītijas",
+      "description": "No jauna nolasa automatizāciju, skriptu un ainu izmantotās entītijas un uzskaita tās, kas pietiekami ilgi nepieejamas."
     }
   },
   "common": {
@@ -1414,6 +1461,18 @@
     "cards_yaml": {
       "title": "System Hub kartītes, kas jāmaina failā {path}",
       "description": "System Hub 2.0 ir viena kartīte un viena mini kartīte; `module:` izvēlas, ko tās rāda. {count} kartītes failā {path} joprojām izmanto tipu, kas vairs nepastāv, un System Hub nepārraksta YAML failus. Mainiet tās šādi (opcijas paliek tās pašas):\n\n{types}\n\nŠis labojums pazudīs nākamajā palaišanā, kad neviena vairs nepaliks."
+    },
+    "automation_failed": {
+      "title": "{name} neizdevās",
+      "description": "{editor_link} neizdevās {last_error_time}.\n\nSolis: `{error_step}`\nKļūda: {error_message}\n\nŠis labojums pazūd, kad automatizācija atkal darbojas bez kļūdām vai tiek notīrīta System Hub."
+    },
+    "linked_unavailable": {
+      "title": "{name} ir nepieejama",
+      "description": "{entity_link} (`{entity_id}`) ir nepieejama kopš {unavailable_since}.\n\nIzmanto: {used_by}\n\nŠis labojums pazūd, kad tā atkal ir pieejama."
+    },
+    "automations_replaced": {
+      "title": "{title} vairs nav vajadzīga",
+      "description": "System Hub modulis Automations tagad pats atrod neizdevušās automatizācijas un nepieejamās saistītās entītijas, pārņemot **{title}** iestatījumus.\n\nNoņemiet **{title}** sadaļā Iestatījumi → Ierīces un pakalpojumi, pēc tam Marketplace. Šis labojums pazūd pēc noņemšanas."
     }
   },
   "selector": {
@@ -1684,9 +1743,6 @@
         "no_match": "Neviena baterija neatbilst",
         "auto_failed": "Neizdevušās automatizācijas",
         "auto_linked": "Nepieejamas saistītās vienības",
-        "auto_sensor_unavailable": "Sensors nav pieejams",
-        "auto_unavailable": "Automation Monitor sensori nav pieejami.",
-        "auto_not_found": "Automation Monitor nav atrasts. Vai Automation Monitor integrācija ir instalēta?",
         "auto_all_ok": "Viss kārtībā",
         "auto_step": "Solis",
         "auto_streak": "{n} kļūmes pēc kārtas",

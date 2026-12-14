@@ -163,3 +163,12 @@ maintenance_start:
         text:
 maintenance_stop:
 report_send:
+
+automations_clear:
+  fields:
+    entity_id:
+      selector:
+        entity:
+          domain: automation
+
+automations_rebuild:

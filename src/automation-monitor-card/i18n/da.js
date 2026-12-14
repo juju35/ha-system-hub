@@ -29,8 +29,8 @@ export default {
   just_now: "lige nu",
   zoom_in: "Vis hele kortet",
   zoom_out: "Tilbage til kompakt visning",
-  no_integration: "Automation Monitor blev ikke fundet. Er Automation Monitor-integrationen installeret?",
-  unavailable: "Automation Monitor-sensorerne er utilgængelige.",
+  no_integration: "Modulet Automations i System Hub er slået fra. Slå det til i System Hubs indstillinger.",
+  unavailable: "Automatiseringernes sensorer er utilgængelige.",
   no_registry: "Dette kort kræver Home Assistant 2024.8 eller nyere.",
   // Editor
   title: "Titel (valgfri)",

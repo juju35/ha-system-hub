@@ -32,7 +32,7 @@
           "batteries": "Notifies twice a day the devices whose battery has stayed low.",
           "git_sync": "Home Assistant folder versioned with Git and pushed to a remote (GitHub, Gitea…).",
           "orphans": "Lists the entities that their integration no longer provides, so that you can remove them in bulk.",
-          "automations": "The automations that haven't run for a while, and the failed automations and unavailable entities reported by the Automation Monitor integration when it is installed. No entities of its own.",
+          "automations": "The automations that haven't run for a while, the failed automations and the entities they use that stay unavailable. Two sensors.",
           "purge": "Deletes every night the files not modified for a number of days in the folders set (mcp_backups by default: the configuration backups of the MCP server). Off until turned on.",
           "startup": "How long Home Assistant takes to start and the integrations that slow it down, the last starts compared. No entities of its own."
         }
@@ -133,7 +133,7 @@
           "silent": "Follows the devices of ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome and deCONZ: the ones not heard from for a while, and the weak signals. No entities of its own.",
           "batteries": "Notifies twice a day the devices whose battery has stayed low.",
           "git_sync": "Home Assistant folder versioned with Git and pushed to a remote (GitHub, Gitea…).",
-          "automations": "The automations that haven't run for a while, and the failed automations and unavailable entities reported by the Automation Monitor integration when it is installed. No entities of its own.",
+          "automations": "The automations that haven't run for a while, the failed automations and the entities they use that stay unavailable. Two sensors.",
           "purge": "Deletes every night the files not modified for a number of days in the folders set (mcp_backups by default: the configuration backups of the MCP server). Off until turned on.",
           "startup": "How long Home Assistant takes to start and the integrations that slow it down, the last starts compared. No entities of its own."
         }
@@ -417,12 +417,36 @@
         "data": {
           "exclude_devices": "Ignored devices",
           "exclude_entities": "Ignored entities",
+          "excluded_labels": "Ignored labels",
+          "unavailable_threshold_minutes": "Unavailable for",
+          "exclude_off_automations": "Skip automations turned off",
+          "excluded_from_linked": "Automations not watched for their entities",
+          "failure_streak_threshold": "Failures in a row",
+          "entity_streak_overrides": "Failures in a row, by entity",
+          "excluded_from_failures": "Automations not watched for failures",
+          "ignored_error_texts": "Ignored errors",
+          "conditional_labels": "Conditional labels",
+          "condition_grace_minutes": "Grace after a condition",
+          "repairs_failed": "Repairs issue per failed automation",
+          "repairs_linked": "Repairs issue per unavailable entity",
           "inactive_days": "Inactive after",
           "ignored_inactive": "Inactive automations ignored"
         },
         "data_description": {
           "exclude_devices": "Their unavailable linked entities and the failed automations attached to them are left out of the lists, counters and status.",
           "exclude_entities": "Entity ids, or patterns with * and ?: matching automations and entities are left out of the lists, counters and status",
+          "excluded_labels": "An automation, entity or device with one of these labels is never watched.",
+          "unavailable_threshold_minutes": "An entity used by an automation, a script or a scene is listed once it has been unavailable this long.",
+          "exclude_off_automations": "The entities of an automation turned off are not watched through it (scripts and scenes still are).",
+          "excluded_from_linked": "Their failures are still listed; the entities they use are not watched through them.",
+          "failure_streak_threshold": "An automation is listed after this many failed runs in a row of the same trigger.",
+          "entity_streak_overrides": "YAML, entity id: count. An automation using one of these entities needs that many failures in a row (the highest wins).",
+          "excluded_from_failures": "Their runs are not checked; the entities they use are still watched.",
+          "ignored_error_texts": "A failure whose error contains one of these texts (case sensitive) is ignored.",
+          "conditional_labels": "YAML, label id: {entity_id: …, states: [on]}. What carries the label is watched only while the entity is in one of the states.",
+          "condition_grace_minutes": "Once a condition is met again, the automations with its label are left alone this long, while devices come back.",
+          "repairs_failed": "One issue in Settings → Repairs for each failed automation, gone once it runs fine again.",
+          "repairs_linked": "One issue in Settings → Repairs for each entity listed, gone once it is available again.",
           "inactive_days": "An automation that hasn't run for this many days is listed as inactive.",
           "ignored_inactive": "Never listed as inactive (a seasonal automation, say)."
         }
@@ -610,6 +634,9 @@
     },
     "maintenance": {
       "name": "System Hub Maintenance"
+    },
+    "automations": {
+      "name": "System Hub Automations"
     }
   },
   "entity": {
@@ -961,6 +988,12 @@
       },
       "purge_last_run": {
         "name": "Last purge"
+      },
+      "automations_failed": {
+        "name": "Failed automations"
+      },
+      "automations_linked_unavailable": {
+        "name": "Unavailable linked entities"
       }
     },
     "switch": {
@@ -1187,6 +1220,20 @@
     "report_send": {
       "name": "Send the weekly report",
       "description": "Sends the weekly report now, with its settings, even when it is turned off."
+    },
+    "automations_clear": {
+      "name": "Clear failed automations",
+      "description": "Clear the failures of an automation, or of all of them. It is listed again on its next failure.",
+      "fields": {
+        "entity_id": {
+          "name": "Automation",
+          "description": "The automation to clear; all of them when left empty."
+        }
+      }
+    },
+    "automations_rebuild": {
+      "name": "Rebuild linked entities",
+      "description": "Read again the entities the automations, scripts and scenes use, and list those unavailable for long enough."
     }
   },
   "common": {
@@ -1414,6 +1461,18 @@
     "cards_yaml": {
       "title": "System Hub cards to change in {path}",
       "description": "System Hub 2.0 has one card and one mini card, `module:` picking what they show. {count} cards of {path} still use a type that no longer exists, and System Hub does not rewrite a YAML file. Change them as follows (the options stay the same):\n\n{types}\n\nThis repair goes away at the next start once none is left."
+    },
+    "automation_failed": {
+      "title": "{name} failed",
+      "description": "{editor_link} failed on {last_error_time}.\n\nStep: `{error_step}`\nError: {error_message}\n\nThis issue goes away once the automation runs fine again, or once it is cleared in System Hub."
+    },
+    "linked_unavailable": {
+      "title": "{name} is unavailable",
+      "description": "{entity_link} (`{entity_id}`) has been unavailable since {unavailable_since}.\n\nUsed by: {used_by}\n\nThis issue goes away once it is available again."
+    },
+    "automations_replaced": {
+      "title": "{title} is no longer needed",
+      "description": "The Automations module of System Hub now finds the failed automations and the unavailable linked entities itself, with the settings of **{title}** taken over.\n\nRemove **{title}** in Settings → Devices & services, then in the Marketplace. This issue goes away once it is removed."
     }
   },
   "selector": {
@@ -1684,9 +1743,6 @@
         "no_match": "No battery matches",
         "auto_failed": "Failed automations",
         "auto_linked": "Unavailable linked entities",
-        "auto_sensor_unavailable": "Sensor unavailable",
-        "auto_unavailable": "The Automation Monitor sensors are unavailable.",
-        "auto_not_found": "Automation Monitor not found. Is the Automation Monitor integration installed?",
         "auto_all_ok": "All good",
         "auto_step": "Step",
         "auto_streak": "{n} failures in a row",

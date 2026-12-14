@@ -32,7 +32,7 @@
           "batteries": "Dvakrat na dan obvesti o napravah, katerih baterija je ostala šibka.",
           "git_sync": "Mapa Home Assistanta, upravljana z Gitom in poslana na remote (GitHub, Gitea…).",
           "orphans": "Prikaže entitete, ki jih njihova integracija ne zagotavlja več, da jih lahko odstranite naenkrat.",
-          "automations": "Avtomatizacije, ki se že nekaj časa niso izvedle, ter neuspele avtomatizacije in nedosegljive entitete, ki jih javlja integracija Automation Monitor, ko je nameščena. Brez lastnih entitet.",
+          "automations": "Avtomatizacije, ki nekaj časa niso tekle, neuspele avtomatizacije in entitete, ki jih uporabljajo in ostajajo nedosegljive. Dva senzorja.",
           "purge": "Vsako noč izbriše datoteke, ki se nekaj dni niso spremenile, v izbranih mapah (privzeto mcp_backups: varnostne kopije konfiguracije strežnika MCP). Izklopljeno, dokler ga ne vklopite.",
           "startup": "Koliko časa traja zagon Home Assistant in katere integracije ga upočasnjujejo, s primerjavo zadnjih zagonov. Brez lastnih entitet."
         }
@@ -133,7 +133,7 @@
           "silent": "Spremlja naprave ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome in deCONZ: tiste, ki se ne oglašajo več, in šibke signale. Brez lastnih entitet.",
           "batteries": "Dvakrat na dan obvesti o napravah, katerih baterija je ostala šibka.",
           "git_sync": "Mapa Home Assistanta, upravljana z Gitom in poslana na remote (GitHub, Gitea…).",
-          "automations": "Avtomatizacije, ki se že nekaj časa niso izvedle, ter neuspele avtomatizacije in nedosegljive entitete, ki jih javlja integracija Automation Monitor, ko je nameščena. Brez lastnih entitet.",
+          "automations": "Avtomatizacije, ki nekaj časa niso tekle, neuspele avtomatizacije in entitete, ki jih uporabljajo in ostajajo nedosegljive. Dva senzorja.",
           "purge": "Vsako noč izbriše datoteke, ki se nekaj dni niso spremenile, v izbranih mapah (privzeto mcp_backups: varnostne kopije konfiguracije strežnika MCP). Izklopljeno, dokler ga ne vklopite.",
           "startup": "Koliko časa traja zagon Home Assistant in katere integracije ga upočasnjujejo, s primerjavo zadnjih zagonov. Brez lastnih entitet."
         }
@@ -417,12 +417,36 @@
         "data": {
           "exclude_devices": "Prezrte naprave",
           "exclude_entities": "Prezrte entitete",
+          "excluded_labels": "Prezrte oznake",
+          "unavailable_threshold_minutes": "Nedosegljiva",
+          "exclude_off_automations": "Preskoči izklopljene avtomatizacije",
+          "excluded_from_linked": "Avtomatizacije brez nadzora njihovih entitet",
+          "failure_streak_threshold": "Napake zapored",
+          "entity_streak_overrides": "Napake zapored po entiteti",
+          "excluded_from_failures": "Avtomatizacije brez nadzora napak",
+          "ignored_error_texts": "Prezrte napake",
+          "conditional_labels": "Pogojne oznake",
+          "condition_grace_minutes": "Odlog po pogoju",
+          "repairs_failed": "Popravilo za vsako neuspelo avtomatizacijo",
+          "repairs_linked": "Popravilo za vsako nedosegljivo entiteto",
           "inactive_days": "Neaktivna po",
           "ignored_inactive": "Prezrte neaktivne avtomatizacije"
         },
         "data_description": {
           "exclude_devices": "Njihove nedosegljive povezane entitete in z njimi povezane neuspešne avtomatizacije so izpuščene iz seznamov, števcev in stanja.",
           "exclude_entities": "ID-ji entitet ali vzorci z * in ?: ustrezne avtomatizacije in entitete so izpuščene iz seznamov, števcev in stanja",
+          "excluded_labels": "Avtomatizacija, entiteta ali naprava z eno od teh oznak se nikoli ne nadzoruje.",
+          "unavailable_threshold_minutes": "Entiteta, ki jo uporablja avtomatizacija, skript ali scena, se prikaže, ko je tako dolgo nedosegljiva.",
+          "exclude_off_automations": "Entitete izklopljene avtomatizacije se prek nje ne nadzorujejo (entitete skriptov in scen se še).",
+          "excluded_from_linked": "Njihove napake so še prikazane; entitete, ki jih uporabljajo, se prek njih ne nadzorujejo.",
+          "failure_streak_threshold": "Avtomatizacija se prikaže po toliko neuspelih zagonih istega sprožilca zapored.",
+          "entity_streak_overrides": "YAML, id entitete: število. Avtomatizacija, ki uporablja eno od teh entitet, potrebuje toliko napak zapored (velja najvišja).",
+          "excluded_from_failures": "Njihovi zagoni se ne preverjajo; entitete, ki jih uporabljajo, se še nadzorujejo.",
+          "ignored_error_texts": "Napaka, katere sporočilo vsebuje enega od teh besedil (z razlikovanjem velikih črk), se prezre.",
+          "conditional_labels": "YAML, id oznake: {entity_id: …, states: [on]}. Kar nosi oznako, se nadzoruje le, dokler je entiteta v enem od stanj.",
+          "condition_grace_minutes": "Ko je pogoj spet izpolnjen, so avtomatizacije z njegovo oznako toliko časa pri miru, dokler se naprave ne vrnejo.",
+          "repairs_failed": "Eno popravilo v Nastavitve → Popravila za vsako neuspelo avtomatizacijo, odstranjeno, ko spet teče brez napake.",
+          "repairs_linked": "Eno popravilo v Nastavitve → Popravila za vsako prikazano entiteto, odstranjeno, ko je spet dosegljiva.",
           "inactive_days": "Avtomatizacija, ki se toliko dni ni izvedla, je navedena kot neaktivna.",
           "ignored_inactive": "Nikoli navedena kot neaktivna (na primer sezonska avtomatizacija)."
         }
@@ -610,6 +634,9 @@
     },
     "maintenance": {
       "name": "System Hub Vzdrževanje"
+    },
+    "automations": {
+      "name": "System Hub Avtomatizacije"
     }
   },
   "entity": {
@@ -961,6 +988,12 @@
       },
       "purge_last_run": {
         "name": "Zadnje čiščenje"
+      },
+      "automations_failed": {
+        "name": "Neuspele avtomatizacije"
+      },
+      "automations_linked_unavailable": {
+        "name": "Nedosegljive povezane entitete"
       }
     },
     "switch": {
@@ -1187,6 +1220,20 @@
     "report_send": {
       "name": "Pošiljaj tedensko poročilo",
       "description": "Takoj pošlje tedensko poročilo z njegovimi nastavitvami, tudi ko je izklopljeno."
+    },
+    "automations_clear": {
+      "name": "Počisti neuspele avtomatizacije",
+      "description": "Počisti napake avtomatizacije ali vseh. Ob naslednji napaki se znova prikaže.",
+      "fields": {
+        "entity_id": {
+          "name": "Avtomatizacija",
+          "description": "Avtomatizacija, ki jo počistite; vse, če je prazno."
+        }
+      }
+    },
+    "automations_rebuild": {
+      "name": "Znova sestavi povezane entitete",
+      "description": "Znova prebere entitete, ki jih uporabljajo avtomatizacije, skripti in scene, in prikaže tiste, ki so dovolj dolgo nedosegljive."
     }
   },
   "common": {
@@ -1414,6 +1461,18 @@
     "cards_yaml": {
       "title": "Kartice System Hub za spremembo v {path}",
       "description": "System Hub 2.0 ima eno kartico in eno mini kartico; `module:` izbere, kaj prikazujeta. {count} kartic v {path} še uporablja tip, ki ne obstaja več, System Hub pa ne prepisuje datotek YAML. Spremenite jih tako (možnosti ostanejo enake):\n\n{types}\n\nTo popravilo izgine ob naslednjem zagonu, ko ne ostane nobena."
+    },
+    "automation_failed": {
+      "title": "{name} ni uspela",
+      "description": "{editor_link} ni uspela {last_error_time}.\n\nKorak: `{error_step}`\nNapaka: {error_message}\n\nTo popravilo izgine, ko avtomatizacija spet teče brez napake ali je počiščena v System Hub."
+    },
+    "linked_unavailable": {
+      "title": "{name} je nedosegljiva",
+      "description": "{entity_link} (`{entity_id}`) je nedosegljiva od {unavailable_since}.\n\nUporablja: {used_by}\n\nTo popravilo izgine, ko je spet dosegljiva."
+    },
+    "automations_replaced": {
+      "title": "{title} ni več potrebna",
+      "description": "Modul Automations v System Hub zdaj sam najde neuspele avtomatizacije in nedosegljive povezane entitete, s prevzetimi nastavitvami **{title}**.\n\nOdstranite **{title}** v Nastavitve → Naprave in storitve, nato v Marketplace. To popravilo po odstranitvi izgine."
     }
   },
   "selector": {
@@ -1684,9 +1743,6 @@
         "no_match": "Nobena baterija se ne ujema",
         "auto_failed": "Neuspešne avtomatizacije",
         "auto_linked": "Nedosegljive povezane entitete",
-        "auto_sensor_unavailable": "Senzor ni na voljo",
-        "auto_unavailable": "Senzorji Automation Monitor niso na voljo.",
-        "auto_not_found": "Automation Monitor ni bil najden. Ali je integracija Automation Monitor nameščena?",
         "auto_all_ok": "Vse je v redu",
         "auto_step": "Korak",
         "auto_streak": "Zaporedne napake: {n}",

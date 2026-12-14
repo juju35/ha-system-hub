@@ -1,11 +1,8 @@
-"""Automations module: what Automation Monitor reports, and the automations that have not run for a while (read
-from the automations themselves), shown in the panel's Automations tab.
+"""Automations module: the failed automations and the unavailable linked entities System Hub watches itself
+(tracker.py), and the automations that have not run for a while (inactive.py), shown in the panel's Automations tab.
 
-The module has no entity of its own; its settings leave devices and entities out, as the card's exclude_devices and
-exclude_entities do. It reads the two sensors of the Automation Monitor integration
-(https://github.com/olli-dot-dev/ha-automation-monitor), found in the entity registry by platform and translation key
-(the default entity ids are a fallback), as the Automation Monitor card does; the tab's buttons call that
-integration's own actions (automation_monitor.reset, automation_monitor.rebuild_linked_entities).
+Its settings leave devices and entities out (exclude_devices, exclude_entities), with the rest of what the tracker reads
+(settings.py). The tab's buttons call the module's actions (system_hub.automations_clear, automations_rebuild).
 """
 
 from __future__ import annotations
@@ -15,16 +12,15 @@ from collections.abc import Callable, Iterable
 from typing import Any, Final
 from urllib.parse import quote
 
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
-from homeassistant.core import HomeAssistant, State
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
+from ..const import DOMAIN
 from .inactive import inactive
 
-AUTOMATION_MONITOR: Final = "automation_monitor"
-# The two sensors of Automation Monitor, by translation key.
-KEYS: Final = {"failed": "failed_automations", "linked": "linked_entities_unavailable"}
+# The module's two sensors, by translation key
+KEYS: Final = {"failed": "automations_failed", "linked": "automations_linked_unavailable"}
 # Settings: devices (ids or names) and entities (ids or patterns with * and ?) left out of the lists, counts and status.
 CONF_EXCLUDE_DEVICES: Final = "exclude_devices"
 CONF_EXCLUDE_ENTITIES: Final = "exclude_entities"
@@ -68,22 +64,15 @@ def entity_matcher(value: Any) -> Callable[[str], bool] | None:
 
 
 def _sensors(hass: HomeAssistant) -> dict[str, str]:
-    """The entity ids of Automation Monitor's sensors: {"failed": ..., "linked": ...}, those found."""
+    """The entity ids of the module's sensors: {"failed": ..., "linked": ...}, those found."""
     found: dict[str, str] = {}
     for item in er.async_get(hass).entities.values():
-        if item.platform != AUTOMATION_MONITOR:
+        if item.platform != DOMAIN:
             continue
         for kind, key in KEYS.items():
             if item.translation_key == key and kind not in found:
                 found[kind] = item.entity_id
-    for kind, key in KEYS.items():
-        if kind not in found and hass.states.get(f"sensor.{key}") is not None:
-            found[kind] = f"sensor.{key}"
     return found
-
-
-def _valid(state: State | None) -> bool:
-    return state is not None and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
 
 
 def _path(hass: HomeAssistant, entity_id: str, unique_id: Any, page: str) -> str | None:
@@ -153,15 +142,8 @@ def _linked(hass: HomeAssistant, item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _items(state: State | None, attribute: str) -> list[dict[str, Any]]:
-    value = state.attributes.get(attribute) if _valid(state) and state else None
-    if not isinstance(value, list):
-        return []
-    return [item for item in value if isinstance(item, dict) and item.get("entity_id")]
-
-
 def _device_of(hass: HomeAssistant, item: dict[str, Any]) -> str | None:
-    """The device of an item: the device_id Automation Monitor gives, else the entity registry's."""
+    """The device of an item: the device_id kept with it, else the entity registry's."""
     if item.get("device_id"):
         return str(item["device_id"])
     entry = er.async_get(hass).async_get(str(item.get("entity_id", "")))
@@ -178,26 +160,23 @@ def _kept(
     ]
 
 
-def state(hass: HomeAssistant, options: dict[str, Any] | None = None) -> dict[str, Any]:
-    """What the Automations tab shows: Automation Monitor's failed automations and unavailable linked entities,
-    without the devices and entities the settings leave out."""
+def state(hass: HomeAssistant, options: dict[str, Any] | None = None, tracker: Any = None) -> dict[str, Any]:
+    """What the Automations tab shows: the failed automations and the unavailable linked entities found, without the
+    devices and entities the settings leave out, and the inactive automations."""
     options = options or {}
-    devices = excluded_devices(hass, options.get(CONF_EXCLUDE_DEVICES))
-    matcher = entity_matcher(options.get(CONF_EXCLUDE_ENTITIES))
-    sensors = _sensors(hass)
-    if not sensors:
+    if tracker is None:
         return {
             "available": False,
-            "loaded": AUTOMATION_MONITOR in hass.config.components,
             "inactive": inactive(hass, options),
             "automations": len(hass.states.async_entity_ids("automation")),
         }
-    failed = hass.states.get(sensors.get("failed", ""))
-    linked = hass.states.get(sensors.get("linked", ""))
+    devices = excluded_devices(hass, options.get(CONF_EXCLUDE_DEVICES))
+    matcher = entity_matcher(options.get(CONF_EXCLUDE_ENTITIES))
+    sensors = _sensors(hass)
     # Most recent first; an item without a time goes last.
-    all_failures = _items(failed, "automations")
+    all_failures = [item for item in tracker.failures.values() if item.get("entity_id")]
     kept_failures = _kept(hass, all_failures, devices, matcher)
-    all_linked = _items(linked, "entities")
+    all_linked = [item for item in tracker.linked.values() if item.get("entity_id")]
     kept_linked = _kept(hass, all_linked, devices, matcher)
     failures = sorted(
         (_failure(hass, item) for item in kept_failures),
@@ -211,15 +190,14 @@ def state(hass: HomeAssistant, options: dict[str, Any] | None = None) -> dict[st
     )
     return {
         "available": True,
-        "loaded": AUTOMATION_MONITOR in hass.config.components,
         "failed_entity": sensors.get("failed"),
         "linked_entity": sensors.get("linked"),
-        # A sensor unavailable, unknown or missing says nothing: not "0 problems".
-        "failed_na": not _valid(failed),
-        "linked_na": not _valid(linked),
+        # Counted from the start: nothing is "not known"
+        "failed_na": False,
+        "linked_na": False,
         "failures": failures,
         "linked": entities,
-        # Left out by the settings: Clear all then clears the failures listed only, one by one.
+        # Left out by the settings since they were listed: Clear all then clears the failures listed only.
         "failures_hidden": len(all_failures) - len(kept_failures),
         "linked_hidden": len(all_linked) - len(kept_linked),
         "automations": len(hass.states.async_entity_ids("automation")),

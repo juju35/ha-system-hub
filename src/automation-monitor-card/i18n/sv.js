@@ -29,8 +29,8 @@ export default {
   just_now: "nyss",
   zoom_in: "Visa hela kortet",
   zoom_out: "Tillbaka till kompakt vy",
-  no_integration: "Automation Monitor hittades inte. Är integrationen Automation Monitor installerad?",
-  unavailable: "Automation Monitor-sensorerna är otillgängliga.",
+  no_integration: "Modulen Automations i System Hub är avstängd. Slå på den i System Hubs inställningar.",
+  unavailable: "Automatiseringarnas sensorer är otillgängliga.",
   no_registry: "Det här kortet kräver Home Assistant 2024.8 eller senare.",
   // Editor
   title: "Titel (valfri)",

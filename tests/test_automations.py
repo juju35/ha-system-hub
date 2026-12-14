@@ -1,4 +1,4 @@
-"""Automations module: Automation Monitor's sensors read for the panel's Automations tab."""
+"""Automations module: what its tracker found, read for the panel's Automations tab."""
 
 from __future__ import annotations
 
@@ -53,17 +53,11 @@ async def _setup(hass: HomeAssistant, modules: list[str]) -> MockConfigEntry:
     return entry
 
 
-def _monitor(hass: HomeAssistant, failed: str = "2", linked: str = "2") -> None:
-    """Automation Monitor's two sensors, renamed: found by their translation keys, not their entity ids."""
-    registry = er.async_get(hass)
-    for key, object_id, state, attribute, items in (
-        ("failed_automations", "echecs", failed, "automations", FAILURES),
-        ("linked_entities_unavailable", "liees", linked, "entities", LINKED),
-    ):
-        item = registry.async_get_or_create(
-            "sensor", "automation_monitor", key, suggested_object_id=object_id, translation_key=key
-        )
-        hass.states.async_set(item.entity_id, state, {attribute: items})
+def _monitor(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    """What the module's tracker found, put in place of a real run."""
+    tracker = entry.runtime_data.automations
+    tracker.failures.update({f"{f.get('entity_id', 'x')}::0": dict(f) for f in FAILURES})
+    tracker.linked.update({e["entity_id"]: dict(e) for e in LINKED})
     hass.states.async_set("automation.lights", "on", {"id": "1700000000", "friendly_name": "Lights"})
     hass.states.async_set("automation.old", "on", {"id": "old id"})
     hass.states.async_set("scene.evening", "scening", {"id": "42", "friendly_name": "Evening"})
@@ -76,15 +70,15 @@ async def _state(hass: HomeAssistant, hass_ws_client) -> dict:
 
 
 async def test_failures_and_linked_entities(hass: HomeAssistant, hass_ws_client) -> None:
-    _monitor(hass)
-    await _setup(hass, ["automations"])
+    entry = await _setup(hass, ["automations"])
+    _monitor(hass, entry)
     data = (await _state(hass, hass_ws_client))["automations"]
     assert data["available"] is True
-    assert data["failed_entity"] == "sensor.echecs"
-    assert data["linked_entity"] == "sensor.liees"
+    assert data["failed_entity"] == "sensor.system_hub_automations_failed_automations"
+    assert data["linked_entity"] == "sensor.system_hub_automations_unavailable_linked_entities"
     assert data["failed_na"] is False
     assert data["automations"] == 2
-    # Most recent first; the name from the automation when Automation Monitor gives none
+    # Most recent first; the name from the automation when none was kept
     assert data["failures"] == [
         {
             "entity_id": "automation.lights",
@@ -120,51 +114,32 @@ async def test_failures_and_linked_entities(hass: HomeAssistant, hass_ws_client)
     }
 
 
-async def test_unavailable_sensor_is_not_zero_problems(hass: HomeAssistant, hass_ws_client) -> None:
-    _monitor(hass, failed="unavailable")
-    await _setup(hass, ["automations"])
-    data = (await _state(hass, hass_ws_client))["automations"]
-    assert data["failed_na"] is True
-    assert data["failures"] == []
-    assert data["linked_na"] is False
-    assert len(data["linked"]) == 2
-
-
-async def test_default_entity_ids_are_a_fallback(hass: HomeAssistant, hass_ws_client) -> None:
-    hass.states.async_set("sensor.failed_automations", "0", {"automations": []})
-    await _setup(hass, ["automations"])
-    data = (await _state(hass, hass_ws_client))["automations"]
-    assert data["available"] is True
-    assert data["failed_entity"] == "sensor.failed_automations"
-    assert data["linked_entity"] is None
-    assert data["linked_na"] is True
-
-
-async def test_without_automation_monitor(hass: HomeAssistant, hass_ws_client) -> None:
+async def test_nothing_found_yet(hass: HomeAssistant, hass_ws_client) -> None:
     await _setup(hass, ["automations"])
     result = await _state(hass, hass_ws_client)
     assert result["modules"] == ["automations"]
-    # Without Automation Monitor: the inactive automations alone
-    assert result["automations"] == {
-        "available": False,
-        "loaded": False,
-        "automations": 0,
-        "inactive": {"days": 60, "ignored": 0, "list": []},
-    }
+    data = result["automations"]
+    assert data["available"] is True
+    assert (data["failures"], data["linked"], data["automations"]) == ([], [], 0)
+    assert data["inactive"] == {"days": 60, "ignored": 0, "list": []}
 
 
 async def test_module_off_sends_nothing_and_has_no_entities(hass: HomeAssistant, hass_ws_client) -> None:
-    _monitor(hass)
     entry = await _setup(hass, ["automations"])
-    # The maintenance mode's switch only
-    assert [e.domain for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)] == ["switch"]
+    registry = er.async_get(hass)
+    assert sorted(e.domain for e in er.async_entries_for_config_entry(registry, entry.entry_id)) == [
+        "sensor",
+        "sensor",
+        "switch",
+    ]
     hass.config_entries.async_update_entry(entry, options={CONF_MODULES: []})
     await hass.async_block_till_done()
     assert "automations" not in await _state(hass, hass_ws_client)
+    # With every module off, the maintenance mode's switch goes too
+    assert er.async_entries_for_config_entry(registry, entry.entry_id) == []
 
 
-async def test_on_by_default_with_automation_monitor(hass: HomeAssistant) -> None:
-    hass.config.components.add("automation_monitor")
+async def test_on_by_default(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     defaults = {str(key): key.default() for key in result["data_schema"].schema}
     assert defaults["automations"] is True
@@ -185,8 +160,8 @@ async def _setup_with(hass: HomeAssistant, automations: dict) -> MockConfigEntry
 
 async def test_excluded_entities_by_id_and_pattern(hass: HomeAssistant, hass_ws_client) -> None:
     """Ids or patterns with * and ?, case-insensitive: left out of the lists and counted as hidden."""
-    _monitor(hass)
-    await _setup_with(hass, {"exclude_entities": ["AUTOMATION.OL?", "switch.*"]})
+    entry = await _setup_with(hass, {"exclude_entities": ["AUTOMATION.OL?", "switch.*"]})
+    _monitor(hass, entry)
     data = (await _state(hass, hass_ws_client))["automations"]
     assert [f["entity_id"] for f in data["failures"]] == ["automation.lights"]
     assert [e["entity_id"] for e in data["linked"]] == ["light.hall"]
@@ -196,7 +171,6 @@ async def test_excluded_entities_by_id_and_pattern(hass: HomeAssistant, hass_ws_
 
 async def test_excluded_devices_by_id_and_name(hass: HomeAssistant, hass_ws_client) -> None:
     """A device given by id or by name: its entities' failures and unavailability are left out."""
-    _monitor(hass)
     config = MockConfigEntry(domain="test")
     config.add_to_hass(hass)
     devices = dr.async_get(hass)
@@ -211,7 +185,8 @@ async def test_excluded_devices_by_id_and_name(hass: HomeAssistant, hass_ws_clie
     entities.async_get_or_create(
         "switch", "test", "pump", suggested_object_id="pump", device_id=pump.id, config_entry=config
     )
-    await _setup_with(hass, {"exclude_devices": [pump.id, "hall LAMP"]})
+    entry = await _setup_with(hass, {"exclude_devices": [pump.id, "hall LAMP"]})
+    _monitor(hass, entry)
     data = (await _state(hass, hass_ws_client))["automations"]
     assert data["linked"] == []
     assert data["linked_hidden"] == 2
@@ -232,6 +207,18 @@ async def test_settings_form(hass: HomeAssistant) -> None:
     assert entry.options["automations"] == {
         "exclude_devices": [],
         "exclude_entities": ["sensor.a", "automation.b*"],
+        "excluded_labels": [],
+        "unavailable_threshold_minutes": 15,
+        "exclude_off_automations": False,
+        "excluded_from_linked": [],
+        "failure_streak_threshold": 1,
+        "entity_streak_overrides": {},
+        "excluded_from_failures": [],
+        "ignored_error_texts": [],
+        "conditional_labels": {},
+        "condition_grace_minutes": 5,
+        "repairs_failed": False,
+        "repairs_linked": False,
         "inactive_days": 60,
         "ignored_inactive": [],
     }

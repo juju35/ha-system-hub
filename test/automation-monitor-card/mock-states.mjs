@@ -1,4 +1,4 @@
-// Mock Home Assistant registry and states shaped like the Automation Monitor integration, used to
+// Mock Home Assistant registry and states shaped like System Hub's Automations module, used to
 // render screenshots. The sensor entity ids are in French on purpose: the cards never rely on them.
 export const states = {};
 export const entities = {};
@@ -62,11 +62,11 @@ export const unavailable = [
 ];
 
 const sensor = (entity_id, translation_key, list, key, icon) => {
-  entities[entity_id] = { entity_id, device_id: null, platform: "automation_monitor", translation_key };
+  entities[entity_id] = { entity_id, device_id: null, platform: "system_hub", translation_key };
   state(entity_id, list.length, { [key]: list, icon });
 };
-sensor("sensor.automatisations_en_echec", "failed_automations", failures, "automations", "mdi:robot-confused");
-sensor("sensor.entites_liees_indisponibles", "linked_entities_unavailable", unavailable, "entities", "mdi:lan-disconnect");
+sensor("sensor.automatisations_en_echec", "automations_failed", failures, "automations", "mdi:robot-confused");
+sensor("sensor.entites_liees_indisponibles", "automations_linked_unavailable", unavailable, "entities", "mdi:lan-disconnect");
 
 // Everything fine: both sensors at 0.
 export const allGood = {

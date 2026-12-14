@@ -32,7 +32,7 @@
           "batteries": "Naponta kétszer értesít azokról az eszközökről, amelyeknek az eleme tartósan gyenge maradt.",
           "git_sync": "Gittel verziókezelt Home Assistant-mappa, amely egy remote-ra kerül pusholásra (GitHub, Gitea…).",
           "orphans": "Listázza azokat az entitásokat, amelyeket az integrációjuk már nem biztosít, hogy egyszerre eltávolíthassa őket.",
-          "automations": "Az egy ideje nem futott automatizálások, valamint az Automation Monitor integráció által jelzett sikertelen automatizálások és elérhetetlen entitások, ha telepítve van. Saját entitások nélkül.",
+          "automations": "Az egy ideje nem futott automatizálások, a sikertelen automatizálások és az általuk használt, elérhetetlen maradó entitások. Két érzékelő.",
           "purge": "Minden éjjel törli a kiválasztott mappákban a bizonyos napja nem módosított fájlokat (alapértelmezés: mcp_backups, az MCP-szerver konfigurációs mentései). Kikapcsolva, amíg be nem kapcsolják.",
           "startup": "Mennyi ideig tart a Home Assistant indulása és mely integrációk lassítják, az utolsó indítások összevetésével. Saját entitások nélkül."
         }
@@ -133,7 +133,7 @@
           "silent": "Követi a ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome és deCONZ eszközeit: azokat, amelyek már nem jelentkeznek, és a gyenge jeleket. Saját entitások nélkül.",
           "batteries": "Naponta kétszer értesít azokról az eszközökről, amelyeknek az eleme tartósan gyenge maradt.",
           "git_sync": "Gittel verziókezelt Home Assistant-mappa, amely egy remote-ra kerül pusholásra (GitHub, Gitea…).",
-          "automations": "Az egy ideje nem futott automatizálások, valamint az Automation Monitor integráció által jelzett sikertelen automatizálások és elérhetetlen entitások, ha telepítve van. Saját entitások nélkül.",
+          "automations": "Az egy ideje nem futott automatizálások, a sikertelen automatizálások és az általuk használt, elérhetetlen maradó entitások. Két érzékelő.",
           "purge": "Minden éjjel törli a kiválasztott mappákban a bizonyos napja nem módosított fájlokat (alapértelmezés: mcp_backups, az MCP-szerver konfigurációs mentései). Kikapcsolva, amíg be nem kapcsolják.",
           "startup": "Mennyi ideig tart a Home Assistant indulása és mely integrációk lassítják, az utolsó indítások összevetésével. Saját entitások nélkül."
         }
@@ -417,12 +417,36 @@
         "data": {
           "exclude_devices": "Figyelmen kívül hagyott eszközök",
           "exclude_entities": "Figyelmen kívül hagyott entitások",
+          "excluded_labels": "Figyelmen kívül hagyott címkék",
+          "unavailable_threshold_minutes": "Elérhetetlen ennyi ideje",
+          "exclude_off_automations": "Kikapcsolt automatizálások kihagyása",
+          "excluded_from_linked": "Automatizálások, amelyek entitásai nincsenek figyelve",
+          "failure_streak_threshold": "Egymás utáni hibák",
+          "entity_streak_overrides": "Egymás utáni hibák entitásonként",
+          "excluded_from_failures": "Automatizálások, amelyek hibái nincsenek figyelve",
+          "ignored_error_texts": "Figyelmen kívül hagyott hibák",
+          "conditional_labels": "Feltételes címkék",
+          "condition_grace_minutes": "Türelmi idő egy feltétel után",
+          "repairs_failed": "Javítás sikertelen automatizálásonként",
+          "repairs_linked": "Javítás elérhetetlen entitásonként",
           "inactive_days": "Inaktív ennyi után",
           "ignored_inactive": "Figyelmen kívül hagyott inaktív automatizálások"
         },
         "data_description": {
           "exclude_devices": "Az elérhetetlen kapcsolt entitásaik és a hozzájuk tartozó sikertelen automatizálások kimaradnak a listákból, számlálókból és az állapotból.",
           "exclude_entities": "Entitásazonosítók vagy * és ? karaktert tartalmazó minták: az egyező automatizálások és entitások kimaradnak a listákból, számlálókból és az állapotból",
+          "excluded_labels": "Az e címkék egyikével rendelkező automatizálás, entitás vagy eszköz soha nincs figyelve.",
+          "unavailable_threshold_minutes": "Egy automatizálás, szkript vagy jelenet által használt entitás akkor jelenik meg, ha ennyi ideje elérhetetlen.",
+          "exclude_off_automations": "Egy kikapcsolt automatizálás entitásai rajta keresztül nincsenek figyelve (a szkripteké és jeleneteké igen).",
+          "excluded_from_linked": "Hibáik továbbra is megjelennek; az általuk használt entitások rajtuk keresztül nincsenek figyelve.",
+          "failure_streak_threshold": "Egy automatizálás ennyi, ugyanazon eseményindító egymás utáni sikertelen futása után jelenik meg.",
+          "entity_streak_overrides": "YAML, entitásazonosító: szám. Az ezen entitások egyikét használó automatizálásnak ennyi egymás utáni hiba kell (a legnagyobb számít).",
+          "excluded_from_failures": "Futásaik nincsenek ellenőrizve; az általuk használt entitások továbbra is figyelve vannak.",
+          "ignored_error_texts": "Az a hiba, amelynek üzenete tartalmazza e szövegek egyikét (kis- és nagybetű számít), figyelmen kívül marad.",
+          "conditional_labels": "YAML, címkeazonosító: {entity_id: …, states: [on]}. Ami a címkét viseli, csak addig van figyelve, amíg az entitás az egyik állapotban van.",
+          "condition_grace_minutes": "Ha egy feltétel újra teljesül, a címkéjét viselő automatizálások ennyi ideig békén maradnak, amíg az eszközök visszatérnek.",
+          "repairs_failed": "Egy javítás a Beállítások → Javítások alatt minden sikertelen automatizáláshoz, eltűnik, ha újra hiba nélkül fut.",
+          "repairs_linked": "Egy javítás a Beállítások → Javítások alatt minden megjelenő entitáshoz, eltűnik, ha újra elérhető.",
           "inactive_days": "Az ennyi napja nem futott automatizálás inaktívként jelenik meg.",
           "ignored_inactive": "Soha nem jelenik meg inaktívként (például egy szezonális automatizálás)."
         }
@@ -610,6 +634,9 @@
     },
     "maintenance": {
       "name": "System Hub Karbantartás"
+    },
+    "automations": {
+      "name": "System Hub Automatizálások"
     }
   },
   "entity": {
@@ -961,6 +988,12 @@
       },
       "purge_last_run": {
         "name": "Utolsó takarítás"
+      },
+      "automations_failed": {
+        "name": "Sikertelen automatizálások"
+      },
+      "automations_linked_unavailable": {
+        "name": "Elérhetetlen kapcsolt entitások"
       }
     },
     "switch": {
@@ -1187,6 +1220,20 @@
     "report_send": {
       "name": "Heti jelentés küldése",
       "description": "Most elküldi a heti jelentést a beállításaival, akkor is, ha ki van kapcsolva."
+    },
+    "automations_clear": {
+      "name": "Sikertelen automatizálások törlése",
+      "description": "Törli egy automatizálás vagy mindegyik hibáit. A következő hibánál újra megjelenik.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatizálás",
+          "description": "A törlendő automatizálás; üresen mindegyik."
+        }
+      }
+    },
+    "automations_rebuild": {
+      "name": "Kapcsolt entitások újraépítése",
+      "description": "Újra beolvassa az automatizálások, szkriptek és jelenetek által használt entitásokat, és megjeleníti az elég ideje elérhetetleneket."
     }
   },
   "common": {
@@ -1414,6 +1461,18 @@
     "cards_yaml": {
       "title": "Módosítandó System Hub kártyák itt: {path}",
       "description": "A System Hub 2.0-nak egy kártyája és egy minikártyája van; a `module:` választja ki, mit mutatnak. {path} {count} kártyája még olyan típust használ, amely már nem létezik, és a System Hub nem írja át a YAML-fájlokat. Módosítsa őket így (a beállítások ugyanazok):\n\n{types}\n\nEz a javítás a következő indításkor eltűnik, ha már nem marad egy sem."
+    },
+    "automation_failed": {
+      "title": "{name} sikertelen",
+      "description": "{editor_link} sikertelen volt: {last_error_time}.\n\nLépés: `{error_step}`\nHiba: {error_message}\n\nEz a javítás eltűnik, ha az automatizálás újra hiba nélkül fut, vagy törlik a System Hubban."
+    },
+    "linked_unavailable": {
+      "title": "{name} elérhetetlen",
+      "description": "{entity_link} (`{entity_id}`) elérhetetlen ekkor óta: {unavailable_since}.\n\nHasználja: {used_by}\n\nEz a javítás eltűnik, ha újra elérhető."
+    },
+    "automations_replaced": {
+      "title": "{title} már nem szükséges",
+      "description": "A System Hub Automations modulja mostantól maga találja meg a sikertelen automatizálásokat és az elérhetetlen kapcsolt entitásokat, átvéve a(z) **{title}** beállításait.\n\nTávolítsa el a(z) **{title}** integrációt a Beállítások → Eszközök és szolgáltatások alatt, majd a Marketplace-ben. Ez a javítás az eltávolítás után eltűnik."
     }
   },
   "selector": {
@@ -1684,9 +1743,6 @@
         "no_match": "Nincs egyező elem",
         "auto_failed": "Sikertelen automatizálások",
         "auto_linked": "Nem elérhető kapcsolt entitások",
-        "auto_sensor_unavailable": "Érzékelő nem elérhető",
-        "auto_unavailable": "Az Automation Monitor érzékelői nem elérhetők.",
-        "auto_not_found": "Az Automation Monitor nem található. Telepítve van az Automation Monitor integráció?",
         "auto_all_ok": "Minden rendben",
         "auto_step": "Lépés",
         "auto_streak": "{n} egymást követő hiba",

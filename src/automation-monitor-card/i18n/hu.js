@@ -29,8 +29,8 @@ export default {
   just_now: "épp most",
   zoom_in: "Teljes kártya megjelenítése",
   zoom_out: "Vissza a kompakt nézethez",
-  no_integration: "Az Automation Monitor nem található. Telepítve van az Automation Monitor integráció?",
-  unavailable: "Az Automation Monitor érzékelői nem elérhetők.",
+  no_integration: "A System Hub Automations modulja ki van kapcsolva. Kapcsolja be a System Hub beállításaiban.",
+  unavailable: "Az automatizálások érzékelői nem elérhetők.",
   no_registry: "Ehhez a kártyához Home Assistant 2024.8 vagy újabb szükséges.",
   // Editor
   title: "Cím (opcionális)",

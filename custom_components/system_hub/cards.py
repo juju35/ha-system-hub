@@ -7,8 +7,7 @@ instead. The release splits each card's translations into <file>.i18n.<lang>.js 
 those are served too, but are not resources.
 
 The card of a module turned off ($CARD_MODULES) is left out of the resources, since it would show nothing: a page does
-not download it. The Status card (system-hub-card.js) and the System Monitor and Automation Monitor cards, which read
-other integrations, are always loaded.
+not download it. The Status card (system-hub-card.js) and the System Monitor and Automations cards are always loaded.
 """
 
 from __future__ import annotations

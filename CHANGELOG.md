@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.40.0 - 2026-12-14
+
+### Features
+- **Automations**: System Hub finds the failed automations itself, from their traces — an error, a `stop` with `error: true`, a step that failed under `continue_on_error`; never a `condition` action not met, a run skipped by the mode or cancelled — followed per trigger, with **Failures in a row** (by entity too) and **Ignored errors**. No other integration needed any more.
+- **Automations**: the entities used by the automations, scripts and scenes (through a device or an area target too, limited to the action's domain) that stay unavailable for **Unavailable for** (15 minutes) are listed with what uses them; **Refresh** reads them again, as do the automations reloaded and a check every 20 minutes.
+- **Automations settings**: **Ignored labels**, **Skip automations turned off**, automations left out of one list only, **Conditional labels** (watched only while an entity is in one of its states, with **Grace after a condition**) and a **Repairs issue** per failed automation or unavailable entity (off by default). The settings of the integration the module used to read are taken over at the update, and a repair says it can be removed.
+- **Automations**: two sensors (`sensor.system_hub_automations_failed_automations`, `…_unavailable_linked_entities`), the actions `system_hub.automations_clear` and `system_hub.automations_rebuild`, and four events shown in the logbook (`system_hub_automation_failed`, `_recovered`, `system_hub_linked_unavailable`, `_available`). The Automations cards read these sensors.
+
 ## 3.39.1 - 2026-12-14
 
 ### Fixes

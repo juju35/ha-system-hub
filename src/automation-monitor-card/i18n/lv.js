@@ -33,8 +33,8 @@ export default {
   just_now: "tikko",
   zoom_in: "Rādīt pilno kartīti",
   zoom_out: "Atpakaļ uz kompakto skatu",
-  no_integration: "Automation Monitor nav atrasts. Vai Automation Monitor integrācija ir instalēta?",
-  unavailable: "Automation Monitor sensori nav pieejami.",
+  no_integration: "System Hub modulis Automations ir izslēgts. Ieslēdziet to System Hub iestatījumos.",
+  unavailable: "Automatizāciju sensori nav pieejami.",
   no_registry: "Šai kartītei nepieciešams Home Assistant 2024.8 vai jaunāks.",
   // Editor
   title: "Virsraksts (neobligāts)",

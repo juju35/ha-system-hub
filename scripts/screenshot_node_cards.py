@@ -1,4 +1,4 @@
-"""What the screenshot scripts of the cards fed by a Node.js mock share (System Monitor, Automation Monitor).
+"""What the screenshot scripts of the cards fed by a Node.js mock share (System Monitor, Automations).
 
 The mock states live with the cards' tests (test/<card>/mock-states.mjs) and are dated from the panel's frozen clock;
 each light/dark pair gives screenshots/<file>.png and <file>-dark.png. A file is only rewritten when its decoded

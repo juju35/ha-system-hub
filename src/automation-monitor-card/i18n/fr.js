@@ -29,8 +29,8 @@ export default {
   just_now: "à l'instant",
   zoom_in: "Afficher la carte complète",
   zoom_out: "Revenir à la vue compacte",
-  no_integration: "Automation Monitor introuvable. L'intégration Automation Monitor est-elle installée ?",
-  unavailable: "Les capteurs d'Automation Monitor sont indisponibles.",
+  no_integration: "Le module Automations de System Hub est désactivé. Activez-le dans les réglages de System Hub.",
+  unavailable: "Les capteurs des automations sont indisponibles.",
   no_registry: "Cette carte nécessite Home Assistant 2024.8 ou plus récent.",
   // Editor
   title: "Titre (optionnel)",

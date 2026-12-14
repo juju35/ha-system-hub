@@ -36,7 +36,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
 
 | Automations | Security | |
 |---|---|---|
-| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor.png" alt="Automations card" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-security.png" alt="Security card" width="260"> | |
+| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations.png" alt="Automations card" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-security.png" alt="Security card" width="260"> | |
 
 ## Features
 
@@ -51,7 +51,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
 - **Reliability** group
   - **Logs**: the log grouped by integration, only frequent errors counted as a problem
   - **Sentinel**: reloads the integrations whose entities are all unavailable, and power cycles hung devices through their smart plug
-  - **Automations**: automations that haven't run for a while, and failed automations and unavailable entities as reported by [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) when installed
+  - **Automations**: automations that haven't run for a while, failed automations read from their traces, and the entities they use that stay unavailable
   - **Configuration**: the automations and scripts Home Assistant could not load, with their error, and the integrations to sign in again, retrying, failed or not loaded
 - **Maintenance** group
   - **Updates**: every update in one place — Core, Supervisor, OS, add-ons, firmware and Marketplace repositories — with **Update all**, a server-side Marketplace check and the **breaking changes** of a Home Assistant release that concern your integrations
@@ -81,7 +81,6 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Bluetooth](https://www.home-assistant.io/integrations/bluetooth/) (adapters and Bluetooth proxies) | Bluetooth network of the Silent devices module |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [File Size](https://www.home-assistant.io/integrations/filesize/) (optional) | Database size on the System Monitor cards |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [AI Task](https://www.home-assistant.io/integrations/ai_task/) | Commit messages of the Versioning module (optional) |
-| [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) (custom integration) | Automations module and cards |
 | [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes) (custom integration, optional) | Battery types of the Batteries module |
 
 ## Prerequisites
@@ -487,7 +486,11 @@ actions:
 
 **Not run for 60 days**: the automations whose last run (`last_triggered`) is older than **Inactive after** (60 days by default), or that never ran (unless created within that time), those turned off last — each with **Trace**, **Edit**, **Turn off** and **Ignore**. Read from the automations themselves: no other integration needed. Shown on the Status tab as something to know.
 
-With [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) installed, the tab also shows what it reports: the automations whose last run failed — error, failed step, failures in a row, **Trace**, **Edit**, **Clear** — and the unavailable entities used by automations, scripts and scenes. **Refresh** rebuilds the list of linked entities. The module has no entities of its own.
+**Failed automations**: at each run, System Hub reads the automation's trace once the run has ended and keeps the real failures — an error, a `stop` with `error: true`, a step that failed under `continue_on_error` — never a `condition` action not met, a run skipped by the automation's mode or one cancelled. Each with its error, the failed step, its failures in a row, **Trace**, **Edit** and **Clear**. An automation with several triggers is followed per trigger: a run that goes fine on one doesn't clear the failure of another. A run still waiting after a minute is not classified.
+
+**Unavailable linked entities**: the entities the automations, scripts and scenes use — those they reach through a device or an area target too, limited to the domain of the action (`light.turn_off` on an area reaches its lights only) — listed once `unavailable` for **Unavailable for** (15 minutes by default), with what uses them. `unknown` doesn't count; a template is never guessed. **Refresh** reads the entities used again (done by itself when the automations are reloaded, and every 20 minutes for the scripts).
+
+Both lists live in memory: they start empty after a restart. An automation, an entity or a device can be left out for good (ignored devices, entities, labels), for one list only, or while a condition is not met (**Conditional labels**: a label tied to an entity and its states, such as `binary_sensor.home_occupied` in `on` — what carries the label is watched only while someone is home, and the automations with it are left alone for **Grace after a condition** once everyone is back).
 
 Three cards follow, read on demand, nothing ever run:
 
@@ -499,8 +502,41 @@ Three cards follow, read on demand, nothing ever run:
 |---|---|
 | Ignored devices | Their unavailable entities and failed automations are left out |
 | Ignored entities | Entity ids or patterns with `*` and `?` (`automation.test_*`), case-insensitive |
+| Ignored labels | An automation, entity or device with one of them is never watched |
+| Unavailable for | 15 minutes by default: an entity used by an automation, a script or a scene is listed once unavailable this long |
+| Skip automations turned off | Off by default: the entities of an automation turned off are not watched through it |
+| Automations not watched for their entities | Their failures are listed, the entities they use are not watched through them |
+| Failures in a row | 1 by default: failed runs in a row of the same trigger before an automation is listed |
+| Failures in a row, by entity | YAML (`light.garden: 3`): an automation using one of these entities needs that many (the highest wins) |
+| Automations not watched for failures | Their runs are not checked; the entities they use still are |
+| Ignored errors | A failure whose error contains one of these texts (case sensitive) is ignored, the others still count |
+| Conditional labels | YAML (`home: {entity_id: binary_sensor.home_occupied, states: [on]}`): what carries the label is watched only while the entity is in one of the states; an entity missing, unavailable or unknown counts as met |
+| Grace after a condition | 5 minutes by default: once a condition is met again, its automations are left alone this long (0: none) |
+| Repairs issue per failed automation | Off by default: one issue in **Settings → Repairs** per failed automation, gone once it runs fine again |
+| Repairs issue per unavailable entity | Off by default: one issue per entity listed, gone once it is available again |
 | Inactive after | 60 days by default: an automation that hasn't run for this long is listed |
 | Inactive automations ignored | Never listed as inactive (a seasonal automation); **Ignore** in the tab adds one |
+
+#### Entities, actions and events
+
+| Entity | Description |
+|---|---|
+| `sensor.system_hub_automations_failed_automations` | Failed automations. Attribute: `automations` (`entity_id`, `name`, `unique_id`, `last_error_time`, `error_message`, `error_step`, `consecutive_failures`) |
+| `sensor.system_hub_automations_unavailable_linked_entities` | Unavailable linked entities. Attribute: `entities` (`entity_id`, `name`, `state`, `device_id`, `unavailable_since`, `referenced_by`, `referenced_by_details`) |
+
+| Action | Description |
+|---|---|
+| `system_hub.automations_clear` | Clears the failures of an automation (`entity_id`), or all of them: listed again at its next failure |
+| `system_hub.automations_rebuild` | Reads again the entities used, and lists those unavailable long enough |
+
+| Event | Data |
+|---|---|
+| `system_hub_automation_failed` | `entity_id`, `name`, `error_message`, `error_step` — once, when an automation is listed |
+| `system_hub_automation_recovered` | `entity_id`, `name` — when it is no longer listed |
+| `system_hub_linked_unavailable` | `entity_id`, `name` — when an entity is listed |
+| `system_hub_linked_available` | `entity_id`, `name` — when it is no longer listed |
+
+These four show in the logbook.
 
 ### Configuration
 
@@ -922,7 +958,7 @@ module: batteries
 | `language` | Home Assistant's | Force a language (`en`, `fr`, `de`…) (not on Status) |
 | `hide_when_ok` | `false` | Hide the card while all is fine (always shown while editing) — Security, Sentinel, Updates, Batteries and Automations |
 
-**Only the cards?** Add System Hub with every module turned off: nothing is monitored, and the Status, System Monitor and Automations cards still work. The sidebar item can be hidden in **Profile → Change the order and hide items from the sidebar**.
+**Only the cards?** Add System Hub with every module turned off: nothing is monitored, and the Status and System Monitor cards still work (the Automations card needs its module). The sidebar item can be hidden in **Profile → Change the order and hide items from the sidebar**.
 
 ### Status
 
@@ -1117,7 +1153,7 @@ The status, branch and remote, the last commit, the changed files, the last push
 
 ### Automations card
 
-The failed automations (error, failed step, **Trace**, **Edit**, **Clear**) and the unavailable linked entities with what uses them, plus **Refresh**. Works with or without the Automations module, as long as Automation Monitor is installed.
+The failed automations (error, failed step, **Trace**, **Edit**, **Clear**) and the unavailable linked entities with what uses them, plus **Refresh**. Needs the Automations module, whose two sensors it reads.
 
 | Option | Default | Description |
 |---|---|---|
@@ -1127,16 +1163,16 @@ The failed automations (error, failed step, **Trace**, **Edit**, **Clear**) and 
 | `show_controls` | `true` | **Clear** and **Clear all** buttons (administrators only) |
 | `max_items` | `5` | Items per list before **Show more** |
 | `exclude_devices` / `exclude_entities` | — | Devices and entities to ignore (patterns with `*` and `?`) |
-| `failed_entity` / `linked_entity` | found automatically | Automation Monitor's sensors |
+| `failed_entity` / `linked_entity` | found automatically | The Automations module's sensors |
 
 | | Light | Dark |
 |---|---|---|
-| Lists folded | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor.png" alt="Automations card" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-dark.png" alt="Automations card, dark theme" width="300"> |
-| Lists unfolded | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-open.png" alt="Automations card unfolded" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-open-dark.png" alt="Automations card unfolded, dark theme" width="300"> |
-| All good | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-ok.png" alt="Automations card, all good" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-ok-dark.png" alt="Automations card, all good, dark theme" width="300"> |
-| Mini card | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-mini.png" alt="Automations mini card" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-mini-dark.png" alt="Automations mini card, dark theme" width="300"> |
-| Mini card, all good | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-mini-ok.png" alt="Automations mini card, all good" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-mini-ok-dark.png" alt="Automations mini card, all good, dark theme" width="300"> |
-| Mini card, zoomed in | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-mini-zoom.png" alt="Automations mini card zoomed in" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-mini-zoom-dark.png" alt="Automations mini card zoomed in, dark theme" width="300"> |
+| Lists folded | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations.png" alt="Automations card" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-dark.png" alt="Automations card, dark theme" width="300"> |
+| Lists unfolded | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-open.png" alt="Automations card unfolded" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-open-dark.png" alt="Automations card unfolded, dark theme" width="300"> |
+| All good | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-ok.png" alt="Automations card, all good" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-ok-dark.png" alt="Automations card, all good, dark theme" width="300"> |
+| Mini card | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-mini.png" alt="Automations mini card" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-mini-dark.png" alt="Automations mini card, dark theme" width="300"> |
+| Mini card, all good | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-mini-ok.png" alt="Automations mini card, all good" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-mini-ok-dark.png" alt="Automations mini card, all good, dark theme" width="300"> |
+| Mini card, zoomed in | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-mini-zoom.png" alt="Automations mini card zoomed in" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-mini-zoom-dark.png" alt="Automations mini card zoomed in, dark theme" width="300"> |
 
 ### Cleanup card
 
@@ -1157,7 +1193,7 @@ A counter per reason (a click filters on it), the orphaned entities with a searc
 
 ## Migrating
 
-System Hub replaces Integration Watchdog, Marketplace Refresh, Battery Monitor, Git Sync, Orphan Entities and the System Monitor and Automation Monitor cards. These repositories are archived:
+System Hub replaces Integration Watchdog, Marketplace Refresh, Battery Monitor, Git Sync, Orphan Entities and the System Monitor and Automations cards. These repositories are archived:
 
 1. Set up System Hub and turn on the matching modules: each one takes over the settings of the integration it replaces (for Batteries, the types set in the cards and the spare batteries come with **Settings → Batteries ⚙ → Import from Battery Monitor**)
 2. Remove the old integrations and their card resources, so nothing runs twice — a repair reminds you while one is still set up

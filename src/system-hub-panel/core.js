@@ -13,7 +13,7 @@
  *
  * https://github.com/juju35/ha-system-hub
  */
-export var SYSTEM_HUB_PANEL_VERSION = '3.39.1';
+export var SYSTEM_HUB_PANEL_VERSION = '3.40.0';
 export var SH_DOMAIN = 'system_hub';
 export var SH_REFRESH_MS = 10000;
 // A state that could not be read (Home Assistant restarting, connection lost): read again after
@@ -95,7 +95,7 @@ export function shAllTabs(tabs) {
   var order = [...(tabs || [])];
   return shGroupTabs([...order, ...['status', 'system', ...Object.keys(SH_MODULE_NAMES)].filter((t) => !order.includes(t))]);
 }
-// Automations tab: the items shown per list before "Show more", as in the Automation Monitor card
+// Automations tab: the items shown per list before "Show more", as in the Automations card
 export var SH_AUTO_MAX = 5;
 // Git Sync tab: the list of changed files is folded beyond this many
 export var SH_GIT_FILES_MAX = 5;

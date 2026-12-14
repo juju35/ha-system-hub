@@ -32,7 +32,7 @@
           "batteries": "Meldet zweimal am Tag die Geräte, deren Batterie schwach geblieben ist.",
           "git_sync": "Mit Git versionierter Home-Assistant-Ordner, der zu einem Remote (GitHub, Gitea…) gepusht wird.",
           "orphans": "Listet die Entitäten auf, die ihre Integration nicht mehr bereitstellt, damit du sie gesammelt entfernen kannst.",
-          "automations": "Automationen, die länger nicht gelaufen sind, sowie fehlgeschlagene Automationen und nicht verfügbare Entitäten, die die Integration Automation Monitor meldet, wenn sie installiert ist. Keine eigenen Entitäten.",
+          "automations": "Automationen, die länger nicht gelaufen sind, fehlgeschlagene Automationen und die von ihnen genutzten Entitäten, die nicht verfügbar bleiben. Zwei Sensoren.",
           "purge": "Löscht jede Nacht die Dateien, die seit einer Anzahl von Tagen nicht geändert wurden, in den gewählten Ordnern (standardmäßig mcp_backups: die Konfigurationssicherungen des MCP-Servers). Aus, bis es eingeschaltet wird.",
           "startup": "Wie lange Home Assistant zum Starten braucht und welche Integrationen ihn verlangsamen, im Vergleich der letzten Starts. Keine eigenen Entitäten."
         }
@@ -133,7 +133,7 @@
           "silent": "Verfolgt die Geräte von ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome und deCONZ: die, die sich nicht mehr melden, und die schwachen Signale. Keine eigenen Entitäten.",
           "batteries": "Meldet zweimal am Tag die Geräte, deren Batterie schwach geblieben ist.",
           "git_sync": "Mit Git versionierter Home-Assistant-Ordner, der zu einem Remote (GitHub, Gitea…) gepusht wird.",
-          "automations": "Automationen, die länger nicht gelaufen sind, sowie fehlgeschlagene Automationen und nicht verfügbare Entitäten, die die Integration Automation Monitor meldet, wenn sie installiert ist. Keine eigenen Entitäten.",
+          "automations": "Automationen, die länger nicht gelaufen sind, fehlgeschlagene Automationen und die von ihnen genutzten Entitäten, die nicht verfügbar bleiben. Zwei Sensoren.",
           "purge": "Löscht jede Nacht die Dateien, die seit einer Anzahl von Tagen nicht geändert wurden, in den gewählten Ordnern (standardmäßig mcp_backups: die Konfigurationssicherungen des MCP-Servers). Aus, bis es eingeschaltet wird.",
           "startup": "Wie lange Home Assistant zum Starten braucht und welche Integrationen ihn verlangsamen, im Vergleich der letzten Starts. Keine eigenen Entitäten."
         }
@@ -417,12 +417,36 @@
         "data": {
           "exclude_devices": "Ignorierte Geräte",
           "exclude_entities": "Ignorierte Entitäten",
+          "excluded_labels": "Ignorierte Labels",
+          "unavailable_threshold_minutes": "Nicht verfügbar seit",
+          "exclude_off_automations": "Ausgeschaltete Automationen überspringen",
+          "excluded_from_linked": "Automationen ohne Überwachung ihrer Entitäten",
+          "failure_streak_threshold": "Fehlschläge in Folge",
+          "entity_streak_overrides": "Fehlschläge in Folge, je Entität",
+          "excluded_from_failures": "Automationen ohne Überwachung ihrer Fehlschläge",
+          "ignored_error_texts": "Ignorierte Fehler",
+          "conditional_labels": "Bedingte Labels",
+          "condition_grace_minutes": "Schonfrist nach einer Bedingung",
+          "repairs_failed": "Reparatur je fehlgeschlagener Automation",
+          "repairs_linked": "Reparatur je nicht verfügbarer Entität",
           "inactive_days": "Inaktiv nach",
           "ignored_inactive": "Ignorierte inaktive Automationen"
         },
         "data_description": {
           "exclude_devices": "Ihre nicht verfügbaren verknüpften Entitäten und die ihnen zugeordneten fehlgeschlagenen Automatisierungen werden aus Listen, Zählern und Status ausgelassen.",
           "exclude_entities": "Entitäts-IDs oder Muster mit * und ?: passende Automatisierungen und Entitäten werden aus Listen, Zählern und Status ausgelassen",
+          "excluded_labels": "Eine Automation, Entität oder ein Gerät mit einem dieser Labels wird nie überwacht.",
+          "unavailable_threshold_minutes": "Eine von einer Automation, einem Skript oder einer Szene genutzte Entität wird aufgeführt, sobald sie so lange nicht verfügbar ist.",
+          "exclude_off_automations": "Die Entitäten einer ausgeschalteten Automation werden über sie nicht überwacht (die von Skripten und Szenen weiterhin).",
+          "excluded_from_linked": "Ihre Fehlschläge werden weiter aufgeführt; die von ihnen genutzten Entitäten werden über sie nicht überwacht.",
+          "failure_streak_threshold": "Eine Automation wird nach so vielen fehlgeschlagenen Läufen desselben Auslösers in Folge aufgeführt.",
+          "entity_streak_overrides": "YAML, Entitäts-ID: Anzahl. Eine Automation, die eine dieser Entitäten nutzt, braucht so viele Fehlschläge in Folge (der höchste Wert gilt).",
+          "excluded_from_failures": "Ihre Läufe werden nicht geprüft; die von ihnen genutzten Entitäten werden weiter überwacht.",
+          "ignored_error_texts": "Ein Fehlschlag, dessen Fehler einen dieser Texte enthält (Groß-/Kleinschreibung beachtet), wird ignoriert.",
+          "conditional_labels": "YAML, Label-ID: {entity_id: …, states: [on]}. Was das Label trägt, wird nur überwacht, solange die Entität in einem der Zustände ist.",
+          "condition_grace_minutes": "Ist eine Bedingung wieder erfüllt, bleiben die Automationen mit ihrem Label so lange unbeachtet, bis die Geräte zurück sind.",
+          "repairs_failed": "Eine Reparatur unter Einstellungen → Reparaturen je fehlgeschlagener Automation, entfernt, sobald sie wieder fehlerfrei läuft.",
+          "repairs_linked": "Eine Reparatur unter Einstellungen → Reparaturen je aufgeführter Entität, entfernt, sobald sie wieder verfügbar ist.",
           "inactive_days": "Eine Automation, die so viele Tage nicht gelaufen ist, wird als inaktiv aufgeführt.",
           "ignored_inactive": "Nie als inaktiv aufgeführt (z. B. eine saisonale Automation)."
         }
@@ -610,6 +634,9 @@
     },
     "maintenance": {
       "name": "System Hub Wartung"
+    },
+    "automations": {
+      "name": "System Hub Automatisierungen"
     }
   },
   "entity": {
@@ -961,6 +988,12 @@
       },
       "purge_last_run": {
         "name": "Letzte Bereinigung"
+      },
+      "automations_failed": {
+        "name": "Fehlgeschlagene Automationen"
+      },
+      "automations_linked_unavailable": {
+        "name": "Nicht verfügbare verknüpfte Entitäten"
       }
     },
     "switch": {
@@ -1187,6 +1220,20 @@
     "report_send": {
       "name": "Wochenbericht senden",
       "description": "Sendet den Wochenbericht jetzt mit seinen Einstellungen, auch wenn er ausgeschaltet ist."
+    },
+    "automations_clear": {
+      "name": "Fehlgeschlagene Automationen löschen",
+      "description": "Löscht die Fehlschläge einer Automation oder aller. Sie wird beim nächsten Fehlschlag erneut aufgeführt.",
+      "fields": {
+        "entity_id": {
+          "name": "Automation",
+          "description": "Die zu löschende Automation; alle, wenn leer."
+        }
+      }
+    },
+    "automations_rebuild": {
+      "name": "Verknüpfte Entitäten neu aufbauen",
+      "description": "Liest die von Automationen, Skripten und Szenen genutzten Entitäten neu ein und führt die lange genug nicht verfügbaren auf."
     }
   },
   "common": {
@@ -1414,6 +1461,18 @@
     "cards_yaml": {
       "title": "System-Hub-Karten in {path} zu ändern",
       "description": "System Hub 2.0 hat eine Karte und eine Mini-Karte; `module:` wählt, was sie zeigen. {count} Karten in {path} verwenden noch einen Typ, den es nicht mehr gibt, und System Hub schreibt keine YAML-Datei um. Ändern Sie sie so (die Optionen bleiben gleich):\n\n{types}\n\nDiese Reparatur verschwindet beim nächsten Start, sobald keine mehr übrig ist."
+    },
+    "automation_failed": {
+      "title": "{name} ist fehlgeschlagen",
+      "description": "{editor_link} ist am {last_error_time} fehlgeschlagen.\n\nSchritt: `{error_step}`\nFehler: {error_message}\n\nDiese Reparatur verschwindet, sobald die Automation wieder fehlerfrei läuft oder in System Hub gelöscht wird."
+    },
+    "linked_unavailable": {
+      "title": "{name} ist nicht verfügbar",
+      "description": "{entity_link} (`{entity_id}`) ist seit {unavailable_since} nicht verfügbar.\n\nGenutzt von: {used_by}\n\nDiese Reparatur verschwindet, sobald sie wieder verfügbar ist."
+    },
+    "automations_replaced": {
+      "title": "{title} wird nicht mehr benötigt",
+      "description": "Das Automations-Modul von System Hub findet fehlgeschlagene Automationen und nicht verfügbare verknüpfte Entitäten jetzt selbst, mit den übernommenen Einstellungen von **{title}**.\n\nEntfernen Sie **{title}** unter Einstellungen → Geräte & Dienste und danach im Marketplace. Diese Reparatur verschwindet nach dem Entfernen."
     }
   },
   "selector": {
@@ -1684,9 +1743,6 @@
         "no_match": "Keine Batterie passt",
         "auto_failed": "Fehlgeschlagene Automatisierungen",
         "auto_linked": "Nicht verfügbare verknüpfte Entitäten",
-        "auto_sensor_unavailable": "Sensor nicht verfügbar",
-        "auto_unavailable": "Die Sensoren von Automation Monitor sind nicht verfügbar.",
-        "auto_not_found": "Automation Monitor nicht gefunden. Ist die Automation-Monitor-Integration installiert?",
         "auto_all_ok": "Alles in Ordnung",
         "auto_step": "Schritt",
         "auto_streak": "{n} Fehler in Folge",

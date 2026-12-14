@@ -1,4 +1,4 @@
-"""Inactive automations (Automations tab): those that have not run for a while, without Automation Monitor.
+"""Inactive automations (Automations tab): those that have not run for a while.
 
 Read from the automations' own state: `last_triggered` older than the days set (or never), turned on or off. An
 automation turned off is listed apart (it may be off on purpose, until it is ignored). Ignored ones are left out.

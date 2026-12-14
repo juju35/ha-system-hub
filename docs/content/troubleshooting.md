@@ -38,7 +38,7 @@ Without the Z-Wave integration, the view asks Z-Wave JS UI over MQTT. In Z-Wave 
 
 ## I only want the cards
 
-Add System Hub with every module turned off: nothing is monitored, and the Status, System Monitor and Automations cards still work. Hide the sidebar entry in **Profile** if you like.
+Add System Hub with every module turned off: nothing is monitored, and the Status and System Monitor cards still work. The Automations card needs the Automations module on. Hide the sidebar entry in **Profile** if you like.
 
 ## Security says a password is in clear, but I use !secret
 

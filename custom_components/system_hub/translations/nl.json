@@ -32,7 +32,7 @@
           "batteries": "Meldt twee keer per dag de apparaten waarvan de batterij bijna leeg is gebleven.",
           "git_sync": "Home Assistant-map, met Git geversioneerd en naar een remote gepusht (GitHub, Gitea…).",
           "orphans": "Toont de entiteiten die hun integratie niet meer levert, zodat je ze in één keer kunt verwijderen.",
-          "automations": "De automatiseringen die al een tijd niet zijn uitgevoerd, en de mislukte automatiseringen en niet-beschikbare entiteiten die de integratie Automation Monitor meldt als die geïnstalleerd is. Geen eigen entiteiten.",
+          "automations": "De automatiseringen die al een tijd niet zijn uitgevoerd, de mislukte automatiseringen en de entiteiten die ze gebruiken die onbeschikbaar blijven. Twee sensoren.",
           "purge": "Verwijdert elke nacht de bestanden die al een aantal dagen niet zijn gewijzigd in de gekozen mappen (standaard mcp_backups: de configuratieback-ups van de MCP-server). Uit tot het wordt ingeschakeld.",
           "startup": "Hoe lang Home Assistant nodig heeft om op te starten en welke integraties het vertragen, met de laatste starts vergeleken. Geen eigen entiteiten."
         }
@@ -133,7 +133,7 @@
           "silent": "Volgt de apparaten van ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome en deCONZ: de apparaten die niets meer laten horen en de zwakke signalen. Geen eigen entiteiten.",
           "batteries": "Meldt twee keer per dag de apparaten waarvan de batterij bijna leeg is gebleven.",
           "git_sync": "Home Assistant-map, met Git geversioneerd en naar een remote gepusht (GitHub, Gitea…).",
-          "automations": "De automatiseringen die al een tijd niet zijn uitgevoerd, en de mislukte automatiseringen en niet-beschikbare entiteiten die de integratie Automation Monitor meldt als die geïnstalleerd is. Geen eigen entiteiten.",
+          "automations": "De automatiseringen die al een tijd niet zijn uitgevoerd, de mislukte automatiseringen en de entiteiten die ze gebruiken die onbeschikbaar blijven. Twee sensoren.",
           "purge": "Verwijdert elke nacht de bestanden die al een aantal dagen niet zijn gewijzigd in de gekozen mappen (standaard mcp_backups: de configuratieback-ups van de MCP-server). Uit tot het wordt ingeschakeld.",
           "startup": "Hoe lang Home Assistant nodig heeft om op te starten en welke integraties het vertragen, met de laatste starts vergeleken. Geen eigen entiteiten."
         }
@@ -417,12 +417,36 @@
         "data": {
           "exclude_devices": "Genegeerde apparaten",
           "exclude_entities": "Genegeerde entiteiten",
+          "excluded_labels": "Genegeerde labels",
+          "unavailable_threshold_minutes": "Onbeschikbaar gedurende",
+          "exclude_off_automations": "Uitgeschakelde automatiseringen overslaan",
+          "excluded_from_linked": "Automatiseringen zonder bewaking van hun entiteiten",
+          "failure_streak_threshold": "Mislukkingen op rij",
+          "entity_streak_overrides": "Mislukkingen op rij, per entiteit",
+          "excluded_from_failures": "Automatiseringen zonder bewaking van mislukkingen",
+          "ignored_error_texts": "Genegeerde fouten",
+          "conditional_labels": "Voorwaardelijke labels",
+          "condition_grace_minutes": "Uitsteltijd na een voorwaarde",
+          "repairs_failed": "Reparatie per mislukte automatisering",
+          "repairs_linked": "Reparatie per onbeschikbare entiteit",
           "inactive_days": "Inactief na",
           "ignored_inactive": "Genegeerde inactieve automatiseringen"
         },
         "data_description": {
           "exclude_devices": "Hun niet-beschikbare gekoppelde entiteiten en de mislukte automatiseringen die erbij horen worden weggelaten uit de lijsten, tellers en status.",
           "exclude_entities": "Entiteit-ID’s, of patronen met * en ?: overeenkomende automatiseringen en entiteiten worden weggelaten uit de lijsten, tellers en status",
+          "excluded_labels": "Een automatisering, entiteit of apparaat met een van deze labels wordt nooit bewaakt.",
+          "unavailable_threshold_minutes": "Een entiteit die een automatisering, script of scène gebruikt, wordt vermeld zodra ze zo lang onbeschikbaar is.",
+          "exclude_off_automations": "De entiteiten van een uitgeschakelde automatisering worden niet via haar bewaakt (die van scripts en scènes wel).",
+          "excluded_from_linked": "Hun mislukkingen blijven vermeld; de entiteiten die ze gebruiken worden niet via hen bewaakt.",
+          "failure_streak_threshold": "Een automatisering wordt vermeld na zoveel mislukte uitvoeringen op rij van dezelfde trigger.",
+          "entity_streak_overrides": "YAML, entiteit-id: aantal. Een automatisering die een van deze entiteiten gebruikt, heeft zoveel mislukkingen op rij nodig (de hoogste telt).",
+          "excluded_from_failures": "Hun uitvoeringen worden niet gecontroleerd; de entiteiten die ze gebruiken blijven bewaakt.",
+          "ignored_error_texts": "Een mislukking waarvan de fout een van deze teksten bevat (hoofdlettergevoelig) wordt genegeerd.",
+          "conditional_labels": "YAML, label-id: {entity_id: …, states: [on]}. Wat het label draagt, wordt alleen bewaakt zolang de entiteit in een van de toestanden is.",
+          "condition_grace_minutes": "Is een voorwaarde weer vervuld, dan blijven de automatiseringen met haar label zo lang met rust, terwijl apparaten terugkomen.",
+          "repairs_failed": "Eén reparatie in Instellingen → Reparaties per mislukte automatisering, weg zodra ze weer foutloos draait.",
+          "repairs_linked": "Eén reparatie in Instellingen → Reparaties per vermelde entiteit, weg zodra ze weer beschikbaar is.",
           "inactive_days": "Een automatisering die zoveel dagen niet is uitgevoerd, staat in de lijst als inactief.",
           "ignored_inactive": "Nooit als inactief vermeld (een seizoensgebonden automatisering, bijvoorbeeld)."
         }
@@ -610,6 +634,9 @@
     },
     "maintenance": {
       "name": "System Hub Onderhoud"
+    },
+    "automations": {
+      "name": "System Hub Automatiseringen"
     }
   },
   "entity": {
@@ -961,6 +988,12 @@
       },
       "purge_last_run": {
         "name": "Laatste opschoning"
+      },
+      "automations_failed": {
+        "name": "Mislukte automatiseringen"
+      },
+      "automations_linked_unavailable": {
+        "name": "Onbeschikbare gekoppelde entiteiten"
       }
     },
     "switch": {
@@ -1187,6 +1220,20 @@
     "report_send": {
       "name": "Het weekrapport verzenden",
       "description": "Verzendt het weekrapport nu, met zijn instellingen, ook als het uitgeschakeld is."
+    },
+    "automations_clear": {
+      "name": "Mislukte automatiseringen wissen",
+      "description": "Wist de mislukkingen van een automatisering, of van allemaal. Ze wordt bij de volgende mislukking opnieuw vermeld.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatisering",
+          "description": "De te wissen automatisering; allemaal als leeg."
+        }
+      }
+    },
+    "automations_rebuild": {
+      "name": "Gekoppelde entiteiten opnieuw opbouwen",
+      "description": "Leest opnieuw de entiteiten die automatiseringen, scripts en scènes gebruiken, en vermeldt die lang genoeg onbeschikbaar zijn."
     }
   },
   "common": {
@@ -1414,6 +1461,18 @@
     "cards_yaml": {
       "title": "System Hub-kaarten aan te passen in {path}",
       "description": "System Hub 2.0 heeft één kaart en één minikaart; `module:` kiest wat ze tonen. {count} kaarten in {path} gebruiken nog een type dat niet meer bestaat, en System Hub herschrijft geen YAML-bestand. Pas ze zo aan (de opties blijven gelijk):\n\n{types}\n\nDeze reparatie verdwijnt bij de volgende start zodra er geen meer over is."
+    },
+    "automation_failed": {
+      "title": "{name} is mislukt",
+      "description": "{editor_link} is mislukt op {last_error_time}.\n\nStap: `{error_step}`\nFout: {error_message}\n\nDeze reparatie verdwijnt zodra de automatisering weer foutloos draait of in System Hub wordt gewist."
+    },
+    "linked_unavailable": {
+      "title": "{name} is onbeschikbaar",
+      "description": "{entity_link} (`{entity_id}`) is onbeschikbaar sinds {unavailable_since}.\n\nGebruikt door: {used_by}\n\nDeze reparatie verdwijnt zodra ze weer beschikbaar is."
+    },
+    "automations_replaced": {
+      "title": "{title} is niet meer nodig",
+      "description": "De module Automations van System Hub vindt mislukte automatiseringen en onbeschikbare gekoppelde entiteiten nu zelf, met de overgenomen instellingen van **{title}**.\n\nVerwijder **{title}** in Instellingen → Apparaten en diensten, daarna in de Marketplace. Deze reparatie verdwijnt na het verwijderen."
     }
   },
   "selector": {
@@ -1684,9 +1743,6 @@
         "no_match": "Geen batterij komt overeen",
         "auto_failed": "Mislukte automatiseringen",
         "auto_linked": "Niet-beschikbare gekoppelde entiteiten",
-        "auto_sensor_unavailable": "Sensor niet beschikbaar",
-        "auto_unavailable": "De sensoren van Automation Monitor zijn niet beschikbaar.",
-        "auto_not_found": "Automation Monitor niet gevonden. Is de Automation Monitor-integratie geïnstalleerd?",
         "auto_all_ok": "Alles in orde",
         "auto_step": "Stap",
         "auto_streak": "{n} keer achter elkaar mislukt",

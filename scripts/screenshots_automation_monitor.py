@@ -1,4 +1,4 @@
-"""Render the Automation Monitor Card and Mini Card, light and dark, from the mock states of their tests
+"""Render the Automations Card and Mini Card, light and dark, from the mock states of their tests
 (test/automation-monitor-card/mock-states.mjs): see scripts/screenshot_node_cards.py."""
 
 from screenshot_node_cards import ZOOM, light_dark, node_mock, render
@@ -9,17 +9,17 @@ MOCK = ROOT / "test/automation-monitor-card/mock-states.mjs"
 
 # One entry per light/dark pair: screenshots/<file>.png and <file>-dark.png
 PAIRS = [
-    {"file": "card-automation-monitor", "type": "sh-automations-card", "width": 460},
+    {"file": "card-automations", "type": "sh-automations-card", "width": 460},
     {
-        "file": "card-automation-monitor-open",
+        "file": "card-automations-open",
         "type": "sh-automations-card",
         "width": 460,
         "clicks": ['[data-section="failed"]', '[data-section="linked"]'],
     },
-    {"file": "card-automation-monitor-ok", "type": "sh-automations-card", "width": 460, "ok": True},
-    {"file": "card-automation-monitor-mini", "type": "sh-automations-mini-card", "width": 380},
-    {"file": "card-automation-monitor-mini-ok", "type": "sh-automations-mini-card", "width": 380, "ok": True},
-    {"file": "card-automation-monitor-mini-zoom", "type": "sh-automations-mini-card", "width": 460, "zoom": True},
+    {"file": "card-automations-ok", "type": "sh-automations-card", "width": 460, "ok": True},
+    {"file": "card-automations-mini", "type": "sh-automations-mini-card", "width": 380},
+    {"file": "card-automations-mini-ok", "type": "sh-automations-mini-card", "width": 380, "ok": True},
+    {"file": "card-automations-mini-zoom", "type": "sh-automations-mini-card", "width": 460, "zoom": True},
 ]
 SHOTS = light_dark(PAIRS)
 

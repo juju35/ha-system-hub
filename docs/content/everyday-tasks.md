@@ -173,6 +173,19 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 ![A device's dialog](shot:panel-house-device|560)
 
+## Find the automations that fail
+
+1. Open **Reliability → Automations**: **Failed automations** lists the automations whose last runs failed, with the error, the failed step and the failures in a row; **Trace** and **Edit** open them.
+2. **Unavailable linked entities** lists the entities an automation, a script or a scene uses that have been unavailable for 15 minutes, with what uses them.
+3. Fixed? **Clear** forgets a failure; it comes back only if the automation fails again.
+4. A device that is often slow, or off on purpose? In the module's settings, ask for more **Failures in a row**, ignore its error text, or tie it to a **Conditional label** (watched only while someone is home, say).
+
+> [!EXAMPLE]
+> *Garage door closes at night* fails at `action/1`: *Entity cover.garage_door is unavailable*. **Unavailable linked entities** shows the garage door, unavailable since 22:10 and used by two automations — the door's module lost its Wi-Fi.
+
+> [!TIP]
+> Turn on **Repairs issue per failed automation** to get one repair in **Settings → Repairs** for each, gone once it runs fine again. Each change also fires an event (`system_hub_automation_failed`, `…_recovered`) shown in the logbook.
+
 ## Find out why an automation did not run
 
 1. Open **Reliability → Automations**, then **Why didn't it run?**: pick the automation and the period, **Explain**.

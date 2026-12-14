@@ -89,3 +89,4 @@ _.async_step_report  # unused method (custom_components/system_hub/config_flow.p
 _.async_step_startup  # unused method (custom_components/system_hub/config_flow.py)
 _.async_turn_on  # unused method (custom_components/system_hub/switch.py)
 _.async_turn_off  # unused method (custom_components/system_hub/switch.py)
+async_describe_events  # unused function (custom_components/system_hub/logbook.py)

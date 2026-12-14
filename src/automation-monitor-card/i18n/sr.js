@@ -31,8 +31,8 @@ export default {
   just_now: "управо сада",
   zoom_in: "Прикажи целу картицу",
   zoom_out: "Назад на компактни приказ",
-  no_integration: "Automation Monitor није пронађен. Да ли је интеграција Automation Monitor инсталирана?",
-  unavailable: "Сензори Automation Monitor-а су недоступни.",
+  no_integration: "Модул Automations у System Hub-у је искључен. Укључите га у подешавањима System Hub-а.",
+  unavailable: "Сензори аутоматизација су недоступни.",
   no_registry: "Ова картица захтева Home Assistant 2024.8 или новији.",
   // Editor
   title: "Наслов (опционо)",
