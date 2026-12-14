@@ -624,3 +624,463 @@ entity_search:
           min: 1
           max: 500
           mode: "box"
+
+integration_enable:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        text:
+          multiple: true
+    enabled:
+      required: true
+      selector:
+        boolean:
+
+integration_update:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        config_entry:
+    title:
+      selector:
+        text:
+    polling:
+      selector:
+        boolean:
+
+integration_list:
+  fields:
+    domain:
+      selector:
+        text:
+
+discovery_ignore:
+  fields:
+    domain:
+      selector:
+        text:
+          multiple: true
+
+user_list:
+
+user_update:
+  fields:
+    user_id:
+      required: true
+      selector:
+        text:
+    name:
+      selector:
+        text:
+    active:
+      selector:
+        boolean:
+    administrator:
+      selector:
+        boolean:
+
+user_language:
+  fields:
+    user_id:
+      required: true
+      selector:
+        text:
+          multiple: true
+    language:
+      required: true
+      selector:
+        language:
+
+user_sign_out:
+  fields:
+    user_id:
+      required: true
+      selector:
+        text:
+          multiple: true
+    tokens_too:
+      default: false
+      selector:
+        boolean:
+
+session_list:
+  fields:
+    user_id:
+      selector:
+        text:
+          multiple: true
+
+session_end:
+  fields:
+    session_id:
+      required: true
+      selector:
+        text:
+          multiple: true
+
+dashboard_list:
+
+dashboard_create:
+  fields:
+    url_path:
+      required: true
+      selector:
+        text:
+    title:
+      required: true
+      selector:
+        text:
+    icon:
+      selector:
+        icon:
+    show_in_sidebar:
+      default: true
+      selector:
+        boolean:
+    require_admin:
+      default: false
+      selector:
+        boolean:
+    config:
+      selector:
+        object:
+
+dashboard_update:
+  fields:
+    url_path:
+      required: true
+      selector:
+        text:
+    title:
+      selector:
+        text:
+    icon:
+      selector:
+        icon:
+    show_in_sidebar:
+      selector:
+        boolean:
+    require_admin:
+      selector:
+        boolean:
+
+dashboard_delete:
+  fields:
+    url_path:
+      required: true
+      selector:
+        text:
+          multiple: true
+
+dashboard_get:
+  fields:
+    url_path:
+      selector:
+        text:
+
+dashboard_save:
+  fields:
+    url_path:
+      selector:
+        text:
+    config:
+      required: true
+      selector:
+        object:
+
+resource_add:
+  fields:
+    url:
+      required: true
+      selector:
+        text:
+    type:
+      default: "module"
+      selector:
+        select:
+          options:
+            - "module"
+            - "js"
+            - "css"
+          translation_key: "resource_type"
+
+resource_remove:
+  fields:
+    resource:
+      required: true
+      selector:
+        text:
+          multiple: true
+
+time_zone_set:
+  fields:
+    time_zone:
+      required: true
+      selector:
+        text:
+
+log_level:
+  fields:
+    integration:
+      required: true
+      selector:
+        text:
+          multiple: true
+    level:
+      required: true
+      selector:
+        select:
+          options:
+            - "debug"
+            - "info"
+            - "warning"
+            - "error"
+            - "critical"
+          translation_key: "log_level"
+
+mqtt_clear_retained:
+  fields:
+    topic:
+      required: true
+      selector:
+        text:
+    wait:
+      default: 2
+      selector:
+        number:
+          min: 0.2
+          max: 30
+          mode: "box"
+
+statistics_import:
+  fields:
+    statistic_id:
+      required: true
+      selector:
+        text:
+    name:
+      selector:
+        text:
+    unit_of_measurement:
+      selector:
+        text:
+    has_mean:
+      default: false
+      selector:
+        boolean:
+    has_sum:
+      default: false
+      selector:
+        boolean:
+    statistics:
+      required: true
+      selector:
+        object:
+
+file_list:
+  fields:
+    path:
+      required: true
+      selector:
+        text:
+    recursive:
+      default: false
+      selector:
+        boolean:
+
+file_delete:
+  fields:
+    path:
+      required: true
+      selector:
+        text:
+          multiple: true
+
+media_list:
+  fields:
+    path:
+      required: true
+      selector:
+        text:
+    recursive:
+      default: false
+      selector:
+        boolean:
+
+media_delete:
+  fields:
+    path:
+      required: true
+      selector:
+        text:
+          multiple: true
+
+labs_set:
+  fields:
+    preview_feature:
+      required: true
+      selector:
+        text:
+    enabled:
+      required: true
+      selector:
+        boolean:
+
+assist_preferred:
+  fields:
+    pipeline_id:
+      required: true
+      selector:
+        assist_pipeline:
+
+repair_create:
+  fields:
+    title:
+      required: true
+      selector:
+        text:
+    description:
+      selector:
+        text:
+          multiline: true
+    issue_id:
+      selector:
+        text:
+    severity:
+      default: "warning"
+      selector:
+        select:
+          options:
+            - "warning"
+            - "error"
+            - "critical"
+          translation_key: "repair_severity"
+    persistent:
+      default: false
+      selector:
+        boolean:
+    learn_more_url:
+      selector:
+        text:
+
+repair_remove:
+  fields:
+    issue_id:
+      required: true
+      selector:
+        text:
+          multiple: true
+
+repair_ignore:
+  fields:
+    issue:
+      selector:
+        text:
+          multiple: true
+    domain:
+      selector:
+        text:
+    ignore:
+      default: true
+      selector:
+        boolean:
+
+repair_list:
+  fields:
+    domain:
+      selector:
+        text:
+    include_ignored:
+      default: false
+      selector:
+        boolean:
+
+trace_list:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain:
+            - "automation"
+            - "script"
+
+trace_get:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain:
+            - "automation"
+            - "script"
+    run_id:
+      selector:
+        text:
+
+logbook_get:
+  fields:
+    entity_id:
+      selector:
+        entity:
+          multiple: true
+    device_id:
+      selector:
+        device:
+          multiple: true
+    hours:
+      default: 24
+      selector:
+        number:
+          min: 0.1
+          max: 744
+          mode: "box"
+
+notification_list:
+
+system_log_get:
+  fields:
+    level:
+      default: "WARNING"
+      selector:
+        select:
+          options:
+            - "WARNING"
+            - "ERROR"
+            - "CRITICAL"
+          translation_key: "log_severity"
+    integration:
+      selector:
+        text:
+          multiple: true
+
+zwave_rebuild_routes:
+  fields:
+    device_id:
+      selector:
+        device:
+          multiple: true
+          integration: "zwave_js"
+    entry_id:
+      selector:
+        text:
+          multiple: true
+
+zwave_reinterview:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          multiple: true
+          integration: "zwave_js"
+
+update_release_notes:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: "update"

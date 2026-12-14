@@ -207,7 +207,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 ## Change Home Assistant from an automation
 
-System Hub adds actions that change Home Assistant itself: areas, floors, labels, categories, entities and devices. Find them in **Developer tools → Actions** (they start with *System Hub:*), or in an automation's **Add action**.
+System Hub adds actions that change Home Assistant itself: areas, floors, labels, categories, entities and devices; integrations, users and their sessions; dashboards and their resources; the time zone, log levels, retained MQTT messages, statistics, files and local media, preview features and the preferred Assist assistant; Repairs issues of your own, the runs of automations, the logbook, the notifications and the system log; Z-Wave routes and interviews, and release notes. Find them in **Developer tools → Actions** (they start with *System Hub:*), or in an automation's **Add action**.
 
 1. Pick the action, for instance **Add labels**.
 2. Fill in what it changes; a field left out is not touched.
@@ -215,6 +215,15 @@ System Hub adds actions that change Home Assistant itself: areas, floors, labels
 
 > [!EXAMPLE]
 > Every December, an automation runs **Add labels** with the *Christmas* label on the garden's lights, then **Expose entities to assistants** so Assist can turn them on by voice. In January, **Remove labels** takes it off.
+
+> [!EXAMPLE]
+> When a guest leaves, an automation runs **Sign users out** on their account; each night **List local media** finds the doorbell snapshots older than a week, and **Delete local media** removes them.
+
+> [!EXAMPLE]
+> When the water softener runs low on salt, an automation runs **Raise a repair issue** with the title *Add salt*: it waits in **Settings → Repairs** until **Remove repair issues** takes it away once refilled.
+
+> [!WARNING]
+> Files and media are only reached in the folders Home Assistant may use (your `allowlist_external_dirs` and media folders). A deletion can't be undone.
 
 > [!NOTE]
 > Only administrators can run these actions; automations and scripts can. The full list is in the [README](https://github.com/juju35/ha-system-hub#administration-actions).

@@ -272,6 +272,126 @@
     },
     "entity_search": {
       "service": "mdi:magnify"
+    },
+    "integration_enable": {
+      "service": "mdi:power"
+    },
+    "integration_update": {
+      "service": "mdi:puzzle-edit-outline"
+    },
+    "integration_list": {
+      "service": "mdi:puzzle-outline"
+    },
+    "discovery_ignore": {
+      "service": "mdi:eye-off-outline"
+    },
+    "user_list": {
+      "service": "mdi:account-multiple-outline"
+    },
+    "user_update": {
+      "service": "mdi:account-edit-outline"
+    },
+    "user_language": {
+      "service": "mdi:translate"
+    },
+    "user_sign_out": {
+      "service": "mdi:logout"
+    },
+    "session_list": {
+      "service": "mdi:account-clock-outline"
+    },
+    "session_end": {
+      "service": "mdi:account-cancel-outline"
+    },
+    "dashboard_list": {
+      "service": "mdi:view-dashboard-outline"
+    },
+    "dashboard_create": {
+      "service": "mdi:view-dashboard-edit-outline"
+    },
+    "dashboard_update": {
+      "service": "mdi:view-dashboard-edit-outline"
+    },
+    "dashboard_delete": {
+      "service": "mdi:delete-outline"
+    },
+    "dashboard_get": {
+      "service": "mdi:code-json"
+    },
+    "dashboard_save": {
+      "service": "mdi:content-save-outline"
+    },
+    "resource_add": {
+      "service": "mdi:file-plus-outline"
+    },
+    "resource_remove": {
+      "service": "mdi:file-remove-outline"
+    },
+    "time_zone_set": {
+      "service": "mdi:earth"
+    },
+    "log_level": {
+      "service": "mdi:math-log"
+    },
+    "mqtt_clear_retained": {
+      "service": "mdi:broom"
+    },
+    "statistics_import": {
+      "service": "mdi:chart-box-plus-outline"
+    },
+    "file_list": {
+      "service": "mdi:folder-search-outline"
+    },
+    "file_delete": {
+      "service": "mdi:file-remove-outline"
+    },
+    "media_list": {
+      "service": "mdi:folder-play-outline"
+    },
+    "media_delete": {
+      "service": "mdi:delete-outline"
+    },
+    "labs_set": {
+      "service": "mdi:flask-outline"
+    },
+    "assist_preferred": {
+      "service": "mdi:microphone-message"
+    },
+    "repair_create": {
+      "service": "mdi:alert-plus-outline"
+    },
+    "repair_remove": {
+      "service": "mdi:alert-remove-outline"
+    },
+    "repair_ignore": {
+      "service": "mdi:eye-off-outline"
+    },
+    "repair_list": {
+      "service": "mdi:alert-circle-outline"
+    },
+    "trace_list": {
+      "service": "mdi:timeline-text-outline"
+    },
+    "trace_get": {
+      "service": "mdi:timeline-clock-outline"
+    },
+    "logbook_get": {
+      "service": "mdi:book-open-outline"
+    },
+    "notification_list": {
+      "service": "mdi:bell-outline"
+    },
+    "system_log_get": {
+      "service": "mdi:text-box-search-outline"
+    },
+    "zwave_rebuild_routes": {
+      "service": "mdi:transit-connection-variant"
+    },
+    "zwave_reinterview": {
+      "service": "mdi:refresh"
+    },
+    "update_release_notes": {
+      "service": "mdi:note-text-outline"
     }
   }
 }

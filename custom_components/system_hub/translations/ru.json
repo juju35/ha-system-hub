@@ -1752,6 +1752,559 @@
           "description": "Наибольшее число объектов в ответе."
         }
       }
+    },
+    "integration_enable": {
+      "name": "Включить или отключить интеграции",
+      "description": "Включает или отключает записи интеграций, как их меню.",
+      "fields": {
+        "entry_id": {
+          "name": "Запись интеграции",
+          "description": "Записи интеграций по ID записи."
+        },
+        "enabled": {
+          "name": "Включено",
+          "description": "Включено или выключено."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Изменить интеграцию",
+      "description": "Переименовывает запись интеграции или включает и отключает её опрос.",
+      "fields": {
+        "entry_id": {
+          "name": "Запись интеграции",
+          "description": "Записи интеграций по ID записи."
+        },
+        "title": {
+          "name": "Название",
+          "description": "Новое название."
+        },
+        "polling": {
+          "name": "Опрос",
+          "description": "Опрашивать изменения или нет."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Список интеграций",
+      "description": "Возвращает записи интеграций: домен, название, состояние, источник, отключена, опрос.",
+      "fields": {
+        "domain": {
+          "name": "Интеграция",
+          "description": "Только эти интеграции, по домену, например hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Игнорировать обнаруженные устройства",
+      "description": "Игнорирует каждое обнаруженное устройство, ожидающее настройки, как его кнопка Игнорировать.",
+      "fields": {
+        "domain": {
+          "name": "Интеграция",
+          "description": "Только эти интеграции, по домену, например hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Список пользователей",
+      "description": "Возвращает пользователей: имя, активен, администратор, владелец, сеансы.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Изменить пользователя",
+      "description": "Переименовывает пользователя, активирует или деактивирует его, делает администратором или нет.",
+      "fields": {
+        "user_id": {
+          "name": "Пользователь",
+          "description": "Пользователи по ID."
+        },
+        "name": {
+          "name": "Имя",
+          "description": "Новое имя."
+        },
+        "active": {
+          "name": "Активен",
+          "description": "Может входить или нет."
+        },
+        "administrator": {
+          "name": "Администратор",
+          "description": "Администратор или пользователь."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Задать язык пользователей",
+      "description": "Задаёт язык, на котором пользователи видят Home Assistant.",
+      "fields": {
+        "user_id": {
+          "name": "Пользователь",
+          "description": "Пользователи по ID."
+        },
+        "language": {
+          "name": "Язык",
+          "description": "Язык, например ru."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Выйти из учётных записей пользователей",
+      "description": "Завершает каждый сеанс пользователей, по запросу и их долгосрочные токены.",
+      "fields": {
+        "user_id": {
+          "name": "Пользователь",
+          "description": "Пользователи по ID."
+        },
+        "tokens_too": {
+          "name": "И долгосрочные токены",
+          "description": "Отзывает также их долгосрочные токены доступа."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Список сеансов",
+      "description": "Возвращает сеансы и долгосрочные токены: пользователь, клиент, создан, последнее использование.",
+      "fields": {
+        "user_id": {
+          "name": "Пользователь",
+          "description": "Пользователи по ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Завершить сеансы",
+      "description": "Завершает сеансы или отзывает долгосрочные токены.",
+      "fields": {
+        "session_id": {
+          "name": "Сеанс",
+          "description": "Сеансы по ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Список панелей",
+      "description": "Возвращает панели: адрес, режим, название, значок, боковая панель, только администраторы.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Создать панель",
+      "description": "Создаёт панель, с её конфигурацией, если задана. Возвращает её адрес.",
+      "fields": {
+        "url_path": {
+          "name": "Адрес",
+          "description": "Адрес панели, например my-home; панель по умолчанию, если пусто."
+        },
+        "title": {
+          "name": "Название",
+          "description": "Новое название."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок, например mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "На боковой панели",
+          "description": "Показывать на боковой панели."
+        },
+        "require_admin": {
+          "name": "Только администраторы",
+          "description": "Видят только администраторы."
+        },
+        "config": {
+          "name": "Конфигурация",
+          "description": "Конфигурация панели (вкладки, карточки)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Изменить панель",
+      "description": "Меняет название, значок, место на боковой панели или кто видит панель.",
+      "fields": {
+        "url_path": {
+          "name": "Адрес",
+          "description": "Адрес панели, например my-home; панель по умолчанию, если пусто."
+        },
+        "title": {
+          "name": "Название",
+          "description": "Новое название."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок, например mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "На боковой панели",
+          "description": "Показывать на боковой панели."
+        },
+        "require_admin": {
+          "name": "Только администраторы",
+          "description": "Видят только администраторы."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Удалить панели",
+      "description": "Удаляет панели, созданные в интерфейсе.",
+      "fields": {
+        "url_path": {
+          "name": "Адрес",
+          "description": "Адрес панели, например my-home; панель по умолчанию, если пусто."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Прочитать панель",
+      "description": "Возвращает конфигурацию панели.",
+      "fields": {
+        "url_path": {
+          "name": "Адрес",
+          "description": "Адрес панели, например my-home; панель по умолчанию, если пусто."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Сохранить панель",
+      "description": "Заменяет конфигурацию панели.",
+      "fields": {
+        "url_path": {
+          "name": "Адрес",
+          "description": "Адрес панели, например my-home; панель по умолчанию, если пусто."
+        },
+        "config": {
+          "name": "Конфигурация",
+          "description": "Конфигурация панели (вкладки, карточки)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Добавить ресурс",
+      "description": "Добавляет ресурс панелей. Существующий сохраняется.",
+      "fields": {
+        "url": {
+          "name": "Адрес",
+          "description": "Адрес ресурса, например /local/card.js."
+        },
+        "type": {
+          "name": "Тип",
+          "description": "Чем является ресурс."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Удалить ресурсы",
+      "description": "Удаляет ресурсы панелей по ID или адресу.",
+      "fields": {
+        "resource": {
+          "name": "Ресурс",
+          "description": "Ресурсы по ID или адресу."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Задать часовой пояс",
+      "description": "Задаёт часовой пояс Home Assistant.",
+      "fields": {
+        "time_zone": {
+          "name": "Часовой пояс",
+          "description": "Пояс, например Europe/Moscow."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Задать уровень журнала",
+      "description": "Задаёт уровень журнала интеграций до следующего перезапуска.",
+      "fields": {
+        "integration": {
+          "name": "Интеграция",
+          "description": "Интеграции по домену, например zha."
+        },
+        "level": {
+          "name": "Уровень",
+          "description": "Уровень журнала."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Очистить сохранённые сообщения MQTT",
+      "description": "Очищает сохранённые сообщения в теме. Возвращает очищенные темы.",
+      "fields": {
+        "topic": {
+          "name": "Тема",
+          "description": "Тема; подстановки + и # разрешены."
+        },
+        "wait": {
+          "name": "Ожидание",
+          "description": "Секунды ожидания сохранённых сообщений брокера."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Импортировать статистику",
+      "description": "Импортирует почасовую статистику, объекта или внешнюю.",
+      "fields": {
+        "statistic_id": {
+          "name": "Статистика",
+          "description": "Объект (sensor.energy) или внешняя статистика (домен:имя)."
+        },
+        "name": {
+          "name": "Имя",
+          "description": "Новое имя."
+        },
+        "unit_of_measurement": {
+          "name": "Единица",
+          "description": "Единица, например kWh."
+        },
+        "has_mean": {
+          "name": "Есть среднее",
+          "description": "Строки содержат mean, min и max."
+        },
+        "has_sum": {
+          "name": "Есть сумма",
+          "description": "Строки содержат state и sum."
+        },
+        "statistics": {
+          "name": "Строки",
+          "description": "Одна строка в час: start, затем mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Список файлов",
+      "description": "Возвращает файлы папки, которую Home Assistant может читать.",
+      "fields": {
+        "path": {
+          "name": "Путь",
+          "description": "Путь; шаблоны * и ? разрешены."
+        },
+        "recursive": {
+          "name": "И вложенные папки",
+          "description": "Искать и во вложенных папках."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Удалить файлы",
+      "description": "Удаляет файлы в папке, которую Home Assistant может читать.",
+      "fields": {
+        "path": {
+          "name": "Путь",
+          "description": "Путь; шаблоны * и ? разрешены."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Список локальных медиа",
+      "description": "Возвращает файлы папки медиа.",
+      "fields": {
+        "path": {
+          "name": "Путь",
+          "description": "Путь; шаблоны * и ? разрешены."
+        },
+        "recursive": {
+          "name": "И вложенные папки",
+          "description": "Искать и во вложенных папках."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Удалить локальные медиа",
+      "description": "Удаляет файлы папки медиа.",
+      "fields": {
+        "path": {
+          "name": "Путь",
+          "description": "Путь; шаблоны * и ? разрешены."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Включить или выключить функцию предпросмотра",
+      "description": "Включает или выключает функцию предпросмотра Labs.",
+      "fields": {
+        "preview_feature": {
+          "name": "Функция предпросмотра",
+          "description": "Функция в виде домен.функция."
+        },
+        "enabled": {
+          "name": "Включено",
+          "description": "Включено или выключено."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Задать предпочитаемого ассистента Assist",
+      "description": "Задаёт ассистента, которого Assist использует по умолчанию.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Ассистент",
+          "description": "Ассистент Assist."
+        }
+      }
+    },
+    "repair_create": {
+      "name": "Сообщить о проблеме",
+      "description": "Создаёт свою проблему в Настройки → Исправления. Возвращает её issue_id.",
+      "fields": {
+        "title": {
+          "name": "Заголовок",
+          "description": "Заголовок проблемы."
+        },
+        "description": {
+          "name": "Описание",
+          "description": "Что делать; Markdown разрешён."
+        },
+        "issue_id": {
+          "name": "ID проблемы",
+          "description": "Её ID, чтобы потом заменить или удалить; придумывается, если пусто."
+        },
+        "severity": {
+          "name": "Серьёзность",
+          "description": "Насколько серьёзна."
+        },
+        "persistent": {
+          "name": "Сохранять после перезапуска",
+          "description": "Сохранять после перезапуска."
+        },
+        "learn_more_url": {
+          "name": "Подробнее",
+          "description": "Адрес, показанный как Подробнее."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Удалить проблемы",
+      "description": "Удаляет проблемы, созданные через Сообщить о проблеме.",
+      "fields": {
+        "issue_id": {
+          "name": "ID проблемы",
+          "description": "Её ID, чтобы потом заменить или удалить; придумывается, если пусто."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Игнорировать проблемы",
+      "description": "Игнорирует проблемы или снова показывает их: заданные, иначе все (интеграции). Возвращает изменённые.",
+      "fields": {
+        "issue": {
+          "name": "Проблемы",
+          "description": "Проблемы в виде интеграция.issue_id."
+        },
+        "domain": {
+          "name": "Интеграция",
+          "description": "Только проблемы этой интеграции, по домену."
+        },
+        "ignore": {
+          "name": "Игнорировать",
+          "description": "Игнорировать или снова показать."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Список проблем",
+      "description": "Возвращает проблемы Исправлений: интеграция, ID, серьёзность, игнорируется, создана.",
+      "fields": {
+        "domain": {
+          "name": "Интеграция",
+          "description": "Только проблемы этой интеграции, по домену."
+        },
+        "include_ignored": {
+          "name": "И игнорируемые",
+          "description": "Включить игнорируемые проблемы."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Список запусков автоматизации",
+      "description": "Возвращает сохранённые запуски автоматизации или скрипта: когда, чем закончился, ошибка.",
+      "fields": {
+        "entity_id": {
+          "name": "Объект",
+          "description": "Объект."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Прочитать запуск автоматизации",
+      "description": "Возвращает запуск автоматизации или скрипта по шагам; по умолчанию последний.",
+      "fields": {
+        "entity_id": {
+          "name": "Объект",
+          "description": "Объект."
+        },
+        "run_id": {
+          "name": "Запуск",
+          "description": "ID запуска; последний, если пусто."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Прочитать журнал событий",
+      "description": "Возвращает журнал событий объектов или устройств, всё, если ничего не задано.",
+      "fields": {
+        "entity_id": {
+          "name": "Объект",
+          "description": "Объект."
+        },
+        "device_id": {
+          "name": "Устройство",
+          "description": "Устройства."
+        },
+        "hours": {
+          "name": "Часы",
+          "description": "Сколько часов назад."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Список уведомлений",
+      "description": "Возвращает показанные постоянные уведомления.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Прочитать системный журнал",
+      "description": "Возвращает предупреждения и ошибки системного журнала.",
+      "fields": {
+        "level": {
+          "name": "Уровень",
+          "description": "Этот уровень и выше."
+        },
+        "integration": {
+          "name": "Интеграция",
+          "description": "Только эти интеграции, по домену."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Перестроить маршруты Z-Wave",
+      "description": "Перестраивает маршруты устройств Z-Wave или всей сети, если ничего не задано.",
+      "fields": {
+        "device_id": {
+          "name": "Устройство",
+          "description": "Устройства."
+        },
+        "entry_id": {
+          "name": "Сеть Z-Wave",
+          "description": "Записи Z-Wave по ID; все, если пусто."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Повторно опросить устройства Z-Wave",
+      "description": "Повторно опрашивает устройства Z-Wave, как их кнопка Повторный опрос.",
+      "fields": {
+        "device_id": {
+          "name": "Устройство",
+          "description": "Устройства."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Прочитать примечания к выпуску",
+      "description": "Возвращает примечания к выпуску обновления.",
+      "fields": {
+        "entity_id": {
+          "name": "Объект",
+          "description": "Объект."
+        }
+      }
     }
   },
   "common": {
@@ -1964,6 +2517,42 @@
     },
     "admin_one_device": {
       "message": "Название можно дать только одному устройству за раз."
+    },
+    "admin_unknown_entry": {
+      "message": "Запись интеграции {id} не существует."
+    },
+    "admin_unknown_user": {
+      "message": "Пользователь {id} не существует."
+    },
+    "admin_unknown_session": {
+      "message": "Сеанс {id} не существует."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Панель {id} не существует."
+    },
+    "admin_unknown_resource": {
+      "message": "Ресурс {id} не существует."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Часовой пояс {id} не существует."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Функция предпросмотра {id} не существует."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Ассистент {id} не существует."
+    },
+    "admin_unsupported": {
+      "message": "{what} недоступно в этом Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} не в папке, которую может использовать Home Assistant."
+    },
+    "admin_unknown_issue": {
+      "message": "Проблема {id} не существует."
+    },
+    "admin_unknown_run": {
+      "message": "Запуск {id} не существует."
     }
   },
   "issues": {
@@ -2014,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} недоступен",
       "description": "{entity_link} (`{entity_id}`) недоступен с {unavailable_since}.\n\nИспользуется: {used_by}\n\nЭто исправление исчезнет, когда объект снова станет доступен."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3240,6 +3833,36 @@
         "conversation": "Assist",
         "cloud.alexa": "Amazon Alexa",
         "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Модуль",
+        "js": "JavaScript",
+        "css": "Таблица стилей"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Отладка",
+        "info": "Инфо",
+        "warning": "Предупреждение",
+        "error": "Ошибка",
+        "critical": "Критический"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Предупреждение",
+        "error": "Ошибка",
+        "critical": "Критический"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Предупреждение",
+        "ERROR": "Ошибка",
+        "CRITICAL": "Критический"
       }
     }
   }

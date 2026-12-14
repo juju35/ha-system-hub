@@ -1752,6 +1752,559 @@
           "description": "Nejvyšší počet entit v odpovědi."
         }
       }
+    },
+    "integration_enable": {
+      "name": "Povolit nebo zakázat integrace",
+      "description": "Povolí nebo zakáže položky integrací, jako jejich nabídka.",
+      "fields": {
+        "entry_id": {
+          "name": "Položka integrace",
+          "description": "Položky integrací, podle ID položky."
+        },
+        "enabled": {
+          "name": "Povoleno",
+          "description": "Zapnuto nebo vypnuto."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Změnit integraci",
+      "description": "Přejmenuje položku integrace nebo zapne či vypne její dotazování.",
+      "fields": {
+        "entry_id": {
+          "name": "Položka integrace",
+          "description": "Položky integrací, podle ID položky."
+        },
+        "title": {
+          "name": "Název",
+          "description": "Nový název."
+        },
+        "polling": {
+          "name": "Dotazování",
+          "description": "Dotazovat se na změny, nebo ne."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Vypsat integrace",
+      "description": "Vrátí položky integrací: doména, název, stav, zdroj, zakázáno, dotazování.",
+      "fields": {
+        "domain": {
+          "name": "Integrace",
+          "description": "Jen tyto integrace, podle domény, např. hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ignorovat objevená zařízení",
+      "description": "Ignoruje každé objevené zařízení čekající na nastavení, jako jeho tlačítko Ignorovat.",
+      "fields": {
+        "domain": {
+          "name": "Integrace",
+          "description": "Jen tyto integrace, podle domény, např. hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Vypsat uživatele",
+      "description": "Vrátí uživatele: jméno, aktivní, správce, vlastník, relace.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Změnit uživatele",
+      "description": "Přejmenuje uživatele, aktivuje či deaktivuje ho, udělá z něj správce, nebo ne.",
+      "fields": {
+        "user_id": {
+          "name": "Uživatel",
+          "description": "Uživatelé, podle ID."
+        },
+        "name": {
+          "name": "Jméno",
+          "description": "Nové jméno."
+        },
+        "active": {
+          "name": "Aktivní",
+          "description": "Může se přihlásit, nebo ne."
+        },
+        "administrator": {
+          "name": "Správce",
+          "description": "Správce, nebo uživatel."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Nastavit jazyk uživatelů",
+      "description": "Nastaví jazyk, ve kterém uživatelé vidí Home Assistant.",
+      "fields": {
+        "user_id": {
+          "name": "Uživatel",
+          "description": "Uživatelé, podle ID."
+        },
+        "language": {
+          "name": "Jazyk",
+          "description": "Jazyk, např. cs."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Odhlásit uživatele",
+      "description": "Ukončí každou relaci uživatelů, na přání i jejich dlouhodobé tokeny.",
+      "fields": {
+        "user_id": {
+          "name": "Uživatel",
+          "description": "Uživatelé, podle ID."
+        },
+        "tokens_too": {
+          "name": "I dlouhodobé tokeny",
+          "description": "Zruší i jejich dlouhodobé přístupové tokeny."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Vypsat relace",
+      "description": "Vrátí relace a dlouhodobé tokeny: uživatel, klient, vytvořeno, naposledy použito.",
+      "fields": {
+        "user_id": {
+          "name": "Uživatel",
+          "description": "Uživatelé, podle ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Ukončit relace",
+      "description": "Ukončí relace nebo zruší dlouhodobé tokeny.",
+      "fields": {
+        "session_id": {
+          "name": "Relace",
+          "description": "Relace, podle ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Vypsat ovládací panely",
+      "description": "Vrátí ovládací panely: adresa, režim, název, ikona, postranní panel, jen správci.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Vytvořit ovládací panel",
+      "description": "Vytvoří ovládací panel, s jeho konfigurací, je-li zadána. Vrátí jeho adresu.",
+      "fields": {
+        "url_path": {
+          "name": "Adresa",
+          "description": "Adresa ovládacího panelu, např. muj-dum; výchozí, je-li prázdná."
+        },
+        "title": {
+          "name": "Název",
+          "description": "Nový název."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona jako mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "V postranním panelu",
+          "description": "Zobrazit v postranním panelu."
+        },
+        "require_admin": {
+          "name": "Jen správci",
+          "description": "Vidí ho jen správci."
+        },
+        "config": {
+          "name": "Konfigurace",
+          "description": "Konfigurace ovládacího panelu (zobrazení, karty)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Změnit ovládací panel",
+      "description": "Změní název, ikonu, místo v postranním panelu nebo kdo ovládací panel vidí.",
+      "fields": {
+        "url_path": {
+          "name": "Adresa",
+          "description": "Adresa ovládacího panelu, např. muj-dum; výchozí, je-li prázdná."
+        },
+        "title": {
+          "name": "Název",
+          "description": "Nový název."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona jako mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "V postranním panelu",
+          "description": "Zobrazit v postranním panelu."
+        },
+        "require_admin": {
+          "name": "Jen správci",
+          "description": "Vidí ho jen správci."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Smazat ovládací panely",
+      "description": "Smaže ovládací panely vytvořené v rozhraní.",
+      "fields": {
+        "url_path": {
+          "name": "Adresa",
+          "description": "Adresa ovládacího panelu, např. muj-dum; výchozí, je-li prázdná."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Přečíst ovládací panel",
+      "description": "Vrátí konfiguraci ovládacího panelu.",
+      "fields": {
+        "url_path": {
+          "name": "Adresa",
+          "description": "Adresa ovládacího panelu, např. muj-dum; výchozí, je-li prázdná."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Uložit ovládací panel",
+      "description": "Nahradí konfiguraci ovládacího panelu.",
+      "fields": {
+        "url_path": {
+          "name": "Adresa",
+          "description": "Adresa ovládacího panelu, např. muj-dum; výchozí, je-li prázdná."
+        },
+        "config": {
+          "name": "Konfigurace",
+          "description": "Konfigurace ovládacího panelu (zobrazení, karty)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Přidat zdroj",
+      "description": "Přidá zdroj ovládacích panelů. Existující zůstane.",
+      "fields": {
+        "url": {
+          "name": "Adresa",
+          "description": "Adresa zdroje, např. /local/card.js."
+        },
+        "type": {
+          "name": "Typ",
+          "description": "Co je zdroj."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Odebrat zdroje",
+      "description": "Odebere zdroje ovládacích panelů, podle ID nebo adresy.",
+      "fields": {
+        "resource": {
+          "name": "Zdroj",
+          "description": "Zdroje, podle ID nebo adresy."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Nastavit časové pásmo",
+      "description": "Nastaví časové pásmo Home Assistant.",
+      "fields": {
+        "time_zone": {
+          "name": "Časové pásmo",
+          "description": "Pásmo jako Europe/Prague."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Nastavit úroveň protokolu",
+      "description": "Nastaví úroveň protokolu integrací, do příštího restartu.",
+      "fields": {
+        "integration": {
+          "name": "Integrace",
+          "description": "Integrace, podle domény, např. zha."
+        },
+        "level": {
+          "name": "Úroveň",
+          "description": "Úroveň protokolu."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Vymazat uchované zprávy MQTT",
+      "description": "Vymaže uchované zprávy pod tématem. Vrátí vymazaná témata.",
+      "fields": {
+        "topic": {
+          "name": "Téma",
+          "description": "Téma; zástupné znaky + a # povoleny."
+        },
+        "wait": {
+          "name": "Čekání",
+          "description": "Sekundy čekání na uchované zprávy brokera."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Importovat statistiky",
+      "description": "Importuje hodinové statistiky, entity nebo externí.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statistika",
+          "description": "Entita (sensor.energy) nebo externí statistika (doména:název)."
+        },
+        "name": {
+          "name": "Jméno",
+          "description": "Nové jméno."
+        },
+        "unit_of_measurement": {
+          "name": "Jednotka",
+          "description": "Jednotka, např. kWh."
+        },
+        "has_mean": {
+          "name": "Má průměr",
+          "description": "Řádky uvádějí mean, min a max."
+        },
+        "has_sum": {
+          "name": "Má součet",
+          "description": "Řádky uvádějí state a sum."
+        },
+        "statistics": {
+          "name": "Řádky",
+          "description": "Jeden řádek za hodinu: start, pak mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Vypsat soubory",
+      "description": "Vrátí soubory složky, kterou Home Assistant smí číst.",
+      "fields": {
+        "path": {
+          "name": "Cesta",
+          "description": "Cesta; vzory * a ? povoleny."
+        },
+        "recursive": {
+          "name": "I podsložky",
+          "description": "Hledat i v podsložkách."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Smazat soubory",
+      "description": "Smaže soubory ve složce, kterou Home Assistant smí číst.",
+      "fields": {
+        "path": {
+          "name": "Cesta",
+          "description": "Cesta; vzory * a ? povoleny."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Vypsat místní média",
+      "description": "Vrátí soubory složky médií.",
+      "fields": {
+        "path": {
+          "name": "Cesta",
+          "description": "Cesta; vzory * a ? povoleny."
+        },
+        "recursive": {
+          "name": "I podsložky",
+          "description": "Hledat i v podsložkách."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Smazat místní média",
+      "description": "Smaže soubory složky médií.",
+      "fields": {
+        "path": {
+          "name": "Cesta",
+          "description": "Cesta; vzory * a ? povoleny."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Zapnout nebo vypnout funkci v náhledu",
+      "description": "Zapne nebo vypne funkci v náhledu z Labs.",
+      "fields": {
+        "preview_feature": {
+          "name": "Funkce v náhledu",
+          "description": "Funkce, zapsaná doména.funkce."
+        },
+        "enabled": {
+          "name": "Povoleno",
+          "description": "Zapnuto nebo vypnuto."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Nastavit preferovaného asistenta Assist",
+      "description": "Nastaví asistenta, kterého Assist používá výchozím způsobem.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Asistent",
+          "description": "Asistent Assist."
+        }
+      }
+    },
+    "repair_create": {
+      "name": "Nahlásit problém",
+      "description": "Nahlásí vlastní problém v Nastavení → Opravy. Vrátí jeho issue_id.",
+      "fields": {
+        "title": {
+          "name": "Název",
+          "description": "Název problému."
+        },
+        "description": {
+          "name": "Popis",
+          "description": "Co udělat; Markdown povolen."
+        },
+        "issue_id": {
+          "name": "ID problému",
+          "description": "Jeho ID, k pozdějšímu nahrazení nebo odebrání; vymyšlené, je-li prázdné."
+        },
+        "severity": {
+          "name": "Závažnost",
+          "description": "Jak je závažný."
+        },
+        "persistent": {
+          "name": "Zachován po restartu",
+          "description": "Zachovat po restartu."
+        },
+        "learn_more_url": {
+          "name": "Další informace",
+          "description": "Adresa zobrazená jako Další informace."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Odebrat problémy",
+      "description": "Odebere problémy nahlášené přes Nahlásit problém.",
+      "fields": {
+        "issue_id": {
+          "name": "ID problému",
+          "description": "Jeho ID, k pozdějšímu nahrazení nebo odebrání; vymyšlené, je-li prázdné."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Ignorovat problémy",
+      "description": "Ignoruje problémy nebo je znovu zobrazí: zadané, jinak všechny (integrace). Vrátí změněné.",
+      "fields": {
+        "issue": {
+          "name": "Problémy",
+          "description": "Problémy, zapsané integrace.issue_id."
+        },
+        "domain": {
+          "name": "Integrace",
+          "description": "Jen problémy této integrace, podle domény."
+        },
+        "ignore": {
+          "name": "Ignorovat",
+          "description": "Ignorovat je, nebo znovu zobrazit."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Vypsat problémy",
+      "description": "Vrátí problémy z Oprav: integrace, ID, závažnost, ignorováno, vytvořeno.",
+      "fields": {
+        "domain": {
+          "name": "Integrace",
+          "description": "Jen problémy této integrace, podle domény."
+        },
+        "include_ignored": {
+          "name": "I ignorované",
+          "description": "Zahrnout ignorované problémy."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Vypsat běhy automatizace",
+      "description": "Vrátí uchované běhy automatizace nebo skriptu: kdy, jak skončil, chyba.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Přečíst běh automatizace",
+      "description": "Vrátí běh automatizace nebo skriptu krok za krokem; výchozí je poslední.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita."
+        },
+        "run_id": {
+          "name": "Běh",
+          "description": "ID běhu; poslední, je-li prázdné."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Přečíst deník",
+      "description": "Vrátí deník entit nebo zařízení, vše, není-li zadáno nic.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita."
+        },
+        "device_id": {
+          "name": "Zařízení",
+          "description": "Zařízení."
+        },
+        "hours": {
+          "name": "Hodiny",
+          "description": "Kolik hodin zpět."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Vypsat oznámení",
+      "description": "Vrátí zobrazená trvalá oznámení.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Přečíst systémový protokol",
+      "description": "Vrátí varování a chyby systémového protokolu.",
+      "fields": {
+        "level": {
+          "name": "Úroveň",
+          "description": "Tato úroveň a vyšší."
+        },
+        "integration": {
+          "name": "Integrace",
+          "description": "Jen tyto integrace, podle domény."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Znovu sestavit trasy Z-Wave",
+      "description": "Znovu sestaví trasy zařízení Z-Wave, nebo celé sítě, není-li zadáno nic.",
+      "fields": {
+        "device_id": {
+          "name": "Zařízení",
+          "description": "Zařízení."
+        },
+        "entry_id": {
+          "name": "Síť Z-Wave",
+          "description": "Položky Z-Wave, podle ID; všechny, je-li prázdné."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Znovu dotázat zařízení Z-Wave",
+      "description": "Znovu dotáže zařízení Z-Wave, jako jejich tlačítko Znovu dotázat.",
+      "fields": {
+        "device_id": {
+          "name": "Zařízení",
+          "description": "Zařízení."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Přečíst poznámky k vydání",
+      "description": "Vrátí poznámky k vydání aktualizace.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita."
+        }
+      }
     }
   },
   "common": {
@@ -1964,6 +2517,42 @@
     },
     "admin_one_device": {
       "message": "Název lze dát vždy jen jednomu zařízení."
+    },
+    "admin_unknown_entry": {
+      "message": "Položka integrace {id} neexistuje."
+    },
+    "admin_unknown_user": {
+      "message": "Uživatel {id} neexistuje."
+    },
+    "admin_unknown_session": {
+      "message": "Relace {id} neexistuje."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Ovládací panel {id} neexistuje."
+    },
+    "admin_unknown_resource": {
+      "message": "Zdroj {id} neexistuje."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Časové pásmo {id} neexistuje."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Funkce v náhledu {id} neexistuje."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Asistent {id} neexistuje."
+    },
+    "admin_unsupported": {
+      "message": "{what} není v tomto Home Assistant k dispozici."
+    },
+    "admin_path_refused": {
+      "message": "{path} není ve složce, kterou Home Assistant smí používat."
+    },
+    "admin_unknown_issue": {
+      "message": "Problém {id} neexistuje."
+    },
+    "admin_unknown_run": {
+      "message": "Běh {id} neexistuje."
     }
   },
   "issues": {
@@ -2014,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} je nedostupná",
       "description": "{entity_link} (`{entity_id}`) je nedostupná od {unavailable_since}.\n\nPoužívá: {used_by}\n\nTato oprava zmizí, když bude znovu dostupná."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3240,6 +3833,36 @@
         "conversation": "Assist",
         "cloud.alexa": "Amazon Alexa",
         "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Modul",
+        "js": "JavaScript",
+        "css": "Šablona stylů"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Ladění",
+        "info": "Info",
+        "warning": "Varování",
+        "error": "Chyba",
+        "critical": "Kritické"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Varování",
+        "error": "Chyba",
+        "critical": "Kritické"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Varování",
+        "ERROR": "Chyba",
+        "CRITICAL": "Kritické"
       }
     }
   }

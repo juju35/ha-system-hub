@@ -1752,6 +1752,559 @@
           "description": "Die maximale Anzahl Entitäten in der Antwort."
         }
       }
+    },
+    "integration_enable": {
+      "name": "Integrationen aktivieren oder deaktivieren",
+      "description": "Aktiviert oder deaktiviert Integrationseinträge, wie ihr Menü.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrationseintrag",
+          "description": "Die Integrationseinträge, nach Eintrags-ID."
+        },
+        "enabled": {
+          "name": "Aktiviert",
+          "description": "Ein oder aus."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Integration ändern",
+      "description": "Benennt einen Integrationseintrag um oder schaltet sein Abfragen ein oder aus.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrationseintrag",
+          "description": "Die Integrationseinträge, nach Eintrags-ID."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Der neue Titel."
+        },
+        "polling": {
+          "name": "Abfragen",
+          "description": "Auf Änderungen abfragen oder nicht."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Integrationen auflisten",
+      "description": "Gibt die Integrationseinträge zurück: Domäne, Titel, Status, Quelle, deaktiviert, Abfragen.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Nur diese Integrationen, nach Domäne, etwa hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Entdeckte Geräte ignorieren",
+      "description": "Ignoriert jedes entdeckte Gerät, das auf Einrichtung wartet, wie seine Schaltfläche Ignorieren.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Nur diese Integrationen, nach Domäne, etwa hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Benutzer auflisten",
+      "description": "Gibt die Benutzer zurück: Name, aktiv, Administrator, Besitzer, Sitzungen.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Benutzer ändern",
+      "description": "Benennt einen Benutzer um, aktiviert oder deaktiviert ihn, macht ihn zum Administrator oder nicht.",
+      "fields": {
+        "user_id": {
+          "name": "Benutzer",
+          "description": "Die Benutzer, nach Benutzer-ID."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Der neue Name."
+        },
+        "active": {
+          "name": "Aktiv",
+          "description": "Kann sich anmelden oder nicht."
+        },
+        "administrator": {
+          "name": "Administrator",
+          "description": "Administrator oder Benutzer."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Sprache von Benutzern festlegen",
+      "description": "Legt die Sprache fest, in der Benutzer Home Assistant sehen.",
+      "fields": {
+        "user_id": {
+          "name": "Benutzer",
+          "description": "Die Benutzer, nach Benutzer-ID."
+        },
+        "language": {
+          "name": "Sprache",
+          "description": "Die Sprache, etwa de."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Benutzer abmelden",
+      "description": "Beendet jede Sitzung von Benutzern, auf Wunsch auch ihre langlebigen Token.",
+      "fields": {
+        "user_id": {
+          "name": "Benutzer",
+          "description": "Die Benutzer, nach Benutzer-ID."
+        },
+        "tokens_too": {
+          "name": "Auch langlebige Token",
+          "description": "Widerruft auch ihre langlebigen Zugriffstoken."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Sitzungen auflisten",
+      "description": "Gibt die Sitzungen und langlebigen Token zurück: Benutzer, Client, erstellt, zuletzt benutzt.",
+      "fields": {
+        "user_id": {
+          "name": "Benutzer",
+          "description": "Die Benutzer, nach Benutzer-ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Sitzungen beenden",
+      "description": "Beendet Sitzungen oder widerruft langlebige Token.",
+      "fields": {
+        "session_id": {
+          "name": "Sitzung",
+          "description": "Die Sitzungen, nach Sitzungs-ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Dashboards auflisten",
+      "description": "Gibt die Dashboards zurück: Adresse, Modus, Titel, Symbol, Seitenleiste, nur Administratoren.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Dashboard erstellen",
+      "description": "Erstellt ein Dashboard, mit seiner Konfiguration, falls angegeben. Gibt seine Adresse zurück.",
+      "fields": {
+        "url_path": {
+          "name": "Adresse",
+          "description": "Die Adresse des Dashboards, etwa mein-haus; das Standard-Dashboard, wenn leer."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Der neue Titel."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Ein Symbol wie mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "In der Seitenleiste",
+          "description": "In der Seitenleiste anzeigen."
+        },
+        "require_admin": {
+          "name": "Nur Administratoren",
+          "description": "Nur Administratoren sehen es."
+        },
+        "config": {
+          "name": "Konfiguration",
+          "description": "Die Konfiguration des Dashboards (Ansichten, Karten)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Dashboard ändern",
+      "description": "Ändert Titel, Symbol, Platz in der Seitenleiste oder wer ein Dashboard sieht.",
+      "fields": {
+        "url_path": {
+          "name": "Adresse",
+          "description": "Die Adresse des Dashboards, etwa mein-haus; das Standard-Dashboard, wenn leer."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Der neue Titel."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Ein Symbol wie mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "In der Seitenleiste",
+          "description": "In der Seitenleiste anzeigen."
+        },
+        "require_admin": {
+          "name": "Nur Administratoren",
+          "description": "Nur Administratoren sehen es."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Dashboards löschen",
+      "description": "Löscht in der Oberfläche erstellte Dashboards.",
+      "fields": {
+        "url_path": {
+          "name": "Adresse",
+          "description": "Die Adresse des Dashboards, etwa mein-haus; das Standard-Dashboard, wenn leer."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Dashboard lesen",
+      "description": "Gibt die Konfiguration eines Dashboards zurück.",
+      "fields": {
+        "url_path": {
+          "name": "Adresse",
+          "description": "Die Adresse des Dashboards, etwa mein-haus; das Standard-Dashboard, wenn leer."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Dashboard speichern",
+      "description": "Ersetzt die Konfiguration eines Dashboards.",
+      "fields": {
+        "url_path": {
+          "name": "Adresse",
+          "description": "Die Adresse des Dashboards, etwa mein-haus; das Standard-Dashboard, wenn leer."
+        },
+        "config": {
+          "name": "Konfiguration",
+          "description": "Die Konfiguration des Dashboards (Ansichten, Karten)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Ressource hinzufügen",
+      "description": "Fügt eine Dashboard-Ressource hinzu. Eine vorhandene bleibt.",
+      "fields": {
+        "url": {
+          "name": "Adresse",
+          "description": "Die Adresse der Ressource, etwa /local/card.js."
+        },
+        "type": {
+          "name": "Typ",
+          "description": "Was die Ressource ist."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Ressourcen entfernen",
+      "description": "Entfernt Dashboard-Ressourcen, nach ID oder Adresse.",
+      "fields": {
+        "resource": {
+          "name": "Ressource",
+          "description": "Die Ressourcen, nach ID oder Adresse."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Zeitzone festlegen",
+      "description": "Legt die Zeitzone von Home Assistant fest.",
+      "fields": {
+        "time_zone": {
+          "name": "Zeitzone",
+          "description": "Eine Zeitzone wie Europe/Berlin."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Log-Level festlegen",
+      "description": "Legt das Log-Level von Integrationen fest, bis zum nächsten Neustart.",
+      "fields": {
+        "integration": {
+          "name": "Integration",
+          "description": "Die Integrationen, nach Domäne, etwa zha."
+        },
+        "level": {
+          "name": "Level",
+          "description": "Das Log-Level."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Gespeicherte MQTT-Nachrichten löschen",
+      "description": "Löscht die gespeicherten Nachrichten unter einem Topic. Gibt die gelöschten Topics zurück.",
+      "fields": {
+        "topic": {
+          "name": "Topic",
+          "description": "Das Topic; Platzhalter + und # erlaubt."
+        },
+        "wait": {
+          "name": "Warten",
+          "description": "Sekunden, die auf gespeicherte Nachrichten des Brokers gewartet wird."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Statistiken importieren",
+      "description": "Importiert stündliche Statistiken, einer Entität oder extern.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statistik",
+          "description": "Eine Entität (sensor.energy) oder eine externe Statistik (domäne:name)."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Der neue Name."
+        },
+        "unit_of_measurement": {
+          "name": "Einheit",
+          "description": "Die Einheit, etwa kWh."
+        },
+        "has_mean": {
+          "name": "Hat einen Mittelwert",
+          "description": "Die Zeilen geben mean, min und max an."
+        },
+        "has_sum": {
+          "name": "Hat eine Summe",
+          "description": "Die Zeilen geben state und sum an."
+        },
+        "statistics": {
+          "name": "Zeilen",
+          "description": "Eine Zeile pro Stunde: start, dann mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Dateien auflisten",
+      "description": "Gibt die Dateien eines Ordners zurück, den Home Assistant lesen darf.",
+      "fields": {
+        "path": {
+          "name": "Pfad",
+          "description": "Der Pfad; Muster * und ? erlaubt."
+        },
+        "recursive": {
+          "name": "Auch Unterordner",
+          "description": "Auch in Unterordnern suchen."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Dateien löschen",
+      "description": "Löscht Dateien in einem Ordner, den Home Assistant lesen darf.",
+      "fields": {
+        "path": {
+          "name": "Pfad",
+          "description": "Der Pfad; Muster * und ? erlaubt."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Lokale Medien auflisten",
+      "description": "Gibt die Dateien eines Medienordners zurück.",
+      "fields": {
+        "path": {
+          "name": "Pfad",
+          "description": "Der Pfad; Muster * und ? erlaubt."
+        },
+        "recursive": {
+          "name": "Auch Unterordner",
+          "description": "Auch in Unterordnern suchen."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Lokale Medien löschen",
+      "description": "Löscht Dateien eines Medienordners.",
+      "fields": {
+        "path": {
+          "name": "Pfad",
+          "description": "Der Pfad; Muster * und ? erlaubt."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Vorschaufunktion ein- oder ausschalten",
+      "description": "Schaltet eine Labs-Vorschaufunktion ein oder aus.",
+      "fields": {
+        "preview_feature": {
+          "name": "Vorschaufunktion",
+          "description": "Die Funktion, geschrieben domäne.funktion."
+        },
+        "enabled": {
+          "name": "Aktiviert",
+          "description": "Ein oder aus."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Bevorzugten Assist-Assistenten festlegen",
+      "description": "Legt den Assistenten fest, den Assist standardmäßig nutzt.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Assistent",
+          "description": "Der Assist-Assistent."
+        }
+      }
+    },
+    "repair_create": {
+      "name": "Problem melden",
+      "description": "Meldet ein eigenes Problem unter Einstellungen → Reparaturen. Gibt seine issue_id zurück.",
+      "fields": {
+        "title": {
+          "name": "Titel",
+          "description": "Der Titel des Problems."
+        },
+        "description": {
+          "name": "Beschreibung",
+          "description": "Was zu tun ist; Markdown erlaubt."
+        },
+        "issue_id": {
+          "name": "Problem-ID",
+          "description": "Seine ID, um es später zu ersetzen oder zu entfernen; erfunden, wenn leer."
+        },
+        "severity": {
+          "name": "Schweregrad",
+          "description": "Wie ernst es ist."
+        },
+        "persistent": {
+          "name": "Nach Neustart behalten",
+          "description": "Nach einem Neustart behalten."
+        },
+        "learn_more_url": {
+          "name": "Mehr erfahren",
+          "description": "Eine Adresse, als Mehr erfahren angezeigt."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Probleme entfernen",
+      "description": "Entfernt mit Problem melden gemeldete Probleme.",
+      "fields": {
+        "issue_id": {
+          "name": "Problem-ID",
+          "description": "Seine ID, um es später zu ersetzen oder zu entfernen; erfunden, wenn leer."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Probleme ignorieren",
+      "description": "Ignoriert Probleme oder zeigt sie wieder: die angegebenen, sonst alle (einer Integration). Gibt die geänderten zurück.",
+      "fields": {
+        "issue": {
+          "name": "Probleme",
+          "description": "Die Probleme, geschrieben integration.issue_id."
+        },
+        "domain": {
+          "name": "Integration",
+          "description": "Nur die dieser Integration, nach Domäne."
+        },
+        "ignore": {
+          "name": "Ignorieren",
+          "description": "Ignorieren oder wieder anzeigen."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Probleme auflisten",
+      "description": "Gibt die Reparatur-Probleme zurück: Integration, ID, Schweregrad, ignoriert, erstellt.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Nur die dieser Integration, nach Domäne."
+        },
+        "include_ignored": {
+          "name": "Auch ignorierte",
+          "description": "Auch ignorierte Probleme einschließen."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Läufe einer Automation auflisten",
+      "description": "Gibt die gespeicherten Läufe einer Automation oder eines Skripts zurück: wann, wie beendet, Fehler.",
+      "fields": {
+        "entity_id": {
+          "name": "Entität",
+          "description": "Die Entität."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Lauf einer Automation lesen",
+      "description": "Gibt einen Lauf einer Automation oder eines Skripts Schritt für Schritt zurück; standardmäßig den letzten.",
+      "fields": {
+        "entity_id": {
+          "name": "Entität",
+          "description": "Die Entität."
+        },
+        "run_id": {
+          "name": "Lauf",
+          "description": "Die ID des Laufs; der letzte, wenn leer."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Logbuch lesen",
+      "description": "Gibt das Logbuch von Entitäten oder Geräten zurück, alles, wenn keine angegeben sind.",
+      "fields": {
+        "entity_id": {
+          "name": "Entität",
+          "description": "Die Entität."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Geräte."
+        },
+        "hours": {
+          "name": "Stunden",
+          "description": "Wie viele Stunden zurück."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Benachrichtigungen auflisten",
+      "description": "Gibt die angezeigten dauerhaften Benachrichtigungen zurück.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Systemprotokoll lesen",
+      "description": "Gibt die Warnungen und Fehler des Systemprotokolls zurück.",
+      "fields": {
+        "level": {
+          "name": "Level",
+          "description": "Dieses Level und höher."
+        },
+        "integration": {
+          "name": "Integration",
+          "description": "Nur diese Integrationen, nach Domäne."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Z-Wave-Routen neu aufbauen",
+      "description": "Baut die Routen von Z-Wave-Geräten neu auf, oder des ganzen Netzes, wenn keine angegeben sind.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Geräte."
+        },
+        "entry_id": {
+          "name": "Z-Wave-Netz",
+          "description": "Die Z-Wave-Einträge, nach Eintrags-ID; alle, wenn leer."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Z-Wave-Geräte neu befragen",
+      "description": "Befragt Z-Wave-Geräte neu, wie ihre Schaltfläche Neu befragen.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Geräte."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Versionshinweise lesen",
+      "description": "Gibt die Versionshinweise eines Updates zurück.",
+      "fields": {
+        "entity_id": {
+          "name": "Entität",
+          "description": "Die Entität."
+        }
+      }
     }
   },
   "common": {
@@ -1964,6 +2517,42 @@
     },
     "admin_one_device": {
       "message": "Ein Name kann jeweils nur einem Gerät gegeben werden."
+    },
+    "admin_unknown_entry": {
+      "message": "Der Integrationseintrag {id} existiert nicht."
+    },
+    "admin_unknown_user": {
+      "message": "Der Benutzer {id} existiert nicht."
+    },
+    "admin_unknown_session": {
+      "message": "Die Sitzung {id} existiert nicht."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Das Dashboard {id} existiert nicht."
+    },
+    "admin_unknown_resource": {
+      "message": "Die Ressource {id} existiert nicht."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Die Zeitzone {id} existiert nicht."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Die Vorschaufunktion {id} existiert nicht."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Der Assistent {id} existiert nicht."
+    },
+    "admin_unsupported": {
+      "message": "{what} ist in diesem Home Assistant nicht verfügbar."
+    },
+    "admin_path_refused": {
+      "message": "{path} liegt in keinem Ordner, den Home Assistant nutzen darf."
+    },
+    "admin_unknown_issue": {
+      "message": "Das Problem {id} existiert nicht."
+    },
+    "admin_unknown_run": {
+      "message": "Der Lauf {id} existiert nicht."
     }
   },
   "issues": {
@@ -2014,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} ist nicht verfügbar",
       "description": "{entity_link} (`{entity_id}`) ist seit {unavailable_since} nicht verfügbar.\n\nGenutzt von: {used_by}\n\nDiese Reparatur verschwindet, sobald sie wieder verfügbar ist."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3240,6 +3833,36 @@
         "conversation": "Assist",
         "cloud.alexa": "Amazon Alexa",
         "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Modul",
+        "js": "JavaScript",
+        "css": "Stylesheet"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Debug",
+        "info": "Info",
+        "warning": "Warnung",
+        "error": "Fehler",
+        "critical": "Kritisch"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Warnung",
+        "error": "Fehler",
+        "critical": "Kritisch"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Warnung",
+        "ERROR": "Fehler",
+        "CRITICAL": "Kritisch"
       }
     }
   }
