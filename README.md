@@ -850,6 +850,19 @@ Every removal asks first and checks the item again; files are only ever deleted 
 
 Events: `system_hub_orphans_removed` (`entities`) and `system_hub_orphans_devices_removed` (`devices`).
 
+### House
+
+A tab of the Devices group, nothing to turn on: the home drawn floor by floor, room by room, each device a round mark by what it is (read from its entities) and how it does — **unreachable** (dashed, a cross: every entity unavailable), **battery low** (a dot: 20 % or less), **hub** (double ring: other devices connect through it), **disabled** (dotted). Read from the floors, areas, devices and states when the tab is shown, kept a minute.
+
+- **Plan**: the floors under a roof, top floor first, each room with its first problem in words; the areas on no floor drawn outside; the devices with no area in a dashed band. Pick a floor (or its chip) to zoom in: its devices get their names. With no floor, the areas are drawn side by side.
+- **List**: what to watch (**To watch only**, on by default) grouped by floor › room, each row with its state in words and what it connects through; a device with no area is put away in one from its row (**Put away**). A device with no area of its own whose entities are all in one area is drawn there, and listed with **Put away** too, that area first, to set it on the device.
+- A device picked shows **How it connects** (its chain of hubs up to the first one), **Used by** (automations, scripts, scenes and dashboards — naming the device, through its entities, or through its area) and, for a hub, **If it goes down**: the devices that connect through it and how many things use them.
+
+| View | Light | Dark |
+|---|---|---|
+| Plan, a hub picked | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house.png" alt="House tab, plan of the home with a hub picked" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-dark.png" alt="House tab, plan of the home with a hub picked, dark theme" width="400"> |
+| List | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-list.png" alt="House tab, list of the devices to watch" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-list-dark.png" alt="House tab, list of the devices to watch, dark theme" width="400"> |
+
 ## Maintenance mode
 
 During works or a migration, the maintenance mode pauses for a while System Hub's notifications (persistent and notify actions; refused logins from the Internet are still notified), the Sentinel's reloads and power cycles, the night's purge and the weekly report. It is shown as a band over every tab, with **+1 h** and **End**; a timed one ends by itself, one with no end lasts until **End** (a week at most from the switch). It survives a restart, and a container still down at its end is notified then.

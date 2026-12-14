@@ -1789,6 +1789,176 @@ def maintenance_state(state):
     return {**state, "maintenance": {"active": True, "started": NOW, "until": until, "reason": "Zigbee migration"}}
 
 
+def mock_house():
+    """What system_hub/house and system_hub/house_device answer: two floors, a garden, two devices to put away."""
+    n = iter(range(1000))
+
+    def dev(name, kind, status="ok", battery=None, via=None, integration="zha", entities=2, hub=False):
+        return {
+            "id": f"d{next(n)}",
+            "name": name,
+            "kind": kind,
+            "status": status,
+            "hub": hub or status == "hub",
+            "battery": battery,
+            "integration": integration,
+            "entities": entities,
+            "via": via,
+        }
+
+    def area(area_id, name, icon, devices):
+        for d in devices:
+            d["area_id"] = area_id
+        return {"id": area_id, "name": name, "icon": icon, "devices": devices}
+
+    coordinator = dev("Zigbee coordinator", "device", "hub", integration="zha", entities=1)
+    plug = dev("Hallway plug", "plug", "hub", via=coordinator["id"])
+    up = [
+        area(
+            "bedroom",
+            "Bedroom",
+            "mdi:bed-outline",
+            [
+                dev("Bedside lamp", "light", via=plug["id"]),
+                dev("Motion bedroom", "motion", "battery", 9, via=plug["id"]),
+                dev("Shutter", "cover"),
+                dev("Thermostat", "thermostat"),
+            ],
+        ),
+        area(
+            "office",
+            "Office",
+            "mdi:desk",
+            [dev("Desk lamp", "light"), dev("Monitor plug", "plug"), dev("Temperature", "thermometer", battery=64)],
+        ),
+        area(
+            "hallway",
+            "Hallway",
+            "mdi:coat-rack",
+            [plug, dev("Ceiling light", "light", via=plug["id"]), dev("Hallway motion", "motion", "disabled")],
+        ),
+    ]
+    ground = [
+        area(
+            "living_room",
+            "Living room",
+            "mdi:sofa-outline",
+            [
+                dev("Floor lamp plug", "plug", "unreachable", via=plug["id"]),
+                dev("TV", "tv", integration="cast"),
+                dev("Speaker", "speaker", integration="sonos"),
+                dev("Ceiling", "light"),
+                dev("Spots", "light"),
+                dev("Camera", "camera", integration="onvif"),
+            ],
+        ),
+        area(
+            "kitchen",
+            "Kitchen",
+            "mdi:fridge-outline",
+            [
+                dev("Sink leak", "leak", "battery", 12),
+                dev("Worktop light", "light"),
+                dev("Oven plug", "plug"),
+                dev("Smoke detector", "smoke", battery=88),
+            ],
+        ),
+        area(
+            "entrance",
+            "Entrance",
+            "mdi:door",
+            [dev("Door lock", "lock"), dev("Front door", "door"), dev("Doorbell", "camera", integration="onvif")],
+        ),
+        area(
+            "garage",
+            "Garage",
+            "mdi:garage",
+            [
+                coordinator,
+                dev("Garage camera", "camera", "unreachable", integration="onvif"),
+                dev("Freezer plug", "plug"),
+            ],
+        ),
+    ]
+    garden = [
+        area(
+            "garden",
+            "Garden",
+            "mdi:flower-outline",
+            [
+                dev("Mower", "mower", integration="husqvarna_automower"),
+                dev("Garden light", "light"),
+                dev("Rain sensor", "sensor", battery=71),
+            ],
+        )
+    ]
+    nowhere = [
+        dev("Phone", "phone", integration="mobile_app", entities=8),
+        dev("Plug without a name", "plug", integration="tuya"),
+    ]
+    for d in nowhere:
+        d["area_id"] = None
+    floors = [
+        {"id": "first", "name": "First floor", "level": 1, "icon": None, "areas": up},
+        {"id": "ground", "name": "Ground floor", "level": 0, "icon": None, "areas": ground},
+    ]
+    every = (
+        [d for f in floors for a in f["areas"] for d in a["devices"]]
+        + [d for a in garden for d in a["devices"]]
+        + nowhere
+    )
+    house = {
+        "floors": floors,
+        "loose": garden,
+        "no_area": nowhere,
+        "counts": {
+            "floors": 2,
+            "areas": 8,
+            "devices": len(every),
+            "entities": sum(d["entities"] for d in every),
+            "hubs": sum(1 for d in every if d["hub"]),
+            "unreachable": sum(1 for d in every if d["status"] == "unreachable"),
+            "battery": sum(1 for d in every if d["status"] == "battery"),
+            "no_area": len(nowhere),
+        },
+    }
+    detail = {
+        **{k: plug[k] for k in ("id", "name", "kind", "status", "integration")},
+        "area": "Hallway",
+        "manufacturer": "Acme",
+        "model": "Smart plug",
+        "floor": "First floor",
+        "entities": 3,
+        "battery": None,
+        "chain": [{**{k: coordinator[k] for k in ("id", "name", "kind", "status", "integration")}, "area": "Garage"}],
+        "used_by": [
+            {
+                "type": "automation",
+                "id": "automation.hallway_night",
+                "name": "Hallway at night",
+                "path": "/config/automation/edit/1",
+                "how": "entity",
+            },
+            {
+                "type": "automation",
+                "id": "automation.leave",
+                "name": "Leaving home",
+                "path": "/config/automation/edit/2",
+                "how": "area",
+            },
+            {"type": "dashboard", "id": "lovelace", "name": "Home", "path": "/lovelace/0", "how": "entity"},
+        ],
+        "below": [
+            {"id": "x", "name": "Bedside lamp"},
+            {"id": "y", "name": "Motion bedroom"},
+            {"id": "z", "name": "Ceiling light"},
+            {"id": "w", "name": "Floor lamp plug"},
+        ],
+        "depends": 3,
+    }
+    return house, detail
+
+
 def mock_state():
     """What system_hub/state answers: every module turned on, with neutral data."""
     system = [
@@ -1958,6 +2128,10 @@ def mock_state():
         "report_info": mock_report(),
         "notifications_info": mock_notifications(),
         "breaking_info": mock_breaking(),
+        # Devices → House: what system_hub/house and system_hub/house_device answer
+        "house": True,
+        "house_info": mock_house()[0],
+        "house_device": mock_house()[1],
         # The Database tab: what system_hub/database answers
         "database_info": mock_database(),
         # Its Advised configuration: what system_hub/database_advice answers
@@ -2458,6 +2632,10 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                   ? state.notifications_info
                   : msg.type === "system_hub/breaking_changes"
                   ? state.breaking_info
+                  : msg.type === "system_hub/house"
+                  ? state.house_info
+                  : msg.type === "system_hub/house_device"
+                  ? state.house_device
                   : msg.type === "system_hub/purge_browse"
                   ? {
                       path: msg.path || "",
@@ -2491,6 +2669,11 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
     if (view && tab === "silent") el._slView = view;
     // The Settings tab on one of its views (notifications, report, display)
     if (view && tab === "settings") el._setView = view;
+    // The House tab: the plan with the hallway plug picked, or the list
+    if (tab === "house") {
+        el._hsView = view || "plan";
+        if (!view) el._hsPick = state.house_device.id;
+    }
     // The Cleanup tab on its broken references
     if (view && tab === "orphans") el._rfView = view;
     // The Bluetooth view with who hears whom unfolded under the map
@@ -2640,6 +2823,10 @@ SHOTS = [
         for phone in ("", "-phone")
         for theme, suffix in (("light", ""), ("dark", "-dark"))
     ),
+    {"file": "panel-house", "theme": "light", "tab": "house"},
+    {"file": "panel-house-dark", "theme": "dark", "tab": "house"},
+    {"file": "panel-house-list", "theme": "light", "tab": "house", "view": "list"},
+    {"file": "panel-house-list-dark", "theme": "dark", "tab": "house", "view": "list"},
     {"file": "panel-orphans-confirm", "theme": "light", "tab": "orphans", "orphans_confirm": True},
     {"file": "panel-orphans-confirm-dark", "theme": "dark", "tab": "orphans", "orphans_confirm": True},
     # The illustrated header of each tab, animated (one GIF per scene), and the Status tab's three states (and the Updates tab installing): some

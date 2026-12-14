@@ -1,0 +1,131 @@
+"""Devices → House: floors, rooms and devices with their status; a device's chain, users and dependants."""
+
+from __future__ import annotations
+
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import floor_registry as fr
+from homeassistant.setup import async_setup_component
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.system_hub import house
+from custom_components.system_hub.const import CONF_MODULES, DOMAIN
+
+
+async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
+    floors = fr.async_get(hass)
+    up = floors.async_create("Upstairs", level=1)
+    ground = floors.async_create("Ground floor", level=0)
+    areas = ar.async_get(hass)
+    hall = areas.async_create("Hall", floor_id=up.floor_id)
+    kitchen = areas.async_create("Kitchen", floor_id=ground.floor_id)
+    areas.async_create("Garden")
+    zig = MockConfigEntry(domain="zha", title="Zigbee")
+    zig.add_to_hass(hass)
+    devices = dr.async_get(hass)
+    entities = er.async_get(hass)
+
+    made: dict[str, dr.DeviceEntry] = {}
+
+    def device(name, area, via=None, ident=None):
+        d = devices.async_get_or_create(config_entry_id=zig.entry_id, identifiers={("zha", ident or name)}, name=name)
+        # via_device_id set by update: async_get_or_create's via_device is deprecated, via_device_id is newer
+        changes = {"area_id": area.id} if area else {}
+        if via:
+            changes["via_device_id"] = made[via[1]].id
+        made[name] = devices.async_update_device(d.id, **changes) if changes else d
+        return made[name]
+
+    coordinator = device("Coordinator", kitchen)
+    router = device("Hall plug", hall, via=("zha", "Coordinator"))
+    bulb = device("Hall bulb", hall, via=("zha", "Hall plug"))
+    leak = device("Leak sensor", kitchen, via=("zha", "Coordinator"))
+    loose = device("Phone", None)
+    # No area of its own, its entity in the kitchen: drawn there, marked as deduced
+    deduced = device("Kettle", None)
+
+    def entity(dev, domain, uid, state, **attrs):
+        e = entities.async_get_or_create(
+            domain, "zha", uid, device_id=dev.id, original_device_class=attrs.pop("dc", None)
+        )
+        hass.states.async_set(e.entity_id, state, attrs)
+        return e
+
+    entity(router, "switch", "plug", "on")
+    light = entity(bulb, "light", "bulb", "unavailable")
+    entity(leak, "binary_sensor", "leak", "off", dc="moisture")
+    entity(leak, "sensor", "leak_battery", "12", dc="battery")
+    entity(loose, "device_tracker", "phone", "home")
+    kettle = entity(deduced, "switch", "kettle", "off")
+    entities.async_update_entity(kettle.entity_id, name="Kettle", area_id=kitchen.id)
+    assert await async_setup_component(
+        hass,
+        "automation",
+        {
+            "automation": [
+                {
+                    "id": "night",
+                    "alias": "Hall at night",
+                    "triggers": [{"trigger": "event", "event_type": "x"}],
+                    "actions": [{"action": "light.turn_on", "target": {"entity_id": light.entity_id}}],
+                },
+                {
+                    "id": "leave",
+                    "alias": "Leave",
+                    "triggers": [{"trigger": "event", "event_type": "y"}],
+                    "actions": [{"action": "light.turn_off", "target": {"area_id": hall.id}}],
+                },
+            ]
+        },
+    )
+    await hass.async_block_till_done()
+
+    result = house.async_house(hass)
+    assert [f["name"] for f in result["floors"]] == ["Upstairs", "Ground floor"]
+    hall_devices = {d["name"]: d for d in result["floors"][0]["areas"][0]["devices"]}
+    assert hall_devices["Hall bulb"]["status"] == "unreachable"
+    assert hall_devices["Hall plug"]["status"] == "hub"
+    assert hall_devices["Hall plug"]["kind"] == "plug"
+    kitchen_devices = {d["name"]: d for d in result["floors"][1]["areas"][0]["devices"]}
+    assert kitchen_devices["Leak sensor"]["status"] == "battery"
+    assert kitchen_devices["Leak sensor"]["kind"] == "leak"
+    assert kitchen_devices["Leak sensor"]["battery"] == 12
+    assert kitchen_devices["Kettle"]["area_inferred"] is True
+    assert kitchen_devices["Leak sensor"]["area_inferred"] is False
+    assert [a["name"] for a in result["loose"]] == ["Garden"]
+    assert [d["name"] for d in result["no_area"]] == ["Phone"]
+    assert result["counts"] == {
+        "floors": 2,
+        "areas": 3,
+        "devices": 6,
+        "entities": 6,
+        "hubs": 2,
+        "unreachable": 1,
+        "battery": 1,
+        "no_area": 1,
+    }
+
+    detail = await house.async_device(hass, router.id)
+    assert [c["name"] for c in detail["chain"]] == ["Coordinator"]
+    assert [b["name"] for b in detail["below"]] == ["Hall bulb"]
+    assert detail["depends"] == 1
+    assert {u["name"]: u["how"] for u in detail["used_by"]} == {"Leave": "area"}
+    detail = await house.async_device(hass, bulb.id)
+    assert [c["name"] for c in detail["chain"]] == ["Coordinator", "Hall plug"]
+    assert {u["name"]: u["how"] for u in detail["used_by"]} == {"Hall at night": "entity", "Leave": "area"}
+    assert detail["floor"] == "Upstairs"
+    assert coordinator.id in {c["id"] for c in detail["chain"]}
+
+    entry = MockConfigEntry(domain=DOMAIN, title="System Hub", options={CONF_MODULES: []})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "system_hub/house"})
+    msg = await client.receive_json()
+    assert msg["success"] and msg["result"]["counts"]["devices"] == 6
+    await client.send_json_auto_id({"type": "system_hub/house_device", "device_id": "nope"})
+    msg = await client.receive_json()
+    assert not msg["success"] and msg["error"]["code"] == "not_found"

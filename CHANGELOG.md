@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.37.0 - 2026-12-14
+
+### Features
+- **Devices → House**: a new tab, nothing to turn on — the home drawn floor by floor and room by room, each device a mark by what it is and how it does (unreachable, battery low, hub, disabled); a floor zoomed with the devices named; a **List** of what to watch with **Put away** for the devices with no area; a device picked shows how it connects, what uses it (directly, through its entities or its area) and, for a hub, what depends on it.
+
 ## 3.36.0 - 2026-12-14
 
 ### Features

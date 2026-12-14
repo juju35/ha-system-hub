@@ -13,7 +13,7 @@
  *
  * https://github.com/juju35/ha-system-hub
  */
-export var SYSTEM_HUB_PANEL_VERSION = '3.36.0';
+export var SYSTEM_HUB_PANEL_VERSION = '3.37.0';
 export var SH_DOMAIN = 'system_hub';
 export var SH_REFRESH_MS = 10000;
 // A state that could not be read (Home Assistant restarting, connection lost): read again after
@@ -36,6 +36,7 @@ export var SH_MODULE_ICONS = {
   git_sync: 'mdi:source-branch-sync',
   automations: 'mdi:robot-confused-outline',
   configuration: 'mdi:file-cog-outline',
+  house: 'mdi:home-outline',
   orphans: 'mdi:ghost-outline',
   settings: 'mdi:cog-outline',
 };
@@ -65,7 +66,8 @@ export var SH_GROUPS = {
   // Configuration: a tab of its own after the modules (nothing to turn on)
   reliability: ['logs', 'watchdog', 'automations', 'configuration'],
   maintenance: ['marketplace', 'backups', 'purge', 'git_sync'],
-  devices: ['silent', 'batteries', 'orphans'],
+  // House: a tab of its own after the modules (nothing to turn on)
+  devices: ['silent', 'batteries', 'orphans', 'house'],
 };
 // A module whose sections are sub-tabs: the first keeps the module's name (and its address, /system-hub/security)
 export var SH_SUBTABS = { security: ['security', 'security_accounts', 'security_system', 'security_outbound'] };

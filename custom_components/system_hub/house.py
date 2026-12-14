@@ -1,0 +1,290 @@
+"""House (Devices → House): the home drawn floor by floor, room by room, each device with what it is and how it does.
+
+Read from the registries (floors, areas, devices, entities) and the states, on demand. A device is:
+- **unreachable** when it has enabled entities with a state and every one of them is unavailable;
+- **battery low** when its battery sensor reads 20 % or less, or its battery binary sensor is on;
+- a **hub** when other devices connect through it (`via_device`);
+- **disabled** when its registry entry says so.
+Twins (one physical thing seen by two integrations) are not merged: Home Assistant shows them as two devices.
+
+A device asked for in detail comes with how it connects (its `via_device` chain up to the first device without one),
+what uses it — directly, through its entities, or through its area — and what depends on it: the devices that connect
+through it (all the way down) and what uses those.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Final
+
+from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import floor_registry as fr
+
+from .orphans.references import (
+    _ref,
+    async_dashboards,
+    find_dashboard_references,
+    find_device_references,
+    find_references,
+)
+from .registry_compat import all_devices, device_attr
+
+BATTERY_LOW: Final = 20
+# What a device is, from its entities: the first domain (and device class) found, in this order
+KINDS: Final = (
+    ("camera", None, "camera"),
+    ("lock", None, "lock"),
+    ("vacuum", None, "vacuum"),
+    ("lawn_mower", None, "mower"),
+    ("media_player", "speaker", "speaker"),
+    ("media_player", None, "tv"),
+    ("climate", None, "thermostat"),
+    ("water_heater", None, "water_heater"),
+    ("cover", None, "cover"),
+    ("light", None, "light"),
+    ("fan", None, "fan"),
+    ("siren", None, "siren"),
+    ("alarm_control_panel", None, "alarm"),
+    ("binary_sensor", "moisture", "leak"),
+    ("binary_sensor", "smoke", "smoke"),
+    ("binary_sensor", "door", "door"),
+    ("binary_sensor", "window", "window"),
+    ("binary_sensor", "garage_door", "door"),
+    ("binary_sensor", "opening", "door"),
+    ("binary_sensor", "motion", "motion"),
+    ("binary_sensor", "occupancy", "motion"),
+    ("binary_sensor", "presence", "motion"),
+    ("switch", "outlet", "plug"),
+    ("switch", None, "plug"),
+    ("sensor", "temperature", "thermometer"),
+    ("sensor", "power", "meter"),
+    ("sensor", "energy", "meter"),
+    ("device_tracker", None, "phone"),
+    ("button", None, "button"),
+    ("sensor", None, "sensor"),
+)
+
+
+def _kind(entries: list[er.RegistryEntry], hass: HomeAssistant) -> str:
+    found = []
+    for entry in entries:
+        state = hass.states.get(entry.entity_id)
+        device_class = (
+            entry.device_class
+            or entry.original_device_class
+            or (state.attributes.get("device_class") if state else None)
+        )
+        found.append((entry.domain, device_class))
+    for domain, device_class, kind in KINDS:
+        if any(d == domain and (device_class is None or c == device_class) for d, c in found):
+            return kind
+    return "device"
+
+
+def _battery(entries: list[er.RegistryEntry], hass: HomeAssistant) -> tuple[bool, float | None]:
+    level: float | None = None
+    low = False
+    for entry in entries:
+        state = hass.states.get(entry.entity_id)
+        if state is None:
+            continue
+        device_class = entry.device_class or entry.original_device_class or state.attributes.get("device_class")
+        if device_class != "battery":
+            continue
+        if entry.domain == "sensor":
+            try:
+                value = float(state.state)
+            except ValueError:
+                continue
+            level = value if level is None else min(level, value)
+            low = low or value <= BATTERY_LOW
+        elif entry.domain == "binary_sensor" and state.state == "on":
+            low = True
+    return low, level
+
+
+def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
+    devices = dr.async_get(hass)
+    entities = er.async_get(hass)
+    every = all_devices(devices)
+    parents = {d.via_device_id for d in every if d.via_device_id}
+    found = []
+    for device in every:
+        if getattr(device, "entry_type", None) == dr.DeviceEntryType.SERVICE:
+            continue
+        mine = er.async_entries_for_device(entities, device.id, include_disabled_entities=True)
+        enabled = [e for e in mine if e.disabled_by is None]
+        states = [hass.states.get(e.entity_id) for e in enabled]
+        states = [s for s in states if s is not None]
+        unreachable = bool(states) and all(s.state == STATE_UNAVAILABLE for s in states)
+        low, level = _battery(enabled, hass)
+        entry_ids = (
+            [device.config_entry_id] if getattr(device, "config_entry_id", None) else list(device.config_entries)
+        )
+        entry = hass.config_entries.async_get_entry(entry_ids[0]) if entry_ids else None
+        status = (
+            "disabled"
+            if device.disabled_by is not None
+            else "unreachable"
+            if unreachable
+            else "battery"
+            if low
+            else "hub"
+            if device.id in parents
+            else "ok"
+        )
+        area_id = device.area_id
+        inferred = False
+        if area_id is None:
+            # A device without an area, its entities all in one: that area
+            areas = {e.area_id for e in enabled if e.area_id}
+            area_id = areas.pop() if len(areas) == 1 else None
+            inferred = area_id is not None
+        found.append(
+            {
+                "id": device.id,
+                "name": device.name_by_user or device.name or device_attr(devices, device, "model") or device.id,
+                "area_id": area_id,
+                # Drawn in the area of all its entities, the device itself has none: Put away confirms it
+                "area_inferred": inferred,
+                "kind": _kind(enabled, hass),
+                "status": status,
+                "hub": device.id in parents,
+                "battery": level,
+                "integration": entry.domain if entry else None,
+                "entities": len(enabled),
+                "via": device.via_device_id,
+            }
+        )
+    return found
+
+
+def async_house(hass: HomeAssistant) -> dict[str, Any]:
+    """The floors (top floor first), their areas and each area's devices; the areas on no floor; the devices with no
+    area; and the counts."""
+    devices = _devices(hass)
+    by_area: dict[str | None, list[dict[str, Any]]] = {}
+    for device in devices:
+        by_area.setdefault(device["area_id"], []).append(device)
+    for items in by_area.values():
+        items.sort(
+            key=lambda d: (
+                {"unreachable": 0, "battery": 1, "hub": 2, "ok": 3, "disabled": 4}[d["status"]],
+                d["name"].casefold(),
+            )
+        )
+    areas = ar.async_get(hass)
+
+    def area_dict(area: ar.AreaEntry) -> dict[str, Any]:
+        return {"id": area.id, "name": area.name, "icon": area.icon, "devices": by_area.get(area.id, [])}
+
+    floors = sorted(fr.async_get(hass).async_list_floors(), key=lambda f: -(f.level if f.level is not None else -999))
+    result_floors = []
+    for floor in floors:
+        mine = [
+            area_dict(a)
+            for a in sorted(areas.async_list_areas(), key=lambda a: a.name.casefold())
+            if a.floor_id == floor.floor_id
+        ]
+        result_floors.append(
+            {"id": floor.floor_id, "name": floor.name, "level": floor.level, "icon": floor.icon, "areas": mine}
+        )
+    loose = [area_dict(a) for a in sorted(areas.async_list_areas(), key=lambda a: a.name.casefold()) if not a.floor_id]
+    known = {a.id for a in areas.async_list_areas()}
+    no_area = [d for area_id, items in by_area.items() if area_id is None or area_id not in known for d in items]
+    counts = {
+        "floors": len(floors),
+        "areas": len(known),
+        "devices": len(devices),
+        "entities": sum(d["entities"] for d in devices),
+        "hubs": sum(1 for d in devices if d["hub"]),
+        "unreachable": sum(1 for d in devices if d["status"] == "unreachable"),
+        "battery": sum(1 for d in devices if d["status"] == "battery"),
+        "no_area": len(no_area),
+    }
+    return {"floors": result_floors, "loose": loose, "no_area": no_area, "counts": counts}
+
+
+async def async_device(hass: HomeAssistant, device_id: str) -> dict[str, Any]:
+    """A device: how it connects, what uses it, and what depends on it."""
+    devices = dr.async_get(hass)
+    entities = er.async_get(hass)
+    device = devices.async_get(device_id)
+    if device is None:
+        raise ValueError(f"No such device: {device_id}")
+    model = {d["id"]: d for d in _devices(hass)}
+    areas = ar.async_get(hass)
+
+    def short(item_id: str) -> dict[str, Any]:
+        item = model.get(item_id) or {"id": item_id, "name": item_id, "kind": "device", "status": "ok"}
+        area = areas.async_get_area(item.get("area_id")) if item.get("area_id") else None
+        return {
+            **{k: item.get(k) for k in ("id", "name", "kind", "status", "integration")},
+            "area": area.name if area else None,
+        }
+
+    chain = []
+    seen = {device_id}
+    current = device.via_device_id
+    while current and current not in seen:
+        seen.add(current)
+        chain.append(short(current))
+        parent = devices.async_get(current)
+        current = parent.via_device_id if parent else None
+    chain.reverse()
+    children: dict[str | None, list[str]] = {}
+    for d in all_devices(devices):
+        children.setdefault(d.via_device_id, []).append(d.id)
+    below: list[str] = []
+    stack = list(children.get(device_id, []))
+    while stack:
+        item = stack.pop()
+        if item in below or item == device_id:
+            continue
+        below.append(item)
+        stack.extend(children.get(item, []))
+    entity_ids = [e.entity_id for e in er.async_entries_for_device(entities, device_id)]
+    dashboards = await async_dashboards(hass)
+    by_entity = find_references(hass, entity_ids, find_dashboard_references(entity_ids, dashboards))
+    uses: dict[str, dict[str, Any]] = {}
+    for refs in by_entity.values():
+        for ref in refs:
+            uses.setdefault(ref["id"], {**ref, "how": "entity"})
+    for ref in find_device_references(hass, [device_id]).get(device_id, []):
+        uses[ref["id"]] = {**ref, "how": "device"}
+    if device.area_id and "automation" in hass.config.components:
+        from homeassistant.components import automation, script  # noqa: PLC0415
+
+        for kind, finder in (("automation", automation.automations_with_area), ("script", script.scripts_with_area)):
+            if kind not in hass.config.components:
+                continue
+            for entity_id in finder(hass, device.area_id):
+                if entity_id not in uses:
+                    uses[entity_id] = {**_ref(hass, kind, entity_id), "how": "area"}
+    depends = set()
+    if below:
+        below_entities = [e.entity_id for d in below for e in er.async_entries_for_device(entities, d)]
+        for refs in find_references(hass, below_entities, {}).values():
+            depends.update(r["id"] for r in refs)
+        for refs in find_device_references(hass, below).values():
+            depends.update(r["id"] for r in refs)
+    area = areas.async_get_area(device.area_id) if device.area_id else None
+    floor = fr.async_get(hass).async_get_floor(area.floor_id) if area and area.floor_id else None
+    return {
+        **short(device_id),
+        "manufacturer": device_attr(devices, device, "manufacturer"),
+        "model": device_attr(devices, device, "model"),
+        "floor": floor.name if floor else None,
+        "entities": len(entity_ids),
+        "battery": model.get(device_id, {}).get("battery"),
+        "chain": chain,
+        "used_by": sorted(
+            uses.values(),
+            key=lambda u: ({"device": 0, "entity": 1, "area": 2}[u["how"]], str(u.get("name")).casefold()),
+        ),
+        "below": [short(d) for d in below],
+        "depends": len(depends),
+    }
