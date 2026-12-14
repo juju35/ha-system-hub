@@ -30,6 +30,7 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 
 from ..const import DOMAIN
+from ..registry_compat import all_devices
 from .references import async_dashboards
 
 _LOGGER = logging.getLogger(__name__)
@@ -227,7 +228,7 @@ def _registries(hass: HomeAssistant) -> list[dict[str, Any]]:
         carried.update(entity.labels)
         if entity.area_id:
             used_areas.add(entity.area_id)
-    for device in devices.devices.values():
+    for device in all_devices(devices):
         carried.update(device.labels)
         if device.area_id:
             used_areas.add(device.area_id)
