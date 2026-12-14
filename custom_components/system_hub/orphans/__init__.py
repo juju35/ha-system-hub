@@ -17,6 +17,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_inter
 from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
+from ..unavailable import UnavailableTracker
 from .const import (
     CONF_GRACE_PERIOD,
     CONF_IGNORED_ENTITIES,
@@ -37,6 +38,8 @@ from .scanner import OrphanScanner
 async def async_setup_orphans(hass: HomeAssistant, entry: ConfigEntry, options: dict[str, Any]) -> OrphanScanner:
     """Start the scanner for the entry: the periodic scan, after registry changes, and once the grace period is over."""
     grace = timedelta(minutes=int(options.get(CONF_GRACE_PERIOD, DEFAULT_GRACE_PERIOD)))
+    tracker = UnavailableTracker(hass)
+    await tracker.async_load()
     scanner = OrphanScanner(
         hass,
         grace,
@@ -44,6 +47,7 @@ async def async_setup_orphans(hass: HomeAssistant, entry: ConfigEntry, options: 
         bool(options.get(CONF_INCLUDE_UNKNOWN, DEFAULT_INCLUDE_UNKNOWN)),
         options.get(CONF_IGNORED_INTEGRATIONS, []),
         options.get(CONF_IGNORED_ENTITIES, []),
+        tracker,
     )
     # Set up with Home Assistant already running (added, options changed): no grace period.
     if hass.state is CoreState.running:

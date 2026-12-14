@@ -756,7 +756,7 @@ Lists the entities their integration no longer provides, and the devices left be
 | Integration removed | Its config entry no longer exists |
 | Integration not loaded | A YAML platform no longer loaded |
 | Not provided | Its integration is loaded but no longer creates it |
-| Unavailable | Unavailable for longer than **Stale after** (24 h) |
+| Unavailable | Unavailable for longer than **Stale after** (24 h), counted across restarts |
 | Unknown | Unknown for that long (with **Include unknown entities**) |
 
 The registry is scanned every 15 minutes and a few seconds after it changes, but not during the 10 minutes after a start. Every removal checks again first: an entity no longer orphaned is kept. The history stays in the database.

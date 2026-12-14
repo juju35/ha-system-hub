@@ -81,6 +81,7 @@ from .purge.purger import FilePurger
 from .security import SecurityWatcher
 from .startup import StartupTracker
 from .startup import async_remove as async_remove_startup
+from .unavailable import async_remove_store as async_remove_unavailable
 from .watchdog import async_disable_watchdog, async_remove_watchdog, async_setup_watchdog, async_wait_idle
 from .watchdog.const import ATTR_ENTRY_ID, SERVICE_CHECK, SERVICE_RESET
 from .watchdog.core import IntegrationWatchdog
@@ -610,6 +611,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: SystemHubConfigEntry) -
     await FilePurger.async_remove_store(hass)
     await async_remove_startup(hass)
     await async_remove_forecast(hass)
+    await async_remove_unavailable(hass)
     await maintenance_module.async_remove(hass)
     await async_remove_git_sync(hass, [item[CONF_REPO_ID] for item in further_repositories(entry.options)])
 
