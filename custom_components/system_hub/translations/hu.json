@@ -1469,10 +1469,6 @@
     "linked_unavailable": {
       "title": "{name} elérhetetlen",
       "description": "{entity_link} (`{entity_id}`) elérhetetlen ekkor óta: {unavailable_since}.\n\nHasználja: {used_by}\n\nEz a javítás eltűnik, ha újra elérhető."
-    },
-    "automations_replaced": {
-      "title": "{title} már nem szükséges",
-      "description": "A System Hub Automations modulja mostantól maga találja meg a sikertelen automatizálásokat és az elérhetetlen kapcsolt entitásokat, átvéve a(z) **{title}** beállításait.\n\nTávolítsa el a(z) **{title}** integrációt a Beállítások → Eszközök és szolgáltatások alatt, majd a Marketplace-ben. Ez a javítás az eltávolítás után eltűnik."
     }
   },
   "selector": {

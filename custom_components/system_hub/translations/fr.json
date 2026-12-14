@@ -1469,10 +1469,6 @@
     "linked_unavailable": {
       "title": "{name} est indisponible",
       "description": "{entity_link} (`{entity_id}`) est indisponible depuis le {unavailable_since}.\n\nUtilisée par : {used_by}\n\nCette réparation disparaît dès qu'elle est de nouveau disponible."
-    },
-    "automations_replaced": {
-      "title": "{title} n'est plus nécessaire",
-      "description": "Le module Automations de System Hub trouve désormais lui-même les automatisations en échec et les entités liées indisponibles, avec les réglages de **{title}** repris.\n\nSupprimez **{title}** dans Paramètres → Appareils et services, puis dans le Marketplace. Cette réparation disparaît une fois l'intégration supprimée."
     }
   },
   "selector": {

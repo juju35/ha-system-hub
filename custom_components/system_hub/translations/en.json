@@ -1469,10 +1469,6 @@
     "linked_unavailable": {
       "title": "{name} is unavailable",
       "description": "{entity_link} (`{entity_id}`) has been unavailable since {unavailable_since}.\n\nUsed by: {used_by}\n\nThis issue goes away once it is available again."
-    },
-    "automations_replaced": {
-      "title": "{title} is no longer needed",
-      "description": "The Automations module of System Hub now finds the failed automations and the unavailable linked entities itself, with the settings of **{title}** taken over.\n\nRemove **{title}** in Settings → Devices & services, then in the Marketplace. This issue goes away once it is removed."
     }
   },
   "selector": {

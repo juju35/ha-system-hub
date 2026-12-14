@@ -1469,10 +1469,6 @@
     "linked_unavailable": {
       "title": "{name} ir nepieejama",
       "description": "{entity_link} (`{entity_id}`) ir nepieejama kopš {unavailable_since}.\n\nIzmanto: {used_by}\n\nŠis labojums pazūd, kad tā atkal ir pieejama."
-    },
-    "automations_replaced": {
-      "title": "{title} vairs nav vajadzīga",
-      "description": "System Hub modulis Automations tagad pats atrod neizdevušās automatizācijas un nepieejamās saistītās entītijas, pārņemot **{title}** iestatījumus.\n\nNoņemiet **{title}** sadaļā Iestatījumi → Ierīces un pakalpojumi, pēc tam Marketplace. Šis labojums pazūd pēc noņemšanas."
     }
   },
   "selector": {

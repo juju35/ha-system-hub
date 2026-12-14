@@ -1469,10 +1469,6 @@
     "linked_unavailable": {
       "title": "{name} is onbeschikbaar",
       "description": "{entity_link} (`{entity_id}`) is onbeschikbaar sinds {unavailable_since}.\n\nGebruikt door: {used_by}\n\nDeze reparatie verdwijnt zodra ze weer beschikbaar is."
-    },
-    "automations_replaced": {
-      "title": "{title} is niet meer nodig",
-      "description": "De module Automations van System Hub vindt mislukte automatiseringen en onbeschikbare gekoppelde entiteiten nu zelf, met de overgenomen instellingen van **{title}**.\n\nVerwijder **{title}** in Instellingen → Apparaten en diensten, daarna in de Marketplace. Deze reparatie verdwijnt na het verwijderen."
     }
   },
   "selector": {

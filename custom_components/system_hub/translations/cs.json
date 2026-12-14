@@ -1469,10 +1469,6 @@
     "linked_unavailable": {
       "title": "{name} je nedostupná",
       "description": "{entity_link} (`{entity_id}`) je nedostupná od {unavailable_since}.\n\nPoužívá: {used_by}\n\nTato oprava zmizí, když bude znovu dostupná."
-    },
-    "automations_replaced": {
-      "title": "{title} už není potřeba",
-      "description": "Modul Automations v System Hub nyní sám nachází neúspěšné automatizace a nedostupné propojené entity, s převzatým nastavením **{title}**.\n\nOdstraňte **{title}** v Nastavení → Zařízení a služby a poté v Marketplace. Tato oprava po odstranění zmizí."
     }
   },
   "selector": {

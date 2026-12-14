@@ -1469,10 +1469,6 @@
     "linked_unavailable": {
       "title": "{name} недоступен",
       "description": "{entity_link} (`{entity_id}`) недоступен с {unavailable_since}.\n\nИспользуется: {used_by}\n\nЭто исправление исчезнет, когда объект снова станет доступен."
-    },
-    "automations_replaced": {
-      "title": "{title} больше не нужна",
-      "description": "Модуль Automations в System Hub теперь сам находит неудачные автоматизации и недоступные связанные объекты, с перенесёнными настройками **{title}**.\n\nУдалите **{title}** в Настройки → Устройства и службы, затем в Marketplace. Это исправление исчезнет после удаления."
     }
   },
   "selector": {

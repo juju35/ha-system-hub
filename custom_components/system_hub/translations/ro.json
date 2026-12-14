@@ -1469,10 +1469,6 @@
     "linked_unavailable": {
       "title": "{name} este indisponibilă",
       "description": "{entity_link} (`{entity_id}`) este indisponibilă din {unavailable_since}.\n\nFolosită de: {used_by}\n\nAceastă reparație dispare când este din nou disponibilă."
-    },
-    "automations_replaced": {
-      "title": "{title} nu mai este necesară",
-      "description": "Modulul Automations din System Hub găsește acum singur automatizările eșuate și entitățile legate indisponibile, cu setările lui **{title}** preluate.\n\nEliminați **{title}** din Setări → Dispozitive și servicii, apoi din Marketplace. Această reparație dispare după eliminare."
     }
   },
   "selector": {

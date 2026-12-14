@@ -34,7 +34,6 @@ from . import maintenance as maintenance_module
 from . import report as report_module
 from .admin import admin_only
 from .automations.settings import Settings as AutomationSettings
-from .automations.takeover import async_check_replaced as async_check_automations_replaced
 from .automations.takeover import async_take_over as async_take_over_automations
 from .automations.tracker import AutomationTracker
 from .automations.tracker import async_clear_issues as async_clear_automation_issues
@@ -564,7 +563,6 @@ async def _async_setup_rest(
         entry.async_on_unload(data.automations.async_stop)
     else:
         async_clear_automation_issues(hass)
-    async_check_automations_replaced(hass, data.automations is not None)
     data.silent_on = MODULE_SILENT in modules
     data.orphans_options = module_options(entry, MODULE_ORPHANS)
     data.report_unsub = report_module.async_schedule(hass, data, entry.options.get(report_module.CONF_REPORT))

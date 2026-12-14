@@ -1469,10 +1469,6 @@
     "linked_unavailable": {
       "title": "{name} је недоступан",
       "description": "{entity_link} (`{entity_id}`) је недоступан од {unavailable_since}.\n\nКористи га: {used_by}\n\nОва поправка нестаје када поново буде доступан."
-    },
-    "automations_replaced": {
-      "title": "{title} више није потребна",
-      "description": "Модул Automations у System Hub-у сада сам проналази неуспеле аутоматизације и недоступне повезане ентитете, уз преузета подешавања **{title}**.\n\nУклоните **{title}** у Подешавања → Уређаји и услуге, затим у Marketplace-у. Ова поправка нестаје после уклањања."
     }
   },
   "selector": {

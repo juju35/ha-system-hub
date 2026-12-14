@@ -1469,10 +1469,6 @@
     "linked_unavailable": {
       "title": "{name} jest niedostępna",
       "description": "{entity_link} (`{entity_id}`) jest niedostępna od {unavailable_since}.\n\nUżywana przez: {used_by}\n\nTa naprawa znika, gdy znów jest dostępna."
-    },
-    "automations_replaced": {
-      "title": "{title} nie jest już potrzebna",
-      "description": "Moduł Automations w System Hub sam znajduje teraz nieudane automatyzacje i niedostępne powiązane encje, z przejętymi ustawieniami **{title}**.\n\nUsuń **{title}** w Ustawienia → Urządzenia i usługi, a potem w Marketplace. Ta naprawa znika po usunięciu."
     }
   },
   "selector": {

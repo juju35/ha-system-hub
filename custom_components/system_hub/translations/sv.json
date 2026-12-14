@@ -1469,10 +1469,6 @@
     "linked_unavailable": {
       "title": "{name} är otillgänglig",
       "description": "{entity_link} (`{entity_id}`) har varit otillgänglig sedan {unavailable_since}.\n\nAnvänds av: {used_by}\n\nDenna reparation försvinner när den åter är tillgänglig."
-    },
-    "automations_replaced": {
-      "title": "{title} behövs inte längre",
-      "description": "Modulen Automations i System Hub hittar nu själv misslyckade automatiseringar och otillgängliga länkade entiteter, med inställningarna från **{title}** övertagna.\n\nTa bort **{title}** under Inställningar → Enheter och tjänster och sedan i Marketplace. Denna reparation försvinner när den tagits bort."
     }
   },
   "selector": {

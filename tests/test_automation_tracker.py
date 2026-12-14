@@ -369,9 +369,8 @@ async def test_former_settings_taken_over(hass: HomeAssistant) -> None:
         "unavailable_threshold_minutes": 30,
         "repairs_failed": True,
     }
-    # Still set up: a Repairs issue says it can go
-    issue = ir.async_get(hass).async_get_issue(DOMAIN, "automations_replaced")
-    assert issue is not None and issue.translation_placeholders == {"title": "Former"}
+    # Nothing asks to remove it
+    assert not [i for d, i in ir.async_get(hass).issues if d == DOMAIN]
 
 
 def test_logbook_lines() -> None:

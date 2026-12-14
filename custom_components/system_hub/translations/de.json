@@ -1469,10 +1469,6 @@
     "linked_unavailable": {
       "title": "{name} ist nicht verfügbar",
       "description": "{entity_link} (`{entity_id}`) ist seit {unavailable_since} nicht verfügbar.\n\nGenutzt von: {used_by}\n\nDiese Reparatur verschwindet, sobald sie wieder verfügbar ist."
-    },
-    "automations_replaced": {
-      "title": "{title} wird nicht mehr benötigt",
-      "description": "Das Automations-Modul von System Hub findet fehlgeschlagene Automationen und nicht verfügbare verknüpfte Entitäten jetzt selbst, mit den übernommenen Einstellungen von **{title}**.\n\nEntfernen Sie **{title}** unter Einstellungen → Geräte & Dienste und danach im Marketplace. Diese Reparatur verschwindet nach dem Entfernen."
     }
   },
   "selector": {

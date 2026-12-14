@@ -1469,10 +1469,6 @@
     "linked_unavailable": {
       "title": "{name} está indisponível",
       "description": "{entity_link} (`{entity_id}`) está indisponível desde {unavailable_since}.\n\nUsada por: {used_by}\n\nEsta reparação desaparece quando volta a estar disponível."
-    },
-    "automations_replaced": {
-      "title": "{title} já não é necessária",
-      "description": "O módulo Automations do System Hub encontra agora sozinho as automações falhadas e as entidades ligadas indisponíveis, com as definições de **{title}** retomadas.\n\nRemova **{title}** em Definições → Dispositivos e serviços e depois no Marketplace. Esta reparação desaparece depois de removida."
     }
   },
   "selector": {

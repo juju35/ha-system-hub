@@ -1,5 +1,4 @@
-"""The settings of the integration the Automations module used to read, taken over once; and the Repairs issue that
-says it is no longer needed while it is still set up.
+"""The settings of the integration the Automations module used to read, taken over once.
 
 Taken over only for what the module doesn't set yet. Its ignored entities join the module's ignored entities; its
 per-automation exclusions ({automation: [lists]}) become the two lists of automations left out.
@@ -10,9 +9,7 @@ from __future__ import annotations
 from typing import Any, Final
 
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import issue_registry as ir
 
-from ..const import DOMAIN
 from . import CONF_EXCLUDE_ENTITIES, _values
 from .settings import (
     CONF_CONDITIONAL,
@@ -30,7 +27,6 @@ from .settings import (
 )
 
 FORMER_DOMAIN: Final = "automation_monitor"
-ISSUE_REPLACED: Final = "automations_replaced"
 # Its option → the module's, for those kept as they are
 _SAME: Final = (
     CONF_UNAVAILABLE_MINUTES,
@@ -83,22 +79,3 @@ def async_take_over(hass: HomeAssistant, current: dict[str, Any]) -> dict[str, A
         elif key not in merged:
             merged[key] = value
     return merged if merged != current else None
-
-
-@callback
-def async_check_replaced(hass: HomeAssistant, module_on: bool) -> None:
-    """While the module is on and the former integration is still set up, say it can be removed."""
-    entries = _former(hass) if module_on else []
-    if not entries:
-        ir.async_delete_issue(hass, DOMAIN, ISSUE_REPLACED)
-        return
-    ir.async_create_issue(
-        hass,
-        DOMAIN,
-        ISSUE_REPLACED,
-        is_fixable=False,
-        is_persistent=False,
-        severity=ir.IssueSeverity.WARNING,
-        translation_key=ISSUE_REPLACED,
-        translation_placeholders={"title": entries[0].title or FORMER_DOMAIN},
-    )

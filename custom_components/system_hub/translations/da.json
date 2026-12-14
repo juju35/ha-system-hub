@@ -1469,10 +1469,6 @@
     "linked_unavailable": {
       "title": "{name} er utilgængelig",
       "description": "{entity_link} (`{entity_id}`) har været utilgængelig siden {unavailable_since}.\n\nBrugt af: {used_by}\n\nDenne reparation forsvinder, når den igen er tilgængelig."
-    },
-    "automations_replaced": {
-      "title": "{title} er ikke længere nødvendig",
-      "description": "Automations-modulet i System Hub finder nu selv mislykkede automatiseringer og utilgængelige tilknyttede enheder, med indstillingerne fra **{title}** overtaget.\n\nFjern **{title}** under Indstillinger → Enheder og tjenester og derefter i Marketplace. Denne reparation forsvinder, når den er fjernet."
     }
   },
   "selector": {
