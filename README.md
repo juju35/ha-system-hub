@@ -789,7 +789,7 @@ For a gone entity or action, one of the same domain with a close name is suggest
 | Leftover | Listed when | Action |
 |---|---|---|
 | Dashboard resource | its file is gone (`/local/…` under `www/`, `/hacsfiles/…` under `www/community/`), or the same file is loaded twice | **Remove the resource** (storage mode) |
-| File of `www/` | no dashboard, resource, theme, automation, script nor YAML file names it; a card folder of `www/community/` that no resource loads counts as one | ticked, **Delete the selection** |
+| File of `www/` | no dashboard, resource, theme, automation, script, YAML file, file of `.storage` (a person's picture, a helper made in the UI) nor other text file of `www/` (a page loading its script) names it; a link is removed, never what it points at; a card folder of `www/community/` that no resource loads counts as one | ticked, **Delete the selection** |
 | Blueprint | no automation or script uses it | **Remove** |
 | Custom integration | installed but nothing sets it up, or refused by Home Assistant (a manifest without a version) | **Ignore** only |
 | Label, area, floor | no entity, device, area or automation carries the label; no device nor entity in the area; no area on the floor | **Remove** |
