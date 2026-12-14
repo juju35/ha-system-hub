@@ -2594,7 +2594,9 @@
         "hs_more_entities": "+{n} więcej na stronie urządzenia",
         "st_group_score": "Wynik grupy: {n} / 100",
         "sc_backup_copy": "Kopia zapasowa",
-        "sc_backup_hint": "kopia starych ustawień zapisana przez aplikację: usuń ją po sprawdzeniu"
+        "sc_backup_hint": "kopia starych ustawień zapisana przez aplikację: usuń ją po sprawdzeniu",
+        "hs_status_ignored": "Ignorowane",
+        "hs_problem_ignored": "Żadna z jego encji nie odpowiada, ale jego integracja jest ignorowana w ustawieniach {cleanup} lub {sentinel} (albo urządzenie w {silent}): nie liczone."
       }
     },
     "battery_type": {

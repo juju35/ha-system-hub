@@ -32,7 +32,7 @@ export var SH_HOUSE_KIND_ICONS = {
   sensor: 'mdi:leak',
   device: 'mdi:chip',
 };
-var SH_HOUSE_TONES = { unreachable: 'bad', battery: 'warn', hub: 'info', ok: '', disabled: '' };
+var SH_HOUSE_TONES = { unreachable: 'bad', battery: 'warn', hub: 'info', ok: '', ignored: '', disabled: '' };
 
 export var SH_HOUSE_METHODS = {
   // "1 device" / "{n} devices": the key's _one string for one
@@ -174,6 +174,7 @@ export var SH_HOUSE_METHODS = {
       unreachable: ['mdi:lan-disconnect', this._hsN('hs_problem_unreachable', d.entities, { since: this._ago(latest) })],
       battery: ['mdi:battery-low', this._t('hs_problem_battery', { n: typeof d.battery === 'number' ? Math.round(d.battery) : '?' })],
       disabled: ['mdi:cancel', this._t('hs_problem_disabled', { by: d.disabled_by || '' })],
+      ignored: ['mdi:eye-off-outline', this._t('hs_problem_ignored', { cleanup: this._tabName('orphans'), sentinel: this._tabName('watchdog'), silent: this._tabName('silent') })],
       hub: ['mdi:hub-outline', this._hsN('hs_problem_hub', d.below.length)],
       ok: ['mdi:check-circle-outline', this._t('hs_problem_ok')],
     };
@@ -231,7 +232,7 @@ export var SH_HOUSE_METHODS = {
 
   _hsLegend() {
     var item = (status, label) => `<span class="hsleg"><span class="hsdot ${status} ${SH_HOUSE_TONES[status]}"><ha-icon icon="mdi:lightbulb-outline"></ha-icon>${status === 'unreachable' ? '<span class="hsbadge bad">×</span>' : status === 'battery' ? '<span class="hsbadge warn">!</span>' : ''}</span>${shEsc(label)}</span>`;
-    return `<div class="hslegend">${['ok', 'hub', 'unreachable', 'battery', 'disabled'].map((s) => item(s, this._t(`hs_status_${s}`))).join('')}</div>`;
+    return `<div class="hslegend">${['ok', 'hub', 'unreachable', 'battery', 'ignored', 'disabled'].map((s) => item(s, this._t(`hs_status_${s}`))).join('')}</div>`;
   },
 
   _hsClick(button, action) {

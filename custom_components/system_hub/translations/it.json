@@ -2594,7 +2594,9 @@
         "hs_more_entities": "+{n} altre nella pagina del dispositivo",
         "st_group_score": "Punteggio del gruppo: {n} / 100",
         "sc_backup_copy": "Copia di backup",
-        "sc_backup_hint": "una copia delle vecchie impostazioni scritta dall’applicazione: eliminala dopo il controllo"
+        "sc_backup_hint": "una copia delle vecchie impostazioni scritta dall’applicazione: eliminala dopo il controllo",
+        "hs_status_ignored": "Ignorato",
+        "hs_problem_ignored": "Nessuna delle sue entità risponde, ma la sua integrazione è ignorata nelle impostazioni di {cleanup} o {sentinel} (o il dispositivo in {silent}): non conteggiato."
       }
     },
     "battery_type": {

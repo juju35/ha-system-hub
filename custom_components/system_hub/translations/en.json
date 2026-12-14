@@ -2594,7 +2594,9 @@
         "hs_more_entities": "+{n} more in the device page",
         "st_group_score": "Group score: {n} / 100",
         "sc_backup_copy": "Backup copy",
-        "sc_backup_hint": "a copy the application wrote of its old settings: delete it once checked"
+        "sc_backup_hint": "a copy the application wrote of its old settings: delete it once checked",
+        "hs_status_ignored": "Ignored",
+        "hs_problem_ignored": "None of its entities answers, but its integration is ignored in the {cleanup} or {sentinel} settings (or the device in {silent}): not counted."
       }
     },
     "battery_type": {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.39.1 - 2026-12-14
+
+### Fixes
+- **Devices → House**: a device whose integration is ignored in the Cleanup or Sentinel settings (or its entry in the Sentinel's, or the device in Silent devices) is no longer counted as unreachable: it is drawn apart (*Ignored*, dashed grey) and its dialog says why; the integrations and entities Batteries ignores (the phones, by default) no longer make a device's battery low.
+
 ## 3.39.0 - 2026-12-14
 
 ### Features

@@ -2594,7 +2594,9 @@
         "hs_more_entities": "+{n} meer op de apparaatpagina",
         "st_group_score": "Groepsscore: {n} / 100",
         "sc_backup_copy": "Back-upkopie",
-        "sc_backup_hint": "een kopie van de oude instellingen die de toepassing schreef: verwijder hem na controle"
+        "sc_backup_hint": "een kopie van de oude instellingen die de toepassing schreef: verwijder hem na controle",
+        "hs_status_ignored": "Genegeerd",
+        "hs_problem_ignored": "Geen van zijn entiteiten antwoordt, maar zijn integratie wordt genegeerd in de instellingen van {cleanup} of {sentinel} (of het apparaat bij {silent}): niet geteld."
       }
     },
     "battery_type": {

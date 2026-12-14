@@ -2594,7 +2594,9 @@
         "hs_more_entities": "+{n} več na strani naprave",
         "st_group_score": "Ocena skupine: {n} / 100",
         "sc_backup_copy": "Varnostna kopija",
-        "sc_backup_hint": "kopija starih nastavitev, ki jo je zapisala aplikacija: po preverjanju jo izbriši"
+        "sc_backup_hint": "kopija starih nastavitev, ki jo je zapisala aplikacija: po preverjanju jo izbriši",
+        "hs_status_ignored": "Prezrta",
+        "hs_problem_ignored": "Nobena od njenih entitet ne odgovarja, a je njena integracija prezrta v nastavitvah {cleanup} ali {sentinel} (ali naprava v {silent}): ne šteje se."
       }
     },
     "battery_type": {

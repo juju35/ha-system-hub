@@ -2594,7 +2594,9 @@
         "hs_more_entities": "+{n} flere på enhedssiden",
         "st_group_score": "Gruppens score: {n} / 100",
         "sc_backup_copy": "Sikkerhedskopi",
-        "sc_backup_hint": "en kopi af de gamle indstillinger, som programmet skrev: slet den efter kontrol"
+        "sc_backup_hint": "en kopi af de gamle indstillinger, som programmet skrev: slet den efter kontrol",
+        "hs_status_ignored": "Ignoreret",
+        "hs_problem_ignored": "Ingen af dens entiteter svarer, men dens integration ignoreres i indstillingerne for {cleanup} eller {sentinel} (eller enheden under {silent}): tælles ikke."
       }
     },
     "battery_type": {

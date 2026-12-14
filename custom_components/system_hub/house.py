@@ -23,6 +23,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 
+from .const import DOMAIN, MODULE_BATTERIES, MODULE_ORPHANS, MODULE_SILENT, MODULE_WATCHDOG
 from .orphans.references import (
     _ref,
     async_dashboards,
@@ -84,10 +85,40 @@ def _kind(entries: list[er.RegistryEntry], hass: HomeAssistant) -> str:
     return "device"
 
 
-def _battery(entries: list[er.RegistryEntry], hass: HomeAssistant) -> tuple[bool, float | None]:
+def _ignored(hass: HomeAssistant) -> dict[str, set[str]]:
+    """What System Hub's own settings ignore, read from its entry: the integrations and entries whose unavailability
+    is not a problem (Cleanup's and the Sentinel's ignored integrations, the Sentinel's ignored entries, the silent
+    devices ignored), and the integrations and entities whose batteries are not followed (Batteries')."""
+    found: dict[str, set[str]] = {
+        key: set() for key in ("domains", "entries", "devices", "battery_domains", "battery_entities")
+    }
+    entry = next(iter(hass.config_entries.async_entries(DOMAIN)), None)
+    if entry is None:
+        return found
+    options = entry.options
+
+    def part(module: str) -> dict[str, Any]:
+        value = options.get(module)
+        return value if isinstance(value, dict) else {}
+
+    found["domains"] |= {str(d) for d in part(MODULE_ORPHANS).get("ignored_integrations") or []}
+    found["domains"] |= {str(d) for d in part(MODULE_WATCHDOG).get("ignored_integrations") or []}
+    found["entries"] |= {str(e) for e in part(MODULE_WATCHDOG).get("ignored_entries") or []}
+    found["devices"] |= {str(d) for d in part(MODULE_SILENT).get("ignored_devices") or []}
+    batteries = part(MODULE_BATTERIES)
+    found["battery_domains"] |= {str(d) for d in batteries.get("ignored_integrations", ["mobile_app"]) or []}
+    found["battery_entities"] |= {str(e) for e in batteries.get("ignored_entities") or []}
+    return found
+
+
+def _battery(
+    entries: list[er.RegistryEntry], hass: HomeAssistant, ignored: frozenset[str] = frozenset()
+) -> tuple[bool, float | None]:
     level: float | None = None
     low = False
     for entry in entries:
+        if entry.entity_id in ignored:
+            continue
         state = hass.states.get(entry.entity_id)
         if state is None:
             continue
@@ -111,6 +142,7 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
     entities = er.async_get(hass)
     every = all_devices(devices)
     parents = {d.via_device_id for d in every if d.via_device_id}
+    ignored = _ignored(hass)
     found = []
     for device in every:
         if getattr(device, "entry_type", None) == dr.DeviceEntryType.SERVICE:
@@ -120,14 +152,24 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
         states = [hass.states.get(e.entity_id) for e in enabled]
         states = [s for s in states if s is not None]
         unreachable = bool(states) and all(s.state == STATE_UNAVAILABLE for s in states)
-        low, level = _battery(enabled, hass)
         entry_ids = (
             [device.config_entry_id] if getattr(device, "config_entry_id", None) else list(device.config_entries)
         )
         entry = hass.config_entries.async_get_entry(entry_ids[0]) if entry_ids else None
+        domains = {e.domain for e in (hass.config_entries.async_get_entry(i) for i in entry_ids) if e is not None}
+        low, level = _battery(enabled, hass, frozenset(ignored["battery_entities"]))
+        if domains & ignored["battery_domains"]:
+            low = False
+        # Unreachable, but System Hub is told to leave its integration, its entry or the device itself alone (the
+        # Cleanup's or the Sentinel's ignored integrations, a silent device ignored): drawn apart, not counted
+        quiet = bool(
+            domains & ignored["domains"] or set(entry_ids) & ignored["entries"] or device.id in ignored["devices"]
+        )
         status = (
             "disabled"
             if device.disabled_by is not None
+            else "ignored"
+            if unreachable and quiet
             else "unreachable"
             if unreachable
             else "battery"
@@ -172,7 +214,7 @@ def async_house(hass: HomeAssistant) -> dict[str, Any]:
     for items in by_area.values():
         items.sort(
             key=lambda d: (
-                {"unreachable": 0, "battery": 1, "hub": 2, "ok": 3, "disabled": 4}[d["status"]],
+                {"unreachable": 0, "battery": 1, "hub": 2, "ok": 3, "ignored": 4, "disabled": 5}[d["status"]],
                 d["name"].casefold(),
             )
         )
@@ -203,6 +245,7 @@ def async_house(hass: HomeAssistant) -> dict[str, Any]:
         "hubs": sum(1 for d in devices if d["hub"]),
         "unreachable": sum(1 for d in devices if d["status"] == "unreachable"),
         "battery": sum(1 for d in devices if d["status"] == "battery"),
+        "ignored": sum(1 for d in devices if d["status"] == "ignored"),
         "no_area": len(no_area),
     }
     return {"floors": result_floors, "loose": loose, "no_area": no_area, "counts": counts}
