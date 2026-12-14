@@ -592,6 +592,8 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         "host": host_module.async_state(hass),
         # What Home Assistant could not load or set up: automations, scripts, integrations
         "configuration": config_health.async_state(hass),
+        # Devices → House: read on demand (system_hub/house); always there
+        "house": True,
     }
     if data.startup is not None:
         result["startup"] = data.startup.state()

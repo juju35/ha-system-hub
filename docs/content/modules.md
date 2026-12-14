@@ -54,6 +54,7 @@ The setup ticks every module that can run on your installation. You can keep the
 | **Silent devices** | Zigbee, Z-Wave, Matter, ESPHome, Bluetooth devices not heard from, with network maps and their firmware | with a radio integration |
 | **Batteries** | Low batteries notified twice a day, replacement forecast, spares to buy | on |
 | **Cleanup** | Entities and devices left behind, removed or ignored in bulk; automations and dashboards pointing at something gone | on |
+| **House** | The home floor by floor, each device by its state; what a device connects through, what uses it and what depends on it | always |
 
 > [!TIP]
 > Change your mind any time in the panel's **Settings** tab: a module turned off keeps its settings, so turning it back on picks up where it left off.

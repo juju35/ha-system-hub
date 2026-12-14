@@ -754,7 +754,7 @@ export class SystemHubPanel extends HTMLElement {
     if (!this._state) return [];
     if (!this._state.loaded) return ['system', 'settings'];
     var modules = this._state.modules || [];
-    var shown = shGroupTabs([...(this._state.tabs || []), ...(this._state.configuration ? ['configuration'] : [])]).filter((t) => t === 'status' || t === 'system' || t === 'configuration' || modules.includes(t));
+    var shown = shGroupTabs([...(this._state.tabs || []), ...(this._state.configuration ? ['configuration'] : []), ...(this._state.house ? ['house'] : [])]).filter((t) => ['status', 'system', 'configuration', 'house'].includes(t) || modules.includes(t));
     // A module whose sections are sub-tabs: its sub-tabs in its place; Host health right after Resources, with the
     // Supervisor only
     return [...shown.flatMap((t) => SH_SUBTABS[t] || (t === 'system' && this._state.host ? ['system', 'system_host'] : [t])), 'settings'];
@@ -981,6 +981,9 @@ export class SystemHubPanel extends HTMLElement {
       if (ev.target.dataset?.draft === 'au_why' && this._in) delete this._in.au_why;
       if (ev.target.dataset?.draft === 'au_dry' && this._in) delete this._in.au_dry;
       if (ev.target.dataset?.draft?.startsWith('au_')) this._render();
+      // House: the search narrows the plan and the list; a device with no area put away at once
+      if (ev.target.dataset?.draft === 'hs_q') this._render();
+      if (ev.target.dataset?.draft === 'hs_area') this._hsArea(ev.target);
     });
     this._attachFold();
   }
@@ -1166,6 +1169,7 @@ export class SystemHubPanel extends HTMLElement {
       database: () => this._database(),
       system_host: () => this._hostHealth(),
       configuration: () => this._configHealth(),
+      house: () => this._house(),
       security: () => this._security('security'),
       security_accounts: () => this._security('security_accounts'),
       security_system: () => this._security('security_system'),
@@ -3779,6 +3783,7 @@ export class SystemHubPanel extends HTMLElement {
     if (!button || button.disabled) return;
     var action = button.dataset.action;
     if (/^(mt|rf|ai|fw|rp|su|os|hh|ch|au)_/.test(action) && this._inClick(button, action) !== false) return;
+    if (action.startsWith('hs_') && this._hsClick(button, action) !== false) return;
     if ((action.startsWith('cfg_') || action.startsWith('open_settings') || action === 'set_view') && this._cfgClick(button)) return;
     if (action.startsWith('pk_') || action === 'pg_remove') return this._pkClick(button, action);
     if (action.startsWith('sc_')) {

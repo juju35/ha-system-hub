@@ -12,6 +12,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 
 from . import alerts as alerts_module
+from . import house
 from . import maintenance as maintenance_module
 from . import report as report_module
 from .automations import insights as automation_insights
@@ -265,6 +266,22 @@ def ws_automation_audit(hass: HomeAssistant, connection: websocket_api.ActiveCon
         _not_on(connection, msg, MODULE_AUTOMATIONS)
         return
     connection.send_result(msg["id"], {"items": automation_insights.async_audit(hass)})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/house"})
+@callback
+def ws_house(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The home floor by floor, room by room, each device with what it is and how it does (Devices → House)."""
+    connection.send_result(msg["id"], house.async_house(hass))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/house_device", vol.Required("device_id"): str})
+@websocket_api.async_response
+async def ws_house_device(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """A device: how it connects, what uses it and what depends on it."""
+    await _answer(connection, msg, house.async_device(hass, msg["device_id"]))
 
 
 @websocket_api.require_admin
@@ -526,6 +543,8 @@ COMMANDS = (
     ws_automation_why,
     ws_automation_dry_run,
     ws_automation_audit,
+    ws_house,
+    ws_house_device,
     ws_firmware,
     ws_maintenance,
 )
