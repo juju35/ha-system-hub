@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.39.2 - 2026-12-14
+
+### Fixes
+- **Security**: a credential in clear is named by its path (`mqtt.password`), so that two keys alike in one file are told apart and ignoring one no longer hides the other; an ignore saved by 3.39.0 still applies to a key alone in its file. Only `backup` / `bak`, or `old` / `orig` at the end of a name, mark a *Backup copy* (`old_automations.yaml` is a live file).
+- **Security card**: an acknowledgement that fails is said above the rows instead of passing unseen.
+- **Devices → House**: an entity down is dated by Cleanup's record, restarts included, rather than by the start; a device whose room is only deduced from its entities gets **Put away** in its dialog too.
+
 ## 3.39.1 - 2026-12-14
 
 ### Fixes

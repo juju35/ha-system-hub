@@ -181,7 +181,7 @@
           "token_unused_days": "Dugotrajni token nekorišćen toliko dana se označava.",
           "ignored_ips": "Njihove odbijene prijave se označavaju kao ignorisane, bez obaveštenja.",
           "allowed_addons": "Dodaci koji smeju da rade sa isključenim zaštićenim režimom (na primer SSH terminal): i dalje na spisku, ali više nisu problem.",
-          "ignored_clear": "Kao datoteka:ključ (Zanemari na kartici Bezbednost dodaje jedan): i dalje navedeni, više nisu problem.",
+          "ignored_clear": "Kao datoteka:putanja (Zanemari na kartici Bezbednost dodaje jedan): i dalje navedeni, više nisu problem.",
           "track_bans": "Adrese koje je Home Assistant blokirao (ip_bans.yaml): navedene u Prijavama i računate kao problem 24 h. Isključeno: blokade se ne beleže niti prikazuju.",
           "outbound": "Hostovi koje Home Assistant Core kontaktira, po integraciji; novi se označava. Isključeno: ništa se ne presreće, bez troška.",
           "certificate_days": "Sertifikat koji ističe za toliko dana treba pratiti; istekao je problem."
