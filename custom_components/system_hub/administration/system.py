@@ -17,6 +17,7 @@ import asyncio
 import os
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Final
 
 import voluptuous as vol
@@ -183,9 +184,14 @@ async def user_language(hass: HomeAssistant, call: ServiceCall) -> None:
     users = [await _user(hass, u) for u in call.data["user_id"]]
     for user in users:
         store = await async_user_store(hass, user.id)
-        locale = store.data.get("language")
-        locale = dict(locale) if isinstance(locale, dict) else {}
-        await store.async_set_item("language", {**locale, "language": call.data["language"]})
+        data = store[1] if isinstance(store, tuple) else store.data  # a (store, data) pair before 2025.1
+        locale = data.get("language")
+        locale = {**(locale if isinstance(locale, dict) else {}), "language": call.data["language"]}
+        if isinstance(store, tuple):
+            data["language"] = locale
+            await store[0].async_save(data)
+        else:
+            await store.async_set_item("language", locale)
 
 
 async def user_sign_out(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
@@ -249,11 +255,10 @@ def _stored(hass: HomeAssistant, command: str) -> Any:
 
 
 def _lovelace(hass: HomeAssistant) -> Any:
-    from homeassistant.components.lovelace.const import LOVELACE_DATA
-
-    if (data := hass.data.get(LOVELACE_DATA)) is None:
+    """What the dashboards keep: `dashboards` and `resources` (a plain dict before Home Assistant 2025.1)."""
+    if (data := hass.data.get("lovelace")) is None:
         raise unsupported("lovelace")
-    return data
+    return SimpleNamespace(**data) if isinstance(data, dict) else data
 
 
 def _dashboard_item(hass: HomeAssistant, url_path: str) -> dict[str, Any]:
@@ -423,7 +428,7 @@ def _statistic(row: dict[str, Any]) -> dict[str, Any]:
     for key in ("mean", "min", "max", "sum", "state"):
         if key in row:
             data[key] = float(row[key])
-    if "last_reset" in row and row["last_reset"]:
+    if row.get("last_reset"):
         data["last_reset"] = dt_util.as_utc(dt_util.parse_datetime(str(row["last_reset"])))
     return data
 
@@ -631,9 +636,7 @@ ACTIONS: Final[dict[str, Action]] = {
         dashboard_update,
     ),
     "dashboard_delete": Action(vol.Schema({vol.Required("url_path"): TEXTS}), dashboard_delete),
-    "dashboard_get": Action(
-        vol.Schema({vol.Optional("url_path"): cv.string}), dashboard_get, SupportsResponse.ONLY
-    ),
+    "dashboard_get": Action(vol.Schema({vol.Optional("url_path"): cv.string}), dashboard_get, SupportsResponse.ONLY),
     "dashboard_save": Action(
         vol.Schema({vol.Optional("url_path"): cv.string, vol.Required("config"): dict}), dashboard_save
     ),

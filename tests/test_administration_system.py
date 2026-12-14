@@ -67,7 +67,8 @@ async def test_users_and_sessions(hass: HomeAssistant, hub, hass_admin_user) -> 
     await _call(hass, "user_language", {"user_id": [user.id], "language": "fr"})
     from homeassistant.components.frontend.storage import async_user_store
 
-    assert (await async_user_store(hass, user.id)).data["language"]["language"] == "fr"
+    store = await async_user_store(hass, user.id)
+    assert (store[1] if isinstance(store, tuple) else store.data)["language"]["language"] == "fr"
     with pytest.raises(ServiceValidationError) as err:
         await _call(hass, "user_update", {"user_id": "nobody", "name": "X"})
     assert err.value.translation_key == "admin_unknown_user"
@@ -75,7 +76,9 @@ async def test_users_and_sessions(hass: HomeAssistant, hub, hass_admin_user) -> 
 
 async def test_dashboards_and_resources(hass: HomeAssistant, hub) -> None:
     assert await async_setup_component(hass, "lovelace", {})
-    made = await _call(hass, "dashboard_create", {"url_path": "test-board", "title": "Test", "config": {"views": []}}, True)
+    made = await _call(
+        hass, "dashboard_create", {"url_path": "test-board", "title": "Test", "config": {"views": []}}, True
+    )
     assert made["url_path"] == "test-board"
     assert (await _call(hass, "dashboard_get", {"url_path": "test-board"}, True))["config"] == {"views": []}
     await _call(hass, "dashboard_save", {"url_path": "test-board", "config": {"views": [{"title": "A"}]}})
@@ -128,7 +131,8 @@ async def test_unavailable(hass: HomeAssistant, hub) -> None:
     assert err.value.translation_key == "admin_unsupported"
     with pytest.raises(ServiceValidationError):
         await _call(hass, "assist_preferred", {"pipeline_id": "x"})
-    assert await async_setup_component(hass, "labs", {})
+    if not await async_setup_component(hass, "labs", {}):
+        return  # no Labs before Home Assistant 2025.12
     with pytest.raises(ServiceValidationError) as err:
         await _call(hass, "labs_set", {"preview_feature": "kitchen.sink", "enabled": True})
     assert err.value.translation_key == "admin_unknown_preview_feature"
