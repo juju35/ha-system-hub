@@ -340,6 +340,105 @@ export var SH_INSIGHTS_METHODS = {
     return `<div class="tiles">${tiles.join('')}</div>${actions}${supervisor}${hostCard}${this._haDialog()}`;
   },
 
+  // ── Automations: why, dry run, audit ──
+  // Why an automation did not run (its traces over a period), what one would do now (nothing run), and what is
+  // written wrong in all of them. Each card reads on demand.
+  _auInsights() {
+    var states = Object.values(this._hass?.states || {});
+    var autos = states.filter((s) => s.entity_id.startsWith('automation.')).sort((a, b) => String(a.attributes.friendly_name || a.entity_id).localeCompare(String(b.attributes.friendly_name || b.entity_id)));
+    var runnable = [...autos, ...states.filter((s) => s.entity_id.startsWith('script.'))];
+    var name = (s) => s.attributes.friendly_name || s.entity_id;
+    var options = (list, chosen) => list.map((s) => `<option value="${shEsc(s.entity_id)}"${s.entity_id === chosen ? ' selected' : ''}>${shEsc(name(s))}</option>`).join('');
+    var whyPick = this._draft.au_why || autos[0]?.entity_id || '';
+    var hours = this._draft.au_hours || '24';
+    var why = this._in?.au_why;
+    var whyRows = '';
+    if (why?.error) whyRows = this._inRow('mdi:alert-outline', shEsc(this._t('failed', { error: why.error })), '', 'warn');
+    else if (why?.data) {
+      var w = why.data;
+      var endings = { finished: ['mdi:check-circle-outline', 'good'], failed_conditions: ['mdi:filter-off-outline', 'bad'], failed_single: ['mdi:lock-clock', 'warn'], failed_max_runs: ['mdi:lock-clock', 'warn'], error: ['mdi:alert-circle-outline', 'bad'], aborted: ['mdi:stop-circle-outline', 'warn'] };
+      var rows = [];
+      if (!w.enabled) rows.push(this._inRow('mdi:power', shEsc(this._t('au_off')), shEsc(this._t('au_off_hint')), 'bad', this._inPill(this._t('au_blocking'), 'bad')));
+      if (!w.runs) rows.push(this._inRow('mdi:timer-sand', shEsc(this._t('au_no_run', { n: w.hours })), shEsc(this._t(w.traced ? 'au_no_run_hint' : 'au_no_trace')), 'warn'));
+      for (var [ending, count] of Object.entries(w.counts)) {
+        var [icon, tone] = endings[ending] || ['mdi:help-circle-outline', ''];
+        var blocked = ending === 'failed_conditions' ? w.blocked[0]?.condition : null;
+        var detail = blocked
+          ? this._t('au_condition_read', { path: blocked.path.replace(/^condition\/(\d+).*$/, (_m, i) => `#${Number(i) + 1}`), entity: blocked.entity_id || '', read: blocked.state ?? '—', wanted: blocked.wanted_state ?? '—' })
+          : ending === 'failed_single'
+            ? this._t('au_single_hint', { mode: w.mode })
+            : '';
+        rows.push(this._inRow(icon, shEsc(this._t(`au_end_${ending}`) === `au_end_${ending}` ? ending : this._t(`au_end_${ending}`)), shEsc(detail), tone === 'good' ? 'good' : tone, this._inPill(this._t('au_n_times', { n: count }), tone)));
+      }
+      var trace = w.item_id ? this._inLink(`/config/automation/trace/${encodeURIComponent(w.item_id)}`, 'mdi:timeline-text-outline', this._t('au_traces')) : '';
+      whyRows = `${rows.join('')}${trace ? `<div class="actions">${trace}</div>` : ''}`;
+    }
+    var whyCard = this._scList(
+      'mdi:help-circle-outline',
+      this._t('au_why_title'),
+      '',
+      `<div class="actions auform"><select data-draft="au_why" aria-label="${shEsc(this._t('au_pick'))}">${options(autos, whyPick)}</select>
+        <select data-draft="au_hours" aria-label="${shEsc(this._t('au_period'))}">${['24', '72', '168'].map((h) => `<option value="${h}"${h === hours ? ' selected' : ''}>${shEsc(this._t(`au_period_${h}`))}</option>`).join('')}</select>
+        ${this._button('au_why', 'mdi:magnify', this._t('au_explain'), { quiet: true, busy: why?.busy, disabled: !whyPick })}</div>${whyRows}`,
+      shEsc(this._t('au_why_note')),
+    );
+    var dryPick = this._draft.au_dry || runnable[0]?.entity_id || '';
+    var dry = this._in?.au_dry;
+    var dryRows = '';
+    if (dry?.error) dryRows = this._inRow('mdi:alert-outline', shEsc(this._t('failed', { error: dry.error })), '', 'warn');
+    else if (dry?.data) {
+      var r = dry.data;
+      var conds = r.conditions.map((c) =>
+        this._inRow(
+          c.passed === false ? 'mdi:close-circle-outline' : c.passed ? 'mdi:check-circle-outline' : 'mdi:help-circle-outline',
+          shEsc(this._t('au_dry_condition', { n: c.index + 1, kind: c.condition || '' })),
+          shEsc([c.entity_id ? `${c.entity_id}${c.read != null ? ` = ${c.read}` : ''}` : '', c.error || ''].filter(Boolean).join(' · ')),
+          c.passed === false ? 'bad' : c.passed ? 'good' : 'warn',
+          this._inPill(this._t(c.passed === false ? 'au_fails' : c.passed ? 'au_passes' : 'au_unknown'), c.passed === false ? 'bad' : c.passed ? 'good' : 'warn'),
+        ),
+      );
+      var steps = r.steps.map((s) => {
+        if (s.kind !== 'action') return this._inRow('mdi:debug-step-over', shEsc(this._t('au_dry_step', { n: s.index + 1, kind: s.kind })), shEsc(this._t(s.skipped ? 'au_not_walked' : 'au_not_action')), '', '');
+        var parts = [this._t(s.entities === 1 ? 'au_n_entities_one' : 'au_n_entities', { n: s.entities }), s.templated ? this._t('au_templated') : '', s.message ? `« ${s.message} »` : '', s.exists === false ? this._t('rf_gone_action') : ''].filter(Boolean);
+        var pillText = 'changes' in s ? (s.changes ? this._t('au_n_changes', { n: s.changes }) : this._t('au_nothing')) : this._t('au_would_call');
+        return this._inRow('mdi:lightning-bolt-outline', `${shEsc(this._t('au_step', { n: s.index + 1 }))} · <code>${shEsc(s.action)}</code>`, shEsc(parts.join(' · ')), s.exists === false ? 'bad' : '', this._inPill(pillText, 'changes' in s && !s.changes ? '' : 'info'));
+      });
+      var verdict = !r.passes ? this._t('au_dry_stops') : r.idempotent ? this._t('au_idempotent') : '';
+      dryRows = `${conds.join('')}${r.passes ? steps.join('') : ''}${verdict ? `<div class="scnote">${shEsc(verdict)}</div>` : ''}`;
+    }
+    var dryCard = this._scList(
+      'mdi:play-circle-outline',
+      this._t('au_dry_title'),
+      '',
+      `<div class="actions auform"><select data-draft="au_dry" aria-label="${shEsc(this._t('au_pick'))}">${options(runnable, dryPick)}</select>
+        ${this._button('au_dry', 'mdi:play-outline', this._t('au_simulate'), { quiet: true, busy: dry?.busy, disabled: !dryPick })}</div>${dryRows}`,
+      shEsc(this._t('au_dry_note')),
+    );
+    this._inLoad('au_audit', { type: 'system_hub/automation_audit' }, 300000, false, 'automations');
+    var audit = this._in?.au_audit?.data?.items;
+    var auditRows = audit
+      ? audit.length
+        ? audit
+            .map((i) =>
+              i.findings
+                .map((f, k) =>
+                  this._inRow(
+                    'mdi:code-braces',
+                    k ? '' : shEsc(i.name),
+                    `<code>${shEsc(f.snippet)}</code> · ${shEsc(this._t(`au_audit_${f.code}`))}`,
+                    f.code === 'is_state_number' ? 'bad' : 'warn',
+                    this._inPill(this._t(f.code === 'is_state_number' ? 'au_never_true' : 'au_warning'), f.code === 'is_state_number' ? 'bad' : 'warn') + (k ? '' : this._inLink(i.edit, 'mdi:pencil-outline', this._t('rf_edit'))),
+                  ),
+                )
+                .join(''),
+            )
+            .join('')
+        : this._inRow('mdi:check-circle-outline', '', shEsc(this._t('au_audit_none')))
+      : this._inRow('', '', this._spinner(this._t('loading')));
+    var auditCard = this._scList('mdi:code-braces', this._t('au_audit_title'), audit ? String(audit.reduce((n, i) => n + i.findings.length, 0)) : '', auditRows);
+    return `${whyCard}${dryCard}${auditCard}`;
+  },
+
   // ── Configuration (Reliability group) ──
   // What Home Assistant could not load or set up: automations and scripts with their error, integrations to sign in
   // again, retrying, failed or not loaded; Reload for those a reload may fix
@@ -817,6 +916,14 @@ export var SH_INSIGHTS_METHODS = {
       case 'rf_view':
         this._rfView = data.view;
         return this._render();
+      case 'au_why': {
+        var picked = this._draft.au_why || Object.keys(this._hass?.states || {}).find((e) => e.startsWith('automation.'));
+        return this._inLoad('au_why', { type: 'system_hub/automation_why', entity_id: picked, hours: Number(this._draft.au_hours || 24) }, 0, true, 'automations');
+      }
+      case 'au_dry': {
+        var runnable = Object.keys(this._hass?.states || {}).filter((e) => e.startsWith('automation.') || e.startsWith('script.')).sort();
+        return this._inLoad('au_dry', { type: 'system_hub/automation_dry_run', entity_id: this._draft.au_dry || runnable[0] }, 0, true, 'automations');
+      }
       case 'ch_reload':
         return call(`ch_reload:${data.entry}`, { domain: 'homeassistant', service: 'reload_config_entry', data: { entry_id: data.entry } }, () => this._load());
       case 'hh_scan':

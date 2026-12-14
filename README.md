@@ -489,6 +489,12 @@ actions:
 
 With [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) installed, the tab also shows what it reports: the automations whose last run failed — error, failed step, failures in a row, **Trace**, **Edit**, **Clear** — and the unavailable entities used by automations, scripts and scenes. **Refresh** rebuilds the list of linked entities. The module has no entities of its own.
 
+Three cards follow, read on demand, nothing ever run:
+
+- **Why didn't it run?**: pick an automation and a period (24 h, 3 or 7 days): its traced runs counted by how they ended (ran to the end, stopped by a condition, skipped while one was running, failed), the condition that stopped them with what it read and what it wanted, and **Traces**. No run at all: turned off, or its triggers never fired (only the last runs are traced).
+- **Dry run**: pick an automation or a script: its conditions tested now, then each step of its actions — the action, the entities it reaches, how many a turn on / off would change, a notification's message rendered; steps that wait, branch or repeat are named, not walked. When nothing would change, it says a second run is idempotent.
+- **Code audit**: the automations and scripts with a mistake that makes them silently do nothing — a state compared with a number without `| float`, `is_state()` given a number (never true), a state trigger or condition given a number where `above` / `below` is meant — each with **Edit**.
+
 | Setting | Description |
 |---|---|
 | Ignored devices | Their unavailable entities and failed automations are left out |
