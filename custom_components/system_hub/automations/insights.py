@@ -26,6 +26,8 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
+from ..orphans.broken import _walk
+
 _LOGGER = logging.getLogger(__name__)
 
 # A state read as text, compared with a number: '{{ states("sensor.x") < 19 }}'
@@ -252,17 +254,6 @@ def _strings(node: Any):
             stack.extend(item)
 
 
-def _dicts(node: Any):
-    stack = [node]
-    while stack:
-        item = stack.pop()
-        if isinstance(item, dict):
-            yield item
-            stack.extend(v for v in item.values() if isinstance(v, (dict, list)))
-        elif isinstance(item, list):
-            stack.extend(v for v in item if isinstance(v, (dict, list)))
-
-
 def audit_config(raw: Any) -> list[dict[str, Any]]:
     """The written mistakes of one configuration: [{code, snippet}]."""
     found: list[dict[str, Any]] = []
@@ -280,7 +271,7 @@ def audit_config(raw: Any) -> list[dict[str, Any]]:
             add("text_vs_number", match.group(0))
         for match in IS_STATE_NUMBER.finditer(text):
             add("is_state_number", match.group(0))
-    for item in _dicts(raw):
+    for item in _walk(raw):
         is_state = item.get("trigger", item.get("platform")) == "state" or item.get("condition") == "state"
         if not is_state:
             continue

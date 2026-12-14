@@ -3,6 +3,7 @@ firmware and maintenance mode (3.21.0). Administrators only, like the rest of th
 
 from __future__ import annotations
 
+from collections.abc import Awaitable
 from typing import Any
 
 import voluptuous as vol
@@ -208,6 +209,16 @@ def ws_leftovers_ignore(hass: HomeAssistant, connection: websocket_api.ActiveCon
     connection.send_result(msg["id"], {"ignored": ignored})
 
 
+async def _answer(connection: websocket_api.ActiveConnection, msg: dict[str, Any], call: Awaitable[Any]) -> None:
+    """Sends what `call` answers; a ValueError (nothing by that id) as not_found."""
+    try:
+        result = await call
+    except ValueError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+    connection.send_result(msg["id"], result)
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {
@@ -225,12 +236,7 @@ async def ws_automation_why(
     if entry is None or not _module_on(entry, MODULE_AUTOMATIONS):
         _not_on(connection, msg, MODULE_AUTOMATIONS)
         return
-    try:
-        result = await automation_insights.async_why(hass, msg["entity_id"], msg["hours"])
-    except ValueError as err:
-        connection.send_error(msg["id"], "not_found", str(err))
-        return
-    connection.send_result(msg["id"], result)
+    await _answer(connection, msg, automation_insights.async_why(hass, msg["entity_id"], msg["hours"]))
 
 
 @websocket_api.require_admin
@@ -246,12 +252,7 @@ async def ws_automation_dry_run(
     if entry is None or not _module_on(entry, MODULE_AUTOMATIONS):
         _not_on(connection, msg, MODULE_AUTOMATIONS)
         return
-    try:
-        result = await automation_insights.async_dry_run(hass, msg["entity_id"])
-    except ValueError as err:
-        connection.send_error(msg["id"], "not_found", str(err))
-        return
-    connection.send_result(msg["id"], result)
+    await _answer(connection, msg, automation_insights.async_dry_run(hass, msg["entity_id"]))
 
 
 @websocket_api.require_admin
