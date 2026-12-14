@@ -105,9 +105,19 @@ export var SH_BANNER_STYLE = `
     .hsseg.on { background:var(--card-background-color); color:var(--primary-text-color); font-weight:500; box-shadow:0 1px 2px rgba(0,0,0,.12); }
     .hschips { flex-wrap:wrap; margin:0 0 12px; } .hschipf { font:inherit; font-size:13px; cursor:pointer; border:1px solid var(--divider-color); border-radius:16px; background:none; color:var(--primary-text-color); padding:5px 14px; }
     .hschipf.on { border-color:var(--tone); color:var(--tone); background:color-mix(in srgb, var(--tone) 12%, transparent); font-weight:500; }
-    .hsgrid { display:grid; grid-template-columns:minmax(0, 1fr) 340px; gap:16px; align-items:start; }
-    @media (max-width: 900px) { .hsgrid { grid-template-columns:minmax(0, 1fr); } }
-    .hsside { position:sticky; top:12px; } .hsside .lhead .who { min-width:0; }
+    .hsdlg { position:fixed; z-index:1001; left:50%; top:50%; transform:translate(-50%, -50%); width:min(560px, calc(100vw - 32px)); max-height:calc(100vh - 48px);
+             display:flex; flex-direction:column; box-sizing:border-box; border-radius:16px; background:var(--card-background-color, #fff); color:var(--primary-text-color); box-shadow:0 12px 40px rgba(0,0,0,.35); }
+    .hsdhead { display:flex; align-items:flex-start; gap:12px; padding:18px 18px 10px; } .hsdhead .n { font-size:18px; font-weight:500; } .hsdhead .s { font-size:13px; color:var(--secondary-text-color); }
+    .hsdhead .hsdot { width:44px; height:44px; } .hsdhead .hsdot ha-icon { --mdc-icon-size:22px; }
+    .hsx { border:0; background:none; color:var(--secondary-text-color); cursor:pointer; padding:6px; border-radius:50%; } .hsx:hover { background:color-mix(in srgb, var(--secondary-text-color) 14%, transparent); }
+    .hsdbody { overflow:auto; padding:0 18px 8px; } .hsdfoot { padding:10px 18px 16px; margin:0; border-top:1px solid var(--divider-color); flex-wrap:wrap; }
+    .hsprobbox { display:flex; gap:12px; align-items:flex-start; padding:12px 14px; border-radius:12px; font-size:14px; line-height:1.4;
+                 background:color-mix(in srgb, var(--tone) 12%, transparent); border:1px solid color-mix(in srgb, var(--tone) 35%, transparent); }
+    .hsprobbox > ha-icon { color:var(--tone); flex:none; } .hsprobbox b { color:var(--tone-text, var(--tone)); }
+    .hsents { display:flex; flex-direction:column; gap:2px; } .hsent { display:flex; gap:10px; padding:6px 10px; border-radius:8px; font-size:14px; cursor:pointer; }
+    .hsent:hover { background:color-mix(in srgb, var(--secondary-text-color) 10%, transparent); } .hsent .hsval { color:var(--secondary-text-color); font-variant-numeric:tabular-nums; }
+    .hsent.bad .hsval { color:var(--tone-bad); font-weight:500; }
+    @media (max-width: 600px) { .hsdlg { width:calc(100vw - 16px); max-height:calc(100vh - 16px); } }
     .hsroof { height:46px; margin:0 6px; background:#c96f56; clip-path:polygon(0 100%, 50% 0, 100% 100%); }
     .hshouse { border:6px solid #c98d5f; border-top-width:0; background:color-mix(in srgb, #c98d5f 14%, var(--card-background-color)); }
     .hsfloor { display:grid; grid-template-columns:120px minmax(0, 1fr); border-top:6px solid #c98d5f; }
@@ -134,7 +144,8 @@ export var SH_BANNER_STYLE = `
     .hshouse.zoomed { border-top-width:6px; } .hshead { display:flex; justify-content:space-between; gap:8px; margin:0 0 10px; }
     .hsout { margin-top:8px; display:grid; grid-template-columns:120px minmax(0, 1fr); border-radius:0 0 12px 12px; background:color-mix(in srgb, var(--tone-good) 14%, var(--card-background-color)); }
     .hsout.zoomed { display:block; border-radius:12px; }
-    .hsnone { margin-top:14px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; border:2px dashed var(--divider-color); border-radius:12px; padding:10px 14px; }
+    .hsnone { margin-top:14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; border:2px dashed var(--divider-color); border-radius:12px; padding:8px 12px; }
+    .hsnone > ha-icon { color:var(--secondary-text-color); --mdc-icon-size:20px; } .hsnonehint { font-size:13px; min-width:0; }
     .hslegend { display:flex; flex-wrap:wrap; gap:14px; margin-top:14px; font-size:13px; } .hsleg { display:inline-flex; align-items:center; gap:6px; }
     .hsleg .hsdot { width:28px; height:28px; } .hsleg .hsdot ha-icon { --mdc-icon-size:14px; }
     .hstitle { font-size:12px; font-weight:500; letter-spacing:.06em; text-transform:uppercase; color:var(--secondary-text-color); margin:14px 0 6px; }

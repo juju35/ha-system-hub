@@ -2557,7 +2557,6 @@
         "hs_via": "via {name}",
         "hs_nothing_to_watch": "Niets te bekijken: elk apparaat antwoordt en heeft een ruimte.",
         "hs_list_note": "Elke rij zegt zijn toestand in woorden; apparaten zonder ruimte wijs je hier toe.",
-        "hs_pick_hint": "Kies een apparaat om te zien hoe het verbonden is, wat het gebruikt en wat ervan afhangt.",
         "hs_connects": "Hoe het verbonden is",
         "hs_used_by": "Gebruikt door · {n}",
         "hs_used_none": "Niets gebruikt het.",
@@ -2580,7 +2579,17 @@
         "hs_n_entities_one": "1 entiteit",
         "hs_n_devices_one": "1 apparaat",
         "hs_if_down_one": "Valt het uit: 1 apparaat verbindt erdoor ({names}) en {uses} automatiseringen, scripts of dashboards gebruiken het.",
-        "hs_confirm_area": "{name} (volgens zijn entiteiten)"
+        "hs_confirm_area": "{name} (volgens zijn entiteiten)",
+        "hs_no_area_hint": "Wijs elk een ruimte toe om het op de plattegrond te zien.",
+        "hs_show_all": "Alles tonen",
+        "hs_problem_unreachable": "Geen van zijn {n} entiteiten antwoordt, sinds {since}.",
+        "hs_problem_unreachable_one": "Zijn entiteit antwoordt niet, sinds {since}.",
+        "hs_problem_battery": "Zijn batterij staat op {n} %: binnenkort vervangen.",
+        "hs_problem_disabled": "Uitgeschakeld ({by}): zijn entiteiten worden niet geladen.",
+        "hs_problem_hub": "Werkt. {n} apparaten verbinden erdoor.",
+        "hs_problem_hub_one": "Werkt. 1 apparaat verbindt erdoor.",
+        "hs_problem_ok": "Werkt: niets te melden.",
+        "hs_more_entities": "+{n} meer op de apparaatpagina"
       }
     },
     "battery_type": {

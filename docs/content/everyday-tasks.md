@@ -162,13 +162,15 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 1. Open **Devices → House**: the floors, the rooms and their devices. A dashed mark with a cross is unreachable, a dot is a low battery, a double ring is a hub.
 2. Pick a floor to zoom in, or **List** to see only what needs a look.
-3. Pick a device: how it connects, what uses it and, for a hub, what stops if it goes down.
-4. In **List**, **Put away** a device with no area in its room.
+3. Pick a device: a dialog says what is wrong, lists its entities with their state, how it connects, what uses it and, for a hub, what stops if it goes down.
+4. The devices with no area fit on one line under the plan: **Put away** lists them, each with the room to put it in.
 
 > [!EXAMPLE]
 > The living room lamp no longer answers. **House** shows it dashed, and picking it shows it connects through the *Hallway plug* — which also carries three other devices. The plug is the one to check.
 
 ![House tab](shot:panel-house|760)
+
+![A device's dialog](shot:panel-house-device|560)
 
 ## Find out why an automation did not run
 

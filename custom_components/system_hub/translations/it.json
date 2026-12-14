@@ -2557,7 +2557,6 @@
         "hs_via": "tramite {name}",
         "hs_nothing_to_watch": "Niente da controllare: ogni dispositivo risponde e ha la sua area.",
         "hs_list_note": "Ogni riga dice il suo stato a parole; i dispositivi senza area si assegnano da qui.",
-        "hs_pick_hint": "Scegli un dispositivo per vedere come si collega, cosa lo usa e cosa ne dipende.",
         "hs_connects": "Come si collega",
         "hs_used_by": "Usato da · {n}",
         "hs_used_none": "Niente lo usa.",
@@ -2580,7 +2579,17 @@
         "hs_n_entities_one": "1 entità",
         "hs_n_devices_one": "1 dispositivo",
         "hs_if_down_one": "Se cade: 1 dispositivo passa da lui ({names}) e {uses} automazioni, script o dashboard lo usano.",
-        "hs_confirm_area": "{name} (dalle sue entità)"
+        "hs_confirm_area": "{name} (dalle sue entità)",
+        "hs_no_area_hint": "Assegna ciascuno alla sua stanza per vederlo nella pianta.",
+        "hs_show_all": "Mostra tutto",
+        "hs_problem_unreachable": "Nessuna delle sue {n} entità risponde, dal {since}.",
+        "hs_problem_unreachable_one": "La sua entità non risponde, dal {since}.",
+        "hs_problem_battery": "La sua batteria è al {n} %: da cambiare presto.",
+        "hs_problem_disabled": "Disattivato ({by}): le sue entità non sono caricate.",
+        "hs_problem_hub": "Funziona. {n} dispositivi passano da lui.",
+        "hs_problem_hub_one": "Funziona. 1 dispositivo passa da lui.",
+        "hs_problem_ok": "Funziona: niente da segnalare.",
+        "hs_more_entities": "+{n} altre nella pagina del dispositivo"
       }
     },
     "battery_type": {

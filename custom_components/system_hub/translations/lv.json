@@ -2557,7 +2557,6 @@
         "hs_via": "caur {name}",
         "hs_nothing_to_watch": "Nav ko pārbaudīt: katra ierīce atbild un tai ir telpa.",
         "hs_list_note": "Katra rinda stāvokli pasaka vārdos; ierīces bez telpas piešķir šeit.",
-        "hs_pick_hint": "Izvēlieties ierīci: kā tā savienota, kas to izmanto un kas no tās atkarīgs.",
         "hs_connects": "Kā tā savienota",
         "hs_used_by": "Izmanto · {n}",
         "hs_used_none": "Nekas to neizmanto.",
@@ -2580,7 +2579,17 @@
         "hs_n_entities_one": "1 vienība",
         "hs_n_devices_one": "1 ierīce",
         "hs_if_down_one": "Ja tā izkrīt: caur to savienota 1 ierīce ({names}), un to izmanto {uses} automatizācijas, skripti vai paneļi.",
-        "hs_confirm_area": "{name} (pēc tās vienībām)"
+        "hs_confirm_area": "{name} (pēc tās vienībām)",
+        "hs_no_area_hint": "Piešķiriet katrai telpu, lai to redzētu plānā.",
+        "hs_show_all": "Rādīt visu",
+        "hs_problem_unreachable": "Neviena no tās vienībām ({n}) neatbild, kopš {since}.",
+        "hs_problem_unreachable_one": "Tās vienība neatbild, kopš {since}.",
+        "hs_problem_battery": "Akumulators ir {n} %: drīz nomainiet.",
+        "hs_problem_disabled": "Atspējota ({by}): tās vienības netiek ielādētas.",
+        "hs_problem_hub": "Darbojas. Caur to savienotas ierīces: {n}.",
+        "hs_problem_hub_one": "Darbojas. Caur to savienota 1 ierīce.",
+        "hs_problem_ok": "Darbojas: nav ko ziņot.",
+        "hs_more_entities": "+{n} vēl ierīces lapā"
       }
     },
     "battery_type": {

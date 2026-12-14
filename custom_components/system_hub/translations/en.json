@@ -2557,7 +2557,6 @@
         "hs_via": "via {name}",
         "hs_nothing_to_watch": "Nothing to watch: every device answers and has its area.",
         "hs_list_note": "Each row says its state in words; the devices with no area are put away from here.",
-        "hs_pick_hint": "Pick a device to see how it connects, what uses it and what depends on it.",
         "hs_connects": "How it connects",
         "hs_used_by": "Used by · {n}",
         "hs_used_none": "Nothing uses it.",
@@ -2580,7 +2579,17 @@
         "hs_n_entities_one": "1 entity",
         "hs_n_devices_one": "1 device",
         "hs_if_down_one": "If it goes down: 1 device connects through it ({names}), and {uses} automations, scripts or dashboards use it.",
-        "hs_confirm_area": "{name} (from its entities)"
+        "hs_confirm_area": "{name} (from its entities)",
+        "hs_no_area_hint": "Put each in its room to see it on the plan.",
+        "hs_show_all": "Show all",
+        "hs_problem_unreachable": "None of its {n} entities answers, since {since}.",
+        "hs_problem_unreachable_one": "Its entity does not answer, since {since}.",
+        "hs_problem_battery": "Its battery is at {n} %: change it soon.",
+        "hs_problem_disabled": "Disabled ({by}): its entities are not loaded.",
+        "hs_problem_hub": "Works. {n} devices connect through it.",
+        "hs_problem_hub_one": "Works. 1 device connects through it.",
+        "hs_problem_ok": "Works: nothing to report.",
+        "hs_more_entities": "+{n} more in the device page"
       }
     },
     "battery_type": {

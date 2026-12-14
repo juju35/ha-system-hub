@@ -3134,13 +3134,16 @@ test('house: the plan by floor and room, a floor zoomed, the list of what to wat
         counts: { floors: 1, areas: 2, devices: 4, entities: 4, hubs: 1, unreachable: 1, battery: 1, no_area: 1 },
       },
     },
-    'hs_dev:a': { at: Date.now(), data: { id: 'a', name: 'Hall plug', kind: 'plug', status: 'hub', integration: 'zha', area: 'Hall', floor: 'Upstairs', entities: 2, battery: null, chain: [{ id: 'z', name: 'Coordinator', kind: 'device', status: 'hub' }], used_by: [{ type: 'automation', id: 'automation.leave', name: 'Leave', path: '/config/automation/edit/1', how: 'area' }], below: [{ id: 'b', name: 'Hall bulb' }], depends: 2 } },
+    'hs_dev:a': { at: Date.now(), data: { id: 'a', name: 'Hall plug', kind: 'plug', status: 'hub', integration: 'zha', area: 'Hall', floor: 'Upstairs', entities: 2, battery: null, chain: [{ id: 'z', name: 'Coordinator', kind: 'device', status: 'hub' }], used_by: [{ type: 'automation', id: 'automation.leave', name: 'Leave', path: '/config/automation/edit/1', how: 'area' }], below: [{ id: 'b', name: 'Hall bulb' }], depends: 2, entity_list: [{ entity_id: 'switch.hall_plug', name: 'Hall plug', state: 'on', unit: null, since: null }, { entity_id: 'sensor.hall_power', name: 'Power', state: '12', unit: 'W', since: null }] } },
   };
   let html = p._content();
   assert.match(html, /Upstairs[\s\S]*?Hall[\s\S]*?Unreachable : Hall bulb/);
   assert.match(html, /Whole house · 4/);
   assert.match(html, /Hall<\/span><span class="muted">2</);
   assert.match(html, /No area · 1/);
+  // The devices with no area on one line: no mark for each, Put away opens the list of them alone
+  assert.doesNotMatch(html.match(/<div class="hsnone">[\s\S]*?<\/div>/)[0], /hsmark/);
+  assert.match(html, /data-action="hs_view"[^>]*data-only="none"/);
   p._hsZoom = 'up';
   html = p._content();
   assert.match(html, /hschip[\s\S]*?Hall bulb[\s\S]*?Unreachable/);
@@ -3150,8 +3153,18 @@ test('house: the plan by floor and room, a floor zoomed, the list of what to wat
   assert.match(html, /data-draft="hs_area" data-id="e"[\s\S]*?Garden \(from its entities\)/);
   assert.match(html, /Upstairs › Hall[\s\S]*?Hall bulb[\s\S]*?via Hall plug/);
   assert.match(html, /data-draft="hs_area" data-id="d"/);
+  p._hsOnly = 'none';
+  html = p._content();
+  assert.match(html, /2 of 5/);
+  assert.match(html, /Show all/);
+  p._hsOnly = null;
+  assert.doesNotMatch(html, /role="dialog"/);
   p._hsPick = 'a';
   html = p._content();
+  // The device picked opens a dialog: what is wrong in words, its entities with their state
+  assert.match(html, /<div class="ha-backdrop" data-action="hs_close"><\/div><div class="hsdlg" role="dialog"/);
+  assert.match(html, /hsprobbox info[\s\S]*?Hub[\s\S]*?Works\. 1 device connects through it\./);
+  assert.match(html, /data-more="sensor\.hall_power"><span class="grow">Power<\/span><span class="hsval">12 W</);
   assert.match(html, /How it connects[\s\S]*?Coordinator[\s\S]*?Used by · 1[\s\S]*?Leave[\s\S]*?through its area/);
   assert.match(html, /If it goes down: 1 device connects through it \(Hall bulb\), and 2/);
   assert.match(html, /2 entities/);

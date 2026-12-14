@@ -2557,7 +2557,6 @@
         "hs_via": "via {name}",
         "hs_nothing_to_watch": "Rien à regarder : chaque appareil répond et a sa pièce.",
         "hs_list_note": "Chaque ligne dit son état en texte ; les appareils sans pièce se rangent d’ici.",
-        "hs_pick_hint": "Choisis un appareil pour voir comment il est relié, ce qui l’utilise et ce qui en dépend.",
         "hs_connects": "Comment il est relié",
         "hs_used_by": "Utilisé par · {n}",
         "hs_used_none": "Rien ne l’utilise.",
@@ -2580,7 +2579,17 @@
         "hs_n_entities_one": "1 entité",
         "hs_n_devices_one": "1 appareil",
         "hs_if_down_one": "S’il tombe : 1 appareil passe par lui ({names}), et {uses} automations, scripts ou dashboards s’en servent.",
-        "hs_confirm_area": "{name} (d’après ses entités)"
+        "hs_confirm_area": "{name} (d’après ses entités)",
+        "hs_no_area_hint": "Range chacun dans sa pièce pour le voir sur le plan.",
+        "hs_show_all": "Tout afficher",
+        "hs_problem_unreachable": "Aucune de ses {n} entités ne répond, depuis le {since}.",
+        "hs_problem_unreachable_one": "Son entité ne répond pas, depuis le {since}.",
+        "hs_problem_battery": "Sa pile est à {n} % : à changer bientôt.",
+        "hs_problem_disabled": "Désactivé ({by}) : ses entités ne sont pas chargées.",
+        "hs_problem_hub": "Fonctionne. {n} appareils passent par lui.",
+        "hs_problem_hub_one": "Fonctionne. 1 appareil passe par lui.",
+        "hs_problem_ok": "Fonctionne : rien à signaler.",
+        "hs_more_entities": "+{n} autres dans la page de l’appareil"
       }
     },
     "battery_type": {

@@ -2557,7 +2557,6 @@
         "hs_via": "via {name}",
         "hs_nothing_to_watch": "Inget att titta på: varje enhet svarar och har sitt område.",
         "hs_list_note": "Varje rad säger sitt tillstånd i ord; enheter utan område placeras härifrån.",
-        "hs_pick_hint": "Välj en enhet för att se hur den ansluts, vad som använder den och vad som beror på den.",
         "hs_connects": "Hur den är ansluten",
         "hs_used_by": "Används av · {n}",
         "hs_used_none": "Inget använder den.",
@@ -2580,7 +2579,17 @@
         "hs_n_entities_one": "1 entitet",
         "hs_n_devices_one": "1 enhet",
         "hs_if_down_one": "Om den slutar fungera: 1 enhet ansluts via den ({names}), och {uses} automationer, skript eller instrumentpaneler använder den.",
-        "hs_confirm_area": "{name} (enligt dess entiteter)"
+        "hs_confirm_area": "{name} (enligt dess entiteter)",
+        "hs_no_area_hint": "Placera var och en i sitt rum för att se den på planen.",
+        "hs_show_all": "Visa alla",
+        "hs_problem_unreachable": "Ingen av dess {n} entiteter svarar, sedan {since}.",
+        "hs_problem_unreachable_one": "Dess entitet svarar inte, sedan {since}.",
+        "hs_problem_battery": "Batteriet är på {n} %: byt det snart.",
+        "hs_problem_disabled": "Inaktiverad ({by}): dess entiteter läses inte in.",
+        "hs_problem_hub": "Fungerar. {n} enheter ansluts via den.",
+        "hs_problem_hub_one": "Fungerar. 1 enhet ansluts via den.",
+        "hs_problem_ok": "Fungerar: inget att rapportera.",
+        "hs_more_entities": "+{n} fler på enhetssidan"
       }
     },
     "battery_type": {
