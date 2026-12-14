@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import Any, Final
 
-from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
+from homeassistant.config_entries import SOURCE_IGNORE, SOURCE_REAUTH, ConfigEntryState
 from homeassistant.core import CoreState, HomeAssistant, callback
 
 from .const import DOMAIN
@@ -55,7 +55,8 @@ def _integrations(hass: HomeAssistant) -> list[dict[str, Any]]:
     found = []
     running = hass.state is CoreState.running
     for entry in hass.config_entries.async_entries():
-        if entry.domain == DOMAIN or entry.disabled_by is not None:
+        # A discovery ignored is never set up, on purpose
+        if entry.domain == DOMAIN or entry.disabled_by is not None or entry.source == SOURCE_IGNORE:
             continue
         problem = None
         if any(entry.async_get_active_flows(hass, {SOURCE_REAUTH})):
