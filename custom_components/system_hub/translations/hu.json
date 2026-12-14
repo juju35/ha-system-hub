@@ -2138,6 +2138,173 @@
           "description": "Az Assist-asszisztens."
         }
       }
+    },
+    "repair_create": {
+      "name": "Probléma jelzése",
+      "description": "Saját problémát jelez a Beállítások → Javítások alatt. Visszaadja az issue_id-ját.",
+      "fields": {
+        "title": {
+          "name": "Cím",
+          "description": "A probléma címe."
+        },
+        "description": {
+          "name": "Leírás",
+          "description": "Mit kell tenni; Markdown engedélyezett."
+        },
+        "issue_id": {
+          "name": "Probléma azonosítója",
+          "description": "Az azonosítója, hogy később lecserélhesd vagy eltávolíthasd; üresen kitalált."
+        },
+        "severity": {
+          "name": "Súlyosság",
+          "description": "Mennyire súlyos."
+        },
+        "persistent": {
+          "name": "Újraindítás után is",
+          "description": "Megtartás újraindítás után."
+        },
+        "learn_more_url": {
+          "name": "További információ",
+          "description": "Egy cím, További információként megjelenítve."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Problémák eltávolítása",
+      "description": "Eltávolítja a Probléma jelzése által jelzett problémákat.",
+      "fields": {
+        "issue_id": {
+          "name": "Probléma azonosítója",
+          "description": "Az azonosítója, hogy később lecserélhesd vagy eltávolíthasd; üresen kitalált."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Problémák figyelmen kívül hagyása",
+      "description": "Figyelmen kívül hagy problémákat, vagy újra megjeleníti őket: a megadottakat, különben mindet (egy integrációét). Visszaadja a módosítottakat.",
+      "fields": {
+        "issue": {
+          "name": "Problémák",
+          "description": "A problémák, integráció.issue_id alakban."
+        },
+        "domain": {
+          "name": "Integráció",
+          "description": "Csak ennek az integrációnak a problémái, tartomány szerint."
+        },
+        "ignore": {
+          "name": "Figyelmen kívül hagyás",
+          "description": "Figyelmen kívül hagyja, vagy újra megjeleníti őket."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Problémák listázása",
+      "description": "Visszaadja a Javítások problémáit: integráció, azonosító, súlyosság, figyelmen kívül hagyva, létrehozva.",
+      "fields": {
+        "domain": {
+          "name": "Integráció",
+          "description": "Csak ennek az integrációnak a problémái, tartomány szerint."
+        },
+        "include_ignored": {
+          "name": "Figyelmen kívül hagyottak is",
+          "description": "A figyelmen kívül hagyott problémák is."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Automatizálás futásainak listázása",
+      "description": "Visszaadja egy automatizálás vagy szkript megőrzött futásait: mikor, hogyan ért véget, hiba.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitás."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Automatizálás futásának olvasása",
+      "description": "Visszaadja egy automatizálás vagy szkript futását lépésről lépésre; alapból a legutóbbit.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitás."
+        },
+        "run_id": {
+          "name": "Futás",
+          "description": "A futás azonosítója; üresen a legutóbbi."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Napló olvasása",
+      "description": "Visszaadja entitások vagy eszközök naplóját, mindent, ha nincs megadva.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitás."
+        },
+        "device_id": {
+          "name": "Eszköz",
+          "description": "Az eszközök."
+        },
+        "hours": {
+          "name": "Órák",
+          "description": "Hány órára visszamenőleg."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Értesítések listázása",
+      "description": "Visszaadja a megjelenített állandó értesítéseket.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Rendszernapló olvasása",
+      "description": "Visszaadja a rendszernapló figyelmeztetéseit és hibáit.",
+      "fields": {
+        "level": {
+          "name": "Szint",
+          "description": "Ez a szint és fölötte."
+        },
+        "integration": {
+          "name": "Integráció",
+          "description": "Csak ezek az integrációk, tartomány szerint."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Z-Wave útvonalak újraépítése",
+      "description": "Újraépíti Z-Wave eszközök útvonalait, vagy az egész hálózatét, ha nincs megadva.",
+      "fields": {
+        "device_id": {
+          "name": "Eszköz",
+          "description": "Az eszközök."
+        },
+        "entry_id": {
+          "name": "Z-Wave hálózat",
+          "description": "A Z-Wave bejegyzések, azonosító szerint; üresen mind."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Z-Wave eszközök újrakérdezése",
+      "description": "Újrakérdezi a Z-Wave eszközöket, mint az Újrakérdezés gombjuk.",
+      "fields": {
+        "device_id": {
+          "name": "Eszköz",
+          "description": "Az eszközök."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Kiadási megjegyzések olvasása",
+      "description": "Visszaadja egy frissítés kiadási megjegyzéseit.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitás."
+        }
+      }
     }
   },
   "common": {
@@ -2380,6 +2547,12 @@
     },
     "admin_path_refused": {
       "message": "{path} nincs olyan mappában, amelyet a Home Assistant használhat."
+    },
+    "admin_unknown_issue": {
+      "message": "A(z) {id} probléma nem létezik."
+    },
+    "admin_unknown_run": {
+      "message": "A(z) {id} futás nem létezik."
     }
   },
   "issues": {
@@ -2430,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} elérhetetlen",
       "description": "{entity_link} (`{entity_id}`) elérhetetlen ekkor óta: {unavailable_since}.\n\nHasználja: {used_by}\n\nEz a javítás eltűnik, ha újra elérhető."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3672,6 +3849,20 @@
         "warning": "Figyelmeztetés",
         "error": "Hiba",
         "critical": "Kritikus"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Figyelmeztetés",
+        "error": "Hiba",
+        "critical": "Kritikus"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Figyelmeztetés",
+        "ERROR": "Hiba",
+        "CRITICAL": "Kritikus"
       }
     }
   }

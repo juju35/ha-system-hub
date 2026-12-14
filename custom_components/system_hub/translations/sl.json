@@ -2138,6 +2138,173 @@
           "description": "Pomočnik Assist."
         }
       }
+    },
+    "repair_create": {
+      "name": "Prijavi težavo",
+      "description": "Prijavi lastno težavo v Nastavitve → Popravila. Vrne njen issue_id.",
+      "fields": {
+        "title": {
+          "name": "Naslov",
+          "description": "Naslov težave."
+        },
+        "description": {
+          "name": "Opis",
+          "description": "Kaj storiti; Markdown dovoljen."
+        },
+        "issue_id": {
+          "name": "ID težave",
+          "description": "Njen ID, da jo kasneje zamenjate ali odstranite; izmišljen, če je prazen."
+        },
+        "severity": {
+          "name": "Resnost",
+          "description": "Kako resna je."
+        },
+        "persistent": {
+          "name": "Ohranjena po zagonu",
+          "description": "Ohrani po ponovnem zagonu."
+        },
+        "learn_more_url": {
+          "name": "Več o tem",
+          "description": "Naslov, prikazan kot Več o tem."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Odstrani težave",
+      "description": "Odstrani težave, prijavljene s Prijavi težavo.",
+      "fields": {
+        "issue_id": {
+          "name": "ID težave",
+          "description": "Njen ID, da jo kasneje zamenjate ali odstranite; izmišljen, če je prazen."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Prezri težave",
+      "description": "Prezre težave ali jih znova prikaže: podane, sicer vse (integracije). Vrne spremenjene.",
+      "fields": {
+        "issue": {
+          "name": "Težave",
+          "description": "Težave, zapisane integracija.issue_id."
+        },
+        "domain": {
+          "name": "Integracija",
+          "description": "Samo težave te integracije, po domeni."
+        },
+        "ignore": {
+          "name": "Prezri",
+          "description": "Prezri jih ali jih znova prikaži."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Navedi težave",
+      "description": "Vrne težave iz Popravil: integracija, ID, resnost, prezrto, ustvarjeno.",
+      "fields": {
+        "domain": {
+          "name": "Integracija",
+          "description": "Samo težave te integracije, po domeni."
+        },
+        "include_ignored": {
+          "name": "Tudi prezrte",
+          "description": "Vključi prezrte težave."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Navedi izvajanja avtomatizacije",
+      "description": "Vrne ohranjena izvajanja avtomatizacije ali skripte: kdaj, kako se je končalo, napaka.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteta",
+          "description": "Entiteta."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Preberi izvajanje avtomatizacije",
+      "description": "Vrne izvajanje avtomatizacije ali skripte korak za korakom; privzeto zadnje.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteta",
+          "description": "Entiteta."
+        },
+        "run_id": {
+          "name": "Izvajanje",
+          "description": "ID izvajanja; zadnje, če je prazno."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Preberi dnevnik",
+      "description": "Vrne dnevnik entitet ali naprav, vse, če ni podano nič.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteta",
+          "description": "Entiteta."
+        },
+        "device_id": {
+          "name": "Naprava",
+          "description": "Naprave."
+        },
+        "hours": {
+          "name": "Ure",
+          "description": "Koliko ur nazaj."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Navedi obvestila",
+      "description": "Vrne prikazana trajna obvestila.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Preberi sistemski dnevnik",
+      "description": "Vrne opozorila in napake sistemskega dnevnika.",
+      "fields": {
+        "level": {
+          "name": "Raven",
+          "description": "Ta raven in višje."
+        },
+        "integration": {
+          "name": "Integracija",
+          "description": "Samo te integracije, po domeni."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Znova zgradi poti Z-Wave",
+      "description": "Znova zgradi poti naprav Z-Wave ali celotnega omrežja, če ni podano nič.",
+      "fields": {
+        "device_id": {
+          "name": "Naprava",
+          "description": "Naprave."
+        },
+        "entry_id": {
+          "name": "Omrežje Z-Wave",
+          "description": "Vnosi Z-Wave, po ID; vsi, če je prazno."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Znova izprašaj naprave Z-Wave",
+      "description": "Znova izpraša naprave Z-Wave, kot njihov gumb Znova izprašaj.",
+      "fields": {
+        "device_id": {
+          "name": "Naprava",
+          "description": "Naprave."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Preberi opombe ob izdaji",
+      "description": "Vrne opombe ob izdaji posodobitve.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteta",
+          "description": "Entiteta."
+        }
+      }
     }
   },
   "common": {
@@ -2380,6 +2547,12 @@
     },
     "admin_path_refused": {
       "message": "{path} ni v mapi, ki jo Home Assistant sme uporabljati."
+    },
+    "admin_unknown_issue": {
+      "message": "Težava {id} ne obstaja."
+    },
+    "admin_unknown_run": {
+      "message": "Izvajanje {id} ne obstaja."
     }
   },
   "issues": {
@@ -2430,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} je nedosegljiva",
       "description": "{entity_link} (`{entity_id}`) je nedosegljiva od {unavailable_since}.\n\nUporablja: {used_by}\n\nTo popravilo izgine, ko je spet dosegljiva."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3672,6 +3849,20 @@
         "warning": "Opozorilo",
         "error": "Napaka",
         "critical": "Kritično"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Opozorilo",
+        "error": "Napaka",
+        "critical": "Kritično"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Opozorilo",
+        "ERROR": "Napaka",
+        "CRITICAL": "Kritično"
       }
     }
   }

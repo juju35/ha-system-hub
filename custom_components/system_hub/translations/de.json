@@ -2138,6 +2138,173 @@
           "description": "Der Assist-Assistent."
         }
       }
+    },
+    "repair_create": {
+      "name": "Problem melden",
+      "description": "Meldet ein eigenes Problem unter Einstellungen → Reparaturen. Gibt seine issue_id zurück.",
+      "fields": {
+        "title": {
+          "name": "Titel",
+          "description": "Der Titel des Problems."
+        },
+        "description": {
+          "name": "Beschreibung",
+          "description": "Was zu tun ist; Markdown erlaubt."
+        },
+        "issue_id": {
+          "name": "Problem-ID",
+          "description": "Seine ID, um es später zu ersetzen oder zu entfernen; erfunden, wenn leer."
+        },
+        "severity": {
+          "name": "Schweregrad",
+          "description": "Wie ernst es ist."
+        },
+        "persistent": {
+          "name": "Nach Neustart behalten",
+          "description": "Nach einem Neustart behalten."
+        },
+        "learn_more_url": {
+          "name": "Mehr erfahren",
+          "description": "Eine Adresse, als Mehr erfahren angezeigt."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Probleme entfernen",
+      "description": "Entfernt mit Problem melden gemeldete Probleme.",
+      "fields": {
+        "issue_id": {
+          "name": "Problem-ID",
+          "description": "Seine ID, um es später zu ersetzen oder zu entfernen; erfunden, wenn leer."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Probleme ignorieren",
+      "description": "Ignoriert Probleme oder zeigt sie wieder: die angegebenen, sonst alle (einer Integration). Gibt die geänderten zurück.",
+      "fields": {
+        "issue": {
+          "name": "Probleme",
+          "description": "Die Probleme, geschrieben integration.issue_id."
+        },
+        "domain": {
+          "name": "Integration",
+          "description": "Nur die dieser Integration, nach Domäne."
+        },
+        "ignore": {
+          "name": "Ignorieren",
+          "description": "Ignorieren oder wieder anzeigen."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Probleme auflisten",
+      "description": "Gibt die Reparatur-Probleme zurück: Integration, ID, Schweregrad, ignoriert, erstellt.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Nur die dieser Integration, nach Domäne."
+        },
+        "include_ignored": {
+          "name": "Auch ignorierte",
+          "description": "Auch ignorierte Probleme einschließen."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Läufe einer Automation auflisten",
+      "description": "Gibt die gespeicherten Läufe einer Automation oder eines Skripts zurück: wann, wie beendet, Fehler.",
+      "fields": {
+        "entity_id": {
+          "name": "Entität",
+          "description": "Die Entität."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Lauf einer Automation lesen",
+      "description": "Gibt einen Lauf einer Automation oder eines Skripts Schritt für Schritt zurück; standardmäßig den letzten.",
+      "fields": {
+        "entity_id": {
+          "name": "Entität",
+          "description": "Die Entität."
+        },
+        "run_id": {
+          "name": "Lauf",
+          "description": "Die ID des Laufs; der letzte, wenn leer."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Logbuch lesen",
+      "description": "Gibt das Logbuch von Entitäten oder Geräten zurück, alles, wenn keine angegeben sind.",
+      "fields": {
+        "entity_id": {
+          "name": "Entität",
+          "description": "Die Entität."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Geräte."
+        },
+        "hours": {
+          "name": "Stunden",
+          "description": "Wie viele Stunden zurück."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Benachrichtigungen auflisten",
+      "description": "Gibt die angezeigten dauerhaften Benachrichtigungen zurück.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Systemprotokoll lesen",
+      "description": "Gibt die Warnungen und Fehler des Systemprotokolls zurück.",
+      "fields": {
+        "level": {
+          "name": "Level",
+          "description": "Dieses Level und höher."
+        },
+        "integration": {
+          "name": "Integration",
+          "description": "Nur diese Integrationen, nach Domäne."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Z-Wave-Routen neu aufbauen",
+      "description": "Baut die Routen von Z-Wave-Geräten neu auf, oder des ganzen Netzes, wenn keine angegeben sind.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Geräte."
+        },
+        "entry_id": {
+          "name": "Z-Wave-Netz",
+          "description": "Die Z-Wave-Einträge, nach Eintrags-ID; alle, wenn leer."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Z-Wave-Geräte neu befragen",
+      "description": "Befragt Z-Wave-Geräte neu, wie ihre Schaltfläche Neu befragen.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Geräte."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Versionshinweise lesen",
+      "description": "Gibt die Versionshinweise eines Updates zurück.",
+      "fields": {
+        "entity_id": {
+          "name": "Entität",
+          "description": "Die Entität."
+        }
+      }
     }
   },
   "common": {
@@ -2380,6 +2547,12 @@
     },
     "admin_path_refused": {
       "message": "{path} liegt in keinem Ordner, den Home Assistant nutzen darf."
+    },
+    "admin_unknown_issue": {
+      "message": "Das Problem {id} existiert nicht."
+    },
+    "admin_unknown_run": {
+      "message": "Der Lauf {id} existiert nicht."
     }
   },
   "issues": {
@@ -2430,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} ist nicht verfügbar",
       "description": "{entity_link} (`{entity_id}`) ist seit {unavailable_since} nicht verfügbar.\n\nGenutzt von: {used_by}\n\nDiese Reparatur verschwindet, sobald sie wieder verfügbar ist."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3672,6 +3849,20 @@
         "warning": "Warnung",
         "error": "Fehler",
         "critical": "Kritisch"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Warnung",
+        "error": "Fehler",
+        "critical": "Kritisch"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Warnung",
+        "ERROR": "Fehler",
+        "CRITICAL": "Kritisch"
       }
     }
   }

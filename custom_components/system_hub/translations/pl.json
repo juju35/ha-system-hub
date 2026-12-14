@@ -2138,6 +2138,173 @@
           "description": "Asystent Assist."
         }
       }
+    },
+    "repair_create": {
+      "name": "Zgłoś problem",
+      "description": "Zgłasza własny problem w Ustawienia → Naprawy. Zwraca jego issue_id.",
+      "fields": {
+        "title": {
+          "name": "Tytuł",
+          "description": "Tytuł problemu."
+        },
+        "description": {
+          "name": "Opis",
+          "description": "Co zrobić; Markdown dozwolony."
+        },
+        "issue_id": {
+          "name": "ID problemu",
+          "description": "Jego ID, by później go zastąpić lub usunąć; wymyślone, gdy puste."
+        },
+        "severity": {
+          "name": "Waga",
+          "description": "Jak poważny jest."
+        },
+        "persistent": {
+          "name": "Zachowany po restarcie",
+          "description": "Zachowaj go po restarcie."
+        },
+        "learn_more_url": {
+          "name": "Dowiedz się więcej",
+          "description": "Adres pokazany jako Dowiedz się więcej."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Usuń problemy",
+      "description": "Usuwa problemy zgłoszone przez Zgłoś problem.",
+      "fields": {
+        "issue_id": {
+          "name": "ID problemu",
+          "description": "Jego ID, by później go zastąpić lub usunąć; wymyślone, gdy puste."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Ignoruj problemy",
+      "description": "Ignoruje problemy lub pokazuje je ponownie: podane, inaczej wszystkie (integracji). Zwraca zmienione.",
+      "fields": {
+        "issue": {
+          "name": "Problemy",
+          "description": "Problemy, zapisane integracja.issue_id."
+        },
+        "domain": {
+          "name": "Integracja",
+          "description": "Tylko tej integracji, po domenie."
+        },
+        "ignore": {
+          "name": "Ignoruj",
+          "description": "Ignoruj je lub pokaż ponownie."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Wyświetl problemy",
+      "description": "Zwraca problemy z Napraw: integracja, ID, waga, zignorowany, utworzenie.",
+      "fields": {
+        "domain": {
+          "name": "Integracja",
+          "description": "Tylko tej integracji, po domenie."
+        },
+        "include_ignored": {
+          "name": "Także zignorowane",
+          "description": "Uwzględnij zignorowane problemy."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Wyświetl uruchomienia automatyzacji",
+      "description": "Zwraca zachowane uruchomienia automatyzacji lub skryptu: kiedy, jak się skończyło, błąd.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Odczytaj uruchomienie automatyzacji",
+      "description": "Zwraca uruchomienie automatyzacji lub skryptu krok po kroku; domyślnie ostatnie.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja."
+        },
+        "run_id": {
+          "name": "Uruchomienie",
+          "description": "ID uruchomienia; ostatnie, gdy puste."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Odczytaj dziennik",
+      "description": "Zwraca dziennik encji lub urządzeń, wszystko, gdy żadne nie podano.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja."
+        },
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Urządzenia."
+        },
+        "hours": {
+          "name": "Godziny",
+          "description": "Ile godzin wstecz."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Wyświetl powiadomienia",
+      "description": "Zwraca wyświetlane trwałe powiadomienia.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Odczytaj dziennik systemowy",
+      "description": "Zwraca ostrzeżenia i błędy dziennika systemowego.",
+      "fields": {
+        "level": {
+          "name": "Poziom",
+          "description": "Ten poziom i wyższe."
+        },
+        "integration": {
+          "name": "Integracja",
+          "description": "Tylko te integracje, po domenie."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Odbuduj trasy Z-Wave",
+      "description": "Odbudowuje trasy urządzeń Z-Wave lub całej sieci, gdy żadne nie podano.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Urządzenia."
+        },
+        "entry_id": {
+          "name": "Sieć Z-Wave",
+          "description": "Wpisy Z-Wave, po ID wpisu; wszystkie, gdy puste."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Ponownie przepytaj urządzenia Z-Wave",
+      "description": "Ponownie przepytuje urządzenia Z-Wave, jak ich przycisk Przepytaj ponownie.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Urządzenia."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Odczytaj informacje o wydaniu",
+      "description": "Zwraca informacje o wydaniu aktualizacji.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja."
+        }
+      }
     }
   },
   "common": {
@@ -2380,6 +2547,12 @@
     },
     "admin_path_refused": {
       "message": "{path} nie jest w folderze, którego Home Assistant może używać."
+    },
+    "admin_unknown_issue": {
+      "message": "Problem {id} nie istnieje."
+    },
+    "admin_unknown_run": {
+      "message": "Uruchomienie {id} nie istnieje."
     }
   },
   "issues": {
@@ -2430,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} jest niedostępna",
       "description": "{entity_link} (`{entity_id}`) jest niedostępna od {unavailable_since}.\n\nUżywana przez: {used_by}\n\nTa naprawa znika, gdy znów jest dostępna."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3672,6 +3849,20 @@
         "warning": "Ostrzeżenie",
         "error": "Błąd",
         "critical": "Krytyczny"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Ostrzeżenie",
+        "error": "Błąd",
+        "critical": "Krytyczny"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Ostrzeżenie",
+        "ERROR": "Błąd",
+        "CRITICAL": "Krytyczny"
       }
     }
   }

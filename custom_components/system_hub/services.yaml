@@ -934,3 +934,153 @@ assist_preferred:
       required: true
       selector:
         assist_pipeline:
+
+repair_create:
+  fields:
+    title:
+      required: true
+      selector:
+        text:
+    description:
+      selector:
+        text:
+          multiline: true
+    issue_id:
+      selector:
+        text:
+    severity:
+      default: "warning"
+      selector:
+        select:
+          options:
+            - "warning"
+            - "error"
+            - "critical"
+          translation_key: "repair_severity"
+    persistent:
+      default: false
+      selector:
+        boolean:
+    learn_more_url:
+      selector:
+        text:
+
+repair_remove:
+  fields:
+    issue_id:
+      required: true
+      selector:
+        text:
+          multiple: true
+
+repair_ignore:
+  fields:
+    issue:
+      selector:
+        text:
+          multiple: true
+    domain:
+      selector:
+        text:
+    ignore:
+      default: true
+      selector:
+        boolean:
+
+repair_list:
+  fields:
+    domain:
+      selector:
+        text:
+    include_ignored:
+      default: false
+      selector:
+        boolean:
+
+trace_list:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain:
+            - "automation"
+            - "script"
+
+trace_get:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain:
+            - "automation"
+            - "script"
+    run_id:
+      selector:
+        text:
+
+logbook_get:
+  fields:
+    entity_id:
+      selector:
+        entity:
+          multiple: true
+    device_id:
+      selector:
+        device:
+          multiple: true
+    hours:
+      default: 24
+      selector:
+        number:
+          min: 0.1
+          max: 744
+          mode: "box"
+
+notification_list:
+
+system_log_get:
+  fields:
+    level:
+      default: "WARNING"
+      selector:
+        select:
+          options:
+            - "WARNING"
+            - "ERROR"
+            - "CRITICAL"
+          translation_key: "log_severity"
+    integration:
+      selector:
+        text:
+          multiple: true
+
+zwave_rebuild_routes:
+  fields:
+    device_id:
+      selector:
+        device:
+          multiple: true
+          integration: "zwave_js"
+    entry_id:
+      selector:
+        text:
+          multiple: true
+
+zwave_reinterview:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          multiple: true
+          integration: "zwave_js"
+
+update_release_notes:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: "update"

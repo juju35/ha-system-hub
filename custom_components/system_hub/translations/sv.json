@@ -2138,6 +2138,173 @@
           "description": "Assist-assistenten."
         }
       }
+    },
+    "repair_create": {
+      "name": "Rapportera ett problem",
+      "description": "Rapporterar ett eget problem i Inställningar → Reparationer. Returnerar dess issue_id.",
+      "fields": {
+        "title": {
+          "name": "Titel",
+          "description": "Problemets titel."
+        },
+        "description": {
+          "name": "Beskrivning",
+          "description": "Vad som ska göras; Markdown tillåtet."
+        },
+        "issue_id": {
+          "name": "Problem-ID",
+          "description": "Dess ID, för att ersätta eller ta bort det senare; påhittat när tomt."
+        },
+        "severity": {
+          "name": "Allvar",
+          "description": "Hur allvarligt det är."
+        },
+        "persistent": {
+          "name": "Behålls efter omstart",
+          "description": "Behåll det efter en omstart."
+        },
+        "learn_more_url": {
+          "name": "Läs mer",
+          "description": "En adress som visas som Läs mer."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Ta bort problem",
+      "description": "Tar bort problem rapporterade med Rapportera ett problem.",
+      "fields": {
+        "issue_id": {
+          "name": "Problem-ID",
+          "description": "Dess ID, för att ersätta eller ta bort det senare; påhittat när tomt."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Ignorera problem",
+      "description": "Ignorerar problem eller visar dem igen: de angivna, annars alla (för en integration). Returnerar de ändrade.",
+      "fields": {
+        "issue": {
+          "name": "Problem",
+          "description": "Problemen, skrivna integration.issue_id."
+        },
+        "domain": {
+          "name": "Integration",
+          "description": "Endast de för denna integration, efter domän."
+        },
+        "ignore": {
+          "name": "Ignorera",
+          "description": "Ignorera dem, eller visa dem igen."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Lista problem",
+      "description": "Returnerar Reparations-problemen: integration, ID, allvar, ignorerat, skapat.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Endast de för denna integration, efter domän."
+        },
+        "include_ignored": {
+          "name": "Även ignorerade",
+          "description": "Ta med de ignorerade problemen."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Lista körningar av en automatisering",
+      "description": "Returnerar de sparade körningarna av en automatisering eller ett skript: när, hur den slutade, fel.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteten."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Läs en körning av en automatisering",
+      "description": "Returnerar en körning av en automatisering eller ett skript steg för steg; som standard den senaste.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteten."
+        },
+        "run_id": {
+          "name": "Körning",
+          "description": "Körningens ID; den senaste när tomt."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Läs loggboken",
+      "description": "Returnerar loggboken för entiteter eller enheter, allt när inga anges.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteten."
+        },
+        "device_id": {
+          "name": "Enhet",
+          "description": "Enheterna."
+        },
+        "hours": {
+          "name": "Timmar",
+          "description": "Hur många timmar bakåt."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Lista aviseringar",
+      "description": "Returnerar de visade beständiga aviseringarna.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Läs systemloggen",
+      "description": "Returnerar systemloggens varningar och fel.",
+      "fields": {
+        "level": {
+          "name": "Nivå",
+          "description": "Denna nivå och högre."
+        },
+        "integration": {
+          "name": "Integration",
+          "description": "Endast dessa integrationer, efter domän."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Bygg om Z-Wave-rutter",
+      "description": "Bygger om rutterna för Z-Wave-enheter, eller hela nätverket när inga anges.",
+      "fields": {
+        "device_id": {
+          "name": "Enhet",
+          "description": "Enheterna."
+        },
+        "entry_id": {
+          "name": "Z-Wave-nätverk",
+          "description": "Z-Wave-posterna, efter post-ID; alla när tomt."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Intervjua Z-Wave-enheter igen",
+      "description": "Intervjuar Z-Wave-enheter igen, som deras knapp Intervjua igen.",
+      "fields": {
+        "device_id": {
+          "name": "Enhet",
+          "description": "Enheterna."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Läs versionsinformation",
+      "description": "Returnerar versionsinformationen för en uppdatering.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteten."
+        }
+      }
     }
   },
   "common": {
@@ -2380,6 +2547,12 @@
     },
     "admin_path_refused": {
       "message": "{path} ligger inte i en mapp Home Assistant får använda."
+    },
+    "admin_unknown_issue": {
+      "message": "Problemet {id} finns inte."
+    },
+    "admin_unknown_run": {
+      "message": "Körningen {id} finns inte."
     }
   },
   "issues": {
@@ -2430,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} är otillgänglig",
       "description": "{entity_link} (`{entity_id}`) har varit otillgänglig sedan {unavailable_since}.\n\nAnvänds av: {used_by}\n\nDenna reparation försvinner när den åter är tillgänglig."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3672,6 +3849,20 @@
         "warning": "Varning",
         "error": "Fel",
         "critical": "Kritisk"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Varning",
+        "error": "Fel",
+        "critical": "Kritisk"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Varning",
+        "ERROR": "Fel",
+        "CRITICAL": "Kritisk"
       }
     }
   }

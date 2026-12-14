@@ -2138,6 +2138,173 @@
           "description": "Асистент Assist."
         }
       }
+    },
+    "repair_create": {
+      "name": "Повідомити про проблему",
+      "description": "Створює власну проблему в Налаштування → Виправлення. Повертає її issue_id.",
+      "fields": {
+        "title": {
+          "name": "Заголовок",
+          "description": "Заголовок проблеми."
+        },
+        "description": {
+          "name": "Опис",
+          "description": "Що робити; Markdown дозволено."
+        },
+        "issue_id": {
+          "name": "ID проблеми",
+          "description": "Її ID, щоб потім замінити або видалити; вигадується, якщо порожньо."
+        },
+        "severity": {
+          "name": "Серйозність",
+          "description": "Наскільки серйозна."
+        },
+        "persistent": {
+          "name": "Зберігати після перезапуску",
+          "description": "Зберігати після перезапуску."
+        },
+        "learn_more_url": {
+          "name": "Докладніше",
+          "description": "Адреса, показана як Докладніше."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Видалити проблеми",
+      "description": "Видаляє проблеми, створені через Повідомити про проблему.",
+      "fields": {
+        "issue_id": {
+          "name": "ID проблеми",
+          "description": "Її ID, щоб потім замінити або видалити; вигадується, якщо порожньо."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Ігнорувати проблеми",
+      "description": "Ігнорує проблеми або знову показує їх: задані, інакше всі (інтеграції). Повертає змінені.",
+      "fields": {
+        "issue": {
+          "name": "Проблеми",
+          "description": "Проблеми у вигляді інтеграція.issue_id."
+        },
+        "domain": {
+          "name": "Інтеграція",
+          "description": "Лише проблеми цієї інтеграції, за доменом."
+        },
+        "ignore": {
+          "name": "Ігнорувати",
+          "description": "Ігнорувати або знову показати."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Список проблем",
+      "description": "Повертає проблеми Виправлень: інтеграція, ID, серйозність, ігнорується, створено.",
+      "fields": {
+        "domain": {
+          "name": "Інтеграція",
+          "description": "Лише проблеми цієї інтеграції, за доменом."
+        },
+        "include_ignored": {
+          "name": "І ігноровані",
+          "description": "Включити ігноровані проблеми."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Список запусків автоматизації",
+      "description": "Повертає збережені запуски автоматизації або скрипту: коли, чим закінчився, помилка.",
+      "fields": {
+        "entity_id": {
+          "name": "Сутність",
+          "description": "Сутність."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Прочитати запуск автоматизації",
+      "description": "Повертає запуск автоматизації або скрипту покроково; типово останній.",
+      "fields": {
+        "entity_id": {
+          "name": "Сутність",
+          "description": "Сутність."
+        },
+        "run_id": {
+          "name": "Запуск",
+          "description": "ID запуску; останній, якщо порожньо."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Прочитати журнал подій",
+      "description": "Повертає журнал подій сутностей або пристроїв, усе, якщо нічого не задано.",
+      "fields": {
+        "entity_id": {
+          "name": "Сутність",
+          "description": "Сутність."
+        },
+        "device_id": {
+          "name": "Пристрій",
+          "description": "Пристрої."
+        },
+        "hours": {
+          "name": "Години",
+          "description": "Скільки годин назад."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Список сповіщень",
+      "description": "Повертає показані постійні сповіщення.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Прочитати системний журнал",
+      "description": "Повертає попередження й помилки системного журналу.",
+      "fields": {
+        "level": {
+          "name": "Рівень",
+          "description": "Цей рівень і вище."
+        },
+        "integration": {
+          "name": "Інтеграція",
+          "description": "Лише ці інтеграції, за доменом."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Перебудувати маршрути Z-Wave",
+      "description": "Перебудовує маршрути пристроїв Z-Wave або всієї мережі, якщо нічого не задано.",
+      "fields": {
+        "device_id": {
+          "name": "Пристрій",
+          "description": "Пристрої."
+        },
+        "entry_id": {
+          "name": "Мережа Z-Wave",
+          "description": "Записи Z-Wave за ID; усі, якщо порожньо."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Повторно опитати пристрої Z-Wave",
+      "description": "Повторно опитує пристрої Z-Wave, як їхня кнопка Повторне опитування.",
+      "fields": {
+        "device_id": {
+          "name": "Пристрій",
+          "description": "Пристрої."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Прочитати примітки до випуску",
+      "description": "Повертає примітки до випуску оновлення.",
+      "fields": {
+        "entity_id": {
+          "name": "Сутність",
+          "description": "Сутність."
+        }
+      }
     }
   },
   "common": {
@@ -2380,6 +2547,12 @@
     },
     "admin_path_refused": {
       "message": "{path} не в теці, яку може використовувати Home Assistant."
+    },
+    "admin_unknown_issue": {
+      "message": "Проблема {id} не існує."
+    },
+    "admin_unknown_run": {
+      "message": "Запуск {id} не існує."
     }
   },
   "issues": {
@@ -2430,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} недоступна",
       "description": "{entity_link} (`{entity_id}`) недоступна з {unavailable_since}.\n\nВикористовує: {used_by}\n\nЦе виправлення зникне, коли вона знову стане доступною."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3672,6 +3849,20 @@
         "warning": "Попередження",
         "error": "Помилка",
         "critical": "Критичний"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Попередження",
+        "error": "Помилка",
+        "critical": "Критичний"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Попередження",
+        "ERROR": "Помилка",
+        "CRITICAL": "Критичний"
       }
     }
   }
