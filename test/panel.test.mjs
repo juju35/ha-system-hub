@@ -3007,3 +3007,27 @@ test('host health: a tab beside Resources with the Supervisor only, its codes in
   assert.equal(p._stArea('system_host')[0], 'bad');
   assert.ok(p._stTone().caps.some(([key]) => key === 'system_host'));
 });
+
+test('configuration: automations not loaded with their error, integrations in trouble, a reload where it may help', () => {
+  const configuration = {
+    automations: [{ entity_id: 'automation.wake_up', name: 'Wake up', error: "extra keys not allowed @ data['actions'][1]['brigthness']", edit: '/config/automation/edit/wake' }],
+    scripts: [],
+    integrations: [
+      { entry_id: 'e1', domain: 'google', title: 'Google Calendar', problem: 'reauth', reason: null },
+      { entry_id: 'e2', domain: 'tuya', title: 'Tuya', problem: 'retrying', reason: 'Timeout connecting' },
+    ],
+    tone: 'bad',
+  };
+  const state = { loaded: true, modules: ['logs'], tabs: ['status', 'logs'], logs: { error_threshold: 10 }, configuration };
+  const p = panel(state, 'configuration');
+  assert.deepEqual([...p._tabs()], ['status', 'logs', 'configuration', 'settings']);
+  const html = p._configHealth();
+  assert.match(html, /Wake up[\s\S]*?<code>extra keys not allowed/);
+  assert.match(html, /href="\/config\/automation\/edit\/wake"/);
+  assert.match(html, /Google Calendar[\s\S]*?its sign-in has expired[\s\S]*?Sign in again/);
+  assert.match(html, /Tuya[\s\S]*?Timeout connecting[\s\S]*?data-action="ch_reload" data-entry="e2"/);
+  assert.doesNotMatch(html, /data-action="ch_reload" data-entry="e1"/);
+  const [tone, value] = p._stArea('configuration');
+  assert.equal(tone, 'bad');
+  assert.equal(value, '1 not loaded');
+});

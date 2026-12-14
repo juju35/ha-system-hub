@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.34.0 - 2026-12-14
+
+### Features
+- **Reliability → Configuration**: a tab lists what Home Assistant could not load or set up — the automations and scripts with an invalid configuration, with the error and **Edit**, and the integrations whose sign-in expired (**Sign in again**), that keep retrying, that failed to set up, migrate or unload (**Reload**) or that are set up but not loaded. It counts on the Status tab.
+
 ## 3.33.0 - 2026-12-14
 
 ### Features

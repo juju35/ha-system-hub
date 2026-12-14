@@ -36,6 +36,7 @@ The setup ticks every module that can run on your installation. You can keep the
 | **Logs** | The log grouped by integration; only frequent errors count | on |
 | **Sentinel** | Reloads integrations whose entities are all unavailable; power cycles hung devices | on |
 | **Automations** | Automations that haven't run for 60 days; failed automations and unavailable entities, from [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) when installed | on |
+| **Configuration** | Automations and scripts Home Assistant could not load, with the error; integrations to sign in again, retrying, failed or not loaded | always |
 
 ## Maintenance
 

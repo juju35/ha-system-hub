@@ -20,7 +20,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
-from . import automations, panel_insights
+from . import automations, config_health, panel_insights
 from . import host as host_module
 from . import maintenance as maintenance_module
 from .const import (
@@ -589,6 +589,8 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         "forecast": data.forecast.worst() if data.forecast else None,
         # The Supervisor's resolution center and the host's vitals (None without the Supervisor)
         "host": host_module.async_state(hass),
+        # What Home Assistant could not load or set up: automations, scripts, integrations
+        "configuration": config_health.async_state(hass),
     }
     if data.startup is not None:
         result["startup"] = data.startup.state()

@@ -57,6 +57,17 @@ export var SH_STATUS_METHODS = {
         join([hh.issues.length && hhProblems ? n('hh_n_issues', hh.issues.length) : '', hh.reboot && (hhProblems || hh.issues.length) ? this._t('hh_reboot') : '', hhWear !== null ? this._t('hh_wear', { n: hhWear }) : '', hh.under_voltage ? this._t('hh_voltage_bad') : '']),
       ];
     }
+    if (tab === 'configuration') {
+      var cf = s.configuration;
+      if (!cf) return null;
+      var cfLoaded = cf.automations.length + cf.scripts.length;
+      var cfReauth = cf.integrations.filter((i) => i.problem === 'reauth');
+      return [
+        cf.tone || 'good',
+        cfLoaded ? n('ch_n_not_loaded', cfLoaded) : cfReauth.length ? n('ch_n_reauth', cfReauth.length) : cf.integrations.length ? n('ch_n_integrations', cf.integrations.length) : this._t('st_all_good'),
+        join([...cf.automations.map((a) => a.name), ...cf.integrations.map((i) => i.title)]),
+      ];
+    }
     if (tab === 'containers') {
       var data = s.containers;
       if (!data) return null;
