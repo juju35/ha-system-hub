@@ -1727,7 +1727,7 @@
         "st_points": "{n} σημεία για έλεγχο",
         "st_all_good": "Όλα καλά",
         "st_priority": "Προς αντιμετώπιση πρώτα",
-        "st_priority_hint": "πρώτα τα κρίσιμα",
+        "st_priority_hint": "πρώτα ό,τι δίνει τους περισσότερους πόντους",
         "st_view": "Προβολή",
         "st_n_bad": "{n} κρίσιμα",
         "st_n_warn": "{n} για παρακολούθηση",
@@ -2301,7 +2301,14 @@
         "na_watchdog_gave_up": "Εγκαταλείφθηκε",
         "na_containers_down": "Το container σταμάτησε",
         "na_containers_back": "Το container επανήλθε",
-        "na_security_refused": "Απορρίφθηκε σύνδεση από το Internet"
+        "na_security_refused": "Απορρίφθηκε σύνδεση από το Internet",
+        "st_gain": "+{n} π.",
+        "st_gain_hint": "Πόντοι που κερδίζει η βαθμολογία όταν διορθωθεί αυτό",
+        "st_cap": "Βαθμολογία με ανώτατο όριο {n}",
+        "st_cap_without": "χωρίς όριο: {n}",
+        "st_cap_backup": "το τελευταίο αντίγραφο ασφαλείας απέτυχε",
+        "st_cap_disk": "ο δίσκος είναι σχεδόν γεμάτος",
+        "st_cap_clear": "κωδικοί είναι γραμμένοι σε απλό κείμενο"
       }
     },
     "battery_type": {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.29.0 - 2026-12-14
+
+### Features
+- **Status**: three things cap the score at 60 whatever else passes — a failed backup, a disk above its red threshold (or full within 7 days) and passwords in clear in the YAML files; a red band names them, with the score without the cap. **To handle first** now lists every area that is not fine with the points fixing it would win (*+15 pts*, worked out again with the caps), the biggest gain first, and each group shows its own score.
+
 ## 3.28.4 - 2026-12-14
 
 ### Fixes

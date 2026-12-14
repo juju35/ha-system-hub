@@ -1727,7 +1727,7 @@
         "st_points": "Točk za pregled: {n}",
         "st_all_good": "Vse v redu",
         "st_priority": "Najprej rešiti",
-        "st_priority_hint": "najprej kritične",
+        "st_priority_hint": "najprej tisto, kar prinese največ točk",
         "st_view": "Prikaži",
         "st_n_bad": "Kritično: {n}",
         "st_n_warn": "Za spremljanje: {n}",
@@ -2301,7 +2301,14 @@
         "na_watchdog_gave_up": "Odnehal",
         "na_containers_down": "Vsebnik ne deluje",
         "na_containers_back": "Vsebnik spet deluje",
-        "na_security_refused": "Prijava iz interneta zavrnjena"
+        "na_security_refused": "Prijava iz interneta zavrnjena",
+        "st_gain": "+{n} t.",
+        "st_gain_hint": "Točke, ki jih rezultat pridobi, ko se to uredi",
+        "st_cap": "Rezultat omejen na {n}",
+        "st_cap_without": "brez omejitve: {n}",
+        "st_cap_backup": "zadnja varnostna kopija ni uspela",
+        "st_cap_disk": "disk je skoraj poln",
+        "st_cap_clear": "gesla so zapisana v čistopisu"
       }
     },
     "battery_type": {

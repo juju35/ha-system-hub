@@ -1727,7 +1727,7 @@
         "st_points": "{n} punten om te bekijken",
         "st_all_good": "Alles in orde",
         "st_priority": "Eerst afhandelen",
-        "st_priority_hint": "kritieke eerst",
+        "st_priority_hint": "meeste punten eerst",
         "st_view": "Bekijken",
         "st_n_bad": "{n} kritiek",
         "st_n_warn": "{n} in de gaten houden",
@@ -2301,7 +2301,14 @@
         "na_watchdog_gave_up": "Opgegeven",
         "na_containers_down": "Container down",
         "na_containers_back": "Container terug",
-        "na_security_refused": "Aanmelding vanaf internet geweigerd"
+        "na_security_refused": "Aanmelding vanaf internet geweigerd",
+        "st_gain": "+{n} ptn",
+        "st_gain_hint": "Punten die de score wint als dit is opgelost",
+        "st_cap": "Score begrensd op {n}",
+        "st_cap_without": "zonder grens: {n}",
+        "st_cap_backup": "de laatste back-up is mislukt",
+        "st_cap_disk": "de schijf is bijna vol",
+        "st_cap_clear": "wachtwoorden staan in platte tekst"
       }
     },
     "battery_type": {

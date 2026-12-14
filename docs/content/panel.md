@@ -10,10 +10,13 @@ subtitle: A tour of the System Hub page in the sidebar.
 
 ## Status: start here
 
-The score starts at 100 and loses **15** per area needing action, **5** per area to watch and **1** per area with something to know. The critical areas come first, each with **View** to open its tab. The same count shows as a badge on the sidebar entry — green, amber or red.
+The score starts at 100 and loses **15** per area needing action, **5** per area to watch and **1** per area with something to know. Three things cap it at **60** whatever else passes: a failed backup, a disk nearly full and passwords written in clear — a red band names them, with the score you would have without them. Under **To handle first**, every area that is not fine is listed with the points you win by fixing it (*+15 pts*), the biggest gain first, each with **View** to open its tab. Each group shows its own score beside its name. The same count shows as a badge on the sidebar entry — green, amber or red.
 
 > [!EXAMPLE]
-> One area needs action and two are to watch: your score is 100 − 15 − 5 − 5 = **75**, and the sidebar badge shows 3. Fix the area that needs action and the score goes back up to 90.
+> One area needs action and two are to watch: your score is 100 − 15 − 5 − 5 = **75**, and the sidebar badge shows 3. The area that needs action reads *+15 pts*: fix it and the score goes back up to 90.
+
+> [!EXAMPLE]
+> Your last backup failed: the score shows **60**, even if it would be 90 otherwise. The backups area reads *+30 pts* — fix the backup and the cap goes with it.
 
 ![Status tab header with the score](shot:status-score|640)
 

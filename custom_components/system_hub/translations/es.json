@@ -1727,7 +1727,7 @@
         "st_points": "{n} puntos que revisar",
         "st_all_good": "Todo bien",
         "st_priority": "Atender primero",
-        "st_priority_hint": "primero los críticos",
+        "st_priority_hint": "primero lo que más puntos da",
         "st_view": "Ver",
         "st_n_bad": "{n} críticos",
         "st_n_warn": "{n} a vigilar",
@@ -2301,7 +2301,14 @@
         "na_watchdog_gave_up": "Abandonado",
         "na_containers_down": "Contenedor caído",
         "na_containers_back": "Contenedor de vuelta",
-        "na_security_refused": "Inicio de sesión rechazado desde Internet"
+        "na_security_refused": "Inicio de sesión rechazado desde Internet",
+        "st_gain": "+{n} pts",
+        "st_gain_hint": "Puntos que ganaría la puntuación al resolver esto",
+        "st_cap": "Puntuación limitada a {n}",
+        "st_cap_without": "sin límite: {n}",
+        "st_cap_backup": "la última copia de seguridad falló",
+        "st_cap_disk": "el disco está casi lleno",
+        "st_cap_clear": "hay contraseñas escritas en claro"
       }
     },
     "battery_type": {

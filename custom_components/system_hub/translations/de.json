@@ -1727,7 +1727,7 @@
         "st_points": "{n} Punkte zu prüfen",
         "st_all_good": "Alles in Ordnung",
         "st_priority": "Zuerst erledigen",
-        "st_priority_hint": "kritische zuerst",
+        "st_priority_hint": "die meisten Punkte zuerst",
         "st_view": "Ansehen",
         "st_n_bad": "{n} kritisch",
         "st_n_warn": "{n} zu beobachten",
@@ -2301,7 +2301,14 @@
         "na_watchdog_gave_up": "Aufgegeben",
         "na_containers_down": "Container ausgefallen",
         "na_containers_back": "Container wieder da",
-        "na_security_refused": "Anmeldung aus dem Internet abgelehnt"
+        "na_security_refused": "Anmeldung aus dem Internet abgelehnt",
+        "st_gain": "+{n} Pkt.",
+        "st_gain_hint": "Punkte, die der Wert gewinnt, sobald das behoben ist",
+        "st_cap": "Wert auf {n} begrenzt",
+        "st_cap_without": "ohne Grenze: {n}",
+        "st_cap_backup": "die letzte Sicherung ist fehlgeschlagen",
+        "st_cap_disk": "die Festplatte ist fast voll",
+        "st_cap_clear": "Passwörter stehen im Klartext"
       }
     },
     "battery_type": {

@@ -1371,14 +1371,18 @@ test('status tab: a score, one tile per area in the order of the tabs, each open
   const order = [...html.matchAll(/class="sttile \w+" data-action="st_open" data-tab="(\w+)"/g)].map((m) => m[1]);
   // By group, in the order of their first tab, under the group's name
   assert.deepEqual(order, ['batteries', 'orphans', 'system', 'containers', 'watchdog', 'git_sync', 'marketplace']);
-  const sections = [...html.matchAll(/<h2 class="stsec"><span class="stgdot (\w+)"><\/span>([^<]+)<span class="muted">(\d+)<\/span><\/h2>/g)].map((m) => `${m[2]} ${m[1]} ${m[3]}`);
-  // Each group with its worst tone and its count
-  assert.deepEqual(sections, ['Devices warn 2', 'System bad 2', 'Reliability bad 1', 'Maintenance warn 2']);
+  const sections = [...html.matchAll(/<h2 class="stsec"><span class="stgdot (\w+)"><\/span>([^<]+)<span class="muted">(\d+) \/ 100 · (\d+)<\/span><\/h2>/g)].map((m) => `${m[2]} ${m[1]} ${m[3]} ${m[4]}`);
+  // Each group with its worst tone, its own score and its count
+  assert.deepEqual(sections, ['Devices warn 95 2', 'System bad 70 2', 'Reliability bad 85 1', 'Maintenance warn 95 2']);
   // The counts as tiles, then the critical areas to handle first, each with a button to its tab
   assert.match(html, /^<div class="tiles stkpis">/);
   const prio = html.match(/<ha-card class="list stprio">[\s\S]*?<\/ha-card>/)[0];
-  assert.match(prio, /To handle first · 3/);
-  assert.deepEqual([...prio.matchAll(/data-action="st_open" data-tab="(\w+)"/g)].map((m) => m[1]), ['system', 'containers', 'watchdog']);
+  // Every area that is not good, the one gaining the most points first
+  assert.match(prio, /To handle first · 5/);
+  assert.deepEqual([...prio.matchAll(/data-action="st_open" data-tab="(\w+)"/g)].map((m) => m[1]), ['system', 'containers', 'watchdog', 'batteries', 'marketplace']);
+  assert.deepEqual([...prio.matchAll(/class="stgain"[^>]*>\+(\d+) pts</g)].map((m) => Number(m[1])), [15, 15, 15, 5, 5]);
+  // The disk above its red threshold caps the score at 60: named over the list, the score without the cap beside
+  assert.match(html, /<div class="stcap bad">[\s\S]*?Score capped at 60<\/b> · the disk is nearly full[\s\S]*?without it: 45/);
   // Batteries to watch, the disk above its red threshold, a given-up integration and a process stopped: needing action
   assert.match(html, /sttile warn" data-action="st_open" data-tab="batteries"/);
   assert.match(html, /sttile bad" data-action="st_open" data-tab="system"/);
@@ -1392,6 +1396,33 @@ test('status tab: a score, one tile per area in the order of the tabs, each open
   p._render = () => {};
   p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'st_open', tab: 'watchdog' } } : null) } });
   assert.equal(p._tab, 'watchdog');
+});
+
+test('status tab: a cap holds the score down, and its area gains what the cap took', () => {
+  const state = {
+    loaded: true,
+    modules: ['batteries'],
+    tabs: ['status', 'batteries', 'system'],
+    thresholds: { cpu: [70, 90], ram: [70, 90], disk: [80, 90], temperature: [70, 85], swap: [50, 80] },
+    system: [{ key: 'disk_use_percent', entity_id: 'sensor.disk', name: 'Disk', state: '95' }],
+    batteries: { low: 1, unavailable: 0, batteries: [{ name: 'Door', level: '8', low: true }] },
+  };
+  const p = panel(state, 'status');
+  const { score, raw, caps, gains, tone } = p._stTone();
+  // 100 − 15 (disk) − 5 (battery) = 80, capped at 60 by the full disk: to watch
+  assert.equal(raw, 80);
+  assert.equal(score, 60);
+  assert.equal(tone, 'warn');
+  assert.deepEqual([...caps.map(([key]) => key)], ['system']);
+  // The disk fixed lifts the cap too: 95 − 60; the battery alone, still capped: nothing
+  assert.deepEqual({ ...gains }, { system: 35, batteries: 0 });
+  const prio = p._content().match(/<ha-card class="list stprio">[\s\S]*?<\/ha-card>/)[0];
+  assert.deepEqual([...prio.matchAll(/data-action="st_open" data-tab="(\w+)"/g)].map((m) => m[1]), ['system', 'batteries']);
+  assert.match(prio, /\+35 pts/);
+  assert.doesNotMatch(prio, /\+0 pts/);
+  state.system[0].state = '40';
+  assert.equal(p._stTone().caps.length, 0);
+  assert.equal(p._stTone().score, 95);
 });
 
 test('load: the words of the error, and what is shown kept while the connection is lost', async () => {

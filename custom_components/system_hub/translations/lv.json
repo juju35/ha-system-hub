@@ -1727,7 +1727,7 @@
         "st_points": "Punkti pārbaudei: {n}",
         "st_all_good": "Viss kārtībā",
         "st_priority": "Vispirms jārisina",
-        "st_priority_hint": "vispirms kritiskie",
+        "st_priority_hint": "vispirms tas, kas dod visvairāk punktu",
         "st_view": "Skatīt",
         "st_n_bad": "Kritiski: {n}",
         "st_n_warn": "Jāvēro: {n}",
@@ -2301,7 +2301,14 @@
         "na_watchdog_gave_up": "Padevās",
         "na_containers_down": "Konteiners nedarbojas",
         "na_containers_back": "Konteiners atkal darbojas",
-        "na_security_refused": "Pieteikšanās no interneta noraidīta"
+        "na_security_refused": "Pieteikšanās no interneta noraidīta",
+        "st_gain": "+{n} p.",
+        "st_gain_hint": "Punkti, ko rezultāts iegūs, kad tas būs novērsts",
+        "st_cap": "Rezultāts ierobežots līdz {n}",
+        "st_cap_without": "bez ierobežojuma: {n}",
+        "st_cap_backup": "pēdējā rezerves kopija neizdevās",
+        "st_cap_disk": "disks ir gandrīz pilns",
+        "st_cap_clear": "paroles ir ierakstītas atklātā tekstā"
       }
     },
     "battery_type": {

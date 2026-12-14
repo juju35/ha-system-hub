@@ -13,7 +13,7 @@ subtitle: The words of this guide and of the panel, in plain language.
 | Word | Meaning | Example |
 |---|---|---|
 | **Module** | One feature of System Hub, which you turn on or off. | Batteries, Updates, Security… |
-| **Score** | 100 when nothing needs a look; −15, −5 or −1 for each area needing action, to watch or to know. | One area to fix, two to watch: 75 |
+| **Score** | 100 when nothing needs a look; −15, −5 or −1 for each area needing action, to watch or to know; 60 at most after a failed backup, with a nearly full disk or passwords in clear. | One area to fix, two to watch: 75 |
 | **Area** | One subject of the Status tab, with its tile and its **View** button. | Backups, Updates, Silent devices |
 | **Sentinel** | The module that reloads an integration whose entities are all unavailable. | Your weather integration reloaded at 03:15 |
 | **Power cycle** | Turning a device's smart plug off and on again, for a device that only comes back once unplugged. | The Wi-Fi box restarted by its plug |

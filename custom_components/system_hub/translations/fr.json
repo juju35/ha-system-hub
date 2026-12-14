@@ -1727,7 +1727,7 @@
         "st_points": "{n} points à regarder",
         "st_all_good": "Tout va bien",
         "st_priority": "À traiter en priorité",
-        "st_priority_hint": "les critiques d’abord",
+        "st_priority_hint": "le plus de points d’abord",
         "st_view": "Voir",
         "st_n_bad": "{n} critiques",
         "st_n_warn": "{n} à surveiller",
@@ -2301,7 +2301,14 @@
         "na_watchdog_gave_up": "Abandon",
         "na_containers_down": "Container arrêté",
         "na_containers_back": "Container revenu",
-        "na_security_refused": "Connexion refusée depuis Internet"
+        "na_security_refused": "Connexion refusée depuis Internet",
+        "st_gain": "+{n} pts",
+        "st_gain_hint": "Points que gagnerait le score une fois ce point réglé",
+        "st_cap": "Score plafonné à {n}",
+        "st_cap_without": "sans plafond : {n}",
+        "st_cap_backup": "la dernière sauvegarde a échoué",
+        "st_cap_disk": "le disque est presque plein",
+        "st_cap_clear": "des mots de passe sont écrits en clair"
       }
     },
     "battery_type": {

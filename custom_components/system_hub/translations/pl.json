@@ -1727,7 +1727,7 @@
         "st_points": "Punkty do sprawdzenia: {n}",
         "st_all_good": "Wszystko w porządku",
         "st_priority": "Do załatwienia najpierw",
-        "st_priority_hint": "najpierw krytyczne",
+        "st_priority_hint": "najpierw to, co daje najwięcej punktów",
         "st_view": "Zobacz",
         "st_n_bad": "Krytyczne: {n}",
         "st_n_warn": "Do obserwacji: {n}",
@@ -2301,7 +2301,14 @@
         "na_watchdog_gave_up": "Poddano się",
         "na_containers_down": "Kontener nie działa",
         "na_containers_back": "Kontener wrócił",
-        "na_security_refused": "Odrzucone logowanie z Internetu"
+        "na_security_refused": "Odrzucone logowanie z Internetu",
+        "st_gain": "+{n} pkt",
+        "st_gain_hint": "Punkty, które zyska wynik po rozwiązaniu tego",
+        "st_cap": "Wynik ograniczony do {n}",
+        "st_cap_without": "bez limitu: {n}",
+        "st_cap_backup": "ostatnia kopia zapasowa nie powiodła się",
+        "st_cap_disk": "dysk jest prawie pełny",
+        "st_cap_clear": "hasła są zapisane jawnym tekstem"
       }
     },
     "battery_type": {
