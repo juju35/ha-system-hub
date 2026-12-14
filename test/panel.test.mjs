@@ -1371,9 +1371,9 @@ test('status tab: a score, one tile per area in the order of the tabs, each open
   const order = [...html.matchAll(/class="sttile \w+" data-action="st_open" data-tab="(\w+)"/g)].map((m) => m[1]);
   // By group, in the order of their first tab, under the group's name
   assert.deepEqual(order, ['batteries', 'orphans', 'system', 'containers', 'watchdog', 'git_sync', 'marketplace']);
-  const sections = [...html.matchAll(/<h2 class="stsec"><span class="stgdot (\w+)"><\/span>([^<]+)<span class="muted">(\d+) \/ 100 · (\d+)<\/span><\/h2>/g)].map((m) => `${m[2]} ${m[1]} ${m[3]} ${m[4]}`);
-  // Each group with its worst tone, its own score and its count
-  assert.deepEqual(sections, ['Devices warn 95 2', 'System bad 70 2', 'Reliability bad 85 1', 'Maintenance warn 95 2']);
+  const sections = [...html.matchAll(/<section class="stgroup"><h2 class="stsec"><span class="stgdot (\w+)"><\/span><span class="stgname">([^<]+)<\/span><span class="stgscore \w+" title="[^"]*">(\d+)<small>\/100<\/small><\/span><\/h2>/g)].map((m) => `${m[2]} ${m[1]} ${m[3]}`);
+  // Each group with its worst tone and its own score, on one line
+  assert.deepEqual(sections, ['Devices warn 95', 'System bad 70', 'Reliability bad 85', 'Maintenance warn 95']);
   // The counts as tiles, then the critical areas to handle first, each with a button to its tab
   assert.match(html, /^<div class="tiles stkpis">/);
   const prio = html.match(/<ha-card class="list stprio">[\s\S]*?<\/ha-card>/)[0];

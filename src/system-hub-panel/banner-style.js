@@ -162,7 +162,10 @@ export var SH_BANNER_STYLE = `
     .stcap > ha-icon { color:var(--tone); flex:none; }
     .stgroups { display:grid; grid-template-columns:repeat(var(--stcols, 4), minmax(0, 1fr)); gap:16px 12px; align-items:start; }
     .stgroup .stsec { display:flex; align-items:center; gap:8px; margin:0 4px 8px; font-size:14px; letter-spacing:0; text-transform:none; color:var(--primary-text-color); }
-    .stgroup .stsec .muted { margin-left:auto; font-size:12px; font-weight:400; }
+    .stgroup .stsec { white-space:nowrap; min-width:0; }
+    .stgname { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+    .stgscore { margin-left:auto; flex:none; font-size:13px; font-weight:600; padding:2px 8px; border-radius:10px; color:var(--tone-text, var(--tone)); background:color-mix(in srgb, var(--tone) 14%, transparent); font-variant-numeric:tabular-nums; }
+    .stgscore small { font-size:10px; font-weight:400; opacity:.75; margin-left:1px; }
     .stgdot { width:8px; height:8px; border-radius:50%; flex:none; background:var(--tone); }
     .stgroup .stgrid { grid-template-columns:minmax(0, 1fr); gap:8px; }
     .sttile { flex-direction:row; align-items:center; gap:10px; min-height:56px; padding:8px 10px 8px 8px; border:1px solid transparent; background:var(--sh-sec); }

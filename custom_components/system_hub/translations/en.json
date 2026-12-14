@@ -2589,7 +2589,8 @@
         "hs_problem_hub": "Works. {n} devices connect through it.",
         "hs_problem_hub_one": "Works. 1 device connects through it.",
         "hs_problem_ok": "Works: nothing to report.",
-        "hs_more_entities": "+{n} more in the device page"
+        "hs_more_entities": "+{n} more in the device page",
+        "st_group_score": "Group score: {n} / 100"
       }
     },
     "battery_type": {
