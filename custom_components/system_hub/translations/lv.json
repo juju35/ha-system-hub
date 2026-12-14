@@ -2580,7 +2580,8 @@
         "hs_n_entities_one": "1 vienība",
         "hs_n_devices_one": "1 ierīce",
         "hs_if_down_one": "Ja tā izkrīt: caur to savienota 1 ierīce ({names}), un to izmanto {uses} automatizācijas, skripti vai paneļi.",
-        "hs_confirm_area": "{name} (pēc tās vienībām)"
+        "hs_confirm_area": "{name} (pēc tās vienībām)",
+        "st_group_score": "Grupas rezultāts: {n} / 100"
       }
     },
     "battery_type": {

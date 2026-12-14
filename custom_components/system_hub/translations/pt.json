@@ -2580,7 +2580,8 @@
         "hs_n_entities_one": "1 entidade",
         "hs_n_devices_one": "1 dispositivo",
         "hs_if_down_one": "Se falhar: 1 dispositivo liga-se através dele ({names}) e {uses} automações, scripts ou painéis usam-no.",
-        "hs_confirm_area": "{name} (pelas suas entidades)"
+        "hs_confirm_area": "{name} (pelas suas entidades)",
+        "st_group_score": "Pontuação do grupo: {n} / 100"
       }
     },
     "battery_type": {

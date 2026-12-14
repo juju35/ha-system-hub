@@ -2580,7 +2580,8 @@
         "hs_n_entities_one": "1 entiteit",
         "hs_n_devices_one": "1 apparaat",
         "hs_if_down_one": "Valt het uit: 1 apparaat verbindt erdoor ({names}) en {uses} automatiseringen, scripts of dashboards gebruiken het.",
-        "hs_confirm_area": "{name} (volgens zijn entiteiten)"
+        "hs_confirm_area": "{name} (volgens zijn entiteiten)",
+        "st_group_score": "Groepsscore: {n} / 100"
       }
     },
     "battery_type": {
