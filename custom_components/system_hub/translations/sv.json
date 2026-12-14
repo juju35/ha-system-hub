@@ -1234,6 +1234,1077 @@
     "automations_rebuild": {
       "name": "Bygg om länkade entiteter",
       "description": "Läser om entiteterna som automatiseringar, skript och scener använder och listar dem som varit otillgängliga tillräckligt länge."
+    },
+    "area_create": {
+      "name": "Skapa ett område",
+      "description": "Skapar ett område med våning, ikon, bild, alias och etiketter. Svarar med dess area_id.",
+      "fields": {
+        "name": {
+          "name": "Namn",
+          "description": "Det nya namnet."
+        },
+        "floor_id": {
+          "name": "Våning",
+          "description": "Våningen; tomt för ingen."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "En ikon som mdi:sofa; tomt för att rensa den."
+        },
+        "picture": {
+          "name": "Bild",
+          "description": "Bildens adress; tomt för att rensa den."
+        },
+        "aliases": {
+          "name": "Alias",
+          "description": "Andra namn som Assist förstår."
+        },
+        "labels": {
+          "name": "Etiketter",
+          "description": "Etiketterna den bär (ersätter de nuvarande)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Ändra ett område",
+      "description": "Ändrar ett områdes namn, våning, ikon, bild eller etiketter. Ett tomt fält rensar värdet.",
+      "fields": {
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tomt för inget."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Det nya namnet."
+        },
+        "floor_id": {
+          "name": "Våning",
+          "description": "Våningen; tomt för ingen."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "En ikon som mdi:sofa; tomt för att rensa den."
+        },
+        "picture": {
+          "name": "Bild",
+          "description": "Bildens adress; tomt för att rensa den."
+        },
+        "labels": {
+          "name": "Etiketter",
+          "description": "Etiketterna den bär (ersätter de nuvarande)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Ta bort områden",
+      "description": "Tar bort områden. Deras enheter och entiteter blir kvar, utan område.",
+      "fields": {
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tomt för inget."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Ändra ett områdes alias",
+      "description": "Ersätter, lägger till eller tar bort ett områdes alias.",
+      "fields": {
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tomt för inget."
+        },
+        "set": {
+          "name": "Ersätt med",
+          "description": "Aliasen som behålls, alla andra tas bort."
+        },
+        "add": {
+          "name": "Lägg till",
+          "description": "Alias att lägga till."
+        },
+        "remove": {
+          "name": "Ta bort",
+          "description": "Alias att ta bort."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Flytta områden till en våning",
+      "description": "Placerar områden på en våning, eller tar bort dem om ingen våning anges.",
+      "fields": {
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tomt för inget."
+        },
+        "floor_id": {
+          "name": "Våning",
+          "description": "Våningen; tomt för ingen."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Skapa en våning",
+      "description": "Skapar en våning med nivå, ikon och alias. Svarar med dess floor_id.",
+      "fields": {
+        "name": {
+          "name": "Namn",
+          "description": "Det nya namnet."
+        },
+        "level": {
+          "name": "Nivå",
+          "description": "Våningens nivå: 0 för bottenvåningen, negativ under jord."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "En ikon som mdi:sofa; tomt för att rensa den."
+        },
+        "aliases": {
+          "name": "Alias",
+          "description": "Andra namn som Assist förstår."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Ändra en våning",
+      "description": "Ändrar en vånings namn, nivå eller ikon.",
+      "fields": {
+        "floor_id": {
+          "name": "Våning",
+          "description": "Våningen; tomt för ingen."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Det nya namnet."
+        },
+        "level": {
+          "name": "Nivå",
+          "description": "Våningens nivå: 0 för bottenvåningen, negativ under jord."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "En ikon som mdi:sofa; tomt för att rensa den."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Ta bort våningar",
+      "description": "Tar bort våningar. Deras områden blir kvar, utan våning.",
+      "fields": {
+        "floor_id": {
+          "name": "Våning",
+          "description": "Våningen; tomt för ingen."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Ändra en vånings alias",
+      "description": "Ersätter, lägger till eller tar bort en vånings alias.",
+      "fields": {
+        "floor_id": {
+          "name": "Våning",
+          "description": "Våningen; tomt för ingen."
+        },
+        "set": {
+          "name": "Ersätt med",
+          "description": "Aliasen som behålls, alla andra tas bort."
+        },
+        "add": {
+          "name": "Lägg till",
+          "description": "Alias att lägga till."
+        },
+        "remove": {
+          "name": "Ta bort",
+          "description": "Alias att ta bort."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Skapa en etikett",
+      "description": "Skapar en etikett med färg, ikon och beskrivning. Svarar med dess label_id.",
+      "fields": {
+        "name": {
+          "name": "Namn",
+          "description": "Det nya namnet."
+        },
+        "color": {
+          "name": "Färg",
+          "description": "Ett färgnamn eller en hexkod."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "En ikon som mdi:sofa; tomt för att rensa den."
+        },
+        "description": {
+          "name": "Beskrivning",
+          "description": "Vad etiketten används till."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Ändra en etikett",
+      "description": "Ändrar en etiketts namn, färg, ikon eller beskrivning.",
+      "fields": {
+        "label_id": {
+          "name": "Etikett",
+          "description": "Etiketterna."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Det nya namnet."
+        },
+        "color": {
+          "name": "Färg",
+          "description": "Ett färgnamn eller en hexkod."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "En ikon som mdi:sofa; tomt för att rensa den."
+        },
+        "description": {
+          "name": "Beskrivning",
+          "description": "Vad etiketten används till."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Ta bort etiketter",
+      "description": "Tar bort etiketter från allt som bär dem.",
+      "fields": {
+        "label_id": {
+          "name": "Etikett",
+          "description": "Etiketterna."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Lägg till etiketter",
+      "description": "Sätter etiketter på entiteter, enheter och områden.",
+      "fields": {
+        "label_id": {
+          "name": "Etikett",
+          "description": "Etiketterna."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteterna."
+        },
+        "device_id": {
+          "name": "Enhet",
+          "description": "Enheterna."
+        },
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tomt för inget."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Ta bort etiketter från mål",
+      "description": "Tar bort etiketter från entiteter, enheter och områden.",
+      "fields": {
+        "label_id": {
+          "name": "Etikett",
+          "description": "Etiketterna."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteterna."
+        },
+        "device_id": {
+          "name": "Enhet",
+          "description": "Enheterna."
+        },
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tomt för inget."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Skapa en kategori",
+      "description": "Skapar en kategori för automatiseringar, skript, scener eller hjälpare. Svarar med dess category_id.",
+      "fields": {
+        "scope": {
+          "name": "Typ",
+          "description": "Vad kategorin grupperar."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Det nya namnet."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "En ikon som mdi:sofa; tomt för att rensa den."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Ändra en kategori",
+      "description": "Ändrar en kategoris namn eller ikon.",
+      "fields": {
+        "scope": {
+          "name": "Typ",
+          "description": "Vad kategorin grupperar."
+        },
+        "category_id": {
+          "name": "Kategori",
+          "description": "Kategorins ID; tomt för ingen."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Det nya namnet."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "En ikon som mdi:sofa; tomt för att rensa den."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Ta bort en kategori",
+      "description": "Tar bort en kategori. Innehållet blir kvar, utan kategori.",
+      "fields": {
+        "scope": {
+          "name": "Typ",
+          "description": "Vad kategorin grupperar."
+        },
+        "category_id": {
+          "name": "Kategori",
+          "description": "Kategorins ID; tomt för ingen."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Lägg entiteter i en kategori",
+      "description": "Lägger automatiseringar, skript, scener eller hjälpare i en kategori, eller tar ut dem om ingen kategori anges.",
+      "fields": {
+        "scope": {
+          "name": "Typ",
+          "description": "Vad kategorin grupperar."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteterna."
+        },
+        "category_id": {
+          "name": "Kategori",
+          "description": "Kategorins ID; tomt för ingen."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Ändra en entitet",
+      "description": "Ändrar en entitets namn, ikon, klass, ID, område eller etiketter, eller döljer, visar, aktiverar eller inaktiverar den. Svarar med dess entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteterna."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Det nya namnet."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "En ikon som mdi:sofa; tomt för att rensa den."
+        },
+        "device_class": {
+          "name": "Enhetsklass",
+          "description": "Klassen som visas, som door eller window; tomt för integrationens."
+        },
+        "new_entity_id": {
+          "name": "Nytt entitets-ID",
+          "description": "Byter ID: det som använder det gamla ändras inte."
+        },
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tomt för inget."
+        },
+        "labels": {
+          "name": "Etiketter",
+          "description": "Etiketterna den bär (ersätter de nuvarande)."
+        },
+        "hidden": {
+          "name": "Dold",
+          "description": "Dölj den i instrumentpaneler som listar allt."
+        },
+        "enabled": {
+          "name": "Aktiverad",
+          "description": "Aktivera eller inaktivera den."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Ändra entiteters alias",
+      "description": "Ersätter, lägger till eller tar bort entiteters alias.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteterna."
+        },
+        "set": {
+          "name": "Ersätt med",
+          "description": "Aliasen som behålls, alla andra tas bort."
+        },
+        "add": {
+          "name": "Lägg till",
+          "description": "Alias att lägga till."
+        },
+        "remove": {
+          "name": "Ta bort",
+          "description": "Alias att ta bort."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Exponera entiteter för assistenter",
+      "description": "Exponerar entiteter för Assist, Alexa eller Google Assistant, eller slutar exponera dem.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteterna."
+        },
+        "assistants": {
+          "name": "Assistenter",
+          "description": "Assist, Alexa, Google Assistant; Assist om tomt."
+        },
+        "expose": {
+          "name": "Exponera",
+          "description": "Exponera dem, eller sluta exponera dem."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Läs en entitets registerpost",
+      "description": "Svarar med en entitets registerpost: integration, enhet, område, namn, ikon, klass, etiketter, kategorier, alias.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteterna."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Ändra enheter",
+      "description": "Ändrar enheters område eller etiketter, aktiverar eller inaktiverar dem, eller byter namn på en.",
+      "fields": {
+        "device_id": {
+          "name": "Enhet",
+          "description": "Enheterna."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Det nya namnet."
+        },
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tomt för inget."
+        },
+        "labels": {
+          "name": "Etiketter",
+          "description": "Etiketterna den bär (ersätter de nuvarande)."
+        },
+        "enabled": {
+          "name": "Aktiverad",
+          "description": "Aktivera eller inaktivera den."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Lista enheter och entiteter",
+      "description": "Svarar med enheter och entiteter, filtrerade efter domän, integration, område eller etikett.",
+      "fields": {
+        "domain": {
+          "name": "Domän",
+          "description": "Endast entiteter i denna domän, som light."
+        },
+        "integration": {
+          "name": "Integration",
+          "description": "Endast de från denna integration, som zha."
+        },
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tomt för inget."
+        },
+        "label_id": {
+          "name": "Etikett",
+          "description": "Etiketterna."
+        },
+        "include_disabled": {
+          "name": "Även inaktiverade",
+          "description": "Ta med de inaktiverade."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Sök entiteter",
+      "description": "Svarar med de entiteter vars ID, namn eller alias innehåller varje sökt ord.",
+      "fields": {
+        "query": {
+          "name": "Ord",
+          "description": "Orden att hitta, i valfri ordning."
+        },
+        "domain": {
+          "name": "Domän",
+          "description": "Endast entiteter i denna domän, som light."
+        },
+        "limit": {
+          "name": "Högst",
+          "description": "Största antalet entiteter i svaret."
+        }
+      }
+    },
+    "integration_enable": {
+      "name": "Aktivera eller inaktivera integrationer",
+      "description": "Aktiverar eller inaktiverar integrationsposter, som deras meny.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrationspost",
+          "description": "Integrationsposterna, efter post-ID."
+        },
+        "enabled": {
+          "name": "Aktiverad",
+          "description": "På eller av."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Ändra en integration",
+      "description": "Byter namn på en integrationspost eller slår på eller av dess avfrågning.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrationspost",
+          "description": "Integrationsposterna, efter post-ID."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Den nya titeln."
+        },
+        "polling": {
+          "name": "Avfrågning",
+          "description": "Fråga efter ändringar, eller inte."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Lista integrationer",
+      "description": "Returnerar integrationsposterna: domän, titel, tillstånd, källa, inaktiverad, avfrågning.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Endast dessa integrationer, efter domän, t.ex. hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ignorera upptäckta enheter",
+      "description": "Ignorerar varje upptäckt enhet som väntar på konfiguration, som dess knapp Ignorera.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Endast dessa integrationer, efter domän, t.ex. hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Lista användare",
+      "description": "Returnerar användarna: namn, aktiv, administratör, ägare, sessioner.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Ändra en användare",
+      "description": "Byter namn på en användare, aktiverar eller inaktiverar den, gör den till administratör eller inte.",
+      "fields": {
+        "user_id": {
+          "name": "Användare",
+          "description": "Användarna, efter användar-ID."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Det nya namnet."
+        },
+        "active": {
+          "name": "Aktiv",
+          "description": "Kan logga in, eller inte."
+        },
+        "administrator": {
+          "name": "Administratör",
+          "description": "Administratör eller användare."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Ange användares språk",
+      "description": "Anger språket användare ser Home Assistant på.",
+      "fields": {
+        "user_id": {
+          "name": "Användare",
+          "description": "Användarna, efter användar-ID."
+        },
+        "language": {
+          "name": "Språk",
+          "description": "Språket, t.ex. sv."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Logga ut användare",
+      "description": "Avslutar varje session för användare, även deras långlivade token om så önskas.",
+      "fields": {
+        "user_id": {
+          "name": "Användare",
+          "description": "Användarna, efter användar-ID."
+        },
+        "tokens_too": {
+          "name": "Även långlivade token",
+          "description": "Återkallar även deras långlivade åtkomsttoken."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Lista sessioner",
+      "description": "Returnerar sessioner och långlivade token: användare, klient, skapad, senast använd.",
+      "fields": {
+        "user_id": {
+          "name": "Användare",
+          "description": "Användarna, efter användar-ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Avsluta sessioner",
+      "description": "Avslutar sessioner eller återkallar långlivade token.",
+      "fields": {
+        "session_id": {
+          "name": "Session",
+          "description": "Sessionerna, efter sessions-ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Lista instrumentpaneler",
+      "description": "Returnerar instrumentpanelerna: adress, läge, titel, ikon, sidofält, endast administratörer.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Skapa en instrumentpanel",
+      "description": "Skapar en instrumentpanel, med dess konfiguration om angiven. Returnerar dess adress.",
+      "fields": {
+        "url_path": {
+          "name": "Adress",
+          "description": "Instrumentpanelens adress, t.ex. mitt-hem; standardpanelen när tom."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Den nya titeln."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "En ikon som mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "I sidofältet",
+          "description": "Visa den i sidofältet."
+        },
+        "require_admin": {
+          "name": "Endast administratörer",
+          "description": "Endast administratörer ser den."
+        },
+        "config": {
+          "name": "Konfiguration",
+          "description": "Instrumentpanelens konfiguration (vyer, kort)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Ändra en instrumentpanel",
+      "description": "Ändrar titel, ikon, plats i sidofältet eller vem som ser en instrumentpanel.",
+      "fields": {
+        "url_path": {
+          "name": "Adress",
+          "description": "Instrumentpanelens adress, t.ex. mitt-hem; standardpanelen när tom."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Den nya titeln."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "En ikon som mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "I sidofältet",
+          "description": "Visa den i sidofältet."
+        },
+        "require_admin": {
+          "name": "Endast administratörer",
+          "description": "Endast administratörer ser den."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Ta bort instrumentpaneler",
+      "description": "Tar bort instrumentpaneler skapade i gränssnittet.",
+      "fields": {
+        "url_path": {
+          "name": "Adress",
+          "description": "Instrumentpanelens adress, t.ex. mitt-hem; standardpanelen när tom."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Läs en instrumentpanel",
+      "description": "Returnerar en instrumentpanels konfiguration.",
+      "fields": {
+        "url_path": {
+          "name": "Adress",
+          "description": "Instrumentpanelens adress, t.ex. mitt-hem; standardpanelen när tom."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Spara en instrumentpanel",
+      "description": "Ersätter en instrumentpanels konfiguration.",
+      "fields": {
+        "url_path": {
+          "name": "Adress",
+          "description": "Instrumentpanelens adress, t.ex. mitt-hem; standardpanelen när tom."
+        },
+        "config": {
+          "name": "Konfiguration",
+          "description": "Instrumentpanelens konfiguration (vyer, kort)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Lägg till en resurs",
+      "description": "Lägger till en resurs för instrumentpaneler. En befintlig behålls.",
+      "fields": {
+        "url": {
+          "name": "Adress",
+          "description": "Resursens adress, t.ex. /local/card.js."
+        },
+        "type": {
+          "name": "Typ",
+          "description": "Vad resursen är."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Ta bort resurser",
+      "description": "Tar bort resurser för instrumentpaneler, efter ID eller adress.",
+      "fields": {
+        "resource": {
+          "name": "Resurs",
+          "description": "Resurserna, efter ID eller adress."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Ange tidszon",
+      "description": "Anger Home Assistants tidszon.",
+      "fields": {
+        "time_zone": {
+          "name": "Tidszon",
+          "description": "En tidszon som Europe/Stockholm."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Ange loggnivå",
+      "description": "Anger integrationers loggnivå, till nästa omstart.",
+      "fields": {
+        "integration": {
+          "name": "Integration",
+          "description": "Integrationerna, efter domän, t.ex. zha."
+        },
+        "level": {
+          "name": "Nivå",
+          "description": "Loggnivån."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Rensa sparade MQTT-meddelanden",
+      "description": "Rensar de sparade meddelandena under ett ämne. Returnerar de rensade ämnena.",
+      "fields": {
+        "topic": {
+          "name": "Ämne",
+          "description": "Ämnet; jokertecken + och # tillåtna."
+        },
+        "wait": {
+          "name": "Vänta",
+          "description": "Sekunder att vänta på mäklarens sparade meddelanden."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Importera statistik",
+      "description": "Importerar timstatistik, för en entitet eller extern.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statistik",
+          "description": "En entitet (sensor.energy) eller en extern statistik (domän:namn)."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Det nya namnet."
+        },
+        "unit_of_measurement": {
+          "name": "Enhet",
+          "description": "Måttenheten, t.ex. kWh."
+        },
+        "has_mean": {
+          "name": "Har medelvärde",
+          "description": "Raderna ger mean, min och max."
+        },
+        "has_sum": {
+          "name": "Har summa",
+          "description": "Raderna ger state och sum."
+        },
+        "statistics": {
+          "name": "Rader",
+          "description": "En rad per timme: start, sedan mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Lista filer",
+      "description": "Returnerar filerna i en mapp Home Assistant får läsa.",
+      "fields": {
+        "path": {
+          "name": "Sökväg",
+          "description": "Sökvägen; mönster * och ? tillåtna."
+        },
+        "recursive": {
+          "name": "Även undermappar",
+          "description": "Sök även i undermappar."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Ta bort filer",
+      "description": "Tar bort filer i en mapp Home Assistant får läsa.",
+      "fields": {
+        "path": {
+          "name": "Sökväg",
+          "description": "Sökvägen; mönster * och ? tillåtna."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Lista lokala medier",
+      "description": "Returnerar filerna i en mediemapp.",
+      "fields": {
+        "path": {
+          "name": "Sökväg",
+          "description": "Sökvägen; mönster * och ? tillåtna."
+        },
+        "recursive": {
+          "name": "Även undermappar",
+          "description": "Sök även i undermappar."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Ta bort lokala medier",
+      "description": "Tar bort filer i en mediemapp.",
+      "fields": {
+        "path": {
+          "name": "Sökväg",
+          "description": "Sökvägen; mönster * och ? tillåtna."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Slå på eller av en förhandsfunktion",
+      "description": "Slår på eller av en förhandsfunktion i Labs.",
+      "fields": {
+        "preview_feature": {
+          "name": "Förhandsfunktion",
+          "description": "Funktionen, skriven domän.funktion."
+        },
+        "enabled": {
+          "name": "Aktiverad",
+          "description": "På eller av."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Ange föredragen Assist-assistent",
+      "description": "Anger assistenten som Assist använder som standard.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Assistent",
+          "description": "Assist-assistenten."
+        }
+      }
+    },
+    "repair_create": {
+      "name": "Rapportera ett problem",
+      "description": "Rapporterar ett eget problem i Inställningar → Reparationer. Returnerar dess issue_id.",
+      "fields": {
+        "title": {
+          "name": "Titel",
+          "description": "Problemets titel."
+        },
+        "description": {
+          "name": "Beskrivning",
+          "description": "Vad som ska göras; Markdown tillåtet."
+        },
+        "issue_id": {
+          "name": "Problem-ID",
+          "description": "Dess ID, för att ersätta eller ta bort det senare; påhittat när tomt."
+        },
+        "severity": {
+          "name": "Allvar",
+          "description": "Hur allvarligt det är."
+        },
+        "persistent": {
+          "name": "Behålls efter omstart",
+          "description": "Behåll det efter en omstart."
+        },
+        "learn_more_url": {
+          "name": "Läs mer",
+          "description": "En adress som visas som Läs mer."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Ta bort problem",
+      "description": "Tar bort problem rapporterade med Rapportera ett problem.",
+      "fields": {
+        "issue_id": {
+          "name": "Problem-ID",
+          "description": "Dess ID, för att ersätta eller ta bort det senare; påhittat när tomt."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Ignorera problem",
+      "description": "Ignorerar problem eller visar dem igen: de angivna, annars alla (för en integration). Returnerar de ändrade.",
+      "fields": {
+        "issue": {
+          "name": "Problem",
+          "description": "Problemen, skrivna integration.issue_id."
+        },
+        "domain": {
+          "name": "Integration",
+          "description": "Endast de för denna integration, efter domän."
+        },
+        "ignore": {
+          "name": "Ignorera",
+          "description": "Ignorera dem, eller visa dem igen."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Lista problem",
+      "description": "Returnerar Reparations-problemen: integration, ID, allvar, ignorerat, skapat.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Endast de för denna integration, efter domän."
+        },
+        "include_ignored": {
+          "name": "Även ignorerade",
+          "description": "Ta med de ignorerade problemen."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Lista körningar av en automatisering",
+      "description": "Returnerar de sparade körningarna av en automatisering eller ett skript: när, hur den slutade, fel.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteten."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Läs en körning av en automatisering",
+      "description": "Returnerar en körning av en automatisering eller ett skript steg för steg; som standard den senaste.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteten."
+        },
+        "run_id": {
+          "name": "Körning",
+          "description": "Körningens ID; den senaste när tomt."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Läs loggboken",
+      "description": "Returnerar loggboken för entiteter eller enheter, allt när inga anges.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteten."
+        },
+        "device_id": {
+          "name": "Enhet",
+          "description": "Enheterna."
+        },
+        "hours": {
+          "name": "Timmar",
+          "description": "Hur många timmar bakåt."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Lista aviseringar",
+      "description": "Returnerar de visade beständiga aviseringarna.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Läs systemloggen",
+      "description": "Returnerar systemloggens varningar och fel.",
+      "fields": {
+        "level": {
+          "name": "Nivå",
+          "description": "Denna nivå och högre."
+        },
+        "integration": {
+          "name": "Integration",
+          "description": "Endast dessa integrationer, efter domän."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Bygg om Z-Wave-rutter",
+      "description": "Bygger om rutterna för Z-Wave-enheter, eller hela nätverket när inga anges.",
+      "fields": {
+        "device_id": {
+          "name": "Enhet",
+          "description": "Enheterna."
+        },
+        "entry_id": {
+          "name": "Z-Wave-nätverk",
+          "description": "Z-Wave-posterna, efter post-ID; alla när tomt."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Intervjua Z-Wave-enheter igen",
+      "description": "Intervjuar Z-Wave-enheter igen, som deras knapp Intervjua igen.",
+      "fields": {
+        "device_id": {
+          "name": "Enhet",
+          "description": "Enheterna."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Läs versionsinformation",
+      "description": "Returnerar versionsinformationen för en uppdatering.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteten."
+        }
+      }
     }
   },
   "common": {
@@ -1419,6 +2490,69 @@
     },
     "unknown_repository": {
       "message": "Okänt repository {repository}. Konfigurerade repositories: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "Området {id} finns inte."
+    },
+    "admin_unknown_floor": {
+      "message": "Våningen {id} finns inte."
+    },
+    "admin_unknown_label": {
+      "message": "Etiketten {id} finns inte."
+    },
+    "admin_unknown_category": {
+      "message": "Kategorin {id} finns inte."
+    },
+    "admin_unknown_entity": {
+      "message": "Entiteten {id} finns inte."
+    },
+    "admin_unknown_device": {
+      "message": "Enheten {id} finns inte."
+    },
+    "admin_refused": {
+      "message": "Home Assistant vägrade: {error}"
+    },
+    "admin_no_target": {
+      "message": "Ange minst en entitet, enhet eller ett område."
+    },
+    "admin_one_device": {
+      "message": "Ett namn kan bara ges till en enhet åt gången."
+    },
+    "admin_unknown_entry": {
+      "message": "Integrationsposten {id} finns inte."
+    },
+    "admin_unknown_user": {
+      "message": "Användaren {id} finns inte."
+    },
+    "admin_unknown_session": {
+      "message": "Sessionen {id} finns inte."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Instrumentpanelen {id} finns inte."
+    },
+    "admin_unknown_resource": {
+      "message": "Resursen {id} finns inte."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Tidszonen {id} finns inte."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Förhandsfunktionen {id} finns inte."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Assistenten {id} finns inte."
+    },
+    "admin_unsupported": {
+      "message": "{what} är inte tillgänglig i denna Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} ligger inte i en mapp Home Assistant får använda."
+    },
+    "admin_unknown_issue": {
+      "message": "Problemet {id} finns inte."
+    },
+    "admin_unknown_run": {
+      "message": "Körningen {id} finns inte."
     }
   },
   "issues": {
@@ -1469,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} är otillgänglig",
       "description": "{entity_link} (`{entity_id}`) har varit otillgänglig sedan {unavailable_since}.\n\nAnvänds av: {used_by}\n\nDenna reparation försvinner när den åter är tillgänglig."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -2680,6 +3818,51 @@
         "containers": "Containers",
         "sentinel": "Väktare",
         "firmware": "Firmware"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Automatiseringar",
+        "script": "Skript",
+        "scene": "Scener",
+        "helpers": "Hjälpare"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Modul",
+        "js": "JavaScript",
+        "css": "Stilmall"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Felsökning",
+        "info": "Info",
+        "warning": "Varning",
+        "error": "Fel",
+        "critical": "Kritisk"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Varning",
+        "error": "Fel",
+        "critical": "Kritisk"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Varning",
+        "ERROR": "Fel",
+        "CRITICAL": "Kritisk"
       }
     }
   }

@@ -1234,6 +1234,1077 @@
     "automations_rebuild": {
       "name": "Перебудувати пов'язані сутності",
       "description": "Наново читає сутності, які використовують автоматизації, скрипти й сцени, і показує ті, що недоступні досить довго."
+    },
+    "area_create": {
+      "name": "Створити простір",
+      "description": "Створює простір з поверхом, значком, зображенням, псевдонімами та мітками. Повертає його area_id.",
+      "fields": {
+        "name": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "floor_id": {
+          "name": "Поверх",
+          "description": "Поверх; порожньо — без поверху."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок, наприклад mdi:sofa; порожньо — очистити."
+        },
+        "picture": {
+          "name": "Зображення",
+          "description": "Адреса зображення; порожньо — очистити."
+        },
+        "aliases": {
+          "name": "Псевдоніми",
+          "description": "Інші назви, зрозумілі Assist."
+        },
+        "labels": {
+          "name": "Мітки",
+          "description": "Призначені мітки (замінюють поточні)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Змінити простір",
+      "description": "Змінює назву, поверх, значок, зображення або мітки простору. Порожнє поле очищає значення.",
+      "fields": {
+        "area_id": {
+          "name": "Простір",
+          "description": "Простір; порожньо — без простору."
+        },
+        "name": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "floor_id": {
+          "name": "Поверх",
+          "description": "Поверх; порожньо — без поверху."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок, наприклад mdi:sofa; порожньо — очистити."
+        },
+        "picture": {
+          "name": "Зображення",
+          "description": "Адреса зображення; порожньо — очистити."
+        },
+        "labels": {
+          "name": "Мітки",
+          "description": "Призначені мітки (замінюють поточні)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Видалити простори",
+      "description": "Видаляє простори. Їхні пристрої та сутності лишаються без простору.",
+      "fields": {
+        "area_id": {
+          "name": "Простір",
+          "description": "Простір; порожньо — без простору."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Змінити псевдоніми простору",
+      "description": "Замінює, додає або вилучає псевдоніми простору.",
+      "fields": {
+        "area_id": {
+          "name": "Простір",
+          "description": "Простір; порожньо — без простору."
+        },
+        "set": {
+          "name": "Замінити на",
+          "description": "Псевдоніми, що лишаються, усі інші вилучаються."
+        },
+        "add": {
+          "name": "Додати",
+          "description": "Псевдоніми для додавання."
+        },
+        "remove": {
+          "name": "Вилучити",
+          "description": "Псевдоніми для вилучення."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Перемістити простори на поверх",
+      "description": "Розміщує простори на поверсі або знімає їх, якщо поверх не вказано.",
+      "fields": {
+        "area_id": {
+          "name": "Простір",
+          "description": "Простір; порожньо — без простору."
+        },
+        "floor_id": {
+          "name": "Поверх",
+          "description": "Поверх; порожньо — без поверху."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Створити поверх",
+      "description": "Створює поверх з рівнем, значком і псевдонімами. Повертає його floor_id.",
+      "fields": {
+        "name": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "level": {
+          "name": "Рівень",
+          "description": "Рівень поверху: 0 — перший поверх, від'ємний — під землею."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок, наприклад mdi:sofa; порожньо — очистити."
+        },
+        "aliases": {
+          "name": "Псевдоніми",
+          "description": "Інші назви, зрозумілі Assist."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Змінити поверх",
+      "description": "Змінює назву, рівень або значок поверху.",
+      "fields": {
+        "floor_id": {
+          "name": "Поверх",
+          "description": "Поверх; порожньо — без поверху."
+        },
+        "name": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "level": {
+          "name": "Рівень",
+          "description": "Рівень поверху: 0 — перший поверх, від'ємний — під землею."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок, наприклад mdi:sofa; порожньо — очистити."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Видалити поверхи",
+      "description": "Видаляє поверхи. Їхні простори лишаються без поверху.",
+      "fields": {
+        "floor_id": {
+          "name": "Поверх",
+          "description": "Поверх; порожньо — без поверху."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Змінити псевдоніми поверху",
+      "description": "Замінює, додає або вилучає псевдоніми поверху.",
+      "fields": {
+        "floor_id": {
+          "name": "Поверх",
+          "description": "Поверх; порожньо — без поверху."
+        },
+        "set": {
+          "name": "Замінити на",
+          "description": "Псевдоніми, що лишаються, усі інші вилучаються."
+        },
+        "add": {
+          "name": "Додати",
+          "description": "Псевдоніми для додавання."
+        },
+        "remove": {
+          "name": "Вилучити",
+          "description": "Псевдоніми для вилучення."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Створити мітку",
+      "description": "Створює мітку з кольором, значком і описом. Повертає її label_id.",
+      "fields": {
+        "name": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "color": {
+          "name": "Колір",
+          "description": "Назва кольору або шістнадцятковий код."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок, наприклад mdi:sofa; порожньо — очистити."
+        },
+        "description": {
+          "name": "Опис",
+          "description": "Для чого мітка."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Змінити мітку",
+      "description": "Змінює назву, колір, значок або опис мітки.",
+      "fields": {
+        "label_id": {
+          "name": "Мітка",
+          "description": "Мітки."
+        },
+        "name": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "color": {
+          "name": "Колір",
+          "description": "Назва кольору або шістнадцятковий код."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок, наприклад mdi:sofa; порожньо — очистити."
+        },
+        "description": {
+          "name": "Опис",
+          "description": "Для чого мітка."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Видалити мітки",
+      "description": "Видаляє мітки з усього, що їх має.",
+      "fields": {
+        "label_id": {
+          "name": "Мітка",
+          "description": "Мітки."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Додати мітки",
+      "description": "Призначає мітки сутностям, пристроям і просторам.",
+      "fields": {
+        "label_id": {
+          "name": "Мітка",
+          "description": "Мітки."
+        },
+        "entity_id": {
+          "name": "Сутність",
+          "description": "Сутності."
+        },
+        "device_id": {
+          "name": "Пристрій",
+          "description": "Пристрої."
+        },
+        "area_id": {
+          "name": "Простір",
+          "description": "Простір; порожньо — без простору."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Зняти мітки",
+      "description": "Знімає мітки із сутностей, пристроїв і просторів.",
+      "fields": {
+        "label_id": {
+          "name": "Мітка",
+          "description": "Мітки."
+        },
+        "entity_id": {
+          "name": "Сутність",
+          "description": "Сутності."
+        },
+        "device_id": {
+          "name": "Пристрій",
+          "description": "Пристрої."
+        },
+        "area_id": {
+          "name": "Простір",
+          "description": "Простір; порожньо — без простору."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Створити категорію",
+      "description": "Створює категорію автоматизацій, скриптів, сцен або помічників. Повертає її category_id.",
+      "fields": {
+        "scope": {
+          "name": "Вид",
+          "description": "Що групує категорія."
+        },
+        "name": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок, наприклад mdi:sofa; порожньо — очистити."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Змінити категорію",
+      "description": "Змінює назву або значок категорії.",
+      "fields": {
+        "scope": {
+          "name": "Вид",
+          "description": "Що групує категорія."
+        },
+        "category_id": {
+          "name": "Категорія",
+          "description": "ID категорії; порожньо — без категорії."
+        },
+        "name": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок, наприклад mdi:sofa; порожньо — очистити."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Видалити категорію",
+      "description": "Видаляє категорію. Її вміст лишається без категорії.",
+      "fields": {
+        "scope": {
+          "name": "Вид",
+          "description": "Що групує категорія."
+        },
+        "category_id": {
+          "name": "Категорія",
+          "description": "ID категорії; порожньо — без категорії."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Помістити сутності в категорію",
+      "description": "Поміщає автоматизації, скрипти, сцени або помічників у категорію або вилучає їх, якщо категорію не вказано.",
+      "fields": {
+        "scope": {
+          "name": "Вид",
+          "description": "Що групує категорія."
+        },
+        "entity_id": {
+          "name": "Сутність",
+          "description": "Сутності."
+        },
+        "category_id": {
+          "name": "Категорія",
+          "description": "ID категорії; порожньо — без категорії."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Змінити сутність",
+      "description": "Змінює назву, значок, клас, ID, простір або мітки сутності, або приховує, показує, вмикає чи вимикає її. Повертає її entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Сутність",
+          "description": "Сутності."
+        },
+        "name": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок, наприклад mdi:sofa; порожньо — очистити."
+        },
+        "device_class": {
+          "name": "Клас пристрою",
+          "description": "Показуваний клас, наприклад door або window; порожньо — клас інтеграції."
+        },
+        "new_entity_id": {
+          "name": "Новий ID сутності",
+          "description": "Перейменовує ID: те, що використовує старий, не змінюється."
+        },
+        "area_id": {
+          "name": "Простір",
+          "description": "Простір; порожньо — без простору."
+        },
+        "labels": {
+          "name": "Мітки",
+          "description": "Призначені мітки (замінюють поточні)."
+        },
+        "hidden": {
+          "name": "Прихована",
+          "description": "Приховати на панелях, що показують усе."
+        },
+        "enabled": {
+          "name": "Увімкнена",
+          "description": "Увімкнути або вимкнути."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Змінити псевдоніми сутностей",
+      "description": "Замінює, додає або вилучає псевдоніми сутностей.",
+      "fields": {
+        "entity_id": {
+          "name": "Сутність",
+          "description": "Сутності."
+        },
+        "set": {
+          "name": "Замінити на",
+          "description": "Псевдоніми, що лишаються, усі інші вилучаються."
+        },
+        "add": {
+          "name": "Додати",
+          "description": "Псевдоніми для додавання."
+        },
+        "remove": {
+          "name": "Вилучити",
+          "description": "Псевдоніми для вилучення."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Відкрити сутності асистентам",
+      "description": "Відкриває сутності для Assist, Alexa або Google Assistant або припиняє це.",
+      "fields": {
+        "entity_id": {
+          "name": "Сутність",
+          "description": "Сутності."
+        },
+        "assistants": {
+          "name": "Асистенти",
+          "description": "Assist, Alexa, Google Assistant; порожньо — Assist."
+        },
+        "expose": {
+          "name": "Відкрити",
+          "description": "Відкрити або припинити відкривати."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Прочитати запис сутності в реєстрі",
+      "description": "Повертає запис сутності: інтеграція, пристрій, простір, назва, значок, клас, мітки, категорії, псевдоніми.",
+      "fields": {
+        "entity_id": {
+          "name": "Сутність",
+          "description": "Сутності."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Змінити пристрої",
+      "description": "Змінює простір або мітки пристроїв, вмикає чи вимикає їх або перейменовує один.",
+      "fields": {
+        "device_id": {
+          "name": "Пристрій",
+          "description": "Пристрої."
+        },
+        "name": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "area_id": {
+          "name": "Простір",
+          "description": "Простір; порожньо — без простору."
+        },
+        "labels": {
+          "name": "Мітки",
+          "description": "Призначені мітки (замінюють поточні)."
+        },
+        "enabled": {
+          "name": "Увімкнена",
+          "description": "Увімкнути або вимкнути."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Перелік пристроїв і сутностей",
+      "description": "Повертає пристрої та сутності з фільтром за доменом, інтеграцією, простором або міткою.",
+      "fields": {
+        "domain": {
+          "name": "Домен",
+          "description": "Лише сутності цього домену, наприклад light."
+        },
+        "integration": {
+          "name": "Інтеграція",
+          "description": "Лише з цієї інтеграції, наприклад zha."
+        },
+        "area_id": {
+          "name": "Простір",
+          "description": "Простір; порожньо — без простору."
+        },
+        "label_id": {
+          "name": "Мітка",
+          "description": "Мітки."
+        },
+        "include_disabled": {
+          "name": "І вимкнені",
+          "description": "Включити вимкнені."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Шукати сутності",
+      "description": "Повертає сутності, чиї ID, назва або псевдоніми містять кожне шукане слово.",
+      "fields": {
+        "query": {
+          "name": "Слова",
+          "description": "Шукані слова в будь-якому порядку."
+        },
+        "domain": {
+          "name": "Домен",
+          "description": "Лише сутності цього домену, наприклад light."
+        },
+        "limit": {
+          "name": "Не більше",
+          "description": "Найбільша кількість сутностей у відповіді."
+        }
+      }
+    },
+    "integration_enable": {
+      "name": "Увімкнути або вимкнути інтеграції",
+      "description": "Вмикає або вимикає записи інтеграцій, як їхнє меню.",
+      "fields": {
+        "entry_id": {
+          "name": "Запис інтеграції",
+          "description": "Записи інтеграцій за ID запису."
+        },
+        "enabled": {
+          "name": "Увімкнено",
+          "description": "Увімкнено або вимкнено."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Змінити інтеграцію",
+      "description": "Перейменовує запис інтеграції або вмикає й вимикає її опитування.",
+      "fields": {
+        "entry_id": {
+          "name": "Запис інтеграції",
+          "description": "Записи інтеграцій за ID запису."
+        },
+        "title": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "polling": {
+          "name": "Опитування",
+          "description": "Опитувати зміни чи ні."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Список інтеграцій",
+      "description": "Повертає записи інтеграцій: домен, назва, стан, джерело, вимкнено, опитування.",
+      "fields": {
+        "domain": {
+          "name": "Інтеграція",
+          "description": "Лише ці інтеграції, за доменом, наприклад hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ігнорувати виявлені пристрої",
+      "description": "Ігнорує кожен виявлений пристрій, що чекає налаштування, як його кнопка Ігнорувати.",
+      "fields": {
+        "domain": {
+          "name": "Інтеграція",
+          "description": "Лише ці інтеграції, за доменом, наприклад hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Список користувачів",
+      "description": "Повертає користувачів: ім'я, активний, адміністратор, власник, сеанси.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Змінити користувача",
+      "description": "Перейменовує користувача, активує або деактивує його, робить адміністратором чи ні.",
+      "fields": {
+        "user_id": {
+          "name": "Користувач",
+          "description": "Користувачі за ID."
+        },
+        "name": {
+          "name": "Ім'я",
+          "description": "Нове ім'я."
+        },
+        "active": {
+          "name": "Активний",
+          "description": "Може входити чи ні."
+        },
+        "administrator": {
+          "name": "Адміністратор",
+          "description": "Адміністратор або користувач."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Задати мову користувачів",
+      "description": "Задає мову, якою користувачі бачать Home Assistant.",
+      "fields": {
+        "user_id": {
+          "name": "Користувач",
+          "description": "Користувачі за ID."
+        },
+        "language": {
+          "name": "Мова",
+          "description": "Мова, наприклад uk."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Вийти з облікових записів користувачів",
+      "description": "Завершує кожен сеанс користувачів, на запит і їхні довгострокові токени.",
+      "fields": {
+        "user_id": {
+          "name": "Користувач",
+          "description": "Користувачі за ID."
+        },
+        "tokens_too": {
+          "name": "І довгострокові токени",
+          "description": "Відкликає також їхні довгострокові токени доступу."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Список сеансів",
+      "description": "Повертає сеанси й довгострокові токени: користувач, клієнт, створено, востаннє використано.",
+      "fields": {
+        "user_id": {
+          "name": "Користувач",
+          "description": "Користувачі за ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Завершити сеанси",
+      "description": "Завершує сеанси або відкликає довгострокові токени.",
+      "fields": {
+        "session_id": {
+          "name": "Сеанс",
+          "description": "Сеанси за ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Список панелей",
+      "description": "Повертає панелі: адреса, режим, назва, значок, бічна панель, лише адміністратори.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Створити панель",
+      "description": "Створює панель, з її конфігурацією, якщо задано. Повертає її адресу.",
+      "fields": {
+        "url_path": {
+          "name": "Адреса",
+          "description": "Адреса панелі, наприклад my-home; типова панель, якщо порожньо."
+        },
+        "title": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок, наприклад mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "На бічній панелі",
+          "description": "Показувати на бічній панелі."
+        },
+        "require_admin": {
+          "name": "Лише адміністратори",
+          "description": "Бачать лише адміністратори."
+        },
+        "config": {
+          "name": "Конфігурація",
+          "description": "Конфігурація панелі (вкладки, картки)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Змінити панель",
+      "description": "Змінює назву, значок, місце на бічній панелі або хто бачить панель.",
+      "fields": {
+        "url_path": {
+          "name": "Адреса",
+          "description": "Адреса панелі, наприклад my-home; типова панель, якщо порожньо."
+        },
+        "title": {
+          "name": "Назва",
+          "description": "Нова назва."
+        },
+        "icon": {
+          "name": "Значок",
+          "description": "Значок, наприклад mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "На бічній панелі",
+          "description": "Показувати на бічній панелі."
+        },
+        "require_admin": {
+          "name": "Лише адміністратори",
+          "description": "Бачать лише адміністратори."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Видалити панелі",
+      "description": "Видаляє панелі, створені в інтерфейсі.",
+      "fields": {
+        "url_path": {
+          "name": "Адреса",
+          "description": "Адреса панелі, наприклад my-home; типова панель, якщо порожньо."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Прочитати панель",
+      "description": "Повертає конфігурацію панелі.",
+      "fields": {
+        "url_path": {
+          "name": "Адреса",
+          "description": "Адреса панелі, наприклад my-home; типова панель, якщо порожньо."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Зберегти панель",
+      "description": "Замінює конфігурацію панелі.",
+      "fields": {
+        "url_path": {
+          "name": "Адреса",
+          "description": "Адреса панелі, наприклад my-home; типова панель, якщо порожньо."
+        },
+        "config": {
+          "name": "Конфігурація",
+          "description": "Конфігурація панелі (вкладки, картки)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Додати ресурс",
+      "description": "Додає ресурс панелей. Наявний зберігається.",
+      "fields": {
+        "url": {
+          "name": "Адреса",
+          "description": "Адреса ресурсу, наприклад /local/card.js."
+        },
+        "type": {
+          "name": "Тип",
+          "description": "Чим є ресурс."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Видалити ресурси",
+      "description": "Видаляє ресурси панелей за ID або адресою.",
+      "fields": {
+        "resource": {
+          "name": "Ресурс",
+          "description": "Ресурси за ID або адресою."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Задати часовий пояс",
+      "description": "Задає часовий пояс Home Assistant.",
+      "fields": {
+        "time_zone": {
+          "name": "Часовий пояс",
+          "description": "Пояс, наприклад Europe/Kyiv."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Задати рівень журналу",
+      "description": "Задає рівень журналу інтеграцій до наступного перезапуску.",
+      "fields": {
+        "integration": {
+          "name": "Інтеграція",
+          "description": "Інтеграції за доменом, наприклад zha."
+        },
+        "level": {
+          "name": "Рівень",
+          "description": "Рівень журналу."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Очистити збережені повідомлення MQTT",
+      "description": "Очищає збережені повідомлення в темі. Повертає очищені теми.",
+      "fields": {
+        "topic": {
+          "name": "Тема",
+          "description": "Тема; підстановки + і # дозволені."
+        },
+        "wait": {
+          "name": "Очікування",
+          "description": "Секунди очікування збережених повідомлень брокера."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Імпортувати статистику",
+      "description": "Імпортує погодинну статистику, сутності або зовнішню.",
+      "fields": {
+        "statistic_id": {
+          "name": "Статистика",
+          "description": "Сутність (sensor.energy) або зовнішня статистика (домен:ім'я)."
+        },
+        "name": {
+          "name": "Ім'я",
+          "description": "Нове ім'я."
+        },
+        "unit_of_measurement": {
+          "name": "Одиниця",
+          "description": "Одиниця, наприклад kWh."
+        },
+        "has_mean": {
+          "name": "Є середнє",
+          "description": "Рядки містять mean, min і max."
+        },
+        "has_sum": {
+          "name": "Є сума",
+          "description": "Рядки містять state і sum."
+        },
+        "statistics": {
+          "name": "Рядки",
+          "description": "Один рядок на годину: start, потім mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Список файлів",
+      "description": "Повертає файли теки, яку Home Assistant може читати.",
+      "fields": {
+        "path": {
+          "name": "Шлях",
+          "description": "Шлях; шаблони * і ? дозволені."
+        },
+        "recursive": {
+          "name": "І вкладені теки",
+          "description": "Шукати й у вкладених теках."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Видалити файли",
+      "description": "Видаляє файли в теці, яку Home Assistant може читати.",
+      "fields": {
+        "path": {
+          "name": "Шлях",
+          "description": "Шлях; шаблони * і ? дозволені."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Список локальних медіа",
+      "description": "Повертає файли теки медіа.",
+      "fields": {
+        "path": {
+          "name": "Шлях",
+          "description": "Шлях; шаблони * і ? дозволені."
+        },
+        "recursive": {
+          "name": "І вкладені теки",
+          "description": "Шукати й у вкладених теках."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Видалити локальні медіа",
+      "description": "Видаляє файли теки медіа.",
+      "fields": {
+        "path": {
+          "name": "Шлях",
+          "description": "Шлях; шаблони * і ? дозволені."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Увімкнути або вимкнути функцію попереднього перегляду",
+      "description": "Вмикає або вимикає функцію попереднього перегляду Labs.",
+      "fields": {
+        "preview_feature": {
+          "name": "Функція попереднього перегляду",
+          "description": "Функція у вигляді домен.функція."
+        },
+        "enabled": {
+          "name": "Увімкнено",
+          "description": "Увімкнено або вимкнено."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Задати бажаного асистента Assist",
+      "description": "Задає асистента, якого Assist використовує типово.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Асистент",
+          "description": "Асистент Assist."
+        }
+      }
+    },
+    "repair_create": {
+      "name": "Повідомити про проблему",
+      "description": "Створює власну проблему в Налаштування → Виправлення. Повертає її issue_id.",
+      "fields": {
+        "title": {
+          "name": "Заголовок",
+          "description": "Заголовок проблеми."
+        },
+        "description": {
+          "name": "Опис",
+          "description": "Що робити; Markdown дозволено."
+        },
+        "issue_id": {
+          "name": "ID проблеми",
+          "description": "Її ID, щоб потім замінити або видалити; вигадується, якщо порожньо."
+        },
+        "severity": {
+          "name": "Серйозність",
+          "description": "Наскільки серйозна."
+        },
+        "persistent": {
+          "name": "Зберігати після перезапуску",
+          "description": "Зберігати після перезапуску."
+        },
+        "learn_more_url": {
+          "name": "Докладніше",
+          "description": "Адреса, показана як Докладніше."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Видалити проблеми",
+      "description": "Видаляє проблеми, створені через Повідомити про проблему.",
+      "fields": {
+        "issue_id": {
+          "name": "ID проблеми",
+          "description": "Її ID, щоб потім замінити або видалити; вигадується, якщо порожньо."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Ігнорувати проблеми",
+      "description": "Ігнорує проблеми або знову показує їх: задані, інакше всі (інтеграції). Повертає змінені.",
+      "fields": {
+        "issue": {
+          "name": "Проблеми",
+          "description": "Проблеми у вигляді інтеграція.issue_id."
+        },
+        "domain": {
+          "name": "Інтеграція",
+          "description": "Лише проблеми цієї інтеграції, за доменом."
+        },
+        "ignore": {
+          "name": "Ігнорувати",
+          "description": "Ігнорувати або знову показати."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Список проблем",
+      "description": "Повертає проблеми Виправлень: інтеграція, ID, серйозність, ігнорується, створено.",
+      "fields": {
+        "domain": {
+          "name": "Інтеграція",
+          "description": "Лише проблеми цієї інтеграції, за доменом."
+        },
+        "include_ignored": {
+          "name": "І ігноровані",
+          "description": "Включити ігноровані проблеми."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Список запусків автоматизації",
+      "description": "Повертає збережені запуски автоматизації або скрипту: коли, чим закінчився, помилка.",
+      "fields": {
+        "entity_id": {
+          "name": "Сутність",
+          "description": "Сутність."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Прочитати запуск автоматизації",
+      "description": "Повертає запуск автоматизації або скрипту покроково; типово останній.",
+      "fields": {
+        "entity_id": {
+          "name": "Сутність",
+          "description": "Сутність."
+        },
+        "run_id": {
+          "name": "Запуск",
+          "description": "ID запуску; останній, якщо порожньо."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Прочитати журнал подій",
+      "description": "Повертає журнал подій сутностей або пристроїв, усе, якщо нічого не задано.",
+      "fields": {
+        "entity_id": {
+          "name": "Сутність",
+          "description": "Сутність."
+        },
+        "device_id": {
+          "name": "Пристрій",
+          "description": "Пристрої."
+        },
+        "hours": {
+          "name": "Години",
+          "description": "Скільки годин назад."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Список сповіщень",
+      "description": "Повертає показані постійні сповіщення.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Прочитати системний журнал",
+      "description": "Повертає попередження й помилки системного журналу.",
+      "fields": {
+        "level": {
+          "name": "Рівень",
+          "description": "Цей рівень і вище."
+        },
+        "integration": {
+          "name": "Інтеграція",
+          "description": "Лише ці інтеграції, за доменом."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Перебудувати маршрути Z-Wave",
+      "description": "Перебудовує маршрути пристроїв Z-Wave або всієї мережі, якщо нічого не задано.",
+      "fields": {
+        "device_id": {
+          "name": "Пристрій",
+          "description": "Пристрої."
+        },
+        "entry_id": {
+          "name": "Мережа Z-Wave",
+          "description": "Записи Z-Wave за ID; усі, якщо порожньо."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Повторно опитати пристрої Z-Wave",
+      "description": "Повторно опитує пристрої Z-Wave, як їхня кнопка Повторне опитування.",
+      "fields": {
+        "device_id": {
+          "name": "Пристрій",
+          "description": "Пристрої."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Прочитати примітки до випуску",
+      "description": "Повертає примітки до випуску оновлення.",
+      "fields": {
+        "entity_id": {
+          "name": "Сутність",
+          "description": "Сутність."
+        }
+      }
     }
   },
   "common": {
@@ -1419,6 +2490,69 @@
     },
     "unknown_repository": {
       "message": "Невідомий репозиторій {repository}. Налаштовані репозиторії: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "Простір {id} не існує."
+    },
+    "admin_unknown_floor": {
+      "message": "Поверх {id} не існує."
+    },
+    "admin_unknown_label": {
+      "message": "Мітка {id} не існує."
+    },
+    "admin_unknown_category": {
+      "message": "Категорія {id} не існує."
+    },
+    "admin_unknown_entity": {
+      "message": "Сутність {id} не існує."
+    },
+    "admin_unknown_device": {
+      "message": "Пристрій {id} не існує."
+    },
+    "admin_refused": {
+      "message": "Home Assistant відмовив: {error}"
+    },
+    "admin_no_target": {
+      "message": "Вкажіть принаймні одну сутність, пристрій або простір."
+    },
+    "admin_one_device": {
+      "message": "Назву можна дати лише одному пристрою за раз."
+    },
+    "admin_unknown_entry": {
+      "message": "Запис інтеграції {id} не існує."
+    },
+    "admin_unknown_user": {
+      "message": "Користувач {id} не існує."
+    },
+    "admin_unknown_session": {
+      "message": "Сеанс {id} не існує."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Панель {id} не існує."
+    },
+    "admin_unknown_resource": {
+      "message": "Ресурс {id} не існує."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Часовий пояс {id} не існує."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Функція попереднього перегляду {id} не існує."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Асистент {id} не існує."
+    },
+    "admin_unsupported": {
+      "message": "{what} недоступно в цьому Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} не в теці, яку може використовувати Home Assistant."
+    },
+    "admin_unknown_issue": {
+      "message": "Проблема {id} не існує."
+    },
+    "admin_unknown_run": {
+      "message": "Запуск {id} не існує."
     }
   },
   "issues": {
@@ -1469,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} недоступна",
       "description": "{entity_link} (`{entity_id}`) недоступна з {unavailable_since}.\n\nВикористовує: {used_by}\n\nЦе виправлення зникне, коли вона знову стане доступною."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -2680,6 +3818,51 @@
         "containers": "Containers",
         "sentinel": "Вартовий",
         "firmware": "Прошивки"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Автоматизації",
+        "script": "Скрипти",
+        "scene": "Сцени",
+        "helpers": "Помічники"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Модуль",
+        "js": "JavaScript",
+        "css": "Таблиця стилів"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Налагодження",
+        "info": "Інфо",
+        "warning": "Попередження",
+        "error": "Помилка",
+        "critical": "Критичний"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Попередження",
+        "error": "Помилка",
+        "critical": "Критичний"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Попередження",
+        "ERROR": "Помилка",
+        "CRITICAL": "Критичний"
       }
     }
   }

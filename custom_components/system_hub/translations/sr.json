@@ -1234,6 +1234,1077 @@
     "automations_rebuild": {
       "name": "Поново изгради повезане ентитете",
       "description": "Поново чита ентитете које користе аутоматизације, скрипте и сцене и приказује оне који су довољно дуго недоступни."
+    },
+    "area_create": {
+      "name": "Направи област",
+      "description": "Прави област са спратом, иконом, сликом, алијасима и ознакама. Враћа њен area_id.",
+      "fields": {
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "floor_id": {
+          "name": "Спрат",
+          "description": "Спрат; празно за ниједан."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        },
+        "picture": {
+          "name": "Слика",
+          "description": "Адреса слике; празно за брисање."
+        },
+        "aliases": {
+          "name": "Алијаси",
+          "description": "Други називи које Assist разуме."
+        },
+        "labels": {
+          "name": "Ознаке",
+          "description": "Ознаке које носи (замењују тренутне)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Измени област",
+      "description": "Мења назив, спрат, икону, слику или ознаке области. Празно поље брише вредност.",
+      "fields": {
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        },
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "floor_id": {
+          "name": "Спрат",
+          "description": "Спрат; празно за ниједан."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        },
+        "picture": {
+          "name": "Слика",
+          "description": "Адреса слике; празно за брисање."
+        },
+        "labels": {
+          "name": "Ознаке",
+          "description": "Ознаке које носи (замењују тренутне)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Обриши области",
+      "description": "Брише области. Њихови уређаји и ентитети остају без области.",
+      "fields": {
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Измени алијасе области",
+      "description": "Замењује, додаје или уклања алијасе области.",
+      "fields": {
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        },
+        "set": {
+          "name": "Замени са",
+          "description": "Алијаси који остају, сви остали уклоњени."
+        },
+        "add": {
+          "name": "Додај",
+          "description": "Алијаси за додавање."
+        },
+        "remove": {
+          "name": "Уклони",
+          "description": "Алијаси за уклањање."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Премести области на спрат",
+      "description": "Ставља области на спрат или их скида ако спрат није наведен.",
+      "fields": {
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        },
+        "floor_id": {
+          "name": "Спрат",
+          "description": "Спрат; празно за ниједан."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Направи спрат",
+      "description": "Прави спрат са нивоом, иконом и алијасима. Враћа његов floor_id.",
+      "fields": {
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "level": {
+          "name": "Ниво",
+          "description": "Ниво спрата: 0 за приземље, негативан под земљом."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        },
+        "aliases": {
+          "name": "Алијаси",
+          "description": "Други називи које Assist разуме."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Измени спрат",
+      "description": "Мења назив, ниво или икону спрата.",
+      "fields": {
+        "floor_id": {
+          "name": "Спрат",
+          "description": "Спрат; празно за ниједан."
+        },
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "level": {
+          "name": "Ниво",
+          "description": "Ниво спрата: 0 за приземље, негативан под земљом."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Обриши спратове",
+      "description": "Брише спратове. Њихове области остају без спрата.",
+      "fields": {
+        "floor_id": {
+          "name": "Спрат",
+          "description": "Спрат; празно за ниједан."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Измени алијасе спрата",
+      "description": "Замењује, додаје или уклања алијасе спрата.",
+      "fields": {
+        "floor_id": {
+          "name": "Спрат",
+          "description": "Спрат; празно за ниједан."
+        },
+        "set": {
+          "name": "Замени са",
+          "description": "Алијаси који остају, сви остали уклоњени."
+        },
+        "add": {
+          "name": "Додај",
+          "description": "Алијаси за додавање."
+        },
+        "remove": {
+          "name": "Уклони",
+          "description": "Алијаси за уклањање."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Направи ознаку",
+      "description": "Прави ознаку са бојом, иконом и описом. Враћа њен label_id.",
+      "fields": {
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "color": {
+          "name": "Боја",
+          "description": "Назив боје или хексадецимални код."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        },
+        "description": {
+          "name": "Опис",
+          "description": "Чему служи ознака."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Измени ознаку",
+      "description": "Мења назив, боју, икону или опис ознаке.",
+      "fields": {
+        "label_id": {
+          "name": "Ознака",
+          "description": "Ознаке."
+        },
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "color": {
+          "name": "Боја",
+          "description": "Назив боје или хексадецимални код."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        },
+        "description": {
+          "name": "Опис",
+          "description": "Чему служи ознака."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Обриши ознаке",
+      "description": "Брише ознаке са свега што их носи.",
+      "fields": {
+        "label_id": {
+          "name": "Ознака",
+          "description": "Ознаке."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Додај ознаке",
+      "description": "Ставља ознаке на ентитете, уређаје и области.",
+      "fields": {
+        "label_id": {
+          "name": "Ознака",
+          "description": "Ознаке."
+        },
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитети."
+        },
+        "device_id": {
+          "name": "Уређај",
+          "description": "Уређаји."
+        },
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Уклони ознаке",
+      "description": "Скида ознаке са ентитета, уређаја и области.",
+      "fields": {
+        "label_id": {
+          "name": "Ознака",
+          "description": "Ознаке."
+        },
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитети."
+        },
+        "device_id": {
+          "name": "Уређај",
+          "description": "Уређаји."
+        },
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Направи категорију",
+      "description": "Прави категорију аутоматизација, скрипти, сцена или помоћника. Враћа њен category_id.",
+      "fields": {
+        "scope": {
+          "name": "Врста",
+          "description": "Шта категорија групише."
+        },
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Измени категорију",
+      "description": "Мења назив или икону категорије.",
+      "fields": {
+        "scope": {
+          "name": "Врста",
+          "description": "Шта категорија групише."
+        },
+        "category_id": {
+          "name": "Категорија",
+          "description": "ID категорије; празно за ниједну."
+        },
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Обриши категорију",
+      "description": "Брише категорију. Њен садржај остаје без категорије.",
+      "fields": {
+        "scope": {
+          "name": "Врста",
+          "description": "Шта категорија групише."
+        },
+        "category_id": {
+          "name": "Категорија",
+          "description": "ID категорије; празно за ниједну."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Стави ентитете у категорију",
+      "description": "Ставља аутоматизације, скрипте, сцене или помоћнике у категорију, или их вади ако категорија није наведена.",
+      "fields": {
+        "scope": {
+          "name": "Врста",
+          "description": "Шта категорија групише."
+        },
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитети."
+        },
+        "category_id": {
+          "name": "Категорија",
+          "description": "ID категорије; празно за ниједну."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Измени ентитет",
+      "description": "Мења назив, икону, класу, ID, област или ознаке ентитета, или га сакрива, приказује, омогућава или онемогућава. Враћа његов entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитети."
+        },
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        },
+        "device_class": {
+          "name": "Класа уређаја",
+          "description": "Приказана класа, као door или window; празно за класу интеграције."
+        },
+        "new_entity_id": {
+          "name": "Нови ID ентитета",
+          "description": "Преименује ID: оно што користи стари се не мења."
+        },
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        },
+        "labels": {
+          "name": "Ознаке",
+          "description": "Ознаке које носи (замењују тренутне)."
+        },
+        "hidden": {
+          "name": "Сакривен",
+          "description": "Сакриј га на контролним таблама које приказују све."
+        },
+        "enabled": {
+          "name": "Омогућен",
+          "description": "Омогући или онемогући."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Измени алијасе ентитета",
+      "description": "Замењује, додаје или уклања алијасе ентитета.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитети."
+        },
+        "set": {
+          "name": "Замени са",
+          "description": "Алијаси који остају, сви остали уклоњени."
+        },
+        "add": {
+          "name": "Додај",
+          "description": "Алијаси за додавање."
+        },
+        "remove": {
+          "name": "Уклони",
+          "description": "Алијаси за уклањање."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Изложи ентитете асистентима",
+      "description": "Излаже ентитете за Assist, Alexa или Google Assistant, или престаје да их излаже.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитети."
+        },
+        "assistants": {
+          "name": "Асистенти",
+          "description": "Assist, Alexa, Google Assistant; Assist ако је празно."
+        },
+        "expose": {
+          "name": "Изложи",
+          "description": "Изложи их или престани да их излажеш."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Прочитај запис ентитета у регистру",
+      "description": "Враћа запис ентитета: интеграција, уређај, област, назив, икона, класа, ознаке, категорије, алијаси.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитети."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Измени уређаје",
+      "description": "Мења област или ознаке уређаја, омогућава их или онемогућава, или преименује један.",
+      "fields": {
+        "device_id": {
+          "name": "Уређај",
+          "description": "Уређаји."
+        },
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        },
+        "labels": {
+          "name": "Ознаке",
+          "description": "Ознаке које носи (замењују тренутне)."
+        },
+        "enabled": {
+          "name": "Омогућен",
+          "description": "Омогући или онемогући."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Наведи уређаје и ентитете",
+      "description": "Враћа уређаје и ентитете, филтриране по домену, интеграцији, области или ознаци.",
+      "fields": {
+        "domain": {
+          "name": "Домен",
+          "description": "Само ентитети овог домена, као light."
+        },
+        "integration": {
+          "name": "Интеграција",
+          "description": "Само они из ове интеграције, као zha."
+        },
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        },
+        "label_id": {
+          "name": "Ознака",
+          "description": "Ознаке."
+        },
+        "include_disabled": {
+          "name": "И онемогућени",
+          "description": "Укључи онемогућене."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Претражи ентитете",
+      "description": "Враћа ентитете чији ID, назив или алијаси садрже сваку тражену реч.",
+      "fields": {
+        "query": {
+          "name": "Речи",
+          "description": "Тражене речи, било којим редом."
+        },
+        "domain": {
+          "name": "Домен",
+          "description": "Само ентитети овог домена, као light."
+        },
+        "limit": {
+          "name": "Највише",
+          "description": "Највећи број ентитета у одговору."
+        }
+      }
+    },
+    "integration_enable": {
+      "name": "Омогући или онемогући интеграције",
+      "description": "Омогућава или онемогућава уносе интеграција, као њихов мени.",
+      "fields": {
+        "entry_id": {
+          "name": "Унос интеграције",
+          "description": "Уноси интеграција, по ID уноса."
+        },
+        "enabled": {
+          "name": "Омогућено",
+          "description": "Укључено или искључено."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Измени интеграцију",
+      "description": "Преименује унос интеграције или укључује и искључује његово пропитивање.",
+      "fields": {
+        "entry_id": {
+          "name": "Унос интеграције",
+          "description": "Уноси интеграција, по ID уноса."
+        },
+        "title": {
+          "name": "Наслов",
+          "description": "Нови наслов."
+        },
+        "polling": {
+          "name": "Пропитивање",
+          "description": "Пропитивати промене, или не."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Наведи интеграције",
+      "description": "Враћа уносе интеграција: домен, наслов, стање, извор, онемогућено, пропитивање.",
+      "fields": {
+        "domain": {
+          "name": "Интеграција",
+          "description": "Само ове интеграције, по домену, нпр. hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Занемари откривене уређаје",
+      "description": "Занемарује сваки откривени уређај који чека подешавање, као његово дугме Занемари.",
+      "fields": {
+        "domain": {
+          "name": "Интеграција",
+          "description": "Само ове интеграције, по домену, нпр. hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Наведи кориснике",
+      "description": "Враћа кориснике: име, активан, администратор, власник, сесије.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Измени корисника",
+      "description": "Преименује корисника, активира га или деактивира, чини га администратором или не.",
+      "fields": {
+        "user_id": {
+          "name": "Корисник",
+          "description": "Корисници, по ID."
+        },
+        "name": {
+          "name": "Име",
+          "description": "Ново име."
+        },
+        "active": {
+          "name": "Активан",
+          "description": "Може да се пријави, или не."
+        },
+        "administrator": {
+          "name": "Администратор",
+          "description": "Администратор или корисник."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Подеси језик корисника",
+      "description": "Подешава језик на ком корисници виде Home Assistant.",
+      "fields": {
+        "user_id": {
+          "name": "Корисник",
+          "description": "Корисници, по ID."
+        },
+        "language": {
+          "name": "Језик",
+          "description": "Језик, нпр. fr."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Одјави кориснике",
+      "description": "Завршава сваку сесију корисника, на захтев и њихове дуготрајне токене.",
+      "fields": {
+        "user_id": {
+          "name": "Корисник",
+          "description": "Корисници, по ID."
+        },
+        "tokens_too": {
+          "name": "И дуготрајни токени",
+          "description": "Опозива и њихове дуготрајне приступне токене."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Наведи сесије",
+      "description": "Враћа сесије и дуготрајне токене: корисник, клијент, направљено, последње коришћење.",
+      "fields": {
+        "user_id": {
+          "name": "Корисник",
+          "description": "Корисници, по ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Заврши сесије",
+      "description": "Завршава сесије или опозива дуготрајне токене.",
+      "fields": {
+        "session_id": {
+          "name": "Сесија",
+          "description": "Сесије, по ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Наведи контролне табле",
+      "description": "Враћа контролне табле: адреса, режим, наслов, икона, бочна трака, само администратори.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Направи контролну таблу",
+      "description": "Прави контролну таблу, са њеном конфигурацијом ако је дата. Враћа њену адресу.",
+      "fields": {
+        "url_path": {
+          "name": "Адреса",
+          "description": "Адреса контролне табле, нпр. my-home; подразумевана ако је празно."
+        },
+        "title": {
+          "name": "Наслов",
+          "description": "Нови наслов."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "У бочној траци",
+          "description": "Прикажи у бочној траци."
+        },
+        "require_admin": {
+          "name": "Само администратори",
+          "description": "Виде је само администратори."
+        },
+        "config": {
+          "name": "Конфигурација",
+          "description": "Конфигурација контролне табле (прикази, картице)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Измени контролну таблу",
+      "description": "Мења наслов, икону, место у бочној траци или ко види контролну таблу.",
+      "fields": {
+        "url_path": {
+          "name": "Адреса",
+          "description": "Адреса контролне табле, нпр. my-home; подразумевана ако је празно."
+        },
+        "title": {
+          "name": "Наслов",
+          "description": "Нови наслов."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "У бочној траци",
+          "description": "Прикажи у бочној траци."
+        },
+        "require_admin": {
+          "name": "Само администратори",
+          "description": "Виде је само администратори."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Обриши контролне табле",
+      "description": "Брише контролне табле направљене у интерфејсу.",
+      "fields": {
+        "url_path": {
+          "name": "Адреса",
+          "description": "Адреса контролне табле, нпр. my-home; подразумевана ако је празно."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Прочитај контролну таблу",
+      "description": "Враћа конфигурацију контролне табле.",
+      "fields": {
+        "url_path": {
+          "name": "Адреса",
+          "description": "Адреса контролне табле, нпр. my-home; подразумевана ако је празно."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Сачувај контролну таблу",
+      "description": "Замењује конфигурацију контролне табле.",
+      "fields": {
+        "url_path": {
+          "name": "Адреса",
+          "description": "Адреса контролне табле, нпр. my-home; подразумевана ако је празно."
+        },
+        "config": {
+          "name": "Конфигурација",
+          "description": "Конфигурација контролне табле (прикази, картице)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Додај ресурс",
+      "description": "Додаје ресурс контролних табли. Постојећи остаје.",
+      "fields": {
+        "url": {
+          "name": "Адреса",
+          "description": "Адреса ресурса, нпр. /local/card.js."
+        },
+        "type": {
+          "name": "Тип",
+          "description": "Шта је ресурс."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Уклони ресурсе",
+      "description": "Уклања ресурсе контролних табли, по ID или адреси.",
+      "fields": {
+        "resource": {
+          "name": "Ресурс",
+          "description": "Ресурси, по ID или адреси."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Подеси временску зону",
+      "description": "Подешава временску зону Home Assistant-а.",
+      "fields": {
+        "time_zone": {
+          "name": "Временска зона",
+          "description": "Зона као Europe/Paris."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Подеси ниво дневника",
+      "description": "Подешава ниво дневника интеграција до следећег поновног покретања.",
+      "fields": {
+        "integration": {
+          "name": "Интеграција",
+          "description": "Интеграције, по домену, нпр. zha."
+        },
+        "level": {
+          "name": "Ниво",
+          "description": "Ниво дневника."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Обриши задржане MQTT поруке",
+      "description": "Брише задржане поруке под темом. Враћа обрисане теме.",
+      "fields": {
+        "topic": {
+          "name": "Тема",
+          "description": "Тема; џокери + и # дозвољени."
+        },
+        "wait": {
+          "name": "Чекање",
+          "description": "Секунде чекања задржаних порука брокера."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Увези статистику",
+      "description": "Увози статистику по сату, ентитета или спољну.",
+      "fields": {
+        "statistic_id": {
+          "name": "Статистика",
+          "description": "Ентитет (sensor.energy) или спољна статистика (домен:име)."
+        },
+        "name": {
+          "name": "Име",
+          "description": "Ново име."
+        },
+        "unit_of_measurement": {
+          "name": "Јединица",
+          "description": "Јединица, нпр. kWh."
+        },
+        "has_mean": {
+          "name": "Има просек",
+          "description": "Редови дају mean, min и max."
+        },
+        "has_sum": {
+          "name": "Има збир",
+          "description": "Редови дају state и sum."
+        },
+        "statistics": {
+          "name": "Редови",
+          "description": "Један ред по сату: start, затим mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Наведи датотеке",
+      "description": "Враћа датотеке фасцикле коју Home Assistant сме да чита.",
+      "fields": {
+        "path": {
+          "name": "Путања",
+          "description": "Путања; обрасци * и ? дозвољени."
+        },
+        "recursive": {
+          "name": "И потфасцикле",
+          "description": "Тражи и у потфасциклама."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Обриши датотеке",
+      "description": "Брише датотеке у фасцикли коју Home Assistant сме да чита.",
+      "fields": {
+        "path": {
+          "name": "Путања",
+          "description": "Путања; обрасци * и ? дозвољени."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Наведи локалне медије",
+      "description": "Враћа датотеке фасцикле медија.",
+      "fields": {
+        "path": {
+          "name": "Путања",
+          "description": "Путања; обрасци * и ? дозвољени."
+        },
+        "recursive": {
+          "name": "И потфасцикле",
+          "description": "Тражи и у потфасциклама."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Обриши локалне медије",
+      "description": "Брише датотеке фасцикле медија.",
+      "fields": {
+        "path": {
+          "name": "Путања",
+          "description": "Путања; обрасци * и ? дозвољени."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Укључи или искључи функцију у прегледу",
+      "description": "Укључује или искључује функцију у прегледу из Labs.",
+      "fields": {
+        "preview_feature": {
+          "name": "Функција у прегледу",
+          "description": "Функција, записана домен.функција."
+        },
+        "enabled": {
+          "name": "Омогућено",
+          "description": "Укључено или искључено."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Подеси жељеног Assist асистента",
+      "description": "Подешава асистента ког Assist подразумевано користи.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Асистент",
+          "description": "Assist асистент."
+        }
+      }
+    },
+    "repair_create": {
+      "name": "Пријави проблем",
+      "description": "Пријављује сопствени проблем у Подешавања → Поправке. Враћа његов issue_id.",
+      "fields": {
+        "title": {
+          "name": "Наслов",
+          "description": "Наслов проблема."
+        },
+        "description": {
+          "name": "Опис",
+          "description": "Шта урадити; Markdown дозвољен."
+        },
+        "issue_id": {
+          "name": "ID проблема",
+          "description": "Његов ID, да га касније замените или уклоните; измишљен ако је празно."
+        },
+        "severity": {
+          "name": "Озбиљност",
+          "description": "Колико је озбиљан."
+        },
+        "persistent": {
+          "name": "Задржан после поновног покретања",
+          "description": "Задржи после поновног покретања."
+        },
+        "learn_more_url": {
+          "name": "Сазнај више",
+          "description": "Адреса приказана као Сазнај више."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Уклони проблеме",
+      "description": "Уклања проблеме пријављене са Пријави проблем.",
+      "fields": {
+        "issue_id": {
+          "name": "ID проблема",
+          "description": "Његов ID, да га касније замените или уклоните; измишљен ако је празно."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Занемари проблеме",
+      "description": "Занемарује проблеме или их поново приказује: дате, иначе све (интеграције). Враћа измењене.",
+      "fields": {
+        "issue": {
+          "name": "Проблеми",
+          "description": "Проблеми, записани интеграција.issue_id."
+        },
+        "domain": {
+          "name": "Интеграција",
+          "description": "Само проблеми ове интеграције, по домену."
+        },
+        "ignore": {
+          "name": "Занемари",
+          "description": "Занемари их или их поново прикажи."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Наведи проблеме",
+      "description": "Враћа проблеме из Поправки: интеграција, ID, озбиљност, занемарен, направљен.",
+      "fields": {
+        "domain": {
+          "name": "Интеграција",
+          "description": "Само проблеми ове интеграције, по домену."
+        },
+        "include_ignored": {
+          "name": "И занемарени",
+          "description": "Укључи занемарене проблеме."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Наведи покретања аутоматизације",
+      "description": "Враћа сачувана покретања аутоматизације или скрипте: када, како се завршило, грешка.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитет."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Прочитај покретање аутоматизације",
+      "description": "Враћа покретање аутоматизације или скрипте корак по корак; подразумевано последње.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитет."
+        },
+        "run_id": {
+          "name": "Покретање",
+          "description": "ID покретања; последње ако је празно."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Прочитај дневник",
+      "description": "Враћа дневник ентитета или уређаја, све ако ништа није дато.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитет."
+        },
+        "device_id": {
+          "name": "Уређај",
+          "description": "Уређаји."
+        },
+        "hours": {
+          "name": "Сати",
+          "description": "Колико сати уназад."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Наведи обавештења",
+      "description": "Враћа приказана трајна обавештења.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Прочитај системски дневник",
+      "description": "Враћа упозорења и грешке системског дневника.",
+      "fields": {
+        "level": {
+          "name": "Ниво",
+          "description": "Овај ниво и виши."
+        },
+        "integration": {
+          "name": "Интеграција",
+          "description": "Само ове интеграције, по домену."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Поново изгради Z-Wave руте",
+      "description": "Поново гради руте Z-Wave уређаја, или целе мреже ако ништа није дато.",
+      "fields": {
+        "device_id": {
+          "name": "Уређај",
+          "description": "Уређаји."
+        },
+        "entry_id": {
+          "name": "Z-Wave мрежа",
+          "description": "Z-Wave уноси, по ID; сви ако је празно."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Поново испитај Z-Wave уређаје",
+      "description": "Поново испитује Z-Wave уређаје, као њихово дугме Поново испитај.",
+      "fields": {
+        "device_id": {
+          "name": "Уређај",
+          "description": "Уређаји."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Прочитај белешке о издању",
+      "description": "Враћа белешке о издању ажурирања.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитет."
+        }
+      }
     }
   },
   "common": {
@@ -1419,6 +2490,69 @@
     },
     "unknown_repository": {
       "message": "Непознат репозиторијум {repository}. Подешени репозиторијуми: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "Област {id} не постоји."
+    },
+    "admin_unknown_floor": {
+      "message": "Спрат {id} не постоји."
+    },
+    "admin_unknown_label": {
+      "message": "Ознака {id} не постоји."
+    },
+    "admin_unknown_category": {
+      "message": "Категорија {id} не постоји."
+    },
+    "admin_unknown_entity": {
+      "message": "Ентитет {id} не постоји."
+    },
+    "admin_unknown_device": {
+      "message": "Уређај {id} не постоји."
+    },
+    "admin_refused": {
+      "message": "Home Assistant је одбио: {error}"
+    },
+    "admin_no_target": {
+      "message": "Наведите бар један ентитет, уређај или област."
+    },
+    "admin_one_device": {
+      "message": "Назив се може дати само једном уређају одједном."
+    },
+    "admin_unknown_entry": {
+      "message": "Унос интеграције {id} не постоји."
+    },
+    "admin_unknown_user": {
+      "message": "Корисник {id} не постоји."
+    },
+    "admin_unknown_session": {
+      "message": "Сесија {id} не постоји."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Контролна табла {id} не постоји."
+    },
+    "admin_unknown_resource": {
+      "message": "Ресурс {id} не постоји."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Временска зона {id} не постоји."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Функција у прегледу {id} не постоји."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Асистент {id} не постоји."
+    },
+    "admin_unsupported": {
+      "message": "{what} није доступно у овом Home Assistant-у."
+    },
+    "admin_path_refused": {
+      "message": "{path} није у фасцикли коју Home Assistant сме да користи."
+    },
+    "admin_unknown_issue": {
+      "message": "Проблем {id} не постоји."
+    },
+    "admin_unknown_run": {
+      "message": "Покретање {id} не постоји."
     }
   },
   "issues": {
@@ -1469,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} је недоступан",
       "description": "{entity_link} (`{entity_id}`) је недоступан од {unavailable_since}.\n\nКористи га: {used_by}\n\nОва поправка нестаје када поново буде доступан."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -2680,6 +3818,51 @@
         "containers": "Containers",
         "sentinel": "Стражар",
         "firmware": "Фирмвер"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Аутоматизације",
+        "script": "Скрипте",
+        "scene": "Сцене",
+        "helpers": "Помоћници"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Модул",
+        "js": "JavaScript",
+        "css": "Лист стилова"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Отклањање грешака",
+        "info": "Инфо",
+        "warning": "Упозорење",
+        "error": "Грешка",
+        "critical": "Критично"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Упозорење",
+        "error": "Грешка",
+        "critical": "Критично"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Упозорење",
+        "ERROR": "Грешка",
+        "CRITICAL": "Критично"
       }
     }
   }

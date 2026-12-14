@@ -62,6 +62,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
   - **Silent devices**: Zigbee, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth devices not heard from, weak signals, an interactive map of each network, and the **firmware** of the coordinators and devices
   - **Batteries**: low batteries notified twice a day, replacement forecast, spare batteries to buy
   - **Cleanup**: entities their integration no longer provides and devices left behind, removed or ignored in bulk, and the **broken references** of automations, scripts, scenes and dashboards
+- **Administration actions**: areas, floors, labels, categories, entities and devices, integrations, users and sessions, dashboards and resources, time zone, log levels, retained MQTT messages, statistics, files and local media, preview features and the preferred Assist assistant, Repairs issues, automation runs, logbook, notifications and system log, Z-Wave routes and interviews, release notes, from an automation, a script or the developer tools (administrators only)
 - **Maintenance mode**: notifications, the Sentinel and the night's purge paused for a while (works, a migration)
 - **Weekly report**: a health summary sent to your phone once a week
 - **Lovelace cards** for the status and every module, served by the integration: nothing else to install
@@ -899,6 +900,165 @@ A tab of the Devices group, nothing to turn on: the home drawn floor by floor, r
 | Plan | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house.png" alt="House tab, plan of the home" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-dark.png" alt="House tab, plan of the home, dark theme" width="400"> |
 | A device picked | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-device.png" alt="House tab, a device's dialog" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-device-dark.png" alt="House tab, a device's dialog, dark theme" width="400"> |
 | List | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-list.png" alt="House tab, list of the devices to watch" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-list-dark.png" alt="House tab, list of the devices to watch, dark theme" width="400"> |
+
+## Administration actions
+
+Change Home Assistant itself from an automation, a script or **Developer tools → Actions**. They are always there, whatever the modules turned on, and only administrators can call them (an automation can). A field left out changes nothing; a field given empty clears what can be cleared (an area's floor, an icon). An action that **answers** returns its result with `response_variable`.
+
+### Areas and floors
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.area_create` | Create an area, with its floor, icon, picture, aliases and labels. Answers its area_id. | `name`*, `floor_id`, `icon`, `picture`, `aliases`, `labels` |
+| `system_hub.area_update` | Change an area's name, floor, icon, picture or labels. A field left empty clears it. | `area_id`*, `name`, `floor_id`, `icon`, `picture`, `labels` |
+| `system_hub.area_delete` | Delete areas. Their devices and entities stay, with no area. | `area_id`* |
+| `system_hub.area_aliases` | Replace, add or remove the aliases of an area. | `area_id`*, `set`, `add`, `remove` |
+| `system_hub.area_floor` | Put areas on a floor, or take them off it when no floor is given. | `area_id`*, `floor_id` |
+| `system_hub.floor_create` | Create a floor, with its level, icon and aliases. Answers its floor_id. | `name`*, `level`, `icon`, `aliases` |
+| `system_hub.floor_update` | Change a floor's name, level or icon. | `floor_id`*, `name`, `level`, `icon` |
+| `system_hub.floor_delete` | Delete floors. Their areas stay, with no floor. | `floor_id`* |
+| `system_hub.floor_aliases` | Replace, add or remove the aliases of a floor. | `floor_id`*, `set`, `add`, `remove` |
+
+### Labels and categories
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.label_create` | Create a label, with its color, icon and description. Answers its label_id. | `name`*, `color`, `icon`, `description` |
+| `system_hub.label_update` | Change a label's name, color, icon or description. | `label_id`*, `name`, `color`, `icon`, `description` |
+| `system_hub.label_delete` | Delete labels, taken off everything that carries them. | `label_id`* |
+| `system_hub.label_add` | Put labels on entities, devices and areas. | `label_id`*, `entity_id`, `device_id`, `area_id` |
+| `system_hub.label_remove` | Take labels off entities, devices and areas. | `label_id`*, `entity_id`, `device_id`, `area_id` |
+| `system_hub.category_create` | Create a category of automations, scripts, scenes or helpers. Answers its category_id. | `scope`*, `name`*, `icon` |
+| `system_hub.category_update` | Change a category's name or icon. | `scope`*, `category_id`*, `name`, `icon` |
+| `system_hub.category_delete` | Delete a category. What was in it stays, with no category. | `scope`*, `category_id`* |
+| `system_hub.category_set` | Put automations, scripts, scenes or helpers in a category, or take them out when no category is given. | `scope`*, `entity_id`*, `category_id` |
+
+### Entities and devices
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.entity_update` | Change an entity's name, icon, class, entity ID, area, labels, or hide, show, enable or disable it. Answers its entity_id. | `entity_id`*, `name`, `icon`, `device_class`, `new_entity_id`, `area_id`, `labels`, `hidden`, `enabled` |
+| `system_hub.entity_aliases` | Replace, add or remove the aliases of entities. | `entity_id`*, `set`, `add`, `remove` |
+| `system_hub.entity_expose` | Expose entities to Assist, Alexa or Google Assistant, or stop exposing them. | `entity_id`*, `assistants`, `expose` |
+| `system_hub.entity_get` | Answers an entity's registry entry: integration, device, area, name, icon, class, labels, categories, aliases. | `entity_id`* |
+| `system_hub.device_update` | Change devices' area, labels, enable or disable them, or rename one. | `device_id`*, `name`, `area_id`, `labels`, `enabled` |
+
+### Reading
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.registry_list` | Answers the devices and entities, filtered by domain, integration, area or label. | `domain`, `integration`, `area_id`, `label_id`, `include_disabled` |
+| `system_hub.entity_search` | Answers the entities whose ID, name or aliases hold every word searched. | `query`*, `domain`, `limit` |
+
+### Integrations
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.integration_enable` | Enable or disable integration entries, as their menu does. | `entry_id`*, `enabled`* |
+| `system_hub.integration_update` | Rename an integration entry, or turn its polling on or off. | `entry_id`*, `title`, `polling` |
+| `system_hub.integration_list` | Answers the integration entries: domain, title, state, source, disabled, polling. | `domain` |
+| `system_hub.discovery_ignore` | Ignore every discovered device waiting to be set up, as its Ignore button does. | `domain` |
+
+### Users and sessions
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.user_list` | Answers the users: name, active, administrator, owner, sessions. | — |
+| `system_hub.user_update` | Rename a user, activate or deactivate them, make them an administrator or not. | `user_id`*, `name`, `active`, `administrator` |
+| `system_hub.user_language` | Set the language users see Home Assistant in. | `user_id`*, `language`* |
+| `system_hub.user_sign_out` | End every session of users, their long-lived tokens too when asked. | `user_id`*, `tokens_too` |
+| `system_hub.session_list` | Answers the sessions and long-lived tokens: user, client, created, last used. | `user_id` |
+| `system_hub.session_end` | End sessions or revoke long-lived tokens. | `session_id`* |
+
+### Dashboards and resources
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.dashboard_list` | Answers the dashboards: address, mode, title, icon, sidebar, administrators only. | — |
+| `system_hub.dashboard_create` | Create a dashboard, with its configuration if given. Answers its address. | `url_path`*, `title`*, `icon`, `show_in_sidebar`, `require_admin`, `config` |
+| `system_hub.dashboard_update` | Change a dashboard's title, icon, place in the sidebar or who sees it. | `url_path`*, `title`, `icon`, `show_in_sidebar`, `require_admin` |
+| `system_hub.dashboard_delete` | Delete dashboards made in the UI. | `url_path`* |
+| `system_hub.dashboard_get` | Answers a dashboard's configuration. | `url_path` |
+| `system_hub.dashboard_save` | Replace a dashboard's configuration. | `url_path`, `config`* |
+| `system_hub.resource_add` | Add a dashboard resource. One already there is kept. | `url`*, `type` |
+| `system_hub.resource_remove` | Remove dashboard resources, by ID or address. | `resource`* |
+
+### System
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.time_zone_set` | Set Home Assistant's time zone. | `time_zone`* |
+| `system_hub.log_level` | Set the log level of integrations, until the next restart. | `integration`*, `level`* |
+| `system_hub.mqtt_clear_retained` | Clear the retained messages under a topic. Answers the topics cleared. | `topic`*, `wait` |
+| `system_hub.statistics_import` | Import hourly statistics, of an entity or external. | `statistic_id`*, `name`, `unit_of_measurement`, `has_mean`, `has_sum`, `statistics`* |
+| `system_hub.file_list` | Answers the files of a folder Home Assistant may read. | `path`*, `recursive` |
+| `system_hub.file_delete` | Delete files in a folder Home Assistant may read. | `path`* |
+| `system_hub.media_list` | Answers the files of a media folder. | `path`*, `recursive` |
+| `system_hub.media_delete` | Delete files of a media folder. | `path`* |
+| `system_hub.labs_set` | Turn a Labs preview feature on or off. | `preview_feature`*, `enabled`* |
+| `system_hub.assist_preferred` | Set the assistant Assist uses by default. | `pipeline_id`* |
+Files are listed and deleted only in the folders Home Assistant may use (`allowlist_external_dirs`, plus its own configuration folder); local media are written `<media folder>/<path>`, such as `local/doorbell/*.jpg`, and never reach outside that folder. A dashboard in YAML mode, and resources in YAML mode, are changed in their file, not here. System Hub doesn't disable its own entry. A log level holds until the next restart, as with the logger's own action. `mqtt_clear_retained` needs the MQTT integration; `labs_set` needs a Home Assistant that has Labs. `media_list` answers each path as `media_delete` takes it.
+
+### Repairs
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.repair_create` | Raise an issue of your own in Settings → Repairs. Answers its issue_id. | `title`*, `description`, `issue_id`, `severity`, `persistent`, `learn_more_url` |
+| `system_hub.repair_remove` | Remove issues raised with Raise a repair issue. | `issue_id`* |
+| `system_hub.repair_ignore` | Ignore issues, or show them again: those given, else all of them (of an integration). Answers the issues changed. | `issue`, `domain`, `ignore` |
+| `system_hub.repair_list` | Answers the Repairs issues: integration, ID, severity, ignored, created. | `domain`, `include_ignored` |
+
+### Runs and logs
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.trace_list` | Answers the runs kept of an automation or a script: when, how it ended, error. | `entity_id`* |
+| `system_hub.trace_get` | Answers a run of an automation or a script, step by step; the latest by default. | `entity_id`*, `run_id` |
+| `system_hub.logbook_get` | Answers the logbook of entities or devices, everything when none is given. | `entity_id`, `device_id`, `hours` |
+| `system_hub.notification_list` | Answers the persistent notifications shown. | — |
+| `system_hub.system_log_get` | Answers the warnings and errors of the system log. | `level`, `integration` |
+
+### Z-Wave and updates
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.zwave_rebuild_routes` | Rebuild the routes of Z-Wave devices, or of the whole network when none is given. | `device_id`, `entry_id` |
+| `system_hub.zwave_reinterview` | Interview Z-Wave devices again, as their Re-interview button does. | `device_id`* |
+| `system_hub.update_release_notes` | Answers the release notes of an update. | `entity_id`* |
+An issue raised with `repair_create` belongs to System Hub, its ID starting with `user_`: `repair_remove` removes only those, while `repair_ignore` ignores any integration's issues. The logbook needs the recorder; the Z-Wave actions need the Z-Wave JS integration.
+
+`*` required.
+
+```yaml
+# Put the Christmas lights in a label, and every light of the garden in it
+actions:
+  - action: system_hub.label_create
+    data:
+      name: Christmas
+      color: red
+    response_variable: created
+  - action: system_hub.label_add
+    data:
+      label_id: "{{ created.label_id }}"
+      area_id: garden
+```
+
+```yaml
+# Every night, clear the snapshots older than the folder holds, and sign out a guest at the end of their stay
+actions:
+  - action: system_hub.media_list
+    data:
+      path: local/doorbell/*.jpg
+    response_variable: shots
+  - action: system_hub.media_delete
+    data:
+      path: >-
+        {{ shots.files | selectattr('modified', 'lt', (now() - timedelta(days=7)).isoformat())
+           | map(attribute='path') | list }}
+  - action: system_hub.user_sign_out
+    data:
+      user_id: 0123456789abcdef0123456789abcdef
+```
 
 ## Maintenance mode
 
