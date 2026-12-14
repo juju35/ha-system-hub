@@ -33,6 +33,11 @@ from homeassistant.helpers.typing import ConfigType
 from . import maintenance as maintenance_module
 from . import report as report_module
 from .admin import admin_only
+from .administration import async_setup_administration
+from .automations.settings import Settings as AutomationSettings
+from .automations.takeover import async_take_over as async_take_over_automations
+from .automations.tracker import AutomationTracker
+from .automations.tracker import async_clear_issues as async_clear_automation_issues
 from .batteries import async_disable_batteries, async_remove_batteries, async_setup_batteries
 from .batteries.const import ATTR_BATTERY_TYPE, ATTR_COUNT, ATTR_PATH, SERVICE_EXPORT, SERVICE_NOTIFY, SERVICE_SET_STOCK
 from .batteries.export import async_export
@@ -97,6 +102,8 @@ ATTR_REASON = "reason"
 SERVICE_MAINTENANCE_START = "maintenance_start"
 SERVICE_MAINTENANCE_STOP = "maintenance_stop"
 SERVICE_REPORT_SEND = "report_send"
+SERVICE_AUTOMATIONS_CLEAR = "automations_clear"
+SERVICE_AUTOMATIONS_REBUILD = "automations_rebuild"
 ATTR_BACKUP = "backup"
 CHECK_UPDATES_SCHEMA = vol.Schema({vol.Optional(ATTR_WAIT, default=False): cv.boolean})
 CHECK_REPOSITORY_SCHEMA = vol.Schema({vol.Required(ATTR_ENTITY_ID): cv.entity_ids})
@@ -129,6 +136,8 @@ class SystemHubData:
     forecast: DiskForecast | None = None
     # The Automations module's settings when it is on (the weekly report reads its inactive automations)
     automations_options: dict[str, Any] | None = None
+    # The failed automations and the unavailable linked entities, with the module on
+    automations: AutomationTracker | None = None
     silent_on: bool = False
     orphans_options: dict[str, Any] = field(default_factory=dict)
     # The weekly report's schedule, replaced when the Settings tab saves it (no reload)
@@ -220,6 +229,16 @@ def loaded_orphans(hass: HomeAssistant) -> tuple[ConfigEntry, OrphanScanner]:
             translation_placeholders={"module": "Cleanup"},
         )
     return entry, scanner
+
+
+def loaded_automations(hass: HomeAssistant) -> AutomationTracker:
+    if (tracker := _loaded_data(hass).automations) is None:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="module_disabled",
+            translation_placeholders={"module": "Automations"},
+        )
+    return tracker
 
 
 def loaded_purge(hass: HomeAssistant) -> FilePurger:
@@ -432,13 +451,30 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async_register_admin_service(hass, DOMAIN, SERVICE_REPORT_SEND, report_send)
 
+    async def automations_clear(call: ServiceCall) -> None:
+        loaded_automations(hass).reset(call.data.get(ATTR_ENTITY_ID))
+
+    async def automations_rebuild(_call: ServiceCall) -> None:
+        await loaded_automations(hass).async_rebuild()
+
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        SERVICE_AUTOMATIONS_CLEAR,
+        automations_clear,
+        vol.Schema({vol.Optional(ATTR_ENTITY_ID): cv.entity_id}),
+    )
+    async_register_admin_service(hass, DOMAIN, SERVICE_AUTOMATIONS_REBUILD, automations_rebuild)
+
+    async_setup_administration(hass)
     async_setup_git_sync_services(hass, lambda: loaded_git_syncs(hass))
     async_setup_orphans_services(hass, lambda: loaded_orphans(hass))
     return True
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """1.2: the Startup module (3.21.0) turned on in an entry that lists its modules, as it is by default."""
+    """1.2: the Startup module (3.21.0) turned on in an entry that lists its modules, as it is by default.
+    1.3: the Automations module's settings take in those of the integration it used to read (4.0.0)."""
     if entry.version > 1:
         return False
     if entry.minor_version < 2:
@@ -447,6 +483,12 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if isinstance(modules, list) and MODULE_STARTUP not in modules:
             options[CONF_MODULES] = [m for m in MODULES if m in [*modules, MODULE_STARTUP]]
         hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
+    if entry.minor_version < 3:
+        options = dict(entry.options)
+        current = options.get(MODULE_AUTOMATIONS) if isinstance(options.get(MODULE_AUTOMATIONS), dict) else {}
+        if (merged := async_take_over_automations(hass, current)) is not None:
+            options[MODULE_AUTOMATIONS] = merged
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=3)
     return True
 
 
@@ -517,6 +559,12 @@ async def _async_setup_rest(
     await data.forecast.async_start()
     entry.async_on_unload(data.forecast.async_stop)
     data.automations_options = module_options(entry, MODULE_AUTOMATIONS) if MODULE_AUTOMATIONS in modules else None
+    if data.automations_options is not None:
+        data.automations = AutomationTracker(hass, AutomationSettings(lambda: data.automations_options or {}))
+        await data.automations.async_start()
+        entry.async_on_unload(data.automations.async_stop)
+    else:
+        async_clear_automation_issues(hass)
     data.silent_on = MODULE_SILENT in modules
     data.orphans_options = module_options(entry, MODULE_ORPHANS)
     data.report_unsub = report_module.async_schedule(hass, data, entry.options.get(report_module.CONF_REPORT))
@@ -609,6 +657,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: SystemHubConfigEntry) -
     if any(e.entry_id != entry.entry_id for e in hass.config_entries.async_entries(DOMAIN)):
         return
     async_remove_panel(hass)
+    async_clear_automation_issues(hass)
     await async_remove_cards(hass)
     await async_remove_watchdog(hass)
     await async_remove_marketplace(hass)

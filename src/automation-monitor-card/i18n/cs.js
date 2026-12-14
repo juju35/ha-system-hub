@@ -31,8 +31,8 @@ export default {
   just_now: "právě teď",
   zoom_in: "Zobrazit celou kartu",
   zoom_out: "Zpět na kompaktní zobrazení",
-  no_integration: "Automation Monitor nebyl nalezen. Je integrace Automation Monitor nainstalována?",
-  unavailable: "Senzory Automation Monitor jsou nedostupné.",
+  no_integration: "Modul Automations v System Hub je vypnutý. Zapněte ho v nastavení System Hub.",
+  unavailable: "Senzory automatizací jsou nedostupné.",
   no_registry: "Tato karta vyžaduje Home Assistant 2024.8 nebo novější.",
   // Editor
   title: "Název (volitelné)",

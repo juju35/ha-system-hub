@@ -36,7 +36,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
 
 | Automations | Security | |
 |---|---|---|
-| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor.png" alt="Automations card" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-security.png" alt="Security card" width="260"> | |
+| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations.png" alt="Automations card" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-security.png" alt="Security card" width="260"> | |
 
 ## Features
 
@@ -51,7 +51,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
 - **Reliability** group
   - **Logs**: the log grouped by integration, only frequent errors counted as a problem
   - **Sentinel**: reloads the integrations whose entities are all unavailable, and power cycles hung devices through their smart plug
-  - **Automations**: automations that haven't run for a while, and failed automations and unavailable entities as reported by [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) when installed
+  - **Automations**: automations that haven't run for a while, failed automations read from their traces, and the entities they use that stay unavailable
   - **Configuration**: the automations and scripts Home Assistant could not load, with their error, and the integrations to sign in again, retrying, failed or not loaded
 - **Maintenance** group
   - **Updates**: every update in one place — Core, Supervisor, OS, add-ons, firmware and Marketplace repositories — with **Update all**, a server-side Marketplace check and the **breaking changes** of a Home Assistant release that concern your integrations
@@ -62,6 +62,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
   - **Silent devices**: Zigbee, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth devices not heard from, weak signals, an interactive map of each network, and the **firmware** of the coordinators and devices
   - **Batteries**: low batteries notified twice a day, replacement forecast, spare batteries to buy
   - **Cleanup**: entities their integration no longer provides and devices left behind, removed or ignored in bulk, and the **broken references** of automations, scripts, scenes and dashboards
+- **Administration actions**: areas, floors, labels, categories, entities and devices, integrations, users and sessions, dashboards and resources, time zone, log levels, retained MQTT messages, statistics, files and local media, preview features and the preferred Assist assistant, Repairs issues, automation runs, logbook, notifications and system log, Z-Wave routes and interviews, release notes, from an automation, a script or the developer tools (administrators only)
 - **Maintenance mode**: notifications, the Sentinel and the night's purge paused for a while (works, a migration)
 - **Weekly report**: a health summary sent to your phone once a week
 - **Lovelace cards** for the status and every module, served by the integration: nothing else to install
@@ -81,7 +82,6 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Bluetooth](https://www.home-assistant.io/integrations/bluetooth/) (adapters and Bluetooth proxies) | Bluetooth network of the Silent devices module |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [File Size](https://www.home-assistant.io/integrations/filesize/) (optional) | Database size on the System Monitor cards |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [AI Task](https://www.home-assistant.io/integrations/ai_task/) | Commit messages of the Versioning module (optional) |
-| [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) (custom integration) | Automations module and cards |
 | [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes) (custom integration, optional) | Battery types of the Batteries module |
 
 ## Prerequisites
@@ -487,7 +487,11 @@ actions:
 
 **Not run for 60 days**: the automations whose last run (`last_triggered`) is older than **Inactive after** (60 days by default), or that never ran (unless created within that time), those turned off last — each with **Trace**, **Edit**, **Turn off** and **Ignore**. Read from the automations themselves: no other integration needed. Shown on the Status tab as something to know.
 
-With [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) installed, the tab also shows what it reports: the automations whose last run failed — error, failed step, failures in a row, **Trace**, **Edit**, **Clear** — and the unavailable entities used by automations, scripts and scenes. **Refresh** rebuilds the list of linked entities. The module has no entities of its own.
+**Failed automations**: at each run, System Hub reads the automation's trace once the run has ended and keeps the real failures — an error, a `stop` with `error: true`, a step that failed under `continue_on_error` — never a `condition` action not met, a run skipped by the automation's mode or one cancelled. Each with its error, the failed step, its failures in a row, **Trace**, **Edit** and **Clear**. An automation with several triggers is followed per trigger: a run that goes fine on one doesn't clear the failure of another. A run still waiting after a minute is not classified.
+
+**Unavailable linked entities**: the entities the automations, scripts and scenes use — those they reach through a device or an area target too, limited to the domain of the action (`light.turn_off` on an area reaches its lights only) — listed once `unavailable` for **Unavailable for** (15 minutes by default), with what uses them. `unknown` doesn't count; a template is never guessed. **Refresh** reads the entities used again (done by itself when the automations are reloaded, and every 20 minutes for the scripts).
+
+Both lists live in memory: they start empty after a restart. An automation, an entity or a device can be left out for good (ignored devices, entities, labels), for one list only, or while a condition is not met (**Conditional labels**: a label tied to an entity and its states, such as `binary_sensor.home_occupied` in `on` — what carries the label is watched only while someone is home, and the automations with it are left alone for **Grace after a condition** once everyone is back).
 
 Three cards follow, read on demand, nothing ever run:
 
@@ -499,8 +503,41 @@ Three cards follow, read on demand, nothing ever run:
 |---|---|
 | Ignored devices | Their unavailable entities and failed automations are left out |
 | Ignored entities | Entity ids or patterns with `*` and `?` (`automation.test_*`), case-insensitive |
+| Ignored labels | An automation, entity or device with one of them is never watched |
+| Unavailable for | 15 minutes by default: an entity used by an automation, a script or a scene is listed once unavailable this long |
+| Skip automations turned off | Off by default: the entities of an automation turned off are not watched through it |
+| Automations not watched for their entities | Their failures are listed, the entities they use are not watched through them |
+| Failures in a row | 1 by default: failed runs in a row of the same trigger before an automation is listed |
+| Failures in a row, by entity | YAML (`light.garden: 3`): an automation using one of these entities needs that many (the highest wins) |
+| Automations not watched for failures | Their runs are not checked; the entities they use still are |
+| Ignored errors | A failure whose error contains one of these texts (case sensitive) is ignored, the others still count |
+| Conditional labels | YAML (`home: {entity_id: binary_sensor.home_occupied, states: [on]}`): what carries the label is watched only while the entity is in one of the states; an entity missing, unavailable or unknown counts as met |
+| Grace after a condition | 5 minutes by default: once a condition is met again, its automations are left alone this long (0: none) |
+| Repairs issue per failed automation | Off by default: one issue in **Settings → Repairs** per failed automation, gone once it runs fine again |
+| Repairs issue per unavailable entity | Off by default: one issue per entity listed, gone once it is available again |
 | Inactive after | 60 days by default: an automation that hasn't run for this long is listed |
 | Inactive automations ignored | Never listed as inactive (a seasonal automation); **Ignore** in the tab adds one |
+
+#### Entities, actions and events
+
+| Entity | Description |
+|---|---|
+| `sensor.system_hub_automations_failed_automations` | Failed automations. Attribute: `automations` (`entity_id`, `name`, `unique_id`, `last_error_time`, `error_message`, `error_step`, `consecutive_failures`) |
+| `sensor.system_hub_automations_unavailable_linked_entities` | Unavailable linked entities. Attribute: `entities` (`entity_id`, `name`, `state`, `device_id`, `unavailable_since`, `referenced_by`, `referenced_by_details`) |
+
+| Action | Description |
+|---|---|
+| `system_hub.automations_clear` | Clears the failures of an automation (`entity_id`), or all of them: listed again at its next failure |
+| `system_hub.automations_rebuild` | Reads again the entities used, and lists those unavailable long enough |
+
+| Event | Data |
+|---|---|
+| `system_hub_automation_failed` | `entity_id`, `name`, `error_message`, `error_step` — once, when an automation is listed |
+| `system_hub_automation_recovered` | `entity_id`, `name` — when it is no longer listed |
+| `system_hub_linked_unavailable` | `entity_id`, `name` — when an entity is listed |
+| `system_hub_linked_available` | `entity_id`, `name` — when it is no longer listed |
+
+These four show in the logbook.
 
 ### Configuration
 
@@ -864,6 +901,165 @@ A tab of the Devices group, nothing to turn on: the home drawn floor by floor, r
 | A device picked | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-device.png" alt="House tab, a device's dialog" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-device-dark.png" alt="House tab, a device's dialog, dark theme" width="400"> |
 | List | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-list.png" alt="House tab, list of the devices to watch" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-list-dark.png" alt="House tab, list of the devices to watch, dark theme" width="400"> |
 
+## Administration actions
+
+Change Home Assistant itself from an automation, a script or **Developer tools → Actions**. They are always there, whatever the modules turned on, and only administrators can call them (an automation can). A field left out changes nothing; a field given empty clears what can be cleared (an area's floor, an icon). An action that **answers** returns its result with `response_variable`.
+
+### Areas and floors
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.area_create` | Create an area, with its floor, icon, picture, aliases and labels. Answers its area_id. | `name`*, `floor_id`, `icon`, `picture`, `aliases`, `labels` |
+| `system_hub.area_update` | Change an area's name, floor, icon, picture or labels. A field left empty clears it. | `area_id`*, `name`, `floor_id`, `icon`, `picture`, `labels` |
+| `system_hub.area_delete` | Delete areas. Their devices and entities stay, with no area. | `area_id`* |
+| `system_hub.area_aliases` | Replace, add or remove the aliases of an area. | `area_id`*, `set`, `add`, `remove` |
+| `system_hub.area_floor` | Put areas on a floor, or take them off it when no floor is given. | `area_id`*, `floor_id` |
+| `system_hub.floor_create` | Create a floor, with its level, icon and aliases. Answers its floor_id. | `name`*, `level`, `icon`, `aliases` |
+| `system_hub.floor_update` | Change a floor's name, level or icon. | `floor_id`*, `name`, `level`, `icon` |
+| `system_hub.floor_delete` | Delete floors. Their areas stay, with no floor. | `floor_id`* |
+| `system_hub.floor_aliases` | Replace, add or remove the aliases of a floor. | `floor_id`*, `set`, `add`, `remove` |
+
+### Labels and categories
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.label_create` | Create a label, with its color, icon and description. Answers its label_id. | `name`*, `color`, `icon`, `description` |
+| `system_hub.label_update` | Change a label's name, color, icon or description. | `label_id`*, `name`, `color`, `icon`, `description` |
+| `system_hub.label_delete` | Delete labels, taken off everything that carries them. | `label_id`* |
+| `system_hub.label_add` | Put labels on entities, devices and areas. | `label_id`*, `entity_id`, `device_id`, `area_id` |
+| `system_hub.label_remove` | Take labels off entities, devices and areas. | `label_id`*, `entity_id`, `device_id`, `area_id` |
+| `system_hub.category_create` | Create a category of automations, scripts, scenes or helpers. Answers its category_id. | `scope`*, `name`*, `icon` |
+| `system_hub.category_update` | Change a category's name or icon. | `scope`*, `category_id`*, `name`, `icon` |
+| `system_hub.category_delete` | Delete a category. What was in it stays, with no category. | `scope`*, `category_id`* |
+| `system_hub.category_set` | Put automations, scripts, scenes or helpers in a category, or take them out when no category is given. | `scope`*, `entity_id`*, `category_id` |
+
+### Entities and devices
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.entity_update` | Change an entity's name, icon, class, entity ID, area, labels, or hide, show, enable or disable it. Answers its entity_id. | `entity_id`*, `name`, `icon`, `device_class`, `new_entity_id`, `area_id`, `labels`, `hidden`, `enabled` |
+| `system_hub.entity_aliases` | Replace, add or remove the aliases of entities. | `entity_id`*, `set`, `add`, `remove` |
+| `system_hub.entity_expose` | Expose entities to Assist, Alexa or Google Assistant, or stop exposing them. | `entity_id`*, `assistants`, `expose` |
+| `system_hub.entity_get` | Answers an entity's registry entry: integration, device, area, name, icon, class, labels, categories, aliases. | `entity_id`* |
+| `system_hub.device_update` | Change devices' area, labels, enable or disable them, or rename one. | `device_id`*, `name`, `area_id`, `labels`, `enabled` |
+
+### Reading
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.registry_list` | Answers the devices and entities, filtered by domain, integration, area or label. | `domain`, `integration`, `area_id`, `label_id`, `include_disabled` |
+| `system_hub.entity_search` | Answers the entities whose ID, name or aliases hold every word searched. | `query`*, `domain`, `limit` |
+
+### Integrations
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.integration_enable` | Enable or disable integration entries, as their menu does. | `entry_id`*, `enabled`* |
+| `system_hub.integration_update` | Rename an integration entry, or turn its polling on or off. | `entry_id`*, `title`, `polling` |
+| `system_hub.integration_list` | Answers the integration entries: domain, title, state, source, disabled, polling. | `domain` |
+| `system_hub.discovery_ignore` | Ignore every discovered device waiting to be set up, as its Ignore button does. | `domain` |
+
+### Users and sessions
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.user_list` | Answers the users: name, active, administrator, owner, sessions. | — |
+| `system_hub.user_update` | Rename a user, activate or deactivate them, make them an administrator or not. | `user_id`*, `name`, `active`, `administrator` |
+| `system_hub.user_language` | Set the language users see Home Assistant in. | `user_id`*, `language`* |
+| `system_hub.user_sign_out` | End every session of users, their long-lived tokens too when asked. | `user_id`*, `tokens_too` |
+| `system_hub.session_list` | Answers the sessions and long-lived tokens: user, client, created, last used. | `user_id` |
+| `system_hub.session_end` | End sessions or revoke long-lived tokens. | `session_id`* |
+
+### Dashboards and resources
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.dashboard_list` | Answers the dashboards: address, mode, title, icon, sidebar, administrators only. | — |
+| `system_hub.dashboard_create` | Create a dashboard, with its configuration if given. Answers its address. | `url_path`*, `title`*, `icon`, `show_in_sidebar`, `require_admin`, `config` |
+| `system_hub.dashboard_update` | Change a dashboard's title, icon, place in the sidebar or who sees it. | `url_path`*, `title`, `icon`, `show_in_sidebar`, `require_admin` |
+| `system_hub.dashboard_delete` | Delete dashboards made in the UI. | `url_path`* |
+| `system_hub.dashboard_get` | Answers a dashboard's configuration. | `url_path` |
+| `system_hub.dashboard_save` | Replace a dashboard's configuration. | `url_path`, `config`* |
+| `system_hub.resource_add` | Add a dashboard resource. One already there is kept. | `url`*, `type` |
+| `system_hub.resource_remove` | Remove dashboard resources, by ID or address. | `resource`* |
+
+### System
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.time_zone_set` | Set Home Assistant's time zone. | `time_zone`* |
+| `system_hub.log_level` | Set the log level of integrations, until the next restart. | `integration`*, `level`* |
+| `system_hub.mqtt_clear_retained` | Clear the retained messages under a topic. Answers the topics cleared. | `topic`*, `wait` |
+| `system_hub.statistics_import` | Import hourly statistics, of an entity or external. | `statistic_id`*, `name`, `unit_of_measurement`, `has_mean`, `has_sum`, `statistics`* |
+| `system_hub.file_list` | Answers the files of a folder Home Assistant may read. | `path`*, `recursive` |
+| `system_hub.file_delete` | Delete files in a folder Home Assistant may read. | `path`* |
+| `system_hub.media_list` | Answers the files of a media folder. | `path`*, `recursive` |
+| `system_hub.media_delete` | Delete files of a media folder. | `path`* |
+| `system_hub.labs_set` | Turn a Labs preview feature on or off. | `preview_feature`*, `enabled`* |
+| `system_hub.assist_preferred` | Set the assistant Assist uses by default. | `pipeline_id`* |
+Files are listed and deleted only in the folders Home Assistant may use (`allowlist_external_dirs`, plus its own configuration folder); local media are written `<media folder>/<path>`, such as `local/doorbell/*.jpg`, and never reach outside that folder. A dashboard in YAML mode, and resources in YAML mode, are changed in their file, not here. System Hub doesn't disable its own entry. A log level holds until the next restart, as with the logger's own action. `mqtt_clear_retained` needs the MQTT integration; `labs_set` needs a Home Assistant that has Labs. `media_list` answers each path as `media_delete` takes it.
+
+### Repairs
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.repair_create` | Raise an issue of your own in Settings → Repairs. Answers its issue_id. | `title`*, `description`, `issue_id`, `severity`, `persistent`, `learn_more_url` |
+| `system_hub.repair_remove` | Remove issues raised with Raise a repair issue. | `issue_id`* |
+| `system_hub.repair_ignore` | Ignore issues, or show them again: those given, else all of them (of an integration). Answers the issues changed. | `issue`, `domain`, `ignore` |
+| `system_hub.repair_list` | Answers the Repairs issues: integration, ID, severity, ignored, created. | `domain`, `include_ignored` |
+
+### Runs and logs
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.trace_list` | Answers the runs kept of an automation or a script: when, how it ended, error. | `entity_id`* |
+| `system_hub.trace_get` | Answers a run of an automation or a script, step by step; the latest by default. | `entity_id`*, `run_id` |
+| `system_hub.logbook_get` | Answers the logbook of entities or devices, everything when none is given. | `entity_id`, `device_id`, `hours` |
+| `system_hub.notification_list` | Answers the persistent notifications shown. | — |
+| `system_hub.system_log_get` | Answers the warnings and errors of the system log. | `level`, `integration` |
+
+### Z-Wave and updates
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.zwave_rebuild_routes` | Rebuild the routes of Z-Wave devices, or of the whole network when none is given. | `device_id`, `entry_id` |
+| `system_hub.zwave_reinterview` | Interview Z-Wave devices again, as their Re-interview button does. | `device_id`* |
+| `system_hub.update_release_notes` | Answers the release notes of an update. | `entity_id`* |
+An issue raised with `repair_create` belongs to System Hub, its ID starting with `user_`: `repair_remove` removes only those, while `repair_ignore` ignores any integration's issues. The logbook needs the recorder; the Z-Wave actions need the Z-Wave JS integration.
+
+`*` required.
+
+```yaml
+# Put the Christmas lights in a label, and every light of the garden in it
+actions:
+  - action: system_hub.label_create
+    data:
+      name: Christmas
+      color: red
+    response_variable: created
+  - action: system_hub.label_add
+    data:
+      label_id: "{{ created.label_id }}"
+      area_id: garden
+```
+
+```yaml
+# Every night, clear the snapshots older than the folder holds, and sign out a guest at the end of their stay
+actions:
+  - action: system_hub.media_list
+    data:
+      path: local/doorbell/*.jpg
+    response_variable: shots
+  - action: system_hub.media_delete
+    data:
+      path: >-
+        {{ shots.files | selectattr('modified', 'lt', (now() - timedelta(days=7)).isoformat())
+           | map(attribute='path') | list }}
+  - action: system_hub.user_sign_out
+    data:
+      user_id: 0123456789abcdef0123456789abcdef
+```
+
 ## Maintenance mode
 
 During works or a migration, the maintenance mode pauses for a while System Hub's notifications (persistent and notify actions; refused logins from the Internet are still notified), the Sentinel's reloads and power cycles, the night's purge and the weekly report. It is shown as a band over every tab, with **+1 h** and **End**; a timed one ends by itself, one with no end lasts until **End** (a week at most from the switch). It survives a restart, and a container still down at its end is notified then.
@@ -922,7 +1118,7 @@ module: batteries
 | `language` | Home Assistant's | Force a language (`en`, `fr`, `de`…) (not on Status) |
 | `hide_when_ok` | `false` | Hide the card while all is fine (always shown while editing) — Security, Sentinel, Updates, Batteries and Automations |
 
-**Only the cards?** Add System Hub with every module turned off: nothing is monitored, and the Status, System Monitor and Automations cards still work. The sidebar item can be hidden in **Profile → Change the order and hide items from the sidebar**.
+**Only the cards?** Add System Hub with every module turned off: nothing is monitored, and the Status and System Monitor cards still work (the Automations card needs its module). The sidebar item can be hidden in **Profile → Change the order and hide items from the sidebar**.
 
 ### Status
 
@@ -1117,7 +1313,7 @@ The status, branch and remote, the last commit, the changed files, the last push
 
 ### Automations card
 
-The failed automations (error, failed step, **Trace**, **Edit**, **Clear**) and the unavailable linked entities with what uses them, plus **Refresh**. Works with or without the Automations module, as long as Automation Monitor is installed.
+The failed automations (error, failed step, **Trace**, **Edit**, **Clear**) and the unavailable linked entities with what uses them, plus **Refresh**. Needs the Automations module, whose two sensors it reads.
 
 | Option | Default | Description |
 |---|---|---|
@@ -1127,16 +1323,16 @@ The failed automations (error, failed step, **Trace**, **Edit**, **Clear**) and 
 | `show_controls` | `true` | **Clear** and **Clear all** buttons (administrators only) |
 | `max_items` | `5` | Items per list before **Show more** |
 | `exclude_devices` / `exclude_entities` | — | Devices and entities to ignore (patterns with `*` and `?`) |
-| `failed_entity` / `linked_entity` | found automatically | Automation Monitor's sensors |
+| `failed_entity` / `linked_entity` | found automatically | The Automations module's sensors |
 
 | | Light | Dark |
 |---|---|---|
-| Lists folded | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor.png" alt="Automations card" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-dark.png" alt="Automations card, dark theme" width="300"> |
-| Lists unfolded | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-open.png" alt="Automations card unfolded" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-open-dark.png" alt="Automations card unfolded, dark theme" width="300"> |
-| All good | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-ok.png" alt="Automations card, all good" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-ok-dark.png" alt="Automations card, all good, dark theme" width="300"> |
-| Mini card | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-mini.png" alt="Automations mini card" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-mini-dark.png" alt="Automations mini card, dark theme" width="300"> |
-| Mini card, all good | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-mini-ok.png" alt="Automations mini card, all good" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-mini-ok-dark.png" alt="Automations mini card, all good, dark theme" width="300"> |
-| Mini card, zoomed in | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-mini-zoom.png" alt="Automations mini card zoomed in" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automation-monitor-mini-zoom-dark.png" alt="Automations mini card zoomed in, dark theme" width="300"> |
+| Lists folded | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations.png" alt="Automations card" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-dark.png" alt="Automations card, dark theme" width="300"> |
+| Lists unfolded | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-open.png" alt="Automations card unfolded" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-open-dark.png" alt="Automations card unfolded, dark theme" width="300"> |
+| All good | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-ok.png" alt="Automations card, all good" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-ok-dark.png" alt="Automations card, all good, dark theme" width="300"> |
+| Mini card | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-mini.png" alt="Automations mini card" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-mini-dark.png" alt="Automations mini card, dark theme" width="300"> |
+| Mini card, all good | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-mini-ok.png" alt="Automations mini card, all good" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-mini-ok-dark.png" alt="Automations mini card, all good, dark theme" width="300"> |
+| Mini card, zoomed in | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-mini-zoom.png" alt="Automations mini card zoomed in" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/card-automations-mini-zoom-dark.png" alt="Automations mini card zoomed in, dark theme" width="300"> |
 
 ### Cleanup card
 
@@ -1157,7 +1353,7 @@ A counter per reason (a click filters on it), the orphaned entities with a searc
 
 ## Migrating
 
-System Hub replaces Integration Watchdog, Marketplace Refresh, Battery Monitor, Git Sync, Orphan Entities and the System Monitor and Automation Monitor cards. These repositories are archived:
+System Hub replaces Integration Watchdog, Marketplace Refresh, Battery Monitor, Git Sync, Orphan Entities and the System Monitor and Automations cards. These repositories are archived:
 
 1. Set up System Hub and turn on the matching modules: each one takes over the settings of the integration it replaces (for Batteries, the types set in the cards and the spare batteries come with **Settings → Batteries ⚙ → Import from Battery Monitor**)
 2. Remove the old integrations and their card resources, so nothing runs twice — a repair reminds you while one is still set up

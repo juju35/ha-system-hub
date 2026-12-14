@@ -3,11 +3,11 @@
 // ---------------------------------------------------------------------------
 import { PLATFORM } from "./core.js";
 
-export const KEYS = { failed: "failed_automations", linked: "linked_entities_unavailable" };
+export const KEYS = { failed: "automations_failed", linked: "automations_linked_unavailable" };
 
 /**
- * Find the two sensors of the integration: { failed, linked } entity ids. The entity registry is used
- * first (platform + translation_key); the default entity ids are a fallback.
+ * Find the module's two sensors: { failed, linked } entity ids, from the entity registry (platform +
+ * translation_key).
  */
 export const _resolved = new WeakMap();
 
@@ -24,9 +24,7 @@ export const resolve = (hass) => {
     }
     _resolved.set(hass.entities, registry);
   }
-  const found = { ...registry };
-  for (const [k, key] of Object.entries(KEYS)) if (!found[k] && hass.states[`sensor.${key}`]) found[k] = `sensor.${key}`;
-  return found;
+  return { ...registry };
 };
 
 export const findSensors = (hass, config) => {
@@ -38,7 +36,7 @@ export const findSensors = (hass, config) => {
   return { failed, linked };
 };
 
-// Device of an item: the device_id given by the integration, else the entity registry.
+// Device of an item: the device_id kept with it, else the entity registry.
 export const deviceOf = (hass, item) => item.device_id || hass.entities?.[item.entity_id]?.device_id || null;
 
 export const _excluded = new WeakMap();

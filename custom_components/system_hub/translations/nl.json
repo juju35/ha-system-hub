@@ -32,7 +32,7 @@
           "batteries": "Meldt twee keer per dag de apparaten waarvan de batterij bijna leeg is gebleven.",
           "git_sync": "Home Assistant-map, met Git geversioneerd en naar een remote gepusht (GitHub, Gitea…).",
           "orphans": "Toont de entiteiten die hun integratie niet meer levert, zodat je ze in één keer kunt verwijderen.",
-          "automations": "De automatiseringen die al een tijd niet zijn uitgevoerd, en de mislukte automatiseringen en niet-beschikbare entiteiten die de integratie Automation Monitor meldt als die geïnstalleerd is. Geen eigen entiteiten.",
+          "automations": "De automatiseringen die al een tijd niet zijn uitgevoerd, de mislukte automatiseringen en de entiteiten die ze gebruiken die onbeschikbaar blijven. Twee sensoren.",
           "purge": "Verwijdert elke nacht de bestanden die al een aantal dagen niet zijn gewijzigd in de gekozen mappen (standaard mcp_backups: de configuratieback-ups van de MCP-server). Uit tot het wordt ingeschakeld.",
           "startup": "Hoe lang Home Assistant nodig heeft om op te starten en welke integraties het vertragen, met de laatste starts vergeleken. Geen eigen entiteiten."
         }
@@ -133,7 +133,7 @@
           "silent": "Volgt de apparaten van ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome en deCONZ: de apparaten die niets meer laten horen en de zwakke signalen. Geen eigen entiteiten.",
           "batteries": "Meldt twee keer per dag de apparaten waarvan de batterij bijna leeg is gebleven.",
           "git_sync": "Home Assistant-map, met Git geversioneerd en naar een remote gepusht (GitHub, Gitea…).",
-          "automations": "De automatiseringen die al een tijd niet zijn uitgevoerd, en de mislukte automatiseringen en niet-beschikbare entiteiten die de integratie Automation Monitor meldt als die geïnstalleerd is. Geen eigen entiteiten.",
+          "automations": "De automatiseringen die al een tijd niet zijn uitgevoerd, de mislukte automatiseringen en de entiteiten die ze gebruiken die onbeschikbaar blijven. Twee sensoren.",
           "purge": "Verwijdert elke nacht de bestanden die al een aantal dagen niet zijn gewijzigd in de gekozen mappen (standaard mcp_backups: de configuratieback-ups van de MCP-server). Uit tot het wordt ingeschakeld.",
           "startup": "Hoe lang Home Assistant nodig heeft om op te starten en welke integraties het vertragen, met de laatste starts vergeleken. Geen eigen entiteiten."
         }
@@ -417,12 +417,36 @@
         "data": {
           "exclude_devices": "Genegeerde apparaten",
           "exclude_entities": "Genegeerde entiteiten",
+          "excluded_labels": "Genegeerde labels",
+          "unavailable_threshold_minutes": "Onbeschikbaar gedurende",
+          "exclude_off_automations": "Uitgeschakelde automatiseringen overslaan",
+          "excluded_from_linked": "Automatiseringen zonder bewaking van hun entiteiten",
+          "failure_streak_threshold": "Mislukkingen op rij",
+          "entity_streak_overrides": "Mislukkingen op rij, per entiteit",
+          "excluded_from_failures": "Automatiseringen zonder bewaking van mislukkingen",
+          "ignored_error_texts": "Genegeerde fouten",
+          "conditional_labels": "Voorwaardelijke labels",
+          "condition_grace_minutes": "Uitsteltijd na een voorwaarde",
+          "repairs_failed": "Reparatie per mislukte automatisering",
+          "repairs_linked": "Reparatie per onbeschikbare entiteit",
           "inactive_days": "Inactief na",
           "ignored_inactive": "Genegeerde inactieve automatiseringen"
         },
         "data_description": {
           "exclude_devices": "Hun niet-beschikbare gekoppelde entiteiten en de mislukte automatiseringen die erbij horen worden weggelaten uit de lijsten, tellers en status.",
           "exclude_entities": "Entiteit-ID’s, of patronen met * en ?: overeenkomende automatiseringen en entiteiten worden weggelaten uit de lijsten, tellers en status",
+          "excluded_labels": "Een automatisering, entiteit of apparaat met een van deze labels wordt nooit bewaakt.",
+          "unavailable_threshold_minutes": "Een entiteit die een automatisering, script of scène gebruikt, wordt vermeld zodra ze zo lang onbeschikbaar is.",
+          "exclude_off_automations": "De entiteiten van een uitgeschakelde automatisering worden niet via haar bewaakt (die van scripts en scènes wel).",
+          "excluded_from_linked": "Hun mislukkingen blijven vermeld; de entiteiten die ze gebruiken worden niet via hen bewaakt.",
+          "failure_streak_threshold": "Een automatisering wordt vermeld na zoveel mislukte uitvoeringen op rij van dezelfde trigger.",
+          "entity_streak_overrides": "YAML, entiteit-id: aantal. Een automatisering die een van deze entiteiten gebruikt, heeft zoveel mislukkingen op rij nodig (de hoogste telt).",
+          "excluded_from_failures": "Hun uitvoeringen worden niet gecontroleerd; de entiteiten die ze gebruiken blijven bewaakt.",
+          "ignored_error_texts": "Een mislukking waarvan de fout een van deze teksten bevat (hoofdlettergevoelig) wordt genegeerd.",
+          "conditional_labels": "YAML, label-id: {entity_id: …, states: [on]}. Wat het label draagt, wordt alleen bewaakt zolang de entiteit in een van de toestanden is.",
+          "condition_grace_minutes": "Is een voorwaarde weer vervuld, dan blijven de automatiseringen met haar label zo lang met rust, terwijl apparaten terugkomen.",
+          "repairs_failed": "Eén reparatie in Instellingen → Reparaties per mislukte automatisering, weg zodra ze weer foutloos draait.",
+          "repairs_linked": "Eén reparatie in Instellingen → Reparaties per vermelde entiteit, weg zodra ze weer beschikbaar is.",
           "inactive_days": "Een automatisering die zoveel dagen niet is uitgevoerd, staat in de lijst als inactief.",
           "ignored_inactive": "Nooit als inactief vermeld (een seizoensgebonden automatisering, bijvoorbeeld)."
         }
@@ -610,6 +634,9 @@
     },
     "maintenance": {
       "name": "System Hub Onderhoud"
+    },
+    "automations": {
+      "name": "System Hub Automatiseringen"
     }
   },
   "entity": {
@@ -961,6 +988,12 @@
       },
       "purge_last_run": {
         "name": "Laatste opschoning"
+      },
+      "automations_failed": {
+        "name": "Mislukte automatiseringen"
+      },
+      "automations_linked_unavailable": {
+        "name": "Onbeschikbare gekoppelde entiteiten"
       }
     },
     "switch": {
@@ -1187,6 +1220,1091 @@
     "report_send": {
       "name": "Het weekrapport verzenden",
       "description": "Verzendt het weekrapport nu, met zijn instellingen, ook als het uitgeschakeld is."
+    },
+    "automations_clear": {
+      "name": "Mislukte automatiseringen wissen",
+      "description": "Wist de mislukkingen van een automatisering, of van allemaal. Ze wordt bij de volgende mislukking opnieuw vermeld.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatisering",
+          "description": "De te wissen automatisering; allemaal als leeg."
+        }
+      }
+    },
+    "automations_rebuild": {
+      "name": "Gekoppelde entiteiten opnieuw opbouwen",
+      "description": "Leest opnieuw de entiteiten die automatiseringen, scripts en scènes gebruiken, en vermeldt die lang genoeg onbeschikbaar zijn."
+    },
+    "area_create": {
+      "name": "Ruimte maken",
+      "description": "Maakt een ruimte met verdieping, pictogram, afbeelding, aliassen en labels. Antwoordt met de area_id.",
+      "fields": {
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "floor_id": {
+          "name": "Verdieping",
+          "description": "De verdieping; leeg voor geen."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        },
+        "picture": {
+          "name": "Afbeelding",
+          "description": "Het adres van de afbeelding; leeg om te wissen."
+        },
+        "aliases": {
+          "name": "Aliassen",
+          "description": "Andere namen die Assist begrijpt."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "De labels die het draagt (vervangen de huidige)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Ruimte wijzigen",
+      "description": "Wijzigt naam, verdieping, pictogram, afbeelding of labels van een ruimte. Een leeg veld wist de waarde.",
+      "fields": {
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "floor_id": {
+          "name": "Verdieping",
+          "description": "De verdieping; leeg voor geen."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        },
+        "picture": {
+          "name": "Afbeelding",
+          "description": "Het adres van de afbeelding; leeg om te wissen."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "De labels die het draagt (vervangen de huidige)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Ruimten verwijderen",
+      "description": "Verwijdert ruimten. Hun apparaten en entiteiten blijven, zonder ruimte.",
+      "fields": {
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Aliassen van een ruimte wijzigen",
+      "description": "Vervangt, voegt toe of verwijdert de aliassen van een ruimte.",
+      "fields": {
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        },
+        "set": {
+          "name": "Vervangen door",
+          "description": "De aliassen om te houden, alle andere weg."
+        },
+        "add": {
+          "name": "Toevoegen",
+          "description": "Toe te voegen aliassen."
+        },
+        "remove": {
+          "name": "Weghalen",
+          "description": "Weg te halen aliassen."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Ruimten naar een verdieping verplaatsen",
+      "description": "Zet ruimten op een verdieping, of haalt ze eraf als er geen verdieping is opgegeven.",
+      "fields": {
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        },
+        "floor_id": {
+          "name": "Verdieping",
+          "description": "De verdieping; leeg voor geen."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Verdieping maken",
+      "description": "Maakt een verdieping met niveau, pictogram en aliassen. Antwoordt met de floor_id.",
+      "fields": {
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "level": {
+          "name": "Niveau",
+          "description": "Het niveau van de verdieping: 0 voor de begane grond, negatief ondergronds."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        },
+        "aliases": {
+          "name": "Aliassen",
+          "description": "Andere namen die Assist begrijpt."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Verdieping wijzigen",
+      "description": "Wijzigt naam, niveau of pictogram van een verdieping.",
+      "fields": {
+        "floor_id": {
+          "name": "Verdieping",
+          "description": "De verdieping; leeg voor geen."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "level": {
+          "name": "Niveau",
+          "description": "Het niveau van de verdieping: 0 voor de begane grond, negatief ondergronds."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Verdiepingen verwijderen",
+      "description": "Verwijdert verdiepingen. Hun ruimten blijven, zonder verdieping.",
+      "fields": {
+        "floor_id": {
+          "name": "Verdieping",
+          "description": "De verdieping; leeg voor geen."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Aliassen van een verdieping wijzigen",
+      "description": "Vervangt, voegt toe of verwijdert de aliassen van een verdieping.",
+      "fields": {
+        "floor_id": {
+          "name": "Verdieping",
+          "description": "De verdieping; leeg voor geen."
+        },
+        "set": {
+          "name": "Vervangen door",
+          "description": "De aliassen om te houden, alle andere weg."
+        },
+        "add": {
+          "name": "Toevoegen",
+          "description": "Toe te voegen aliassen."
+        },
+        "remove": {
+          "name": "Weghalen",
+          "description": "Weg te halen aliassen."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Label maken",
+      "description": "Maakt een label met kleur, pictogram en beschrijving. Antwoordt met de label_id.",
+      "fields": {
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "color": {
+          "name": "Kleur",
+          "description": "Een kleurnaam of een hexcode."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        },
+        "description": {
+          "name": "Beschrijving",
+          "description": "Waarvoor het label dient."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Label wijzigen",
+      "description": "Wijzigt naam, kleur, pictogram of beschrijving van een label.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "De labels."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "color": {
+          "name": "Kleur",
+          "description": "Een kleurnaam of een hexcode."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        },
+        "description": {
+          "name": "Beschrijving",
+          "description": "Waarvoor het label dient."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Labels verwijderen",
+      "description": "Verwijdert labels, overal weggehaald.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "De labels."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Labels toevoegen",
+      "description": "Zet labels op entiteiten, apparaten en ruimten.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "De labels."
+        },
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteiten."
+        },
+        "device_id": {
+          "name": "Apparaat",
+          "description": "De apparaten."
+        },
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Labels weghalen",
+      "description": "Haalt labels weg van entiteiten, apparaten en ruimten.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "De labels."
+        },
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteiten."
+        },
+        "device_id": {
+          "name": "Apparaat",
+          "description": "De apparaten."
+        },
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Categorie maken",
+      "description": "Maakt een categorie van automatiseringen, scripts, scènes of helpers. Antwoordt met de category_id.",
+      "fields": {
+        "scope": {
+          "name": "Soort",
+          "description": "Wat de categorie groepeert."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Categorie wijzigen",
+      "description": "Wijzigt naam of pictogram van een categorie.",
+      "fields": {
+        "scope": {
+          "name": "Soort",
+          "description": "Wat de categorie groepeert."
+        },
+        "category_id": {
+          "name": "Categorie",
+          "description": "De ID van de categorie; leeg voor geen."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Categorie verwijderen",
+      "description": "Verwijdert een categorie. De inhoud blijft, zonder categorie.",
+      "fields": {
+        "scope": {
+          "name": "Soort",
+          "description": "Wat de categorie groepeert."
+        },
+        "category_id": {
+          "name": "Categorie",
+          "description": "De ID van de categorie; leeg voor geen."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Entiteiten in een categorie plaatsen",
+      "description": "Plaatst automatiseringen, scripts, scènes of helpers in een categorie, of haalt ze eruit als er geen categorie is opgegeven.",
+      "fields": {
+        "scope": {
+          "name": "Soort",
+          "description": "Wat de categorie groepeert."
+        },
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteiten."
+        },
+        "category_id": {
+          "name": "Categorie",
+          "description": "De ID van de categorie; leeg voor geen."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Entiteit wijzigen",
+      "description": "Wijzigt naam, pictogram, klasse, entiteit-ID, ruimte of labels van een entiteit, of verbergt, toont, activeert of deactiveert haar. Antwoordt met de entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteiten."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        },
+        "device_class": {
+          "name": "Apparaatklasse",
+          "description": "De getoonde klasse, zoals door of window; leeg voor die van de integratie."
+        },
+        "new_entity_id": {
+          "name": "Nieuwe entiteit-ID",
+          "description": "Hernoemt de ID: wat de oude gebruikt, wordt niet gewijzigd."
+        },
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "De labels die het draagt (vervangen de huidige)."
+        },
+        "hidden": {
+          "name": "Verborgen",
+          "description": "Verbergen in dashboards die alles tonen."
+        },
+        "enabled": {
+          "name": "Geactiveerd",
+          "description": "Activeren of deactiveren."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Aliassen van entiteiten wijzigen",
+      "description": "Vervangt, voegt toe of verwijdert de aliassen van entiteiten.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteiten."
+        },
+        "set": {
+          "name": "Vervangen door",
+          "description": "De aliassen om te houden, alle andere weg."
+        },
+        "add": {
+          "name": "Toevoegen",
+          "description": "Toe te voegen aliassen."
+        },
+        "remove": {
+          "name": "Weghalen",
+          "description": "Weg te halen aliassen."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Entiteiten aan assistenten tonen",
+      "description": "Stelt entiteiten beschikbaar aan Assist, Alexa of Google Assistant, of stopt ermee.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteiten."
+        },
+        "assistants": {
+          "name": "Assistenten",
+          "description": "Assist, Alexa, Google Assistant; Assist als leeg."
+        },
+        "expose": {
+          "name": "Beschikbaar stellen",
+          "description": "Beschikbaar stellen of ermee stoppen."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Registervermelding van een entiteit lezen",
+      "description": "Antwoordt met de registervermelding van een entiteit: integratie, apparaat, ruimte, naam, pictogram, klasse, labels, categorieën, aliassen.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteiten."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Apparaten wijzigen",
+      "description": "Wijzigt ruimte of labels van apparaten, activeert of deactiveert ze, of hernoemt er één.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat",
+          "description": "De apparaten."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "De labels die het draagt (vervangen de huidige)."
+        },
+        "enabled": {
+          "name": "Geactiveerd",
+          "description": "Activeren of deactiveren."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Apparaten en entiteiten tonen",
+      "description": "Antwoordt met apparaten en entiteiten, gefilterd op domein, integratie, ruimte of label.",
+      "fields": {
+        "domain": {
+          "name": "Domein",
+          "description": "Alleen entiteiten van dit domein, zoals light."
+        },
+        "integration": {
+          "name": "Integratie",
+          "description": "Alleen die van deze integratie, zoals zha."
+        },
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        },
+        "label_id": {
+          "name": "Label",
+          "description": "De labels."
+        },
+        "include_disabled": {
+          "name": "Ook gedeactiveerde",
+          "description": "Gedeactiveerde meenemen."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Entiteiten zoeken",
+      "description": "Antwoordt met de entiteiten waarvan ID, naam of aliassen elk gezocht woord bevatten.",
+      "fields": {
+        "query": {
+          "name": "Woorden",
+          "description": "De te vinden woorden, in willekeurige volgorde."
+        },
+        "domain": {
+          "name": "Domein",
+          "description": "Alleen entiteiten van dit domein, zoals light."
+        },
+        "limit": {
+          "name": "Hoogstens",
+          "description": "Het maximum aantal entiteiten in het antwoord."
+        }
+      }
+    },
+    "integration_enable": {
+      "name": "Integraties in- of uitschakelen",
+      "description": "Schakelt integratie-items in of uit, zoals hun menu.",
+      "fields": {
+        "entry_id": {
+          "name": "Integratie-item",
+          "description": "De integratie-items, op item-ID."
+        },
+        "enabled": {
+          "name": "Ingeschakeld",
+          "description": "Aan of uit."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Integratie wijzigen",
+      "description": "Hernoemt een integratie-item, of zet het pollen aan of uit.",
+      "fields": {
+        "entry_id": {
+          "name": "Integratie-item",
+          "description": "De integratie-items, op item-ID."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "De nieuwe titel."
+        },
+        "polling": {
+          "name": "Pollen",
+          "description": "Op wijzigingen pollen, of niet."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Integraties weergeven",
+      "description": "Geeft de integratie-items terug: domein, titel, status, bron, uitgeschakeld, pollen.",
+      "fields": {
+        "domain": {
+          "name": "Integratie",
+          "description": "Alleen deze integraties, op domein, zoals hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ontdekte apparaten negeren",
+      "description": "Negeert elk ontdekt apparaat dat op instellen wacht, zoals de knop Negeren.",
+      "fields": {
+        "domain": {
+          "name": "Integratie",
+          "description": "Alleen deze integraties, op domein, zoals hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Gebruikers weergeven",
+      "description": "Geeft de gebruikers terug: naam, actief, beheerder, eigenaar, sessies.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Gebruiker wijzigen",
+      "description": "Hernoemt een gebruiker, activeert of deactiveert hem, maakt hem beheerder of niet.",
+      "fields": {
+        "user_id": {
+          "name": "Gebruiker",
+          "description": "De gebruikers, op gebruikers-ID."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "active": {
+          "name": "Actief",
+          "description": "Kan inloggen, of niet."
+        },
+        "administrator": {
+          "name": "Beheerder",
+          "description": "Beheerder of gebruiker."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Taal van gebruikers instellen",
+      "description": "Stelt de taal in waarin gebruikers Home Assistant zien.",
+      "fields": {
+        "user_id": {
+          "name": "Gebruiker",
+          "description": "De gebruikers, op gebruikers-ID."
+        },
+        "language": {
+          "name": "Taal",
+          "description": "De taal, zoals nl."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Gebruikers afmelden",
+      "description": "Beëindigt elke sessie van gebruikers, ook hun langdurige tokens als gevraagd.",
+      "fields": {
+        "user_id": {
+          "name": "Gebruiker",
+          "description": "De gebruikers, op gebruikers-ID."
+        },
+        "tokens_too": {
+          "name": "Ook langdurige tokens",
+          "description": "Trekt ook hun langdurige toegangstokens in."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Sessies weergeven",
+      "description": "Geeft de sessies en langdurige tokens terug: gebruiker, client, aangemaakt, laatst gebruikt.",
+      "fields": {
+        "user_id": {
+          "name": "Gebruiker",
+          "description": "De gebruikers, op gebruikers-ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Sessies beëindigen",
+      "description": "Beëindigt sessies of trekt langdurige tokens in.",
+      "fields": {
+        "session_id": {
+          "name": "Sessie",
+          "description": "De sessies, op sessie-ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Dashboards weergeven",
+      "description": "Geeft de dashboards terug: adres, modus, titel, pictogram, zijbalk, alleen beheerders.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Dashboard maken",
+      "description": "Maakt een dashboard, met zijn configuratie indien gegeven. Geeft zijn adres terug.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Het adres van het dashboard, zoals mijn-huis; het standaarddashboard als leeg."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "De nieuwe titel."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "In de zijbalk",
+          "description": "Toon het in de zijbalk."
+        },
+        "require_admin": {
+          "name": "Alleen beheerders",
+          "description": "Alleen beheerders zien het."
+        },
+        "config": {
+          "name": "Configuratie",
+          "description": "De configuratie van het dashboard (weergaven, kaarten)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Dashboard wijzigen",
+      "description": "Wijzigt titel, pictogram, plaats in de zijbalk of wie een dashboard ziet.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Het adres van het dashboard, zoals mijn-huis; het standaarddashboard als leeg."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "De nieuwe titel."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "In de zijbalk",
+          "description": "Toon het in de zijbalk."
+        },
+        "require_admin": {
+          "name": "Alleen beheerders",
+          "description": "Alleen beheerders zien het."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Dashboards verwijderen",
+      "description": "Verwijdert dashboards gemaakt in de interface.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Het adres van het dashboard, zoals mijn-huis; het standaarddashboard als leeg."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Dashboard lezen",
+      "description": "Geeft de configuratie van een dashboard terug.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Het adres van het dashboard, zoals mijn-huis; het standaarddashboard als leeg."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Dashboard opslaan",
+      "description": "Vervangt de configuratie van een dashboard.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Het adres van het dashboard, zoals mijn-huis; het standaarddashboard als leeg."
+        },
+        "config": {
+          "name": "Configuratie",
+          "description": "De configuratie van het dashboard (weergaven, kaarten)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Bron toevoegen",
+      "description": "Voegt een dashboardbron toe. Een bestaande blijft.",
+      "fields": {
+        "url": {
+          "name": "Adres",
+          "description": "Het adres van de bron, zoals /local/card.js."
+        },
+        "type": {
+          "name": "Type",
+          "description": "Wat de bron is."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Bronnen verwijderen",
+      "description": "Verwijdert dashboardbronnen, op ID of adres.",
+      "fields": {
+        "resource": {
+          "name": "Bron",
+          "description": "De bronnen, op ID of adres."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Tijdzone instellen",
+      "description": "Stelt de tijdzone van Home Assistant in.",
+      "fields": {
+        "time_zone": {
+          "name": "Tijdzone",
+          "description": "Een tijdzone zoals Europe/Amsterdam."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Logniveau instellen",
+      "description": "Stelt het logniveau van integraties in, tot de volgende herstart.",
+      "fields": {
+        "integration": {
+          "name": "Integratie",
+          "description": "De integraties, op domein, zoals zha."
+        },
+        "level": {
+          "name": "Niveau",
+          "description": "Het logniveau."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Bewaarde MQTT-berichten wissen",
+      "description": "Wist de bewaarde berichten onder een topic. Geeft de gewiste topics terug.",
+      "fields": {
+        "topic": {
+          "name": "Topic",
+          "description": "Het topic; jokers + en # toegestaan."
+        },
+        "wait": {
+          "name": "Wachten",
+          "description": "Seconden wachten op de bewaarde berichten van de broker."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Statistieken importeren",
+      "description": "Importeert statistieken per uur, van een entiteit of extern.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statistiek",
+          "description": "Een entiteit (sensor.energy) of een externe statistiek (domein:naam)."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "unit_of_measurement": {
+          "name": "Eenheid",
+          "description": "De eenheid, zoals kWh."
+        },
+        "has_mean": {
+          "name": "Heeft een gemiddelde",
+          "description": "De rijen geven mean, min en max."
+        },
+        "has_sum": {
+          "name": "Heeft een som",
+          "description": "De rijen geven state en sum."
+        },
+        "statistics": {
+          "name": "Rijen",
+          "description": "Eén rij per uur: start, dan mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Bestanden weergeven",
+      "description": "Geeft de bestanden van een map terug die Home Assistant mag lezen.",
+      "fields": {
+        "path": {
+          "name": "Pad",
+          "description": "Het pad; patronen * en ? toegestaan."
+        },
+        "recursive": {
+          "name": "Ook submappen",
+          "description": "Zoek ook in submappen."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Bestanden verwijderen",
+      "description": "Verwijdert bestanden in een map die Home Assistant mag lezen.",
+      "fields": {
+        "path": {
+          "name": "Pad",
+          "description": "Het pad; patronen * en ? toegestaan."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Lokale media weergeven",
+      "description": "Geeft de bestanden van een mediamap terug.",
+      "fields": {
+        "path": {
+          "name": "Pad",
+          "description": "Het pad; patronen * en ? toegestaan."
+        },
+        "recursive": {
+          "name": "Ook submappen",
+          "description": "Zoek ook in submappen."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Lokale media verwijderen",
+      "description": "Verwijdert bestanden van een mediamap.",
+      "fields": {
+        "path": {
+          "name": "Pad",
+          "description": "Het pad; patronen * en ? toegestaan."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Voorbeeldfunctie aan- of uitzetten",
+      "description": "Zet een Labs-voorbeeldfunctie aan of uit.",
+      "fields": {
+        "preview_feature": {
+          "name": "Voorbeeldfunctie",
+          "description": "De functie, geschreven domein.functie."
+        },
+        "enabled": {
+          "name": "Ingeschakeld",
+          "description": "Aan of uit."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Voorkeursassistent van Assist instellen",
+      "description": "Stelt de assistent in die Assist standaard gebruikt.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Assistent",
+          "description": "De Assist-assistent."
+        }
+      }
+    },
+    "repair_create": {
+      "name": "Probleem melden",
+      "description": "Meldt een eigen probleem in Instellingen → Reparaties. Geeft zijn issue_id terug.",
+      "fields": {
+        "title": {
+          "name": "Titel",
+          "description": "De titel van het probleem."
+        },
+        "description": {
+          "name": "Beschrijving",
+          "description": "Wat te doen; Markdown toegestaan."
+        },
+        "issue_id": {
+          "name": "Probleem-ID",
+          "description": "Zijn ID, om het later te vervangen of te verwijderen; verzonnen als leeg."
+        },
+        "severity": {
+          "name": "Ernst",
+          "description": "Hoe ernstig het is."
+        },
+        "persistent": {
+          "name": "Bewaard na herstart",
+          "description": "Bewaar het na een herstart."
+        },
+        "learn_more_url": {
+          "name": "Meer informatie",
+          "description": "Een adres getoond als Meer informatie."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Problemen verwijderen",
+      "description": "Verwijdert problemen gemeld met Probleem melden.",
+      "fields": {
+        "issue_id": {
+          "name": "Probleem-ID",
+          "description": "Zijn ID, om het later te vervangen of te verwijderen; verzonnen als leeg."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Problemen negeren",
+      "description": "Negeert problemen, of toont ze weer: de gegeven, anders alle (van een integratie). Geeft de gewijzigde terug.",
+      "fields": {
+        "issue": {
+          "name": "Problemen",
+          "description": "De problemen, geschreven integratie.issue_id."
+        },
+        "domain": {
+          "name": "Integratie",
+          "description": "Alleen die van deze integratie, op domein."
+        },
+        "ignore": {
+          "name": "Negeren",
+          "description": "Negeer ze, of toon ze weer."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Problemen weergeven",
+      "description": "Geeft de problemen van Reparaties terug: integratie, ID, ernst, genegeerd, aangemaakt.",
+      "fields": {
+        "domain": {
+          "name": "Integratie",
+          "description": "Alleen die van deze integratie, op domein."
+        },
+        "include_ignored": {
+          "name": "Ook genegeerde",
+          "description": "Neem de genegeerde problemen mee."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Uitvoeringen van een automatisering weergeven",
+      "description": "Geeft de bewaarde uitvoeringen van een automatisering of script terug: wanneer, hoe beëindigd, fout.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteit."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Uitvoering van een automatisering lezen",
+      "description": "Geeft een uitvoering van een automatisering of script stap voor stap terug; standaard de laatste.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteit."
+        },
+        "run_id": {
+          "name": "Uitvoering",
+          "description": "De ID van de uitvoering; de laatste als leeg."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Logboek lezen",
+      "description": "Geeft het logboek van entiteiten of apparaten terug, alles als er geen gegeven zijn.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteit."
+        },
+        "device_id": {
+          "name": "Apparaat",
+          "description": "De apparaten."
+        },
+        "hours": {
+          "name": "Uren",
+          "description": "Hoeveel uur terug."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Meldingen weergeven",
+      "description": "Geeft de getoonde blijvende meldingen terug.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Systeemlogboek lezen",
+      "description": "Geeft de waarschuwingen en fouten van het systeemlogboek terug.",
+      "fields": {
+        "level": {
+          "name": "Niveau",
+          "description": "Dit niveau en hoger."
+        },
+        "integration": {
+          "name": "Integratie",
+          "description": "Alleen deze integraties, op domein."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Z-Wave-routes opnieuw opbouwen",
+      "description": "Bouwt de routes van Z-Wave-apparaten opnieuw op, of van het hele netwerk als er geen gegeven zijn.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat",
+          "description": "De apparaten."
+        },
+        "entry_id": {
+          "name": "Z-Wave-netwerk",
+          "description": "De Z-Wave-items, op item-ID; alle als leeg."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Z-Wave-apparaten opnieuw ondervragen",
+      "description": "Ondervraagt Z-Wave-apparaten opnieuw, zoals hun knop Opnieuw ondervragen.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat",
+          "description": "De apparaten."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Release-opmerkingen lezen",
+      "description": "Geeft de release-opmerkingen van een update terug.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteit."
+        }
+      }
     }
   },
   "common": {
@@ -1372,6 +2490,69 @@
     },
     "unknown_repository": {
       "message": "Onbekende repository {repository}. Ingestelde repository's: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "De ruimte {id} bestaat niet."
+    },
+    "admin_unknown_floor": {
+      "message": "De verdieping {id} bestaat niet."
+    },
+    "admin_unknown_label": {
+      "message": "Het label {id} bestaat niet."
+    },
+    "admin_unknown_category": {
+      "message": "De categorie {id} bestaat niet."
+    },
+    "admin_unknown_entity": {
+      "message": "De entiteit {id} bestaat niet."
+    },
+    "admin_unknown_device": {
+      "message": "Het apparaat {id} bestaat niet."
+    },
+    "admin_refused": {
+      "message": "Home Assistant weigerde: {error}"
+    },
+    "admin_no_target": {
+      "message": "Geef minstens één entiteit, apparaat of ruimte op."
+    },
+    "admin_one_device": {
+      "message": "Een naam kan maar aan één apparaat tegelijk worden gegeven."
+    },
+    "admin_unknown_entry": {
+      "message": "Het integratie-item {id} bestaat niet."
+    },
+    "admin_unknown_user": {
+      "message": "De gebruiker {id} bestaat niet."
+    },
+    "admin_unknown_session": {
+      "message": "De sessie {id} bestaat niet."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Het dashboard {id} bestaat niet."
+    },
+    "admin_unknown_resource": {
+      "message": "De bron {id} bestaat niet."
+    },
+    "admin_unknown_time_zone": {
+      "message": "De tijdzone {id} bestaat niet."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "De voorbeeldfunctie {id} bestaat niet."
+    },
+    "admin_unknown_pipeline": {
+      "message": "De assistent {id} bestaat niet."
+    },
+    "admin_unsupported": {
+      "message": "{what} is niet beschikbaar in deze Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} staat niet in een map die Home Assistant mag gebruiken."
+    },
+    "admin_unknown_issue": {
+      "message": "Het probleem {id} bestaat niet."
+    },
+    "admin_unknown_run": {
+      "message": "De uitvoering {id} bestaat niet."
     }
   },
   "issues": {
@@ -1414,6 +2595,18 @@
     "cards_yaml": {
       "title": "System Hub-kaarten aan te passen in {path}",
       "description": "System Hub 2.0 heeft één kaart en één minikaart; `module:` kiest wat ze tonen. {count} kaarten in {path} gebruiken nog een type dat niet meer bestaat, en System Hub herschrijft geen YAML-bestand. Pas ze zo aan (de opties blijven gelijk):\n\n{types}\n\nDeze reparatie verdwijnt bij de volgende start zodra er geen meer over is."
+    },
+    "automation_failed": {
+      "title": "{name} is mislukt",
+      "description": "{editor_link} is mislukt op {last_error_time}.\n\nStap: `{error_step}`\nFout: {error_message}\n\nDeze reparatie verdwijnt zodra de automatisering weer foutloos draait of in System Hub wordt gewist."
+    },
+    "linked_unavailable": {
+      "title": "{name} is onbeschikbaar",
+      "description": "{entity_link} (`{entity_id}`) is onbeschikbaar sinds {unavailable_since}.\n\nGebruikt door: {used_by}\n\nDeze reparatie verdwijnt zodra ze weer beschikbaar is."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -1684,9 +2877,6 @@
         "no_match": "Geen batterij komt overeen",
         "auto_failed": "Mislukte automatiseringen",
         "auto_linked": "Niet-beschikbare gekoppelde entiteiten",
-        "auto_sensor_unavailable": "Sensor niet beschikbaar",
-        "auto_unavailable": "De sensoren van Automation Monitor zijn niet beschikbaar.",
-        "auto_not_found": "Automation Monitor niet gevonden. Is de Automation Monitor-integratie geïnstalleerd?",
         "auto_all_ok": "Alles in orde",
         "auto_step": "Stap",
         "auto_streak": "{n} keer achter elkaar mislukt",
@@ -2628,6 +3818,51 @@
         "containers": "Containers",
         "sentinel": "Wachter",
         "firmware": "Firmware"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Automatiseringen",
+        "script": "Scripts",
+        "scene": "Scènes",
+        "helpers": "Helpers"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Module",
+        "js": "JavaScript",
+        "css": "Stijlblad"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Debug",
+        "info": "Info",
+        "warning": "Waarschuwing",
+        "error": "Fout",
+        "critical": "Kritiek"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Waarschuwing",
+        "error": "Fout",
+        "critical": "Kritiek"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Waarschuwing",
+        "ERROR": "Fout",
+        "CRITICAL": "Kritiek"
       }
     }
   }

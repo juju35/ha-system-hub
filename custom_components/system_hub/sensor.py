@@ -1,4 +1,4 @@
-"""Sensors of the modules: Containers, Watchdog, Marketplace, Batteries, Database and Purge."""
+"""Sensors of the modules: Containers, Watchdog, Marketplace, Batteries, Automations, Database and Purge."""
 
 from __future__ import annotations
 
@@ -12,9 +12,11 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import SystemHubConfigEntry
+from .automations.tracker import AutomationTracker
 from .batteries.monitor import BatteryMonitor
 from .const import (
     DOMAIN,
+    MODULE_AUTOMATIONS,
     MODULE_BATTERIES,
     MODULE_CONTAINERS,
     MODULE_DATABASE,
@@ -69,6 +71,11 @@ async def async_setup_entry(
         entities += [GitSyncSensor(g, entry.entry_id, description) for description in SENSORS]
     if (o := data.orphans) is not None:
         entities += orphans_entities.sensors(o, entry.entry_id)
+    if (a := data.automations) is not None:
+        entities += [
+            FailedAutomationsSensor(a, entry.entry_id, "failed"),
+            LinkedUnavailableSensor(a, entry.entry_id, "linked_unavailable"),
+        ]
     if (d := data.database) is not None:
         entities.append(DatabaseSizeSensor(d, entry.entry_id, MODULE_DATABASE, "size"))
     if (p := data.purge) is not None:
@@ -441,3 +448,41 @@ class PurgeLastRunSensor(PurgeEntity, SensorEntity):
             "max_age": self.purger.max_age,
             "directories": self.purger.directories,
         }
+
+
+class AutomationsEntity(SystemHubEntity):
+    """An entity of the Automations module."""
+
+    def __init__(self, tracker: AutomationTracker, entry_id: str, key: str) -> None:
+        super().__init__(tracker, entry_id, MODULE_AUTOMATIONS, key)
+        self.tracker = tracker
+
+
+class FailedAutomationsSensor(AutomationsEntity, SensorEntity):
+    """Number of automations whose last runs failed, listed in the attributes."""
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _unrecorded_attributes = frozenset({"automations"})
+
+    @property
+    def native_value(self) -> int:
+        return len(self.tracker.failures)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"automations": list(self.tracker.failures.values())}
+
+
+class LinkedUnavailableSensor(AutomationsEntity, SensorEntity):
+    """Number of entities used by automations, scripts or scenes that stay unavailable, listed in the attributes."""
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _unrecorded_attributes = frozenset({"entities"})
+
+    @property
+    def native_value(self) -> int:
+        return len(self.tracker.linked)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"entities": list(self.tracker.linked.values())}

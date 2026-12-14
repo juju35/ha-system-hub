@@ -32,7 +32,7 @@
           "batteries": "Dwa razy dziennie powiadamia o urządzeniach, których bateria pozostaje słaba.",
           "git_sync": "Folder Home Assistant wersjonowany w Git i wypychany do remote (GitHub, Gitea…).",
           "orphans": "Wyświetla encje, których ich integracja już nie dostarcza, aby można je było usunąć zbiorczo.",
-          "automations": "Automatyzacje, które od dawna się nie uruchomiły, oraz nieudane automatyzacje i niedostępne encje zgłaszane przez integrację Automation Monitor, gdy jest zainstalowana. Bez własnych encji.",
+          "automations": "Automatyzacje, które od dawna się nie uruchomiły, nieudane automatyzacje i używane przez nie encje, które pozostają niedostępne. Dwa sensory.",
           "purge": "Co noc usuwa pliki niezmieniane od określonej liczby dni w wybranych folderach (domyślnie mcp_backups: kopie konfiguracji serwera MCP). Wyłączone, dopóki nie zostanie włączone.",
           "startup": "Jak długo Home Assistant się uruchamia i które integracje go spowalniają, w porównaniu ostatnich uruchomień. Bez własnych encji."
         }
@@ -133,7 +133,7 @@
           "silent": "Obserwuje urządzenia ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome i deCONZ: te, które przestały się odzywać, i słabe sygnały. Bez własnych encji.",
           "batteries": "Dwa razy dziennie powiadamia o urządzeniach, których bateria pozostaje słaba.",
           "git_sync": "Folder Home Assistant wersjonowany w Git i wypychany do remote (GitHub, Gitea…).",
-          "automations": "Automatyzacje, które od dawna się nie uruchomiły, oraz nieudane automatyzacje i niedostępne encje zgłaszane przez integrację Automation Monitor, gdy jest zainstalowana. Bez własnych encji.",
+          "automations": "Automatyzacje, które od dawna się nie uruchomiły, nieudane automatyzacje i używane przez nie encje, które pozostają niedostępne. Dwa sensory.",
           "purge": "Co noc usuwa pliki niezmieniane od określonej liczby dni w wybranych folderach (domyślnie mcp_backups: kopie konfiguracji serwera MCP). Wyłączone, dopóki nie zostanie włączone.",
           "startup": "Jak długo Home Assistant się uruchamia i które integracje go spowalniają, w porównaniu ostatnich uruchomień. Bez własnych encji."
         }
@@ -417,12 +417,36 @@
         "data": {
           "exclude_devices": "Ignorowane urządzenia",
           "exclude_entities": "Ignorowane encje",
+          "excluded_labels": "Ignorowane etykiety",
+          "unavailable_threshold_minutes": "Niedostępna przez",
+          "exclude_off_automations": "Pomijaj wyłączone automatyzacje",
+          "excluded_from_linked": "Automatyzacje bez nadzoru ich encji",
+          "failure_streak_threshold": "Błędy z rzędu",
+          "entity_streak_overrides": "Błędy z rzędu, według encji",
+          "excluded_from_failures": "Automatyzacje bez nadzoru błędów",
+          "ignored_error_texts": "Ignorowane błędy",
+          "conditional_labels": "Etykiety warunkowe",
+          "condition_grace_minutes": "Okres ochronny po warunku",
+          "repairs_failed": "Naprawa dla każdej nieudanej automatyzacji",
+          "repairs_linked": "Naprawa dla każdej niedostępnej encji",
           "inactive_days": "Nieaktywna po",
           "ignored_inactive": "Ignorowane nieaktywne automatyzacje"
         },
         "data_description": {
           "exclude_devices": "Ich niedostępne powiązane encje i przypisane do nich nieudane automatyzacje są pomijane na listach, w licznikach i statusie.",
           "exclude_entities": "Identyfikatory encji lub wzorce z * i ?: pasujące automatyzacje i encje są pomijane na listach, w licznikach i statusie",
+          "excluded_labels": "Automatyzacja, encja lub urządzenie z jedną z tych etykiet nigdy nie jest nadzorowane.",
+          "unavailable_threshold_minutes": "Encja używana przez automatyzację, skrypt lub scenę jest wymieniona, gdy jest niedostępna tak długo.",
+          "exclude_off_automations": "Encje wyłączonej automatyzacji nie są przez nią nadzorowane (encje skryptów i scen nadal są).",
+          "excluded_from_linked": "Ich błędy są nadal wymieniane; używane przez nie encje nie są przez nie nadzorowane.",
+          "failure_streak_threshold": "Automatyzacja jest wymieniona po tylu nieudanych uruchomieniach z rzędu tego samego wyzwalacza.",
+          "entity_streak_overrides": "YAML, id encji: liczba. Automatyzacja używająca jednej z tych encji potrzebuje tylu błędów z rzędu (wygrywa najwyższa).",
+          "excluded_from_failures": "Ich uruchomienia nie są sprawdzane; używane przez nie encje są nadal nadzorowane.",
+          "ignored_error_texts": "Błąd, którego komunikat zawiera jeden z tych tekstów (z rozróżnieniem wielkości liter), jest ignorowany.",
+          "conditional_labels": "YAML, id etykiety: {entity_id: …, states: [on]}. To, co ma etykietę, jest nadzorowane tylko, gdy encja jest w jednym ze stanów.",
+          "condition_grace_minutes": "Gdy warunek znów jest spełniony, automatyzacje z jego etykietą są pozostawione w spokoju przez ten czas, aż urządzenia wrócą.",
+          "repairs_failed": "Jedna naprawa w Ustawienia → Naprawy dla każdej nieudanej automatyzacji, usuwana, gdy znów działa bez błędu.",
+          "repairs_linked": "Jedna naprawa w Ustawienia → Naprawy dla każdej wymienionej encji, usuwana, gdy znów jest dostępna.",
           "inactive_days": "Automatyzacja, która nie uruchomiła się przez tyle dni, jest wymieniana jako nieaktywna.",
           "ignored_inactive": "Nigdy nie wymieniana jako nieaktywna (np. automatyzacja sezonowa)."
         }
@@ -610,6 +634,9 @@
     },
     "maintenance": {
       "name": "System Hub Konserwacja"
+    },
+    "automations": {
+      "name": "System Hub Automatyzacje"
     }
   },
   "entity": {
@@ -961,6 +988,12 @@
       },
       "purge_last_run": {
         "name": "Ostatnie czyszczenie"
+      },
+      "automations_failed": {
+        "name": "Nieudane automatyzacje"
+      },
+      "automations_linked_unavailable": {
+        "name": "Niedostępne powiązane encje"
       }
     },
     "switch": {
@@ -1187,6 +1220,1091 @@
     "report_send": {
       "name": "Wysyłaj raport tygodniowy",
       "description": "Wysyła teraz raport tygodniowy z jego ustawieniami, nawet gdy jest wyłączony."
+    },
+    "automations_clear": {
+      "name": "Wyczyść nieudane automatyzacje",
+      "description": "Czyści błędy automatyzacji lub wszystkich. Zostanie ponownie wymieniona przy następnym błędzie.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatyzacja",
+          "description": "Automatyzacja do wyczyszczenia; wszystkie, gdy puste."
+        }
+      }
+    },
+    "automations_rebuild": {
+      "name": "Odbuduj powiązane encje",
+      "description": "Ponownie odczytuje encje używane przez automatyzacje, skrypty i sceny oraz wymienia te niedostępne wystarczająco długo."
+    },
+    "area_create": {
+      "name": "Utwórz obszar",
+      "description": "Tworzy obszar z piętrem, ikoną, obrazem, aliasami i etykietami. Zwraca jego area_id.",
+      "fields": {
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "floor_id": {
+          "name": "Piętro",
+          "description": "Piętro; puste, by nie było żadnego."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        },
+        "picture": {
+          "name": "Obraz",
+          "description": "Adres obrazu; puste, by go wyczyścić."
+        },
+        "aliases": {
+          "name": "Aliasy",
+          "description": "Inne nazwy rozumiane przez Assist."
+        },
+        "labels": {
+          "name": "Etykiety",
+          "description": "Noszone etykiety (zastępują obecne)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Zmień obszar",
+      "description": "Zmienia nazwę, piętro, ikonę, obraz lub etykiety obszaru. Puste pole czyści wartość.",
+      "fields": {
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "floor_id": {
+          "name": "Piętro",
+          "description": "Piętro; puste, by nie było żadnego."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        },
+        "picture": {
+          "name": "Obraz",
+          "description": "Adres obrazu; puste, by go wyczyścić."
+        },
+        "labels": {
+          "name": "Etykiety",
+          "description": "Noszone etykiety (zastępują obecne)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Usuń obszary",
+      "description": "Usuwa obszary. Ich urządzenia i encje pozostają bez obszaru.",
+      "fields": {
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Zmień aliasy obszaru",
+      "description": "Zastępuje, dodaje lub usuwa aliasy obszaru.",
+      "fields": {
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        },
+        "set": {
+          "name": "Zastąp przez",
+          "description": "Aliasy do zachowania, wszystkie inne usunięte."
+        },
+        "add": {
+          "name": "Dodaj",
+          "description": "Aliasy do dodania."
+        },
+        "remove": {
+          "name": "Usuń",
+          "description": "Aliasy do usunięcia."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Przenieś obszary na piętro",
+      "description": "Umieszcza obszary na piętrze lub zdejmuje je, gdy nie podano piętra.",
+      "fields": {
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        },
+        "floor_id": {
+          "name": "Piętro",
+          "description": "Piętro; puste, by nie było żadnego."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Utwórz piętro",
+      "description": "Tworzy piętro z poziomem, ikoną i aliasami. Zwraca jego floor_id.",
+      "fields": {
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "level": {
+          "name": "Poziom",
+          "description": "Poziom piętra: 0 dla parteru, ujemny pod ziemią."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        },
+        "aliases": {
+          "name": "Aliasy",
+          "description": "Inne nazwy rozumiane przez Assist."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Zmień piętro",
+      "description": "Zmienia nazwę, poziom lub ikonę piętra.",
+      "fields": {
+        "floor_id": {
+          "name": "Piętro",
+          "description": "Piętro; puste, by nie było żadnego."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "level": {
+          "name": "Poziom",
+          "description": "Poziom piętra: 0 dla parteru, ujemny pod ziemią."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Usuń piętra",
+      "description": "Usuwa piętra. Ich obszary pozostają bez piętra.",
+      "fields": {
+        "floor_id": {
+          "name": "Piętro",
+          "description": "Piętro; puste, by nie było żadnego."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Zmień aliasy piętra",
+      "description": "Zastępuje, dodaje lub usuwa aliasy piętra.",
+      "fields": {
+        "floor_id": {
+          "name": "Piętro",
+          "description": "Piętro; puste, by nie było żadnego."
+        },
+        "set": {
+          "name": "Zastąp przez",
+          "description": "Aliasy do zachowania, wszystkie inne usunięte."
+        },
+        "add": {
+          "name": "Dodaj",
+          "description": "Aliasy do dodania."
+        },
+        "remove": {
+          "name": "Usuń",
+          "description": "Aliasy do usunięcia."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Utwórz etykietę",
+      "description": "Tworzy etykietę z kolorem, ikoną i opisem. Zwraca jej label_id.",
+      "fields": {
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "color": {
+          "name": "Kolor",
+          "description": "Nazwa koloru lub kod szesnastkowy."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        },
+        "description": {
+          "name": "Opis",
+          "description": "Do czego służy etykieta."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Zmień etykietę",
+      "description": "Zmienia nazwę, kolor, ikonę lub opis etykiety.",
+      "fields": {
+        "label_id": {
+          "name": "Etykieta",
+          "description": "Etykiety."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "color": {
+          "name": "Kolor",
+          "description": "Nazwa koloru lub kod szesnastkowy."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        },
+        "description": {
+          "name": "Opis",
+          "description": "Do czego służy etykieta."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Usuń etykiety",
+      "description": "Usuwa etykiety ze wszystkiego, co je nosi.",
+      "fields": {
+        "label_id": {
+          "name": "Etykieta",
+          "description": "Etykiety."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Dodaj etykiety",
+      "description": "Nadaje etykiety encjom, urządzeniom i obszarom.",
+      "fields": {
+        "label_id": {
+          "name": "Etykieta",
+          "description": "Etykiety."
+        },
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encje."
+        },
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Urządzenia."
+        },
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Zdejmij etykiety",
+      "description": "Zdejmuje etykiety z encji, urządzeń i obszarów.",
+      "fields": {
+        "label_id": {
+          "name": "Etykieta",
+          "description": "Etykiety."
+        },
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encje."
+        },
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Urządzenia."
+        },
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Utwórz kategorię",
+      "description": "Tworzy kategorię automatyzacji, skryptów, scen lub pomocników. Zwraca jej category_id.",
+      "fields": {
+        "scope": {
+          "name": "Rodzaj",
+          "description": "Co grupuje kategoria."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Zmień kategorię",
+      "description": "Zmienia nazwę lub ikonę kategorii.",
+      "fields": {
+        "scope": {
+          "name": "Rodzaj",
+          "description": "Co grupuje kategoria."
+        },
+        "category_id": {
+          "name": "Kategoria",
+          "description": "ID kategorii; puste, by nie było żadnej."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Usuń kategorię",
+      "description": "Usuwa kategorię. Jej zawartość pozostaje bez kategorii.",
+      "fields": {
+        "scope": {
+          "name": "Rodzaj",
+          "description": "Co grupuje kategoria."
+        },
+        "category_id": {
+          "name": "Kategoria",
+          "description": "ID kategorii; puste, by nie było żadnej."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Umieść encje w kategorii",
+      "description": "Umieszcza automatyzacje, skrypty, sceny lub pomocników w kategorii albo je z niej wyjmuje, gdy nie podano kategorii.",
+      "fields": {
+        "scope": {
+          "name": "Rodzaj",
+          "description": "Co grupuje kategoria."
+        },
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encje."
+        },
+        "category_id": {
+          "name": "Kategoria",
+          "description": "ID kategorii; puste, by nie było żadnej."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Zmień encję",
+      "description": "Zmienia nazwę, ikonę, klasę, ID, obszar lub etykiety encji albo ją ukrywa, pokazuje, włącza lub wyłącza. Zwraca jej entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encje."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        },
+        "device_class": {
+          "name": "Klasa urządzenia",
+          "description": "Wyświetlana klasa, np. door lub window; puste, by wrócić do klasy integracji."
+        },
+        "new_entity_id": {
+          "name": "Nowe ID encji",
+          "description": "Zmienia ID: to, co używa starego, nie jest zmieniane."
+        },
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        },
+        "labels": {
+          "name": "Etykiety",
+          "description": "Noszone etykiety (zastępują obecne)."
+        },
+        "hidden": {
+          "name": "Ukryta",
+          "description": "Ukryć w pulpitach, które pokazują wszystko."
+        },
+        "enabled": {
+          "name": "Włączona",
+          "description": "Włączyć lub wyłączyć."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Zmień aliasy encji",
+      "description": "Zastępuje, dodaje lub usuwa aliasy encji.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encje."
+        },
+        "set": {
+          "name": "Zastąp przez",
+          "description": "Aliasy do zachowania, wszystkie inne usunięte."
+        },
+        "add": {
+          "name": "Dodaj",
+          "description": "Aliasy do dodania."
+        },
+        "remove": {
+          "name": "Usuń",
+          "description": "Aliasy do usunięcia."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Udostępnij encje asystentom",
+      "description": "Udostępnia encje dla Assist, Alexa lub Google Assistant albo przestaje je udostępniać.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encje."
+        },
+        "assistants": {
+          "name": "Asystenci",
+          "description": "Assist, Alexa, Google Assistant; Assist, gdy puste."
+        },
+        "expose": {
+          "name": "Udostępnij",
+          "description": "Udostępnić lub przestać udostępniać."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Odczytaj wpis encji w rejestrze",
+      "description": "Zwraca wpis encji: integracja, urządzenie, obszar, nazwa, ikona, klasa, etykiety, kategorie, aliasy.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encje."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Zmień urządzenia",
+      "description": "Zmienia obszar lub etykiety urządzeń, włącza je lub wyłącza albo zmienia nazwę jednego.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Urządzenia."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        },
+        "labels": {
+          "name": "Etykiety",
+          "description": "Noszone etykiety (zastępują obecne)."
+        },
+        "enabled": {
+          "name": "Włączona",
+          "description": "Włączyć lub wyłączyć."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Wypisz urządzenia i encje",
+      "description": "Zwraca urządzenia i encje filtrowane według domeny, integracji, obszaru lub etykiety.",
+      "fields": {
+        "domain": {
+          "name": "Domena",
+          "description": "Tylko encje tej domeny, np. light."
+        },
+        "integration": {
+          "name": "Integracja",
+          "description": "Tylko te z tej integracji, np. zha."
+        },
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        },
+        "label_id": {
+          "name": "Etykieta",
+          "description": "Etykiety."
+        },
+        "include_disabled": {
+          "name": "Także wyłączone",
+          "description": "Uwzględnić wyłączone."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Szukaj encji",
+      "description": "Zwraca encje, których ID, nazwa lub aliasy zawierają każde szukane słowo.",
+      "fields": {
+        "query": {
+          "name": "Słowa",
+          "description": "Słowa do znalezienia, w dowolnej kolejności."
+        },
+        "domain": {
+          "name": "Domena",
+          "description": "Tylko encje tej domeny, np. light."
+        },
+        "limit": {
+          "name": "Najwyżej",
+          "description": "Maksymalna liczba zwracanych encji."
+        }
+      }
+    },
+    "integration_enable": {
+      "name": "Włącz lub wyłącz integracje",
+      "description": "Włącza lub wyłącza wpisy integracji, jak ich menu.",
+      "fields": {
+        "entry_id": {
+          "name": "Wpis integracji",
+          "description": "Wpisy integracji, po ID wpisu."
+        },
+        "enabled": {
+          "name": "Włączone",
+          "description": "Włączone lub wyłączone."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Zmień integrację",
+      "description": "Zmienia nazwę wpisu integracji albo włącza lub wyłącza jego odpytywanie.",
+      "fields": {
+        "entry_id": {
+          "name": "Wpis integracji",
+          "description": "Wpisy integracji, po ID wpisu."
+        },
+        "title": {
+          "name": "Tytuł",
+          "description": "Nowy tytuł."
+        },
+        "polling": {
+          "name": "Odpytywanie",
+          "description": "Odpytywać o zmiany, czy nie."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Wyświetl integracje",
+      "description": "Zwraca wpisy integracji: domena, tytuł, stan, źródło, wyłączenie, odpytywanie.",
+      "fields": {
+        "domain": {
+          "name": "Integracja",
+          "description": "Tylko te integracje, po domenie, np. hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ignoruj wykryte urządzenia",
+      "description": "Ignoruje każde wykryte urządzenie czekające na konfigurację, jak jego przycisk Ignoruj.",
+      "fields": {
+        "domain": {
+          "name": "Integracja",
+          "description": "Tylko te integracje, po domenie, np. hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Wyświetl użytkowników",
+      "description": "Zwraca użytkowników: nazwa, aktywny, administrator, właściciel, sesje.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Zmień użytkownika",
+      "description": "Zmienia nazwę użytkownika, aktywuje lub dezaktywuje go, nadaje lub odbiera rolę administratora.",
+      "fields": {
+        "user_id": {
+          "name": "Użytkownik",
+          "description": "Użytkownicy, po ID."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "active": {
+          "name": "Aktywny",
+          "description": "Może się logować, czy nie."
+        },
+        "administrator": {
+          "name": "Administrator",
+          "description": "Administrator lub użytkownik."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Ustaw język użytkowników",
+      "description": "Ustawia język, w którym użytkownicy widzą Home Assistant.",
+      "fields": {
+        "user_id": {
+          "name": "Użytkownik",
+          "description": "Użytkownicy, po ID."
+        },
+        "language": {
+          "name": "Język",
+          "description": "Język, np. pl."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Wyloguj użytkowników",
+      "description": "Kończy każdą sesję użytkowników, na żądanie także ich tokeny długoterminowe.",
+      "fields": {
+        "user_id": {
+          "name": "Użytkownik",
+          "description": "Użytkownicy, po ID."
+        },
+        "tokens_too": {
+          "name": "Także tokeny długoterminowe",
+          "description": "Unieważnia także ich tokeny dostępu długoterminowego."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Wyświetl sesje",
+      "description": "Zwraca sesje i tokeny długoterminowe: użytkownik, klient, utworzenie, ostatnie użycie.",
+      "fields": {
+        "user_id": {
+          "name": "Użytkownik",
+          "description": "Użytkownicy, po ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Zakończ sesje",
+      "description": "Kończy sesje lub unieważnia tokeny długoterminowe.",
+      "fields": {
+        "session_id": {
+          "name": "Sesja",
+          "description": "Sesje, po ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Wyświetl dashboardy",
+      "description": "Zwraca dashboardy: adres, tryb, tytuł, ikona, pasek boczny, tylko administratorzy.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Utwórz dashboard",
+      "description": "Tworzy dashboard, z jego konfiguracją, jeśli podana. Zwraca jego adres.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Adres dashboardu, np. moj-dom; domyślny, gdy pusty."
+        },
+        "title": {
+          "name": "Tytuł",
+          "description": "Nowy tytuł."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "Na pasku bocznym",
+          "description": "Pokaż na pasku bocznym."
+        },
+        "require_admin": {
+          "name": "Tylko administratorzy",
+          "description": "Widzą go tylko administratorzy."
+        },
+        "config": {
+          "name": "Konfiguracja",
+          "description": "Konfiguracja dashboardu (widoki, karty)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Zmień dashboard",
+      "description": "Zmienia tytuł, ikonę, miejsce na pasku bocznym lub to, kto widzi dashboard.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Adres dashboardu, np. moj-dom; domyślny, gdy pusty."
+        },
+        "title": {
+          "name": "Tytuł",
+          "description": "Nowy tytuł."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "Na pasku bocznym",
+          "description": "Pokaż na pasku bocznym."
+        },
+        "require_admin": {
+          "name": "Tylko administratorzy",
+          "description": "Widzą go tylko administratorzy."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Usuń dashboardy",
+      "description": "Usuwa dashboardy utworzone w interfejsie.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Adres dashboardu, np. moj-dom; domyślny, gdy pusty."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Odczytaj dashboard",
+      "description": "Zwraca konfigurację dashboardu.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Adres dashboardu, np. moj-dom; domyślny, gdy pusty."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Zapisz dashboard",
+      "description": "Zastępuje konfigurację dashboardu.",
+      "fields": {
+        "url_path": {
+          "name": "Adres",
+          "description": "Adres dashboardu, np. moj-dom; domyślny, gdy pusty."
+        },
+        "config": {
+          "name": "Konfiguracja",
+          "description": "Konfiguracja dashboardu (widoki, karty)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Dodaj zasób",
+      "description": "Dodaje zasób dashboardów. Istniejący zostaje.",
+      "fields": {
+        "url": {
+          "name": "Adres",
+          "description": "Adres zasobu, np. /local/card.js."
+        },
+        "type": {
+          "name": "Typ",
+          "description": "Czym jest zasób."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Usuń zasoby",
+      "description": "Usuwa zasoby dashboardów, po ID lub adresie.",
+      "fields": {
+        "resource": {
+          "name": "Zasób",
+          "description": "Zasoby, po ID lub adresie."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Ustaw strefę czasową",
+      "description": "Ustawia strefę czasową Home Assistant.",
+      "fields": {
+        "time_zone": {
+          "name": "Strefa czasowa",
+          "description": "Strefa, np. Europe/Warsaw."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Ustaw poziom logowania",
+      "description": "Ustawia poziom logowania integracji, do następnego restartu.",
+      "fields": {
+        "integration": {
+          "name": "Integracja",
+          "description": "Integracje, po domenie, np. zha."
+        },
+        "level": {
+          "name": "Poziom",
+          "description": "Poziom logowania."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Wyczyść zachowane wiadomości MQTT",
+      "description": "Czyści zachowane wiadomości pod tematem. Zwraca wyczyszczone tematy.",
+      "fields": {
+        "topic": {
+          "name": "Temat",
+          "description": "Temat; symbole wieloznaczne + i # dozwolone."
+        },
+        "wait": {
+          "name": "Czekanie",
+          "description": "Sekundy oczekiwania na zachowane wiadomości brokera."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Importuj statystyki",
+      "description": "Importuje godzinowe statystyki, encji lub zewnętrzne.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statystyka",
+          "description": "Encja (sensor.energy) lub statystyka zewnętrzna (domena:nazwa)."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "unit_of_measurement": {
+          "name": "Jednostka",
+          "description": "Jednostka, np. kWh."
+        },
+        "has_mean": {
+          "name": "Ma średnią",
+          "description": "Wiersze podają mean, min i max."
+        },
+        "has_sum": {
+          "name": "Ma sumę",
+          "description": "Wiersze podają state i sum."
+        },
+        "statistics": {
+          "name": "Wiersze",
+          "description": "Jeden wiersz na godzinę: start, potem mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Wyświetl pliki",
+      "description": "Zwraca pliki folderu, który Home Assistant może czytać.",
+      "fields": {
+        "path": {
+          "name": "Ścieżka",
+          "description": "Ścieżka; wzorce * i ? dozwolone."
+        },
+        "recursive": {
+          "name": "Także podfoldery",
+          "description": "Szukaj także w podfolderach."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Usuń pliki",
+      "description": "Usuwa pliki w folderze, który Home Assistant może czytać.",
+      "fields": {
+        "path": {
+          "name": "Ścieżka",
+          "description": "Ścieżka; wzorce * i ? dozwolone."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Wyświetl lokalne multimedia",
+      "description": "Zwraca pliki folderu multimediów.",
+      "fields": {
+        "path": {
+          "name": "Ścieżka",
+          "description": "Ścieżka; wzorce * i ? dozwolone."
+        },
+        "recursive": {
+          "name": "Także podfoldery",
+          "description": "Szukaj także w podfolderach."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Usuń lokalne multimedia",
+      "description": "Usuwa pliki folderu multimediów.",
+      "fields": {
+        "path": {
+          "name": "Ścieżka",
+          "description": "Ścieżka; wzorce * i ? dozwolone."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Włącz lub wyłącz funkcję w podglądzie",
+      "description": "Włącza lub wyłącza funkcję w podglądzie z Labs.",
+      "fields": {
+        "preview_feature": {
+          "name": "Funkcja w podglądzie",
+          "description": "Funkcja, zapisana domena.funkcja."
+        },
+        "enabled": {
+          "name": "Włączone",
+          "description": "Włączone lub wyłączone."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Ustaw preferowanego asystenta Assist",
+      "description": "Ustawia asystenta, którego Assist używa domyślnie.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Asystent",
+          "description": "Asystent Assist."
+        }
+      }
+    },
+    "repair_create": {
+      "name": "Zgłoś problem",
+      "description": "Zgłasza własny problem w Ustawienia → Naprawy. Zwraca jego issue_id.",
+      "fields": {
+        "title": {
+          "name": "Tytuł",
+          "description": "Tytuł problemu."
+        },
+        "description": {
+          "name": "Opis",
+          "description": "Co zrobić; Markdown dozwolony."
+        },
+        "issue_id": {
+          "name": "ID problemu",
+          "description": "Jego ID, by później go zastąpić lub usunąć; wymyślone, gdy puste."
+        },
+        "severity": {
+          "name": "Waga",
+          "description": "Jak poważny jest."
+        },
+        "persistent": {
+          "name": "Zachowany po restarcie",
+          "description": "Zachowaj go po restarcie."
+        },
+        "learn_more_url": {
+          "name": "Dowiedz się więcej",
+          "description": "Adres pokazany jako Dowiedz się więcej."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Usuń problemy",
+      "description": "Usuwa problemy zgłoszone przez Zgłoś problem.",
+      "fields": {
+        "issue_id": {
+          "name": "ID problemu",
+          "description": "Jego ID, by później go zastąpić lub usunąć; wymyślone, gdy puste."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Ignoruj problemy",
+      "description": "Ignoruje problemy lub pokazuje je ponownie: podane, inaczej wszystkie (integracji). Zwraca zmienione.",
+      "fields": {
+        "issue": {
+          "name": "Problemy",
+          "description": "Problemy, zapisane integracja.issue_id."
+        },
+        "domain": {
+          "name": "Integracja",
+          "description": "Tylko tej integracji, po domenie."
+        },
+        "ignore": {
+          "name": "Ignoruj",
+          "description": "Ignoruj je lub pokaż ponownie."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Wyświetl problemy",
+      "description": "Zwraca problemy z Napraw: integracja, ID, waga, zignorowany, utworzenie.",
+      "fields": {
+        "domain": {
+          "name": "Integracja",
+          "description": "Tylko tej integracji, po domenie."
+        },
+        "include_ignored": {
+          "name": "Także zignorowane",
+          "description": "Uwzględnij zignorowane problemy."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Wyświetl uruchomienia automatyzacji",
+      "description": "Zwraca zachowane uruchomienia automatyzacji lub skryptu: kiedy, jak się skończyło, błąd.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Odczytaj uruchomienie automatyzacji",
+      "description": "Zwraca uruchomienie automatyzacji lub skryptu krok po kroku; domyślnie ostatnie.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja."
+        },
+        "run_id": {
+          "name": "Uruchomienie",
+          "description": "ID uruchomienia; ostatnie, gdy puste."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Odczytaj dziennik",
+      "description": "Zwraca dziennik encji lub urządzeń, wszystko, gdy żadne nie podano.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja."
+        },
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Urządzenia."
+        },
+        "hours": {
+          "name": "Godziny",
+          "description": "Ile godzin wstecz."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Wyświetl powiadomienia",
+      "description": "Zwraca wyświetlane trwałe powiadomienia.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Odczytaj dziennik systemowy",
+      "description": "Zwraca ostrzeżenia i błędy dziennika systemowego.",
+      "fields": {
+        "level": {
+          "name": "Poziom",
+          "description": "Ten poziom i wyższe."
+        },
+        "integration": {
+          "name": "Integracja",
+          "description": "Tylko te integracje, po domenie."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Odbuduj trasy Z-Wave",
+      "description": "Odbudowuje trasy urządzeń Z-Wave lub całej sieci, gdy żadne nie podano.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Urządzenia."
+        },
+        "entry_id": {
+          "name": "Sieć Z-Wave",
+          "description": "Wpisy Z-Wave, po ID wpisu; wszystkie, gdy puste."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Ponownie przepytaj urządzenia Z-Wave",
+      "description": "Ponownie przepytuje urządzenia Z-Wave, jak ich przycisk Przepytaj ponownie.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Urządzenia."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Odczytaj informacje o wydaniu",
+      "description": "Zwraca informacje o wydaniu aktualizacji.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja."
+        }
+      }
     }
   },
   "common": {
@@ -1372,6 +2490,69 @@
     },
     "unknown_repository": {
       "message": "Nieznane repozytorium {repository}. Skonfigurowane repozytoria: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "Obszar {id} nie istnieje."
+    },
+    "admin_unknown_floor": {
+      "message": "Piętro {id} nie istnieje."
+    },
+    "admin_unknown_label": {
+      "message": "Etykieta {id} nie istnieje."
+    },
+    "admin_unknown_category": {
+      "message": "Kategoria {id} nie istnieje."
+    },
+    "admin_unknown_entity": {
+      "message": "Encja {id} nie istnieje."
+    },
+    "admin_unknown_device": {
+      "message": "Urządzenie {id} nie istnieje."
+    },
+    "admin_refused": {
+      "message": "Home Assistant odmówił: {error}"
+    },
+    "admin_no_target": {
+      "message": "Podaj co najmniej jedną encję, urządzenie lub obszar."
+    },
+    "admin_one_device": {
+      "message": "Nazwę można nadać tylko jednemu urządzeniu naraz."
+    },
+    "admin_unknown_entry": {
+      "message": "Wpis integracji {id} nie istnieje."
+    },
+    "admin_unknown_user": {
+      "message": "Użytkownik {id} nie istnieje."
+    },
+    "admin_unknown_session": {
+      "message": "Sesja {id} nie istnieje."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Dashboard {id} nie istnieje."
+    },
+    "admin_unknown_resource": {
+      "message": "Zasób {id} nie istnieje."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Strefa czasowa {id} nie istnieje."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Funkcja w podglądzie {id} nie istnieje."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Asystent {id} nie istnieje."
+    },
+    "admin_unsupported": {
+      "message": "{what} nie jest dostępne w tym Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} nie jest w folderze, którego Home Assistant może używać."
+    },
+    "admin_unknown_issue": {
+      "message": "Problem {id} nie istnieje."
+    },
+    "admin_unknown_run": {
+      "message": "Uruchomienie {id} nie istnieje."
     }
   },
   "issues": {
@@ -1414,6 +2595,18 @@
     "cards_yaml": {
       "title": "Karty System Hub do zmiany w {path}",
       "description": "System Hub 2.0 ma jedną kartę i jedną mini kartę; `module:` wybiera, co pokazują. {count} kart w {path} nadal używa typu, który już nie istnieje, a System Hub nie przepisuje pliku YAML. Zmień je tak (opcje się nie zmieniają):\n\n{types}\n\nTa naprawa zniknie przy następnym uruchomieniu, gdy żadna nie zostanie."
+    },
+    "automation_failed": {
+      "title": "{name} nie powiodła się",
+      "description": "{editor_link} nie powiodła się {last_error_time}.\n\nKrok: `{error_step}`\nBłąd: {error_message}\n\nTa naprawa znika, gdy automatyzacja znów działa bez błędu lub zostanie wyczyszczona w System Hub."
+    },
+    "linked_unavailable": {
+      "title": "{name} jest niedostępna",
+      "description": "{entity_link} (`{entity_id}`) jest niedostępna od {unavailable_since}.\n\nUżywana przez: {used_by}\n\nTa naprawa znika, gdy znów jest dostępna."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -1684,9 +2877,6 @@
         "no_match": "Żadna bateria nie pasuje",
         "auto_failed": "Nieudane automatyzacje",
         "auto_linked": "Niedostępne powiązane encje",
-        "auto_sensor_unavailable": "Czujnik niedostępny",
-        "auto_unavailable": "Sensory Automation Monitor są niedostępne.",
-        "auto_not_found": "Nie znaleziono Automation Monitor. Czy integracja Automation Monitor jest zainstalowana?",
         "auto_all_ok": "Wszystko OK",
         "auto_step": "Krok",
         "auto_streak": "Błędy z rzędu: {n}",
@@ -2628,6 +3818,51 @@
         "containers": "Containers",
         "sentinel": "Strażnik",
         "firmware": "Firmware"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Automatyzacje",
+        "script": "Skrypty",
+        "scene": "Sceny",
+        "helpers": "Pomocnicy"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Moduł",
+        "js": "JavaScript",
+        "css": "Arkusz stylów"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Debugowanie",
+        "info": "Info",
+        "warning": "Ostrzeżenie",
+        "error": "Błąd",
+        "critical": "Krytyczny"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Ostrzeżenie",
+        "error": "Błąd",
+        "critical": "Krytyczny"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Ostrzeżenie",
+        "ERROR": "Błąd",
+        "CRITICAL": "Krytyczny"
       }
     }
   }

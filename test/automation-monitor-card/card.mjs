@@ -41,8 +41,8 @@ const {
 ]);
 
 const entities = {
-  "sensor.failed": { entity_id: "sensor.failed", platform: "automation_monitor", translation_key: "failed_automations" },
-  "sensor.linked": { entity_id: "sensor.linked", platform: "automation_monitor", translation_key: "linked_entities_unavailable" },
+  "sensor.failed": { entity_id: "sensor.failed", platform: "system_hub", translation_key: "automations_failed" },
+  "sensor.linked": { entity_id: "sensor.linked", platform: "system_hub", translation_key: "automations_linked_unavailable" },
 };
 const failure = { entity_id: "automation.a", name: "A", last_error_time: "2026-10-24T10:00:00Z" };
 const baseStates = () => ({
@@ -270,7 +270,7 @@ test("Clear asks through the in-card popup: OK calls the service, Cancel, Escape
   el._onClick(click([{ dataset: { action: "reset_all" } }]));
   el._onClick(click([{ dataset: { action: "confirm_ok" } }]));
   await new Promise((r) => setTimeout(r, 0));
-  assert.deepEqual(calls, ['automation_monitor.reset {"entity_id":"automation.a"}', "automation_monitor.reset {}"]);
+  assert.deepEqual(calls, ['system_hub.automations_clear {"entity_id":"automation.a"}', "system_hub.automations_clear {}"]);
   // Right after a close, the rest of a double click on OK is swallowed.
   el._onClick(click([{ dataset: { action: "reset", entity: "automation.a", label: "A" } }]));
   assert.equal(el._confirm, null);
@@ -305,7 +305,7 @@ test("I18N parity: every language has exactly the English keys and placeholders,
 
 test("Serbian: no Latin letters in sr and no Cyrillic in sr-Latn, except brand names", () => {
   // Brand names and the {x} placeholders stay in Latin letters.
-  const kept = /Automation Monitor|Home Assistant|\{\w+\}/g;
+  const kept = /System Hub|Automations|Home Assistant|\{\w+\}/g;
   for (const [k, v] of Object.entries(STRINGS.sr)) assert.doesNotMatch(v.replace(kept, ""), /[A-Za-z]/, `sr.${k}`);
   for (const [k, v] of Object.entries(STRINGS["sr-Latn"])) assert.doesNotMatch(v, /[\u0400-\u04FF]/, `sr-Latn.${k}`);
 });
@@ -821,10 +821,10 @@ test("Clear all with exclusions only clears the listed automations, without them
     el.disconnectedCallback();
     return calls;
   };
-  assert.deepEqual(await run({}), ["automation_monitor.reset {}"]);
-  assert.deepEqual(await run({ exclude_entities: ["automation.b"] }), ['automation_monitor.reset {"entity_id":"automation.a"}']);
+  assert.deepEqual(await run({}), ["system_hub.automations_clear {}"]);
+  assert.deepEqual(await run({ exclude_entities: ["automation.b"] }), ['system_hub.automations_clear {"entity_id":"automation.a"}']);
   // Exclusions that hide no failure keep the single call.
-  assert.deepEqual(await run({ exclude_entities: ["light.*"] }), ["automation_monitor.reset {}"]);
+  assert.deepEqual(await run({ exclude_entities: ["light.*"] }), ["system_hub.automations_clear {}"]);
 });
 
 test("the failure time tooltip follows the 12 / 24 h setting of the profile", () => {

@@ -10,7 +10,7 @@ subtitle: Moving from Watchdog, Battery Monitor, Git Sync or Orphan Entities.
 
 ## What System Hub replaces
 
-System Hub replaces Integration Watchdog, Marketplace Refresh, Battery Monitor, Git Sync, Orphan Entities and the System Monitor and Automation Monitor cards.
+System Hub replaces Integration Watchdog, Marketplace Refresh, Battery Monitor, Git Sync, Orphan Entities and the System Monitor and Automations cards.
 
 ## Move in three steps
 

@@ -631,7 +631,9 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         result["silent"] = silent_state(hass, entry.options.get(MODULE_SILENT))
     if MODULE_AUTOMATIONS in result["modules"]:
         options = entry.options.get(MODULE_AUTOMATIONS)
-        result["automations"] = automations.state(hass, options if isinstance(options, dict) else None)
+        result["automations"] = automations.state(
+            hass, options if isinstance(options, dict) else None, getattr(data, "automations", None)
+        )
     if data.orphans is not None:
         result["orphans"] = orphans_panel.summary(data.orphans)
         # The broken references at the last read (None before the tab first asks: system_hub/references)

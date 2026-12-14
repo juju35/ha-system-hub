@@ -6,7 +6,7 @@ from typing import Final
 
 DOMAIN: Final = "system_hub"
 # Same as manifest.json: the frontend URLs carry it, so that browsers load a new release.
-VERSION: Final = "3.39.2"
+VERSION: Final = "4.0.0"
 
 # Options: the modules turned on, then one dict of settings per module ({"watchdog": {...}}).
 CONF_MODULES: Final = "modules"
@@ -28,7 +28,7 @@ MODULE_PURGE: Final = "purge"
 MODULE_SILENT: Final = "silent"
 MODULE_BATTERIES: Final = "batteries"
 MODULE_GIT_SYNC: Final = "git_sync"
-# Shows what Automation Monitor reports; no entities of its own.
+# Failed automations, unavailable linked entities (two sensors) and inactive automations.
 MODULE_AUTOMATIONS: Final = "automations"
 MODULE_ORPHANS: Final = "orphans"
 MODULES: Final = (

@@ -29,8 +29,8 @@ export default {
   just_now: "μόλις τώρα",
   zoom_in: "Εμφάνιση πλήρους κάρτας",
   zoom_out: "Επιστροφή στη συμπαγή προβολή",
-  no_integration: "Δεν βρέθηκε το Automation Monitor. Είναι εγκατεστημένη η ενσωμάτωση Automation Monitor;",
-  unavailable: "Οι αισθητήρες του Automation Monitor δεν είναι διαθέσιμοι.",
+  no_integration: "Η λειτουργική μονάδα Automations του System Hub είναι απενεργοποιημένη. Ενεργοποιήστε την στις ρυθμίσεις του System Hub.",
+  unavailable: "Οι αισθητήρες των αυτοματισμών δεν είναι διαθέσιμοι.",
   no_registry: "Αυτή η κάρτα απαιτεί Home Assistant 2024.8 ή νεότερο.",
   // Editor
   title: "Τίτλος (προαιρετικό)",

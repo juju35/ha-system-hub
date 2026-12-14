@@ -4031,27 +4031,16 @@ export class SystemHubPanel extends HTMLElement {
     this._render();
   }
 
-  // Automations: what Automation Monitor reports (its sensors, read on the server), as in the Automation Monitor card
+  // Automations: the failed automations and the unavailable linked entities System Hub found (read on the server), as in
+  // the Automations card
   _automations() {
     var data = this._state.automations || {};
-    if (!data.available) {
-      return `${this._aiSection()}${this._auInsights()}<ha-card class="note">${shEsc(this._t('auto_not_found'))}
-        <a class="act primary" href="/config/integrations/dashboard/add?domain=automation_monitor"><ha-icon icon="mdi:plus"></ha-icon>Automation Monitor</a></ha-card>`;
-    }
+    if (!data.available) return `${this._aiSection()}${this._auInsights()}`;
     var failures = data.failures || [];
     var linked = data.linked || [];
-    var count = (n, na) => (na ? '<b>—</b>' : `<b>${n}</b>`);
-    var tone = (n, na, bad) => (na ? '' : n ? bad : 'good');
-    var naTitle = this._t('auto_sensor_unavailable');
     var tiles = [
-      this._tile('mdi:robot-confused-outline', count(failures.length, data.failed_na), this._t('auto_failed'), tone(failures.length, data.failed_na, 'bad'), {
-        entity: data.failed_entity,
-        title: data.failed_na ? naTitle : '',
-      }),
-      this._tile('mdi:link-variant-off', count(linked.length, data.linked_na), this._t('auto_linked'), tone(linked.length, data.linked_na, 'warn'), {
-        entity: data.linked_entity,
-        title: data.linked_na ? naTitle : '',
-      }),
+      this._tile('mdi:robot-confused-outline', `<b>${failures.length}</b>`, this._t('auto_failed'), failures.length ? 'bad' : 'good', { entity: data.failed_entity }),
+      this._tile('mdi:link-variant-off', `<b>${linked.length}</b>`, this._t('auto_linked'), linked.length ? 'warn' : 'good', { entity: data.linked_entity }),
       this._tile('mdi:clock-alert-outline', shEsc(failures.length ? this._rel(failures[0].last_error_time) : '—'), this._t('auto_last_failure'), ''),
       this._tile('mdi:robot-outline', `<b>${data.automations ?? 0}</b>`, SH_MODULE_NAMES.automations, ''),
     ];
@@ -4064,11 +4053,10 @@ export class SystemHubPanel extends HTMLElement {
         ${this._button(all ? 'auto_clear_all_ok' : 'auto_clear_ok', 'mdi:notification-clear-all', this._t(all ? 'auto_clear_all' : 'auto_clear'), { primary: true, data: { entity }, danger: true })}
         ${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
     }
-    var both = data.failed_na && data.linked_na;
     return `<div class="tiles">${tiles.join('')}</div>${confirm}
       <div class="actions"><span title="${shEsc(this._t('auto_rebuild_title'))}">${this._button('auto_rebuild', 'mdi:refresh', this._t('auto_rebuild'))}</span>
       ${failures.length ? this._button('auto_clear_all', 'mdi:notification-clear-all', this._t('auto_clear_all'), { quiet: true, busy: this._busy.auto_clear_all }) : ''}
-      ${this._message('auto')}${both ? `<span class="msg bad">${shEsc(this._t('auto_unavailable'))}</span>` : ''}${this._configure()}</div>
+      ${this._message('auto')}${this._configure()}</div>
       ${this._autoSection('failed', 'mdi:robot-confused-outline', this._t('auto_failed'), failures, (f) => this._autoFailure(f))}
       ${this._autoSection('linked', 'mdi:link-variant-off', this._t('auto_linked'), linked, (e) => this._autoLinked(e))}
       ${this._aiSection()}${this._auInsights()}`;
@@ -4123,7 +4111,7 @@ export class SystemHubPanel extends HTMLElement {
         ${used ? `<div class="s wrap">${shEsc(this._t('auto_used_by'))} ${used}</div>` : ''}</div></div>`;
   }
 
-  // The Automations tab's buttons: Automation Monitor's own actions (Clear asks first), the folds and "Show more"
+  // The Automations tab's buttons: the module's actions (Clear asks first), the folds and "Show more"
   _autoAction(action, button) {
     var [name, key] = action.split(':');
     if (name === 'auto_fold') {
@@ -4139,15 +4127,15 @@ export class SystemHubPanel extends HTMLElement {
       return this._render();
     }
     this._confirm = null;
-    if (name === 'auto_clear_ok') return this._run('reset', 'auto', { entity_id: button.dataset.entity }, null, 'automation_monitor', `auto_clear:${button.dataset.entity}`);
+    if (name === 'auto_clear_ok') return this._run('automations_clear', 'auto', { entity_id: button.dataset.entity }, null, SH_DOMAIN, `auto_clear:${button.dataset.entity}`);
     if (name === 'auto_clear_all_ok') {
       // Failures left out by the settings stay: then only the listed ones are cleared, one call each (the action takes a
       // single entity_id); otherwise one call clears them all.
       var auto = this._state.automations || {};
-      if (!auto.failures_hidden) return this._run('reset', 'auto', {}, null, 'automation_monitor', 'auto_clear_all');
-      return this._run('reset', 'auto', (auto.failures || []).map((f) => ({ entity_id: f.entity_id })), null, 'automation_monitor', 'auto_clear_all');
+      if (!auto.failures_hidden) return this._run('automations_clear', 'auto', {}, null, SH_DOMAIN, 'auto_clear_all');
+      return this._run('automations_clear', 'auto', (auto.failures || []).map((f) => ({ entity_id: f.entity_id })), null, SH_DOMAIN, 'auto_clear_all');
     }
-    if (name === 'auto_rebuild') return this._run('rebuild_linked_entities', 'auto', {}, null, 'automation_monitor', 'auto_rebuild');
+    if (name === 'auto_rebuild') return this._run('automations_rebuild', 'auto', {}, null, SH_DOMAIN, 'auto_rebuild');
   }
 
   // The changes a commit would include, in the full screen diff viewer: Versioning's banner as its header, the

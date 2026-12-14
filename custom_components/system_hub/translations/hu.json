@@ -32,7 +32,7 @@
           "batteries": "Naponta kétszer értesít azokról az eszközökről, amelyeknek az eleme tartósan gyenge maradt.",
           "git_sync": "Gittel verziókezelt Home Assistant-mappa, amely egy remote-ra kerül pusholásra (GitHub, Gitea…).",
           "orphans": "Listázza azokat az entitásokat, amelyeket az integrációjuk már nem biztosít, hogy egyszerre eltávolíthassa őket.",
-          "automations": "Az egy ideje nem futott automatizálások, valamint az Automation Monitor integráció által jelzett sikertelen automatizálások és elérhetetlen entitások, ha telepítve van. Saját entitások nélkül.",
+          "automations": "Az egy ideje nem futott automatizálások, a sikertelen automatizálások és az általuk használt, elérhetetlen maradó entitások. Két érzékelő.",
           "purge": "Minden éjjel törli a kiválasztott mappákban a bizonyos napja nem módosított fájlokat (alapértelmezés: mcp_backups, az MCP-szerver konfigurációs mentései). Kikapcsolva, amíg be nem kapcsolják.",
           "startup": "Mennyi ideig tart a Home Assistant indulása és mely integrációk lassítják, az utolsó indítások összevetésével. Saját entitások nélkül."
         }
@@ -133,7 +133,7 @@
           "silent": "Követi a ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome és deCONZ eszközeit: azokat, amelyek már nem jelentkeznek, és a gyenge jeleket. Saját entitások nélkül.",
           "batteries": "Naponta kétszer értesít azokról az eszközökről, amelyeknek az eleme tartósan gyenge maradt.",
           "git_sync": "Gittel verziókezelt Home Assistant-mappa, amely egy remote-ra kerül pusholásra (GitHub, Gitea…).",
-          "automations": "Az egy ideje nem futott automatizálások, valamint az Automation Monitor integráció által jelzett sikertelen automatizálások és elérhetetlen entitások, ha telepítve van. Saját entitások nélkül.",
+          "automations": "Az egy ideje nem futott automatizálások, a sikertelen automatizálások és az általuk használt, elérhetetlen maradó entitások. Két érzékelő.",
           "purge": "Minden éjjel törli a kiválasztott mappákban a bizonyos napja nem módosított fájlokat (alapértelmezés: mcp_backups, az MCP-szerver konfigurációs mentései). Kikapcsolva, amíg be nem kapcsolják.",
           "startup": "Mennyi ideig tart a Home Assistant indulása és mely integrációk lassítják, az utolsó indítások összevetésével. Saját entitások nélkül."
         }
@@ -417,12 +417,36 @@
         "data": {
           "exclude_devices": "Figyelmen kívül hagyott eszközök",
           "exclude_entities": "Figyelmen kívül hagyott entitások",
+          "excluded_labels": "Figyelmen kívül hagyott címkék",
+          "unavailable_threshold_minutes": "Elérhetetlen ennyi ideje",
+          "exclude_off_automations": "Kikapcsolt automatizálások kihagyása",
+          "excluded_from_linked": "Automatizálások, amelyek entitásai nincsenek figyelve",
+          "failure_streak_threshold": "Egymás utáni hibák",
+          "entity_streak_overrides": "Egymás utáni hibák entitásonként",
+          "excluded_from_failures": "Automatizálások, amelyek hibái nincsenek figyelve",
+          "ignored_error_texts": "Figyelmen kívül hagyott hibák",
+          "conditional_labels": "Feltételes címkék",
+          "condition_grace_minutes": "Türelmi idő egy feltétel után",
+          "repairs_failed": "Javítás sikertelen automatizálásonként",
+          "repairs_linked": "Javítás elérhetetlen entitásonként",
           "inactive_days": "Inaktív ennyi után",
           "ignored_inactive": "Figyelmen kívül hagyott inaktív automatizálások"
         },
         "data_description": {
           "exclude_devices": "Az elérhetetlen kapcsolt entitásaik és a hozzájuk tartozó sikertelen automatizálások kimaradnak a listákból, számlálókból és az állapotból.",
           "exclude_entities": "Entitásazonosítók vagy * és ? karaktert tartalmazó minták: az egyező automatizálások és entitások kimaradnak a listákból, számlálókból és az állapotból",
+          "excluded_labels": "Az e címkék egyikével rendelkező automatizálás, entitás vagy eszköz soha nincs figyelve.",
+          "unavailable_threshold_minutes": "Egy automatizálás, szkript vagy jelenet által használt entitás akkor jelenik meg, ha ennyi ideje elérhetetlen.",
+          "exclude_off_automations": "Egy kikapcsolt automatizálás entitásai rajta keresztül nincsenek figyelve (a szkripteké és jeleneteké igen).",
+          "excluded_from_linked": "Hibáik továbbra is megjelennek; az általuk használt entitások rajtuk keresztül nincsenek figyelve.",
+          "failure_streak_threshold": "Egy automatizálás ennyi, ugyanazon eseményindító egymás utáni sikertelen futása után jelenik meg.",
+          "entity_streak_overrides": "YAML, entitásazonosító: szám. Az ezen entitások egyikét használó automatizálásnak ennyi egymás utáni hiba kell (a legnagyobb számít).",
+          "excluded_from_failures": "Futásaik nincsenek ellenőrizve; az általuk használt entitások továbbra is figyelve vannak.",
+          "ignored_error_texts": "Az a hiba, amelynek üzenete tartalmazza e szövegek egyikét (kis- és nagybetű számít), figyelmen kívül marad.",
+          "conditional_labels": "YAML, címkeazonosító: {entity_id: …, states: [on]}. Ami a címkét viseli, csak addig van figyelve, amíg az entitás az egyik állapotban van.",
+          "condition_grace_minutes": "Ha egy feltétel újra teljesül, a címkéjét viselő automatizálások ennyi ideig békén maradnak, amíg az eszközök visszatérnek.",
+          "repairs_failed": "Egy javítás a Beállítások → Javítások alatt minden sikertelen automatizáláshoz, eltűnik, ha újra hiba nélkül fut.",
+          "repairs_linked": "Egy javítás a Beállítások → Javítások alatt minden megjelenő entitáshoz, eltűnik, ha újra elérhető.",
           "inactive_days": "Az ennyi napja nem futott automatizálás inaktívként jelenik meg.",
           "ignored_inactive": "Soha nem jelenik meg inaktívként (például egy szezonális automatizálás)."
         }
@@ -610,6 +634,9 @@
     },
     "maintenance": {
       "name": "System Hub Karbantartás"
+    },
+    "automations": {
+      "name": "System Hub Automatizálások"
     }
   },
   "entity": {
@@ -961,6 +988,12 @@
       },
       "purge_last_run": {
         "name": "Utolsó takarítás"
+      },
+      "automations_failed": {
+        "name": "Sikertelen automatizálások"
+      },
+      "automations_linked_unavailable": {
+        "name": "Elérhetetlen kapcsolt entitások"
       }
     },
     "switch": {
@@ -1187,6 +1220,1091 @@
     "report_send": {
       "name": "Heti jelentés küldése",
       "description": "Most elküldi a heti jelentést a beállításaival, akkor is, ha ki van kapcsolva."
+    },
+    "automations_clear": {
+      "name": "Sikertelen automatizálások törlése",
+      "description": "Törli egy automatizálás vagy mindegyik hibáit. A következő hibánál újra megjelenik.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatizálás",
+          "description": "A törlendő automatizálás; üresen mindegyik."
+        }
+      }
+    },
+    "automations_rebuild": {
+      "name": "Kapcsolt entitások újraépítése",
+      "description": "Újra beolvassa az automatizálások, szkriptek és jelenetek által használt entitásokat, és megjeleníti az elég ideje elérhetetleneket."
+    },
+    "area_create": {
+      "name": "Terület létrehozása",
+      "description": "Létrehoz egy területet emelettel, ikonnal, képpel, álnevekkel és címkékkel. Válaszként az area_id-t adja.",
+      "fields": {
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "floor_id": {
+          "name": "Emelet",
+          "description": "Az emelet; üresen nincs."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        },
+        "picture": {
+          "name": "Kép",
+          "description": "A kép címe; üresen törli."
+        },
+        "aliases": {
+          "name": "Álnevek",
+          "description": "Más nevek, amelyeket az Assist megért."
+        },
+        "labels": {
+          "name": "Címkék",
+          "description": "A viselt címkék (lecserélik a jelenlegieket)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Terület módosítása",
+      "description": "Módosítja egy terület nevét, emeletét, ikonját, képét vagy címkéit. Az üres mező törli az értéket.",
+      "fields": {
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "floor_id": {
+          "name": "Emelet",
+          "description": "Az emelet; üresen nincs."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        },
+        "picture": {
+          "name": "Kép",
+          "description": "A kép címe; üresen törli."
+        },
+        "labels": {
+          "name": "Címkék",
+          "description": "A viselt címkék (lecserélik a jelenlegieket)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Területek törlése",
+      "description": "Törli a területeket. Eszközeik és entitásaik terület nélkül megmaradnak.",
+      "fields": {
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Terület álneveinek módosítása",
+      "description": "Lecseréli, hozzáadja vagy eltávolítja egy terület álneveit.",
+      "fields": {
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        },
+        "set": {
+          "name": "Csere erre",
+          "description": "A megtartandó álnevek, minden más eltávolítva."
+        },
+        "add": {
+          "name": "Hozzáadás",
+          "description": "Hozzáadandó álnevek."
+        },
+        "remove": {
+          "name": "Eltávolítás",
+          "description": "Eltávolítandó álnevek."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Területek emeletre helyezése",
+      "description": "Emeletre helyezi a területeket, vagy leveszi őket, ha nincs megadva emelet.",
+      "fields": {
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        },
+        "floor_id": {
+          "name": "Emelet",
+          "description": "Az emelet; üresen nincs."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Emelet létrehozása",
+      "description": "Létrehoz egy emeletet szinttel, ikonnal és álnevekkel. Válaszként a floor_id-t adja.",
+      "fields": {
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "level": {
+          "name": "Szint",
+          "description": "Az emelet szintje: 0 a földszint, negatív a föld alatt."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        },
+        "aliases": {
+          "name": "Álnevek",
+          "description": "Más nevek, amelyeket az Assist megért."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Emelet módosítása",
+      "description": "Módosítja egy emelet nevét, szintjét vagy ikonját.",
+      "fields": {
+        "floor_id": {
+          "name": "Emelet",
+          "description": "Az emelet; üresen nincs."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "level": {
+          "name": "Szint",
+          "description": "Az emelet szintje: 0 a földszint, negatív a föld alatt."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Emeletek törlése",
+      "description": "Törli az emeleteket. Területeik emelet nélkül megmaradnak.",
+      "fields": {
+        "floor_id": {
+          "name": "Emelet",
+          "description": "Az emelet; üresen nincs."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Emelet álneveinek módosítása",
+      "description": "Lecseréli, hozzáadja vagy eltávolítja egy emelet álneveit.",
+      "fields": {
+        "floor_id": {
+          "name": "Emelet",
+          "description": "Az emelet; üresen nincs."
+        },
+        "set": {
+          "name": "Csere erre",
+          "description": "A megtartandó álnevek, minden más eltávolítva."
+        },
+        "add": {
+          "name": "Hozzáadás",
+          "description": "Hozzáadandó álnevek."
+        },
+        "remove": {
+          "name": "Eltávolítás",
+          "description": "Eltávolítandó álnevek."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Címke létrehozása",
+      "description": "Létrehoz egy címkét színnel, ikonnal és leírással. Válaszként a label_id-t adja.",
+      "fields": {
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "color": {
+          "name": "Szín",
+          "description": "Színnév vagy hexakód."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        },
+        "description": {
+          "name": "Leírás",
+          "description": "Mire szolgál a címke."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Címke módosítása",
+      "description": "Módosítja egy címke nevét, színét, ikonját vagy leírását.",
+      "fields": {
+        "label_id": {
+          "name": "Címke",
+          "description": "A címkék."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "color": {
+          "name": "Szín",
+          "description": "Színnév vagy hexakód."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        },
+        "description": {
+          "name": "Leírás",
+          "description": "Mire szolgál a címke."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Címkék törlése",
+      "description": "Törli a címkéket mindenről, ami viseli őket.",
+      "fields": {
+        "label_id": {
+          "name": "Címke",
+          "description": "A címkék."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Címkék hozzáadása",
+      "description": "Címkéket tesz entitásokra, eszközökre és területekre.",
+      "fields": {
+        "label_id": {
+          "name": "Címke",
+          "description": "A címkék."
+        },
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitások."
+        },
+        "device_id": {
+          "name": "Eszköz",
+          "description": "Az eszközök."
+        },
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Címkék levétele",
+      "description": "Leveszi a címkéket entitásokról, eszközökről és területekről.",
+      "fields": {
+        "label_id": {
+          "name": "Címke",
+          "description": "A címkék."
+        },
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitások."
+        },
+        "device_id": {
+          "name": "Eszköz",
+          "description": "Az eszközök."
+        },
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Kategória létrehozása",
+      "description": "Létrehoz egy kategóriát automatizálásokhoz, szkriptekhez, jelenetekhez vagy segédekhez. Válaszként a category_id-t adja.",
+      "fields": {
+        "scope": {
+          "name": "Fajta",
+          "description": "Mit csoportosít a kategória."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Kategória módosítása",
+      "description": "Módosítja egy kategória nevét vagy ikonját.",
+      "fields": {
+        "scope": {
+          "name": "Fajta",
+          "description": "Mit csoportosít a kategória."
+        },
+        "category_id": {
+          "name": "Kategória",
+          "description": "A kategória azonosítója; üresen nincs."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Kategória törlése",
+      "description": "Törli a kategóriát. Tartalma kategória nélkül megmarad.",
+      "fields": {
+        "scope": {
+          "name": "Fajta",
+          "description": "Mit csoportosít a kategória."
+        },
+        "category_id": {
+          "name": "Kategória",
+          "description": "A kategória azonosítója; üresen nincs."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Entitások kategóriába helyezése",
+      "description": "Kategóriába helyez automatizálásokat, szkripteket, jeleneteket vagy segédeket, vagy kiveszi őket, ha nincs megadva kategória.",
+      "fields": {
+        "scope": {
+          "name": "Fajta",
+          "description": "Mit csoportosít a kategória."
+        },
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitások."
+        },
+        "category_id": {
+          "name": "Kategória",
+          "description": "A kategória azonosítója; üresen nincs."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Entitás módosítása",
+      "description": "Módosítja egy entitás nevét, ikonját, osztályát, azonosítóját, területét vagy címkéit, illetve elrejti, megjeleníti, engedélyezi vagy letiltja. Válaszként az entity_id-t adja.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitások."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        },
+        "device_class": {
+          "name": "Eszközosztály",
+          "description": "A megjelenített osztály, például door vagy window; üresen az integrációé."
+        },
+        "new_entity_id": {
+          "name": "Új entitásazonosító",
+          "description": "Átnevezi az azonosítót: ami a régit használja, nem változik."
+        },
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        },
+        "labels": {
+          "name": "Címkék",
+          "description": "A viselt címkék (lecserélik a jelenlegieket)."
+        },
+        "hidden": {
+          "name": "Rejtett",
+          "description": "Elrejtés a mindent listázó irányítópultokról."
+        },
+        "enabled": {
+          "name": "Engedélyezett",
+          "description": "Engedélyezés vagy letiltás."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Entitások álneveinek módosítása",
+      "description": "Lecseréli, hozzáadja vagy eltávolítja entitások álneveit.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitások."
+        },
+        "set": {
+          "name": "Csere erre",
+          "description": "A megtartandó álnevek, minden más eltávolítva."
+        },
+        "add": {
+          "name": "Hozzáadás",
+          "description": "Hozzáadandó álnevek."
+        },
+        "remove": {
+          "name": "Eltávolítás",
+          "description": "Eltávolítandó álnevek."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Entitások elérhetővé tétele asszisztenseknek",
+      "description": "Elérhetővé teszi az entitásokat az Assist, Alexa vagy Google Assistant számára, vagy megszünteti ezt.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitások."
+        },
+        "assistants": {
+          "name": "Asszisztensek",
+          "description": "Assist, Alexa, Google Assistant; üresen Assist."
+        },
+        "expose": {
+          "name": "Elérhetővé tétel",
+          "description": "Elérhetővé tétel vagy megszüntetése."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Entitás nyilvántartási bejegyzésének olvasása",
+      "description": "Válaszként egy entitás bejegyzését adja: integráció, eszköz, terület, név, ikon, osztály, címkék, kategóriák, álnevek.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitások."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Eszközök módosítása",
+      "description": "Módosítja eszközök területét vagy címkéit, engedélyezi vagy letiltja őket, vagy átnevez egyet.",
+      "fields": {
+        "device_id": {
+          "name": "Eszköz",
+          "description": "Az eszközök."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        },
+        "labels": {
+          "name": "Címkék",
+          "description": "A viselt címkék (lecserélik a jelenlegieket)."
+        },
+        "enabled": {
+          "name": "Engedélyezett",
+          "description": "Engedélyezés vagy letiltás."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Eszközök és entitások listázása",
+      "description": "Válaszként az eszközöket és entitásokat adja tartomány, integráció, terület vagy címke szerint szűrve.",
+      "fields": {
+        "domain": {
+          "name": "Tartomány",
+          "description": "Csak ennek a tartománynak az entitásai, például light."
+        },
+        "integration": {
+          "name": "Integráció",
+          "description": "Csak ennek az integrációnak az elemei, például zha."
+        },
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        },
+        "label_id": {
+          "name": "Címke",
+          "description": "A címkék."
+        },
+        "include_disabled": {
+          "name": "Letiltottak is",
+          "description": "A letiltottak is."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Entitások keresése",
+      "description": "Válaszként azokat az entitásokat adja, amelyek azonosítója, neve vagy álnevei minden keresett szót tartalmaznak.",
+      "fields": {
+        "query": {
+          "name": "Szavak",
+          "description": "A keresett szavak, tetszőleges sorrendben."
+        },
+        "domain": {
+          "name": "Tartomány",
+          "description": "Csak ennek a tartománynak az entitásai, például light."
+        },
+        "limit": {
+          "name": "Legfeljebb",
+          "description": "A válaszban szereplő entitások legnagyobb száma."
+        }
+      }
+    },
+    "integration_enable": {
+      "name": "Integrációk engedélyezése vagy letiltása",
+      "description": "Engedélyezi vagy letiltja az integrációs bejegyzéseket, mint a menüjük.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrációs bejegyzés",
+          "description": "Az integrációs bejegyzések, azonosító szerint."
+        },
+        "enabled": {
+          "name": "Engedélyezve",
+          "description": "Be vagy ki."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Integráció módosítása",
+      "description": "Átnevez egy integrációs bejegyzést, vagy be- vagy kikapcsolja a lekérdezését.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrációs bejegyzés",
+          "description": "Az integrációs bejegyzések, azonosító szerint."
+        },
+        "title": {
+          "name": "Cím",
+          "description": "Az új cím."
+        },
+        "polling": {
+          "name": "Lekérdezés",
+          "description": "Lekérdezze a változásokat, vagy ne."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Integrációk listázása",
+      "description": "Visszaadja az integrációs bejegyzéseket: tartomány, cím, állapot, forrás, letiltva, lekérdezés.",
+      "fields": {
+        "domain": {
+          "name": "Integráció",
+          "description": "Csak ezek az integrációk, tartomány szerint, pl. hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Felfedezett eszközök figyelmen kívül hagyása",
+      "description": "Figyelmen kívül hagy minden beállításra váró felfedezett eszközt, mint a Figyelmen kívül hagyás gombja.",
+      "fields": {
+        "domain": {
+          "name": "Integráció",
+          "description": "Csak ezek az integrációk, tartomány szerint, pl. hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Felhasználók listázása",
+      "description": "Visszaadja a felhasználókat: név, aktív, rendszergazda, tulajdonos, munkamenetek.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Felhasználó módosítása",
+      "description": "Átnevez egy felhasználót, aktiválja vagy inaktiválja, rendszergazdává teszi vagy nem.",
+      "fields": {
+        "user_id": {
+          "name": "Felhasználó",
+          "description": "A felhasználók, azonosító szerint."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "active": {
+          "name": "Aktív",
+          "description": "Bejelentkezhet, vagy nem."
+        },
+        "administrator": {
+          "name": "Rendszergazda",
+          "description": "Rendszergazda vagy felhasználó."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Felhasználók nyelvének beállítása",
+      "description": "Beállítja, milyen nyelven látják a felhasználók a Home Assistantot.",
+      "fields": {
+        "user_id": {
+          "name": "Felhasználó",
+          "description": "A felhasználók, azonosító szerint."
+        },
+        "language": {
+          "name": "Nyelv",
+          "description": "A nyelv, pl. hu."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Felhasználók kijelentkeztetése",
+      "description": "Lezárja a felhasználók minden munkamenetét, kérésre a hosszú élettartamú tokenjeiket is.",
+      "fields": {
+        "user_id": {
+          "name": "Felhasználó",
+          "description": "A felhasználók, azonosító szerint."
+        },
+        "tokens_too": {
+          "name": "Hosszú élettartamú tokenek is",
+          "description": "A hosszú élettartamú hozzáférési tokenjeiket is visszavonja."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Munkamenetek listázása",
+      "description": "Visszaadja a munkameneteket és hosszú élettartamú tokeneket: felhasználó, kliens, létrehozva, utoljára használva.",
+      "fields": {
+        "user_id": {
+          "name": "Felhasználó",
+          "description": "A felhasználók, azonosító szerint."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Munkamenetek lezárása",
+      "description": "Lezár munkameneteket vagy visszavon hosszú élettartamú tokeneket.",
+      "fields": {
+        "session_id": {
+          "name": "Munkamenet",
+          "description": "A munkamenetek, azonosító szerint."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Irányítópultok listázása",
+      "description": "Visszaadja az irányítópultokat: cím, mód, cím, ikon, oldalsáv, csak rendszergazdák.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Irányítópult létrehozása",
+      "description": "Létrehoz egy irányítópultot, megadott konfigurációval. Visszaadja a címét.",
+      "fields": {
+        "url_path": {
+          "name": "Cím",
+          "description": "Az irányítópult címe, pl. otthonom; üresen az alapértelmezett."
+        },
+        "title": {
+          "name": "Cím",
+          "description": "Az új cím."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, pl. mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "Az oldalsávon",
+          "description": "Megjelenítés az oldalsávon."
+        },
+        "require_admin": {
+          "name": "Csak rendszergazdák",
+          "description": "Csak rendszergazdák látják."
+        },
+        "config": {
+          "name": "Konfiguráció",
+          "description": "Az irányítópult konfigurációja (nézetek, kártyák)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Irányítópult módosítása",
+      "description": "Módosítja egy irányítópult címét, ikonját, helyét az oldalsávon vagy azt, ki látja.",
+      "fields": {
+        "url_path": {
+          "name": "Cím",
+          "description": "Az irányítópult címe, pl. otthonom; üresen az alapértelmezett."
+        },
+        "title": {
+          "name": "Cím",
+          "description": "Az új cím."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, pl. mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "Az oldalsávon",
+          "description": "Megjelenítés az oldalsávon."
+        },
+        "require_admin": {
+          "name": "Csak rendszergazdák",
+          "description": "Csak rendszergazdák látják."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Irányítópultok törlése",
+      "description": "Törli a felületen létrehozott irányítópultokat.",
+      "fields": {
+        "url_path": {
+          "name": "Cím",
+          "description": "Az irányítópult címe, pl. otthonom; üresen az alapértelmezett."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Irányítópult olvasása",
+      "description": "Visszaadja egy irányítópult konfigurációját.",
+      "fields": {
+        "url_path": {
+          "name": "Cím",
+          "description": "Az irányítópult címe, pl. otthonom; üresen az alapértelmezett."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Irányítópult mentése",
+      "description": "Lecseréli egy irányítópult konfigurációját.",
+      "fields": {
+        "url_path": {
+          "name": "Cím",
+          "description": "Az irányítópult címe, pl. otthonom; üresen az alapértelmezett."
+        },
+        "config": {
+          "name": "Konfiguráció",
+          "description": "Az irányítópult konfigurációja (nézetek, kártyák)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Erőforrás hozzáadása",
+      "description": "Hozzáad egy irányítópult-erőforrást. A meglévő marad.",
+      "fields": {
+        "url": {
+          "name": "Cím",
+          "description": "Az erőforrás címe, pl. /local/card.js."
+        },
+        "type": {
+          "name": "Típus",
+          "description": "Mi az erőforrás."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Erőforrások eltávolítása",
+      "description": "Eltávolít irányítópult-erőforrásokat, azonosító vagy cím szerint.",
+      "fields": {
+        "resource": {
+          "name": "Erőforrás",
+          "description": "Az erőforrások, azonosító vagy cím szerint."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Időzóna beállítása",
+      "description": "Beállítja a Home Assistant időzónáját.",
+      "fields": {
+        "time_zone": {
+          "name": "Időzóna",
+          "description": "Egy időzóna, pl. Europe/Budapest."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Naplózási szint beállítása",
+      "description": "Beállítja az integrációk naplózási szintjét a következő újraindításig.",
+      "fields": {
+        "integration": {
+          "name": "Integráció",
+          "description": "Az integrációk, tartomány szerint, pl. zha."
+        },
+        "level": {
+          "name": "Szint",
+          "description": "A naplózási szint."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Megőrzött MQTT-üzenetek törlése",
+      "description": "Törli a megőrzött üzeneteket egy téma alatt. Visszaadja a törölt témákat.",
+      "fields": {
+        "topic": {
+          "name": "Téma",
+          "description": "A téma; + és # helyettesítők engedélyezettek."
+        },
+        "wait": {
+          "name": "Várakozás",
+          "description": "Másodpercek a bróker megőrzött üzeneteire várva."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Statisztikák importálása",
+      "description": "Óránkénti statisztikákat importál, entitásét vagy külsőt.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statisztika",
+          "description": "Egy entitás (sensor.energy) vagy külső statisztika (tartomány:név)."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "unit_of_measurement": {
+          "name": "Mértékegység",
+          "description": "A mértékegység, pl. kWh."
+        },
+        "has_mean": {
+          "name": "Van átlaga",
+          "description": "A sorok mean, min és max értéket adnak."
+        },
+        "has_sum": {
+          "name": "Van összege",
+          "description": "A sorok state és sum értéket adnak."
+        },
+        "statistics": {
+          "name": "Sorok",
+          "description": "Óránként egy sor: start, majd mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Fájlok listázása",
+      "description": "Visszaadja egy mappa fájljait, amelyet a Home Assistant olvashat.",
+      "fields": {
+        "path": {
+          "name": "Útvonal",
+          "description": "Az útvonal; * és ? minták engedélyezettek."
+        },
+        "recursive": {
+          "name": "Almappák is",
+          "description": "Keresés az almappákban is."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Fájlok törlése",
+      "description": "Fájlokat töröl egy mappában, amelyet a Home Assistant olvashat.",
+      "fields": {
+        "path": {
+          "name": "Útvonal",
+          "description": "Az útvonal; * és ? minták engedélyezettek."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Helyi média listázása",
+      "description": "Visszaadja egy médiamappa fájljait.",
+      "fields": {
+        "path": {
+          "name": "Útvonal",
+          "description": "Az útvonal; * és ? minták engedélyezettek."
+        },
+        "recursive": {
+          "name": "Almappák is",
+          "description": "Keresés az almappákban is."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Helyi média törlése",
+      "description": "Fájlokat töröl egy médiamappából.",
+      "fields": {
+        "path": {
+          "name": "Útvonal",
+          "description": "Az útvonal; * és ? minták engedélyezettek."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Előzetes funkció be- vagy kikapcsolása",
+      "description": "Be- vagy kikapcsol egy Labs előzetes funkciót.",
+      "fields": {
+        "preview_feature": {
+          "name": "Előzetes funkció",
+          "description": "A funkció, tartomány.funkció alakban."
+        },
+        "enabled": {
+          "name": "Engedélyezve",
+          "description": "Be vagy ki."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Előnyben részesített Assist-asszisztens beállítása",
+      "description": "Beállítja, melyik asszisztenst használja az Assist alapértelmezetten.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Asszisztens",
+          "description": "Az Assist-asszisztens."
+        }
+      }
+    },
+    "repair_create": {
+      "name": "Probléma jelzése",
+      "description": "Saját problémát jelez a Beállítások → Javítások alatt. Visszaadja az issue_id-ját.",
+      "fields": {
+        "title": {
+          "name": "Cím",
+          "description": "A probléma címe."
+        },
+        "description": {
+          "name": "Leírás",
+          "description": "Mit kell tenni; Markdown engedélyezett."
+        },
+        "issue_id": {
+          "name": "Probléma azonosítója",
+          "description": "Az azonosítója, hogy később lecserélhesd vagy eltávolíthasd; üresen kitalált."
+        },
+        "severity": {
+          "name": "Súlyosság",
+          "description": "Mennyire súlyos."
+        },
+        "persistent": {
+          "name": "Újraindítás után is",
+          "description": "Megtartás újraindítás után."
+        },
+        "learn_more_url": {
+          "name": "További információ",
+          "description": "Egy cím, További információként megjelenítve."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Problémák eltávolítása",
+      "description": "Eltávolítja a Probléma jelzése által jelzett problémákat.",
+      "fields": {
+        "issue_id": {
+          "name": "Probléma azonosítója",
+          "description": "Az azonosítója, hogy később lecserélhesd vagy eltávolíthasd; üresen kitalált."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Problémák figyelmen kívül hagyása",
+      "description": "Figyelmen kívül hagy problémákat, vagy újra megjeleníti őket: a megadottakat, különben mindet (egy integrációét). Visszaadja a módosítottakat.",
+      "fields": {
+        "issue": {
+          "name": "Problémák",
+          "description": "A problémák, integráció.issue_id alakban."
+        },
+        "domain": {
+          "name": "Integráció",
+          "description": "Csak ennek az integrációnak a problémái, tartomány szerint."
+        },
+        "ignore": {
+          "name": "Figyelmen kívül hagyás",
+          "description": "Figyelmen kívül hagyja, vagy újra megjeleníti őket."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Problémák listázása",
+      "description": "Visszaadja a Javítások problémáit: integráció, azonosító, súlyosság, figyelmen kívül hagyva, létrehozva.",
+      "fields": {
+        "domain": {
+          "name": "Integráció",
+          "description": "Csak ennek az integrációnak a problémái, tartomány szerint."
+        },
+        "include_ignored": {
+          "name": "Figyelmen kívül hagyottak is",
+          "description": "A figyelmen kívül hagyott problémák is."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Automatizálás futásainak listázása",
+      "description": "Visszaadja egy automatizálás vagy szkript megőrzött futásait: mikor, hogyan ért véget, hiba.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitás."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Automatizálás futásának olvasása",
+      "description": "Visszaadja egy automatizálás vagy szkript futását lépésről lépésre; alapból a legutóbbit.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitás."
+        },
+        "run_id": {
+          "name": "Futás",
+          "description": "A futás azonosítója; üresen a legutóbbi."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Napló olvasása",
+      "description": "Visszaadja entitások vagy eszközök naplóját, mindent, ha nincs megadva.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitás."
+        },
+        "device_id": {
+          "name": "Eszköz",
+          "description": "Az eszközök."
+        },
+        "hours": {
+          "name": "Órák",
+          "description": "Hány órára visszamenőleg."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Értesítések listázása",
+      "description": "Visszaadja a megjelenített állandó értesítéseket.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Rendszernapló olvasása",
+      "description": "Visszaadja a rendszernapló figyelmeztetéseit és hibáit.",
+      "fields": {
+        "level": {
+          "name": "Szint",
+          "description": "Ez a szint és fölötte."
+        },
+        "integration": {
+          "name": "Integráció",
+          "description": "Csak ezek az integrációk, tartomány szerint."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Z-Wave útvonalak újraépítése",
+      "description": "Újraépíti Z-Wave eszközök útvonalait, vagy az egész hálózatét, ha nincs megadva.",
+      "fields": {
+        "device_id": {
+          "name": "Eszköz",
+          "description": "Az eszközök."
+        },
+        "entry_id": {
+          "name": "Z-Wave hálózat",
+          "description": "A Z-Wave bejegyzések, azonosító szerint; üresen mind."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Z-Wave eszközök újrakérdezése",
+      "description": "Újrakérdezi a Z-Wave eszközöket, mint az Újrakérdezés gombjuk.",
+      "fields": {
+        "device_id": {
+          "name": "Eszköz",
+          "description": "Az eszközök."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Kiadási megjegyzések olvasása",
+      "description": "Visszaadja egy frissítés kiadási megjegyzéseit.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitás."
+        }
+      }
     }
   },
   "common": {
@@ -1372,6 +2490,69 @@
     },
     "unknown_repository": {
       "message": "Ismeretlen tároló: {repository}. Beállított tárolók: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "A(z) {id} terület nem létezik."
+    },
+    "admin_unknown_floor": {
+      "message": "A(z) {id} emelet nem létezik."
+    },
+    "admin_unknown_label": {
+      "message": "A(z) {id} címke nem létezik."
+    },
+    "admin_unknown_category": {
+      "message": "A(z) {id} kategória nem létezik."
+    },
+    "admin_unknown_entity": {
+      "message": "A(z) {id} entitás nem létezik."
+    },
+    "admin_unknown_device": {
+      "message": "A(z) {id} eszköz nem létezik."
+    },
+    "admin_refused": {
+      "message": "A Home Assistant elutasította: {error}"
+    },
+    "admin_no_target": {
+      "message": "Adjon meg legalább egy entitást, eszközt vagy területet."
+    },
+    "admin_one_device": {
+      "message": "Egyszerre csak egy eszköznek adható név."
+    },
+    "admin_unknown_entry": {
+      "message": "A(z) {id} integrációs bejegyzés nem létezik."
+    },
+    "admin_unknown_user": {
+      "message": "A(z) {id} felhasználó nem létezik."
+    },
+    "admin_unknown_session": {
+      "message": "A(z) {id} munkamenet nem létezik."
+    },
+    "admin_unknown_dashboard": {
+      "message": "A(z) {id} irányítópult nem létezik."
+    },
+    "admin_unknown_resource": {
+      "message": "A(z) {id} erőforrás nem létezik."
+    },
+    "admin_unknown_time_zone": {
+      "message": "A(z) {id} időzóna nem létezik."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "A(z) {id} előzetes funkció nem létezik."
+    },
+    "admin_unknown_pipeline": {
+      "message": "A(z) {id} asszisztens nem létezik."
+    },
+    "admin_unsupported": {
+      "message": "{what} nem érhető el ebben a Home Assistantban."
+    },
+    "admin_path_refused": {
+      "message": "{path} nincs olyan mappában, amelyet a Home Assistant használhat."
+    },
+    "admin_unknown_issue": {
+      "message": "A(z) {id} probléma nem létezik."
+    },
+    "admin_unknown_run": {
+      "message": "A(z) {id} futás nem létezik."
     }
   },
   "issues": {
@@ -1414,6 +2595,18 @@
     "cards_yaml": {
       "title": "Módosítandó System Hub kártyák itt: {path}",
       "description": "A System Hub 2.0-nak egy kártyája és egy minikártyája van; a `module:` választja ki, mit mutatnak. {path} {count} kártyája még olyan típust használ, amely már nem létezik, és a System Hub nem írja át a YAML-fájlokat. Módosítsa őket így (a beállítások ugyanazok):\n\n{types}\n\nEz a javítás a következő indításkor eltűnik, ha már nem marad egy sem."
+    },
+    "automation_failed": {
+      "title": "{name} sikertelen",
+      "description": "{editor_link} sikertelen volt: {last_error_time}.\n\nLépés: `{error_step}`\nHiba: {error_message}\n\nEz a javítás eltűnik, ha az automatizálás újra hiba nélkül fut, vagy törlik a System Hubban."
+    },
+    "linked_unavailable": {
+      "title": "{name} elérhetetlen",
+      "description": "{entity_link} (`{entity_id}`) elérhetetlen ekkor óta: {unavailable_since}.\n\nHasználja: {used_by}\n\nEz a javítás eltűnik, ha újra elérhető."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -1684,9 +2877,6 @@
         "no_match": "Nincs egyező elem",
         "auto_failed": "Sikertelen automatizálások",
         "auto_linked": "Nem elérhető kapcsolt entitások",
-        "auto_sensor_unavailable": "Érzékelő nem elérhető",
-        "auto_unavailable": "Az Automation Monitor érzékelői nem elérhetők.",
-        "auto_not_found": "Az Automation Monitor nem található. Telepítve van az Automation Monitor integráció?",
         "auto_all_ok": "Minden rendben",
         "auto_step": "Lépés",
         "auto_streak": "{n} egymást követő hiba",
@@ -2628,6 +3818,51 @@
         "containers": "Containers",
         "sentinel": "Őrszem",
         "firmware": "Firmware"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Automatizálások",
+        "script": "Szkriptek",
+        "scene": "Jelenetek",
+        "helpers": "Segédek"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Modul",
+        "js": "JavaScript",
+        "css": "Stíluslap"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Hibakeresés",
+        "info": "Info",
+        "warning": "Figyelmeztetés",
+        "error": "Hiba",
+        "critical": "Kritikus"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Figyelmeztetés",
+        "error": "Hiba",
+        "critical": "Kritikus"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Figyelmeztetés",
+        "ERROR": "Hiba",
+        "CRITICAL": "Kritikus"
       }
     }
   }

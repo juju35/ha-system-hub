@@ -2,14 +2,18 @@
   "domain": "system_hub",
   "name": "System Hub",
   "after_dependencies": [
+    "automation",
     "bluetooth",
     "energy",
     "hassio",
     "recorder",
+    "script",
     "systemmonitor",
     "trace"
   ],
-  "categories": ["computers_network.monitoring"],
+  "categories": [
+    "computers_network.monitoring"
+  ],
   "codeowners": [
     "@juju35"
   ],
@@ -28,5 +32,5 @@
   "issue_tracker": "https://github.com/juju35/ha-system-hub/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "3.39.2"
+  "version": "4.0.0"
 }

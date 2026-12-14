@@ -32,7 +32,7 @@
           "batteries": "Divreiz dienā paziņo par ierīcēm, kuru baterija joprojām ir izlādēta.",
           "git_sync": "Home Assistant mape, kuras versijas pārvalda Git un kas tiek nosūtīta uz remote (GitHub, Gitea…).",
           "orphans": "Parāda vienības, ko to integrācija vairs nenodrošina, lai tās varētu noņemt vienlaikus.",
-          "automations": "Automatizācijas, kas ilgāku laiku nav darbojušās, kā arī neizdevušās automatizācijas un nepieejamās entītijas, par kurām ziņo integrācija Automation Monitor, ja tā ir instalēta. Bez savām entītijām.",
+          "automations": "Automatizācijas, kas kādu laiku nav izpildītas, neizdevušās automatizācijas un to izmantotās entītijas, kas paliek nepieejamas. Divi sensori.",
           "purge": "Katru nakti izdzēš failus, kas noteiktu dienu skaitu nav mainīti, izvēlētajās mapēs (pēc noklusējuma mcp_backups: MCP servera konfigurācijas dublējumi). Izslēgts, līdz to ieslēdz.",
           "startup": "Cik ilgi Home Assistant startē un kuras integrācijas to palēnina, salīdzinot pēdējās startēšanas. Bez savām entītijām."
         }
@@ -133,7 +133,7 @@
           "silent": "Seko ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome un deCONZ ierīcēm: tām, kas vairs nesazinās, un vājajiem signāliem. Bez savām entītijām.",
           "batteries": "Divreiz dienā paziņo par ierīcēm, kuru baterija joprojām ir izlādēta.",
           "git_sync": "Home Assistant mape, kuras versijas pārvalda Git un kas tiek nosūtīta uz remote (GitHub, Gitea…).",
-          "automations": "Automatizācijas, kas ilgāku laiku nav darbojušās, kā arī neizdevušās automatizācijas un nepieejamās entītijas, par kurām ziņo integrācija Automation Monitor, ja tā ir instalēta. Bez savām entītijām.",
+          "automations": "Automatizācijas, kas kādu laiku nav izpildītas, neizdevušās automatizācijas un to izmantotās entītijas, kas paliek nepieejamas. Divi sensori.",
           "purge": "Katru nakti izdzēš failus, kas noteiktu dienu skaitu nav mainīti, izvēlētajās mapēs (pēc noklusējuma mcp_backups: MCP servera konfigurācijas dublējumi). Izslēgts, līdz to ieslēdz.",
           "startup": "Cik ilgi Home Assistant startē un kuras integrācijas to palēnina, salīdzinot pēdējās startēšanas. Bez savām entītijām."
         }
@@ -417,12 +417,36 @@
         "data": {
           "exclude_devices": "Ignorētās ierīces",
           "exclude_entities": "Ignorētās vienības",
+          "excluded_labels": "Ignorētās etiķetes",
+          "unavailable_threshold_minutes": "Nepieejama",
+          "exclude_off_automations": "Izlaist izslēgtās automatizācijas",
+          "excluded_from_linked": "Automatizācijas bez to entītiju uzraudzības",
+          "failure_streak_threshold": "Kļūdas pēc kārtas",
+          "entity_streak_overrides": "Kļūdas pēc kārtas pa entītijām",
+          "excluded_from_failures": "Automatizācijas bez kļūdu uzraudzības",
+          "ignored_error_texts": "Ignorētās kļūdas",
+          "conditional_labels": "Nosacījuma etiķetes",
+          "condition_grace_minutes": "Labvēlības laiks pēc nosacījuma",
+          "repairs_failed": "Labojums katrai neizdevušajai automatizācijai",
+          "repairs_linked": "Labojums katrai nepieejamajai entītijai",
           "inactive_days": "Neaktīva pēc",
           "ignored_inactive": "Ignorētās neaktīvās automatizācijas"
         },
         "data_description": {
           "exclude_devices": "To nepieejamās saistītās entītijas un tām piesaistītās neizdevušās automatizācijas tiek izlaistas no sarakstiem, skaitītājiem un statusa.",
           "exclude_entities": "Vienību ID vai šabloni ar * un ?: atbilstošās automatizācijas un vienības netiek iekļautas sarakstos, skaitītājos un statusā",
+          "excluded_labels": "Automatizācija, entītija vai ierīce ar kādu no šīm etiķetēm netiek uzraudzīta nekad.",
+          "unavailable_threshold_minutes": "Automatizācijas, skripta vai ainas izmantota entītija tiek uzskaitīta, kad tā ir nepieejama tik ilgi.",
+          "exclude_off_automations": "Izslēgtas automatizācijas entītijas netiek uzraudzītas caur to (skriptu un ainu entītijas joprojām tiek).",
+          "excluded_from_linked": "To kļūdas joprojām tiek uzskaitītas; to izmantotās entītijas netiek uzraudzītas caur tām.",
+          "failure_streak_threshold": "Automatizācija tiek uzskaitīta pēc tik daudzām neizdevušām tā paša aktivizētāja izpildēm pēc kārtas.",
+          "entity_streak_overrides": "YAML, entītijas id: skaits. Automatizācijai, kas izmanto kādu no šīm entītijām, vajag tik daudz kļūdu pēc kārtas (uzvar lielākais).",
+          "excluded_from_failures": "To izpildes netiek pārbaudītas; to izmantotās entītijas joprojām tiek uzraudzītas.",
+          "ignored_error_texts": "Kļūda, kuras ziņojumā ir kāds no šiem tekstiem (reģistrjutīgi), tiek ignorēta.",
+          "conditional_labels": "YAML, etiķetes id: {entity_id: …, states: [on]}. Tas, kam ir etiķete, tiek uzraudzīts tikai, kamēr entītija ir kādā no stāvokļiem.",
+          "condition_grace_minutes": "Kad nosacījums atkal ir izpildīts, automatizācijas ar tā etiķeti tiek atstātas mierā tik ilgi, kamēr ierīces atgriežas.",
+          "repairs_failed": "Viens labojums sadaļā Iestatījumi → Labojumi katrai neizdevušajai automatizācijai, noņemts, kad tā atkal darbojas bez kļūdām.",
+          "repairs_linked": "Viens labojums sadaļā Iestatījumi → Labojumi katrai uzskaitītajai entītijai, noņemts, kad tā atkal ir pieejama.",
           "inactive_days": "Automatizācija, kas nav darbojusies tik dienas, tiek uzskaitīta kā neaktīva.",
           "ignored_inactive": "Nekad netiek uzskaitīta kā neaktīva (piemēram, sezonāla automatizācija)."
         }
@@ -610,6 +634,9 @@
     },
     "maintenance": {
       "name": "System Hub Apkope"
+    },
+    "automations": {
+      "name": "System Hub Automatizācijas"
     }
   },
   "entity": {
@@ -961,6 +988,12 @@
       },
       "purge_last_run": {
         "name": "Pēdējā tīrīšana"
+      },
+      "automations_failed": {
+        "name": "Neizdevušās automatizācijas"
+      },
+      "automations_linked_unavailable": {
+        "name": "Nepieejamas saistītās entītijas"
       }
     },
     "switch": {
@@ -1187,6 +1220,1091 @@
     "report_send": {
       "name": "Sūtīt nedēļas pārskatu",
       "description": "Tūlīt nosūta nedēļas pārskatu ar tā iestatījumiem, pat ja tas ir izslēgts."
+    },
+    "automations_clear": {
+      "name": "Notīrīt neizdevušās automatizācijas",
+      "description": "Notīra automatizācijas vai visu automatizāciju kļūdas. Nākamajā kļūdā tā tiek uzskaitīta atkal.",
+      "fields": {
+        "entity_id": {
+          "name": "Automatizācija",
+          "description": "Notīrāmā automatizācija; visas, ja tukšs."
+        }
+      }
+    },
+    "automations_rebuild": {
+      "name": "Pārbūvēt saistītās entītijas",
+      "description": "No jauna nolasa automatizāciju, skriptu un ainu izmantotās entītijas un uzskaita tās, kas pietiekami ilgi nepieejamas."
+    },
+    "area_create": {
+      "name": "Izveidot zonu",
+      "description": "Izveido zonu ar stāvu, ikonu, attēlu, aizstājvārdiem un etiķetēm. Atbild ar tās area_id.",
+      "fields": {
+        "name": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "floor_id": {
+          "name": "Stāvs",
+          "description": "Stāvs; tukšs nevienam."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, piemēram, mdi:sofa; tukšs, lai notīrītu."
+        },
+        "picture": {
+          "name": "Attēls",
+          "description": "Attēla adrese; tukšs, lai notīrītu."
+        },
+        "aliases": {
+          "name": "Aizstājvārdi",
+          "description": "Citi nosaukumi, ko saprot Assist."
+        },
+        "labels": {
+          "name": "Etiķetes",
+          "description": "Piešķirtās etiķetes (aizstāj esošās)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Mainīt zonu",
+      "description": "Maina zonas nosaukumu, stāvu, ikonu, attēlu vai etiķetes. Tukšs lauks notīra vērtību.",
+      "fields": {
+        "area_id": {
+          "name": "Zona",
+          "description": "Zona; tukšs nevienai."
+        },
+        "name": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "floor_id": {
+          "name": "Stāvs",
+          "description": "Stāvs; tukšs nevienam."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, piemēram, mdi:sofa; tukšs, lai notīrītu."
+        },
+        "picture": {
+          "name": "Attēls",
+          "description": "Attēla adrese; tukšs, lai notīrītu."
+        },
+        "labels": {
+          "name": "Etiķetes",
+          "description": "Piešķirtās etiķetes (aizstāj esošās)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Dzēst zonas",
+      "description": "Dzēš zonas. To ierīces un entītijas paliek bez zonas.",
+      "fields": {
+        "area_id": {
+          "name": "Zona",
+          "description": "Zona; tukšs nevienai."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Mainīt zonas aizstājvārdus",
+      "description": "Aizstāj, pievieno vai noņem zonas aizstājvārdus.",
+      "fields": {
+        "area_id": {
+          "name": "Zona",
+          "description": "Zona; tukšs nevienai."
+        },
+        "set": {
+          "name": "Aizstāt ar",
+          "description": "Paturamie aizstājvārdi, visi citi noņemti."
+        },
+        "add": {
+          "name": "Pievienot",
+          "description": "Pievienojamie aizstājvārdi."
+        },
+        "remove": {
+          "name": "Noņemt",
+          "description": "Noņemamie aizstājvārdi."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Pārvietot zonas uz stāvu",
+      "description": "Novieto zonas stāvā vai noņem tās, ja stāvs nav norādīts.",
+      "fields": {
+        "area_id": {
+          "name": "Zona",
+          "description": "Zona; tukšs nevienai."
+        },
+        "floor_id": {
+          "name": "Stāvs",
+          "description": "Stāvs; tukšs nevienam."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Izveidot stāvu",
+      "description": "Izveido stāvu ar līmeni, ikonu un aizstājvārdiem. Atbild ar tā floor_id.",
+      "fields": {
+        "name": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "level": {
+          "name": "Līmenis",
+          "description": "Stāva līmenis: 0 pirmajam stāvam, negatīvs pazemē."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, piemēram, mdi:sofa; tukšs, lai notīrītu."
+        },
+        "aliases": {
+          "name": "Aizstājvārdi",
+          "description": "Citi nosaukumi, ko saprot Assist."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Mainīt stāvu",
+      "description": "Maina stāva nosaukumu, līmeni vai ikonu.",
+      "fields": {
+        "floor_id": {
+          "name": "Stāvs",
+          "description": "Stāvs; tukšs nevienam."
+        },
+        "name": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "level": {
+          "name": "Līmenis",
+          "description": "Stāva līmenis: 0 pirmajam stāvam, negatīvs pazemē."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, piemēram, mdi:sofa; tukšs, lai notīrītu."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Dzēst stāvus",
+      "description": "Dzēš stāvus. To zonas paliek bez stāva.",
+      "fields": {
+        "floor_id": {
+          "name": "Stāvs",
+          "description": "Stāvs; tukšs nevienam."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Mainīt stāva aizstājvārdus",
+      "description": "Aizstāj, pievieno vai noņem stāva aizstājvārdus.",
+      "fields": {
+        "floor_id": {
+          "name": "Stāvs",
+          "description": "Stāvs; tukšs nevienam."
+        },
+        "set": {
+          "name": "Aizstāt ar",
+          "description": "Paturamie aizstājvārdi, visi citi noņemti."
+        },
+        "add": {
+          "name": "Pievienot",
+          "description": "Pievienojamie aizstājvārdi."
+        },
+        "remove": {
+          "name": "Noņemt",
+          "description": "Noņemamie aizstājvārdi."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Izveidot etiķeti",
+      "description": "Izveido etiķeti ar krāsu, ikonu un aprakstu. Atbild ar tās label_id.",
+      "fields": {
+        "name": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "color": {
+          "name": "Krāsa",
+          "description": "Krāsas nosaukums vai heksadecimālais kods."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, piemēram, mdi:sofa; tukšs, lai notīrītu."
+        },
+        "description": {
+          "name": "Apraksts",
+          "description": "Kam etiķete paredzēta."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Mainīt etiķeti",
+      "description": "Maina etiķetes nosaukumu, krāsu, ikonu vai aprakstu.",
+      "fields": {
+        "label_id": {
+          "name": "Etiķete",
+          "description": "Etiķetes."
+        },
+        "name": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "color": {
+          "name": "Krāsa",
+          "description": "Krāsas nosaukums vai heksadecimālais kods."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, piemēram, mdi:sofa; tukšs, lai notīrītu."
+        },
+        "description": {
+          "name": "Apraksts",
+          "description": "Kam etiķete paredzēta."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Dzēst etiķetes",
+      "description": "Dzēš etiķetes no visa, kam tās ir.",
+      "fields": {
+        "label_id": {
+          "name": "Etiķete",
+          "description": "Etiķetes."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Pievienot etiķetes",
+      "description": "Piešķir etiķetes entītijām, ierīcēm un zonām.",
+      "fields": {
+        "label_id": {
+          "name": "Etiķete",
+          "description": "Etiķetes."
+        },
+        "entity_id": {
+          "name": "Entītija",
+          "description": "Entītijas."
+        },
+        "device_id": {
+          "name": "Ierīce",
+          "description": "Ierīces."
+        },
+        "area_id": {
+          "name": "Zona",
+          "description": "Zona; tukšs nevienai."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Noņemt etiķetes",
+      "description": "Noņem etiķetes no entītijām, ierīcēm un zonām.",
+      "fields": {
+        "label_id": {
+          "name": "Etiķete",
+          "description": "Etiķetes."
+        },
+        "entity_id": {
+          "name": "Entītija",
+          "description": "Entītijas."
+        },
+        "device_id": {
+          "name": "Ierīce",
+          "description": "Ierīces."
+        },
+        "area_id": {
+          "name": "Zona",
+          "description": "Zona; tukšs nevienai."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Izveidot kategoriju",
+      "description": "Izveido automatizāciju, skriptu, ainu vai palīgu kategoriju. Atbild ar tās category_id.",
+      "fields": {
+        "scope": {
+          "name": "Veids",
+          "description": "Ko kategorija grupē."
+        },
+        "name": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, piemēram, mdi:sofa; tukšs, lai notīrītu."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Mainīt kategoriju",
+      "description": "Maina kategorijas nosaukumu vai ikonu.",
+      "fields": {
+        "scope": {
+          "name": "Veids",
+          "description": "Ko kategorija grupē."
+        },
+        "category_id": {
+          "name": "Kategorija",
+          "description": "Kategorijas ID; tukšs nevienai."
+        },
+        "name": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, piemēram, mdi:sofa; tukšs, lai notīrītu."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Dzēst kategoriju",
+      "description": "Dzēš kategoriju. Tās saturs paliek bez kategorijas.",
+      "fields": {
+        "scope": {
+          "name": "Veids",
+          "description": "Ko kategorija grupē."
+        },
+        "category_id": {
+          "name": "Kategorija",
+          "description": "Kategorijas ID; tukšs nevienai."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Ievietot entītijas kategorijā",
+      "description": "Ievieto automatizācijas, skriptus, ainas vai palīgus kategorijā vai izņem tos, ja kategorija nav norādīta.",
+      "fields": {
+        "scope": {
+          "name": "Veids",
+          "description": "Ko kategorija grupē."
+        },
+        "entity_id": {
+          "name": "Entītija",
+          "description": "Entītijas."
+        },
+        "category_id": {
+          "name": "Kategorija",
+          "description": "Kategorijas ID; tukšs nevienai."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Mainīt entītiju",
+      "description": "Maina entītijas nosaukumu, ikonu, klasi, ID, zonu vai etiķetes, vai to paslēpj, parāda, iespējo vai atspējo. Atbild ar tās entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Entītija",
+          "description": "Entītijas."
+        },
+        "name": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, piemēram, mdi:sofa; tukšs, lai notīrītu."
+        },
+        "device_class": {
+          "name": "Ierīces klase",
+          "description": "Rādītā klase, piemēram, door vai window; tukšs, lai atgrieztos pie integrācijas klases."
+        },
+        "new_entity_id": {
+          "name": "Jauns entītijas ID",
+          "description": "Pārdēvē ID: tas, kas izmanto veco, netiek mainīts."
+        },
+        "area_id": {
+          "name": "Zona",
+          "description": "Zona; tukšs nevienai."
+        },
+        "labels": {
+          "name": "Etiķetes",
+          "description": "Piešķirtās etiķetes (aizstāj esošās)."
+        },
+        "hidden": {
+          "name": "Paslēpta",
+          "description": "Paslēpt informācijas paneļos, kas uzskaita visu."
+        },
+        "enabled": {
+          "name": "Iespējota",
+          "description": "Iespējot vai atspējot."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Mainīt entītiju aizstājvārdus",
+      "description": "Aizstāj, pievieno vai noņem entītiju aizstājvārdus.",
+      "fields": {
+        "entity_id": {
+          "name": "Entītija",
+          "description": "Entītijas."
+        },
+        "set": {
+          "name": "Aizstāt ar",
+          "description": "Paturamie aizstājvārdi, visi citi noņemti."
+        },
+        "add": {
+          "name": "Pievienot",
+          "description": "Pievienojamie aizstājvārdi."
+        },
+        "remove": {
+          "name": "Noņemt",
+          "description": "Noņemamie aizstājvārdi."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Atklāt entītijas asistentiem",
+      "description": "Atklāj entītijas Assist, Alexa vai Google Assistant, vai pārtrauc to darīt.",
+      "fields": {
+        "entity_id": {
+          "name": "Entītija",
+          "description": "Entītijas."
+        },
+        "assistants": {
+          "name": "Asistenti",
+          "description": "Assist, Alexa, Google Assistant; Assist, ja tukšs."
+        },
+        "expose": {
+          "name": "Atklāt",
+          "description": "Atklāt vai pārtraukt atklāt."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Nolasīt entītijas reģistra ierakstu",
+      "description": "Atbild ar entītijas ierakstu: integrācija, ierīce, zona, nosaukums, ikona, klase, etiķetes, kategorijas, aizstājvārdi.",
+      "fields": {
+        "entity_id": {
+          "name": "Entītija",
+          "description": "Entītijas."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Mainīt ierīces",
+      "description": "Maina ierīču zonu vai etiķetes, tās iespējo vai atspējo, vai pārdēvē vienu.",
+      "fields": {
+        "device_id": {
+          "name": "Ierīce",
+          "description": "Ierīces."
+        },
+        "name": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "area_id": {
+          "name": "Zona",
+          "description": "Zona; tukšs nevienai."
+        },
+        "labels": {
+          "name": "Etiķetes",
+          "description": "Piešķirtās etiķetes (aizstāj esošās)."
+        },
+        "enabled": {
+          "name": "Iespējota",
+          "description": "Iespējot vai atspējot."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Uzskaitīt ierīces un entītijas",
+      "description": "Atbild ar ierīcēm un entītijām, filtrētām pēc domēna, integrācijas, zonas vai etiķetes.",
+      "fields": {
+        "domain": {
+          "name": "Domēns",
+          "description": "Tikai šī domēna entītijas, piemēram, light."
+        },
+        "integration": {
+          "name": "Integrācija",
+          "description": "Tikai šīs integrācijas, piemēram, zha."
+        },
+        "area_id": {
+          "name": "Zona",
+          "description": "Zona; tukšs nevienai."
+        },
+        "label_id": {
+          "name": "Etiķete",
+          "description": "Etiķetes."
+        },
+        "include_disabled": {
+          "name": "Arī atspējotās",
+          "description": "Iekļaut atspējotās."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Meklēt entītijas",
+      "description": "Atbild ar entītijām, kuru ID, nosaukums vai aizstājvārdi satur katru meklēto vārdu.",
+      "fields": {
+        "query": {
+          "name": "Vārdi",
+          "description": "Meklējamie vārdi jebkurā secībā."
+        },
+        "domain": {
+          "name": "Domēns",
+          "description": "Tikai šī domēna entītijas, piemēram, light."
+        },
+        "limit": {
+          "name": "Ne vairāk kā",
+          "description": "Lielākais entītiju skaits atbildē."
+        }
+      }
+    },
+    "integration_enable": {
+      "name": "Iespējot vai atspējot integrācijas",
+      "description": "Iespējo vai atspējo integrāciju ierakstus, kā to izvēlne.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrācijas ieraksts",
+          "description": "Integrāciju ieraksti pēc ieraksta ID."
+        },
+        "enabled": {
+          "name": "Iespējots",
+          "description": "Ieslēgts vai izslēgts."
+        }
+      }
+    },
+    "integration_update": {
+      "name": "Mainīt integrāciju",
+      "description": "Pārdēvē integrācijas ierakstu vai ieslēdz vai izslēdz tā aptauju.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrācijas ieraksts",
+          "description": "Integrāciju ieraksti pēc ieraksta ID."
+        },
+        "title": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "polling": {
+          "name": "Aptauja",
+          "description": "Aptaujāt izmaiņas, vai ne."
+        }
+      }
+    },
+    "integration_list": {
+      "name": "Uzskaitīt integrācijas",
+      "description": "Atgriež integrāciju ierakstus: domēns, nosaukums, stāvoklis, avots, atspējots, aptauja.",
+      "fields": {
+        "domain": {
+          "name": "Integrācija",
+          "description": "Tikai šīs integrācijas, pēc domēna, piem., hue."
+        }
+      }
+    },
+    "discovery_ignore": {
+      "name": "Ignorēt atklātās ierīces",
+      "description": "Ignorē katru atklāto ierīci, kas gaida iestatīšanu, kā tās poga Ignorēt.",
+      "fields": {
+        "domain": {
+          "name": "Integrācija",
+          "description": "Tikai šīs integrācijas, pēc domēna, piem., hue."
+        }
+      }
+    },
+    "user_list": {
+      "name": "Uzskaitīt lietotājus",
+      "description": "Atgriež lietotājus: vārds, aktīvs, administrators, īpašnieks, sesijas.",
+      "fields": {}
+    },
+    "user_update": {
+      "name": "Mainīt lietotāju",
+      "description": "Pārdēvē lietotāju, aktivizē vai deaktivizē to, padara par administratoru vai ne.",
+      "fields": {
+        "user_id": {
+          "name": "Lietotājs",
+          "description": "Lietotāji pēc ID."
+        },
+        "name": {
+          "name": "Vārds",
+          "description": "Jaunais vārds."
+        },
+        "active": {
+          "name": "Aktīvs",
+          "description": "Var pieteikties, vai ne."
+        },
+        "administrator": {
+          "name": "Administrators",
+          "description": "Administrators vai lietotājs."
+        }
+      }
+    },
+    "user_language": {
+      "name": "Iestatīt lietotāju valodu",
+      "description": "Iestata valodu, kurā lietotāji redz Home Assistant.",
+      "fields": {
+        "user_id": {
+          "name": "Lietotājs",
+          "description": "Lietotāji pēc ID."
+        },
+        "language": {
+          "name": "Valoda",
+          "description": "Valoda, piem., lv."
+        }
+      }
+    },
+    "user_sign_out": {
+      "name": "Izrakstīt lietotājus",
+      "description": "Beidz katru lietotāju sesiju, pēc pieprasījuma arī ilgtermiņa marķierus.",
+      "fields": {
+        "user_id": {
+          "name": "Lietotājs",
+          "description": "Lietotāji pēc ID."
+        },
+        "tokens_too": {
+          "name": "Arī ilgtermiņa marķieri",
+          "description": "Atsauc arī viņu ilgtermiņa piekļuves marķierus."
+        }
+      }
+    },
+    "session_list": {
+      "name": "Uzskaitīt sesijas",
+      "description": "Atgriež sesijas un ilgtermiņa marķierus: lietotājs, klients, izveidots, pēdējoreiz lietots.",
+      "fields": {
+        "user_id": {
+          "name": "Lietotājs",
+          "description": "Lietotāji pēc ID."
+        }
+      }
+    },
+    "session_end": {
+      "name": "Beigt sesijas",
+      "description": "Beidz sesijas vai atsauc ilgtermiņa marķierus.",
+      "fields": {
+        "session_id": {
+          "name": "Sesija",
+          "description": "Sesijas pēc ID."
+        }
+      }
+    },
+    "dashboard_list": {
+      "name": "Uzskaitīt informācijas paneļus",
+      "description": "Atgriež paneļus: adrese, režīms, nosaukums, ikona, sānjosla, tikai administratoriem.",
+      "fields": {}
+    },
+    "dashboard_create": {
+      "name": "Izveidot informācijas paneli",
+      "description": "Izveido paneli ar tā konfigurāciju, ja dota. Atgriež tā adresi.",
+      "fields": {
+        "url_path": {
+          "name": "Adrese",
+          "description": "Paneļa adrese, piem., manas-majas; noklusējuma panelis, ja tukšs."
+        },
+        "title": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, piem., mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "Sānjoslā",
+          "description": "Rādīt sānjoslā."
+        },
+        "require_admin": {
+          "name": "Tikai administratoriem",
+          "description": "To redz tikai administratori."
+        },
+        "config": {
+          "name": "Konfigurācija",
+          "description": "Paneļa konfigurācija (skati, kartītes)."
+        }
+      }
+    },
+    "dashboard_update": {
+      "name": "Mainīt informācijas paneli",
+      "description": "Maina paneļa nosaukumu, ikonu, vietu sānjoslā vai to, kas to redz.",
+      "fields": {
+        "url_path": {
+          "name": "Adrese",
+          "description": "Paneļa adrese, piem., manas-majas; noklusējuma panelis, ja tukšs."
+        },
+        "title": {
+          "name": "Nosaukums",
+          "description": "Jaunais nosaukums."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, piem., mdi:home."
+        },
+        "show_in_sidebar": {
+          "name": "Sānjoslā",
+          "description": "Rādīt sānjoslā."
+        },
+        "require_admin": {
+          "name": "Tikai administratoriem",
+          "description": "To redz tikai administratori."
+        }
+      }
+    },
+    "dashboard_delete": {
+      "name": "Dzēst informācijas paneļus",
+      "description": "Dzēš saskarnē izveidotus paneļus.",
+      "fields": {
+        "url_path": {
+          "name": "Adrese",
+          "description": "Paneļa adrese, piem., manas-majas; noklusējuma panelis, ja tukšs."
+        }
+      }
+    },
+    "dashboard_get": {
+      "name": "Nolasīt informācijas paneli",
+      "description": "Atgriež paneļa konfigurāciju.",
+      "fields": {
+        "url_path": {
+          "name": "Adrese",
+          "description": "Paneļa adrese, piem., manas-majas; noklusējuma panelis, ja tukšs."
+        }
+      }
+    },
+    "dashboard_save": {
+      "name": "Saglabāt informācijas paneli",
+      "description": "Aizstāj paneļa konfigurāciju.",
+      "fields": {
+        "url_path": {
+          "name": "Adrese",
+          "description": "Paneļa adrese, piem., manas-majas; noklusējuma panelis, ja tukšs."
+        },
+        "config": {
+          "name": "Konfigurācija",
+          "description": "Paneļa konfigurācija (skati, kartītes)."
+        }
+      }
+    },
+    "resource_add": {
+      "name": "Pievienot resursu",
+      "description": "Pievieno paneļu resursu. Esošs paliek.",
+      "fields": {
+        "url": {
+          "name": "Adrese",
+          "description": "Resursa adrese, piem., /local/card.js."
+        },
+        "type": {
+          "name": "Tips",
+          "description": "Kas ir resurss."
+        }
+      }
+    },
+    "resource_remove": {
+      "name": "Noņemt resursus",
+      "description": "Noņem paneļu resursus pēc ID vai adreses.",
+      "fields": {
+        "resource": {
+          "name": "Resurss",
+          "description": "Resursi pēc ID vai adreses."
+        }
+      }
+    },
+    "time_zone_set": {
+      "name": "Iestatīt laika joslu",
+      "description": "Iestata Home Assistant laika joslu.",
+      "fields": {
+        "time_zone": {
+          "name": "Laika josla",
+          "description": "Laika josla, piem., Europe/Riga."
+        }
+      }
+    },
+    "log_level": {
+      "name": "Iestatīt žurnāla līmeni",
+      "description": "Iestata integrāciju žurnāla līmeni līdz nākamajai restartēšanai.",
+      "fields": {
+        "integration": {
+          "name": "Integrācija",
+          "description": "Integrācijas pēc domēna, piem., zha."
+        },
+        "level": {
+          "name": "Līmenis",
+          "description": "Žurnāla līmenis."
+        }
+      }
+    },
+    "mqtt_clear_retained": {
+      "name": "Notīrīt saglabātos MQTT ziņojumus",
+      "description": "Notīra saglabātos ziņojumus zem tēmas. Atgriež notīrītās tēmas.",
+      "fields": {
+        "topic": {
+          "name": "Tēma",
+          "description": "Tēma; aizstājējzīmes + un # atļautas."
+        },
+        "wait": {
+          "name": "Gaidīšana",
+          "description": "Sekundes, gaidot brokera saglabātos ziņojumus."
+        }
+      }
+    },
+    "statistics_import": {
+      "name": "Importēt statistiku",
+      "description": "Importē stundas statistiku, entītijas vai ārēju.",
+      "fields": {
+        "statistic_id": {
+          "name": "Statistika",
+          "description": "Entītija (sensor.energy) vai ārēja statistika (domēns:nosaukums)."
+        },
+        "name": {
+          "name": "Vārds",
+          "description": "Jaunais vārds."
+        },
+        "unit_of_measurement": {
+          "name": "Mērvienība",
+          "description": "Mērvienība, piem., kWh."
+        },
+        "has_mean": {
+          "name": "Ir vidējā vērtība",
+          "description": "Rindas dod mean, min un max."
+        },
+        "has_sum": {
+          "name": "Ir summa",
+          "description": "Rindas dod state un sum."
+        },
+        "statistics": {
+          "name": "Rindas",
+          "description": "Viena rinda stundā: start, tad mean, min, max, state, sum, last_reset."
+        }
+      }
+    },
+    "file_list": {
+      "name": "Uzskaitīt failus",
+      "description": "Atgriež mapes failus, kuru Home Assistant drīkst lasīt.",
+      "fields": {
+        "path": {
+          "name": "Ceļš",
+          "description": "Ceļš; šabloni * un ? atļauti."
+        },
+        "recursive": {
+          "name": "Arī apakšmapes",
+          "description": "Meklēt arī apakšmapēs."
+        }
+      }
+    },
+    "file_delete": {
+      "name": "Dzēst failus",
+      "description": "Dzēš failus mapē, kuru Home Assistant drīkst lasīt.",
+      "fields": {
+        "path": {
+          "name": "Ceļš",
+          "description": "Ceļš; šabloni * un ? atļauti."
+        }
+      }
+    },
+    "media_list": {
+      "name": "Uzskaitīt vietējos multivides failus",
+      "description": "Atgriež multivides mapes failus.",
+      "fields": {
+        "path": {
+          "name": "Ceļš",
+          "description": "Ceļš; šabloni * un ? atļauti."
+        },
+        "recursive": {
+          "name": "Arī apakšmapes",
+          "description": "Meklēt arī apakšmapēs."
+        }
+      }
+    },
+    "media_delete": {
+      "name": "Dzēst vietējos multivides failus",
+      "description": "Dzēš multivides mapes failus.",
+      "fields": {
+        "path": {
+          "name": "Ceļš",
+          "description": "Ceļš; šabloni * un ? atļauti."
+        }
+      }
+    },
+    "labs_set": {
+      "name": "Ieslēgt vai izslēgt priekšskatījuma funkciju",
+      "description": "Ieslēdz vai izslēdz Labs priekšskatījuma funkciju.",
+      "fields": {
+        "preview_feature": {
+          "name": "Priekšskatījuma funkcija",
+          "description": "Funkcija, rakstīta domēns.funkcija."
+        },
+        "enabled": {
+          "name": "Iespējots",
+          "description": "Ieslēgts vai izslēgts."
+        }
+      }
+    },
+    "assist_preferred": {
+      "name": "Iestatīt vēlamo Assist asistentu",
+      "description": "Iestata asistentu, ko Assist izmanto pēc noklusējuma.",
+      "fields": {
+        "pipeline_id": {
+          "name": "Asistents",
+          "description": "Assist asistents."
+        }
+      }
+    },
+    "repair_create": {
+      "name": "Ziņot par problēmu",
+      "description": "Ziņo par savu problēmu sadaļā Iestatījumi → Labojumi. Atgriež tās issue_id.",
+      "fields": {
+        "title": {
+          "name": "Nosaukums",
+          "description": "Problēmas nosaukums."
+        },
+        "description": {
+          "name": "Apraksts",
+          "description": "Kas jādara; Markdown atļauts."
+        },
+        "issue_id": {
+          "name": "Problēmas ID",
+          "description": "Tās ID, lai vēlāk to aizstātu vai noņemtu; izdomāts, ja tukšs."
+        },
+        "severity": {
+          "name": "Nopietnība",
+          "description": "Cik nopietna tā ir."
+        },
+        "persistent": {
+          "name": "Saglabāta pēc restartēšanas",
+          "description": "Saglabāt pēc restartēšanas."
+        },
+        "learn_more_url": {
+          "name": "Uzzināt vairāk",
+          "description": "Adrese, rādīta kā Uzzināt vairāk."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Noņemt problēmas",
+      "description": "Noņem problēmas, par kurām ziņots ar Ziņot par problēmu.",
+      "fields": {
+        "issue_id": {
+          "name": "Problēmas ID",
+          "description": "Tās ID, lai vēlāk to aizstātu vai noņemtu; izdomāts, ja tukšs."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Ignorēt problēmas",
+      "description": "Ignorē problēmas vai parāda tās atkal: dotās, citādi visas (integrācijas). Atgriež mainītās.",
+      "fields": {
+        "issue": {
+          "name": "Problēmas",
+          "description": "Problēmas, rakstītas integrācija.issue_id."
+        },
+        "domain": {
+          "name": "Integrācija",
+          "description": "Tikai šīs integrācijas, pēc domēna."
+        },
+        "ignore": {
+          "name": "Ignorēt",
+          "description": "Ignorēt tās vai parādīt atkal."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Uzskaitīt problēmas",
+      "description": "Atgriež Labojumu problēmas: integrācija, ID, nopietnība, ignorēta, izveidota.",
+      "fields": {
+        "domain": {
+          "name": "Integrācija",
+          "description": "Tikai šīs integrācijas, pēc domēna."
+        },
+        "include_ignored": {
+          "name": "Arī ignorētās",
+          "description": "Iekļaut ignorētās problēmas."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Uzskaitīt automatizācijas izpildes",
+      "description": "Atgriež saglabātās automatizācijas vai skripta izpildes: kad, kā beidzās, kļūda.",
+      "fields": {
+        "entity_id": {
+          "name": "Entītija",
+          "description": "Entītija."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Nolasīt automatizācijas izpildi",
+      "description": "Atgriež automatizācijas vai skripta izpildi soli pa solim; pēc noklusējuma pēdējo.",
+      "fields": {
+        "entity_id": {
+          "name": "Entītija",
+          "description": "Entītija."
+        },
+        "run_id": {
+          "name": "Izpilde",
+          "description": "Izpildes ID; pēdējā, ja tukšs."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Nolasīt žurnālu",
+      "description": "Atgriež entītiju vai ierīču žurnālu, visu, ja nav dotas.",
+      "fields": {
+        "entity_id": {
+          "name": "Entītija",
+          "description": "Entītija."
+        },
+        "device_id": {
+          "name": "Ierīce",
+          "description": "Ierīces."
+        },
+        "hours": {
+          "name": "Stundas",
+          "description": "Cik stundas atpakaļ."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Uzskaitīt paziņojumus",
+      "description": "Atgriež parādītos pastāvīgos paziņojumus.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Nolasīt sistēmas žurnālu",
+      "description": "Atgriež sistēmas žurnāla brīdinājumus un kļūdas.",
+      "fields": {
+        "level": {
+          "name": "Līmenis",
+          "description": "Šis līmenis un augstāk."
+        },
+        "integration": {
+          "name": "Integrācija",
+          "description": "Tikai šīs integrācijas, pēc domēna."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Pārbūvēt Z-Wave maršrutus",
+      "description": "Pārbūvē Z-Wave ierīču maršrutus vai visa tīkla, ja nav dotas.",
+      "fields": {
+        "device_id": {
+          "name": "Ierīce",
+          "description": "Ierīces."
+        },
+        "entry_id": {
+          "name": "Z-Wave tīkls",
+          "description": "Z-Wave ieraksti pēc ID; visi, ja tukšs."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Atkārtoti aptaujāt Z-Wave ierīces",
+      "description": "Atkārtoti aptaujā Z-Wave ierīces, kā to poga Aptaujāt atkārtoti.",
+      "fields": {
+        "device_id": {
+          "name": "Ierīce",
+          "description": "Ierīces."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Nolasīt laidiena piezīmes",
+      "description": "Atgriež atjauninājuma laidiena piezīmes.",
+      "fields": {
+        "entity_id": {
+          "name": "Entītija",
+          "description": "Entītija."
+        }
+      }
     }
   },
   "common": {
@@ -1372,6 +2490,69 @@
     },
     "unknown_repository": {
       "message": "Nezināms repozitorijs {repository}. Iestatītie repozitoriji: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "Zona {id} neeksistē."
+    },
+    "admin_unknown_floor": {
+      "message": "Stāvs {id} neeksistē."
+    },
+    "admin_unknown_label": {
+      "message": "Etiķete {id} neeksistē."
+    },
+    "admin_unknown_category": {
+      "message": "Kategorija {id} neeksistē."
+    },
+    "admin_unknown_entity": {
+      "message": "Entītija {id} neeksistē."
+    },
+    "admin_unknown_device": {
+      "message": "Ierīce {id} neeksistē."
+    },
+    "admin_refused": {
+      "message": "Home Assistant atteica: {error}"
+    },
+    "admin_no_target": {
+      "message": "Norādiet vismaz vienu entītiju, ierīci vai zonu."
+    },
+    "admin_one_device": {
+      "message": "Nosaukumu var piešķirt tikai vienai ierīcei vienlaikus."
+    },
+    "admin_unknown_entry": {
+      "message": "Integrācijas ieraksts {id} neeksistē."
+    },
+    "admin_unknown_user": {
+      "message": "Lietotājs {id} neeksistē."
+    },
+    "admin_unknown_session": {
+      "message": "Sesija {id} neeksistē."
+    },
+    "admin_unknown_dashboard": {
+      "message": "Informācijas panelis {id} neeksistē."
+    },
+    "admin_unknown_resource": {
+      "message": "Resurss {id} neeksistē."
+    },
+    "admin_unknown_time_zone": {
+      "message": "Laika josla {id} neeksistē."
+    },
+    "admin_unknown_preview_feature": {
+      "message": "Priekšskatījuma funkcija {id} neeksistē."
+    },
+    "admin_unknown_pipeline": {
+      "message": "Asistents {id} neeksistē."
+    },
+    "admin_unsupported": {
+      "message": "{what} nav pieejams šajā Home Assistant."
+    },
+    "admin_path_refused": {
+      "message": "{path} nav mapē, ko Home Assistant drīkst izmantot."
+    },
+    "admin_unknown_issue": {
+      "message": "Problēma {id} neeksistē."
+    },
+    "admin_unknown_run": {
+      "message": "Izpilde {id} neeksistē."
     }
   },
   "issues": {
@@ -1414,6 +2595,18 @@
     "cards_yaml": {
       "title": "System Hub kartītes, kas jāmaina failā {path}",
       "description": "System Hub 2.0 ir viena kartīte un viena mini kartīte; `module:` izvēlas, ko tās rāda. {count} kartītes failā {path} joprojām izmanto tipu, kas vairs nepastāv, un System Hub nepārraksta YAML failus. Mainiet tās šādi (opcijas paliek tās pašas):\n\n{types}\n\nŠis labojums pazudīs nākamajā palaišanā, kad neviena vairs nepaliks."
+    },
+    "automation_failed": {
+      "title": "{name} neizdevās",
+      "description": "{editor_link} neizdevās {last_error_time}.\n\nSolis: `{error_step}`\nKļūda: {error_message}\n\nŠis labojums pazūd, kad automatizācija atkal darbojas bez kļūdām vai tiek notīrīta System Hub."
+    },
+    "linked_unavailable": {
+      "title": "{name} ir nepieejama",
+      "description": "{entity_link} (`{entity_id}`) ir nepieejama kopš {unavailable_since}.\n\nIzmanto: {used_by}\n\nŠis labojums pazūd, kad tā atkal ir pieejama."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -1684,9 +2877,6 @@
         "no_match": "Neviena baterija neatbilst",
         "auto_failed": "Neizdevušās automatizācijas",
         "auto_linked": "Nepieejamas saistītās vienības",
-        "auto_sensor_unavailable": "Sensors nav pieejams",
-        "auto_unavailable": "Automation Monitor sensori nav pieejami.",
-        "auto_not_found": "Automation Monitor nav atrasts. Vai Automation Monitor integrācija ir instalēta?",
         "auto_all_ok": "Viss kārtībā",
         "auto_step": "Solis",
         "auto_streak": "{n} kļūmes pēc kārtas",
@@ -2628,6 +3818,51 @@
         "containers": "Containers",
         "sentinel": "Sargs",
         "firmware": "Programmaparatūra"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Automatizācijas",
+        "script": "Skripti",
+        "scene": "Ainas",
+        "helpers": "Palīgi"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
+      }
+    },
+    "resource_type": {
+      "options": {
+        "module": "Modulis",
+        "js": "JavaScript",
+        "css": "Stila lapa"
+      }
+    },
+    "log_level": {
+      "options": {
+        "debug": "Atkļūdošana",
+        "info": "Info",
+        "warning": "Brīdinājums",
+        "error": "Kļūda",
+        "critical": "Kritisks"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Brīdinājums",
+        "error": "Kļūda",
+        "critical": "Kritisks"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Brīdinājums",
+        "ERROR": "Kļūda",
+        "CRITICAL": "Kritisks"
       }
     }
   }

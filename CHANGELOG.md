@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.0.0 - 2026-12-14
+
+### Breaking changes
+- **Automations**: the module and its cards read System Hub's own sensors (`sensor.system_hub_automations_failed_automations`, `…_unavailable_linked_entities`) and call its own actions (`system_hub.automations_clear`, `system_hub.automations_rebuild`); a card whose `failed_entity` / `linked_entity` points elsewhere must be pointed at them.
+
+### Features
+- **Administration actions**: 25 actions to create, change and delete areas, floors, labels and categories, set their aliases, put labels and categories on what carries them, change an entity (name, icon, class, entity ID, area, labels, hidden, enabled, aliases, assistants) or devices, and read the registries (`system_hub.registry_list`, `system_hub.entity_search`, `system_hub.entity_get`). Administrators only.
+- **Administration actions**: 28 more — enable, disable, rename and list integration entries, turn their polling off, ignore every discovered device; list and change users, set their language, sign them out, list and end sessions; list, create, change, read, save and delete dashboards, add and remove resources; set the time zone and the log level of integrations, clear retained MQTT messages, import statistics, list and delete files and local media in the allowed folders, turn preview features on or off, set the preferred Assist assistant. Administrators only.
+- **Administration actions**: 12 more — raise and remove Repairs issues of your own, ignore or show again any issue, list them; read the runs of an automation or a script step by step, the logbook, the persistent notifications and the system log; rebuild Z-Wave routes, interview Z-Wave devices again; read the release notes of an update. Administrators only.
+- **Automations**: System Hub finds the failed automations itself, from their traces — an error, a `stop` with `error: true`, a step that failed under `continue_on_error`; never a `condition` action not met, a run skipped by the mode or cancelled — followed per trigger, with **Failures in a row** (by entity too) and **Ignored errors**. No other integration needed any more.
+- **Automations**: the entities used by the automations, scripts and scenes (through a device or an area target too, limited to the action's domain) that stay unavailable for **Unavailable for** (15 minutes) are listed with what uses them; **Refresh** reads them again, as do the automations reloaded and a check every 20 minutes.
+- **Automations settings**: **Ignored labels**, **Skip automations turned off**, automations left out of one list only, **Conditional labels** (watched only while an entity is in one of its states, with **Grace after a condition**) and a **Repairs issue** per failed automation or unavailable entity (off by default). The settings of the integration the module used to read are taken over at the update.
+- **Automations**: two sensors (`sensor.system_hub_automations_failed_automations`, `…_unavailable_linked_entities`), the actions `system_hub.automations_clear` and `system_hub.automations_rebuild`, and four events shown in the logbook (`system_hub_automation_failed`, `_recovered`, `system_hub_linked_unavailable`, `_available`). The Automations cards read these sensors.
+
 ## 3.39.2 - 2026-12-14
 
 ### Fixes

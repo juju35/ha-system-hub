@@ -23,6 +23,7 @@ from homeassistant.helpers.selector import (
 from . import report as report_module
 from . import startup as startup_module
 from .automations import flow as automations_flow
+from .automations.takeover import async_take_over as async_take_over_automations
 from .batteries import flow as batteries_flow
 from .batteries import importer as batteries_importer
 from .batteries.const import CONF_BATTERY_MODELS, CONF_BATTERY_TYPES
@@ -130,6 +131,10 @@ def _taken_over(hass: HomeAssistant, options: dict[str, Any], turned_on: list[st
             current = options.get(module) if isinstance(options.get(module), dict) else {}
             if settings := taken_over(hass, current, module):
                 changes[module] = settings
+        elif module == MODULE_AUTOMATIONS:
+            current = options.get(module) if isinstance(options.get(module), dict) else {}
+            if (settings := async_take_over_automations(hass, current)) is not None:
+                changes[module] = settings
     return changes
 
 
@@ -142,7 +147,7 @@ class SystemHubConfigFlow(ConfigFlow, domain=DOMAIN):
     """Creates the single System Hub entry with the modules chosen."""
 
     VERSION = 1
-    MINOR_VERSION = 2
+    MINOR_VERSION = 3
     _chosen_modules: list[str]
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

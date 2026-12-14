@@ -29,8 +29,8 @@ export default {
   just_now: "току-що",
   zoom_in: "Покажи цялата карта",
   zoom_out: "Обратно към компактния изглед",
-  no_integration: "Automation Monitor не е намерен. Инсталирана ли е интеграцията Automation Monitor?",
-  unavailable: "Сензорите на Automation Monitor са недостъпни.",
+  no_integration: "Модулът Automations на System Hub е изключен. Включете го в настройките на System Hub.",
+  unavailable: "Сензорите на автоматизациите са недостъпни.",
   no_registry: "Тази карта изисква Home Assistant 2024.8 или по-нова версия.",
   // Editor
   title: "Заглавие (по избор)",

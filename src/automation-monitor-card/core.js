@@ -1,14 +1,14 @@
 /*
- * Automation Monitor Card for Home Assistant
+ * Automations Card for Home Assistant
  * Shipped with System Hub (https://github.com/juju35/ha-system-hub), which adds it to the dashboard resources.
  *
- * Lovelace cards for the Automation Monitor integration (https://github.com/olli-dot-dev/ha-automation-monitor).
- * The two sensors of the integration are resolved through the entity registry (platform and
- * translation_key), so the cards work whatever the Home Assistant language or entity ids.
+ * Lovelace cards for System Hub's Automations module: failed automations and unavailable linked entities.
+ * The module's two sensors are resolved through the entity registry (platform and translation_key), so the
+ * cards work whatever the Home Assistant language or entity ids.
  */
 
 export const VERSION = "__VERSION__";
-export const PLATFORM = "automation_monitor";
+export const PLATFORM = "system_hub";
 export const DEFAULT_MAX_ITEMS = 5;
 
 export const ICONS = {

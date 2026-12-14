@@ -29,8 +29,8 @@ export default {
   just_now: "zojuist",
   zoom_in: "Volledige kaart tonen",
   zoom_out: "Terug naar de compacte weergave",
-  no_integration: "Automation Monitor niet gevonden. Is de Automation Monitor-integratie geïnstalleerd?",
-  unavailable: "De sensoren van Automation Monitor zijn niet beschikbaar.",
+  no_integration: "De module Automations van System Hub staat uit. Zet hem aan in de instellingen van System Hub.",
+  unavailable: "De sensoren van de automatiseringen zijn niet beschikbaar.",
   no_registry: "Deze kaart vereist Home Assistant 2024.8 of nieuwer.",
   // Editor
   title: "Titel (optioneel)",

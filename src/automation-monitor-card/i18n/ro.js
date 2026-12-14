@@ -32,8 +32,8 @@ export default {
   just_now: "chiar acum",
   zoom_in: "Afișează cardul complet",
   zoom_out: "Înapoi la vizualizarea compactă",
-  no_integration: "Automation Monitor nu a fost găsit. Integrarea Automation Monitor este instalată?",
-  unavailable: "Senzorii Automation Monitor sunt indisponibili.",
+  no_integration: "Modulul Automations din System Hub este dezactivat. Activați-l în setările System Hub.",
+  unavailable: "Senzorii automatizărilor sunt indisponibili.",
   no_registry: "Acest card necesită Home Assistant 2024.8 sau o versiune mai nouă.",
   // Editor
   title: "Titlu (opțional)",

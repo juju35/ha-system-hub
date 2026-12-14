@@ -278,7 +278,7 @@ export class AutomationMonitorBase extends HTMLElement {
       .then(
         () => true,
         (err) => {
-          console.error(`automation-monitor-card: ${domain}.${service} failed`, err);
+          console.error(`automations-card: ${domain}.${service} failed`, err);
           return false;
         }
       );
@@ -307,7 +307,7 @@ export class AutomationMonitorBase extends HTMLElement {
       if (action === "confirm_ok") {
         const { data } = this._confirm;
         this._closeConfirm();
-        for (const d of [].concat(data)) this._call(PLATFORM, "reset", d);
+        for (const d of [].concat(data)) this._call(PLATFORM, "automations_clear", d);
       } else if (action === "confirm_cancel" || (action === "confirm_backdrop" && ev.composedPath()[0] === el)) {
         this._closeConfirm();
       }
@@ -339,7 +339,7 @@ export class AutomationMonitorBase extends HTMLElement {
       this._update();
       clearTimeout(this._refreshTimer);
       this._refreshTimer = setTimeout(() => this._stopRefresh(), 1200);
-      this._call(PLATFORM, "rebuild_linked_entities", {}).then((ok) => ok || this._stopRefresh());
+      this._call(PLATFORM, "automations_rebuild", {}).then((ok) => ok || this._stopRefresh());
     } else if (entity) {
       this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: entity }, bubbles: true, composed: true }));
     }
@@ -448,7 +448,7 @@ export class AutomationMonitorBase extends HTMLElement {
       <div class="header">
         <div class="logo ${status.cls}" aria-hidden="true">${svgIcon(ICONS.robot_confused)}</div>
         <div class="titles">
-          <div class="title-row"><div class="name">${esc(c.title || "Automation Monitor")}</div><span class="chip clickable ${status.cls}" role="button" tabindex="0" data-entity="${esc(status.entity || "")}" title="${esc(status.text)}" aria-label="${esc(
+          <div class="title-row"><div class="name">${esc(c.title || "Automations")}</div><span class="chip clickable ${status.cls}" role="button" tabindex="0" data-entity="${esc(status.entity || "")}" title="${esc(status.text)}" aria-label="${esc(
             status.text
           )}"><span class="dot"></span><span class="txt">${esc(status.text)}</span></span></div>
           ${sub ? `<div class="sub" title="${esc(sub)}">${esc(sub)}</div>` : ""}

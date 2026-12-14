@@ -597,7 +597,7 @@ test('settings tab: the top bar hidden for no one, everyone or the non-admins', 
   assert.equal(attrs['hide-bar'], false);
 });
 
-test('automations tab: failures and unavailable linked entities from Automation Monitor, or how to add it', () => {
+test('automations tab: failures and unavailable linked entities found by the module', () => {
   const failures = Array.from({ length: 7 }, (_v, i) => ({
     entity_id: `automation.a${i}`,
     name: `Automation ${i}`,
@@ -614,10 +614,8 @@ test('automations tab: failures and unavailable linked entities from Automation 
     tabs: ['system', 'automations'],
     automations: {
       available: true,
-      failed_entity: 'sensor.failed_automations',
-      linked_entity: 'sensor.linked_entities_unavailable',
-      failed_na: false,
-      linked_na: true,
+      failed_entity: 'sensor.system_hub_automations_failed_automations',
+      linked_entity: 'sensor.system_hub_automations_unavailable_linked_entities',
       automations: 12,
       failures,
       linked: [{ entity_id: 'light.hall', name: 'Hall', unavailable_since: null, used_by: [{ entity_id: 'script.x', name: 'X', edit: '/config/script/edit/x' }] }],
@@ -633,10 +631,11 @@ test('automations tab: failures and unavailable linked entities from Automation 
   assert.match(html, /href="\/config\/automation\/trace\/1"/);
   assert.match(html, /data-action="auto_clear_all"/);
   assert.match(html, /data-action="auto_rebuild"/);
-  // 5 shown, then "Show 2 more"; the unreadable sensor is a dash, not 0
+  // 5 shown, then "Show 2 more"; one linked entity counted
   assert.equal((html.match(/data-action="auto_clear" /g) || []).length, 5);
   assert.match(html, /Show 2 more/);
-  assert.match(html, /<b>—<\/b>/);
+  assert.match(html, /<b>1<\/b>/);
+  assert.doesNotMatch(html, /<b>—<\/b>/);
   assert.match(html, /Used by/);
   p._render = () => {};
   p._autoAction('auto_more:failed', {});
@@ -644,12 +643,13 @@ test('automations tab: failures and unavailable linked entities from Automation 
   p._autoAction('auto_fold:failed', {});
   assert.doesNotMatch(p._content(), /data-action="auto_clear" /);
 
-  const none = panel({ ...state, automations: { available: false, loaded: false } }, 'automations')._content();
-  assert.match(none, /Automation Monitor not found/);
-  assert.match(none, /href="\/config\/integrations\/dashboard\/add\?domain=automation_monitor"/);
+  // Nothing to add from elsewhere: no link to another integration
+  const none = panel({ ...state, automations: { available: false } }, 'automations')._content();
+  assert.doesNotMatch(none, /dashboard\/add\?domain=/);
+  assert.doesNotMatch(none, /data-action="auto_rebuild"/);
 });
 
-test('automations tab: Clear asks first, then calls Automation Monitor', async () => {
+test('automations tab: Clear asks first, then calls the module\'s actions', async () => {
   const calls = [];
   const p = panel(
     { loaded: true, modules: ['automations'], tabs: ['automations'], automations: { available: true, failures: [{ entity_id: 'automation.a', name: 'A' }], linked: [] } },
@@ -667,9 +667,9 @@ test('automations tab: Clear asks first, then calls Automation Monitor', async (
   await p._autoAction('auto_clear_all_ok', { dataset: {} });
   await p._autoAction('auto_rebuild', { dataset: {} });
   assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
-    ['automation_monitor', 'reset', { entity_id: 'automation.a' }],
-    ['automation_monitor', 'reset', {}],
-    ['automation_monitor', 'rebuild_linked_entities', {}],
+    ['system_hub', 'automations_clear', { entity_id: 'automation.a' }],
+    ['system_hub', 'automations_clear', {}],
+    ['system_hub', 'automations_rebuild', {}],
   ]);
   assert.equal(p._confirm, null);
 });
@@ -860,8 +860,8 @@ test('automations tab: Clear all with failures left out clears the listed ones o
   p._toast = () => {};
   await p._autoAction('auto_clear_all_ok', { dataset: {} });
   assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
-    ['automation_monitor', 'reset', { entity_id: 'automation.a' }],
-    ['automation_monitor', 'reset', { entity_id: 'automation.b' }],
+    ['system_hub', 'automations_clear', { entity_id: 'automation.a' }],
+    ['system_hub', 'automations_clear', { entity_id: 'automation.b' }],
   ]);
 });
 

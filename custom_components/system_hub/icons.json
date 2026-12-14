@@ -105,6 +105,12 @@
       },
       "purge_last_run": {
         "default": "mdi:delete-clock-outline"
+      },
+      "automations_failed": {
+        "default": "mdi:robot-confused-outline"
+      },
+      "automations_linked_unavailable": {
+        "default": "mdi:link-variant-off"
       }
     },
     "switch": {
@@ -185,6 +191,207 @@
     },
     "report_send": {
       "service": "mdi:send-outline"
+    },
+    "automations_clear": {
+      "service": "mdi:notification-clear-all"
+    },
+    "automations_rebuild": {
+      "service": "mdi:link-variant"
+    },
+    "area_create": {
+      "service": "mdi:home-plus-outline"
+    },
+    "area_update": {
+      "service": "mdi:home-edit-outline"
+    },
+    "area_delete": {
+      "service": "mdi:home-remove-outline"
+    },
+    "area_aliases": {
+      "service": "mdi:tag-text-outline"
+    },
+    "area_floor": {
+      "service": "mdi:home-floor-1"
+    },
+    "floor_create": {
+      "service": "mdi:layers-plus"
+    },
+    "floor_update": {
+      "service": "mdi:layers-edit"
+    },
+    "floor_delete": {
+      "service": "mdi:layers-remove"
+    },
+    "floor_aliases": {
+      "service": "mdi:tag-text-outline"
+    },
+    "label_create": {
+      "service": "mdi:label-outline"
+    },
+    "label_update": {
+      "service": "mdi:label-variant-outline"
+    },
+    "label_delete": {
+      "service": "mdi:label-off-outline"
+    },
+    "label_add": {
+      "service": "mdi:tag-plus-outline"
+    },
+    "label_remove": {
+      "service": "mdi:tag-minus-outline"
+    },
+    "category_create": {
+      "service": "mdi:shape-plus-outline"
+    },
+    "category_update": {
+      "service": "mdi:shape-outline"
+    },
+    "category_delete": {
+      "service": "mdi:delete-outline"
+    },
+    "category_set": {
+      "service": "mdi:folder-move-outline"
+    },
+    "entity_update": {
+      "service": "mdi:pencil-outline"
+    },
+    "entity_aliases": {
+      "service": "mdi:tag-text-outline"
+    },
+    "entity_expose": {
+      "service": "mdi:account-voice"
+    },
+    "entity_get": {
+      "service": "mdi:card-search-outline"
+    },
+    "device_update": {
+      "service": "mdi:devices"
+    },
+    "registry_list": {
+      "service": "mdi:format-list-bulleted"
+    },
+    "entity_search": {
+      "service": "mdi:magnify"
+    },
+    "integration_enable": {
+      "service": "mdi:power"
+    },
+    "integration_update": {
+      "service": "mdi:puzzle-edit-outline"
+    },
+    "integration_list": {
+      "service": "mdi:puzzle-outline"
+    },
+    "discovery_ignore": {
+      "service": "mdi:eye-off-outline"
+    },
+    "user_list": {
+      "service": "mdi:account-multiple-outline"
+    },
+    "user_update": {
+      "service": "mdi:account-edit-outline"
+    },
+    "user_language": {
+      "service": "mdi:translate"
+    },
+    "user_sign_out": {
+      "service": "mdi:logout"
+    },
+    "session_list": {
+      "service": "mdi:account-clock-outline"
+    },
+    "session_end": {
+      "service": "mdi:account-cancel-outline"
+    },
+    "dashboard_list": {
+      "service": "mdi:view-dashboard-outline"
+    },
+    "dashboard_create": {
+      "service": "mdi:view-dashboard-edit-outline"
+    },
+    "dashboard_update": {
+      "service": "mdi:view-dashboard-edit-outline"
+    },
+    "dashboard_delete": {
+      "service": "mdi:delete-outline"
+    },
+    "dashboard_get": {
+      "service": "mdi:code-json"
+    },
+    "dashboard_save": {
+      "service": "mdi:content-save-outline"
+    },
+    "resource_add": {
+      "service": "mdi:file-plus-outline"
+    },
+    "resource_remove": {
+      "service": "mdi:file-remove-outline"
+    },
+    "time_zone_set": {
+      "service": "mdi:earth"
+    },
+    "log_level": {
+      "service": "mdi:math-log"
+    },
+    "mqtt_clear_retained": {
+      "service": "mdi:broom"
+    },
+    "statistics_import": {
+      "service": "mdi:chart-box-plus-outline"
+    },
+    "file_list": {
+      "service": "mdi:folder-search-outline"
+    },
+    "file_delete": {
+      "service": "mdi:file-remove-outline"
+    },
+    "media_list": {
+      "service": "mdi:folder-play-outline"
+    },
+    "media_delete": {
+      "service": "mdi:delete-outline"
+    },
+    "labs_set": {
+      "service": "mdi:flask-outline"
+    },
+    "assist_preferred": {
+      "service": "mdi:microphone-message"
+    },
+    "repair_create": {
+      "service": "mdi:alert-plus-outline"
+    },
+    "repair_remove": {
+      "service": "mdi:alert-remove-outline"
+    },
+    "repair_ignore": {
+      "service": "mdi:eye-off-outline"
+    },
+    "repair_list": {
+      "service": "mdi:alert-circle-outline"
+    },
+    "trace_list": {
+      "service": "mdi:timeline-text-outline"
+    },
+    "trace_get": {
+      "service": "mdi:timeline-clock-outline"
+    },
+    "logbook_get": {
+      "service": "mdi:book-open-outline"
+    },
+    "notification_list": {
+      "service": "mdi:bell-outline"
+    },
+    "system_log_get": {
+      "service": "mdi:text-box-search-outline"
+    },
+    "zwave_rebuild_routes": {
+      "service": "mdi:transit-connection-variant"
+    },
+    "zwave_reinterview": {
+      "service": "mdi:refresh"
+    },
+    "update_release_notes": {
+      "service": "mdi:note-text-outline"
     }
   }
 }

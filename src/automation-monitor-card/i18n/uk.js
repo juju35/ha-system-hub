@@ -31,8 +31,8 @@ export default {
   just_now: "щойно",
   zoom_in: "Показати повну картку",
   zoom_out: "Повернутися до компактного вигляду",
-  no_integration: "Automation Monitor не знайдено. Чи встановлено інтеграцію Automation Monitor?",
-  unavailable: "Датчики Automation Monitor недоступні.",
+  no_integration: "Модуль Automations у System Hub вимкнено. Увімкніть його в налаштуваннях System Hub.",
+  unavailable: "Датчики автоматизацій недоступні.",
   no_registry: "Для цієї картки потрібен Home Assistant 2024.8 або новіший.",
   // Editor
   title: "Заголовок (необов’язково)",
