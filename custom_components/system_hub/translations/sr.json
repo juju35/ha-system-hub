@@ -2575,7 +2575,8 @@
         "hs_view_plan": "План",
         "hs_view_list": "Листа",
         "hs_search": "Тражи уређај, просторију…",
-        "hs_whole_house": "Цела кућа · {n}"
+        "hs_whole_house": "Цела кућа · {n}",
+        "au_n_entities_one": "1 ентитет"
       }
     },
     "battery_type": {

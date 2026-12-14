@@ -2575,7 +2575,8 @@
         "hs_view_plan": "План",
         "hs_view_list": "Списък",
         "hs_search": "Търсене на устройство, помещение…",
-        "hs_whole_house": "Цялата къща · {n}"
+        "hs_whole_house": "Цялата къща · {n}",
+        "au_n_entities_one": "1 обект"
       }
     },
     "battery_type": {

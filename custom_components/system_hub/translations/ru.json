@@ -2575,7 +2575,8 @@
         "hs_view_plan": "План",
         "hs_view_list": "Список",
         "hs_search": "Поиск устройства, помещения…",
-        "hs_whole_house": "Весь дом · {n}"
+        "hs_whole_house": "Весь дом · {n}",
+        "au_n_entities_one": "1 объект"
       }
     },
     "battery_type": {

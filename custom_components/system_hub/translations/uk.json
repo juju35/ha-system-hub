@@ -2575,7 +2575,8 @@
         "hs_view_plan": "План",
         "hs_view_list": "Список",
         "hs_search": "Пошук пристрою, приміщення…",
-        "hs_whole_house": "Увесь дім · {n}"
+        "hs_whole_house": "Увесь дім · {n}",
+        "au_n_entities_one": "1 сутність"
       }
     },
     "battery_type": {

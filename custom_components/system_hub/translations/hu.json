@@ -2575,7 +2575,8 @@
         "hs_view_plan": "Alaprajz",
         "hs_view_list": "Lista",
         "hs_search": "Eszköz, terület keresése…",
-        "hs_whole_house": "Az egész ház · {n}"
+        "hs_whole_house": "Az egész ház · {n}",
+        "au_n_entities_one": "1 entitás"
       }
     },
     "battery_type": {

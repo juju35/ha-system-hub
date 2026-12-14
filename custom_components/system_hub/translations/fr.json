@@ -2575,7 +2575,8 @@
         "hs_view_plan": "Plan",
         "hs_view_list": "Liste",
         "hs_search": "Rechercher un appareil, une pièce…",
-        "hs_whole_house": "Toute la maison · {n}"
+        "hs_whole_house": "Toute la maison · {n}",
+        "au_n_entities_one": "1 entité"
       }
     },
     "battery_type": {

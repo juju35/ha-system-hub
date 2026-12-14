@@ -2575,7 +2575,8 @@
         "hs_view_plan": "Κάτοψη",
         "hs_view_list": "Λίστα",
         "hs_search": "Αναζήτηση συσκευής, χώρου…",
-        "hs_whole_house": "Όλο το σπίτι · {n}"
+        "hs_whole_house": "Όλο το σπίτι · {n}",
+        "au_n_entities_one": "1 οντότητα"
       }
     },
     "battery_type": {

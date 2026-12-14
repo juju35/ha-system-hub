@@ -2575,7 +2575,8 @@
         "hs_view_plan": "Pianta",
         "hs_view_list": "Elenco",
         "hs_search": "Cerca un dispositivo, un’area…",
-        "hs_whole_house": "Tutta la casa · {n}"
+        "hs_whole_house": "Tutta la casa · {n}",
+        "au_n_entities_one": "1 entità"
       }
     },
     "battery_type": {

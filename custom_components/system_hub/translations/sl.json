@@ -2575,7 +2575,8 @@
         "hs_view_plan": "Tloris",
         "hs_view_list": "Seznam",
         "hs_search": "Išči napravo, prostor…",
-        "hs_whole_house": "Vsa hiša · {n}"
+        "hs_whole_house": "Vsa hiša · {n}",
+        "au_n_entities_one": "1 entiteta"
       }
     },
     "battery_type": {

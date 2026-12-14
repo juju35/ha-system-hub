@@ -2575,7 +2575,8 @@
         "hs_view_plan": "Plāns",
         "hs_view_list": "Saraksts",
         "hs_search": "Meklēt ierīci, telpu…",
-        "hs_whole_house": "Visa māja · {n}"
+        "hs_whole_house": "Visa māja · {n}",
+        "au_n_entities_one": "1 vienība"
       }
     },
     "battery_type": {

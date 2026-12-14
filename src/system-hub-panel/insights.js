@@ -399,7 +399,7 @@ export var SH_INSIGHTS_METHODS = {
       );
       var steps = r.steps.map((s) => {
         if (s.kind !== 'action') return this._inRow('mdi:debug-step-over', shEsc(this._t('au_dry_step', { n: s.index + 1, kind: s.kind })), shEsc(this._t(s.skipped ? 'au_not_walked' : 'au_not_action')), '', '');
-        var parts = [this._t('au_n_entities', { n: s.entities }), s.templated ? this._t('au_templated') : '', s.message ? `« ${s.message} »` : '', s.exists === false ? this._t('rf_gone_action') : ''].filter(Boolean);
+        var parts = [this._t(s.entities === 1 ? 'au_n_entities_one' : 'au_n_entities', { n: s.entities }), s.templated ? this._t('au_templated') : '', s.message ? `« ${s.message} »` : '', s.exists === false ? this._t('rf_gone_action') : ''].filter(Boolean);
         var pillText = 'changes' in s ? (s.changes ? this._t('au_n_changes', { n: s.changes }) : this._t('au_nothing')) : this._t('au_would_call');
         return this._inRow('mdi:lightning-bolt-outline', `${shEsc(this._t('au_step', { n: s.index + 1 }))} · <code>${shEsc(s.action)}</code>`, shEsc(parts.join(' · ')), s.exists === false ? 'bad' : '', this._inPill(pillText, 'changes' in s && !s.changes ? '' : 'info'));
       });

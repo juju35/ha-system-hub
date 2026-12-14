@@ -2575,7 +2575,8 @@
         "hs_view_plan": "Plán",
         "hs_view_list": "Seznam",
         "hs_search": "Hledat zařízení, oblast…",
-        "hs_whole_house": "Celý dům · {n}"
+        "hs_whole_house": "Celý dům · {n}",
+        "au_n_entities_one": "1 entita"
       }
     },
     "battery_type": {

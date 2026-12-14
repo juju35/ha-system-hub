@@ -2575,7 +2575,8 @@
         "hs_view_plan": "Plattegrond",
         "hs_view_list": "Lijst",
         "hs_search": "Zoek een apparaat, een ruimte…",
-        "hs_whole_house": "Heel het huis · {n}"
+        "hs_whole_house": "Heel het huis · {n}",
+        "au_n_entities_one": "1 entiteit"
       }
     },
     "battery_type": {
