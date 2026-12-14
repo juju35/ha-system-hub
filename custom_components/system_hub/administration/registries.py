@@ -29,6 +29,8 @@ from . import Action
 
 # The assistants an entity can be exposed to
 ASSISTANTS: Final = ("conversation", "cloud.alexa", "cloud.google_assistant")
+# The same, as the action's selector writes them (a selector option holds no dot)
+ASSISTANT_KEYS: Final = {a.replace(".", "_"): a for a in ASSISTANTS}
 # The scopes of the categories Home Assistant shows
 SCOPES: Final = ("automation", "script", "scene", "helpers")
 # At most this many items read in one answer
@@ -626,7 +628,9 @@ ACTIONS: Final[dict[str, Action]] = {
         vol.Schema(
             {
                 vol.Required("entity_id"): cv.entity_ids,
-                vol.Optional("assistants"): vol.All(cv.ensure_list, [vol.In(ASSISTANTS)]),
+                vol.Optional("assistants"): vol.All(
+                    cv.ensure_list, [vol.All(lambda a: ASSISTANT_KEYS.get(a, a), vol.In(ASSISTANTS))]
+                ),
                 vol.Optional("expose", default=True): cv.boolean,
             }
         ),
