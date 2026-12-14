@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.37.2 - 2026-12-14
+
+### Fixes
+- **Cleanup**: right after a start, an entity still unavailable is no longer given the moment it went down before the restart until 5 minutes have passed: a device fixed while Home Assistant was off, slow to answer, is no longer shown as down for days.
+
 ## 3.37.1 - 2026-12-14
 
 ### Performance
