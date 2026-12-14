@@ -41,6 +41,8 @@ CONF_TOKEN_DAYS: Final = "token_unused_days"
 CONF_IGNORED_IPS: Final = "ignored_ips"
 # Add-ons allowed to run with their protection mode off (an SSH terminal, say): flagged, not counted as a problem
 CONF_ALLOWED_ADDONS: Final = "allowed_addons"
+# Credentials in clear ignored, as "file:key" (a value the scan can't tell is not one): listed, not counted
+CONF_IGNORED_CLEAR: Final = "ignored_clear"
 # The hosts Home Assistant Core contacts, by integration: off by default, nothing hooked while off
 CONF_OUTBOUND: Final = "outbound"
 # The IP bans tracked (recorded from the log, listed, counted as a problem): on by default
@@ -68,6 +70,9 @@ _SECRET_KEY = re.compile(
 )
 # The files that hold the secrets themselves: Home Assistant's and ESPHome's secrets.yaml, Zigbee2MQTT's secret.yaml
 _SECRET_FILES: Final = {"secrets.yaml", "secret.yaml"}
+# A copy an application wrote of its own configuration (Zigbee2MQTT's configuration_backup_v3.yaml when it migrates
+# its settings): its credentials are those of before, kept in clear even once the live file uses a secret
+_BACKUP_FILE = re.compile(r"(?:^|[._-])(?:backup|bak|old|orig)(?:[._-]|v?\d|$)", re.IGNORECASE)
 _SKIP_DIRS: Final = {".storage", ".cloud", "custom_components", "deps", "tts", "www", "node_modules", ".git", "backups"}
 
 
@@ -80,6 +85,7 @@ def settings(options: Any) -> dict[str, Any]:
         CONF_TOKEN_DAYS: int(options.get(CONF_TOKEN_DAYS) or DEFAULT_TOKEN_DAYS),
         CONF_IGNORED_IPS: [str(s) for s in options.get(CONF_IGNORED_IPS) or []],
         CONF_ALLOWED_ADDONS: [str(s) for s in options.get(CONF_ALLOWED_ADDONS) or []],
+        CONF_IGNORED_CLEAR: [str(s) for s in options.get(CONF_IGNORED_CLEAR) or []],
         CONF_OUTBOUND: bool(options.get(CONF_OUTBOUND, False)),
         CONF_TRACK_BANS: bool(options.get(CONF_TRACK_BANS, True)),
         CONF_CERT_DAYS: int(options.get(CONF_CERT_DAYS) or DEFAULT_CERT_DAYS),
@@ -419,7 +425,16 @@ def scan_config(folder: str) -> list[dict[str, Any]]:
                 or value.replace(".", "", 1).isdigit()
             ):
                 continue
-            found.append({"file": str(path.relative_to(root)), "line": number, "key": match["key"]})
+            relative = str(path.relative_to(root))
+            found.append(
+                {
+                    "file": relative,
+                    "line": number,
+                    "key": match["key"],
+                    "id": f"{relative}:{match['key']}",
+                    "backup": bool(_BACKUP_FILE.search(path.stem)),
+                }
+            )
             if len(found) >= 50:
                 return found
     return found
@@ -455,6 +470,7 @@ async def security_state(
             "certificates": certificates,
         }
     allowed = set(chosen[CONF_ALLOWED_ADDONS])
+    ignored_clear = set(chosen[CONF_IGNORED_CLEAR])
     addons = None if cached["addons"] is None else [{**a, "allowed": a["slug"] in allowed} for a in cached["addons"]]
     return {
         "refused": watcher.refused() if watcher else [],
@@ -464,7 +480,7 @@ async def security_state(
         "users": users,
         "tokens": tokens,
         "addons": addons,
-        "config": cached["config"],
+        "config": [{**c, "ignored": c.get("id") in ignored_clear} for c in cached["config"]],
         "scanned_at": cached["at"],
         "token_unused_days": chosen[CONF_TOKEN_DAYS],
         "certificates": [

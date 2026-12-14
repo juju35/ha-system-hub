@@ -170,6 +170,7 @@
           "token_unused_days": "Token inutilizzato dopo",
           "ignored_ips": "Indirizzi ignorati",
           "allowed_addons": "Componenti consentiti non protetti",
+          "ignored_clear": "Credenziali in chiaro ignorate",
           "track_bans": "Segui i blocchi IP",
           "outbound": "Monitora le connessioni in uscita",
           "certificate_days": "Avviso certificato"
@@ -180,6 +181,7 @@
           "token_unused_days": "Un token di lunga durata non usato da questo numero di giorni viene segnalato.",
           "ignored_ips": "I loro accessi rifiutati sono segnati come ignorati e mai notificati.",
           "allowed_addons": "Componenti che possono funzionare con la modalità protetta disattivata (un terminale SSH, per esempio): ancora elencati, non sono più un problema.",
+          "ignored_clear": "Come file:chiave (Ignora nella scheda Sicurezza ne aggiunge una): ancora elencate, non più un problema.",
           "track_bans": "Gli indirizzi bloccati da Home Assistant (ip_bans.yaml): elencati in Accessi e contati come problema per 24 h. Disattivato: i blocchi non vengono né registrati né mostrati.",
           "outbound": "Gli host contattati da Home Assistant Core, per integrazione; uno nuovo viene segnalato. Disattivato: nulla viene intercettato, nessun costo.",
           "certificate_days": "Un certificato che scade entro questo numero di giorni è da tenere d'occhio; scaduto, è un problema."
@@ -2035,7 +2037,7 @@
         "sc_config": "Configurazione",
         "sc_in_clear": "Credenziale in chiaro",
         "sc_line": "riga {n}",
-        "sc_config_note": "I valori non sono mai mostrati: solo il file, la riga e la chiave. Spostali in secrets.yaml.",
+        "sc_config_note": "I valori non sono mai mostrati: solo il file, la riga e la chiave. Spostali in secrets.yaml, o ignora quello che non è una credenziale.",
         "sc_config_none": "Nessuna credenziale in chiaro nei file YAML.",
         "sc_n_refused": "{n} accessi rifiutati",
         "sc_n_points": "{n} punti da verificare",
@@ -2581,7 +2583,9 @@
         "hs_n_devices_one": "1 dispositivo",
         "hs_if_down_one": "Se cade: 1 dispositivo passa da lui ({names}) e {uses} automazioni, script o dashboard lo usano.",
         "hs_confirm_area": "{name} (dalle sue entità)",
-        "st_group_score": "Punteggio del gruppo: {n} / 100"
+        "st_group_score": "Punteggio del gruppo: {n} / 100",
+        "sc_backup_copy": "Copia di backup",
+        "sc_backup_hint": "una copia delle vecchie impostazioni scritta dall’applicazione: eliminala dopo il controllo"
       }
     },
     "battery_type": {

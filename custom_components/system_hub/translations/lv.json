@@ -170,6 +170,7 @@
           "token_unused_days": "Marķieris neizmantots pēc",
           "ignored_ips": "Ignorētās adreses",
           "allowed_addons": "Bez aizsardzības atļautie papildinājumi",
+          "ignored_clear": "Ignorētie atklātā teksta akreditācijas dati",
           "track_bans": "Sekot IP bloķēšanai",
           "outbound": "Izsekot izejošos savienojumus",
           "certificate_days": "Sertifikāta brīdinājums"
@@ -180,6 +181,7 @@
           "token_unused_days": "Ilgtermiņa marķieris, kas nav izmantots tik dienas, tiek atzīmēts.",
           "ignored_ips": "To noraidītās pieteikšanās tiek atzīmētas kā ignorētas, bez paziņojumiem.",
           "allowed_addons": "Papildinājumi, kas drīkst darboties ar izslēgtu aizsargāto režīmu (piemēram, SSH terminālis): joprojām sarakstā, bet vairs nav problēma.",
+          "ignored_clear": "Kā fails:atslēga (Ignorēt cilnē Drošība pievieno): joprojām sarakstā, vairs nav problēma.",
           "track_bans": "Home Assistant bloķētās adreses (ip_bans.yaml): uzskaitītas sadaļā Pieteikšanās un 24 h skaitītas kā problēma. Izslēgts: bloķēšana netiek ne reģistrēta, ne rādīta.",
           "outbound": "Resursdatori, ar kuriem sazinās Home Assistant Core, pa integrācijām; jauns tiek atzīmēts. Izslēgts: nekas netiek pārtverts, bez izmaksām.",
           "certificate_days": "Sertifikāts, kas beidzas tik dienu laikā, jāuzrauga; beidzies tas ir problēma."
@@ -2035,7 +2037,7 @@
         "sc_config": "Konfigurācija",
         "sc_in_clear": "Akreditācijas dati atklātā tekstā",
         "sc_line": "rinda {n}",
-        "sc_config_note": "Vērtības nekad netiek rādītas: tikai fails, rinda un atslēga. Pārvietojiet tās uz secrets.yaml.",
+        "sc_config_note": "Vērtības nekad netiek rādītas: tikai fails, rinda un atslēga. Pārvietojiet tās uz secrets.yaml vai ignorējiet to, kas nav akreditācijas dati.",
         "sc_config_none": "YAML failos nav akreditācijas datu atklātā tekstā.",
         "sc_n_refused": "{n} noraidītas pieteikšanās",
         "sc_n_points": "{n} punkti jāpārbauda",
@@ -2581,7 +2583,9 @@
         "hs_n_devices_one": "1 ierīce",
         "hs_if_down_one": "Ja tā izkrīt: caur to savienota 1 ierīce ({names}), un to izmanto {uses} automatizācijas, skripti vai paneļi.",
         "hs_confirm_area": "{name} (pēc tās vienībām)",
-        "st_group_score": "Grupas rezultāts: {n} / 100"
+        "st_group_score": "Grupas rezultāts: {n} / 100",
+        "sc_backup_copy": "Rezerves kopija",
+        "sc_backup_hint": "lietotnes ierakstīta veco iestatījumu kopija: pēc pārbaudes izdzēsiet"
       }
     },
     "battery_type": {

@@ -17,6 +17,7 @@ export default {
   refused_sub: 'Internet · ×{n} · {d}',
   banned: 'Banido',
   banned_sub: 'Banido {d}',
+  ack: 'Confirmar',
   addon_sub: 'Extra · modo protegido desativado',
   unprotected: 'Não protegido',
   no_mfa_sub: 'Administrador sem 2FA',

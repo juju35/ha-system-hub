@@ -17,6 +17,7 @@ export default {
   refused_sub: 'Internet · ×{n} · {d}',
   banned: 'Bannlyst',
   banned_sub: 'Bannlyst {d}',
+  ack: 'Kvittera',
   addon_sub: 'Tillägg · skyddat läge av',
   unprotected: 'Ej skyddad',
   no_mfa_sub: 'Administratör utan 2FA',

@@ -105,10 +105,11 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 ## Check the security of the instance
 
 1. Open the **Security** tab: refused logins, accounts without 2FA, unused tokens, unprotected add-ons, passwords in clear. In **Accounts**, the sessions of each account show what is signed in and from where: **Sign out** an old phone, or **Sign out the others** of an account.
-2. Fix what is red first; **Acknowledge** a banned address you have dealt with, **Allow** an add-on that needs its protection off.
-3. Bans are tracked by default: turn off **Track IP bans** in **Settings → Security ⚙** if you don't want them listed or counted.
-4. Optional: turn on **Track outbound connections** in **Settings → Security ⚙** to see which hosts each integration contacts.
-5. In **Logins**, **Certificates** lists those of `/ssl` and of your external address, with their days left: orange within 30 days (**Certificate warning**), red once expired.
+2. Fix what is red first; **Acknowledge** a banned address you have dealt with (also from the Security card, with ✓), **Allow** an add-on that needs its protection off.
+3. A password in clear flagged in a *Backup copy* (Zigbee2MQTT writes one when it migrates its settings): delete that file once checked. One that is not a credential at all: **Ignore** it.
+4. Bans are tracked by default: turn off **Track IP bans** in **Settings → Security ⚙** if you don't want them listed or counted.
+5. Optional: turn on **Track outbound connections** in **Settings → Security ⚙** to see which hosts each integration contacts.
+6. In **Logins**, **Certificates** lists those of `/ssl` and of your external address, with their days left: orange within 30 days (**Certificate warning**), red once expired.
 
 > [!EXAMPLE]
 > Your DuckDNS certificate failed to renew: 12 days before it ends, it turns orange in **Logins** and on the Status tab, long before your phone app can no longer connect.

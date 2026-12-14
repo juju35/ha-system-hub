@@ -170,6 +170,7 @@
           "token_unused_days": "Token sem uso após",
           "ignored_ips": "Endereços ignorados",
           "allowed_addons": "Add-ons permitidos sem proteção",
+          "ignored_clear": "Credenciais em texto simples ignoradas",
           "track_bans": "Seguir bloqueios de IP",
           "outbound": "Acompanhar as ligações de saída",
           "certificate_days": "Aviso de certificado"
@@ -180,6 +181,7 @@
           "token_unused_days": "Um token de longa duração sem uso há este número de dias é assinalado.",
           "ignored_ips": "Os seus inícios recusados são marcados como ignorados e nunca notificados.",
           "allowed_addons": "Add-ons que podem correr com o modo protegido desativado (um terminal SSH, por exemplo): continuam listados, deixam de ser um problema.",
+          "ignored_clear": "Como ficheiro:chave (Ignorar no separador Segurança acrescenta uma): continuam listadas, já não são um problema.",
           "track_bans": "Os endereços bloqueados pelo Home Assistant (ip_bans.yaml): listados em Inícios de sessão e contados como problema durante 24 h. Desligado: os bloqueios não são registados nem mostrados.",
           "outbound": "Os hosts que o Home Assistant Core contacta, por integração; um novo é assinalado. Desativado: nada é intercetado, sem custo.",
           "certificate_days": "Um certificado que expira dentro deste número de dias é a vigiar; expirado, é um problema."
@@ -2035,7 +2037,7 @@
         "sc_config": "Configuração",
         "sc_in_clear": "Credencial em claro",
         "sc_line": "linha {n}",
-        "sc_config_note": "Os valores nunca são mostrados: só o ficheiro, a linha e a chave. Mova-os para secrets.yaml.",
+        "sc_config_note": "Os valores nunca são mostrados: só o ficheiro, a linha e a chave. Mova-os para secrets.yaml, ou ignore o que não for uma credencial.",
         "sc_config_none": "Nenhuma credencial em claro nos ficheiros YAML.",
         "sc_n_refused": "{n} inícios recusados",
         "sc_n_points": "{n} pontos a rever",
@@ -2581,7 +2583,9 @@
         "hs_n_devices_one": "1 dispositivo",
         "hs_if_down_one": "Se falhar: 1 dispositivo liga-se através dele ({names}) e {uses} automações, scripts ou painéis usam-no.",
         "hs_confirm_area": "{name} (pelas suas entidades)",
-        "st_group_score": "Pontuação do grupo: {n} / 100"
+        "st_group_score": "Pontuação do grupo: {n} / 100",
+        "sc_backup_copy": "Cópia de segurança",
+        "sc_backup_hint": "uma cópia das definições antigas que a aplicação escreveu: apague-a depois de verificar"
       }
     },
     "battery_type": {

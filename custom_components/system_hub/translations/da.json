@@ -170,6 +170,7 @@
           "token_unused_days": "Token ubrugt efter",
           "ignored_ips": "Ignorerede adresser",
           "allowed_addons": "Tilføjelser tilladt uden beskyttelse",
+          "ignored_clear": "Ignorerede loginoplysninger i klartekst",
           "track_bans": "Følg IP-blokeringer",
           "outbound": "Spor udgående forbindelser",
           "certificate_days": "Certifikatadvarsel"
@@ -180,6 +181,7 @@
           "token_unused_days": "Et langtidstoken, der ikke er brugt i så mange dage, markeres.",
           "ignored_ips": "Deres afviste logins markeres som ignoreret og meldes aldrig.",
           "allowed_addons": "Tilføjelser, der må køre uden beskyttet tilstand (f.eks. en SSH-terminal): vises stadig, men er ikke længere et problem.",
+          "ignored_clear": "Som fil:nøgle (Ignorér på fanen Sikkerhed tilføjer en): stadig vist, ikke længere et problem.",
           "track_bans": "Adresser blokeret af Home Assistant (ip_bans.yaml): vist under Logins og talt som et problem i 24 t. Fra: blokeringer hverken registreres eller vises.",
           "outbound": "De værter, Home Assistant Core kontakter, efter integration; en ny markeres. Fra: intet opfanges, ingen omkostning.",
           "certificate_days": "Et certifikat der udløber inden for så mange dage, skal holdes øje med; udløbet er det et problem."
@@ -2035,7 +2037,7 @@
         "sc_config": "Konfiguration",
         "sc_in_clear": "Loginoplysning i klartekst",
         "sc_line": "linje {n}",
-        "sc_config_note": "Værdierne vises aldrig: kun filen, linjen og nøglen. Flyt dem til secrets.yaml.",
+        "sc_config_note": "Værdier vises aldrig: kun filen, linjen og nøglen. Flyt dem til secrets.yaml, eller ignorér en, der ikke er et login.",
         "sc_config_none": "Ingen loginoplysninger i klartekst i YAML-filerne.",
         "sc_n_refused": "{n} afviste logins",
         "sc_n_points": "{n} punkter at tjekke",
@@ -2581,7 +2583,9 @@
         "hs_n_devices_one": "1 enhed",
         "hs_if_down_one": "Hvis den falder ud: 1 enhed forbindes gennem den ({names}), og {uses} automatiseringer, scripts eller dashboards bruger den.",
         "hs_confirm_area": "{name} (ud fra dens entiteter)",
-        "st_group_score": "Gruppens score: {n} / 100"
+        "st_group_score": "Gruppens score: {n} / 100",
+        "sc_backup_copy": "Sikkerhedskopi",
+        "sc_backup_hint": "en kopi af de gamle indstillinger, som programmet skrev: slet den efter kontrol"
       }
     },
     "battery_type": {

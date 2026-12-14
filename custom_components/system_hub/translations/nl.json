@@ -170,6 +170,7 @@
           "token_unused_days": "Token ongebruikt na",
           "ignored_ips": "Genegeerde adressen",
           "allowed_addons": "Add-ons toegestaan zonder bescherming",
+          "ignored_clear": "Genegeerde inloggegevens in platte tekst",
           "track_bans": "IP-blokkades volgen",
           "outbound": "Uitgaande verbindingen volgen",
           "certificate_days": "Certificaatwaarschuwing"
@@ -180,6 +181,7 @@
           "token_unused_days": "Een langdurig token dat zoveel dagen niet gebruikt is, wordt gemarkeerd.",
           "ignored_ips": "Hun geweigerde aanmeldingen worden als genegeerd gemarkeerd en nooit gemeld.",
           "allowed_addons": "Add-ons die zonder beschermingsmodus mogen draaien (een SSH-terminal bijvoorbeeld): nog steeds getoond, geen probleem meer.",
+          "ignored_clear": "Als bestand:sleutel (Negeren op het tabblad Beveiliging voegt er een toe): nog vermeld, geen probleem meer.",
           "track_bans": "Door Home Assistant geblokkeerde adressen (ip_bans.yaml): vermeld bij Aanmeldingen en 24 u als probleem geteld. Uit: blokkades worden niet vastgelegd of getoond.",
           "outbound": "De hosts die Home Assistant Core contacteert, per integratie; een nieuwe wordt gemeld. Uit: niets wordt onderschept, geen kosten.",
           "certificate_days": "Een certificaat dat binnen zoveel dagen verloopt, is om in de gaten te houden; verlopen is het een probleem."
@@ -2035,7 +2037,7 @@
         "sc_config": "Configuratie",
         "sc_in_clear": "Inloggegeven in platte tekst",
         "sc_line": "regel {n}",
-        "sc_config_note": "Waarden worden nooit getoond: alleen het bestand, de regel en de sleutel. Verplaats ze naar secrets.yaml.",
+        "sc_config_note": "Waarden worden nooit getoond: alleen het bestand, de regel en de sleutel. Verplaats ze naar secrets.yaml, of negeer er een die geen inloggegeven is.",
         "sc_config_none": "Geen inloggegevens in platte tekst in de YAML-bestanden.",
         "sc_n_refused": "{n} geweigerde aanmeldingen",
         "sc_n_points": "{n} punten na te kijken",
@@ -2581,7 +2583,9 @@
         "hs_n_devices_one": "1 apparaat",
         "hs_if_down_one": "Valt het uit: 1 apparaat verbindt erdoor ({names}) en {uses} automatiseringen, scripts of dashboards gebruiken het.",
         "hs_confirm_area": "{name} (volgens zijn entiteiten)",
-        "st_group_score": "Groepsscore: {n} / 100"
+        "st_group_score": "Groepsscore: {n} / 100",
+        "sc_backup_copy": "Back-upkopie",
+        "sc_backup_hint": "een kopie van de oude instellingen die de toepassing schreef: verwijder hem na controle"
       }
     },
     "battery_type": {

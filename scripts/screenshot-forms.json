@@ -25,9 +25,9 @@
             ],
             "mode": "dropdown",
             "translation_key": "weekday",
-            "sort": false,
+            "multiple": false,
             "custom_value": false,
-            "multiple": false
+            "sort": false
           }
         },
         "name": "weekday",
@@ -92,8 +92,8 @@
             "multiple": true,
             "mode": "list",
             "translation_key": "report_section",
-            "sort": false,
-            "custom_value": false
+            "custom_value": false,
+            "sort": false
           }
         },
         "name": "sections",
@@ -365,8 +365,8 @@
             "options": [],
             "multiple": true,
             "mode": "dropdown",
-            "sort": false,
-            "custom_value": false
+            "custom_value": false,
+            "sort": false
           }
         },
         "name": "notify_services",
@@ -414,6 +414,21 @@
           }
         },
         "name": "allowed_addons",
+        "required": false,
+        "optional": true,
+        "default": []
+      },
+      {
+        "selector": {
+          "select": {
+            "options": [],
+            "multiple": true,
+            "custom_value": true,
+            "mode": "dropdown",
+            "sort": false
+          }
+        },
+        "name": "ignored_clear",
         "required": false,
         "optional": true,
         "default": []

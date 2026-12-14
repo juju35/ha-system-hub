@@ -17,6 +17,7 @@ export default {
   refused_sub: 'Internet · ×{n} · {d}',
   banned: 'Kitiltva',
   banned_sub: 'Kitiltva {d}',
+  ack: 'Nyugtázás',
   addon_sub: 'Kiegészítő · védett mód kikapcsolva',
   unprotected: 'Nem védett',
   no_mfa_sub: 'Adminisztrátor 2FA nélkül',

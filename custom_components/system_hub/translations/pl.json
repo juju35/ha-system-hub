@@ -170,6 +170,7 @@
           "token_unused_days": "Token nieużywany po",
           "ignored_ips": "Ignorowane adresy",
           "allowed_addons": "Dodatki dozwolone bez ochrony",
+          "ignored_clear": "Zignorowane dane logowania jawnym tekstem",
           "track_bans": "Śledź blokady IP",
           "outbound": "Śledź połączenia wychodzące",
           "certificate_days": "Ostrzeżenie o certyfikacie"
@@ -180,6 +181,7 @@
           "token_unused_days": "Token długoterminowy nieużywany od tylu dni jest oznaczany.",
           "ignored_ips": "Ich odrzucone logowania są oznaczane jako ignorowane i nigdy nie są powiadamiane.",
           "allowed_addons": "Dodatki, które mogą działać z wyłączonym trybem chronionym (np. terminal SSH): nadal na liście, ale nie są już problemem.",
+          "ignored_clear": "Jako plik:klucz (Ignoruj na karcie Bezpieczeństwo dodaje wpis): nadal na liście, już nie problem.",
           "track_bans": "Adresy zablokowane przez Home Assistant (ip_bans.yaml): wymienione w Logowaniach i liczone jako problem przez 24 h. Wyłączone: blokady nie są ani zapisywane, ani pokazywane.",
           "outbound": "Hosty, z którymi łączy się Home Assistant Core, według integracji; nowy jest zgłaszany. Wyłączone: nic nie jest przechwytywane, brak kosztów.",
           "certificate_days": "Certyfikat wygasający w ciągu tylu dni jest do obserwacji; wygasły to problem."
@@ -2035,7 +2037,7 @@
         "sc_config": "Konfiguracja",
         "sc_in_clear": "Dane logowania jawnym tekstem",
         "sc_line": "wiersz {n}",
-        "sc_config_note": "Wartości nigdy nie są pokazywane: tylko plik, wiersz i klucz. Przenieś je do secrets.yaml.",
+        "sc_config_note": "Wartości nigdy nie są pokazywane: tylko plik, wiersz i klucz. Przenieś je do secrets.yaml lub zignoruj ten, który nie jest danymi logowania.",
         "sc_config_none": "Brak danych logowania jawnym tekstem w plikach YAML.",
         "sc_n_refused": "{n} odrzuconych logowań",
         "sc_n_points": "{n} punktów do sprawdzenia",
@@ -2581,7 +2583,9 @@
         "hs_n_devices_one": "1 urządzenie",
         "hs_if_down_one": "Gdy padnie: przez nie łączy się 1 urządzenie ({names}), a używa go {uses} automatyzacji, skryptów lub pulpitów.",
         "hs_confirm_area": "{name} (według jego encji)",
-        "st_group_score": "Wynik grupy: {n} / 100"
+        "st_group_score": "Wynik grupy: {n} / 100",
+        "sc_backup_copy": "Kopia zapasowa",
+        "sc_backup_hint": "kopia starych ustawień zapisana przez aplikację: usuń ją po sprawdzeniu"
       }
     },
     "battery_type": {

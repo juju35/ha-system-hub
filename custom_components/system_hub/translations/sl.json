@@ -170,6 +170,7 @@
           "token_unused_days": "Žeton neuporabljen po",
           "ignored_ips": "Prezrti naslovi",
           "allowed_addons": "Dodatki, dovoljeni brez zaščite",
+          "ignored_clear": "Prezrte poverilnice v čistopisu",
           "track_bans": "Spremljaj blokade IP",
           "outbound": "Sledi odhodnim povezavam",
           "certificate_days": "Opozorilo za certifikat"
@@ -180,6 +181,7 @@
           "token_unused_days": "Dolgotrajni žeton, ki ni bil uporabljen toliko dni, je označen.",
           "ignored_ips": "Njihove zavrnjene prijave so označene kot prezrte in brez obvestil.",
           "allowed_addons": "Dodatki, ki lahko tečejo z izklopljenim zaščitenim načinom (na primer terminal SSH): še vedno na seznamu, a niso več težava.",
+          "ignored_clear": "Kot datoteka:ključ (Prezri na zavihku Varnost doda): še vedno na seznamu, ne več težava.",
           "track_bans": "Naslovi, ki jih je blokiral Home Assistant (ip_bans.yaml): navedeni v Prijavah in šteti kot težava 24 h. Izklopljeno: blokade se ne beležijo in ne prikazujejo.",
           "outbound": "Gostitelji, s katerimi se povezuje Home Assistant Core, po integracijah; nov je označen. Izklopljeno: nič se ne prestreže, brez stroškov.",
           "certificate_days": "Certifikat, ki poteče v toliko dneh, je treba spremljati; potekel je težava."
@@ -2035,7 +2037,7 @@
         "sc_config": "Konfiguracija",
         "sc_in_clear": "Poverilnica v čistem besedilu",
         "sc_line": "vrstica {n}",
-        "sc_config_note": "Vrednosti se nikoli ne prikažejo: samo datoteka, vrstica in ključ. Premaknite jih v secrets.yaml.",
+        "sc_config_note": "Vrednosti se nikoli ne prikažejo: samo datoteka, vrstica in ključ. Premakni jih v secrets.yaml ali prezri tisto, ki ni poverilnica.",
         "sc_config_none": "Ni poverilnic v čistem besedilu v datotekah YAML.",
         "sc_n_refused": "{n} zavrnjenih prijav",
         "sc_n_points": "{n} točk za pregled",
@@ -2581,7 +2583,9 @@
         "hs_n_devices_one": "1 naprava",
         "hs_if_down_one": "Če izpade: prek nje se poveže 1 naprava ({names}), uporablja pa jo {uses} avtomatizacij, skript ali nadzornih plošč.",
         "hs_confirm_area": "{name} (po njenih entitetah)",
-        "st_group_score": "Ocena skupine: {n} / 100"
+        "st_group_score": "Ocena skupine: {n} / 100",
+        "sc_backup_copy": "Varnostna kopija",
+        "sc_backup_hint": "kopija starih nastavitev, ki jo je zapisala aplikacija: po preverjanju jo izbriši"
       }
     },
     "battery_type": {

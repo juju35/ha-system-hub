@@ -170,6 +170,7 @@
           "token_unused_days": "Token nekorišćen posle",
           "ignored_ips": "Ignorisane adrese",
           "allowed_addons": "Dodaci dozvoljeni bez zaštite",
+          "ignored_clear": "Zanemareni kredencijali u otvorenom obliku",
           "track_bans": "Prati blokade IP adresa",
           "outbound": "Prati odlazne veze",
           "certificate_days": "Upozorenje za sertifikat"
@@ -180,6 +181,7 @@
           "token_unused_days": "Dugotrajni token nekorišćen toliko dana se označava.",
           "ignored_ips": "Njihove odbijene prijave se označavaju kao ignorisane, bez obaveštenja.",
           "allowed_addons": "Dodaci koji smeju da rade sa isključenim zaštićenim režimom (na primer SSH terminal): i dalje na spisku, ali više nisu problem.",
+          "ignored_clear": "Kao datoteka:ključ (Zanemari na kartici Bezbednost dodaje jedan): i dalje navedeni, više nisu problem.",
           "track_bans": "Adrese koje je Home Assistant blokirao (ip_bans.yaml): navedene u Prijavama i računate kao problem 24 h. Isključeno: blokade se ne beleže niti prikazuju.",
           "outbound": "Hostovi koje Home Assistant Core kontaktira, po integraciji; novi se označava. Isključeno: ništa se ne presreće, bez troška.",
           "certificate_days": "Sertifikat koji ističe za toliko dana treba pratiti; istekao je problem."
@@ -2035,7 +2037,7 @@
         "sc_config": "Konfiguracija",
         "sc_in_clear": "Akreditiv u čistom tekstu",
         "sc_line": "red {n}",
-        "sc_config_note": "Vrednosti se nikada ne prikazuju: samo datoteka, red i ključ. Premestite ih u secrets.yaml.",
+        "sc_config_note": "Vrednosti se nikad ne prikazuju: samo datoteka, red i ključ. Premesti ih u secrets.yaml ili zanemari onu koja nije kredencijal.",
         "sc_config_none": "Nema akreditiva u čistom tekstu u YAML datotekama.",
         "sc_n_refused": "{n} odbijenih prijava",
         "sc_n_points": "{n} tačaka za proveru",
@@ -2581,7 +2583,9 @@
         "hs_n_devices_one": "1 uređaj",
         "hs_if_down_one": "Ako otkaže: 1 uređaj ide preko njega ({names}), a {uses} automatizacija, skripti ili kontrolnih tabli ga koristi.",
         "hs_confirm_area": "{name} (prema njegovim entitetima)",
-        "st_group_score": "Ocena grupe: {n} / 100"
+        "st_group_score": "Ocena grupe: {n} / 100",
+        "sc_backup_copy": "Rezervna kopija",
+        "sc_backup_hint": "kopija starih podešavanja koju je aplikacija zapisala: obriši je nakon provere"
       }
     },
     "battery_type": {

@@ -170,6 +170,7 @@
           "token_unused_days": "Token nepoužívaný po",
           "ignored_ips": "Ignorované adresy",
           "allowed_addons": "Doplňky povolené bez ochrany",
+          "ignored_clear": "Ignorované přihlašovací údaje v čitelné podobě",
           "track_bans": "Sledovat blokování IP",
           "outbound": "Sledovat odchozí připojení",
           "certificate_days": "Upozornění na certifikát"
@@ -180,6 +181,7 @@
           "token_unused_days": "Dlouhodobý token nepoužitý tolik dní se označí.",
           "ignored_ips": "Jejich odmítnutá přihlášení se označí jako ignorovaná a nikdy se neoznamují.",
           "allowed_addons": "Doplňky, které mohou běžet s vypnutým chráněným režimem (například terminál SSH): stále v seznamu, už nejsou problém.",
+          "ignored_clear": "Jako soubor:klíč (Ignorovat na kartě Zabezpečení přidá): stále v seznamu, už ne problém.",
           "track_bans": "Adresy zablokované Home Assistantem (ip_bans.yaml): uvedené v Přihlášeních a počítané jako problém 24 h. Vypnuto: blokování se nezaznamenává ani nezobrazuje.",
           "outbound": "Hostitelé, které Home Assistant Core kontaktuje, podle integrace; nový je označen. Vypnuto: nic se nezachytává, žádné náklady.",
           "certificate_days": "Certifikát, který vyprší do tolika dní, je třeba sledovat; po vypršení je to problém."
@@ -2035,7 +2037,7 @@
         "sc_config": "Konfigurace",
         "sc_in_clear": "Přihlašovací údaj v čistém textu",
         "sc_line": "řádek {n}",
-        "sc_config_note": "Hodnoty se nikdy nezobrazují: jen soubor, řádek a klíč. Přesuňte je do secrets.yaml.",
+        "sc_config_note": "Hodnoty se nikdy nezobrazují: jen soubor, řádek a klíč. Přesuňte je do secrets.yaml, nebo ignorujte ten, který není přihlašovací údaj.",
         "sc_config_none": "Žádné přihlašovací údaje v čistém textu v souborech YAML.",
         "sc_n_refused": "{n} odmítnutých přihlášení",
         "sc_n_points": "{n} bodů ke kontrole",
@@ -2581,7 +2583,9 @@
         "hs_n_devices_one": "1 zařízení",
         "hs_if_down_one": "Pokud vypadne: přes něj se připojuje 1 zařízení ({names}) a používá ho {uses} automatizací, skriptů nebo panelů.",
         "hs_confirm_area": "{name} (podle jeho entit)",
-        "st_group_score": "Skóre skupiny: {n} / 100"
+        "st_group_score": "Skóre skupiny: {n} / 100",
+        "sc_backup_copy": "Záložní kopie",
+        "sc_backup_hint": "kopie starých nastavení zapsaná aplikací: po kontrole ji smažte"
       }
     },
     "battery_type": {

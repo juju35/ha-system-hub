@@ -21,6 +21,7 @@ from ..notify import notify_choices
 from . import (
     CONF_ALLOWED_ADDONS,
     CONF_CERT_DAYS,
+    CONF_IGNORED_CLEAR,
     CONF_IGNORED_IPS,
     CONF_NOTIFY,
     CONF_NOTIFY_SERVICES,
@@ -60,6 +61,9 @@ def settings_schema(
                 SelectSelectorConfig(
                     options=addon_choices, multiple=True, custom_value=True, mode=SelectSelectorMode.DROPDOWN
                 )
+            ),
+            vol.Optional(CONF_IGNORED_CLEAR, default=chosen[CONF_IGNORED_CLEAR]): SelectSelector(
+                SelectSelectorConfig(options=[], multiple=True, custom_value=True, mode=SelectSelectorMode.DROPDOWN)
             ),
             vol.Required(CONF_TRACK_BANS, default=chosen[CONF_TRACK_BANS]): BooleanSelector(),
             vol.Required(CONF_CERT_DAYS, default=chosen[CONF_CERT_DAYS]): NumberSelector(

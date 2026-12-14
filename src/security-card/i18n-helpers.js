@@ -66,7 +66,7 @@ export function scPoints(d, now = Date.now() / 1000) {
   }
   const unused = (d.tokens || []).filter((t) => t.unused);
   if (unused.length) warn.push({ tone: 'warn', kind: 'tokens', key: 't', names: unused.map((t) => t.name), days: d.token_unused_days });
-  for (const c of d.config || []) warn.push({ tone: 'warn', kind: 'clear', key: `c:${c.file}:${c.line}`, file: c.file, line: c.line, field: c.key });
+  for (const c of (d.config || []).filter((x) => !x.ignored)) warn.push({ tone: 'warn', kind: 'clear', key: `c:${c.file}:${c.line}`, file: c.file, line: c.line, field: c.key });
   if (d.exposure?.external_url && d.exposure.https === false) warn.push({ tone: 'warn', kind: 'http', key: 'x', url: d.exposure.external_url });
   return [...bad, ...warn];
 }

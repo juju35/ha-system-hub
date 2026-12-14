@@ -170,6 +170,7 @@
           "token_unused_days": "Token használatlan ennyi után",
           "ignored_ips": "Mellőzött címek",
           "allowed_addons": "Védelem nélkül engedélyezett bővítmények",
+          "ignored_clear": "Figyelmen kívül hagyott nyílt hitelesítő adatok",
           "track_bans": "IP-tiltások követése",
           "outbound": "Kimenő kapcsolatok követése",
           "certificate_days": "Tanúsítvány figyelmeztetés"
@@ -180,6 +181,7 @@
           "token_unused_days": "Az ennyi napja nem használt hosszú élettartamú token meg van jelölve.",
           "ignored_ips": "Elutasított bejelentkezéseik mellőzöttként jelennek meg, értesítés nélkül.",
           "allowed_addons": "Bővítmények, amelyek kikapcsolt védett móddal futhatnak (például egy SSH-terminál): továbbra is listázva, de már nem probléma.",
+          "ignored_clear": "fájl:kulcs formában (a Biztonság lap Figyelmen kívül gombja ad hozzá): továbbra is listázva, de már nem probléma.",
           "track_bans": "A Home Assistant által tiltott címek (ip_bans.yaml): a Bejelentkezésekben listázva és 24 órán át problémának számítva. Ki: a tiltások nincsenek sem rögzítve, sem megjelenítve.",
           "outbound": "A gazdagépek, amelyekhez a Home Assistant Core kapcsolódik, integrációnként; az új jelölve van. Ki: semmi sincs elfogva, nincs költség.",
           "certificate_days": "Az ennyi napon belül lejáró tanúsítványt figyelni kell; lejárt állapotban probléma."
@@ -2035,7 +2037,7 @@
         "sc_config": "Konfiguráció",
         "sc_in_clear": "Nyílt szöveges hitelesítő adat",
         "sc_line": "{n}. sor",
-        "sc_config_note": "Az értékek soha nem jelennek meg: csak a fájl, a sor és a kulcs. Helyezze át őket a secrets.yaml-ba.",
+        "sc_config_note": "Az értékek soha nem jelennek meg: csak a fájl, a sor és a kulcs. Helyezd át őket a secrets.yaml-ba, vagy hagyd figyelmen kívül azt, ami nem hitelesítő adat.",
         "sc_config_none": "Nincs nyílt szöveges hitelesítő adat a YAML-fájlokban.",
         "sc_n_refused": "{n} elutasított bejelentkezés",
         "sc_n_points": "{n} ellenőrizendő pont",
@@ -2581,7 +2583,9 @@
         "hs_n_devices_one": "1 eszköz",
         "hs_if_down_one": "Ha kiesik: 1 eszköz kapcsolódik rajta át ({names}), és {uses} automatizálás, szkript vagy irányítópult használja.",
         "hs_confirm_area": "{name} (az entitásai alapján)",
-        "st_group_score": "Csoport pontszáma: {n} / 100"
+        "st_group_score": "Csoport pontszáma: {n} / 100",
+        "sc_backup_copy": "Biztonsági másolat",
+        "sc_backup_hint": "az alkalmazás által írt másolat a régi beállításokról: ellenőrzés után töröld"
       }
     },
     "battery_type": {

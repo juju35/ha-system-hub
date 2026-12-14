@@ -43,6 +43,7 @@ def test_internet_addresses() -> None:
         "token_unused_days": 90,
         "ignored_ips": [],
         "allowed_addons": [],
+        "ignored_clear": [],
         "outbound": False,
         "track_bans": True,
         "certificate_days": 30,
@@ -162,8 +163,20 @@ def test_credentials_in_clear(tmp_path) -> None:
     (tmp_path / ".storage").mkdir()
     (tmp_path / ".storage" / "x.yaml").write_text("password: x\n", encoding="utf-8")
     assert scan_config(str(tmp_path)) == [
-        {"file": "configuration.yaml", "line": 2, "key": "password"},
-        {"file": "packages/meteo.yaml", "line": 2, "key": "api_key"},
+        {
+            "file": "configuration.yaml",
+            "line": 2,
+            "key": "password",
+            "id": "configuration.yaml:password",
+            "backup": False,
+        },
+        {
+            "file": "packages/meteo.yaml",
+            "line": 2,
+            "key": "api_key",
+            "id": "packages/meteo.yaml:api_key",
+            "backup": False,
+        },
     ]
 
 
@@ -175,6 +188,19 @@ def test_credentials_zigbee2mqtt_secret_file(tmp_path) -> None:
         "mqtt:\n  password: '!secret.yaml mqtt_password'\n  user: '!secret mqtt_user'\n", encoding="utf-8"
     )
     assert scan_config(str(tmp_path)) == []
+    # The copy it wrote when it migrated its settings keeps the old password in clear: listed, marked as a backup
+    (tmp_path / "zigbee2mqtt" / "configuration_backup_v3.yaml").write_text(
+        "mqtt:\n  password: hunter2\n", encoding="utf-8"
+    )
+    assert scan_config(str(tmp_path)) == [
+        {
+            "file": "zigbee2mqtt/configuration_backup_v3.yaml",
+            "line": 2,
+            "key": "password",
+            "id": "zigbee2mqtt/configuration_backup_v3.yaml:password",
+            "backup": True,
+        }
+    ]
 
 
 def test_credentials_skipped_folders_not_walked(tmp_path, monkeypatch) -> None:
@@ -194,7 +220,7 @@ def test_credentials_skipped_folders_not_walked(tmp_path, monkeypatch) -> None:
             yield folder, dirs, names
 
     monkeypatch.setattr(os, "walk", walk)
-    assert scan_config(str(tmp_path)) == [{"file": "packages/sub/x.yaml", "line": 1, "key": "password"}]
+    assert [c["file"] for c in scan_config(str(tmp_path))] == ["packages/sub/x.yaml"]
     assert sorted(walked) == [".", "packages", "packages/sub"]
 
 
@@ -219,6 +245,7 @@ async def test_settings_step(hass: HomeAssistant) -> None:
         "token_unused_days": 30,
         "ignored_ips": ["1.2.3.4"],
         "allowed_addons": ["a0d7b954_ssh"],
+        "ignored_clear": [],
         "outbound": False,
         "track_bans": True,
         "certificate_days": 30,
@@ -255,6 +282,31 @@ async def test_addons_allowed_unprotected(hass: HomeAssistant, hass_ws_client) -
         assert rows["ssh"]["allowed"] and not rows["mqtt"]["allowed"]
         await client.send_json({"id": 4, "type": "system_hub/security_allow_addon", "slug": "ssh", "allow": False})
         assert (await client.receive_json())["result"] == {"allowed": []}
+
+
+async def test_credentials_in_clear_ignored(hass: HomeAssistant, hass_ws_client) -> None:
+    """A credential the scan can't tell is not one is ignored from the panel: still listed, flagged, not counted."""
+    entry = await _setup(hass)
+    found = [
+        {"file": "zigbee2mqtt/configuration.yaml", "line": 3, "key": "password", "id": "z:password", "backup": False}
+    ]
+    client = await hass_ws_client(hass)
+    with (
+        patch("custom_components.system_hub.security._addons", AsyncMock(return_value=[])),
+        patch("custom_components.system_hub.security.scan_config", return_value=found),
+    ):
+        await client.send_json({"id": 1, "type": "system_hub/security", "force": True})
+        assert [c["ignored"] for c in (await client.receive_json())["result"]["config"]] == [False]
+        await client.send_json({"id": 2, "type": "system_hub/security_ignore_clear", "item": "z:password"})
+        assert (await client.receive_json())["result"] == {"ignored": ["z:password"]}
+        await hass.async_block_till_done()
+        assert entry.options["security"]["ignored_clear"] == ["z:password"]
+        await client.send_json({"id": 3, "type": "system_hub/security"})
+        assert [c["ignored"] for c in (await client.receive_json())["result"]["config"]] == [True]
+        await client.send_json(
+            {"id": 4, "type": "system_hub/security_ignore_clear", "item": "z:password", "ignore": False}
+        )
+        assert (await client.receive_json())["result"] == {"ignored": []}
 
 
 async def test_settings_offer_the_installed_addons(hass: HomeAssistant) -> None:

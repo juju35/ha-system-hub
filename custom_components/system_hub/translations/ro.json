@@ -170,6 +170,7 @@
           "token_unused_days": "Token nefolosit după",
           "ignored_ips": "Adrese ignorate",
           "allowed_addons": "Suplimente permise neprotejate",
+          "ignored_clear": "Credențiale în clar ignorate",
           "track_bans": "Urmărește blocările IP",
           "outbound": "Urmărește conexiunile de ieșire",
           "certificate_days": "Avertizare certificat"
@@ -180,6 +181,7 @@
           "token_unused_days": "Un token de lungă durată nefolosit de atâtea zile este semnalat.",
           "ignored_ips": "Autentificările lor refuzate sunt marcate ignorate și nu sunt notificate niciodată.",
           "allowed_addons": "Suplimente care pot rula cu modul protejat dezactivat (un terminal SSH, de exemplu): tot listate, nu mai sunt o problemă.",
+          "ignored_clear": "Ca fișier:cheie (Ignoră în fila Securitate adaugă una): rămân listate, nu mai sunt o problemă.",
           "track_bans": "Adresele blocate de Home Assistant (ip_bans.yaml): listate în Autentificări și considerate problemă timp de 24 h. Dezactivat: blocările nu sunt nici înregistrate, nici afișate.",
           "outbound": "Gazdele pe care le contactează Home Assistant Core, pe integrare; una nouă este semnalată. Dezactivat: nimic nu este interceptat, niciun cost.",
           "certificate_days": "Un certificat care expiră în atâtea zile e de urmărit; expirat, este o problemă."
@@ -2035,7 +2037,7 @@
         "sc_config": "Configurație",
         "sc_in_clear": "Credențial în clar",
         "sc_line": "linia {n}",
-        "sc_config_note": "Valorile nu sunt afișate niciodată: doar fișierul, linia și cheia. Mutați-le în secrets.yaml.",
+        "sc_config_note": "Valorile nu sunt afișate niciodată: doar fișierul, linia și cheia. Mută-le în secrets.yaml sau ignoră-o pe cea care nu e o credențială.",
         "sc_config_none": "Niciun credențial în clar în fișierele YAML.",
         "sc_n_refused": "{n} autentificări refuzate",
         "sc_n_points": "{n} puncte de verificat",
@@ -2581,7 +2583,9 @@
         "hs_n_devices_one": "1 dispozitiv",
         "hs_if_down_one": "Dacă cade: 1 dispozitiv se conectează prin el ({names}), iar {uses} automatizări, scripturi sau panouri îl folosesc.",
         "hs_confirm_area": "{name} (după entitățile sale)",
-        "st_group_score": "Scorul grupului: {n} / 100"
+        "st_group_score": "Scorul grupului: {n} / 100",
+        "sc_backup_copy": "Copie de rezervă",
+        "sc_backup_hint": "o copie a vechilor setări scrisă de aplicație: șterge-o după verificare"
       }
     },
     "battery_type": {

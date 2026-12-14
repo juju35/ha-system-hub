@@ -17,6 +17,7 @@ export default {
   refused_sub: 'Internet · ×{n} · {d}',
   banned: 'Udelukket',
   banned_sub: 'Udelukket {d}',
+  ack: 'Kvittér',
   addon_sub: 'Tilføjelse · beskyttet tilstand slået fra',
   unprotected: 'Ikke beskyttet',
   no_mfa_sub: 'Administrator uden 2FA',
