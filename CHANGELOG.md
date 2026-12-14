@@ -3,7 +3,7 @@
 ## 3.37.1 - 2026-12-14
 
 ### Performance
-- One state-change listener shared by the modules, filtered by domain before Home Assistant creates any job: the Marketplace no longer wakes on every state change of the house to look for an `update.` entity, and Batteries and the Marketplace share it.
+- One state-change listener shared by the modules, filtered by domain in the bus: the Marketplace no longer runs on every state change of the house to look for an `update.` entity, only on `update.*` ones (Batteries, on sensors, cost the same as before).
 
 ## 3.37.0 - 2026-12-14
 

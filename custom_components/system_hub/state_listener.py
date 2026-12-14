@@ -1,4 +1,4 @@
-"""One state_changed listener for every module, filtered by domain before Home Assistant creates any job.
+"""One state_changed listener for every module, filtered by domain in the bus.
 
 A module subscribes with the domains it cares about and a callback; the bus listener is registered with the first
 subscriber and removed with the last. Its `event_filter` runs inline in the bus for every state change and only
