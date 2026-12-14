@@ -368,7 +368,7 @@ async def resource_remove(hass: HomeAssistant, call: ServiceCall) -> None:
     wanted = set(call.data["resource"])
     found = [i for i in resources.async_items() if i.get("id") in wanted or i.get("url") in wanted]
     if missing := wanted - {i["id"] for i in found} - {i["url"] for i in found}:
-        raise unknown("resource", sorted(missing)[0])
+        raise unknown("resource", min(missing))
     for item in found:
         await resources.async_delete_item(item["id"])
 
