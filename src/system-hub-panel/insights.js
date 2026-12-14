@@ -340,6 +340,42 @@ export var SH_INSIGHTS_METHODS = {
     return `<div class="tiles">${tiles.join('')}</div>${actions}${supervisor}${hostCard}${this._haDialog()}`;
   },
 
+  // ── Configuration (Reliability group) ──
+  // What Home Assistant could not load or set up: automations and scripts with their error, integrations to sign in
+  // again, retrying, failed or not loaded; Reload for those a reload may fix
+  _configHealth() {
+    var c = this._state.configuration;
+    if (!c) return `<ha-card class="note">${this._spinner(this._t('loading'))}</ha-card>`;
+    var count = (problem) => c.integrations.filter((i) => i.problem === problem).length;
+    var tiles = [
+      this._tile('mdi:robot-off-outline', `<b>${c.automations.length}</b>`, this._t('ch_automations'), c.automations.length ? 'bad' : 'good'),
+      this._tile('mdi:script-text-outline', `<b>${c.scripts.length}</b>`, this._t('ch_scripts'), c.scripts.length ? 'bad' : 'good'),
+      this._tile('mdi:account-key-outline', `<b>${count('reauth')}</b>`, this._t('ch_reauth'), count('reauth') ? 'bad' : 'good'),
+      this._tile('mdi:refresh-circle', `<b>${count('retrying')}</b>`, this._t('ch_retrying'), count('retrying') ? 'warn' : 'good'),
+      this._tile('mdi:alert-circle-outline', `<b>${count('setup_error') + count('not_loaded') + count('migration_error') + count('failed_unload')}</b>`, this._t('ch_failed'), count('setup_error') + count('not_loaded') ? 'bad' : count('migration_error') + count('failed_unload') ? 'warn' : 'good'),
+    ];
+    var edit = (a) => this._inLink(a.edit, 'mdi:pencil-outline', this._t('rf_edit'));
+    var loaded = [...c.automations.map((a) => ['automation', a]), ...c.scripts.map((a) => ['script', a])]
+      .map(([kind, a]) => this._inRow(kind === 'automation' ? 'mdi:robot-off-outline' : 'mdi:script-text-outline', shEsc(a.name), `${shEsc(this._t(kind === 'automation' ? 'rf_kind1_automation' : 'rf_kind1_script'))} · <code>${shEsc(a.error)}</code>`, 'bad', this._inPill(this._t('ch_pill_not_loaded'), 'bad') + edit(a)))
+      .join('');
+    var tones = { reauth: 'bad', setup_error: 'bad', not_loaded: 'bad', migration_error: 'warn', failed_unload: 'warn', retrying: 'warn' };
+    var icons = { reauth: 'mdi:account-key-outline', retrying: 'mdi:refresh-circle', not_loaded: 'mdi:puzzle-remove-outline' };
+    var integrations = c.integrations
+      .map((i) => {
+        var page = `/config/integrations/integration/${encodeURIComponent(i.domain)}`;
+        var open = this._inLink(page, 'mdi:open-in-new', this._t(i.problem === 'reauth' ? 'ch_reauth_do' : 'ch_open'));
+        var reload = ['retrying', 'setup_error', 'failed_unload'].includes(i.problem) ? this._button('ch_reload', 'mdi:reload', this._t('ch_reload'), { quiet: true, data: { entry: i.entry_id }, busy: this._busy[`ch_reload:${i.entry_id}`] }) : '';
+        var sub = [this._integrationName(i.domain), this._t(`ch_problem_${i.problem}`), i.reason].filter(Boolean).join(' · ');
+        return this._inRow(icons[i.problem] || 'mdi:puzzle-outline', shEsc(i.title || this._integrationName(i.domain)), shEsc(sub), tones[i.problem], this._inPill(this._t(`ch_pill_${i.problem}`), tones[i.problem]) + reload + open);
+      })
+      .join('');
+    var cards = [];
+    if (loaded) cards.push(this._scList('mdi:file-alert-outline', this._t('ch_not_loaded_title'), String(c.automations.length + c.scripts.length), loaded));
+    if (integrations) cards.push(this._scList('mdi:puzzle-outline', this._t('ch_integrations_title'), String(c.integrations.length), integrations, shEsc(this._t('ch_note'))));
+    var none = cards.length ? '' : `<ha-card class="list">${this._inRow('mdi:check-circle-outline', '', shEsc(this._t('ch_none')))}</ha-card>`;
+    return `<div class="tiles">${tiles.join('')}</div><div class="actions">${this._message('ch')}</div>${cards.join('')}${none}`;
+  },
+
   // ── Orphaned statistics (Database tab) ──
   // The recorder's statistics kept for nothing (entity gone, or no longer measured): ticked, removed after asking
   _osCard() {
@@ -781,6 +817,8 @@ export var SH_INSIGHTS_METHODS = {
       case 'rf_view':
         this._rfView = data.view;
         return this._render();
+      case 'ch_reload':
+        return call(`ch_reload:${data.entry}`, { domain: 'homeassistant', service: 'reload_config_entry', data: { entry_id: data.entry } }, () => this._load());
       case 'hh_scan':
         return call('hh_scan', { type: 'system_hub/host' }, () => this._load());
       case 'hh_apply':

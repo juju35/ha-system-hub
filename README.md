@@ -52,6 +52,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
   - **Logs**: the log grouped by integration, only frequent errors counted as a problem
   - **Sentinel**: reloads the integrations whose entities are all unavailable, and power cycles hung devices through their smart plug
   - **Automations**: automations that haven't run for a while, and failed automations and unavailable entities as reported by [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) when installed
+  - **Configuration**: the automations and scripts Home Assistant could not load, with their error, and the integrations to sign in again, retrying, failed or not loaded
 - **Maintenance** group
   - **Updates**: every update in one place — Core, Supervisor, OS, add-ons, firmware and Marketplace repositories — with **Update all**, a server-side Marketplace check and the **breaking changes** of a Home Assistant release that concern your integrations
   - **Backups**: last and next backup, each location, the last 30 days, **Back up now**
@@ -494,6 +495,20 @@ With [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor)
 | Ignored entities | Entity ids or patterns with `*` and `?` (`automation.test_*`), case-insensitive |
 | Inactive after | 60 days by default: an automation that hasn't run for this long is listed |
 | Inactive automations ignored | Never listed as inactive (a seasonal automation); **Ignore** in the tab adds one |
+
+### Configuration
+
+A tab of the Reliability group, nothing to turn on: what Home Assistant could not load or set up, read from what it keeps in memory.
+
+| Listed | When | Button |
+|---|---|---|
+| Automation, script | its configuration is invalid (Home Assistant keeps it unavailable): the validation error | **Edit** |
+| Sign-in expired | a reauthentication waits | **Sign in again** |
+| Retrying | not ready yet, Home Assistant keeps retrying (its last error) | **Reload** |
+| Failed | failed to set up, to migrate its settings or to unload | **Reload** (setup, unload) |
+| Not loaded | set up but not loaded once Home Assistant runs: its code is missing or failed to load | **Open** |
+
+An automation or script not loaded, a sign-in expired, a failed or not loaded integration need action on the Status tab; the others are to watch. The Sentinel still reloads the integrations whose entities are all unavailable.
 
 ### Updates
 
