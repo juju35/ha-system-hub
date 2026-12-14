@@ -170,6 +170,7 @@
           "token_unused_days": "Token oanvänd efter",
           "ignored_ips": "Ignorerade adresser",
           "allowed_addons": "Tillägg tillåtna utan skydd",
+          "ignored_clear": "Ignorerade inloggningsuppgifter i klartext",
           "track_bans": "Följ IP-spärrar",
           "outbound": "Spåra utgående anslutningar",
           "certificate_days": "Certifikatvarning"
@@ -180,6 +181,7 @@
           "token_unused_days": "En långlivad token som inte använts på så många dagar markeras.",
           "ignored_ips": "Deras nekade inloggningar markeras som ignorerade och aviseras aldrig.",
           "allowed_addons": "Tillägg som får köras utan skyddat läge (till exempel en SSH-terminal): listas fortfarande, men är inte längre ett problem.",
+          "ignored_clear": "Som fil:nyckel (Ignorera på fliken Säkerhet lägger till en): fortfarande listade, inte längre ett problem.",
           "track_bans": "Adresser spärrade av Home Assistant (ip_bans.yaml): listas under Inloggningar och räknas som ett problem i 24 h. Av: spärrar varken registreras eller visas.",
           "outbound": "Värdarna som Home Assistant Core kontaktar, per integration; en ny flaggas. Av: ingenting fångas upp, ingen kostnad.",
           "certificate_days": "Ett certifikat som går ut inom så många dagar ska bevakas; utgånget är det ett problem."
@@ -2035,7 +2037,7 @@
         "sc_config": "Konfiguration",
         "sc_in_clear": "Inloggningsuppgift i klartext",
         "sc_line": "rad {n}",
-        "sc_config_note": "Värdena visas aldrig: bara filen, raden och nyckeln. Flytta dem till secrets.yaml.",
+        "sc_config_note": "Värden visas aldrig: bara filen, raden och nyckeln. Flytta dem till secrets.yaml, eller ignorera en som inte är en inloggningsuppgift.",
         "sc_config_none": "Inga inloggningsuppgifter i klartext i YAML-filerna.",
         "sc_n_refused": "{n} nekade inloggningar",
         "sc_n_points": "{n} punkter att granska",
@@ -2590,7 +2592,9 @@
         "hs_problem_hub_one": "Fungerar. 1 enhet ansluts via den.",
         "hs_problem_ok": "Fungerar: inget att rapportera.",
         "hs_more_entities": "+{n} fler på enhetssidan",
-        "st_group_score": "Gruppens poäng: {n} / 100"
+        "st_group_score": "Gruppens poäng: {n} / 100",
+        "sc_backup_copy": "Säkerhetskopia",
+        "sc_backup_hint": "en kopia av de gamla inställningarna som programmet skrev: radera den efter kontroll"
       }
     },
     "battery_type": {

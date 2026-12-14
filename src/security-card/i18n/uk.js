@@ -19,6 +19,7 @@ export default {
   refused_sub: 'Інтернет · ×{n} · {d}',
   banned: 'Заблоковано',
   banned_sub: 'Заблоковано {d}',
+  ack: 'Прийняти до відома',
   addon_sub: 'Доповнення · захищений режим вимкнено',
   unprotected: 'Не захищено',
   no_mfa_sub: 'Адміністратор без 2FA',

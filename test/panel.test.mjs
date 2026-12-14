@@ -3170,3 +3170,33 @@ test('house: the plan by floor and room, a floor zoomed, the list of what to wat
   assert.match(html, /2 entities/);
   assert.match(html, /href="\/config\/devices\/device\/a"/);
 });
+
+test('security: a ban acknowledged with a labelled button, a credential in clear ignored or marked as a backup copy', () => {
+  const p = panel({ loaded: true, modules: ['security'], tabs: ['security'], security: true }, 'security_system');
+  p._render = () => {};
+  const now = Date.now() / 1000;
+  p._sc = {
+    at: Date.now(),
+    data: {
+      refused: [],
+      bans: [{ ip: '203.0.113.9', at: now - 600, internet: true, acked: false }],
+      users: [],
+      tokens: [],
+      addons: [],
+      exposure: { ip_ban: true, login_threshold: 5 },
+      config: [
+        { file: 'zigbee2mqtt/configuration.yaml', line: 3, key: 'password', id: 'zigbee2mqtt/configuration.yaml:password', backup: false, ignored: true },
+        { file: 'zigbee2mqtt/configuration_backup_v3.yaml', line: 4, key: 'password', id: 'zigbee2mqtt/configuration_backup_v3.yaml:password', backup: true, ignored: false },
+      ],
+      scanned_at: now,
+    },
+  };
+  // Only the one not ignored counts
+  assert.equal(p._scSummary().clear.length, 1);
+  let html = p._content();
+  assert.match(html, /configuration_backup_v3\.yaml[\s\S]*?a copy the application wrote[\s\S]*?Backup copy/);
+  assert.match(html, /data-action="sc_clear_ignore" data-ip="zigbee2mqtt\/configuration\.yaml:password" data-ignore="false"/);
+  p._tab = 'security';
+  html = p._content();
+  assert.match(html, /<button class="act quiet" data-action="sc_ack" data-ip="203\.0\.113\.9" data-ack="true"[^>]*>[\s\S]*?Acknowledge<\/button>/);
+});

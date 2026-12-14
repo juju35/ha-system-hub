@@ -170,6 +170,7 @@
           "token_unused_days": "Token nepoužívaný po",
           "ignored_ips": "Ignorované adresy",
           "allowed_addons": "Doplnky povolené bez ochrany",
+          "ignored_clear": "Ignorované prihlasovacie údaje v čitateľnej podobe",
           "track_bans": "Sledovať blokovania IP",
           "outbound": "Sledovať odchádzajúce pripojenia",
           "certificate_days": "Upozornenie na certifikát"
@@ -180,6 +181,7 @@
           "token_unused_days": "Dlhodobý token nepoužitý toľko dní sa označí.",
           "ignored_ips": "Ich odmietnuté prihlásenia sa označia ako ignorované a nikdy sa neoznamujú.",
           "allowed_addons": "Doplnky, ktoré môžu bežať s vypnutým chráneným režimom (napríklad terminál SSH): stále v zozname, už nie sú problém.",
+          "ignored_clear": "Ako súbor:kľúč (Ignorovať na karte Zabezpečenie pridá): stále v zozname, už nie problém.",
           "track_bans": "Adresy zablokované Home Assistantom (ip_bans.yaml): uvedené v Prihláseniach a počítané ako problém 24 h. Vypnuté: blokovania sa nezaznamenávajú ani nezobrazujú.",
           "outbound": "Hostitelia, ktorých kontaktuje Home Assistant Core, podľa integrácie; nový je označený. Vypnuté: nič sa nezachytáva, žiadne náklady.",
           "certificate_days": "Certifikát, ktorý vyprší do toľkých dní, treba sledovať; po vypršaní je to problém."
@@ -2035,7 +2037,7 @@
         "sc_config": "Konfigurácia",
         "sc_in_clear": "Prihlasovací údaj v čistom texte",
         "sc_line": "riadok {n}",
-        "sc_config_note": "Hodnoty sa nikdy nezobrazujú: len súbor, riadok a kľúč. Presuňte ich do secrets.yaml.",
+        "sc_config_note": "Hodnoty sa nikdy nezobrazujú: len súbor, riadok a kľúč. Presuňte ich do secrets.yaml alebo ignorujte ten, ktorý nie je prihlasovací údaj.",
         "sc_config_none": "Žiadne prihlasovacie údaje v čistom texte v súboroch YAML.",
         "sc_n_refused": "{n} odmietnutých prihlásení",
         "sc_n_points": "{n} bodov na kontrolu",
@@ -2590,7 +2592,9 @@
         "hs_problem_hub_one": "Funguje. Cez neho sa pripája 1 zariadenie.",
         "hs_problem_ok": "Funguje: nič na hlásenie.",
         "hs_more_entities": "+{n} ďalších na stránke zariadenia",
-        "st_group_score": "Skóre skupiny: {n} / 100"
+        "st_group_score": "Skóre skupiny: {n} / 100",
+        "sc_backup_copy": "Záložná kópia",
+        "sc_backup_hint": "kópia starých nastavení zapísaná aplikáciou: po kontrole ju vymažte"
       }
     },
     "battery_type": {

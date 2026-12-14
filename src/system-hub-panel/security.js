@@ -34,7 +34,8 @@ export var SH_SECURITY_METHODS = {
     var noMfa = (d.users || []).filter((u) => u.admin && u.active && !u.mfa);
     var admins = (d.users || []).filter((u) => u.admin && u.active);
     var unused = (d.tokens || []).filter((t) => t.unused);
-    var clear = d.config || [];
+    // A credential ignored (Ignore: a value the scan can't tell is not one) stays listed but no longer counts
+    var clear = (d.config || []).filter((c) => !c.ignored);
     var http = d.exposure?.https === false;
     // Outbound connections (when tracked): a host new for an integration, until marked as known
     var obNew = (d.outbound?.integrations || []).reduce((n, g) => n + g.new, 0);
@@ -160,8 +161,9 @@ export var SH_SECURITY_METHODS = {
     var bans = new Map((d.bans || []).map((b) => [b.ip, b]));
     var since = Date.now() / 1000 - 86400;
     // Acknowledge: on a ban or refusals that count as a problem; once acknowledged, a pill and the way back
+    // A labelled button: acknowledging a ban is what one comes here for
     var ackButton = (ip, open, acked) =>
-      open || acked ? this._scIconBtn('sc_ack', acked ? 'mdi:undo' : 'mdi:check-circle-outline', this._t(acked ? 'sc_unack' : 'sc_ack'), ip, { ack: String(!acked) }) : '';
+      open || acked ? this._button('sc_ack', acked ? 'mdi:undo' : 'mdi:check-circle-outline', this._t(acked ? 'sc_unack' : 'sc_ack'), { quiet: true, data: { ip, ack: String(!acked) }, busy: this._busy[`sc_ack:${ip}`] }) : '';
     var refused = (d.refused || [])
       .map((r) => {
         var ban = bans.get(r.ip);
@@ -260,13 +262,22 @@ export var SH_SECURITY_METHODS = {
     var flagged = d.addons ? d.addons.filter((a) => !a.protected || a.full_access || a.host_network).length : 0;
     var addonsCard = d.addons ? this._scList('mdi:puzzle-outline', this._t('sc_addons'), this._t('sc_addons_ok', { total: d.addons.length, ok: d.addons.length - flagged }), addons) : '';
 
+    // Each credential in clear: its file, line and key; a copy an application wrote of its configuration is named so
+    // (a backup keeps the old password even once the live file uses a secret); Ignore for a value the scan can't
+    // tell is not one, Unignore to count it again
     var clear = (d.config || [])
-      .map((c) => this._scRow('mdi:form-textbox-password', shEsc(this._t('sc_in_clear')), `<code>${shEsc(c.file)}</code> ${shEsc(this._t('sc_line', { n: c.line }))} · <code>${shEsc(c.key)}</code>`, 'warn', pill('!secret', 'warn')))
+      .map((c) => {
+        var id = c.id || `${c.file}:${c.key}`;
+        var end = (c.ignored ? pill(this._t('sc_ignored')) : pill('!secret', 'warn')) + (c.backup ? pill(this._t('sc_backup_copy')) : '');
+        var button = this._scIconBtn('sc_clear_ignore', c.ignored ? 'mdi:eye-outline' : 'mdi:eye-off-outline', this._t(c.ignored ? 'sc_unignore' : 'sc_ignore'), id, { ignore: String(!c.ignored) });
+        var sub = `<code>${shEsc(c.file)}</code> ${shEsc(this._t('sc_line', { n: c.line }))} · <code>${shEsc(c.key)}</code>${c.backup ? ` · ${shEsc(this._t('sc_backup_hint'))}` : ''}`;
+        return this._scRow('mdi:form-textbox-password', shEsc(this._t('sc_in_clear')), sub, c.ignored ? '' : 'warn', end + button);
+      })
       .join('');
     var configCard = this._scList(
       'mdi:file-lock-outline',
       this._t('sc_config'),
-      String((d.config || []).length),
+      String((d.config || []).filter((c) => !c.ignored).length),
       clear || this._scRow('mdi:check-circle-outline', '', shEsc(this._t('sc_config_none'))),
       clear ? shEsc(this._t('sc_config_note')) : '',
     );
@@ -417,6 +428,7 @@ export var SH_SECURITY_METHODS = {
     if (action === 'sc_scan') return this._scLoad(true, true);
     if (action === 'sc_ignore') return this._scIgnore(button.dataset.ip, button.dataset.ignore !== 'false');
     if (action === 'sc_ack') return this._scAck(button.dataset.ip, button.dataset.ack !== 'false');
+    if (action === 'sc_clear_ignore') return this._scCall(`sc_clear_ignore:${button.dataset.ip}`, { type: 'system_hub/security_ignore_clear', item: button.dataset.ip, ignore: button.dataset.ignore !== 'false' });
     if (action === 'sc_revoke_confirm') {
       this._confirm = `sc_revoke:${button.dataset.token}`;
       return this._render();

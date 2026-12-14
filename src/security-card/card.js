@@ -289,6 +289,22 @@ export class SecurityCard extends HTMLElement {
 
   _bind() {
     for (const el of this.shadowRoot.querySelectorAll('.row[data-open]')) el.addEventListener('click', () => this._open(el.dataset.open));
+    for (const el of this.shadowRoot.querySelectorAll('.ack[data-ack]')) el.addEventListener('click', () => this._ack(el.dataset.ack));
+  }
+
+  // Acknowledges an address (system_hub/security_ack): its refusals and ban until now stop counting; read again after
+  async _ack(ip) {
+    if (!this._hass?.callWS || this._acking) return;
+    this._acking = ip;
+    this._sig = null;
+    this._render();
+    try {
+      await this._hass.callWS({ type: 'system_hub/security_ack', ip, ack: true });
+    } catch (err) {
+      this._result = { ...this._result, error: err?.message || err?.code || String(err) };
+    }
+    this._acking = null;
+    await this._read();
   }
 
   _status(r, points, bad) {
@@ -319,9 +335,9 @@ export class SecurityCard extends HTMLElement {
 
   _pointRow(p) {
     if (p.kind === 'refused') {
-      return { ...p, icon: 'mdi:shield-alert-outline', name: p.ip, mono: true, sub: this._t('refused_sub', { n: p.count, d: this._ago(p.last) }), tag: p.banned ? this._t('banned') : `×${p.count}` };
+      return { ...p, ack: p.ip, icon: 'mdi:shield-alert-outline', name: p.ip, mono: true, sub: this._t('refused_sub', { n: p.count, d: this._ago(p.last) }), tag: p.banned ? this._t('banned') : `×${p.count}` };
     }
-    if (p.kind === 'ban') return { ...p, icon: 'mdi:cancel', name: p.ip, mono: true, sub: this._t('banned_sub', { d: this._ago(p.at) }), tag: this._t('banned') };
+    if (p.kind === 'ban') return { ...p, ack: p.ip, icon: 'mdi:cancel', name: p.ip, mono: true, sub: this._t('banned_sub', { d: this._ago(p.at) }), tag: this._t('banned') };
     if (p.kind === 'addon') return { ...p, icon: 'mdi:puzzle-outline', name: p.name, sub: this._t('addon_sub'), tag: this._t('unprotected') };
     if (p.kind === 'mfa') return { ...p, icon: 'mdi:account-alert-outline', name: p.name, sub: this._t('no_mfa_sub'), tag: this._t('no_mfa') };
     if (p.kind === 'host') {
@@ -337,8 +353,13 @@ export class SecurityCard extends HTMLElement {
   }
 
   // A row: a button opening the panel's Security sub-tab it belongs to.
-  _row({ tone, icon, name, sub, tag, mono, key, tab = 'security' }) {
+  _row({ tone, icon, name, sub, tag, mono, key, tab = 'security', ack }) {
     const t = scEsc(`${name} — ${sub}`);
+    // A refused address or a ban: Acknowledge beside the row (what it did until now stops counting)
+    if (ack) {
+      const label = scEsc(this._t('ack'));
+      return `<div class="rowack">${this._row({ tone, icon, name, sub, tag, mono, key, tab })}<button class="ack ${tone}" data-ack="${scEsc(ack)}" title="${label}" aria-label="${label} · ${scEsc(ack)}"${this._acking === ack ? ' disabled' : ''}><ha-icon icon="${this._acking === ack ? 'mdi:loading' : 'mdi:check'}"></ha-icon></button></div>`;
+    }
     return `<button class="row ${tone}" data-open="${scEsc(tab)}" data-focus="${scEsc(key)}" title="${t}">
             <span class="ic"><ha-icon icon="${icon}"></ha-icon></span>
             <span class="txt"><span class="name${mono ? ' mono' : ''}">${scEsc(name)}</span><span class="sub">${scEsc(sub)}</span></span>
@@ -440,6 +461,13 @@ export class SecurityCard extends HTMLElement {
       .row { --t: var(--secondary-text-color); all: unset; box-sizing: border-box; min-width: 0; cursor: pointer;
              display: flex; align-items: center; gap: 8px; padding: 5px 10px 5px 5px; border-radius: 10px;
              background: color-mix(in srgb, var(--t) 12%, var(--secondary-background-color, transparent)); }
+      .rowack { display: flex; gap: 6px; min-width: 0; } .rowack > .row { flex: 1; }
+      .ack { all: unset; box-sizing: border-box; flex: none; width: 34px; border-radius: 10px; display: grid; place-items: center; cursor: pointer;
+             color: var(--t); background: color-mix(in srgb, var(--t) 12%, var(--secondary-background-color, transparent)); }
+      .ack.bad { --t: var(--sc-alert); } .ack.warn { --t: var(--sc-warn); }
+      .ack:hover { background: color-mix(in srgb, var(--t) 22%, var(--secondary-background-color, transparent)); }
+      .ack:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+      .ack ha-icon { --mdc-icon-size: 18px; }
       .row.bad  { --t: var(--sc-alert); }
       .row.warn { --t: var(--sc-warn); }
       .row.good { --t: var(--sc-ok); }

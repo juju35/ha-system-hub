@@ -17,6 +17,7 @@ export default {
   refused_sub: 'Internets · ×{n} · {d}',
   banned: 'Bloķēts',
   banned_sub: 'Bloķēts {d}',
+  ack: 'Apstiprināt',
   addon_sub: 'Papildinājums · aizsargātais režīms izslēgts',
   unprotected: 'Nav aizsargāts',
   no_mfa_sub: 'Administrators bez 2FA',

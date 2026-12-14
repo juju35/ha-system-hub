@@ -19,6 +19,7 @@ export default {
   refused_sub: 'Internet · ×{n} · {d}',
   banned: 'Zabranjen',
   banned_sub: 'Zabranjen {d}',
+  ack: 'Potvrdi',
   addon_sub: 'Dodatak · zaštićeni režim isključen',
   unprotected: 'Nije zaštićen',
   no_mfa_sub: 'Administrator bez 2FA',

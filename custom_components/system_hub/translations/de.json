@@ -170,6 +170,7 @@
           "token_unused_days": "Token ungenutzt nach",
           "ignored_ips": "Ignorierte Adressen",
           "allowed_addons": "Ungeschützt erlaubte Add-ons",
+          "ignored_clear": "Ignorierte Klartext-Zugangsdaten",
           "track_bans": "IP-Sperren verfolgen",
           "outbound": "Ausgehende Verbindungen erfassen",
           "certificate_days": "Zertifikatswarnung"
@@ -180,6 +181,7 @@
           "token_unused_days": "Ein langlebiger Token, der so viele Tage nicht genutzt wurde, wird markiert.",
           "ignored_ips": "Ihre abgelehnten Anmeldungen werden als ignoriert markiert und nie gemeldet.",
           "allowed_addons": "Add-ons, die ohne Schutzmodus laufen dürfen (etwa ein SSH-Terminal): weiter aufgelistet, aber kein Problem mehr.",
+          "ignored_clear": "Als Datei:Schlüssel (Ignorieren im Tab Sicherheit fügt einen hinzu): weiter aufgeführt, kein Problem mehr.",
           "track_bans": "Von Home Assistant gesperrte Adressen (ip_bans.yaml): in Anmeldungen aufgeführt und 24 h lang als Problem gezählt. Aus: Sperren werden weder erfasst noch angezeigt.",
           "outbound": "Die Hosts, die Home Assistant Core kontaktiert, nach Integration; ein neuer wird gemeldet. Aus: nichts wird eingehängt, keine Kosten.",
           "certificate_days": "Ein Zertifikat, das innerhalb so vieler Tage abläuft, ist zu beobachten; abgelaufen ist es ein Problem."
@@ -2035,7 +2037,7 @@
         "sc_config": "Konfiguration",
         "sc_in_clear": "Zugangsdaten im Klartext",
         "sc_line": "Zeile {n}",
-        "sc_config_note": "Werte werden nie angezeigt: nur Datei, Zeile und Schlüssel. Verschieben Sie sie in secrets.yaml.",
+        "sc_config_note": "Werte werden nie angezeigt: nur Datei, Zeile und Schlüssel. Verschieben Sie sie in secrets.yaml oder ignorieren Sie einen Wert, der kein Zugangsdatum ist.",
         "sc_config_none": "Keine Zugangsdaten im Klartext in den YAML-Dateien.",
         "sc_n_refused": "{n} abgelehnte Anmeldungen",
         "sc_n_points": "{n} Punkte zu prüfen",
@@ -2590,7 +2592,9 @@
         "hs_problem_hub_one": "Funktioniert. 1 Gerät hängt daran.",
         "hs_problem_ok": "Funktioniert: nichts zu melden.",
         "hs_more_entities": "+{n} weitere auf der Geräteseite",
-        "st_group_score": "Gruppenwertung: {n} / 100"
+        "st_group_score": "Gruppenwertung: {n} / 100",
+        "sc_backup_copy": "Sicherungskopie",
+        "sc_backup_hint": "eine Kopie der alten Einstellungen, die die Anwendung geschrieben hat: nach Prüfung löschen"
       }
     },
     "battery_type": {

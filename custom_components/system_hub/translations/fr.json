@@ -170,6 +170,7 @@
           "token_unused_days": "Jeton inutilisé après",
           "ignored_ips": "Adresses ignorées",
           "allowed_addons": "Add-ons autorisés non protégés",
+          "ignored_clear": "Identifiants en clair ignorés",
           "track_bans": "Suivre les blocages d'IP",
           "outbound": "Suivre les connexions sortantes",
           "certificate_days": "Alerte certificat"
@@ -180,6 +181,7 @@
           "token_unused_days": "Un jeton longue durée inutilisé depuis ce nombre de jours est signalé.",
           "ignored_ips": "Leurs connexions refusées sont marquées ignorées et jamais notifiées.",
           "allowed_addons": "Add-ons qui peuvent tourner avec le mode protégé désactivé (un terminal SSH, par exemple) : toujours listés, ils ne sont plus un problème.",
+          "ignored_clear": "Sous la forme fichier:clé (Ignorer dans l’onglet Sécurité en ajoute) : toujours listés, plus un problème.",
           "track_bans": "Les adresses bannies par Home Assistant (ip_bans.yaml) : listées dans Connexions et comptées comme un problème pendant 24 h. Désactivé : les blocages ne sont ni enregistrés ni affichés.",
           "outbound": "Les hosts que Home Assistant Core contacte, par intégration ; un nouveau est signalé. Désactivé : rien n'est intercepté, aucun coût.",
           "certificate_days": "Un certificat qui expire dans ce nombre de jours est à surveiller ; expiré, c'est un problème."
@@ -2035,7 +2037,7 @@
         "sc_config": "Configuration",
         "sc_in_clear": "Identifiant en clair",
         "sc_line": "ligne {n}",
-        "sc_config_note": "Les valeurs ne sont jamais affichées : seulement le fichier, la ligne et la clé. Déplacez-les dans secrets.yaml.",
+        "sc_config_note": "Les valeurs ne sont jamais affichées : seulement le fichier, la ligne et la clé. Déplacez-les dans secrets.yaml, ou ignorez celle qui n’est pas un identifiant.",
         "sc_config_none": "Aucun identifiant en clair dans les fichiers YAML.",
         "sc_n_refused": "{n} connexions refusées",
         "sc_n_points": "{n} points à revoir",
@@ -2590,7 +2592,9 @@
         "hs_problem_hub_one": "Fonctionne. 1 appareil passe par lui.",
         "hs_problem_ok": "Fonctionne : rien à signaler.",
         "hs_more_entities": "+{n} autres dans la page de l’appareil",
-        "st_group_score": "Score du groupe : {n} / 100"
+        "st_group_score": "Score du groupe : {n} / 100",
+        "sc_backup_copy": "Copie de sauvegarde",
+        "sc_backup_hint": "une copie que l’application a faite de ses anciens réglages : supprime-la après vérification"
       }
     },
     "battery_type": {

@@ -19,6 +19,7 @@ export default {
   refused_sub: 'Internet · ×{n} · {d}',
   banned: 'Zablokována',
   banned_sub: 'Zablokována {d}',
+  ack: 'Potvrdit',
   addon_sub: 'Doplněk · chráněný režim vypnutý',
   unprotected: 'Nechráněný',
   no_mfa_sub: 'Správce bez 2FA',

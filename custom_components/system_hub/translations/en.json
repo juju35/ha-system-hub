@@ -170,6 +170,7 @@
           "token_unused_days": "Token unused after",
           "ignored_ips": "Ignored addresses",
           "allowed_addons": "Add-ons allowed unprotected",
+          "ignored_clear": "Credentials in clear ignored",
           "track_bans": "Track IP bans",
           "outbound": "Track outbound connections",
           "certificate_days": "Certificate warning"
@@ -180,6 +181,7 @@
           "token_unused_days": "A long-lived token not used for this many days is flagged.",
           "ignored_ips": "Their refused logins are flagged as ignored and never notified.",
           "allowed_addons": "Add-ons that may run with their protection mode off (an SSH terminal, say): still listed, no longer a problem.",
+          "ignored_clear": "Written as file:key (Ignore in the Security tab adds one): still listed, no longer a problem.",
           "track_bans": "The addresses banned by Home Assistant (ip_bans.yaml): listed in Logins and counted as a problem for 24 h. Off: bans are neither recorded nor shown.",
           "outbound": "The hosts Home Assistant Core contacts, by integration; a new one is flagged. Off: nothing is hooked, no cost.",
           "certificate_days": "A certificate that expires within this many days is to watch; expired, it is a problem."
@@ -2035,7 +2037,7 @@
         "sc_config": "Configuration",
         "sc_in_clear": "Credential in clear",
         "sc_line": "line {n}",
-        "sc_config_note": "Values are never shown: only the file, the line and the key. Move them to secrets.yaml.",
+        "sc_config_note": "Values are never shown: only the file, the line and the key. Move them to secrets.yaml, or Ignore one that is not a credential.",
         "sc_config_none": "No credential in clear in the YAML files.",
         "sc_n_refused": "{n} refused logins",
         "sc_n_points": "{n} points to check",
@@ -2590,7 +2592,9 @@
         "hs_problem_hub_one": "Works. 1 device connects through it.",
         "hs_problem_ok": "Works: nothing to report.",
         "hs_more_entities": "+{n} more in the device page",
-        "st_group_score": "Group score: {n} / 100"
+        "st_group_score": "Group score: {n} / 100",
+        "sc_backup_copy": "Backup copy",
+        "sc_backup_hint": "a copy the application wrote of its old settings: delete it once checked"
       }
     },
     "battery_type": {

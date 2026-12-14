@@ -203,3 +203,29 @@ test('the editor keeps the YAML minimal; every language has every English key', 
     assert.equal(missing.length, 0, `${lang} misses ${missing.join(', ')}`);
   }
 });
+
+test('a refused address or a ban acknowledged from the card; a credential ignored no longer a point', async () => {
+  const sent = [];
+  const card = new SecurityCard();
+  card.setConfig({ type: 'custom:sh-security-card' });
+  card.hass = {
+    language: 'en',
+    locale: { language: 'en' },
+    user: { id: 'a', is_admin: true },
+    callWS: async (msg) => {
+      sent.push(msg);
+      return DATA;
+    },
+  };
+  await new Promise((r) => setTimeout(r, 0));
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /<div class="rowack"><button class="row bad"[\s\S]*?185\.220\.101\.42[\s\S]*?<button class="ack bad" data-ack="185\.220\.101\.42" title="Acknowledge"/);
+  assert.match(html, /data-ack="203\.0\.113\.9"/);
+  // Only the refused addresses and the bans have it
+  assert.equal((html.match(/data-ack=/g) || []).length, 2);
+  await card._ack('203.0.113.9');
+  assert.deepEqual(sent.map((m) => m.type), ['system_hub/security', 'system_hub/security_ack', 'system_hub/security']);
+  assert.deepEqual({ ip: sent[1].ip, ack: sent[1].ack }, { ip: '203.0.113.9', ack: true });
+  const ignored = { ...DATA, config: [{ ...DATA.config[0], ignored: true }] };
+  assert.equal(scPoints(ignored, NOW).filter((p) => p.kind === 'clear').length, 0);
+});

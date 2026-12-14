@@ -17,6 +17,7 @@ export default {
   refused_sub: 'Internet · ×{n} · {d}',
   banned: 'Blocat',
   banned_sub: 'Blocat {d}',
+  ack: 'Confirmă',
   addon_sub: 'Supliment · mod protejat dezactivat',
   unprotected: 'Neprotejat',
   no_mfa_sub: 'Administrator fără 2FA',

@@ -400,7 +400,7 @@ Four sub-tabs, each with its own address:
 
 - **Logins**: the **certificates** (below), refused logins over 7 days by address (Internet or local, banned or not), with **Ignore** or **Acknowledge**; the IP ban and `ip_bans.yaml`; exposure (HTTPS, trusted proxies, IP ban, Home Assistant Cloud). Each refused login from the Internet makes a notification (once an hour per address). Bans are tracked by default; turn off **Track IP bans** to neither record nor show them (refused logins are still recorded)
 - **Accounts**: role, 2FA, last activity, sessions; long-lived tokens, the unused ones (90 days by default) flagged, **Revoke**; the **sessions** of each account (apps and browsers: what signed in, from which address, when), the inactive ones flagged, **Sign out** one, or **Sign out the others** of an account at once — never the session the panel is opened with, nor a system account's, and no token ever shown
-- **Add-ons & config**: add-ons with their protection mode off, full hardware access or host network (**Allow** one that needs it); passwords, tokens and keys written in clear in the YAML files instead of `!secret` (never the value)
+- **Add-ons & config**: add-ons with their protection mode off, full hardware access or host network (**Allow** one that needs it); passwords, tokens and keys written in clear in the YAML files instead of `!secret` (never the value); a copy an application wrote of its settings (Zigbee2MQTT's `configuration_backup_v3.yaml`, say) is marked *Backup copy*: it keeps the old password even once the live file uses a secret. **Ignore** one that is not a credential: still listed, no longer counted (`ignored_clear` in the Security settings, as `file:key`)
 - **Outbound** (off by default, **Track outbound connections**): the hosts Home Assistant contacts, grouped by integration, new hosts flagged until marked **Known**
 
 Home Assistant keeps no history of refused logins: the module records them from when it is turned on. Settings in **Settings → Security ⚙**.
@@ -1004,7 +1004,7 @@ entities:
 
 ### Security card
 
-What needs a look in the Security module, the worst first: **to fix** in red (refused logins from the Internet, unprotected add-ons), **to check** in amber (no 2FA, new hosts, unused tokens, credentials in clear, no HTTPS). Each row opens its sub-tab. Details for administrators only.
+What needs a look in the Security module, the worst first: **to fix** in red (refused logins from the Internet, bans, unprotected add-ons), **to check** in amber (no 2FA, new hosts, unused tokens, credentials in clear, no HTTPS). Each row opens its sub-tab; a refused address or a ban has **✓** beside it to acknowledge it there. Details for administrators only.
 
 | Option | Default | Description |
 |---|---|---|
