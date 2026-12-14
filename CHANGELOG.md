@@ -18,7 +18,7 @@
 ## 3.31.0 - 2026-12-14
 
 ### Features
-- **Cleanup → Leftovers**: a third view lists what stays behind once nothing uses it — dashboard resources whose file is gone or loaded twice, files of `www/` nothing names (a card folder no resource loads counts as one), blueprints no automation or script uses, custom integrations nothing sets up or that Home Assistant refuses to load, and labels, areas and floors nothing uses. Files are ticked and deleted together; every removal asks first and checks again, and files are only ever deleted under `www/` and `blueprints/`. The count shows on the Status tab as something to know.
+- **Cleanup → Leftovers**: a third view lists what stays behind once nothing uses it — dashboard resources whose file is gone or loaded twice, files of `www/` nothing names — not a dashboard, the YAML, `.storage` nor another page of `www/` (a card folder no resource loads counts as one), blueprints no automation or script uses, custom integrations nothing sets up or that Home Assistant refuses to load, and labels, areas and floors nothing uses. Files are ticked and deleted together; every removal asks first and checks again, and files are only ever deleted under `www/` and `blueprints/`. The count shows on the Status tab as something to know.
 
 ## 3.30.0 - 2026-12-14
 
