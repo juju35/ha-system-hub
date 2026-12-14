@@ -2576,7 +2576,11 @@
         "hs_view_list": "Λίστα",
         "hs_search": "Αναζήτηση συσκευής, χώρου…",
         "hs_whole_house": "Όλο το σπίτι · {n}",
-        "au_n_entities_one": "1 οντότητα"
+        "au_n_entities_one": "1 οντότητα",
+        "hs_n_entities_one": "1 οντότητα",
+        "hs_n_devices_one": "1 συσκευή",
+        "hs_if_down_one": "Αν πέσει: 1 συσκευή συνδέεται μέσω αυτής ({names}) και {uses} αυτοματισμοί, σενάρια ή πίνακες τη χρησιμοποιούν.",
+        "hs_confirm_area": "{name} (από τις οντότητές της)"
       }
     },
     "battery_type": {

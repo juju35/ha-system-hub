@@ -2576,7 +2576,11 @@
         "hs_view_list": "Listă",
         "hs_search": "Caută un dispozitiv, o zonă…",
         "hs_whole_house": "Toată casa · {n}",
-        "au_n_entities_one": "1 entitate"
+        "au_n_entities_one": "1 entitate",
+        "hs_n_entities_one": "1 entitate",
+        "hs_n_devices_one": "1 dispozitiv",
+        "hs_if_down_one": "Dacă cade: 1 dispozitiv se conectează prin el ({names}), iar {uses} automatizări, scripturi sau panouri îl folosesc.",
+        "hs_confirm_area": "{name} (după entitățile sale)"
       }
     },
     "battery_type": {

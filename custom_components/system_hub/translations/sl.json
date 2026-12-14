@@ -2576,7 +2576,11 @@
         "hs_view_list": "Seznam",
         "hs_search": "Išči napravo, prostor…",
         "hs_whole_house": "Vsa hiša · {n}",
-        "au_n_entities_one": "1 entiteta"
+        "au_n_entities_one": "1 entiteta",
+        "hs_n_entities_one": "1 entiteta",
+        "hs_n_devices_one": "1 naprava",
+        "hs_if_down_one": "Če izpade: prek nje se poveže 1 naprava ({names}), uporablja pa jo {uses} avtomatizacij, skript ali nadzornih plošč.",
+        "hs_confirm_area": "{name} (po njenih entitetah)"
       }
     },
     "battery_type": {

@@ -2576,7 +2576,11 @@
         "hs_view_list": "Листа",
         "hs_search": "Тражи уређај, просторију…",
         "hs_whole_house": "Цела кућа · {n}",
-        "au_n_entities_one": "1 ентитет"
+        "au_n_entities_one": "1 ентитет",
+        "hs_n_entities_one": "1 ентитет",
+        "hs_n_devices_one": "1 уређај",
+        "hs_if_down_one": "Ако откаже: 1 уређај иде преко њега ({names}), а {uses} аутоматизација, скрипти или контролних табли га користи.",
+        "hs_confirm_area": "{name} (према његовим ентитетима)"
       }
     },
     "battery_type": {

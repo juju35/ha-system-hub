@@ -2576,7 +2576,11 @@
         "hs_view_list": "Lijst",
         "hs_search": "Zoek een apparaat, een ruimte…",
         "hs_whole_house": "Heel het huis · {n}",
-        "au_n_entities_one": "1 entiteit"
+        "au_n_entities_one": "1 entiteit",
+        "hs_n_entities_one": "1 entiteit",
+        "hs_n_devices_one": "1 apparaat",
+        "hs_if_down_one": "Valt het uit: 1 apparaat verbindt erdoor ({names}) en {uses} automatiseringen, scripts of dashboards gebruiken het.",
+        "hs_confirm_area": "{name} (volgens zijn entiteiten)"
       }
     },
     "battery_type": {

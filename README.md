@@ -855,7 +855,7 @@ Events: `system_hub_orphans_removed` (`entities`) and `system_hub_orphans_device
 A tab of the Devices group, nothing to turn on: the home drawn floor by floor, room by room, each device a round mark by what it is (read from its entities) and how it does — **unreachable** (dashed, a cross: every entity unavailable), **battery low** (a dot: 20 % or less), **hub** (double ring: other devices connect through it), **disabled** (dotted). Read from the floors, areas, devices and states when the tab is shown, kept a minute.
 
 - **Plan**: the floors under a roof, top floor first, each room with its first problem in words; the areas on no floor drawn outside; the devices with no area in a dashed band. Pick a floor (or its chip) to zoom in: its devices get their names. With no floor, the areas are drawn side by side.
-- **List**: what to watch (**To watch only**, on by default) grouped by floor › room, each row with its state in words and what it connects through; a device with no area is put away in one from its row (**Put away**).
+- **List**: what to watch (**To watch only**, on by default) grouped by floor › room, each row with its state in words and what it connects through; a device with no area is put away in one from its row (**Put away**). A device with no area of its own whose entities are all in one area is drawn there, and listed with **Put away** too, that area first, to set it on the device.
 - A device picked shows **How it connects** (its chain of hubs up to the first one), **Used by** (automations, scripts, scenes and dashboards — naming the device, through its entities, or through its area) and, for a hub, **If it goes down**: the devices that connect through it and how many things use them.
 
 | View | Light | Dark |

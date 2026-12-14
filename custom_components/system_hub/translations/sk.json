@@ -2576,7 +2576,11 @@
         "hs_view_list": "Zoznam",
         "hs_search": "Hľadať zariadenie, oblasť…",
         "hs_whole_house": "Celý dom · {n}",
-        "au_n_entities_one": "1 entita"
+        "au_n_entities_one": "1 entita",
+        "hs_n_entities_one": "1 entita",
+        "hs_n_devices_one": "1 zariadenie",
+        "hs_if_down_one": "Ak vypadne: cez neho sa pripája 1 zariadenie ({names}) a používa ho {uses} automatizácií, skriptov alebo panelov.",
+        "hs_confirm_area": "{name} (podľa jeho entít)"
       }
     },
     "battery_type": {

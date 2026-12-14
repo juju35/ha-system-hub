@@ -2576,7 +2576,11 @@
         "hs_view_list": "List",
         "hs_search": "Search a device, an area…",
         "hs_whole_house": "Whole house · {n}",
-        "au_n_entities_one": "1 entity"
+        "au_n_entities_one": "1 entity",
+        "hs_n_entities_one": "1 entity",
+        "hs_n_devices_one": "1 device",
+        "hs_if_down_one": "If it goes down: 1 device connects through it ({names}), and {uses} automations, scripts or dashboards use it.",
+        "hs_confirm_area": "{name} (from its entities)"
       }
     },
     "battery_type": {

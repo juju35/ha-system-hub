@@ -2576,7 +2576,11 @@
         "hs_view_list": "Lista",
         "hs_search": "Procurar um dispositivo, uma divisão…",
         "hs_whole_house": "Casa toda · {n}",
-        "au_n_entities_one": "1 entidade"
+        "au_n_entities_one": "1 entidade",
+        "hs_n_entities_one": "1 entidade",
+        "hs_n_devices_one": "1 dispositivo",
+        "hs_if_down_one": "Se falhar: 1 dispositivo liga-se através dele ({names}) e {uses} automações, scripts ou painéis usam-no.",
+        "hs_confirm_area": "{name} (pelas suas entidades)"
       }
     },
     "battery_type": {

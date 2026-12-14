@@ -2576,7 +2576,11 @@
         "hs_view_list": "Список",
         "hs_search": "Пошук пристрою, приміщення…",
         "hs_whole_house": "Увесь дім · {n}",
-        "au_n_entities_one": "1 сутність"
+        "au_n_entities_one": "1 сутність",
+        "hs_n_entities_one": "1 сутність",
+        "hs_n_devices_one": "1 пристрій",
+        "hs_if_down_one": "Якщо він вийде з ладу: через нього підключено 1 пристрій ({names}), його використовують автоматизації, скрипти чи панелі: {uses}.",
+        "hs_confirm_area": "{name} (за його сутностями)"
       }
     },
     "battery_type": {

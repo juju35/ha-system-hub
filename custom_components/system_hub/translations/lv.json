@@ -2576,7 +2576,11 @@
         "hs_view_list": "Saraksts",
         "hs_search": "Meklēt ierīci, telpu…",
         "hs_whole_house": "Visa māja · {n}",
-        "au_n_entities_one": "1 vienība"
+        "au_n_entities_one": "1 vienība",
+        "hs_n_entities_one": "1 vienība",
+        "hs_n_devices_one": "1 ierīce",
+        "hs_if_down_one": "Ja tā izkrīt: caur to savienota 1 ierīce ({names}), un to izmanto {uses} automatizācijas, skripti vai paneļi.",
+        "hs_confirm_area": "{name} (pēc tās vienībām)"
       }
     },
     "battery_type": {

@@ -2576,7 +2576,11 @@
         "hs_view_list": "Список",
         "hs_search": "Поиск устройства, помещения…",
         "hs_whole_house": "Весь дом · {n}",
-        "au_n_entities_one": "1 объект"
+        "au_n_entities_one": "1 объект",
+        "hs_n_entities_one": "1 объект",
+        "hs_n_devices_one": "1 устройство",
+        "hs_if_down_one": "Если оно выйдет из строя: через него подключено 1 устройство ({names}), его используют автоматизации, скрипты или панели: {uses}.",
+        "hs_confirm_area": "{name} (по его объектам)"
       }
     },
     "battery_type": {

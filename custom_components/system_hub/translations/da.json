@@ -2576,7 +2576,11 @@
         "hs_view_list": "Liste",
         "hs_search": "Søg efter en enhed, et område…",
         "hs_whole_house": "Hele huset · {n}",
-        "au_n_entities_one": "1 entitet"
+        "au_n_entities_one": "1 entitet",
+        "hs_n_entities_one": "1 entitet",
+        "hs_n_devices_one": "1 enhed",
+        "hs_if_down_one": "Hvis den falder ud: 1 enhed forbindes gennem den ({names}), og {uses} automatiseringer, scripts eller dashboards bruger den.",
+        "hs_confirm_area": "{name} (ud fra dens entiteter)"
       }
     },
     "battery_type": {

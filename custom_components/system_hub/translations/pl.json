@@ -2576,7 +2576,11 @@
         "hs_view_list": "Lista",
         "hs_search": "Szukaj urządzenia, obszaru…",
         "hs_whole_house": "Cały dom · {n}",
-        "au_n_entities_one": "1 encja"
+        "au_n_entities_one": "1 encja",
+        "hs_n_entities_one": "1 encja",
+        "hs_n_devices_one": "1 urządzenie",
+        "hs_if_down_one": "Gdy padnie: przez nie łączy się 1 urządzenie ({names}), a używa go {uses} automatyzacji, skryptów lub pulpitów.",
+        "hs_confirm_area": "{name} (według jego encji)"
       }
     },
     "battery_type": {
