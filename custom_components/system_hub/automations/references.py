@@ -35,7 +35,7 @@ def _texts(data: Any, key: str) -> list[str]:
 
 
 def _nested(step: dict[str, Any], action: str) -> list[list[dict[str, Any]]]:
-    """The sequences inside a choose, if, parallel or sequence step."""
+    """The sequences inside a choose, if, parallel, repeat or sequence step."""
     if action == cv.SCRIPT_ACTION_CHOOSE:
         found = [choice.get("sequence", []) for choice in step.get("choose", []) if isinstance(choice, dict)]
         return [*found, step["default"]] if "default" in step else found
@@ -45,6 +45,9 @@ def _nested(step: dict[str, Any], action: str) -> list[list[dict[str, Any]]]:
         return [s.get("sequence", []) for s in step.get("parallel", []) if isinstance(s, dict)]
     if action == cv.SCRIPT_ACTION_SEQUENCE:
         return [step.get("sequence", [])]
+    if action == cv.SCRIPT_ACTION_REPEAT:
+        repeat = step.get("repeat")
+        return [repeat.get("sequence", [])] if isinstance(repeat, dict) else []
     return []
 
 
@@ -111,9 +114,13 @@ def used_by(hass: HomeAssistant, entity_id: str) -> set[str]:
         found |= {e.entity_id for e in er.async_entries_for_device(entities, device_id) if e.domain == target_domain}
     for target_domain, area_id in areas:
         found |= {e.entity_id for e in er.async_entries_for_area(entities, area_id) if e.domain == target_domain}
+        # A device's entity is in its device's area unless it was put in an area of its own (as Home Assistant
+        # resolves an area target)
         for device in dr.async_entries_for_area(device_registry, area_id):
             found |= {
-                e.entity_id for e in er.async_entries_for_device(entities, device.id) if e.domain == target_domain
+                e.entity_id
+                for e in er.async_entries_for_device(entities, device.id)
+                if e.domain == target_domain and e.area_id in (None, area_id)
             }
     return found
 

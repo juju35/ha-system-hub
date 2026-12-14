@@ -174,7 +174,7 @@ def state(hass: HomeAssistant, options: dict[str, Any] | None = None, tracker: A
     matcher = entity_matcher(options.get(CONF_EXCLUDE_ENTITIES))
     sensors = _sensors(hass)
     # Most recent first; an item without a time goes last.
-    all_failures = [item for item in tracker.failures.values() if item.get("entity_id")]
+    all_failures = [item for item in tracker.failed_automations().values() if item.get("entity_id")]
     kept_failures = _kept(hass, all_failures, devices, matcher)
     all_linked = [item for item in tracker.linked.values() if item.get("entity_id")]
     kept_linked = _kept(hass, all_linked, devices, matcher)

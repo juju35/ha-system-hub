@@ -82,6 +82,23 @@ class AutomationTracker:
         self._told_linked: set[str] = set()
         self.started = False
 
+    # ----- what is shown -----
+
+    def failed_automations(self) -> dict[str, dict[str, Any]]:
+        """The failed automations, one each: the latest failure among its triggers.
+
+        The failures are followed per trigger (a success of one trigger doesn't clear another's), but the sensor, the
+        tab, the Repairs issues and the events count automations.
+        """
+        found: dict[str, dict[str, Any]] = {}
+        for info in self.failures.values():
+            if not (entity_id := info.get("entity_id")):
+                continue
+            kept = found.get(entity_id)
+            if kept is None or str(info.get("last_error_time") or "") > str(kept.get("last_error_time") or ""):
+                found[entity_id] = info
+        return found
+
     # ----- listeners -----
 
     @callback
@@ -466,8 +483,8 @@ class AutomationTracker:
         try:
             wanted: dict[str, tuple[str, dict[str, str]]] = {}
             if self.settings.repairs_failed:
-                for key, info in self.failures.items():
-                    wanted[f"{ISSUE_FAILED}:{key}"] = (ISSUE_FAILED, self._failed_placeholders(info))
+                for entity_id, info in self.failed_automations().items():
+                    wanted[f"{ISSUE_FAILED}:{entity_id}"] = (ISSUE_FAILED, self._failed_placeholders(info))
             if self.settings.repairs_linked:
                 for entity_id, info in self.linked.items():
                     wanted[f"{ISSUE_LINKED}:{entity_id}"] = (ISSUE_LINKED, self._linked_placeholders(info))
@@ -532,9 +549,10 @@ class AutomationTracker:
 
     def _fire_events(self) -> None:
         """One event when an automation is listed or cleared, when an entity is listed or comes back."""
-        current = {key: info["entity_id"] for key, info in self.failures.items()}
+        failed = self.failed_automations()
+        current = {entity_id: entity_id for entity_id in failed}
         for key in current.keys() - self._told_failed.keys():
-            info = self.failures[key]
+            info = failed[key]
             self.hass.bus.async_fire(
                 EVENT_FAILED,
                 {

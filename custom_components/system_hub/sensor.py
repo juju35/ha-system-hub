@@ -466,11 +466,11 @@ class FailedAutomationsSensor(AutomationsEntity, SensorEntity):
 
     @property
     def native_value(self) -> int:
-        return len(self.tracker.failures)
+        return len(self.tracker.failed_automations())
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"automations": list(self.tracker.failures.values())}
+        return {"automations": list(self.tracker.failed_automations().values())}
 
 
 class LinkedUnavailableSensor(AutomationsEntity, SensorEntity):
