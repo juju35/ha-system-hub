@@ -94,3 +94,19 @@ def latest_run(stored: Any) -> Any | None:
         if not getattr(trace, "not_triggered", False):
             last = trace
     return last
+
+
+def run_of(stored: Any, context_id: str | None) -> Any | None:
+    """The trace of the run started under this context (the `automation_triggered` event's), else None.
+
+    Several runs can be kept at once (a mode `parallel` or `queued`, an automation started again quickly): the run to
+    classify is the one the event told of, not the latest.
+    """
+    if stored is None or not context_id:
+        return None
+    traces = stored.all_traces() if hasattr(stored, "all_traces") else stored.values()
+    for trace in traces:
+        context = getattr(trace, "context", None)
+        if getattr(context, "id", None) == context_id:
+            return trace
+    return None

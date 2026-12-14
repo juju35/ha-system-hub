@@ -997,7 +997,7 @@ Change Home Assistant itself from an automation, a script or **Developer tools â
 | `system_hub.media_delete` | Delete files of a media folder. | `path`* |
 | `system_hub.labs_set` | Turn a Labs preview feature on or off. | `preview_feature`*, `enabled`* |
 | `system_hub.assist_preferred` | Set the assistant Assist uses by default. | `pipeline_id`* |
-Files are listed and deleted only in the folders Home Assistant may use (`allowlist_external_dirs`, plus its own configuration folder); local media are written `<media folder>/<path>`, such as `local/doorbell/*.jpg`, and never reach outside that folder. A dashboard in YAML mode, and resources in YAML mode, are changed in their file, not here. System Hub doesn't disable its own entry. A log level holds until the next restart, as with the logger's own action. `mqtt_clear_retained` needs the MQTT integration; `labs_set` needs a Home Assistant that has Labs. `media_list` answers each path as `media_delete` takes it.
+Files are listed and deleted only in the folders Home Assistant may use: `www/` and the media folders by default, plus those added to `allowlist_external_dirs`; local media are written `<media folder>/<path>`, such as `local/doorbell/*.jpg`, and never reach outside that folder. A dashboard in YAML mode, and resources in YAML mode, are changed in their file, not here. System Hub doesn't disable its own entry. A log level holds until the next restart, as with the logger's own action. `mqtt_clear_retained` needs the MQTT integration; `labs_set` needs a Home Assistant that has Labs. `media_list` answers each path as `media_delete` takes it.
 
 ### Repairs
 
@@ -1025,6 +1025,9 @@ Files are listed and deleted only in the folders Home Assistant may use (`allowl
 | `system_hub.zwave_rebuild_routes` | Rebuild the routes of Z-Wave devices, or of the whole network when none is given. | `device_id`, `entry_id` |
 | `system_hub.zwave_reinterview` | Interview Z-Wave devices again, as their Re-interview button does. | `device_id`* |
 | `system_hub.update_release_notes` | Answers the release notes of an update. | `entity_id`* |
+> [!WARNING]
+> `mqtt_clear_retained` with `#` (or a wide topic such as `homeassistant/#`) also clears the retained discovery messages of your MQTT devices: they disappear until they announce themselves again. Give the narrowest topic.
+
 An issue raised with `repair_create` belongs to System Hub, its ID starting with `user_`: `repair_remove` removes only those, while `repair_ignore` ignores any integration's issues. The logbook needs the recorder; the Z-Wave actions need the Z-Wave JS integration.
 
 `*` required.

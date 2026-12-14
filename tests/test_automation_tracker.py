@@ -77,6 +77,24 @@ def test_latest_run() -> None:
     assert runs.latest_run(Buckets()).name == "b"
 
 
+def test_run_of() -> None:
+    """The run classified is the one the event told of, not the latest (two runs kept at once)."""
+
+    class Context:
+        def __init__(self, id_: str) -> None:
+            self.id = id_
+
+    class Trace:
+        def __init__(self, name: str) -> None:
+            self.name, self.context = name, Context(f"ctx-{name}")
+
+    stored = {"1": Trace("first"), "2": Trace("second")}
+    assert runs.run_of(stored, "ctx-first").name == "first"
+    assert runs.run_of(stored, "ctx-none") is None
+    assert runs.run_of(stored, None) is None
+    assert runs.run_of(None, "ctx-first") is None
+
+
 # ----- conditional labels -----
 
 

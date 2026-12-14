@@ -260,7 +260,19 @@ async def update_release_notes(hass: HomeAssistant, call: ServiceCall) -> dict[s
     entity = component.get_entity(call.data["entity_id"]) if component is not None else None
     if entity is None:
         raise unknown("entity", call.data["entity_id"])
-    notes = await entity.async_release_notes()
+    from homeassistant.components.update import UpdateEntityFeature
+
+    # An update that has no release notes of its own answers none, not an error
+    if not entity.supported_features & UpdateEntityFeature.RELEASE_NOTES:
+        return {"release_notes": None, "release_url": entity.release_url}
+    try:
+        notes = await entity.async_release_notes()
+    except NotImplementedError:
+        notes = None
+    except HomeAssistantError:
+        raise
+    except Exception as err:  # the integration's own errors while fetching them
+        raise refused(err) from err
     return {"release_notes": notes, "release_url": entity.release_url}
 
 

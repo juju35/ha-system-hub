@@ -62,6 +62,10 @@ async def test_users_and_sessions(hass: HomeAssistant, hub, hass_admin_user) -> 
     # An inactive user is no administrator until active again: the group says it
     assert (user.name, [g.id for g in user.groups], user.is_active) == ("Visitor", ["system-admin"], False)
     await _call(hass, "user_update", {"user_id": user.id, "active": True})
+    # A read-only user stays read-only when told not to be an administrator
+    reader = await hass.auth.async_create_user("Reader", group_ids=["system-read-only"])
+    await _call(hass, "user_update", {"user_id": reader.id, "administrator": False})
+    assert [g.id for g in reader.groups] == ["system-read-only"]
     await hass.auth.async_create_refresh_token(user, "https://client.example")
     assert (await _call(hass, "user_sign_out", {"user_id": user.id}, True)) == {"ended": 1}
     await _call(hass, "user_language", {"user_id": [user.id], "language": "fr"})
@@ -136,3 +140,30 @@ async def test_unavailable(hass: HomeAssistant, hub) -> None:
     with pytest.raises(ServiceValidationError) as err:
         await _call(hass, "labs_set", {"preview_feature": "kitchen.sink", "enabled": True})
     assert err.value.translation_key == "admin_unknown_preview_feature"
+
+
+async def test_statistics_rows_checked(hass: HomeAssistant, hub) -> None:
+    for row in ({"start": "yesterday"}, {"start": "2026-01-01T00:00:00", "mean": "lots"}):
+        with pytest.raises(ServiceValidationError) as err:
+            await _call(hass, "statistics_import", {"statistic_id": "sensor.x", "has_mean": True, "statistics": [row]})
+        assert err.value.translation_key == "admin_refused"
+
+
+async def test_assist_preferred(hass: HomeAssistant, hub) -> None:
+    class Store:
+        def __init__(self) -> None:
+            self.data = {"home": object(), "other": object()}
+            self.preferred = "home"
+
+        def async_set_preferred_item(self, item_id: str) -> None:
+            self.preferred = item_id
+
+    class Data:
+        pipeline_store = Store()
+
+    hass.data["assist_pipeline"] = Data()
+    await _call(hass, "assist_preferred", {"pipeline_id": "other"})
+    assert Data.pipeline_store.preferred == "other"
+    with pytest.raises(ServiceValidationError) as err:
+        await _call(hass, "assist_preferred", {"pipeline_id": "nope"})
+    assert err.value.translation_key == "admin_unknown_pipeline"

@@ -173,7 +173,11 @@ async def user_update(hass: HomeAssistant, call: ServiceCall) -> None:
     if "administrator" in call.data:
         if user.is_owner and not call.data["administrator"]:
             raise refused(ValueError("The owner stays an administrator"))
-        changes["group_ids"] = [GROUP_ID_ADMIN if call.data["administrator"] else GROUP_ID_USER]
+        if call.data["administrator"]:
+            changes["group_ids"] = [GROUP_ID_ADMIN]
+        elif GROUP_ID_ADMIN in {g.id for g in user.groups}:
+            # Only an administrator changes group: a read-only user stays read-only
+            changes["group_ids"] = [GROUP_ID_USER]
     await hass.auth.async_update_user(user, **changes)
 
 
@@ -420,16 +424,24 @@ async def mqtt_clear_retained(hass: HomeAssistant, call: ServiceCall) -> dict[st
     return {"cleared": sorted(found)}
 
 
+def _moment(value: Any, field: str) -> datetime:
+    when = value if isinstance(value, datetime) else dt_util.parse_datetime(str(value))
+    if when is None:
+        raise refused(ValueError(f"{field} is no date: {value}"))
+    # A date without a zone is in Home Assistant's own, as a template's now() would give it
+    return dt_util.as_utc(when if when.tzinfo else when.replace(tzinfo=dt_util.get_default_time_zone()))
+
+
 def _statistic(row: dict[str, Any]) -> dict[str, Any]:
-    start = dt_util.parse_datetime(str(row["start"])) if not isinstance(row["start"], datetime) else row["start"]
-    if start is None:
-        raise refused(ValueError(f"Invalid start: {row['start']}"))
-    data: dict[str, Any] = {"start": dt_util.as_utc(start).replace(minute=0, second=0, microsecond=0)}
+    data: dict[str, Any] = {"start": _moment(row["start"], "start").replace(minute=0, second=0, microsecond=0)}
     for key in ("mean", "min", "max", "sum", "state"):
-        if key in row:
-            data[key] = float(row[key])
+        if row.get(key) is not None:
+            try:
+                data[key] = float(row[key])
+            except (TypeError, ValueError) as err:
+                raise refused(ValueError(f"{key} is no number: {row[key]}")) from err
     if row.get("last_reset"):
-        data["last_reset"] = dt_util.as_utc(dt_util.parse_datetime(str(row["last_reset"])))
+        data["last_reset"] = _moment(row["last_reset"], "last_reset")
     return data
 
 
@@ -558,14 +570,11 @@ async def labs_set(hass: HomeAssistant, call: ServiceCall) -> None:
 
 
 async def assist_preferred(hass: HomeAssistant, call: ServiceCall) -> None:
-    try:
-        from homeassistant.components.assist_pipeline.pipeline import KEY_ASSIST_PIPELINE
-    except ImportError as err:
-        raise unsupported("assist_pipeline") from err
-    if (data := hass.data.get(KEY_ASSIST_PIPELINE)) is None:
+    # What Assist keeps under its domain (its pipelines), read without importing it
+    if (data := hass.data.get("assist_pipeline")) is None or not hasattr(data, "pipeline_store"):
         raise unsupported("assist_pipeline")
     store = data.pipeline_store
-    if store.async_get_item(call.data["pipeline_id"]) is None:
+    if call.data["pipeline_id"] not in store.data:
         raise unknown("pipeline", call.data["pipeline_id"])
     store.async_set_preferred_item(call.data["pipeline_id"])
 
