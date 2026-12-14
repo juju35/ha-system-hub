@@ -26,6 +26,7 @@ from custom_components.system_hub.automations.inactive import inactive
 from custom_components.system_hub.const import CONF_MODULES, DOMAIN
 from custom_components.system_hub.forecast import growth, measure, projection, slope
 from custom_components.system_hub.marketplace import breaking
+from custom_components.system_hub.orphans import leftovers
 from custom_components.system_hub.orphans.broken import card_entities
 from custom_components.system_hub.security import certificates
 from custom_components.system_hub.silent.firmware import firmware_state
@@ -968,7 +969,7 @@ async def test_leftovers(hass: HomeAssistant, hass_ws_client, tmp_path: Path) ->
         '{"domain": "noversion", "name": "No version"}'
     )
     assert await async_setup_component(hass, "lovelace", {})
-    resources = hass.data["lovelace"].resources
+    resources = leftovers._resources_collection(hass)
     await resources.async_get_info()
     for url in (
         "/hacsfiles/used-card/used-card.js",
