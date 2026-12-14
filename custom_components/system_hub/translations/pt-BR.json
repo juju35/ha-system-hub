@@ -2008,7 +2008,7 @@
         "sc_unused": "Sem uso",
         "sc_revoke": "Revogar",
         "sc_revoke_confirm": "Revogar o token “{name}”? O que o usa não poderá mais se conectar.",
-        "sc_tokens_note": "Somente os tokens de longa duração são listados; as sessões de apps e navegadores são contadas por conta.",
+        "sc_tokens_note": "Aqui só se listam os tokens de longa duração; as sessões de apps e navegadores estão abaixo.",
         "sc_exposure": "Exposição",
         "sc_https_ok": "URL externa em HTTPS",
         "sc_https_no": "URL externa sem HTTPS",
@@ -2468,7 +2468,21 @@
         "ch_pill_failed_unload": "Descarga",
         "ch_n_not_loaded": "{n} não carregadas",
         "ch_n_reauth": "{n} a reautenticar",
-        "ch_n_integrations": "{n} integrações com problemas"
+        "ch_n_integrations": "{n} integrações com problemas",
+        "sc_sessions_title": "Sessões por conta",
+        "sc_signout": "Terminar sessão",
+        "sc_signout_others": "Terminar as outras",
+        "sc_signout_all": "Terminar todas",
+        "sc_signout_all_confirm": "Terminar {n} sessão(ões) de {name}? As apps e navegadores pedirão nova sessão; os tokens de longa duração ficam.",
+        "sc_signout_confirm": "Terminar a sessão de {name}? Pedirá nova sessão.",
+        "sc_this_session": "Esta sessão",
+        "sc_inactive": "Inativa",
+        "sc_n_inactive": "{n} inativas",
+        "sc_browser": "Navegador · {host}",
+        "sc_app_android": "App Home Assistant · Android",
+        "sc_app_ios": "App Home Assistant · iPhone, iPad",
+        "sc_app_mac": "App Home Assistant · Mac",
+        "sc_sessions_note": "Uma sessão fica inativa após {n} dias sem uso. As contas de sistema (Supervisor, Cloud) ficam de fora e nenhum token é mostrado."
       }
     },
     "battery_type": {

@@ -2008,7 +2008,7 @@
         "sc_unused": "Inutilisé",
         "sc_revoke": "Révoquer",
         "sc_revoke_confirm": "Révoquer le jeton « {name} » ? Ce qui l'utilise ne pourra plus se connecter.",
-        "sc_tokens_note": "Seuls les jetons longue durée sont listés ; les sessions des applis et navigateurs sont comptées par compte.",
+        "sc_tokens_note": "Seuls les jetons longue durée sont listés ici ; les sessions des apps et navigateurs sont plus bas.",
         "sc_exposure": "Exposition",
         "sc_https_ok": "URL externe en HTTPS",
         "sc_https_no": "URL externe sans HTTPS",
@@ -2468,7 +2468,21 @@
         "ch_pill_failed_unload": "Déchargement",
         "ch_n_not_loaded": "{n} non chargées",
         "ch_n_reauth": "{n} à réauthentifier",
-        "ch_n_integrations": "{n} intégrations en difficulté"
+        "ch_n_integrations": "{n} intégrations en difficulté",
+        "sc_sessions_title": "Sessions par compte",
+        "sc_signout": "Déconnecter",
+        "sc_signout_others": "Déconnecter les autres",
+        "sc_signout_all": "Tout déconnecter",
+        "sc_signout_all_confirm": "Déconnecter {name} de {n} session(s) ? Ses apps et navigateurs redemanderont une connexion ; les jetons longue durée restent.",
+        "sc_signout_confirm": "Déconnecter {name} ? Une nouvelle connexion sera demandée.",
+        "sc_this_session": "Cette session",
+        "sc_inactive": "Inactive",
+        "sc_n_inactive": "{n} inactives",
+        "sc_browser": "Navigateur · {host}",
+        "sc_app_android": "App Home Assistant · Android",
+        "sc_app_ios": "App Home Assistant · iPhone, iPad",
+        "sc_app_mac": "App Home Assistant · Mac",
+        "sc_sessions_note": "Une session est inactive après {n} jours sans usage. Les comptes système (Supervisor, Cloud) sont exclus, et aucun jeton n’est affiché."
       }
     },
     "battery_type": {

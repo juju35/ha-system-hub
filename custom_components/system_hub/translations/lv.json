@@ -2008,7 +2008,7 @@
         "sc_unused": "Neizmantots",
         "sc_revoke": "Atsaukt",
         "sc_revoke_confirm": "Atsaukt marķieri “{name}”? Tas, kas to izmanto, vairs nevarēs pieslēgties.",
-        "sc_tokens_note": "Uzskaitīti tikai ilgtermiņa marķieri; lietotņu un pārlūku sesijas tiek skaitītas katram kontam.",
+        "sc_tokens_note": "Šeit ir tikai ilgtermiņa marķieri; lietotņu un pārlūku sesijas ir zemāk.",
         "sc_exposure": "Pieejamība",
         "sc_https_ok": "Ārējais URL ar HTTPS",
         "sc_https_no": "Ārējais URL bez HTTPS",
@@ -2468,7 +2468,21 @@
         "ch_pill_failed_unload": "Izlāde",
         "ch_n_not_loaded": "Nav ielādēts: {n}",
         "ch_n_reauth": "Jāpiesakās vēlreiz: {n}",
-        "ch_n_integrations": "Integrācijas ar problēmām: {n}"
+        "ch_n_integrations": "Integrācijas ar problēmām: {n}",
+        "sc_sessions_title": "Sesijas pa kontiem",
+        "sc_signout": "Izrakstīt",
+        "sc_signout_others": "Izrakstīt pārējās",
+        "sc_signout_all": "Izrakstīt visur",
+        "sc_signout_all_confirm": "Izrakstīt {name} no {n} sesijām? Lietotnes un pārlūki atkal prasīs pieteikties; ilgtermiņa marķieri paliek.",
+        "sc_signout_confirm": "Izrakstīt {name}? Tiks prasīts pieteikties vēlreiz.",
+        "sc_this_session": "Šī sesija",
+        "sc_inactive": "Neaktīva",
+        "sc_n_inactive": "Neaktīvas: {n}",
+        "sc_browser": "Pārlūks · {host}",
+        "sc_app_android": "Home Assistant lietotne · Android",
+        "sc_app_ios": "Home Assistant lietotne · iPhone, iPad",
+        "sc_app_mac": "Home Assistant lietotne · Mac",
+        "sc_sessions_note": "Sesija ir neaktīva pēc {n} dienām bez lietošanas. Sistēmas konti (Supervisor, Cloud) netiek rādīti, un neviens marķieris netiek parādīts."
       }
     },
     "battery_type": {

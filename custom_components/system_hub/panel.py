@@ -148,6 +148,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_purge_set_folders)
         websocket_api.async_register_command(hass, ws_security)
         websocket_api.async_register_command(hass, ws_security_revoke)
+        websocket_api.async_register_command(hass, ws_security_signout)
         websocket_api.async_register_command(hass, ws_security_ignore)
         websocket_api.async_register_command(hass, ws_security_ack)
         websocket_api.async_register_command(hass, ws_security_allow_addon)
@@ -930,6 +931,16 @@ async def ws_security(hass: HomeAssistant, connection: websocket_api.ActiveConne
     result = await security_state(
         hass, hass.data.setdefault(DOMAIN, {}), watcher, entry.options.get(MODULE_SECURITY), msg["force"]
     )
+    # The session this panel is opened with, marked (never signed out by "every other session")
+    if result.get("users"):
+        mine = connection.refresh_token_id
+        result = {
+            **result,
+            "users": [
+                {**u, "session_list": [{**s, "current": s["id"] == mine} for s in u.get("session_list") or []]}
+                for u in result["users"]
+            ],
+        }
     connection.send_result(msg["id"], result)
 
 
@@ -937,15 +948,43 @@ async def ws_security(hass: HomeAssistant, connection: websocket_api.ActiveConne
 @websocket_api.websocket_command({vol.Required("type"): "system_hub/security_revoke", vol.Required("token_id"): str})
 @callback
 def ws_security_revoke(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Revoke a long-lived access token, of any account (an administrator only); sessions are not revoked here."""
-    from homeassistant.auth.models import TOKEN_TYPE_LONG_LIVED_ACCESS_TOKEN  # noqa: PLC0415
+    """Revoke a long-lived access token or sign a session out, of any account (an administrator only); never the
+    session this panel is opened with, nor a system account's."""
+    from homeassistant.auth.models import TOKEN_TYPE_LONG_LIVED_ACCESS_TOKEN, TOKEN_TYPE_NORMAL  # noqa: PLC0415
 
     token = hass.auth.async_get_refresh_token(msg["token_id"])
-    if token is None or token.token_type != TOKEN_TYPE_LONG_LIVED_ACCESS_TOKEN:
-        connection.send_error(msg["id"], "not_found", "No such long-lived access token")
+    if (
+        token is None
+        or token.token_type not in (TOKEN_TYPE_LONG_LIVED_ACCESS_TOKEN, TOKEN_TYPE_NORMAL)
+        or token.user.system_generated
+        or token.id == connection.refresh_token_id
+    ):
+        connection.send_error(msg["id"], "not_found", "No such token or session")
         return
     hass.auth.async_remove_refresh_token(token)
     connection.send_result(msg["id"], {"revoked": msg["token_id"]})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/security_signout", vol.Required("user_id"): str})
+@websocket_api.async_response
+async def ws_security_signout(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Sign every session of an account out (apps and browsers; long-lived tokens kept), but the one this panel is
+    opened with."""
+    from homeassistant.auth.models import TOKEN_TYPE_NORMAL  # noqa: PLC0415
+
+    user = await hass.auth.async_get_user(msg["user_id"])
+    if user is None or user.system_generated:
+        connection.send_error(msg["id"], "not_found", "No such account")
+        return
+    revoked = []
+    for token in list(user.refresh_tokens.values()):
+        if token.token_type == TOKEN_TYPE_NORMAL and token.id != connection.refresh_token_id:
+            hass.auth.async_remove_refresh_token(token)
+            revoked.append(token.id)
+    connection.send_result(msg["id"], {"revoked": revoked})
 
 
 @websocket_api.require_admin

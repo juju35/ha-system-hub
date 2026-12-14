@@ -2008,7 +2008,7 @@
         "sc_unused": "Неизползван",
         "sc_revoke": "Отмени",
         "sc_revoke_confirm": "Да се отмени токенът „{name}“? Каквото го използва, вече няма да може да се свърже.",
-        "sc_tokens_note": "Изброени са само дългосрочните токени; сесиите на приложения и браузъри се броят по акаунт.",
+        "sc_tokens_note": "Тук са само дълготрайните токени; сесиите на приложения и браузъри са по-долу.",
         "sc_exposure": "Достъпност",
         "sc_https_ok": "Външен URL с HTTPS",
         "sc_https_no": "Външен URL без HTTPS",
@@ -2468,7 +2468,21 @@
         "ch_pill_failed_unload": "Разтоварване",
         "ch_n_not_loaded": "Незаредени: {n}",
         "ch_n_reauth": "За повторно влизане: {n}",
-        "ch_n_integrations": "Интеграции с проблеми: {n}"
+        "ch_n_integrations": "Интеграции с проблеми: {n}",
+        "sc_sessions_title": "Сесии по акаунт",
+        "sc_signout": "Излез",
+        "sc_signout_others": "Излез от останалите",
+        "sc_signout_all": "Излез навсякъде",
+        "sc_signout_all_confirm": "Да излезе ли {name} от {n} сесии? Приложенията и браузърите ще поискат ново влизане; дълготрайните токени остават.",
+        "sc_signout_confirm": "Да излезе ли {name}? Ще поиска ново влизане.",
+        "sc_this_session": "Тази сесия",
+        "sc_inactive": "Неактивна",
+        "sc_n_inactive": "Неактивни: {n}",
+        "sc_browser": "Браузър · {host}",
+        "sc_app_android": "Приложение Home Assistant · Android",
+        "sc_app_ios": "Приложение Home Assistant · iPhone, iPad",
+        "sc_app_mac": "Приложение Home Assistant · Mac",
+        "sc_sessions_note": "Сесията е неактивна след {n} дни без употреба. Системните акаунти (Supervisor, Cloud) са изключени и токен не се показва."
       }
     },
     "battery_type": {

@@ -2008,7 +2008,7 @@
         "sc_unused": "Ubrugt",
         "sc_revoke": "Tilbagekald",
         "sc_revoke_confirm": "Tilbagekald tokenet \"{name}\"? Det, der bruger det, kan ikke længere forbinde.",
-        "sc_tokens_note": "Kun langtidstokens vises; sessioner fra apps og browsere tælles pr. konto.",
+        "sc_tokens_note": "Her vises kun langtidstokens; sessioner for apps og browsere står nedenfor.",
         "sc_exposure": "Eksponering",
         "sc_https_ok": "Ekstern URL med HTTPS",
         "sc_https_no": "Ekstern URL uden HTTPS",
@@ -2468,7 +2468,21 @@
         "ch_pill_failed_unload": "Aflæsning",
         "ch_n_not_loaded": "{n} ikke indlæst",
         "ch_n_reauth": "{n} skal logge ind igen",
-        "ch_n_integrations": "{n} integrationer med problemer"
+        "ch_n_integrations": "{n} integrationer med problemer",
+        "sc_sessions_title": "Sessioner pr. konto",
+        "sc_signout": "Log ud",
+        "sc_signout_others": "Log de andre ud",
+        "sc_signout_all": "Log ud overalt",
+        "sc_signout_all_confirm": "Log {name} ud af {n} session(er)? Apps og browsere beder om login igen; langtidstokens bliver.",
+        "sc_signout_confirm": "Log {name} ud? Der bedes om login igen.",
+        "sc_this_session": "Denne session",
+        "sc_inactive": "Inaktiv",
+        "sc_n_inactive": "{n} inaktive",
+        "sc_browser": "Browser · {host}",
+        "sc_app_android": "Home Assistant-app · Android",
+        "sc_app_ios": "Home Assistant-app · iPhone, iPad",
+        "sc_app_mac": "Home Assistant-app · Mac",
+        "sc_sessions_note": "En session er inaktiv efter {n} dage uden brug. Systemkonti (Supervisor, Cloud) er udeladt, og intet token vises."
       }
     },
     "battery_type": {

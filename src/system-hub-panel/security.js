@@ -278,10 +278,55 @@ export var SH_SECURITY_METHODS = {
     var two = (a, b) => `<div class="sctwo">${a}${b}</div>`;
     var accountsCard = this._scList('mdi:account-group-outline', this._t('sc_accounts'), String((d.users || []).length), users);
     var tokensCard = (d.tokens || []).length ? this._scList('mdi:key-chain-variant', this._t('sc_tokens'), String(d.tokens.length), tokens, shEsc(this._t('sc_tokens_note'))) : '';
-    if (sub === 'security_accounts') return `${tilesOf('mfa', 'tokens')}${actions}${two(accountsCard, tokensCard)}`;
+    if (sub === 'security_accounts') return `${tilesOf('mfa', 'tokens')}${actions}${two(accountsCard, tokensCard)}${this._scSessions(d, pill)}`;
     if (sub === 'security_system') return `${actions}${two(addonsCard, configCard)}`;
     if (sub === 'security_outbound') return `${tilesOf('outbound')}${actions}${this._scOutbound(d.outbound, pill)}`;
     return `${tilesOf('refused', 'exposure')}${actions}${two(refusedCard, this._scList('mdi:web', this._t('sc_exposure'), '', exposure))}${this._ceCard(d)}`;
+  },
+
+  // The sessions of each account (apps and browsers signed in): what signed in, from where, when; each signed out
+  // after asking, or every other one of an account at once. The panel's own session is marked and kept.
+  _scSessions(d, pill) {
+    var users = (d.users || []).filter((u) => (u.session_list || []).length);
+    if (!users.length) return '';
+    var total = users.reduce((sum, u) => sum + u.session_list.length, 0);
+    var inactive = users.reduce((sum, u) => sum + u.session_list.filter((s) => s.inactive && !s.current).length, 0);
+    var kinds = { android: ['mdi:cellphone', 'sc_app_android'], ios: ['mdi:cellphone', 'sc_app_ios'], mac: ['mdi:laptop', 'sc_app_mac'] };
+    var rows = users
+      .map((u) => {
+        var others = u.session_list.filter((s) => !s.current).length;
+        var confirmAll = this._confirm === `sc_signout:${u.id}`;
+        var head = this._scRow(
+          'mdi:account-circle-outline',
+          shEsc(u.name),
+          shEsc(this._t('sc_sessions', { n: u.session_list.length })),
+          '',
+          others ? this._button('sc_signout_confirm', 'mdi:logout', this._t(u.session_list.some((s) => s.current) ? 'sc_signout_others' : 'sc_signout_all'), { quiet: true, data: { user: u.id }, busy: this._busy[`sc_signout:${u.id}`] }) : '',
+        );
+        var askAll = confirmAll
+          ? `<div class="confirm" role="alertdialog">${shEsc(this._t('sc_signout_all_confirm', { n: others, name: u.name }))}${this._button('sc_signout', 'mdi:logout', this._t('sc_signout'), { danger: true, data: { user: u.id } })}${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`
+          : '';
+        var sessions = u.session_list
+          .map((s) => {
+            var [icon, key] = kinds[s.client] || ['mdi:monitor', null];
+            var name = key ? this._t(key) : this._t('sc_browser', { host: s.client });
+            var used = s.last_used ? (s.last_ip ? this._t('sc_used_from', { when: this._scWhen(s.last_used), ip: s.last_ip }) : this._t('sc_used', { when: this._scWhen(s.last_used) })) : this._t('sc_never_used');
+            var sub = [used, this._t('sc_created', { when: this._scWhen(s.created) })].join(' · ');
+            var end = s.current
+              ? pill(this._t('sc_this_session'), 'info')
+              : (s.inactive ? pill(this._t('sc_inactive'), 'warn') : '') +
+                this._button('sc_revoke_confirm', 'mdi:logout', this._t('sc_signout'), { quiet: true, data: { token: s.id }, busy: this._busy[`sc_revoke:${s.id}`] });
+            var row = `<div class="scsess">${this._scRow(icon, shEsc(name), shEsc(sub), s.inactive && !s.current ? 'warn' : '', end)}</div>`;
+            return this._confirm === `sc_revoke:${s.id}`
+              ? `${row}<div class="confirm" role="alertdialog">${shEsc(this._t('sc_signout_confirm', { name }))}${this._button('sc_revoke', 'mdi:logout', this._t('sc_signout'), { danger: true, data: { token: s.id } })}${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`
+              : row;
+          })
+          .join('');
+        return `${head}${askAll}${sessions}`;
+      })
+      .join('');
+    var count = inactive ? `${total} · ${this._t('sc_n_inactive', { n: inactive })}` : String(total);
+    return this._scList('mdi:cellphone-link', this._t('sc_sessions_title'), count, rows, shEsc(this._t('sc_sessions_note', { n: d.token_unused_days ?? 90 })));
   },
 
   // The integrations whose hosts are unfolded: as chosen, else those with a new host
@@ -377,6 +422,14 @@ export var SH_SECURITY_METHODS = {
       return this._render();
     }
     if (action === 'sc_revoke') return this._scRevoke(button.dataset.token);
+    if (action === 'sc_signout_confirm') {
+      this._confirm = `sc_signout:${button.dataset.user}`;
+      return this._render();
+    }
+    if (action === 'sc_signout') {
+      this._confirm = null;
+      return this._scCall(`sc_signout:${button.dataset.user}`, { type: 'system_hub/security_signout', user_id: button.dataset.user }, true);
+    }
     if (action === 'sc_ob_filter') {
       (this._scOb ??= { filter: 'all', open: null }).filter = button.dataset.filter;
       return this._render();

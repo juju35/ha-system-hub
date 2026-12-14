@@ -2008,7 +2008,7 @@
         "sc_unused": "Некоришћен",
         "sc_revoke": "Опозови",
         "sc_revoke_confirm": "Опозвати токен „{name}”? Оно што га користи више неће моћи да се повеже.",
-        "sc_tokens_note": "Наведени су само дуготрајни токени; сесије апликација и прегледача броје се по налогу.",
+        "sc_tokens_note": "Овде су само дугорочни токени; сесије апликација и прегледача су испод.",
         "sc_exposure": "Изложеност",
         "sc_https_ok": "Спољни URL преко HTTPS-а",
         "sc_https_no": "Спољни URL без HTTPS-а",
@@ -2468,7 +2468,21 @@
         "ch_pill_failed_unload": "Уклањање",
         "ch_n_not_loaded": "Неучитано: {n}",
         "ch_n_reauth": "За поновну пријаву: {n}",
-        "ch_n_integrations": "Интеграције у проблему: {n}"
+        "ch_n_integrations": "Интеграције у проблему: {n}",
+        "sc_sessions_title": "Сесије по налогу",
+        "sc_signout": "Одјави",
+        "sc_signout_others": "Одјави остале",
+        "sc_signout_all": "Одјави свуда",
+        "sc_signout_all_confirm": "Одјавити {name} са {n} сесије(а)? Апликације и прегледачи ће поново тражити пријаву; дугорочни токени остају.",
+        "sc_signout_confirm": "Одјавити {name}? Поново ће тражити пријаву.",
+        "sc_this_session": "Ова сесија",
+        "sc_inactive": "Неактивна",
+        "sc_n_inactive": "Неактивне: {n}",
+        "sc_browser": "Прегледач · {host}",
+        "sc_app_android": "Апликација Home Assistant · Android",
+        "sc_app_ios": "Апликација Home Assistant · iPhone, iPad",
+        "sc_app_mac": "Апликација Home Assistant · Mac",
+        "sc_sessions_note": "Сесија је неактивна после {n} дана без коришћења. Системски налози (Supervisor, Cloud) су изостављени, а ниједан токен се не приказује."
       }
     },
     "battery_type": {

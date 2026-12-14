@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.35.0 - 2026-12-14
+
+### Features
+- **Security → Accounts**: the sessions of each account — the companion apps by name, the browsers by the address they came to — with the address and time of their last use, the inactive ones flagged. **Sign out** one after asking, or **Sign out the others** of an account at once; the session the panel is opened with is marked and never signed out, system accounts are left out and no token is ever shown.
+
 ## 3.34.0 - 2026-12-14
 
 ### Features

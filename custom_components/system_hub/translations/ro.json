@@ -2008,7 +2008,7 @@
         "sc_unused": "Nefolosit",
         "sc_revoke": "Revocă",
         "sc_revoke_confirm": "Revocați tokenul „{name}”? Ce îl folosește nu se mai poate conecta.",
-        "sc_tokens_note": "Sunt listate doar tokenurile de lungă durată; sesiunile aplicațiilor și browserelor sunt numărate pe cont.",
+        "sc_tokens_note": "Aici sunt doar tokenurile de lungă durată; sesiunile aplicațiilor și browserelor sunt mai jos.",
         "sc_exposure": "Expunere",
         "sc_https_ok": "URL extern prin HTTPS",
         "sc_https_no": "URL extern fără HTTPS",
@@ -2468,7 +2468,21 @@
         "ch_pill_failed_unload": "Descărcare",
         "ch_n_not_loaded": "{n} neîncărcate",
         "ch_n_reauth": "{n} de reautentificat",
-        "ch_n_integrations": "{n} integrări cu probleme"
+        "ch_n_integrations": "{n} integrări cu probleme",
+        "sc_sessions_title": "Sesiuni pe cont",
+        "sc_signout": "Deconectează",
+        "sc_signout_others": "Deconectează-le pe celelalte",
+        "sc_signout_all": "Deconectează peste tot",
+        "sc_signout_all_confirm": "Deconectezi {name} din {n} sesiune(i)? Aplicațiile și browserele vor cere din nou autentificare; tokenurile de lungă durată rămân.",
+        "sc_signout_confirm": "Deconectezi {name}? Va cere din nou autentificare.",
+        "sc_this_session": "Această sesiune",
+        "sc_inactive": "Inactivă",
+        "sc_n_inactive": "{n} inactive",
+        "sc_browser": "Browser · {host}",
+        "sc_app_android": "Aplicația Home Assistant · Android",
+        "sc_app_ios": "Aplicația Home Assistant · iPhone, iPad",
+        "sc_app_mac": "Aplicația Home Assistant · Mac",
+        "sc_sessions_note": "O sesiune e inactivă după {n} zile fără utilizare. Conturile de sistem (Supervisor, Cloud) sunt excluse și niciun token nu e afișat."
       }
     },
     "battery_type": {
