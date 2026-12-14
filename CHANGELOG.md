@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.38.0 - 2026-12-14
+
+### Features
+- **Devices → House**: a device picked opens a dialog — what is wrong in words (none of its entities answers and since when, its battery level, disabled, how many devices connect through a hub), its entities with their state (the unavailable ones first, each opening Home Assistant's dialog), how it connects, what uses it and what depends on it, with **Put away** and **Open the device**; the plan takes the whole width.
+- **Devices → House**: the devices with no area fit on one line under the plan — how many, those unreachable or with a low battery — and **Put away** lists them alone, each with the room to put it in.
+
 ## 3.37.3 - 2026-12-14
 
 ### Fixes
