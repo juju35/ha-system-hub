@@ -234,6 +234,7 @@ async def test_orphaned_statistics(recorder_mock, hass: HomeAssistant, hass_ws_c
     """Statistics of a gone entity or of one no longer measured are listed; removed after a check, the others kept."""
     from datetime import timedelta  # noqa: PLC0415
 
+    from homeassistant.components.recorder.models import StatisticMetaData  # noqa: PLC0415
     from homeassistant.components.recorder.statistics import async_import_statistics  # noqa: PLC0415
     from homeassistant.util import dt as dt_util  # noqa: PLC0415
 
@@ -252,6 +253,8 @@ async def test_orphaned_statistics(recorder_mock, hass: HomeAssistant, hass_ws_c
             "unit_class": None,
             "unit_of_measurement": "W",
         }
+        # Only the fields this Home Assistant knows (mean_type and unit_class came later)
+        meta = {k: v for k, v in meta.items() if k in StatisticMetaData.__annotations__}
         rows = [{"start": start + timedelta(hours=h), "mean": 1.0, "min": 1.0, "max": 1.0} for h in range(hours)]
         async_import_statistics(hass, meta, rows)
     await async_wait_recording_done(hass)
