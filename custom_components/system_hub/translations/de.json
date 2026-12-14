@@ -2594,7 +2594,9 @@
         "hs_more_entities": "+{n} weitere auf der Geräteseite",
         "st_group_score": "Gruppenwertung: {n} / 100",
         "sc_backup_copy": "Sicherungskopie",
-        "sc_backup_hint": "eine Kopie der alten Einstellungen, die die Anwendung geschrieben hat: nach Prüfung löschen"
+        "sc_backup_hint": "eine Kopie der alten Einstellungen, die die Anwendung geschrieben hat: nach Prüfung löschen",
+        "hs_status_ignored": "Ignoriert",
+        "hs_problem_ignored": "Keine seiner Entitäten antwortet, aber seine Integration wird in den Einstellungen von {cleanup} oder {sentinel} ignoriert (oder das Gerät bei {silent}): nicht gezählt."
       }
     },
     "battery_type": {

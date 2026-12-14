@@ -2594,7 +2594,9 @@
         "hs_more_entities": "+{n} vēl ierīces lapā",
         "st_group_score": "Grupas rezultāts: {n} / 100",
         "sc_backup_copy": "Rezerves kopija",
-        "sc_backup_hint": "lietotnes ierakstīta veco iestatījumu kopija: pēc pārbaudes izdzēsiet"
+        "sc_backup_hint": "lietotnes ierakstīta veco iestatījumu kopija: pēc pārbaudes izdzēsiet",
+        "hs_status_ignored": "Ignorēta",
+        "hs_problem_ignored": "Neviena no tās vienībām neatbild, bet tās integrācija tiek ignorēta {cleanup} vai {sentinel} iestatījumos (vai ierīce {silent}): netiek skaitīta."
       }
     },
     "battery_type": {

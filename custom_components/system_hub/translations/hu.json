@@ -2594,7 +2594,9 @@
         "hs_more_entities": "+{n} további az eszköz oldalán",
         "st_group_score": "Csoport pontszáma: {n} / 100",
         "sc_backup_copy": "Biztonsági másolat",
-        "sc_backup_hint": "az alkalmazás által írt másolat a régi beállításokról: ellenőrzés után töröld"
+        "sc_backup_hint": "az alkalmazás által írt másolat a régi beállításokról: ellenőrzés után töröld",
+        "hs_status_ignored": "Figyelmen kívül",
+        "hs_problem_ignored": "Egyik entitása sem válaszol, de az integrációja figyelmen kívül marad a {cleanup} vagy az {sentinel} beállításaiban (vagy az eszköz a {silent}): nem számít."
       }
     },
     "battery_type": {

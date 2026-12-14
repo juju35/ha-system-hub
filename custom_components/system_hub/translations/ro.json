@@ -2594,7 +2594,9 @@
         "hs_more_entities": "+{n} în plus în pagina dispozitivului",
         "st_group_score": "Scorul grupului: {n} / 100",
         "sc_backup_copy": "Copie de rezervă",
-        "sc_backup_hint": "o copie a vechilor setări scrisă de aplicație: șterge-o după verificare"
+        "sc_backup_hint": "o copie a vechilor setări scrisă de aplicație: șterge-o după verificare",
+        "hs_status_ignored": "Ignorat",
+        "hs_problem_ignored": "Niciuna dintre entitățile sale nu răspunde, dar integrarea e ignorată în setările {cleanup} sau {sentinel} (sau dispozitivul în {silent}): nu se numără."
       }
     },
     "battery_type": {

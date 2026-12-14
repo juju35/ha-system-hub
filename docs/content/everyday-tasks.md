@@ -161,7 +161,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 ## See the house and what depends on a device
 
-1. Open **Devices → House**: the floors, the rooms and their devices. A dashed mark with a cross is unreachable, a dot is a low battery, a double ring is a hub.
+1. Open **Devices → House**: the floors, the rooms and their devices. A dashed mark with a cross is unreachable, a dashed grey one unreachable but ignored (its integration ignored in the Cleanup or Sentinel settings), a dot is a low battery, a double ring is a hub.
 2. Pick a floor to zoom in, or **List** to see only what needs a look.
 3. Pick a device: a dialog says what is wrong, lists its entities with their state, how it connects, what uses it and, for a hub, what stops if it goes down.
 4. The devices with no area fit on one line under the plan: **Put away** lists them, each with the room to put it in.

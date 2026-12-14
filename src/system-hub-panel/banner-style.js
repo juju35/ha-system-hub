@@ -136,6 +136,7 @@ export var SH_BANNER_STYLE = `
     .hsdot.hub { border:2px solid var(--tone); outline:2px solid color-mix(in srgb, var(--tone) 35%, transparent); outline-offset:2px; color:var(--tone); }
     .hsdot.unreachable { border:2px dashed var(--tone); color:var(--tone); }
     .hsdot.battery { border:2px solid var(--tone); color:var(--tone); background:color-mix(in srgb, var(--tone) 14%, var(--card-background-color)); }
+    .hsdot.ignored { border:1.5px dashed var(--secondary-text-color); color:var(--secondary-text-color); }
     .hsdot.disabled { border:1.5px dotted var(--secondary-text-color); color:var(--secondary-text-color); opacity:.75; }
     .hsdot.picked, .hschip.picked .hsdot { background:var(--primary-color); color:var(--text-primary-color, #fff); border-color:var(--primary-color); }
     .hsbadge { position:absolute; top:-5px; right:-5px; width:16px; height:16px; border-radius:50%; font-size:11px; font-weight:700; line-height:16px; text-align:center; color:#fff; background:var(--tone); }

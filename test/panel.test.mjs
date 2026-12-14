@@ -3169,6 +3169,10 @@ test('house: the plan by floor and room, a floor zoomed, the list of what to wat
   assert.match(html, /If it goes down: 1 device connects through it \(Hall bulb\), and 2/);
   assert.match(html, /2 entities/);
   assert.match(html, /href="\/config\/devices\/device\/a"/);
+  // Unreachable but its integration ignored in System Hub's settings: said so, not a problem
+  p._in['hs_dev:a'].data = { ...p._in['hs_dev:a'].data, status: 'ignored', below: [] };
+  html = p._content();
+  assert.match(html, /hsprobbox good[\s\S]*?Ignored[\s\S]*?its integration is ignored in the Cleanup or Sentinel settings \(or the device in Silent devices\)/);
 });
 
 test('security: a ban acknowledged with a labelled button, a credential in clear ignored or marked as a backup copy', () => {

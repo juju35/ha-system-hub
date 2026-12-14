@@ -2594,7 +2594,9 @@
         "hs_more_entities": "+{n} ďalších na stránke zariadenia",
         "st_group_score": "Skóre skupiny: {n} / 100",
         "sc_backup_copy": "Záložná kópia",
-        "sc_backup_hint": "kópia starých nastavení zapísaná aplikáciou: po kontrole ju vymažte"
+        "sc_backup_hint": "kópia starých nastavení zapísaná aplikáciou: po kontrole ju vymažte",
+        "hs_status_ignored": "Ignorované",
+        "hs_problem_ignored": "Žiadna z jeho entít neodpovedá, ale jeho integrácia je ignorovaná v nastaveniach {cleanup} alebo {sentinel} (alebo zariadenie v {silent}): nepočíta sa."
       }
     },
     "battery_type": {

@@ -2594,7 +2594,9 @@
         "hs_more_entities": "+{n} mais na página do dispositivo",
         "st_group_score": "Pontuação do grupo: {n} / 100",
         "sc_backup_copy": "Cópia de segurança",
-        "sc_backup_hint": "uma cópia das definições antigas que a aplicação escreveu: apague-a depois de verificar"
+        "sc_backup_hint": "uma cópia das definições antigas que a aplicação escreveu: apague-a depois de verificar",
+        "hs_status_ignored": "Ignorado",
+        "hs_problem_ignored": "Nenhuma das suas entidades responde, mas a integração é ignorada nas definições de {cleanup} ou {sentinel} (ou o dispositivo em {silent}): não contado."
       }
     },
     "battery_type": {

@@ -24,6 +24,21 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     areas.async_create("Garden")
     zig = MockConfigEntry(domain="zha", title="Zigbee")
     zig.add_to_hass(hass)
+    # System Hub's settings: the Sentinel leaves the cloud plugs alone, Batteries don't follow the phones
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="System Hub",
+        options={
+            CONF_MODULES: [],
+            "watchdog": {"ignored_integrations": ["tuya"]},
+            "batteries": {"ignored_integrations": ["mobile_app"]},
+        },
+    )
+    entry.add_to_hass(hass)
+    cloud = MockConfigEntry(domain="tuya", title="Tuya")
+    cloud.add_to_hass(hass)
+    phones = MockConfigEntry(domain="mobile_app", title="Phone")
+    phones.add_to_hass(hass)
     devices = dr.async_get(hass)
     entities = er.async_get(hass)
 
@@ -58,6 +73,16 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     entity(leak, "binary_sensor", "leak", "off", dc="moisture")
     entity(leak, "sensor", "leak_battery", "12", dc="battery")
     entity(loose, "device_tracker", "phone", "home")
+    plug = devices.async_get_or_create(config_entry_id=cloud.entry_id, identifiers={("tuya", "p")}, name="Cloud plug")
+    plug_switch = entities.async_get_or_create("switch", "tuya", "p", device_id=plug.id, config_entry=cloud)
+    hass.states.async_set(plug_switch.entity_id, "unavailable")
+    tablet = devices.async_get_or_create(
+        config_entry_id=phones.entry_id, identifiers={("mobile_app", "t")}, name="Tablet"
+    )
+    tablet_battery = entities.async_get_or_create(
+        "sensor", "mobile_app", "t_battery", device_id=tablet.id, original_device_class="battery", config_entry=phones
+    )
+    hass.states.async_set(tablet_battery.entity_id, "5", {"device_class": "battery"})
     kettle = entity(deduced, "switch", "kettle", "off")
     entities.async_update_entity(kettle.entity_id, name="Kettle", area_id=kitchen.id)
     assert await async_setup_component(
@@ -95,16 +120,20 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     assert kitchen_devices["Kettle"]["area_inferred"] is True
     assert kitchen_devices["Leak sensor"]["area_inferred"] is False
     assert [a["name"] for a in result["loose"]] == ["Garden"]
-    assert [d["name"] for d in result["no_area"]] == ["Phone"]
+    assert sorted(d["name"] for d in result["no_area"]) == ["Cloud plug", "Phone", "Tablet"]
+    # Unreachable but its integration ignored: drawn apart, not counted; a battery not followed: not low
+    statuses = {d["name"]: d["status"] for d in result["no_area"]}
+    assert statuses == {"Cloud plug": "ignored", "Tablet": "ok", "Phone": "ok"}
     assert result["counts"] == {
         "floors": 2,
         "areas": 3,
-        "devices": 6,
-        "entities": 6,
+        "devices": 8,
+        "entities": 8,
         "hubs": 2,
         "unreachable": 1,
         "battery": 1,
-        "no_area": 1,
+        "ignored": 1,
+        "no_area": 3,
     }
 
     detail = await house.async_device(hass, router.id)
@@ -121,14 +150,12 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     assert detail["disabled_by"] is None
     assert coordinator.id in {c["id"] for c in detail["chain"]}
 
-    entry = MockConfigEntry(domain=DOMAIN, title="System Hub", options={CONF_MODULES: []})
-    entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": "system_hub/house"})
     msg = await client.receive_json()
-    assert msg["success"] and msg["result"]["counts"]["devices"] == 6
+    assert msg["success"] and msg["result"]["counts"]["devices"] == 8
     await client.send_json_auto_id({"type": "system_hub/house_device", "device_id": "nope"})
     msg = await client.receive_json()
     assert not msg["success"] and msg["error"]["code"] == "not_found"
