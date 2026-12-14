@@ -1,6 +1,9 @@
 # Changelog
 
-## 3.40.0 - 2026-12-14
+## 4.0.0 - 2026-12-14
+
+### Breaking changes
+- **Automations**: the module and its cards read System Hub's own sensors (`sensor.system_hub_automations_failed_automations`, `…_unavailable_linked_entities`) and call its own actions (`system_hub.automations_clear`, `system_hub.automations_rebuild`); a card whose `failed_entity` / `linked_entity` points elsewhere must be pointed at them.
 
 ### Features
 - **Automations**: System Hub finds the failed automations itself, from their traces — an error, a `stop` with `error: true`, a step that failed under `continue_on_error`; never a `condition` action not met, a run skipped by the mode or cancelled — followed per trigger, with **Failures in a row** (by entity too) and **Ignored errors**. No other integration needed any more.

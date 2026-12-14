@@ -472,7 +472,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """1.2: the Startup module (3.21.0) turned on in an entry that lists its modules, as it is by default.
-    1.3: the Automations module's settings take in those of the integration it used to read (3.40.0)."""
+    1.3: the Automations module's settings take in those of the integration it used to read (4.0.0)."""
     if entry.version > 1:
         return False
     if entry.minor_version < 2:
