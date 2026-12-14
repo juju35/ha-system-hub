@@ -1727,7 +1727,7 @@
         "st_points": "{n} punkter att titta på",
         "st_all_good": "Allt bra",
         "st_priority": "Åtgärda först",
-        "st_priority_hint": "kritiska först",
+        "st_priority_hint": "flest poäng först",
         "st_view": "Visa",
         "st_n_bad": "{n} kritiska",
         "st_n_warn": "{n} att bevaka",
@@ -2301,7 +2301,14 @@
         "na_watchdog_gave_up": "Gav upp",
         "na_containers_down": "Container nere",
         "na_containers_back": "Container tillbaka",
-        "na_security_refused": "Inloggning från internet nekad"
+        "na_security_refused": "Inloggning från internet nekad",
+        "st_gain": "+{n} p",
+        "st_gain_hint": "Poäng som poängen vinner när detta är åtgärdat",
+        "st_cap": "Poängen begränsad till {n}",
+        "st_cap_without": "utan gräns: {n}",
+        "st_cap_backup": "den senaste säkerhetskopian misslyckades",
+        "st_cap_disk": "disken är nästan full",
+        "st_cap_clear": "lösenord står i klartext"
       }
     },
     "battery_type": {

@@ -1727,7 +1727,7 @@
         "st_points": "Stavke za proveru: {n}",
         "st_all_good": "Sve je u redu",
         "st_priority": "Prvo rešiti",
-        "st_priority_hint": "prvo kritični",
+        "st_priority_hint": "prvo ono što donosi najviše poena",
         "st_view": "Prikaži",
         "st_n_bad": "Kritično: {n}",
         "st_n_warn": "Za praćenje: {n}",
@@ -2301,7 +2301,14 @@
         "na_watchdog_gave_up": "Odustalo se",
         "na_containers_down": "Kontejner ne radi",
         "na_containers_back": "Kontejner ponovo radi",
-        "na_security_refused": "Prijava sa interneta odbijena"
+        "na_security_refused": "Prijava sa interneta odbijena",
+        "st_gain": "+{n} p.",
+        "st_gain_hint": "Poeni koje bi rezultat dobio kada se ovo reši",
+        "st_cap": "Rezultat ograničen na {n}",
+        "st_cap_without": "bez ograničenja: {n}",
+        "st_cap_backup": "poslednja rezervna kopija nije uspela",
+        "st_cap_disk": "disk je skoro pun",
+        "st_cap_clear": "lozinke su zapisane u otvorenom obliku"
       }
     },
     "battery_type": {

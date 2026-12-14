@@ -92,6 +92,9 @@ export var SH_BANNER_STYLE = `
     /* Status: the counts in the header card, the areas to handle first, then a compact tile per area in four columns */
     .stkpis { grid-template-columns:repeat(5, minmax(0, 1fr)); }
     .stprio .stwhere { flex:none; font-size:12px; }
+    .stgain { flex:none; font-size:13px; font-weight:500; padding:3px 9px; border-radius:10px; color:var(--success-color, #2e7d32); background:color-mix(in srgb, var(--success-color, #2e7d32) 14%, transparent); white-space:nowrap; }
+    .stcap { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 16px; border-radius:12px; color:var(--primary-text-color); background:color-mix(in srgb, var(--tone) 13%, var(--sh-sec)); border:1px solid color-mix(in srgb, var(--tone) 28%, transparent); }
+    .stcap > ha-icon { color:var(--tone); flex:none; }
     .stgroups { display:grid; grid-template-columns:repeat(var(--stcols, 4), minmax(0, 1fr)); gap:16px 12px; align-items:start; }
     .stgroup .stsec { display:flex; align-items:center; gap:8px; margin:0 4px 8px; font-size:14px; letter-spacing:0; text-transform:none; color:var(--primary-text-color); }
     .stgroup .stsec .muted { margin-left:auto; font-size:12px; font-weight:400; }

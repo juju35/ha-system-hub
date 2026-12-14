@@ -1,5 +1,5 @@
 // Status tab: the health of the instance at a glance. A score out of 100 (100, less 15 per area needing action, 5 per
-// area to watch, 1 per area with something to know), then one tile per area in the order of the tabs: its level, what
+// area to watch, 1 per area with something to know, capped at 60 by a failed backup, a full disk or passwords in clear), then one tile per area in the order of the tabs: its level, what
 // it says in a few words, its details; a click opens its tab. Worked out here from what the panel already reads.
 import { SH_MODULE_ICONS, shEsc, shGroupOf, shIntegration, shNum } from "./core.js";
 import { shBytes, shTone } from "./network-graphs.js";
@@ -7,6 +7,8 @@ import { SH_THRESHOLDS, shDisks, shProcess } from "./monitor-helpers.js";
 import { SystemHubPanel } from "./panel.js";
 
 export var SH_STATUS_WEIGHTS = { bad: 15, warn: 5, info: 1, good: 0 };
+// The highest score while a cap holds (_stCaps): to watch at best
+export var SH_STATUS_CAP = 60;
 
 // The emblem beside the score, drawn after System Hub's logo in the colour of the ring: the house with its hub (the
 // modules around a centre) and a badge cut out of its roof, a pulse in good health, "!" to watch, "×" with a problem
@@ -238,7 +240,22 @@ export var SH_STATUS_METHODS = {
     return null;
   },
 
-  // The areas of the Status tab, how many of each tone, the score and its tone (the ring, the emblem, the sidebar icon)
+  // What holds the score down whatever else passes: a failed backup, a disk about to fill, passwords in clear. Each
+  // caps the score at SH_STATUS_CAP, so a home with one of them never reads healthy. [key, label] of those found.
+  _stCaps() {
+    var s = this._state;
+    var caps = [];
+    if (s.backups && this._bkSummary()?.failed) caps.push(['backups', this._t('st_cap_backup')]);
+    var th = { ...SH_THRESHOLDS, ...(s.thresholds || {}) };
+    var disks = shDisks(s.system || []).map((d) => shNum(d.state)).filter((v) => v !== null);
+    if ((disks.length && Math.max(...disks) >= th.disk[1]) || s.forecast?.tone === 'bad') caps.push(['system', this._t('st_cap_disk')]);
+    if (s.security && this._scSummary()?.clear.length) caps.push(['security', this._t('st_cap_clear')]);
+    return caps;
+  },
+
+  // The areas of the Status tab, how many of each tone, the score and its tone (the ring, the emblem, the sidebar icon).
+  // The score is 100 less the weight of each area, capped by _stCaps(); each area that is not good carries its gain:
+  // the points the score would win were it good (worked out again, caps included), the areas to handle first by gain.
   _stTone() {
     var areas = this._tabs()
       .filter((t) => t !== 'status' && t !== 'settings')
@@ -246,8 +263,25 @@ export var SH_STATUS_METHODS = {
       .filter(([, a]) => a);
     var counts = { bad: 0, warn: 0, info: 0, good: 0 };
     for (var [, [tone]] of areas) counts[tone] += 1;
-    var score = Math.max(0, 100 - Object.entries(counts).reduce((sum, [tone, k]) => sum + SH_STATUS_WEIGHTS[tone] * k, 0));
-    return { areas, counts, score, tone: score >= 80 ? 'good' : score >= 50 ? 'warn' : 'bad' };
+    var caps = this._stCaps();
+    var scoreOf = (list, capped) => {
+      var raw = Math.max(0, 100 - list.reduce((sum, [, [t]]) => sum + SH_STATUS_WEIGHTS[t], 0));
+      return capped.length ? Math.min(raw, SH_STATUS_CAP) : raw;
+    };
+    var raw = scoreOf(areas, []);
+    var score = scoreOf(areas, caps);
+    var gains = {};
+    for (var [tab, [areaTone]] of areas) {
+      if (areaTone === 'good') continue;
+      var fixed = areas.map((a) => (a[0] === tab ? [tab, ['good']] : a));
+      gains[tab] = scoreOf(fixed, caps.filter(([key]) => key !== tab)) - score;
+    }
+    return { areas, counts, score, raw, caps, gains, tone: score >= 80 ? 'good' : score >= 50 ? 'warn' : 'bad' };
+  },
+
+  // The score of one group of tabs: 100 less the weights of its areas
+  _stGroupScore(mine) {
+    return Math.max(0, 100 - mine.reduce((sum, [, [t]]) => sum + SH_STATUS_WEIGHTS[t], 0));
   },
 
   // The sidebar icon and its badge follow the Status tab: drawn again in this browser when they change
@@ -276,7 +310,7 @@ export var SH_STATUS_METHODS = {
   // The Status tab, as its mockup: the counts as tiles (in the header card), the critical areas to handle first, then
   // one compact tile per area, in four columns by group
   _status() {
-    var { areas, counts, score, tone: ringTone } = this._stTone();
+    var { areas, counts, score, raw, caps, gains, tone: ringTone } = this._stTone();
     var word = (key) => this._t(key, { n: '' }).replace(/\s+/g, ' ').trim();
     var kpis = [
       this._tile('mdi:heart-pulse', `<b>${score} / 100</b>`, this._t('st_score').replace(/\s*\/\s*100\s*/, '').trim() || this._t('st_score'), ringTone),
@@ -286,35 +320,38 @@ export var SH_STATUS_METHODS = {
       this._tile('mdi:check-circle-outline', `<b>${counts.good}</b>`, word('st_n_good'), ''),
     ];
     var head = `<div class="tiles stkpis">${kpis.join('')}</div>`;
-    // The areas to handle first: the critical ones, else those to watch
-    var worst = areas.filter(([, [tone]]) => tone === 'bad');
-    if (!worst.length) worst = areas.filter(([, [tone]]) => tone === 'warn');
+    // A cap that holds the score down, named over the list, with the score it would have without it
+    var capBand = caps.length
+      ? `<div class="stcap bad"><ha-icon icon="mdi:lock-outline"></ha-icon><span class="grow"><b>${shEsc(this._t('st_cap', { n: SH_STATUS_CAP }))}</b> · ${shEsc(caps.map(([, label]) => label).join(' · '))}</span><span class="muted">${shEsc(this._t('st_cap_without', { n: raw }))}</span></div>`
+      : '';
+    // The areas to handle first: every area that is not good, the one that gains the most points first
+    var rank = { bad: 3, warn: 2, info: 1, good: 0 };
+    var worst = areas.filter(([, [tone]]) => tone !== 'good').sort(([a, [ta]], [b, [tb]]) => gains[b] - gains[a] || rank[tb] - rank[ta]);
     var priority = worst.length
-      ? `<ha-card class="list stprio"><div class="lhead"><ha-icon icon="mdi:alert-outline"></ha-icon><span class="lname">${shEsc(this._t('st_priority'))} · ${worst.length}</span><span class="muted">${shEsc(this._t('st_priority_hint'))}</span></div>
+      ? `<ha-card class="list stprio"><div class="lhead"><ha-icon icon="mdi:arrow-up-bold-circle-outline"></ha-icon><span class="lname">${shEsc(this._t('st_priority'))} · ${worst.length}</span><span class="muted">${shEsc(this._t('st_priority_hint'))}</span></div>
         ${worst
           .map(
             ([tab, [tone, value, details]]) => `<div class="item ${tone}"><ha-icon icon="${SH_MODULE_ICONS[tab]}"></ha-icon>
           <div class="who"><div class="n">${shEsc(value)}</div>${details ? `<div class="s">${shEsc(details.split(' · ').slice(0, 3).join(' · '))}</div>` : ''}</div>
-          <span class="muted stwhere">${shEsc(this._tabName(tab))}</span><button class="act quiet" data-action="st_open" data-tab="${tab}"><ha-icon icon="mdi:chevron-right"></ha-icon>${shEsc(this._t('st_view'))}</button></div>`,
+          <span class="muted stwhere">${shEsc(this._tabName(tab))}</span>${gains[tab] > 0 ? `<span class="stgain" title="${shEsc(this._t('st_gain_hint'))}">${shEsc(this._t('st_gain', { n: gains[tab] }))}</span>` : ''}<button class="act quiet" data-action="st_open" data-tab="${tab}"><ha-icon icon="mdi:chevron-right"></ha-icon>${shEsc(this._t('st_view'))}</button></div>`,
           )
           .join('')}</ha-card>`
       : '';
     var tile = ([tab, [tone, value, details]]) => `<button class="sttile ${tone}" data-action="st_open" data-tab="${tab}" aria-label="${shEsc(`${this._tabName(tab)}: ${value}`)}">
         <span class="stic"><ha-icon icon="${SH_MODULE_ICONS[tab]}"></ha-icon></span><span class="sttxt"><span class="stname">${shEsc(this._tabName(tab))}</span>
         <span class="stval">${shEsc(value)}</span>${details ? `<span class="stdet">${shEsc(details)}</span>` : ''}</span><span class="stdot"></span></button>`;
-    var rank = { bad: 3, warn: 2, info: 1, good: 0 };
     // The tiles by group, under the group's name with its worst tone and its count, in the order of the tabs
     var shown = this._groups().filter((group) => areas.some(([tab]) => shGroupOf(tab) === group));
     var groups = shown
       .map((group) => {
         var mine = areas.filter(([tab]) => shGroupOf(tab) === group);
         var gtone = mine.reduce((w, [, [t]]) => (rank[t] > rank[w] ? t : w), 'good');
-        return `<section class="stgroup"><h2 class="stsec"><span class="stgdot ${gtone}"></span>${shEsc(this._groupName(group))}<span class="muted">${mine.length}</span></h2><div class="stgrid">${mine.map(tile).join('')}</div></section>`;
+        return `<section class="stgroup"><h2 class="stsec"><span class="stgdot ${gtone}"></span>${shEsc(this._groupName(group))}<span class="muted">${this._stGroupScore(mine)} / 100 · ${mine.length}</span></h2><div class="stgrid">${mine.map(tile).join('')}</div></section>`;
       })
       .join('');
     // One column per group shown, five at most (narrow screens: their own columns)
     var maintenance = this._state.maintenance?.active ? '' : this._mtForm ? this._mtControl() : `<div class="actions"><span class="grow"></span>${this._mtControl()}</div>`;
-    return `${head}${maintenance}${priority}<div class="stgroups" style="--stcols:${Math.min(5, Math.max(1, shown.length))}">${groups}</div>`;
+    return `${head}${capBand}${maintenance}${priority}<div class="stgroups" style="--stcols:${Math.min(5, Math.max(1, shown.length))}">${groups}</div>`;
   },
 };
 

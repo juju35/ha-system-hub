@@ -1727,7 +1727,7 @@
         "st_points": "Bodov na kontrolu: {n}",
         "st_all_good": "Všetko v poriadku",
         "st_priority": "Vyriešiť najskôr",
-        "st_priority_hint": "najskôr kritické",
+        "st_priority_hint": "najprv to, čo prinesie najviac bodov",
         "st_view": "Zobraziť",
         "st_n_bad": "Kritické: {n}",
         "st_n_warn": "Na sledovanie: {n}",
@@ -2301,7 +2301,14 @@
         "na_watchdog_gave_up": "Vzdané",
         "na_containers_down": "Kontajner nebeží",
         "na_containers_back": "Kontajner opäť beží",
-        "na_security_refused": "Prihlásenie z internetu odmietnuté"
+        "na_security_refused": "Prihlásenie z internetu odmietnuté",
+        "st_gain": "+{n} b.",
+        "st_gain_hint": "Body, ktoré skóre získa po vyriešení",
+        "st_cap": "Skóre obmedzené na {n}",
+        "st_cap_without": "bez obmedzenia: {n}",
+        "st_cap_backup": "posledná záloha zlyhala",
+        "st_cap_disk": "disk je takmer plný",
+        "st_cap_clear": "heslá sú zapísané ako čistý text"
       }
     },
     "battery_type": {

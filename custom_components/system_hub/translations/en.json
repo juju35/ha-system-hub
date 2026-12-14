@@ -1727,7 +1727,7 @@
         "st_points": "{n} points to check",
         "st_all_good": "All good",
         "st_priority": "To handle first",
-        "st_priority_hint": "critical first",
+        "st_priority_hint": "most points first",
         "st_view": "View",
         "st_n_bad": "{n} critical",
         "st_n_warn": "{n} to watch",
@@ -2301,7 +2301,14 @@
         "na_watchdog_gave_up": "Gave up",
         "na_containers_down": "Container down",
         "na_containers_back": "Container back",
-        "na_security_refused": "Login refused from the Internet"
+        "na_security_refused": "Login refused from the Internet",
+        "st_gain": "+{n} pts",
+        "st_gain_hint": "Points the score would gain once this is fixed",
+        "st_cap": "Score capped at {n}",
+        "st_cap_without": "without it: {n}",
+        "st_cap_backup": "the last backup failed",
+        "st_cap_disk": "the disk is nearly full",
+        "st_cap_clear": "passwords are written in clear"
       }
     },
     "battery_type": {

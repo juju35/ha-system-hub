@@ -1727,7 +1727,7 @@
         "st_points": "{n} punkter at se på",
         "st_all_good": "Alt er fint",
         "st_priority": "Håndteres først",
-        "st_priority_hint": "kritiske først",
+        "st_priority_hint": "flest point først",
         "st_view": "Vis",
         "st_n_bad": "{n} kritiske",
         "st_n_warn": "{n} at holde øje med",
@@ -2301,7 +2301,14 @@
         "na_watchdog_gave_up": "Opgivet",
         "na_containers_down": "Container nede",
         "na_containers_back": "Container tilbage",
-        "na_security_refused": "Login fra internettet afvist"
+        "na_security_refused": "Login fra internettet afvist",
+        "st_gain": "+{n} point",
+        "st_gain_hint": "Point, scoren vinder, når dette er løst",
+        "st_cap": "Scoren er begrænset til {n}",
+        "st_cap_without": "uden grænse: {n}",
+        "st_cap_backup": "den seneste sikkerhedskopi mislykkedes",
+        "st_cap_disk": "disken er næsten fuld",
+        "st_cap_clear": "adgangskoder står i klartekst"
       }
     },
     "battery_type": {

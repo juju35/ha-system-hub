@@ -1727,7 +1727,7 @@
         "st_points": "{n} ellenőrizendő pont",
         "st_all_good": "Minden rendben",
         "st_priority": "Elsőként kezelendő",
-        "st_priority_hint": "először a kritikusak",
+        "st_priority_hint": "először ami a legtöbb pontot éri",
         "st_view": "Megnyitás",
         "st_n_bad": "{n} kritikus",
         "st_n_warn": "{n} figyelendő",
@@ -2301,7 +2301,14 @@
         "na_watchdog_gave_up": "Feladta",
         "na_containers_down": "Konténer leállt",
         "na_containers_back": "Konténer újra fut",
-        "na_security_refused": "Elutasított bejelentkezés az internetről"
+        "na_security_refused": "Elutasított bejelentkezés az internetről",
+        "st_gain": "+{n} pont",
+        "st_gain_hint": "Ennyi pontot nyer a pontszám, ha ezt rendbe teszed",
+        "st_cap": "A pontszám legfeljebb {n}",
+        "st_cap_without": "korlát nélkül: {n}",
+        "st_cap_backup": "az utolsó mentés sikertelen",
+        "st_cap_disk": "a lemez majdnem megtelt",
+        "st_cap_clear": "jelszavak szerepelnek titkosítatlanul"
       }
     },
     "battery_type": {
