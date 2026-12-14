@@ -30,7 +30,7 @@ from .orphans.references import (
     find_device_references,
     find_references,
 )
-from .registry_compat import device_attr
+from .registry_compat import all_devices, device_attr
 
 BATTERY_LOW: Final = 20
 # What a device is, from its entities: the first domain (and device class) found, in this order
@@ -109,9 +109,10 @@ def _battery(entries: list[er.RegistryEntry], hass: HomeAssistant) -> tuple[bool
 def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
     devices = dr.async_get(hass)
     entities = er.async_get(hass)
-    parents = {d.via_device_id for d in devices.devices.values() if d.via_device_id}
+    every = all_devices(devices)
+    parents = {d.via_device_id for d in every if d.via_device_id}
     found = []
-    for device in devices.devices.values():
+    for device in every:
         if getattr(device, "entry_type", None) == dr.DeviceEntryType.SERVICE:
             continue
         mine = er.async_entries_for_device(entities, device.id, include_disabled_entities=True)
@@ -235,7 +236,7 @@ async def async_device(hass: HomeAssistant, device_id: str) -> dict[str, Any]:
         current = parent.via_device_id if parent else None
     chain.reverse()
     children: dict[str | None, list[str]] = {}
-    for d in devices.devices.values():
+    for d in all_devices(devices):
         children.setdefault(d.via_device_id, []).append(d.id)
     below: list[str] = []
     stack = list(children.get(device_id, []))
