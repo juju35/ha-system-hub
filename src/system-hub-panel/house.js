@@ -100,8 +100,15 @@ export var SH_HOUSE_METHODS = {
     var house = d.floors.length ? `<div class="hsroof" aria-hidden="true"></div><div class="hshouse">${floors}</div>` : '';
     var loose = d.loose.length ? `<div class="hsout"><button class="hsfname" data-action="hs_zoom" data-id="_loose"><b>${shEsc(this._t(d.floors.length ? 'hs_outside' : 'hs_rooms'))}</b></button><div class="hsrooms">${d.loose.map((a) => this._hsRoom(a, false)).join('')}</div></div>` : '';
     var nowhere = d.no_area.filter((dev) => this._hsMatch(dev, null));
+    // The devices with no area: one line — how many, those with a problem in words, Put away (the list, where each
+    // has its row); the marks of a whole house that is not set up yet would fill the screen
+    var count = (status) => nowhere.filter((dev) => dev.status === status).length;
+    var parts = ['unreachable', 'battery']
+      .filter((status) => count(status))
+      .map((status) => this._inPill(`${count(status)} · ${this._t(`hs_status_${status}`)}`, SH_HOUSE_TONES[status]))
+      .join('');
     var none = nowhere.length
-      ? `<div class="hsnone"><b>${shEsc(this._t('hs_no_area_n', { n: nowhere.length }))}</b><div class="hsmarks grow">${nowhere.map((dev) => this._hsMark(dev)).join('')}</div>${this._button('hs_view', 'mdi:map-marker-outline', this._t('hs_put_away'), { quiet: true, data: { view: 'list', watch: '' } })}</div>`
+      ? `<div class="hsnone"><ha-icon icon="mdi:map-marker-question-outline"></ha-icon><b>${shEsc(this._t('hs_no_area_n', { n: nowhere.length }))}</b>${parts}<span class="grow muted hsnonehint">${shEsc(this._t('hs_no_area_hint'))}</span>${this._button('hs_view', 'mdi:map-marker-outline', this._t('hs_put_away'), { quiet: true, data: { view: 'list', watch: '', only: 'none' } })}</div>`
       : '';
     var hint = d.floors.length ? `<div class="scnote">${shEsc(this._t('hs_plan_hint'))}</div>` : `<div class="scnote">${shEsc(this._t('hs_no_floor'))}</div>`;
     return `${hint}${house}${loose}${none}`;
@@ -116,7 +123,8 @@ export var SH_HOUSE_METHODS = {
   _hsList(d) {
     var watch = this._hsWatch !== false;
     var all = this._hsAll(d).filter(([dev, , area]) => this._hsMatch(dev, area));
-    var shown = all.filter(([dev, , area]) => !watch || !area || dev.area_inferred || ['unreachable', 'battery'].includes(dev.status));
+    var only = this._hsOnly === 'none';
+    var shown = all.filter(([dev, , area]) => (only ? !area || dev.area_inferred : !watch || !area || dev.area_inferred || ['unreachable', 'battery'].includes(dev.status)));
     var areas = [...d.floors.flatMap((f) => f.areas), ...d.loose];
     var names = Object.fromEntries(this._hsAll(d).map(([dev]) => [dev.id, dev.name]));
     var groups = new Map();
@@ -125,7 +133,10 @@ export var SH_HOUSE_METHODS = {
       if (!groups.has(key)) groups.set(key, { title: area ? [floor?.name, area.name].filter(Boolean).join(' › ') : this._t('hs_no_area'), items: [] });
       groups.get(key).items.push(dev);
     }
-    var bar = `<div class="actions hsbar"><label class="hscheck"><input type="checkbox" data-action="hs_watch"${watch ? ' checked' : ''}>${shEsc(this._t('hs_watch_only'))}</label><span class="muted">${shEsc(this._t('hs_n_of', { n: shown.length, total: all.length }))}</span></div>`;
+    var filter = only
+      ? `<span class="pill info">${shEsc(this._t('hs_no_area'))}</span>${this._button('hs_view', 'mdi:close', this._t('hs_show_all'), { quiet: true, data: { view: 'list' } })}`
+      : `<label class="hscheck"><input type="checkbox" data-action="hs_watch"${watch ? ' checked' : ''}>${shEsc(this._t('hs_watch_only'))}</label>`;
+    var bar = `<div class="actions hsbar">${filter}<span class="muted">${shEsc(this._t('hs_n_of', { n: shown.length, total: all.length }))}</span></div>`;
     var body = [...groups.values()]
       .map((g) => {
         var rows = g.items
@@ -142,27 +153,53 @@ export var SH_HOUSE_METHODS = {
     return `${bar}${body || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('hs_nothing_to_watch')))}<div class="scnote">${shEsc(this._t('hs_list_note'))}</div>`;
   },
 
-  // The device picked: how it connects, what uses it, if it goes down
-  _hsSide() {
-    if (!this._hsPick) return `<ha-card class="list hsside"><div class="scnote">${shEsc(this._t('hs_pick_hint'))}</div></ha-card>`;
+  // The device picked, in a dialog: what is wrong in words, its entities with their state, how it connects, what
+  // uses it and, for a hub, what depends on it
+  _hsDialog() {
+    if (!this._hsPick) return '';
     this._inLoad(`hs_dev:${this._hsPick}`, { type: 'system_hub/house_device', device_id: this._hsPick }, 60000, false, 'house');
     var cur = this._in?.[`hs_dev:${this._hsPick}`];
     var d = cur?.data;
-    if (!d) return `<ha-card class="list hsside"><div class="scnote">${cur?.error ? shEsc(this._t('failed', { error: cur.error })) : this._spinner(this._t('loading'))}</div></ha-card>`;
+    var frame = (body) => `<div class="ha-backdrop" data-action="hs_close"></div><div class="hsdlg" role="dialog" aria-modal="true" aria-labelledby="hs-title">${body}</div>`;
+    var close = `<button class="hsx" data-action="hs_close" aria-label="${shEsc(this._t('hs_close'))}"><ha-icon icon="mdi:close"></ha-icon></button>`;
+    if (!d) return frame(`<div class="hsdhead"><span class="grow" id="hs-title"></span>${close}</div><div class="scnote">${cur?.error ? shEsc(this._t('failed', { error: cur.error })) : this._spinner(this._t('loading'))}</div>`);
     var tone = SH_HOUSE_TONES[d.status];
-    var where = [d.manufacturer, d.model, d.integration && this._integrationName(d.integration), [d.floor, d.area].filter(Boolean).join(' › ')].filter(Boolean).join(' · ');
-    var pills = [this._inPill(this._t(`hs_status_${d.status}`), tone || 'good'), this._inPill(this._hsN('hs_n_entities', d.entities)), typeof d.battery === 'number' ? this._inPill(`${Math.round(d.battery)} %`, d.status === 'battery' ? 'warn' : '') : ''].join('');
-    var step = (s, me) => `<div class="hsstep${me ? ' me' : ''}"><span class="hsdot ${s.status}"><ha-icon icon="${SH_HOUSE_KIND_ICONS[s.kind] || 'mdi:chip'}"></ha-icon></span><div class="who"><div class="n">${shEsc(s.name)}</div><div class="s">${shEsc([s.area, s.integration && this._integrationName(s.integration)].filter(Boolean).join(' · '))}</div></div></div>`;
+    var icon = SH_HOUSE_KIND_ICONS[d.kind] || 'mdi:chip';
+    var what = [d.manufacturer, d.model, d.integration && this._integrationName(d.integration)].filter(Boolean).join(' · ');
+    var where = [d.floor, d.area].filter(Boolean).join(' › ') || this._t('hs_no_area');
+    var list = d.entity_list || [];
+    var down = list.filter((e) => e.state === 'unavailable');
+    var latest = down.map((e) => e.since).filter(Boolean).sort().pop();
+    var problems = {
+      unreachable: ['mdi:lan-disconnect', this._hsN('hs_problem_unreachable', d.entities, { since: this._ago(latest) })],
+      battery: ['mdi:battery-low', this._t('hs_problem_battery', { n: typeof d.battery === 'number' ? Math.round(d.battery) : '?' })],
+      disabled: ['mdi:cancel', this._t('hs_problem_disabled', { by: d.disabled_by || '' })],
+      hub: ['mdi:hub-outline', this._hsN('hs_problem_hub', d.below.length)],
+      ok: ['mdi:check-circle-outline', this._t('hs_problem_ok')],
+    };
+    var [pIcon, pText] = problems[d.status] || problems.ok;
+    var problem = `<div class="hsprobbox ${tone || 'good'}"><ha-icon icon="${pIcon}"></ha-icon><div><b>${shEsc(this._t(`hs_status_${d.status}`))}</b><div>${shEsc(pText)}</div></div></div>`;
+    var value = (e) => (e.state == null ? '—' : e.state === 'unavailable' ? this._t('hs_status_unreachable') : `${e.state}${e.unit ? ` ${e.unit}` : ''}`);
+    var entities = list.length
+      ? `<div class="hstitle">${shEsc(this._hsN('hs_n_entities', d.entities))}</div><div class="hsents">${list
+          .map((e) => `<div class="hsent${e.state === 'unavailable' ? ' bad' : ''}" data-more="${shEsc(e.entity_id)}"><span class="grow">${shEsc(e.name)}</span><span class="hsval">${shEsc(value(e))}</span></div>`)
+          .join('')}${d.entities > list.length ? `<div class="scnote">${shEsc(this._t('hs_more_entities', { n: d.entities - list.length }))}</div>` : ''}</div>`
+      : '';
+    var step = (s, me) => `<div class="hsstep${me ? ' me' : ''}"><span class="hsdot ${s.status} ${SH_HOUSE_TONES[s.status] || ''}"><ha-icon icon="${SH_HOUSE_KIND_ICONS[s.kind] || 'mdi:chip'}"></ha-icon></span><div class="who"><div class="n">${shEsc(s.name)}</div><div class="s">${shEsc([s.area, s.integration && this._integrationName(s.integration)].filter(Boolean).join(' · '))}</div></div></div>`;
     var chain = d.chain.length ? `<div class="hstitle">${shEsc(this._t('hs_connects'))}</div><div class="hschain">${[...d.chain.map((s) => step(s)), step(d, true)].join('')}</div>` : '';
     var how = (u) => this._t(`hs_how_${u.how}`);
     var used = d.used_by.length
       ? d.used_by.map((u) => this._inRow(u.type === 'dashboard' ? 'mdi:view-dashboard-outline' : u.type === 'script' ? 'mdi:script-text-outline' : u.type === 'scene' ? 'mdi:palette-outline' : 'mdi:robot-outline', shEsc(u.name), shEsc(`${this._t(`rf_kind1_${u.type}`)} · ${how(u)}`), '', this._inLink(u.path, 'mdi:pencil-outline', this._t('rf_edit')))).join('')
       : `<div class="scnote">${shEsc(this._t('hs_used_none'))}</div>`;
-    var down = d.below.length ? `<div class="hsdown warn"><ha-icon icon="mdi:alert-outline"></ha-icon><span>${shEsc(this._hsN('hs_if_down', d.below.length, { names: d.below.slice(0, 3).map((b) => b.name).join(', '), uses: d.depends }))}</span></div>` : '';
+    var ifDown = d.below.length ? `<div class="hsdown warn"><ha-icon icon="mdi:alert-outline"></ha-icon><span>${shEsc(this._hsN('hs_if_down', d.below.length, { names: d.below.slice(0, 3).map((b) => b.name).join(', '), uses: d.depends }))}</span></div>` : '';
+    var areas = [...(this._in?.hs?.data?.floors || []).flatMap((f) => f.areas), ...(this._in?.hs?.data?.loose || [])];
+    var putAway = !d.area && areas.length ? this._hsPutAway({ id: d.id }, areas) : '';
     var open = this._inLink(`/config/devices/device/${encodeURIComponent(d.id)}`, 'mdi:open-in-new', this._t('hs_open_device'));
-    return `<ha-card class="list hsside${tone ? ` ${tone}` : ''}"><div class="lhead"><span class="hsdot ${d.status}"><ha-icon icon="${SH_HOUSE_KIND_ICONS[d.kind] || 'mdi:chip'}"></ha-icon></span><div class="who grow"><div class="n">${shEsc(d.name)}</div><div class="s">${shEsc(where)}</div></div>${this._button('hs_close', 'mdi:close', this._t('hs_close'), { quiet: true })}</div>
-      <div class="actions">${pills}</div>${chain}<div class="hstitle">${shEsc(this._t('hs_used_by', { n: d.used_by.length }))}</div>${used}${down}<div class="actions">${open}</div></ha-card>`;
+    return frame(`<div class="hsdhead"><span class="hsdot ${d.status}${tone ? ` ${tone}` : ''}"><ha-icon icon="${icon}"></ha-icon></span><div class="who grow"><div class="n" id="hs-title">${shEsc(d.name)}</div><div class="s">${shEsc(what)}</div><div class="s">${shEsc(where)}</div></div>${close}</div>
+      <div class="hsdbody">${problem}${entities}${chain}<div class="hstitle">${shEsc(this._t('hs_used_by', { n: d.used_by.length }))}</div>${used}${ifDown}</div>
+      <div class="actions hsdfoot">${putAway}<span class="grow"></span>${open}</div>`);
   },
+
 
   _house() {
     this._hsLoad(false);
@@ -189,7 +226,7 @@ export var SH_HOUSE_METHODS = {
       : '';
     var main = view === 'list' ? this._hsList(d) : this._hsPlan(d);
     return `<div class="tiles">${tiles.join('')}</div><div class="actions hstools"><div class="hssegs" role="group">${seg}</div>${search}</div>${chips}${this._message('hs')}
-      <div class="hsgrid"><ha-card class="list hsmain">${main}${view === 'plan' ? this._hsLegend() : ''}</ha-card>${this._hsSide()}</div>`;
+      <ha-card class="list hsmain">${main}${view === 'plan' ? this._hsLegend() : ''}</ha-card>${this._hsDialog()}`;
   },
 
   _hsLegend() {
@@ -202,6 +239,8 @@ export var SH_HOUSE_METHODS = {
     if (action === 'hs_view') {
       this._hsView = data.view;
       if (data.watch !== undefined) this._hsWatch = true;
+      // Put away from the plan: the list of the devices with no area alone
+      this._hsOnly = data.only || null;
     } else if (action === 'hs_zoom') {
       this._hsZoom = data.id || '';
       this._hsView = 'plan';

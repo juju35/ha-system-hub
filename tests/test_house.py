@@ -116,6 +116,9 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     assert [c["name"] for c in detail["chain"]] == ["Coordinator", "Hall plug"]
     assert {u["name"]: u["how"] for u in detail["used_by"]} == {"Hall at night": "entity", "Leave": "area"}
     assert detail["floor"] == "Upstairs"
+    # Its entities with their state, the unavailable ones first: what the dialog shows as the problem
+    assert [(e["entity_id"], e["state"]) for e in detail["entity_list"]] == [(light.entity_id, "unavailable")]
+    assert detail["disabled_by"] is None
     assert coordinator.id in {c["id"] for c in detail["chain"]}
 
     entry = MockConfigEntry(domain=DOMAIN, title="System Hub", options={CONF_MODULES: []})

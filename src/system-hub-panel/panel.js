@@ -950,6 +950,10 @@ export class SystemHubPanel extends HTMLElement {
     root.querySelector('main').addEventListener('pointerdown', (ev) => this._cfgDragStart?.(ev));
     root.querySelector('main').addEventListener('keydown', (ev) => this._cfgDragKey?.(ev));
     root.querySelector('main').addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && this._hsPick) {
+        this._hsPick = null;
+        return this._render();
+      }
       if (ev.key === 'Escape' && this._pk) {
         this._pk = null;
         return this._render();
