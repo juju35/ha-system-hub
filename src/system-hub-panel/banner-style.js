@@ -94,6 +94,8 @@ export var SH_BANNER_STYLE = `
     .stprio .stwhere { flex:none; font-size:12px; }
     .rftypes { flex-wrap:wrap; margin:0 0 12px; }
     .scsess { margin-left:28px; }
+    .auform { flex-wrap:wrap; margin:0 0 8px; }
+    .auform select { font:inherit; min-height:36px; padding:0 10px; border-radius:10px; border:1px solid var(--divider-color); background:var(--card-background-color); color:var(--primary-text-color); max-width:100%; }
     .loask { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 8px; }
     .lobar { margin:0 0 8px; }
     .list .item > input[type='checkbox'] { width:20px; height:20px; flex:none; accent-color:var(--primary-color); }

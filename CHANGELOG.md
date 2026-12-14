@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.36.0 - 2026-12-14
+
+### Features
+- **Automations**: three cards, nothing ever run — **Why didn't it run?** counts an automation's traced runs over a period by how they ended and names the condition that stopped them, with what it read; **Dry run** tests an automation's or a script's conditions now and walks its steps (entities reached, how many a turn on / off would change, a notification rendered), saying when a second run would change nothing; **Code audit** lists what is written in a way that silently does nothing (a state compared with a number, `is_state()` with a number, a state trigger given a number), with **Edit**.
+
 ## 3.35.0 - 2026-12-14
 
 ### Features

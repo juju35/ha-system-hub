@@ -1,0 +1,116 @@
+"""Automations tab: why an automation did not run, a dry run, and the audit of what is written."""
+
+from __future__ import annotations
+
+from homeassistant.core import HomeAssistant
+from homeassistant.setup import async_setup_component
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.system_hub.automations.insights import audit_config
+from custom_components.system_hub.const import CONF_MODULES, DOMAIN
+
+AUTOMATIONS = [
+    {
+        "id": "hall_night",
+        "alias": "Hall at night",
+        "triggers": [{"trigger": "state", "entity_id": "binary_sensor.motion", "to": "on"}],
+        "conditions": [{"condition": "state", "entity_id": "sun.sun", "state": "above_horizon"}],
+        "actions": [{"action": "light.turn_on", "target": {"entity_id": "light.hall"}}],
+    },
+    {
+        "id": "leaving",
+        "alias": "Leaving home",
+        "triggers": [{"trigger": "event", "event_type": "leave"}],
+        "conditions": [{"condition": "state", "entity_id": "person.alex", "state": "not_home"}],
+        "actions": [
+            {"action": "light.turn_off", "target": {"entity_id": ["light.hall", "light.kitchen"]}},
+            {"delay": 5},
+            {"action": "notify.phone", "data": {"message": "{{ 'Home closed' }}"}},
+        ],
+    },
+    {
+        "id": "frost",
+        "alias": "Frost alert",
+        "triggers": [{"trigger": "state", "entity_id": "sensor.outside", "to": 0}],
+        "conditions": [{"condition": "template", "value_template": "{{ is_state('sensor.outside', 0) }}"}],
+        "actions": [{"action": "light.turn_on", "target": {"entity_id": "light.hall"}}],
+    },
+]
+
+
+async def _setup(hass: HomeAssistant) -> None:
+    assert await async_setup_component(hass, "light", {})
+    hass.states.async_set("sun.sun", "below_horizon")
+    hass.states.async_set("person.alex", "not_home")
+    hass.states.async_set("light.hall", "on")
+    hass.states.async_set("light.kitchen", "off")
+    hass.states.async_set("binary_sensor.motion", "off")
+    hass.services.async_register("notify", "phone", lambda call: None)
+    assert await async_setup_component(hass, "automation", {"automation": AUTOMATIONS})
+    entry = MockConfigEntry(domain=DOMAIN, title="System Hub", options={CONF_MODULES: ["automations"]})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_why(hass: HomeAssistant, hass_ws_client) -> None:
+    await _setup(hass)
+    for _ in range(2):
+        hass.states.async_set("binary_sensor.motion", "on")
+        await hass.async_block_till_done()
+        hass.states.async_set("binary_sensor.motion", "off")
+        await hass.async_block_till_done()
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "system_hub/automation_why", "entity_id": "automation.hall_at_night"})
+    result = (await client.receive_json())["result"]
+    assert result["runs"] == 2
+    assert result["counts"] == {"failed_conditions": 2}
+    assert result["blocked"][0]["condition"]["path"] == "condition/0"
+    assert result["enabled"] is True
+    await client.send_json_auto_id({"type": "system_hub/automation_why", "entity_id": "light.hall"})
+    assert (await client.receive_json())["error"]["code"] == "not_found"
+
+
+async def test_dry_run(hass: HomeAssistant, hass_ws_client) -> None:
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "system_hub/automation_dry_run", "entity_id": "automation.leaving_home"})
+    result = (await client.receive_json())["result"]
+    assert result["passes"] is True
+    assert result["conditions"][0]["passed"] is True
+    assert result["conditions"][0]["read"] == "not_home"
+    first, delay, notify = result["steps"]
+    assert first["action"] == "light.turn_off"
+    assert (first["entities"], first["changes"], first["unchanged"]) == (2, 1, 1)
+    assert delay == {"index": 1, "kind": "delay", "skipped": True}
+    assert notify["message"] == "Home closed"
+    assert notify["exists"] is True
+    # Nothing was run
+    assert hass.states.get("light.hall").state == "on"
+    await client.send_json_auto_id({"type": "system_hub/automation_dry_run", "entity_id": "automation.hall_at_night"})
+    result = (await client.receive_json())["result"]
+    assert result["passes"] is False
+    assert result["idempotent"] is False
+
+
+async def test_audit(hass: HomeAssistant, hass_ws_client) -> None:
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "system_hub/automation_audit"})
+    items = (await client.receive_json())["result"]["items"]
+    assert [i["name"] for i in items] == ["Frost alert"]
+    assert {f["code"] for f in items[0]["findings"]} == {"is_state_number", "numeric_state"}
+    assert items[0]["edit"] == "/config/automation/edit/frost"
+
+
+def test_audit_config() -> None:
+    raw = {
+        "conditions": [{"condition": "template", "value_template": "{{ states('sensor.office') < 19 }}"}],
+        "actions": [{"if": [{"condition": "state", "entity_id": "sensor.sun_elevation", "state": 30}], "then": []}],
+    }
+    assert audit_config(raw) == [
+        {"code": "text_vs_number", "snippet": "states('sensor.office') < 19"},
+        {"code": "numeric_state", "snippet": "state: 30"},
+    ] or sorted(f["code"] for f in audit_config(raw)) == ["numeric_state", "text_vs_number"]
+    # Filtered to a number: fine
+    assert audit_config({"x": "{{ states('sensor.office') | float(0) < 19 }}"}) == []

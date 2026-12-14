@@ -13,6 +13,7 @@ from homeassistant.core import HomeAssistant, callback
 from . import alerts as alerts_module
 from . import maintenance as maintenance_module
 from . import report as report_module
+from .automations import insights as automation_insights
 from .automations.inactive import CONF_IGNORED_INACTIVE
 from .const import (
     DOMAIN,
@@ -205,6 +206,64 @@ def ws_leftovers_ignore(hass: HomeAssistant, connection: websocket_api.ActiveCon
         return
     ignored = _toggle(hass, entry, MODULE_ORPHANS, CONF_IGNORED_LEFTOVERS, msg["key"], msg["ignore"])
     connection.send_result(msg["id"], {"ignored": ignored})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/automation_why",
+        vol.Required("entity_id"): str,
+        vol.Optional("hours", default=24): vol.All(int, vol.Range(min=1, max=24 * 14)),
+    }
+)
+@websocket_api.async_response
+async def ws_automation_why(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """How the runs of an automation ended over a period, and what stopped them."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_AUTOMATIONS):
+        _not_on(connection, msg, MODULE_AUTOMATIONS)
+        return
+    try:
+        result = await automation_insights.async_why(hass, msg["entity_id"], msg["hours"])
+    except ValueError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/automation_dry_run", vol.Required("entity_id"): str}
+)
+@websocket_api.async_response
+async def ws_automation_dry_run(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """What an automation or a script would do right now, nothing run."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_AUTOMATIONS):
+        _not_on(connection, msg, MODULE_AUTOMATIONS)
+        return
+    try:
+        result = await automation_insights.async_dry_run(hass, msg["entity_id"])
+    except ValueError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/automation_audit"})
+@callback
+def ws_automation_audit(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The automations and scripts with a written mistake that makes them silently do nothing."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_AUTOMATIONS):
+        _not_on(connection, msg, MODULE_AUTOMATIONS)
+        return
+    connection.send_result(msg["id"], {"items": automation_insights.async_audit(hass)})
 
 
 @websocket_api.require_admin
@@ -463,6 +522,9 @@ COMMANDS = (
     ws_leftovers_ignore,
     ws_forecast,
     ws_automations_ignore,
+    ws_automation_why,
+    ws_automation_dry_run,
+    ws_automation_audit,
     ws_firmware,
     ws_maintenance,
 )

@@ -977,6 +977,10 @@ export class SystemHubPanel extends HTMLElement {
       // The Orphans search and filters narrow the list as they change
       if (ev.target.dataset?.draft?.startsWith('orph_')) this._render();
       if (ev.target.dataset?.draft === 'batt_search' || ev.target.dataset?.draft === 'sl_search' || ev.target.dataset?.draft === 'pk_q' || ev.target.dataset?.draft === 'rp_time') this._render();
+      // A new automation picked: its last answer goes
+      if (ev.target.dataset?.draft === 'au_why' && this._in) delete this._in.au_why;
+      if (ev.target.dataset?.draft === 'au_dry' && this._in) delete this._in.au_dry;
+      if (ev.target.dataset?.draft?.startsWith('au_')) this._render();
     });
     this._attachFold();
   }
@@ -3774,7 +3778,7 @@ export class SystemHubPanel extends HTMLElement {
     var button = ev.target.closest?.('[data-action]');
     if (!button || button.disabled) return;
     var action = button.dataset.action;
-    if (/^(mt|rf|ai|fw|rp|su|os|hh|ch)_/.test(action) && this._inClick(button, action) !== false) return;
+    if (/^(mt|rf|ai|fw|rp|su|os|hh|ch|au)_/.test(action) && this._inClick(button, action) !== false) return;
     if ((action.startsWith('cfg_') || action.startsWith('open_settings') || action === 'set_view') && this._cfgClick(button)) return;
     if (action.startsWith('pk_') || action === 'pg_remove') return this._pkClick(button, action);
     if (action.startsWith('sc_')) {
@@ -4022,7 +4026,7 @@ export class SystemHubPanel extends HTMLElement {
   _automations() {
     var data = this._state.automations || {};
     if (!data.available) {
-      return `${this._aiSection()}<ha-card class="note">${shEsc(this._t('auto_not_found'))}
+      return `${this._aiSection()}${this._auInsights()}<ha-card class="note">${shEsc(this._t('auto_not_found'))}
         <a class="act primary" href="/config/integrations/dashboard/add?domain=automation_monitor"><ha-icon icon="mdi:plus"></ha-icon>Automation Monitor</a></ha-card>`;
     }
     var failures = data.failures || [];
@@ -4058,7 +4062,7 @@ export class SystemHubPanel extends HTMLElement {
       ${this._message('auto')}${both ? `<span class="msg bad">${shEsc(this._t('auto_unavailable'))}</span>` : ''}${this._configure()}</div>
       ${this._autoSection('failed', 'mdi:robot-confused-outline', this._t('auto_failed'), failures, (f) => this._autoFailure(f))}
       ${this._autoSection('linked', 'mdi:link-variant-off', this._t('auto_linked'), linked, (e) => this._autoLinked(e))}
-      ${this._aiSection()}`;
+      ${this._aiSection()}${this._auInsights()}`;
   }
 
   // A list that folds from its title, cut to SH_AUTO_MAX items with "Show more"

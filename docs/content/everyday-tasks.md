@@ -158,6 +158,16 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 5. Switch to **Leftovers**: dashboard resources whose file is gone or loaded twice, files of `www/` nothing names, blueprints, custom integrations and labels, areas and floors nothing uses. Tick the files and **Delete the selection**, or **Remove** / **Ignore** each item: System Hub asks before anything goes.
 6. In **Reliability → Automations**, **Not run for 60 days** lists the automations that may no longer be useful: **Turn off** or **Ignore** them.
 
+## Find out why an automation did not run
+
+1. Open **Reliability → Automations**, then **Why didn't it run?**: pick the automation and the period, **Explain**.
+2. It counts the runs by how they ended and names the condition that stopped them, with what it read.
+3. **Dry run** shows what an automation or a script would do right now, without running anything.
+4. **Code audit** lists what is written in a way that silently does nothing; **Edit** opens it.
+
+> [!EXAMPLE]
+> *Hall at night* never turns the light on: **Explain** shows 4 runs *Stopped by a condition* — `sun.sun` read `below_horizon`, wanted `above_horizon`. The condition was the wrong way round.
+
 > [!EXAMPLE]
 > You renamed `light.salon` to `light.salon_ceiling`: *Living room at sunset* still turns on `light.salon` and silently does nothing. Broken references shows it, with *renamed light.salon_ceiling?*.
 

@@ -3070,3 +3070,51 @@ test('security, sessions: per account, the panel own one kept, signed out one by
   html = p._scSessions(d, pill);
   assert.match(html, /Sign Alex out of 1 session\(s\)\?[\s\S]*?data-action="sc_signout" data-user="u1"/);
 });
+
+test('automations: why it did not run, a dry run step by step, the audit of what is written', () => {
+  const p = panel({ loaded: true, modules: ['automations'], tabs: ['automations'], automations: { available: false } }, 'automations');
+  p._render = () => {};
+  p._hass.states = {
+    'automation.hall': { entity_id: 'automation.hall', state: 'on', attributes: { friendly_name: 'Hall at night', id: 'hall' } },
+    'script.leave': { entity_id: 'script.leave', state: 'off', attributes: { friendly_name: 'Leave' } },
+  };
+  p._hass.callWS = async () => ({ items: [] });
+  p._in = {
+    au_why: {
+      data: {
+        entity_id: 'automation.hall',
+        item_id: 'hall',
+        enabled: true,
+        hours: 24,
+        runs: 4,
+        counts: { failed_conditions: 4 },
+        blocked: [{ at: '', condition: { path: 'condition/0', entity_id: 'sun.sun', state: 'below_horizon', wanted_state: 'above_horizon' } }],
+        triggered: [],
+        mode: 'single',
+        traced: true,
+      },
+    },
+    au_dry: {
+      data: {
+        entity_id: 'script.leave',
+        passes: true,
+        conditions: [],
+        steps: [
+          { index: 0, kind: 'action', action: 'light.turn_off', entities: 7, changes: 4, unchanged: 3, exists: true },
+          { index: 1, kind: 'delay', skipped: true },
+          { index: 2, kind: 'action', action: 'notify.phone', entities: 0, message: 'Home closed', exists: true },
+        ],
+        idempotent: false,
+      },
+    },
+    au_audit: { at: Date.now(), data: { items: [{ entity_id: 'automation.frost', name: 'Frost alert', kind: 'automation', edit: '/config/automation/edit/frost', findings: [{ code: 'is_state_number', snippet: "is_state('sensor.ext', 0)" }] }] } },
+  };
+  const html = p._content();
+  assert.match(html, /Why didn&#39;t it run\?/);
+  assert.match(html, /Stopped by a condition[\s\S]*?condition #1 on sun\.sun: read below_horizon, wanted above_horizon[\s\S]*?×4/);
+  assert.match(html, /href="\/config\/automation\/trace\/hall"/);
+  assert.match(html, /Step 1 · <code>light\.turn_off<\/code>[\s\S]*?7 entities[\s\S]*?4 would change/);
+  assert.match(html, /Step 2 · delay[\s\S]*?not walked/);
+  assert.match(html, /« Home closed »/);
+  assert.match(html, /Frost alert[\s\S]*?can never be true[\s\S]*?Never true/);
+});
