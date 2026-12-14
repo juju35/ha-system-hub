@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.37.3 - 2026-12-14
+
+### Fixes
+- **Status**: a group's score fits on one line again — a pill in the group's tone (*90/100*) beside its name, which is shortened rather than wrapped; the count of its tiles, visible below, is no longer repeated.
+
 ## 3.37.2 - 2026-12-14
 
 ### Fixes

@@ -2580,7 +2580,8 @@
         "hs_n_entities_one": "1 Entität",
         "hs_n_devices_one": "1 Gerät",
         "hs_if_down_one": "Fällt es aus: 1 Gerät hängt daran ({names}), und {uses} Automationen, Skripte oder Dashboards nutzen es.",
-        "hs_confirm_area": "{name} (laut seinen Entitäten)"
+        "hs_confirm_area": "{name} (laut seinen Entitäten)",
+        "st_group_score": "Gruppenwertung: {n} / 100"
       }
     },
     "battery_type": {

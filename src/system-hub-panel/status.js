@@ -376,7 +376,9 @@ export var SH_STATUS_METHODS = {
       .map((group) => {
         var mine = areas.filter(([tab]) => shGroupOf(tab) === group);
         var gtone = mine.reduce((w, [, [t]]) => (rank[t] > rank[w] ? t : w), 'good');
-        return `<section class="stgroup"><h2 class="stsec"><span class="stgdot ${gtone}"></span>${shEsc(this._groupName(group))}<span class="muted">${this._stGroupScore(mine)} / 100 · ${mine.length}</span></h2><div class="stgrid">${mine.map(tile).join('')}</div></section>`;
+        // The group's score on one line: a pill in its tone, the name shortened before it wraps
+        var score = this._stGroupScore(mine);
+        return `<section class="stgroup"><h2 class="stsec"><span class="stgdot ${gtone}"></span><span class="stgname">${shEsc(this._groupName(group))}</span><span class="stgscore ${gtone}" title="${shEsc(this._t('st_group_score', { n: score }))}">${score}<small>/100</small></span></h2><div class="stgrid">${mine.map(tile).join('')}</div></section>`;
       })
       .join('');
     // One column per group shown, five at most (narrow screens: their own columns)
