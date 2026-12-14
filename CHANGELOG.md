@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.2 - 2026-12-15
+
+### Fixes
+- **Automations**: an automation failing on several triggers counts once — in the failed automations sensor and its card, the Automations tab, its Repairs issue and its failed and recovered events — while each trigger is still followed on its own.
+- **Automations**: the devices and areas targeted inside a `repeat` are watched too; an area target leaves out the entities of its devices that were put in another area, as Home Assistant does.
+
 ## 4.0.1 - 2026-12-15
 
 ### Fixes

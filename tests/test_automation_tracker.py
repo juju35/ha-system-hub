@@ -16,6 +16,7 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events, async_fire_time_changed
 
 from custom_components.system_hub.automations import conditions, runs
+from custom_components.system_hub.automations import references as refs
 from custom_components.system_hub.automations.takeover import mapped
 from custom_components.system_hub.const import CONF_MODULES, DOMAIN
 
@@ -75,6 +76,17 @@ def test_latest_run() -> None:
     assert runs.latest_run(None) is None
     assert runs.latest_run({"1": Trace("x"), "2": Trace("y")}).name == "y"
     assert runs.latest_run(Buckets()).name == "b"
+
+
+def test_targets_in_repeat() -> None:
+    """A device or an area targeted inside a repeat is found too."""
+    sequence = [
+        {"repeat": {"count": 2, "sequence": [{"action": "light.turn_on", "target": {"area_id": "hall"}}]}},
+        {"if": [], "then": [{"action": "switch.turn_off", "target": {"device_id": "plug"}}]},
+    ]
+    areas, devices = refs.targets(sequence)
+    assert areas == [("light", "hall")]
+    assert devices == [("switch", "plug")]
 
 
 def test_run_of() -> None:
@@ -260,12 +272,49 @@ async def test_clear_action_and_repairs(hass: HomeAssistant) -> None:
     await _fire(hass)
     issues = ir.async_get(hass)
     assert [i for d, i in issues.issues if d == DOMAIN and i.startswith("automation_failed:")] == [
-        "automation_failed:automation.lamp::0"
+        "automation_failed:automation.lamp"
     ]
     await hass.services.async_call(DOMAIN, "automations_clear", {"entity_id": "automation.lamp"}, blocking=True)
     await hass.async_block_till_done()
     assert hass.states.get(FAILED).state == "0"
     assert not [i for d, i in issues.issues if d == DOMAIN and i.startswith("automation_failed:")]
+
+
+async def test_counted_per_automation(hass: HomeAssistant) -> None:
+    """Failing on two triggers: followed per trigger, but one automation counted, listed, raised and told."""
+    events = async_capture_events(hass, f"{DOMAIN}_automation_failed")
+    automation = _automation("lamp", [{"action": "test.fail"}])
+    automation["triggers"] = [
+        {"trigger": "event", "event_type": "a", "id": "a"},
+        {"trigger": "event", "event_type": "b", "id": "b"},
+    ]
+    await _setup(hass, {"repairs_failed": True}, [automation])
+    await _fire(hass, "a")
+    await _fire(hass, "b")
+    state = hass.states.get(FAILED)
+    assert state.state == "1"
+    assert [a["entity_id"] for a in state.attributes["automations"]] == ["automation.lamp"]
+    issues = [i for d, i in ir.async_get(hass).issues if d == DOMAIN and i.startswith("automation_failed:")]
+    assert issues == ["automation_failed:automation.lamp"]
+    assert len(events) == 1
+
+
+async def test_area_target_leaves_entities_moved_elsewhere(hass: HomeAssistant) -> None:
+    from homeassistant.helpers import area_registry as ar
+    from homeassistant.helpers import device_registry as dr
+
+    owner = MockConfigEntry(domain="test")
+    owner.add_to_hass(hass)
+    hall = ar.async_get(hass).async_create("Hall").id
+    kitchen = ar.async_get(hass).async_create("Kitchen").id
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=owner.entry_id, identifiers={("test", "lamp")})
+    dr.async_get(hass).async_update_device(device.id, area_id=hall)
+    entities = er.async_get(hass)
+    stays = entities.async_get_or_create("light", "test", "stays", device_id=device.id, config_entry=owner)
+    moved = entities.async_get_or_create("light", "test", "moved", device_id=device.id, config_entry=owner)
+    entities.async_update_entity(moved.entity_id, name="Moved lamp", area_id=kitchen)
+    await _setup(hass, {}, [_automation("hall", [{"action": "light.turn_on", "target": {"area_id": hall}}])])
+    assert refs.used_by(hass, "automation.hall") == {stays.entity_id}
 
 
 async def test_linked_entity_unavailable(hass: HomeAssistant) -> None:
