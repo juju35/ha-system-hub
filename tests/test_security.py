@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.system_hub.const import CONF_MODULES, DOMAIN
-from custom_components.system_hub.security import BAN_LOGGER, is_internet, scan_config, settings
+from custom_components.system_hub.security import BAN_LOGGER, _clear_ignored, is_internet, scan_config, settings
 
 REFUSED = (
     "Login attempt or request with invalid authentication from {host} ({ip}). Requested URL: '/auth/login_flow/x'. "
@@ -167,14 +167,16 @@ def test_credentials_in_clear(tmp_path) -> None:
             "file": "configuration.yaml",
             "line": 2,
             "key": "password",
-            "id": "configuration.yaml:password",
+            "path": "mqtt.password",
+            "id": "configuration.yaml:mqtt.password",
             "backup": False,
         },
         {
             "file": "packages/meteo.yaml",
             "line": 2,
             "key": "api_key",
-            "id": "packages/meteo.yaml:api_key",
+            "path": "weather.api_key",
+            "id": "packages/meteo.yaml:weather.api_key",
             "backup": False,
         },
     ]
@@ -197,7 +199,8 @@ def test_credentials_zigbee2mqtt_secret_file(tmp_path) -> None:
             "file": "zigbee2mqtt/configuration_backup_v3.yaml",
             "line": 2,
             "key": "password",
-            "id": "zigbee2mqtt/configuration_backup_v3.yaml:password",
+            "path": "mqtt.password",
+            "id": "zigbee2mqtt/configuration_backup_v3.yaml:mqtt.password",
             "backup": True,
         }
     ]
@@ -369,3 +372,25 @@ async def test_ban_tracking_turned_off(hass: HomeAssistant, hass_ws_client, hass
         await client.send_json({"id": 1, "type": "system_hub/security", "force": True})
         result = (await client.receive_json())["result"]
     assert result["bans"] == [] and result["bans_tracked"] is False
+
+
+def test_credentials_alike_told_apart(tmp_path) -> None:
+    """Two keys alike in one file have their own id: ignoring one leaves the other; an id saved by an older version
+    (file:key) still ignores a key alone in its file, never two."""
+    (tmp_path / "configuration.yaml").write_text(
+        "mqtt:\n  password: hunter2\nnotify:\n"
+        "  - name: mail\n    password: other\n  - name: sms\n    password: third\n",
+        encoding="utf-8",
+    )
+    found = scan_config(str(tmp_path))
+    assert [c["id"] for c in found] == [
+        "configuration.yaml:mqtt.password",
+        "configuration.yaml:notify.password",
+        "configuration.yaml:notify.password#2",
+    ]
+    ignored = _clear_ignored(found, {"configuration.yaml:mqtt.password"})
+    assert [c["ignored"] for c in ignored] == [True, False, False]
+    # The older file:key: three passwords in that file, so it ignores none of them
+    assert [c["ignored"] for c in _clear_ignored(found, {"configuration.yaml:password"})] == [False, False, False]
+    (tmp_path / "configuration.yaml").write_text("mqtt:\n  password: hunter2\n", encoding="utf-8")
+    assert [c["ignored"] for c in _clear_ignored(scan_config(str(tmp_path)), {"configuration.yaml:password"})] == [True]

@@ -72,7 +72,10 @@ _SECRET_KEY = re.compile(
 _SECRET_FILES: Final = {"secrets.yaml", "secret.yaml"}
 # A copy an application wrote of its own configuration (Zigbee2MQTT's configuration_backup_v3.yaml when it migrates
 # its settings): its credentials are those of before, kept in clear even once the live file uses a secret
-_BACKUP_FILE = re.compile(r"(?:^|[._-])(?:backup|bak|old|orig)(?:[._-]|v?\d|$)", re.IGNORECASE)
+# backup or bak anywhere as a word, old or orig only at the end (old_automations.yaml is a live file)
+_BACKUP_FILE = re.compile(r"(?:^|[._-])(?:backup|bak)(?:[._-]|v?\d|$)|[._-](?:old|orig)$", re.IGNORECASE)
+# Any mapping key of a YAML line, to know the path of a key (mqtt.password): its indent, a list dash, the key
+_ANY_KEY = re.compile(r"^(?P<indent>\s*)(?P<dash>-\s+)?(?P<key>[^\s#:'\"\-][^:#]*?)\s*:(?:\s|$)")
 _SKIP_DIRS: Final = {".storage", ".cloud", "custom_components", "deps", "tts", "www", "node_modules", ".git", "backups"}
 
 
@@ -411,9 +414,19 @@ def scan_config(folder: str) -> list[dict[str, Any]]:
             lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         except OSError:
             continue
+        # The keys above the current line (indent, key): a finding is named by its path, mqtt.password, so that two
+        # keys alike in one file (the broker's password, a device's) are told apart, and ignoring one leaves the other
+        parents: list[tuple[int, str]] = []
+        seen: dict[str, int] = {}
+        relative = str(path.relative_to(root))
         for number, line in enumerate(lines, 1):
             if line.lstrip().startswith("#"):
                 continue
+            if any_key := _ANY_KEY.match(line):
+                depth = len(any_key["indent"]) + len(any_key["dash"] or "")
+                while parents and parents[-1][0] >= depth:
+                    parents.pop()
+                parents.append((depth, any_key["key"]))
             match = _SECRET_KEY.match(line)
             if not match:
                 continue
@@ -425,19 +438,40 @@ def scan_config(folder: str) -> list[dict[str, Any]]:
                 or value.replace(".", "", 1).isdigit()
             ):
                 continue
-            relative = str(path.relative_to(root))
+            where = ".".join(key for _, key in parents) or match["key"]
+            seen[where] = seen.get(where, 0) + 1
+            if seen[where] > 1:
+                where = f"{where}#{seen[where]}"
             found.append(
                 {
                     "file": relative,
                     "line": number,
                     "key": match["key"],
-                    "id": f"{relative}:{match['key']}",
+                    "path": where,
+                    "id": f"{relative}:{where}",
                     "backup": bool(_BACKUP_FILE.search(path.stem)),
                 }
             )
             if len(found) >= 50:
                 return found
     return found
+
+
+def _clear_ignored(config: list[dict[str, Any]], ignored: set[str]) -> list[dict[str, Any]]:
+    """Each credential in clear with whether it is ignored: by its id (file:path), or by the file:key a version before
+    3.39.2 saved — only while that key is alone in its file, so it never hides a second one."""
+    counts: dict[str, int] = {}
+    for c in config:
+        legacy = f"{c['file']}:{c['key']}"
+        counts[legacy] = counts.get(legacy, 0) + 1
+    return [
+        {
+            **c,
+            "ignored": c.get("id") in ignored
+            or (f"{c['file']}:{c['key']}" in ignored and counts[f"{c['file']}:{c['key']}"] == 1),
+        }
+        for c in config
+    ]
 
 
 async def security_state(
@@ -480,7 +514,7 @@ async def security_state(
         "users": users,
         "tokens": tokens,
         "addons": addons,
-        "config": [{**c, "ignored": c.get("id") in ignored_clear} for c in cached["config"]],
+        "config": _clear_ignored(cached["config"], ignored_clear),
         "scanned_at": cached["at"],
         "token_unused_days": chosen[CONF_TOKEN_DAYS],
         "certificates": [

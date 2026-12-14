@@ -229,3 +229,20 @@ test('a refused address or a ban acknowledged from the card; a credential ignore
   const ignored = { ...DATA, config: [{ ...DATA.config[0], ignored: true }] };
   assert.equal(scPoints(ignored, NOW).filter((p) => p.kind === 'clear').length, 0);
 });
+
+test('an acknowledgement that fails is said above the rows', async () => {
+  const card = new SecurityCard();
+  card.setConfig({ type: 'custom:sh-security-card' });
+  card.hass = {
+    language: 'en',
+    locale: { language: 'en' },
+    user: { id: 'a', is_admin: true },
+    callWS: async (msg) => {
+      if (msg.type === 'system_hub/security_ack') throw new Error('Unauthorized');
+      return DATA;
+    },
+  };
+  await new Promise((r) => setTimeout(r, 0));
+  await card._ack('203.0.113.9');
+  assert.match(card.shadowRoot.innerHTML, /<div class="ackerr" role="alert">[^<]*Unauthorized/);
+});

@@ -181,7 +181,7 @@
           "token_unused_days": "Ein langlebiger Token, der so viele Tage nicht genutzt wurde, wird markiert.",
           "ignored_ips": "Ihre abgelehnten Anmeldungen werden als ignoriert markiert und nie gemeldet.",
           "allowed_addons": "Add-ons, die ohne Schutzmodus laufen dürfen (etwa ein SSH-Terminal): weiter aufgelistet, aber kein Problem mehr.",
-          "ignored_clear": "Als Datei:Schlüssel (Ignorieren im Tab Sicherheit fügt einen hinzu): weiter aufgeführt, kein Problem mehr.",
+          "ignored_clear": "Als Datei:Pfad (Ignorieren im Tab Sicherheit fügt einen hinzu): weiter aufgeführt, kein Problem mehr.",
           "track_bans": "Von Home Assistant gesperrte Adressen (ip_bans.yaml): in Anmeldungen aufgeführt und 24 h lang als Problem gezählt. Aus: Sperren werden weder erfasst noch angezeigt.",
           "outbound": "Die Hosts, die Home Assistant Core kontaktiert, nach Integration; ein neuer wird gemeldet. Aus: nichts wird eingehängt, keine Kosten.",
           "certificate_days": "Ein Zertifikat, das innerhalb so vieler Tage abläuft, ist zu beobachten; abgelaufen ist es ein Problem."

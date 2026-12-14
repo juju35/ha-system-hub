@@ -3173,6 +3173,10 @@ test('house: the plan by floor and room, a floor zoomed, the list of what to wat
   p._in['hs_dev:a'].data = { ...p._in['hs_dev:a'].data, status: 'ignored', below: [] };
   html = p._content();
   assert.match(html, /hsprobbox good[\s\S]*?Ignored[\s\S]*?its integration is ignored in the Cleanup or Sentinel settings \(or the device in Silent devices\)/);
+  // Its area only deduced from its entities: Put away in the dialog, that area first
+  p._in['hs_dev:a'].data = { ...p._in['hs_dev:a'].data, status: 'ok', area: 'Hall', area_id: 'hall', area_inferred: true };
+  html = p._content();
+  assert.match(html, /hsdfoot[\s\S]*?data-draft="hs_area" data-id="a"[\s\S]*?Hall \(from its entities\)/);
 });
 
 test('security: a ban acknowledged with a labelled button, a credential in clear ignored or marked as a backup copy', () => {

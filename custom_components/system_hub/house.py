@@ -331,6 +331,9 @@ async def async_device(hass: HomeAssistant, device_id: str) -> dict[str, Any]:
         "below": [short(d) for d in below],
         "depends": len(depends),
         "disabled_by": str(device.disabled_by) if device.disabled_by is not None else None,
+        # Its area deduced from its entities, none of its own: the dialog offers Put away to set it
+        "area_inferred": bool(model.get(device_id, {}).get("area_inferred")),
+        "area_id": model.get(device_id, {}).get("area_id"),
         "entity_list": _entity_list(hass, entities, device_id),
     }
 
@@ -338,8 +341,26 @@ async def async_device(hass: HomeAssistant, device_id: str) -> dict[str, Any]:
 MAX_ENTITIES: Final = 12
 
 
+def _since(state: Any, tracker: Any | None) -> str | None:
+    if state is None:
+        return None
+    moment = state.last_changed
+    if tracker is not None and state.state == STATE_UNAVAILABLE and (noted := tracker.noted(state)) is not None:
+        moment = min(moment, noted)
+    return moment.isoformat()
+
+
+def _tracker(hass: HomeAssistant) -> Any | None:
+    """Cleanup's record of when each entity went unavailable, restarts included (None when Cleanup is off)."""
+    entry = next(iter(hass.config_entries.async_entries(DOMAIN)), None)
+    scanner = getattr(getattr(entry, "runtime_data", None), "orphans", None) if entry else None
+    return getattr(scanner, "tracker", None)
+
+
 def _entity_list(hass: HomeAssistant, entities: er.EntityRegistry, device_id: str) -> list[dict[str, Any]]:
-    """The device's enabled entities with their state, the unavailable ones first (at most MAX_ENTITIES)."""
+    """The device's enabled entities with their state, the unavailable ones first (at most MAX_ENTITIES). An entity
+    down is dated by Cleanup's record when there is one: after a restart its own last_changed is the start."""
+    tracker = _tracker(hass)
     found = []
     for entry in er.async_entries_for_device(entities, device_id):
         if entry.disabled_by is not None:
@@ -351,7 +372,7 @@ def _entity_list(hass: HomeAssistant, entities: er.EntityRegistry, device_id: st
                 "name": state.name if state else (entry.name or entry.original_name or entry.entity_id),
                 "state": state.state if state else None,
                 "unit": state.attributes.get("unit_of_measurement") if state else None,
-                "since": state.last_changed.isoformat() if state else None,
+                "since": _since(state, tracker),
             }
         )
     found.sort(key=lambda e: (e["state"] not in (STATE_UNAVAILABLE, None), e["name"].casefold()))

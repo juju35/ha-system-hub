@@ -67,6 +67,12 @@ class UnavailableTracker:
         return moment
 
     @callback
+    def noted(self, state: State) -> datetime | None:
+        """The moment noted for `state`'s entity in this same state (restarts included), read only; None if none."""
+        noted = self._seen.get(state.entity_id)
+        return noted[1] if noted is not None and noted[0] == state.state else None
+
+    @callback
     def forget(self, entity_id: str) -> None:
         """The entity is up again: the next time it goes down starts a new moment."""
         if self._seen.pop(entity_id, None) is not None:

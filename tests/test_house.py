@@ -159,3 +159,33 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     await client.send_json_auto_id({"type": "system_hub/house_device", "device_id": "nope"})
     msg = await client.receive_json()
     assert not msg["success"] and msg["error"]["code"] == "not_found"
+
+
+async def test_entity_down_dated_by_cleanup(hass: HomeAssistant) -> None:
+    """An entity down is dated by Cleanup's record, restarts included, not by its last_changed (the start)."""
+    from datetime import timedelta  # noqa: PLC0415
+    from types import SimpleNamespace  # noqa: PLC0415
+
+    from homeassistant.util import dt as dt_util  # noqa: PLC0415
+
+    from custom_components.system_hub.unavailable import UnavailableTracker  # noqa: PLC0415
+
+    hub = MockConfigEntry(domain=DOMAIN, title="System Hub", options={CONF_MODULES: []})
+    hub.add_to_hass(hass)
+    zig = MockConfigEntry(domain="zha", title="Zigbee")
+    zig.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=zig.entry_id, identifiers={("zha", "x")}, name="Lamp"
+    )
+    lamp = er.async_get(hass).async_get_or_create("light", "zha", "x", device_id=device.id, config_entry=zig)
+    hass.states.async_set(lamp.entity_id, "unavailable")
+    tracker = UnavailableTracker(hass)
+    days_ago = dt_util.utcnow() - timedelta(days=3)
+    tracker._seen[lamp.entity_id] = ("unavailable", days_ago)
+    hub.runtime_data = SimpleNamespace(orphans=SimpleNamespace(tracker=tracker))
+    detail = await house.async_device(hass, device.id)
+    assert detail["entity_list"][0]["since"] == days_ago.isoformat()
+    # Cleanup off: its own last_changed
+    hub.runtime_data = SimpleNamespace(orphans=None)
+    detail = await house.async_device(hass, device.id)
+    assert detail["entity_list"][0]["since"] == hass.states.get(lamp.entity_id).last_changed.isoformat()

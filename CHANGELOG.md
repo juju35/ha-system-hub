@@ -8,6 +8,13 @@
 - **Automations settings**: **Ignored labels**, **Skip automations turned off**, automations left out of one list only, **Conditional labels** (watched only while an entity is in one of its states, with **Grace after a condition**) and a **Repairs issue** per failed automation or unavailable entity (off by default). The settings of the integration the module used to read are taken over at the update, and a repair says it can be removed.
 - **Automations**: two sensors (`sensor.system_hub_automations_failed_automations`, `…_unavailable_linked_entities`), the actions `system_hub.automations_clear` and `system_hub.automations_rebuild`, and four events shown in the logbook (`system_hub_automation_failed`, `_recovered`, `system_hub_linked_unavailable`, `_available`). The Automations cards read these sensors.
 
+## 3.39.2 - 2026-12-14
+
+### Fixes
+- **Security**: a credential in clear is named by its path (`mqtt.password`), so that two keys alike in one file are told apart and ignoring one no longer hides the other; an ignore saved by 3.39.0 still applies to a key alone in its file. Only `backup` / `bak`, or `old` / `orig` at the end of a name, mark a *Backup copy* (`old_automations.yaml` is a live file).
+- **Security card**: an acknowledgement that fails is said above the rows instead of passing unseen.
+- **Devices → House**: an entity down is dated by Cleanup's record, restarts included, rather than by the start; a device whose room is only deduced from its entities gets **Put away** in its dialog too.
+
 ## 3.39.1 - 2026-12-14
 
 ### Fixes

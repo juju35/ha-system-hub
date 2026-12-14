@@ -270,7 +270,7 @@ export var SH_SECURITY_METHODS = {
         var id = c.id || `${c.file}:${c.key}`;
         var end = (c.ignored ? pill(this._t('sc_ignored')) : pill('!secret', 'warn')) + (c.backup ? pill(this._t('sc_backup_copy')) : '');
         var button = this._scIconBtn('sc_clear_ignore', c.ignored ? 'mdi:eye-outline' : 'mdi:eye-off-outline', this._t(c.ignored ? 'sc_unignore' : 'sc_ignore'), id, { ignore: String(!c.ignored) });
-        var sub = `<code>${shEsc(c.file)}</code> ${shEsc(this._t('sc_line', { n: c.line }))} · <code>${shEsc(c.key)}</code>${c.backup ? ` · ${shEsc(this._t('sc_backup_hint'))}` : ''}`;
+        var sub = `<code>${shEsc(c.file)}</code> ${shEsc(this._t('sc_line', { n: c.line }))} · <code>${shEsc(c.path || c.key)}</code>${c.backup ? ` · ${shEsc(this._t('sc_backup_hint'))}` : ''}`;
         return this._scRow('mdi:form-textbox-password', shEsc(this._t('sc_in_clear')), sub, c.ignored ? '' : 'warn', end + button);
       })
       .join('');

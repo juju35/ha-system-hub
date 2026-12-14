@@ -181,7 +181,7 @@
           "token_unused_days": "Un jeton longue durée inutilisé depuis ce nombre de jours est signalé.",
           "ignored_ips": "Leurs connexions refusées sont marquées ignorées et jamais notifiées.",
           "allowed_addons": "Add-ons qui peuvent tourner avec le mode protégé désactivé (un terminal SSH, par exemple) : toujours listés, ils ne sont plus un problème.",
-          "ignored_clear": "Sous la forme fichier:clé (Ignorer dans l’onglet Sécurité en ajoute) : toujours listés, plus un problème.",
+          "ignored_clear": "Sous la forme fichier:chemin (Ignorer dans l’onglet Sécurité en ajoute) : toujours listés, plus un problème.",
           "track_bans": "Les adresses bannies par Home Assistant (ip_bans.yaml) : listées dans Connexions et comptées comme un problème pendant 24 h. Désactivé : les blocages ne sont ni enregistrés ni affichés.",
           "outbound": "Les hosts que Home Assistant Core contacte, par intégration ; un nouveau est signalé. Désactivé : rien n'est intercepté, aucun coût.",
           "certificate_days": "Un certificat qui expire dans ce nombre de jours est à surveiller ; expiré, c'est un problème."

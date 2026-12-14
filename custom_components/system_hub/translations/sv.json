@@ -181,7 +181,7 @@
           "token_unused_days": "En långlivad token som inte använts på så många dagar markeras.",
           "ignored_ips": "Deras nekade inloggningar markeras som ignorerade och aviseras aldrig.",
           "allowed_addons": "Tillägg som får köras utan skyddat läge (till exempel en SSH-terminal): listas fortfarande, men är inte längre ett problem.",
-          "ignored_clear": "Som fil:nyckel (Ignorera på fliken Säkerhet lägger till en): fortfarande listade, inte längre ett problem.",
+          "ignored_clear": "Som fil:sökväg (Ignorera på fliken Säkerhet lägger till en): fortfarande listade, inte längre ett problem.",
           "track_bans": "Adresser spärrade av Home Assistant (ip_bans.yaml): listas under Inloggningar och räknas som ett problem i 24 h. Av: spärrar varken registreras eller visas.",
           "outbound": "Värdarna som Home Assistant Core kontaktar, per integration; en ny flaggas. Av: ingenting fångas upp, ingen kostnad.",
           "certificate_days": "Ett certifikat som går ut inom så många dagar ska bevakas; utgånget är det ett problem."
