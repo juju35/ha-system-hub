@@ -40,6 +40,8 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     bulb = device("Hall bulb", hall, via=("zha", "Hall plug"))
     leak = device("Leak sensor", kitchen, via=("zha", "Coordinator"))
     loose = device("Phone", None)
+    # No area of its own, its entity in the kitchen: drawn there, marked as deduced
+    deduced = device("Kettle", None)
 
     def entity(dev, domain, uid, state, **attrs):
         e = entities.async_get_or_create(
@@ -53,6 +55,8 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     entity(leak, "binary_sensor", "leak", "off", dc="moisture")
     entity(leak, "sensor", "leak_battery", "12", dc="battery")
     entity(loose, "device_tracker", "phone", "home")
+    kettle = entity(deduced, "switch", "kettle", "off")
+    entities.async_update_entity(kettle.entity_id, area_id=kitchen.id)
     assert await async_setup_component(
         hass,
         "automation",
@@ -85,13 +89,15 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     assert kitchen_devices["Leak sensor"]["status"] == "battery"
     assert kitchen_devices["Leak sensor"]["kind"] == "leak"
     assert kitchen_devices["Leak sensor"]["battery"] == 12
+    assert kitchen_devices["Kettle"]["area_inferred"] is True
+    assert kitchen_devices["Leak sensor"]["area_inferred"] is False
     assert [a["name"] for a in result["loose"]] == ["Garden"]
     assert [d["name"] for d in result["no_area"]] == ["Phone"]
     assert result["counts"] == {
         "floors": 2,
         "areas": 3,
-        "devices": 5,
-        "entities": 5,
+        "devices": 6,
+        "entities": 6,
         "hubs": 2,
         "unreachable": 1,
         "battery": 1,
@@ -116,7 +122,7 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": "system_hub/house"})
     msg = await client.receive_json()
-    assert msg["success"] and msg["result"]["counts"]["devices"] == 5
+    assert msg["success"] and msg["result"]["counts"]["devices"] == 6
     await client.send_json_auto_id({"type": "system_hub/house_device", "device_id": "nope"})
     msg = await client.receive_json()
     assert not msg["success"] and msg["error"]["code"] == "not_found"

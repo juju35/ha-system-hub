@@ -136,15 +136,19 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
             else "ok"
         )
         area_id = device.area_id
+        inferred = False
         if area_id is None:
             # A device without an area, its entities all in one: that area
             areas = {e.area_id for e in enabled if e.area_id}
             area_id = areas.pop() if len(areas) == 1 else None
+            inferred = area_id is not None
         found.append(
             {
                 "id": device.id,
                 "name": device.name_by_user or device.name or device_attr(devices, device, "model") or device.id,
                 "area_id": area_id,
+                # Drawn in the area of all its entities, the device itself has none: Put away confirms it
+                "area_inferred": inferred,
                 "kind": _kind(enabled, hass),
                 "status": status,
                 "hub": device.id in parents,

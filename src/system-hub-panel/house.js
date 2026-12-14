@@ -35,6 +35,11 @@ export var SH_HOUSE_KIND_ICONS = {
 var SH_HOUSE_TONES = { unreachable: 'bad', battery: 'warn', hub: 'info', ok: '', disabled: '' };
 
 export var SH_HOUSE_METHODS = {
+  // "1 device" / "{n} devices": the key's _one string for one
+  _hsN(key, n, vars = {}) {
+    return this._t(n === 1 ? `${key}_one` : key, { n, ...vars });
+  },
+
   _hsLoad(force) {
     this._inLoad('hs', { type: 'system_hub/house' }, 60000, force, 'house');
   },
@@ -71,7 +76,7 @@ export var SH_HOUSE_METHODS = {
     var worst = devices.find((dev) => dev.status === 'unreachable') || devices.find((dev) => dev.status === 'battery');
     var tone = worst ? SH_HOUSE_TONES[worst.status] : '';
     var problem = worst ? `<div class="hsprob">${shEsc(this._t(`hs_status_${worst.status}`))} : ${shEsc(worst.name)}</div>` : '';
-    var count = zoomed ? this._t('hs_n_devices', { n: devices.length }) : String(devices.length);
+    var count = zoomed ? this._hsN('hs_n_devices', devices.length) : String(devices.length);
     var marks = devices.map((dev) => this._hsMark(dev, zoomed)).join('');
     return `<div class="hsroom${tone ? ` ${tone}` : ''}"><div class="hsrhead"><ha-icon icon="${shEsc(area.icon || 'mdi:texture-box')}"></ha-icon><span class="grow">${shEsc(area.name)}</span><span class="muted">${shEsc(count)}</span></div>${problem}<div class="hsmarks">${marks || `<span class="muted">${shEsc(this._t('hs_room_empty'))}</span>`}</div></div>`;
   },
@@ -88,7 +93,7 @@ export var SH_HOUSE_METHODS = {
     var floors = d.floors
       .map((f) => {
         var n = f.areas.reduce((sum, a) => sum + a.devices.length, 0);
-        return `<div class="hsfloor"><button class="hsfname" data-action="hs_zoom" data-id="${shEsc(f.id)}"><b>${shEsc(f.name)}</b><span class="muted">${shEsc(this._t('hs_n_devices', { n }))}</span></button>
+        return `<div class="hsfloor"><button class="hsfname" data-action="hs_zoom" data-id="${shEsc(f.id)}"><b>${shEsc(f.name)}</b><span class="muted">${shEsc(this._hsN('hs_n_devices', n))}</span></button>
           <div class="hsrooms">${f.areas.map((a) => this._hsRoom(a, false)).join('') || `<span class="muted">${shEsc(this._t('hs_floor_empty'))}</span>`}</div></div>`;
       })
       .join('');
@@ -102,15 +107,16 @@ export var SH_HOUSE_METHODS = {
     return `${hint}${house}${loose}${none}`;
   },
 
-  _hsPutAway(dev, areas) {
-    var options = areas.map((a) => `<option value="${shEsc(a.id)}">${shEsc(a.name)}</option>`).join('');
+  // The areas to put a device in; one only deduced from its entities comes first, to confirm it in the registry
+  _hsPutAway(dev, areas, guess = '') {
+    var options = areas.map((a) => `<option value="${shEsc(a.id)}">${shEsc(a.id === guess ? this._t('hs_confirm_area', { name: a.name }) : a.name)}</option>`).join('');
     return `<select class="hsput" data-draft="hs_area" data-id="${shEsc(dev.id)}" aria-label="${shEsc(this._t('hs_put_away'))}"><option value="">${shEsc(this._t('hs_put_away'))}…</option>${options}</select>`;
   },
 
   _hsList(d) {
     var watch = this._hsWatch !== false;
     var all = this._hsAll(d).filter(([dev, , area]) => this._hsMatch(dev, area));
-    var shown = all.filter(([dev, , area]) => !watch || !area || ['unreachable', 'battery'].includes(dev.status));
+    var shown = all.filter(([dev, , area]) => !watch || !area || dev.area_inferred || ['unreachable', 'battery'].includes(dev.status));
     var areas = [...d.floors.flatMap((f) => f.areas), ...d.loose];
     var names = Object.fromEntries(this._hsAll(d).map(([dev]) => [dev.id, dev.name]));
     var groups = new Map();
@@ -126,7 +132,7 @@ export var SH_HOUSE_METHODS = {
           .map((dev) => {
             var tone = SH_HOUSE_TONES[dev.status];
             var sub = [dev.integration && this._integrationName(dev.integration), dev.via && names[dev.via] && this._t('hs_via', { name: names[dev.via] })].filter(Boolean).join(' · ');
-            var end = !dev.area_id || !areas.some((a) => a.id === dev.area_id) ? this._hsPutAway(dev, areas) : dev.status === 'ok' ? '' : this._inPill(dev.status === 'battery' && typeof dev.battery === 'number' ? `${this._t('hs_status_battery')} · ${Math.round(dev.battery)} %` : this._t(`hs_status_${dev.status}`), tone);
+            var end = dev.area_inferred || !dev.area_id || !areas.some((a) => a.id === dev.area_id) ? this._hsPutAway(dev, areas, dev.area_inferred ? dev.area_id : '') : dev.status === 'ok' ? '' : this._inPill(dev.status === 'battery' && typeof dev.battery === 'number' ? `${this._t('hs_status_battery')} · ${Math.round(dev.battery)} %` : this._t(`hs_status_${dev.status}`), tone);
             return `<div class="item hsrow${tone ? ` ${tone}` : ''}">${this._hsMark(dev)}<div class="who" data-action="hs_pick" data-id="${shEsc(dev.id)}"><div class="n">${shEsc(dev.name)}</div><div class="s">${shEsc(sub)}</div></div>${end}</div>`;
           })
           .join('');
@@ -145,14 +151,14 @@ export var SH_HOUSE_METHODS = {
     if (!d) return `<ha-card class="list hsside"><div class="scnote">${cur?.error ? shEsc(this._t('failed', { error: cur.error })) : this._spinner(this._t('loading'))}</div></ha-card>`;
     var tone = SH_HOUSE_TONES[d.status];
     var where = [d.manufacturer, d.model, d.integration && this._integrationName(d.integration), [d.floor, d.area].filter(Boolean).join(' › ')].filter(Boolean).join(' · ');
-    var pills = [this._inPill(this._t(`hs_status_${d.status}`), tone || 'good'), this._inPill(this._t('hs_n_entities', { n: d.entities })), typeof d.battery === 'number' ? this._inPill(`${Math.round(d.battery)} %`, d.status === 'battery' ? 'warn' : '') : ''].join('');
+    var pills = [this._inPill(this._t(`hs_status_${d.status}`), tone || 'good'), this._inPill(this._hsN('hs_n_entities', d.entities)), typeof d.battery === 'number' ? this._inPill(`${Math.round(d.battery)} %`, d.status === 'battery' ? 'warn' : '') : ''].join('');
     var step = (s, me) => `<div class="hsstep${me ? ' me' : ''}"><span class="hsdot ${s.status}"><ha-icon icon="${SH_HOUSE_KIND_ICONS[s.kind] || 'mdi:chip'}"></ha-icon></span><div class="who"><div class="n">${shEsc(s.name)}</div><div class="s">${shEsc([s.area, s.integration && this._integrationName(s.integration)].filter(Boolean).join(' · '))}</div></div></div>`;
     var chain = d.chain.length ? `<div class="hstitle">${shEsc(this._t('hs_connects'))}</div><div class="hschain">${[...d.chain.map((s) => step(s)), step(d, true)].join('')}</div>` : '';
     var how = (u) => this._t(`hs_how_${u.how}`);
     var used = d.used_by.length
       ? d.used_by.map((u) => this._inRow(u.type === 'dashboard' ? 'mdi:view-dashboard-outline' : u.type === 'script' ? 'mdi:script-text-outline' : u.type === 'scene' ? 'mdi:palette-outline' : 'mdi:robot-outline', shEsc(u.name), shEsc(`${this._t(`rf_kind1_${u.type}`)} · ${how(u)}`), '', this._inLink(u.path, 'mdi:pencil-outline', this._t('rf_edit')))).join('')
       : `<div class="scnote">${shEsc(this._t('hs_used_none'))}</div>`;
-    var down = d.below.length ? `<div class="hsdown warn"><ha-icon icon="mdi:alert-outline"></ha-icon><span>${shEsc(this._t('hs_if_down', { n: d.below.length, names: d.below.slice(0, 3).map((b) => b.name).join(', '), uses: d.depends }))}</span></div>` : '';
+    var down = d.below.length ? `<div class="hsdown warn"><ha-icon icon="mdi:alert-outline"></ha-icon><span>${shEsc(this._hsN('hs_if_down', d.below.length, { names: d.below.slice(0, 3).map((b) => b.name).join(', '), uses: d.depends }))}</span></div>` : '';
     var open = this._inLink(`/config/devices/device/${encodeURIComponent(d.id)}`, 'mdi:open-in-new', this._t('hs_open_device'));
     return `<ha-card class="list hsside${tone ? ` ${tone}` : ''}"><div class="lhead"><span class="hsdot ${d.status}"><ha-icon icon="${SH_HOUSE_KIND_ICONS[d.kind] || 'mdi:chip'}"></ha-icon></span><div class="who grow"><div class="n">${shEsc(d.name)}</div><div class="s">${shEsc(where)}</div></div>${this._button('hs_close', 'mdi:close', this._t('hs_close'), { quiet: true })}</div>
       <div class="actions">${pills}</div>${chain}<div class="hstitle">${shEsc(this._t('hs_used_by', { n: d.used_by.length }))}</div>${used}${down}<div class="actions">${open}</div></ha-card>`;
@@ -217,6 +223,8 @@ export var SH_HOUSE_METHODS = {
     try {
       await this._hass.callWS({ type: 'config/device_registry/update', device_id: id, area_id: select.value });
       this._messages.hs = { text: this._t('hs_put_done'), tone: 'good' };
+      // The device picked shows its new area at once, not in a minute
+      if (this._in) delete this._in[`hs_dev:${id}`];
     } catch (err) {
       this._messages.hs = { text: this._t('failed', { error: shErr(err) }), tone: 'bad' };
     }

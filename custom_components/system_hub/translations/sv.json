@@ -2575,7 +2575,12 @@
         "hs_view_plan": "Plan",
         "hs_view_list": "Lista",
         "hs_search": "Sök en enhet, ett område…",
-        "hs_whole_house": "Hela huset · {n}"
+        "hs_whole_house": "Hela huset · {n}",
+        "au_n_entities_one": "1 entitet",
+        "hs_n_entities_one": "1 entitet",
+        "hs_n_devices_one": "1 enhet",
+        "hs_if_down_one": "Om den slutar fungera: 1 enhet ansluts via den ({names}), och {uses} automationer, skript eller instrumentpaneler använder den.",
+        "hs_confirm_area": "{name} (enligt dess entiteter)"
       }
     },
     "battery_type": {

@@ -2575,7 +2575,12 @@
         "hs_view_plan": "Pianta",
         "hs_view_list": "Elenco",
         "hs_search": "Cerca un dispositivo, un’area…",
-        "hs_whole_house": "Tutta la casa · {n}"
+        "hs_whole_house": "Tutta la casa · {n}",
+        "au_n_entities_one": "1 entità",
+        "hs_n_entities_one": "1 entità",
+        "hs_n_devices_one": "1 dispositivo",
+        "hs_if_down_one": "Se cade: 1 dispositivo passa da lui ({names}) e {uses} automazioni, script o dashboard lo usano.",
+        "hs_confirm_area": "{name} (dalle sue entità)"
       }
     },
     "battery_type": {

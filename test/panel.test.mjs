@@ -3129,7 +3129,7 @@ test('house: the plan by floor and room, a floor zoomed, the list of what to wat
       at: Date.now(),
       data: {
         floors: [{ id: 'up', name: 'Upstairs', areas: [{ id: 'hall', name: 'Hall', icon: null, devices: [dev('a', 'Hall plug', 'hub'), dev('b', 'Hall bulb', 'unreachable', { via: 'a', kind: 'light' })] }] }],
-        loose: [{ id: 'garden', name: 'Garden', icon: null, devices: [dev('c', 'Rain sensor', 'battery', { battery: 9, area_id: 'garden' })] }],
+        loose: [{ id: 'garden', name: 'Garden', icon: null, devices: [dev('c', 'Rain sensor', 'battery', { battery: 9, area_id: 'garden' }), dev('e', 'Pump', 'ok', { area_id: 'garden', area_inferred: true })] }],
         no_area: [dev('d', 'Phone', 'ok', { area_id: null, kind: 'phone' })],
         counts: { floors: 1, areas: 2, devices: 4, entities: 4, hubs: 1, unreachable: 1, battery: 1, no_area: 1 },
       },
@@ -3139,18 +3139,21 @@ test('house: the plan by floor and room, a floor zoomed, the list of what to wat
   let html = p._content();
   assert.match(html, /Upstairs[\s\S]*?Hall[\s\S]*?Unreachable : Hall bulb/);
   assert.match(html, /Whole house · 4/);
+  assert.match(html, /Hall<\/span><span class="muted">2</);
   assert.match(html, /No area · 1/);
   p._hsZoom = 'up';
   html = p._content();
   assert.match(html, /hschip[\s\S]*?Hall bulb[\s\S]*?Unreachable/);
   p._hsView = 'list';
   html = p._content();
-  assert.match(html, /3 of 4/);
+  assert.match(html, /4 of 5/);
+  assert.match(html, /data-draft="hs_area" data-id="e"[\s\S]*?Garden \(from its entities\)/);
   assert.match(html, /Upstairs › Hall[\s\S]*?Hall bulb[\s\S]*?via Hall plug/);
   assert.match(html, /data-draft="hs_area" data-id="d"/);
   p._hsPick = 'a';
   html = p._content();
   assert.match(html, /How it connects[\s\S]*?Coordinator[\s\S]*?Used by · 1[\s\S]*?Leave[\s\S]*?through its area/);
-  assert.match(html, /If it goes down: 1 devices connect through it \(Hall bulb\), and 2/);
+  assert.match(html, /If it goes down: 1 device connects through it \(Hall bulb\), and 2/);
+  assert.match(html, /2 entities/);
   assert.match(html, /href="\/config\/devices\/device\/a"/);
 });

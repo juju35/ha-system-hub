@@ -2575,7 +2575,12 @@
         "hs_view_plan": "Plan",
         "hs_view_list": "Lista",
         "hs_search": "Traži uređaj, prostoriju…",
-        "hs_whole_house": "Cela kuća · {n}"
+        "hs_whole_house": "Cela kuća · {n}",
+        "au_n_entities_one": "1 entitet",
+        "hs_n_entities_one": "1 entitet",
+        "hs_n_devices_one": "1 uređaj",
+        "hs_if_down_one": "Ako otkaže: 1 uređaj ide preko njega ({names}), a {uses} automatizacija, skripti ili kontrolnih tabli ga koristi.",
+        "hs_confirm_area": "{name} (prema njegovim entitetima)"
       }
     },
     "battery_type": {

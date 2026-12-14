@@ -2575,7 +2575,12 @@
         "hs_view_plan": "Plano",
         "hs_view_list": "Lista",
         "hs_search": "Buscar un dispositivo, un área…",
-        "hs_whole_house": "Toda la casa · {n}"
+        "hs_whole_house": "Toda la casa · {n}",
+        "au_n_entities_one": "1 entidad",
+        "hs_n_entities_one": "1 entidad",
+        "hs_n_devices_one": "1 dispositivo",
+        "hs_if_down_one": "Si cae: 1 dispositivo se conecta a través de él ({names}) y {uses} automatizaciones, scripts o paneles lo usan.",
+        "hs_confirm_area": "{name} (según sus entidades)"
       }
     },
     "battery_type": {

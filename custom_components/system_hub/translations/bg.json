@@ -2575,7 +2575,12 @@
         "hs_view_plan": "План",
         "hs_view_list": "Списък",
         "hs_search": "Търсене на устройство, помещение…",
-        "hs_whole_house": "Цялата къща · {n}"
+        "hs_whole_house": "Цялата къща · {n}",
+        "au_n_entities_one": "1 обект",
+        "hs_n_entities_one": "1 обект",
+        "hs_n_devices_one": "1 устройство",
+        "hs_if_down_one": "Ако отпадне: 1 устройство минава през него ({names}), а {uses} автоматизации, скриптове или табла го ползват.",
+        "hs_confirm_area": "{name} (по обектите му)"
       }
     },
     "battery_type": {

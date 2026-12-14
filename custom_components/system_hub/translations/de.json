@@ -2575,7 +2575,12 @@
         "hs_view_plan": "Plan",
         "hs_view_list": "Liste",
         "hs_search": "Gerät, Bereich suchen…",
-        "hs_whole_house": "Ganzes Haus · {n}"
+        "hs_whole_house": "Ganzes Haus · {n}",
+        "au_n_entities_one": "1 Entität",
+        "hs_n_entities_one": "1 Entität",
+        "hs_n_devices_one": "1 Gerät",
+        "hs_if_down_one": "Fällt es aus: 1 Gerät hängt daran ({names}), und {uses} Automationen, Skripte oder Dashboards nutzen es.",
+        "hs_confirm_area": "{name} (laut seinen Entitäten)"
       }
     },
     "battery_type": {

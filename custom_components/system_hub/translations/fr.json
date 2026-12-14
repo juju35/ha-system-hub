@@ -2575,7 +2575,12 @@
         "hs_view_plan": "Plan",
         "hs_view_list": "Liste",
         "hs_search": "Rechercher un appareil, une pièce…",
-        "hs_whole_house": "Toute la maison · {n}"
+        "hs_whole_house": "Toute la maison · {n}",
+        "au_n_entities_one": "1 entité",
+        "hs_n_entities_one": "1 entité",
+        "hs_n_devices_one": "1 appareil",
+        "hs_if_down_one": "S’il tombe : 1 appareil passe par lui ({names}), et {uses} automations, scripts ou dashboards s’en servent.",
+        "hs_confirm_area": "{name} (d’après ses entités)"
       }
     },
     "battery_type": {
