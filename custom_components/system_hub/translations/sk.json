@@ -181,7 +181,7 @@
           "token_unused_days": "Dlhodobý token nepoužitý toľko dní sa označí.",
           "ignored_ips": "Ich odmietnuté prihlásenia sa označia ako ignorované a nikdy sa neoznamujú.",
           "allowed_addons": "Doplnky, ktoré môžu bežať s vypnutým chráneným režimom (napríklad terminál SSH): stále v zozname, už nie sú problém.",
-          "ignored_clear": "Ako súbor:kľúč (Ignorovať na karte Zabezpečenie pridá): stále v zozname, už nie problém.",
+          "ignored_clear": "Ako súbor:cesta (Ignorovať na karte Zabezpečenie pridá): stále v zozname, už nie problém.",
           "track_bans": "Adresy zablokované Home Assistantom (ip_bans.yaml): uvedené v Prihláseniach a počítané ako problém 24 h. Vypnuté: blokovania sa nezaznamenávajú ani nezobrazujú.",
           "outbound": "Hostitelia, ktorých kontaktuje Home Assistant Core, podľa integrácie; nový je označený. Vypnuté: nič sa nezachytáva, žiadne náklady.",
           "certificate_days": "Certifikát, ktorý vyprší do toľkých dní, treba sledovať; po vypršaní je to problém."

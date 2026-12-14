@@ -181,7 +181,7 @@
           "token_unused_days": "Ilgtermiņa marķieris, kas nav izmantots tik dienas, tiek atzīmēts.",
           "ignored_ips": "To noraidītās pieteikšanās tiek atzīmētas kā ignorētas, bez paziņojumiem.",
           "allowed_addons": "Papildinājumi, kas drīkst darboties ar izslēgtu aizsargāto režīmu (piemēram, SSH terminālis): joprojām sarakstā, bet vairs nav problēma.",
-          "ignored_clear": "Kā fails:atslēga (Ignorēt cilnē Drošība pievieno): joprojām sarakstā, vairs nav problēma.",
+          "ignored_clear": "Kā fails:ceļš (Ignorēt cilnē Drošība pievieno): joprojām sarakstā, vairs nav problēma.",
           "track_bans": "Home Assistant bloķētās adreses (ip_bans.yaml): uzskaitītas sadaļā Pieteikšanās un 24 h skaitītas kā problēma. Izslēgts: bloķēšana netiek ne reģistrēta, ne rādīta.",
           "outbound": "Resursdatori, ar kuriem sazinās Home Assistant Core, pa integrācijām; jauns tiek atzīmēts. Izslēgts: nekas netiek pārtverts, bez izmaksām.",
           "certificate_days": "Sertifikāts, kas beidzas tik dienu laikā, jāuzrauga; beidzies tas ir problēma."

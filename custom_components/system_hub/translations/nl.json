@@ -181,7 +181,7 @@
           "token_unused_days": "Een langdurig token dat zoveel dagen niet gebruikt is, wordt gemarkeerd.",
           "ignored_ips": "Hun geweigerde aanmeldingen worden als genegeerd gemarkeerd en nooit gemeld.",
           "allowed_addons": "Add-ons die zonder beschermingsmodus mogen draaien (een SSH-terminal bijvoorbeeld): nog steeds getoond, geen probleem meer.",
-          "ignored_clear": "Als bestand:sleutel (Negeren op het tabblad Beveiliging voegt er een toe): nog vermeld, geen probleem meer.",
+          "ignored_clear": "Als bestand:pad (Negeren op het tabblad Beveiliging voegt er een toe): nog vermeld, geen probleem meer.",
           "track_bans": "Door Home Assistant geblokkeerde adressen (ip_bans.yaml): vermeld bij Aanmeldingen en 24 u als probleem geteld. Uit: blokkades worden niet vastgelegd of getoond.",
           "outbound": "De hosts die Home Assistant Core contacteert, per integratie; een nieuwe wordt gemeld. Uit: niets wordt onderschept, geen kosten.",
           "certificate_days": "Een certificaat dat binnen zoveel dagen verloopt, is om in de gaten te houden; verlopen is het een probleem."

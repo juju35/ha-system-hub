@@ -181,7 +181,7 @@
           "token_unused_days": "Se marca un token de larga duración sin usar desde este número de días.",
           "ignored_ips": "Sus inicios rechazados se marcan como ignorados y nunca se notifican.",
           "allowed_addons": "Complementos que pueden funcionar con el modo protegido desactivado (un terminal SSH, por ejemplo): siguen en la lista, ya no son un problema.",
-          "ignored_clear": "Como archivo:clave (Ignorar en la pestaña Seguridad añade una): siguen listadas, ya no son un problema.",
+          "ignored_clear": "Como archivo:ruta (Ignorar en la pestaña Seguridad añade una): siguen listadas, ya no son un problema.",
           "track_bans": "Las direcciones bloqueadas por Home Assistant (ip_bans.yaml): listadas en Inicios de sesión y contadas como problema durante 24 h. Desactivado: los bloqueos no se registran ni se muestran.",
           "outbound": "Los hosts que contacta Home Assistant Core, por integración; uno nuevo se señala. Desactivado: no se intercepta nada, sin coste.",
           "certificate_days": "Un certificado que caduca en este número de días es a vigilar; caducado, es un problema."

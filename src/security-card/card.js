@@ -269,7 +269,8 @@ export class SecurityCard extends HTMLElement {
       const rows = shown.map((p) => this._row(this._point(p)));
       if (points.length > limit) rows.push(this._more(points.length - limit));
       if (c.show_ok && !this._compact) rows.push(...this._okRows(data, points.length));
-      body = rows.length ? `<div class="list">${rows.join('')}</div>` : '';
+      const failed = this._ackError ? `<div class="ackerr" role="alert">${scEsc(this._t('error', { error: this._ackError }))}</div>` : '';
+      body = rows.length || failed ? `${failed}<div class="list">${rows.join('')}</div>` : '';
       this._rows = rows.length;
     }
     this.shadowRoot.innerHTML = shBanner(`
@@ -298,10 +299,12 @@ export class SecurityCard extends HTMLElement {
     this._acking = ip;
     this._sig = null;
     this._render();
+    this._ackError = null;
     try {
       await this._hass.callWS({ type: 'system_hub/security_ack', ip, ack: true });
     } catch (err) {
-      this._result = { ...this._result, error: err?.message || err?.code || String(err) };
+      // Said above the rows: the data shown stays, so a failure would otherwise pass unseen
+      this._ackError = err?.message || err?.code || String(err);
     }
     this._acking = null;
     await this._read();
@@ -461,6 +464,8 @@ export class SecurityCard extends HTMLElement {
       .row { --t: var(--secondary-text-color); all: unset; box-sizing: border-box; min-width: 0; cursor: pointer;
              display: flex; align-items: center; gap: 8px; padding: 5px 10px 5px 5px; border-radius: 10px;
              background: color-mix(in srgb, var(--t) 12%, var(--secondary-background-color, transparent)); }
+      .ackerr { margin: 0 0 8px; padding: 8px 12px; border-radius: 10px; font-size: 13px; color: var(--sc-alert);
+                background: color-mix(in srgb, var(--sc-alert) 12%, transparent); }
       .rowack { display: flex; gap: 6px; min-width: 0; } .rowack > .row { flex: 1; }
       .ack { all: unset; box-sizing: border-box; flex: none; width: 34px; border-radius: 10px; display: grid; place-items: center; cursor: pointer;
              color: var(--t); background: color-mix(in srgb, var(--t) 12%, var(--secondary-background-color, transparent)); }
