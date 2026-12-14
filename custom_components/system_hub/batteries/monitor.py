@@ -19,7 +19,7 @@ from itertools import pairwise
 from typing import Any
 
 from homeassistant.components import persistent_notification
-from homeassistant.const import ATTR_DEVICE_CLASS, EVENT_STATE_CHANGED, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import ATTR_DEVICE_CLASS, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import CALLBACK_TYPE, CoreState, Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
@@ -29,7 +29,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
-from .. import alerts, maintenance
+from .. import alerts, maintenance, state_listener
 from ..const import DOMAIN
 from ..notify import async_send_notify
 from ..registry_compat import device_attr
@@ -429,7 +429,8 @@ class BatteryMonitor:
 
         @callback
         def changed(event: Event[EventStateChangedData]) -> None:
-            debouncer.async_schedule_call()
+            if battery_changed(event.data):
+                debouncer.async_schedule_call()
 
         @callback
         def entity_changed(event: Event[er.EventEntityRegistryUpdatedData]) -> None:
@@ -443,7 +444,7 @@ class BatteryMonitor:
                 self.async_refresh()
 
         unsubs = [
-            self.hass.bus.async_listen(EVENT_STATE_CHANGED, changed, event_filter=battery_changed),
+            state_listener.async_subscribe(self.hass, DOMAINS, changed),
             self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, entity_changed),
             self.hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, device_changed),
         ]
