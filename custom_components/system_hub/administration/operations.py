@@ -29,6 +29,7 @@ from .system import unsupported
 USER_ISSUE: Final = "user_"  # the issues raised by these actions, apart from System Hub's own
 SEVERITIES: Final = ("warning", "error", "critical")
 LOG_LEVELS: Final = ("WARNING", "ERROR", "CRITICAL")
+LOG_KEYS: Final = tuple(level.lower() for level in LOG_LEVELS)
 MAX_EVENTS: Final = 2000
 
 
@@ -190,7 +191,7 @@ async def system_log_get(hass: HomeAssistant, call: ServiceCall) -> dict[str, An
     """The warnings and errors of the system log, of a level and above, of some integrations if asked."""
     if (handler := hass.data.get("system_log")) is None:
         raise unsupported("system_log")
-    floor = LOG_LEVELS.index(call.data["level"])
+    floor = LOG_KEYS.index(call.data["level"])
     wanted = set(call.data.get("integration", []))
 
     def kept(entry: dict[str, Any]) -> bool:
@@ -314,7 +315,12 @@ ACTIONS: Final[dict[str, Action]] = {
     ),
     "notification_list": Action(vol.Schema({}), notification_list, SupportsResponse.ONLY),
     "system_log_get": Action(
-        vol.Schema({vol.Optional("level", default="WARNING"): vol.In(LOG_LEVELS), vol.Optional("integration"): TEXTS}),
+        vol.Schema(
+            {
+                vol.Optional("level", default="warning"): vol.All(vol.Lower, vol.In(LOG_KEYS)),
+                vol.Optional("integration"): TEXTS,
+            }
+        ),
         system_log_get,
         SupportsResponse.ONLY,
     ),

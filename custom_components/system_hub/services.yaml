@@ -552,8 +552,8 @@ entity_expose:
         select:
           options:
             - "conversation"
-            - "cloud.alexa"
-            - "cloud.google_assistant"
+            - "cloud_alexa"
+            - "cloud_google_assistant"
           multiple: true
           translation_key: "assistant"
     expose:
@@ -1043,13 +1043,13 @@ notification_list:
 system_log_get:
   fields:
     level:
-      default: "WARNING"
+      default: "warning"
       selector:
         select:
           options:
-            - "WARNING"
-            - "ERROR"
-            - "CRITICAL"
+            - "warning"
+            - "error"
+            - "critical"
           translation_key: "log_severity"
     integration:
       selector:

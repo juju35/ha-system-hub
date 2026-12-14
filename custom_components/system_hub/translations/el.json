@@ -3831,8 +3831,8 @@
     "assistant": {
       "options": {
         "conversation": "Assist",
-        "cloud.alexa": "Amazon Alexa",
-        "cloud.google_assistant": "Google Assistant"
+        "cloud_alexa": "Amazon Alexa",
+        "cloud_google_assistant": "Google Assistant"
       }
     },
     "resource_type": {
@@ -3860,9 +3860,9 @@
     },
     "log_severity": {
       "options": {
-        "WARNING": "Προειδοποίηση",
-        "ERROR": "Σφάλμα",
-        "CRITICAL": "Κρίσιμο"
+        "warning": "Προειδοποίηση",
+        "error": "Σφάλμα",
+        "critical": "Κρίσιμο"
       }
     }
   }

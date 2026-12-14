@@ -153,6 +153,12 @@ async def test_expose_search_and_list(hass: HomeAssistant, hub) -> None:
     assert async_should_expose(hass, "conversation", "light.kitchen_ceiling") is False
     await _call(hass, "entity_expose", {"entity_id": "light.kitchen_ceiling", "assistants": ["conversation"]})
     assert async_should_expose(hass, "conversation", "light.kitchen_ceiling") is True
+    # The selector writes the assistants without dots; both forms are taken
+    schema = hass.services.async_services()["system_hub"]["entity_expose"].schema
+    assert schema({"entity_id": "light.x", "assistants": ["cloud_alexa", "cloud.google_assistant"]})["assistants"] == [
+        "cloud.alexa",
+        "cloud.google_assistant",
+    ]
     found = await _call(hass, "entity_search", {"query": "ceiling kitchen"}, True)
     assert [e["entity_id"] for e in found["entities"]] == ["light.kitchen_ceiling"]
     listed = await _call(hass, "registry_list", {"domain": "light"}, True)
