@@ -568,4 +568,3 @@ def async_clear_issues(hass: HomeAssistant) -> None:
     for domain, issue_id in list(registry.issues):
         if domain == DOMAIN and issue_id.startswith((f"{ISSUE_FAILED}:", f"{ISSUE_LINKED}:")):
             ir.async_delete_issue(hass, DOMAIN, issue_id)
-
