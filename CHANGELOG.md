@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.1 - 2026-12-15
+
+### Fixes
+- **Automations**: each run is classified from its own trace, not from the automation's latest: an automation started again quickly, or in `parallel` / `queued` mode, no longer has a run counted twice and another left out.
+- **Administration actions**: `system_hub.assist_preferred` sets the preferred assistant again (it always failed); `system_hub.update_release_notes` answers no notes, rather than an error, for an update that has none; `system_hub.statistics_import` names the row value it can't read; `system_hub.user_update` keeps a read-only user read-only when `administrator` is false.
+
 ## 4.0.0 - 2026-12-14
 
 ### Breaking changes

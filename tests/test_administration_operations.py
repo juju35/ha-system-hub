@@ -106,3 +106,29 @@ def test_jsonable() -> None:
 
     when = datetime(2026, 1, 1, tzinfo=UTC)
     assert _jsonable({"a": {when}, 1: (None, 2)}) == {"a": [when.isoformat()], "1": [None, 2]}
+
+
+async def test_release_notes(hass: HomeAssistant, hub) -> None:
+    from homeassistant.components.update import UpdateEntityFeature
+
+    class Update:
+        release_url = "https://example.com/notes"
+
+        def __init__(self, features: int) -> None:
+            self.supported_features = features
+
+        async def async_release_notes(self) -> str:
+            return "Better"
+
+    class Component:
+        def get_entity(self, entity_id: str):
+            return {"update.with": Update(UpdateEntityFeature.RELEASE_NOTES), "update.without": Update(0)}.get(
+                entity_id
+            )
+
+    hass.data["update"] = Component()
+    with_notes = await _call(hass, "update_release_notes", {"entity_id": "update.with"}, True)
+    assert with_notes == {"release_notes": "Better", "release_url": "https://example.com/notes"}
+    # An update without release notes of its own answers none
+    without = await _call(hass, "update_release_notes", {"entity_id": "update.without"}, True)
+    assert without["release_notes"] is None

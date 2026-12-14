@@ -198,10 +198,10 @@ class AutomationTracker:
             return
         if self._left_out(entity_id) or entity_id in self.settings.not_failures or self._held(entity_id):
             return
-        self._task(self._classify(entity_id))
+        self._task(self._classify(entity_id, event.context.id))
 
-    async def _classify(self, entity_id: str) -> None:
-        trace = await self._ended_trace(entity_id)
+    async def _classify(self, entity_id: str, context_id: str | None = None) -> None:
+        trace = await self._ended_trace(entity_id, context_id)
         # The condition may have stopped being met while it ran
         if trace is None or self._held(entity_id):
             return
@@ -243,24 +243,27 @@ class AutomationTracker:
                 return max(found)
         return self.settings.streak
 
-    async def _ended_trace(self, entity_id: str) -> dict[str, Any] | None:
+    async def _ended_trace(self, entity_id: str, context_id: str | None = None) -> dict[str, Any] | None:
         for _ in range(POLL_TIMES):
-            trace = self._last_trace(entity_id)
+            trace = self._last_trace(entity_id, context_id)
             if trace is not None and trace.get("state") == "stopped":
                 return trace
             await asyncio.sleep(POLL_SECONDS)
         _LOGGER.debug("The run of %s did not end within %s s: not classified", entity_id, POLL_TIMES)
         return None
 
-    def _last_trace(self, entity_id: str) -> dict[str, Any] | None:
-        """The extended trace of the automation's last run. Home Assistant keeps its traces by the automation's id."""
+    def _last_trace(self, entity_id: str, context_id: str | None = None) -> dict[str, Any] | None:
+        """The extended trace of the run started under `context_id` (the automation's last run when none is given).
+
+        Home Assistant keeps its traces by the automation's id."""
         try:
             from homeassistant.components.trace.const import DATA_TRACE
 
             entry = er.async_get(self.hass).async_get(entity_id)
             if entry is None or entry.unique_id is None:
                 return None
-            last = runs.latest_run(self.hass.data.get(DATA_TRACE, {}).get(f"automation.{entry.unique_id}"))
+            stored = self.hass.data.get(DATA_TRACE, {}).get(f"automation.{entry.unique_id}")
+            last = runs.run_of(stored, context_id) if context_id else runs.latest_run(stored)
             return last.as_extended_dict() if last is not None else None
         except Exception:  # noqa: BLE001 - a change in Home Assistant's traces must not break anything else
             _LOGGER.warning("Could not read the trace of %s: its run is not classified", entity_id, exc_info=True)

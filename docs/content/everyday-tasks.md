@@ -223,7 +223,7 @@ System Hub adds actions that change Home Assistant itself: areas, floors, labels
 > When the water softener runs low on salt, an automation runs **Raise a repair issue** with the title *Add salt*: it waits in **Settings → Repairs** until **Remove repair issues** takes it away once refilled.
 
 > [!WARNING]
-> Files and media are only reached in the folders Home Assistant may use (your `allowlist_external_dirs` and media folders). A deletion can't be undone.
+> Files and media are only reached in the folders Home Assistant may use (`www/` and the media folders, plus your `allowlist_external_dirs`). A deletion can't be undone.
 
 > [!NOTE]
 > Only administrators can run these actions; automations and scripts can. The full list is in the [README](https://github.com/juju35/ha-system-hub#administration-actions).
