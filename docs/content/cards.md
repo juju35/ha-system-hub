@@ -35,4 +35,10 @@ A mini card has a detail button at the top right that opens the full card in pla
 
 ![Batteries card](shot:card-batteries|400)
 
+## Security
+
+With `module: security`: what needs a look in the Security tab, the worst first, each row opening its sub-tab. A refused address or a ban has **✓** beside its row to acknowledge it without opening the panel.
+
+![Security card](shot:card-security|400)
+
 Every card and option: see the [reference](https://github.com/juju35/ha-system-hub#lovelace-cards).

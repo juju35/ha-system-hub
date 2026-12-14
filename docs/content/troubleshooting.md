@@ -40,6 +40,18 @@ Without the Z-Wave integration, the view asks Z-Wave JS UI over MQTT. In Z-Wave 
 
 Add System Hub with every module turned off: nothing is monitored, and the Status, System Monitor and Automations cards still work. Hide the sidebar entry in **Profile** if you like.
 
+## Security says a password is in clear, but I use !secret
+
+Look at the file the row names. A *Backup copy* (Zigbee2MQTT writes `configuration_backup_v3.yaml` when it migrates its settings) still holds the old password in clear: delete it once checked. A value that is not a credential at all: **Ignore** it — it stays listed but no longer counts.
+
+## A device shows as unreachable in House, but I ignore its integration
+
+Ignored in System Hub, it is drawn dashed grey and not counted: its integration ignored in the Cleanup or Sentinel settings, its entry in the Sentinel's, or the device in Silent devices. Ignored only elsewhere (in Home Assistant, say), it still counts: add it to one of those settings.
+
+## The House plan shows the rooms side by side
+
+No floor is set up yet: add floors in **Settings → Areas, labels & zones** and put each area on its floor, and the plan draws the house.
+
 ## Something looks wrong
 
 Download the diagnostics (**Settings → Devices & services → System Hub → ⋮ → Download diagnostics**, secrets redacted) and [open an issue](https://github.com/juju35/ha-system-hub/issues) with it.

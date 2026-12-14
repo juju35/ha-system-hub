@@ -10,7 +10,7 @@ subtitle: A tour of the System Hub page in the sidebar.
 
 ## Status: start here
 
-The score starts at 100 and loses **15** per area needing action, **5** per area to watch and **1** per area with something to know. Three things cap it at **60** whatever else passes: a failed backup, a disk nearly full and passwords written in clear — a red band names them, with the score you would have without them. Under **To handle first**, every area that is not fine is listed with the points you win by fixing it (*+15 pts*), the biggest gain first, each with **View** to open its tab. Each group shows its own score beside its name. The same count shows as a badge on the sidebar entry — green, amber or red.
+The score starts at 100 and loses **15** per area needing action, **5** per area to watch and **1** per area with something to know. Three things cap it at **60** whatever else passes: a failed backup, a disk nearly full and passwords written in clear — a red band names them, with the score you would have without them. Under **To handle first**, every area that is not fine is listed with the points you win by fixing it (*+15 pts*), the biggest gain first, each with **View** to open its tab. Each group shows its own score in a pill beside its name (*90/100*), in the group's colour. The same count shows as a badge on the sidebar entry — green, amber or red.
 
 > [!EXAMPLE]
 > One area needs action and two are to watch: your score is 100 − 15 − 5 − 5 = **75**, and the sidebar badge shows 3. The area that needs action reads *+15 pts*: fix it and the score goes back up to 90.
@@ -32,6 +32,21 @@ Before works or a migration, click **Maintenance mode** on the Status tab, give 
 ## Five groups of tabs
 
 **System**, **Security**, **Reliability**, **Maintenance** and **Devices**, with their modules as sub-tabs. A group's tab carries a badge when one of its modules needs a look. The tab is in the address bar, so you can bookmark it.
+
+Three tabs are always there, with nothing to turn on: **System → Host health** when the Supervisor runs, **Reliability → Configuration** and **Devices → House**.
+
+## Devices → House: the home at a glance
+
+The plan draws the floors, the rooms and a mark for each device: a dashed mark with a cross is unreachable, a dot is a low battery, a double ring is a hub, a dashed grey mark is unreachable but ignored in System Hub's settings. Pick a floor to zoom in, or **List** to see only what needs a look. The devices with no room fit on one line under the plan, with **Put away**.
+
+Pick a device: a dialog says what is wrong in words, lists its entities with their state, how it connects, what uses it and, for a hub, what stops if it goes down.
+
+> [!EXAMPLE]
+> The living-room lamp is dashed with a cross. Its dialog reads *None of its 2 entities answers, since 14/12 18:02* and shows it connects through the *Hallway plug*: that is the one to check.
+
+![House tab](shot:panel-house|760)
+
+![A device's dialog](shot:panel-house-device|560)
 
 ## Settings: one place for everything
 

@@ -27,7 +27,7 @@ The setup ticks every module that can run on your installation. You can keep the
 
 | Module | What it does for you | Default |
 |---|---|---|
-| **Security** | Refused logins, 2FA, tokens, exposure, certificates about to expire, unprotected add-ons, passwords in clear | on |
+| **Security** | Refused logins and bans (acknowledged in a click, from the card too), 2FA, signed-in sessions, tokens, exposure, certificates about to expire, unprotected add-ons, passwords in clear (one that isn't can be ignored) | on |
 
 ## Reliability
 
@@ -35,7 +35,7 @@ The setup ticks every module that can run on your installation. You can keep the
 |---|---|---|
 | **Logs** | The log grouped by integration; only frequent errors count | on |
 | **Sentinel** | Reloads integrations whose entities are all unavailable; power cycles hung devices | on |
-| **Automations** | Automations that haven't run for 60 days; failed automations and unavailable entities, from [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) when installed | on |
+| **Automations** | Automations that haven't run for 60 days; why one didn't run, a dry run of what it would do now, a check of what is written so that it silently does nothing; failed automations and unavailable entities, from [Automation Monitor](https://github.com/olli-dot-dev/ha-automation-monitor) when installed | on |
 | **Configuration** | Automations and scripts Home Assistant could not load, with the error; integrations to sign in again, retrying, failed or not loaded | always |
 
 ## Maintenance
@@ -53,8 +53,8 @@ The setup ticks every module that can run on your installation. You can keep the
 |---|---|---|
 | **Silent devices** | Zigbee, Z-Wave, Matter, ESPHome, Bluetooth devices not heard from, with network maps and their firmware | with a radio integration |
 | **Batteries** | Low batteries notified twice a day, replacement forecast, spares to buy | on |
-| **Cleanup** | Entities and devices left behind, removed or ignored in bulk; automations and dashboards pointing at something gone | on |
-| **House** | The home floor by floor, each device by its state; what a device connects through, what uses it and what depends on it | always |
+| **Cleanup** | Entities and devices left behind, removed or ignored in bulk; automations and dashboards pointing at something gone; leftovers (files of `www/`, card folders, blueprints, custom integrations, labels and areas nothing uses) | on |
+| **House** | The home floor by floor, each device by its state (leaving out what System Hub is told to ignore); a dialog per device: what is wrong, its entities, what it connects through, what uses it and what depends on it | always |
 
 > [!TIP]
 > Change your mind any time in the panel's **Settings** tab: a module turned off keeps its settings, so turning it back on picks up where it left off.

@@ -25,6 +25,8 @@ subtitle: The words of this guide and of the panel, in plain language.
 | **Cleanup** | Finds the entities and devices their integration no longer provides. | `sensor.old_thermostat` after you removed it |
 | **Hub** | A device other devices connect through (a Zigbee router, a bridge); the House tab draws it with a double ring. | a Zigbee plug that relays the bulbs |
 | **Broken reference** | An automation, script, scene, dashboard, helper or group that points at something that no longer exists: an entity, a device, an action, an area, a zone, a trigger ID… | An automation still turning on `light.salon` after its rename |
+| **Leftover** | Something nothing uses any more: a file of `www/`, a card folder no resource loads, a blueprint, a custom integration, a label or an area. Listed by Cleanup, removed or ignored. | an old `floorplan.png` no dashboard shows |
+| **Dry run** | What an automation or a script would do right now, read without running anything: its conditions tested, each step with the entities it reaches. | *4 would change* on a `light.turn_off` |
 | **Breaking change** | A change of a Home Assistant release that may need you to adapt your configuration. | An option removed from the MQTT YAML |
 | **Maintenance mode** | A pause of System Hub's notifications, the Sentinel and the purge, during works. | Two hours while you move the Zigbee stick |
 | **OTA** | A firmware update sent over the air to a Zigbee, Z-Wave or Matter device. | A plug updated from 0x1001 to 0x1007 |
