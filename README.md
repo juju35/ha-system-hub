@@ -508,7 +508,7 @@ A tab of the Reliability group, nothing to turn on: what Home Assistant could no
 | Failed | failed to set up, to migrate its settings or to unload | **Reload** (setup, unload) |
 | Not loaded | set up but not loaded once Home Assistant runs: its code is missing or failed to load | **Open** |
 
-An automation or script not loaded, a sign-in expired, a failed or not loaded integration need action on the Status tab; the others are to watch. The Sentinel still reloads the integrations whose entities are all unavailable.
+An automation or script not loaded, a sign-in expired, a failed or not loaded integration need action on the Status tab; the others are to watch. Disabled integrations and ignored discoveries are left out. The Sentinel still reloads the integrations whose entities are all unavailable.
 
 ### Updates
 

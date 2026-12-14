@@ -33,6 +33,9 @@ async def test_configuration(hass: HomeAssistant, hass_ws_client) -> None:
     disabled = MockConfigEntry(domain="off", title="Off", disabled_by=ConfigEntryDisabler.USER)
     disabled.add_to_hass(hass)
     disabled.mock_state(hass, ConfigEntryState.SETUP_ERROR)
+    # A discovery ignored stays not loaded, on purpose: not a problem
+    ignored = MockConfigEntry(domain="hue", title="Ignored bridge", source="ignore")
+    ignored.add_to_hass(hass)
     entry = MockConfigEntry(domain=DOMAIN, title="System Hub", options={CONF_MODULES: []})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
