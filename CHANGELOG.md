@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.30.0 - 2026-12-14
+
+### Features
+- **Cleanup → Broken references**: more of what can break is found — actions and notifications no integration offers (with the closest one: *did you mean notify.mobile_app_pixel_9?*), areas, floors, labels and zones that are gone, trigger IDs no trigger of the automation carries, the gone source entities of the helpers set up in the UI and the gone members of the YAML groups. Filters above the list show one kind at a time, and helpers and groups get their tile once one of them is broken.
+
 ## 3.29.0 - 2026-12-14
 
 ### Features

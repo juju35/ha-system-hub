@@ -830,6 +830,7 @@ export class SystemHubPanel extends HTMLElement {
     this._slView = 'list';
     // Cleanup: back to the orphans; Status: the maintenance form closed
     this._rfView = 'orphans';
+    this._rfType = '';
     this._mtForm = null;
     this._slSel = null;
     this._slOnly = false;

@@ -1,11 +1,14 @@
-"""Broken references (Cleanup tab): automations, scripts, scenes and dashboards that point at an entity or a device
-that no longer exists.
+"""Broken references (Cleanup tab): automations, scripts, scenes, dashboards, helpers and groups that point at
+something that no longer exists.
 
 An entity is gone when it has no state and is not in the entity registry (a disabled entity is still there); a device
-when it is not in the device registry. Home Assistant tells which entities and devices each automation and script
-uses; a scene lists its entities; a dashboard's cards (storage mode) are walked for their `entity` / `entities`
-fields. For a gone entity, an entity of the same domain with a close name is suggested (a rename). Read when the tab
-asks, kept a few minutes; the references ignored are left out.
+when it is not in the device registry; an area, a floor or a label when its registry no longer has it; an action when
+no integration offers it (a `notify.*` one is told apart); a zone when its entity is gone; a trigger ID when no trigger
+of the automation carries it. Home Assistant tells which entities, devices, areas, floors and labels each automation
+and script uses; their configuration is walked for the actions, zones and trigger IDs (a template is never guessed at);
+a scene lists its entities; a dashboard's cards (storage mode) are walked for their `entity` / `entities` fields; a
+helper (UI) its source entities; a YAML group its members. For a gone entity or action, one of the same domain with a
+close name is suggested (a rename). Read when the tab asks, kept a few minutes; the references ignored are left out.
 """
 
 from __future__ import annotations
@@ -18,8 +21,11 @@ import time
 from typing import Any, Final
 
 from homeassistant.core import HomeAssistant, valid_entity_id
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import floor_registry as fr
+from homeassistant.helpers import label_registry as lr
 
 from .references import async_dashboards
 
@@ -31,6 +37,24 @@ CACHE_SECONDS: Final = 300
 CARD_FIELDS: Final = ("entity", "entities", "camera_image", "entity_id")
 # Not entities, though written like one in a card or an action
 NOT_ENTITIES: Final = re.compile(r"^(all|none)$")
+# An action written out (`light.turn_on`), not a template
+ACTION: Final = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
+# The kinds of items counted, in the order of the tiles
+KINDS: Final = ("automation", "script", "scene", "helper", "group", "dashboard")
+# The helpers set up in the UI and the options holding their source entities
+HELPER_SOURCES: Final = {
+    "derivative": ("source",),
+    "filter": ("entity_id",),
+    "group": ("entities",),
+    "history_stats": ("entity_id",),
+    "integration": ("source",),
+    "min_max": ("entity_ids",),
+    "statistics": ("entity_id",),
+    "switch_as_x": ("entity_id",),
+    "threshold": ("entity_id",),
+    "trend": ("entity_id",),
+    "utility_meter": ("source",),
+}
 
 
 def _entity_ids(value: Any) -> list[str]:
@@ -91,14 +115,121 @@ class Checker:
         close = difflib.get_close_matches(object_id, self._by_domain.get(domain, []), n=1, cutoff=0.6)
         return f"{domain}.{close[0]}" if close else None
 
-    def refs(self, entities: set[str], devices: set[str]) -> list[dict[str, Any]]:
+    def action_gone(self, action: str) -> bool:
+        """No integration offers it: a typo or a renamed action of a loaded integration, or a removed one. An
+        integration that is set up but not loaded (retrying, disabled) may offer it once back: not gone."""
+        domain, service = action.split(".", 1)
+        if self.hass.services.has_service(domain, service):
+            return False
+        return domain in self.hass.config.components or not self.hass.config_entries.async_entries(domain)
+
+    def action_suggestion(self, action: str) -> str | None:
+        domain, service = action.split(".", 1)
+        close = difflib.get_close_matches(service, sorted(self.hass.services.async_services().get(domain, {})), n=1)
+        return f"{domain}.{close[0]}" if close else None
+
+    def refs(
+        self,
+        entities: set[str],
+        devices: set[str],
+        places: dict[str, set[str]] | None = None,
+        config: Any = None,
+    ) -> list[dict[str, Any]]:
+        """What is gone among what an item uses: entities, devices, its places ({"area": ids, …}) and, read in its
+        configuration, its actions, zones and trigger IDs."""
+        # A zone is told apart from the other entities (Home Assistant lists a zone trigger's zone with them)
+        zones = (_zones(config) if config is not None else set()) | {e for e in entities if e.startswith("zone.")}
+        entities = entities - zones
         found = [
             {"type": "entity", "id": e, "suggestion": self.suggestion(e)}
             for e in sorted(entities)
             if self.entity_gone(e)
         ]
         found += [{"type": "device", "id": d, "suggestion": None} for d in sorted(devices) if self.device_gone(d)]
+        gone = {
+            "area": lambda i: ar.async_get(self.hass).async_get_area(i) is None,
+            "floor": lambda i: fr.async_get(self.hass).async_get_floor(i) is None,
+            "label": lambda i: lr.async_get(self.hass).async_get_label(i) is None,
+        }
+        for kind, ids in (places or {}).items():
+            found += [{"type": kind, "id": i, "suggestion": None} for i in sorted(ids) if gone[kind](i)]
+        found += [{"type": "zone", "id": z, "suggestion": None} for z in sorted(zones) if self.entity_gone(z)]
+        if config is not None:
+            for action in sorted(_actions(config)):
+                if self.action_gone(action):
+                    kind = "notify" if action.startswith("notify.") else "action"
+                    found.append({"type": kind, "id": action, "suggestion": self.action_suggestion(action)})
+            ids = _trigger_ids(config)
+            found += [
+                {"type": "trigger_id", "id": t, "suggestion": None, "known": sorted(ids)}
+                for t in sorted(_trigger_id_conditions(config) - ids)
+            ]
         return found
+
+
+def _walk(node: Any):
+    """Every dictionary in a configuration, walked whole."""
+    stack = [node]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, dict):
+            yield item
+            stack.extend(v for v in item.values() if isinstance(v, (dict, list)))
+        elif isinstance(item, list):
+            stack.extend(v for v in item if isinstance(v, (dict, list)))
+
+
+def _actions(config: Any) -> set[str]:
+    """The actions a configuration calls by name (`action:` or the former `service:`), templates left out."""
+    found: set[str] = set()
+    for item in _walk(config):
+        for key in ("action", "service"):
+            value = item.get(key)
+            if isinstance(value, str) and ACTION.match(value):
+                found.add(value)
+    return found
+
+
+def _zones(config: Any) -> set[str]:
+    """The zones a configuration names (zone triggers and conditions)."""
+    found: set[str] = set()
+    for item in _walk(config):
+        value = item.get("zone")
+        for zone in value if isinstance(value, list) else [value]:
+            if isinstance(zone, str) and zone.startswith("zone.") and valid_entity_id(zone):
+                found.add(zone)
+    return found
+
+
+def _trigger_ids(config: Any) -> set[str]:
+    """The IDs the triggers of an automation carry (`triggers:` or the former `trigger:`)."""
+    if not isinstance(config, dict):
+        return set()
+    triggers = config.get("triggers", config.get("trigger")) or []
+    if isinstance(triggers, dict):
+        triggers = [triggers]
+    return {str(t["id"]) for t in triggers if isinstance(t, dict) and t.get("id") is not None}
+
+
+def _trigger_id_conditions(config: Any) -> set[str]:
+    """The trigger IDs its `trigger` conditions test (an automation without trigger IDs tests none)."""
+    if not isinstance(config, dict) or ("triggers" not in config and "trigger" not in config):
+        return set()
+    found: set[str] = set()
+    for item in _walk({k: v for k, v in config.items() if k not in ("triggers", "trigger")}):
+        if item.get("condition") == "trigger":
+            ids = item.get("id")
+            for one in ids if isinstance(ids, list) else [ids]:
+                if one is not None and not (isinstance(one, str) and "{{" in one):
+                    found.add(str(one))
+    return found
+
+
+def _raw_config(hass: HomeAssistant, domain: str, entity_id: str) -> Any:
+    """The configuration of an automation or a script as written, or None."""
+    component = hass.data.get(domain)
+    entity = component.get_entity(entity_id) if component is not None and hasattr(component, "get_entity") else None
+    return getattr(entity, "raw_config", None)
 
 
 def _items(hass: HomeAssistant, checker: Checker) -> list[dict[str, Any]]:
@@ -113,11 +244,23 @@ def _items(hass: HomeAssistant, checker: Checker) -> list[dict[str, Any]]:
                 refs = checker.refs(
                     set(automation.entities_in_automation(hass, state.entity_id)),
                     set(automation.devices_in_automation(hass, state.entity_id)),
+                    {
+                        "area": set(automation.areas_in_automation(hass, state.entity_id)),
+                        "floor": set(automation.floors_in_automation(hass, state.entity_id)),
+                        "label": set(automation.labels_in_automation(hass, state.entity_id)),
+                    },
+                    _raw_config(hass, domain, state.entity_id),
                 )
             elif domain == "script":
                 refs = checker.refs(
                     set(script.entities_in_script(hass, state.entity_id)),
                     set(script.devices_in_script(hass, state.entity_id)),
+                    {
+                        "area": set(script.areas_in_script(hass, state.entity_id)),
+                        "floor": set(script.floors_in_script(hass, state.entity_id)),
+                        "label": set(script.labels_in_script(hass, state.entity_id)),
+                    },
+                    _raw_config(hass, domain, state.entity_id),
                 )
             else:
                 refs = checker.refs(set(state.attributes.get("entity_id") or []), set())
@@ -142,6 +285,39 @@ def _items(hass: HomeAssistant, checker: Checker) -> list[dict[str, Any]]:
                     "refs": refs,
                 }
             )
+    return items
+
+
+def _helpers(hass: HomeAssistant, checker: Checker) -> list[dict[str, Any]]:
+    """The helpers set up in the UI whose source entity is gone, and the YAML groups with a member gone."""
+    items = []
+    for domain, keys in HELPER_SOURCES.items():
+        for entry in hass.config_entries.async_entries(domain):
+            sources: set[str] = set()
+            for key in keys:
+                value = entry.options.get(key)
+                sources.update(v for v in (value if isinstance(value, list) else [value]) if isinstance(v, str))
+            refs = [{**r, "type": "source"} for r in checker.refs(sources, set())]
+            if refs:
+                items.append(
+                    {
+                        "kind": "helper",
+                        "id": entry.entry_id,
+                        "name": entry.title,
+                        "domain": domain,
+                        "edit": f"/config/integrations/integration/{domain}",
+                        "refs": refs,
+                    }
+                )
+    registry = er.async_get(hass)
+    for state in hass.states.async_all("group"):
+        entry = registry.async_get(state.entity_id)
+        if entry is not None and entry.config_entry_id:
+            continue  # a group helper of the UI: read above
+        members = {m for m in state.attributes.get("entity_id") or [] if isinstance(m, str)}
+        refs = [{**r, "type": "member"} for r in checker.refs(members, set())]
+        if refs:
+            items.append({"kind": "group", "id": state.entity_id, "name": state.name, "edit": None, "refs": refs})
     return items
 
 
@@ -176,7 +352,7 @@ async def async_broken_references(hass: HomeAssistant, ignored: list[str], force
     cache = hass.data.get(CACHE_KEY)
     if force or cache is None or cache[0] < time.monotonic():
         checker = Checker(hass)
-        found = _items(hass, checker) + await _dashboards(hass, checker)
+        found = _items(hass, checker) + _helpers(hass, checker) + await _dashboards(hass, checker)
         cache = (time.monotonic() + CACHE_SECONDS, found, time.time())
         hass.data[CACHE_KEY] = cache
     skip = set(ignored)
@@ -186,13 +362,16 @@ async def async_broken_references(hass: HomeAssistant, ignored: list[str], force
         if refs:
             items.append({**item, "refs": refs})
     items.sort(key=lambda i: str(i.get("last_triggered") or ""), reverse=True)
-    counts = {
-        kind: sum(1 for i in items if i["kind"] == kind) for kind in ("automation", "script", "scene", "dashboard")
-    }
+    counts = {kind: sum(1 for i in items if i["kind"] == kind) for kind in KINDS}
+    types: dict[str, int] = {}
+    for item in items:
+        for ref in item["refs"]:
+            types[ref["type"]] = types.get(ref["type"], 0) + 1
     return {
         "items": items,
         "count": sum(len(i["refs"]) for i in items),
         "counts": counts,
+        "types": types,
         "checked": cache[2],
         "ignored": len(skip),
     }

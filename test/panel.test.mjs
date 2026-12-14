@@ -2844,3 +2844,52 @@ test('silent devices networks: Bluetooth from System Hub, each device under the 
   html = p._content();
   assert.match(html, /ndetail[\s\S]*?Device · heard [^·]+ · via living-room-proxy \(-58 dBm\) · connected/);
 });
+
+test('cleanup, broken references: every type in its words, filtered by family, helpers and groups counted', () => {
+  const p = panel({ loaded: true, modules: ['orphans'], tabs: ['orphans'], orphans: { broken: 4 } }, 'orphans');
+  p._hass.callWS = async () => ({});
+  p._in = {
+    rf: {
+      at: Date.now(),
+      data: {
+        count: 4,
+        checked: Date.now() / 1000,
+        ignored: 0,
+        counts: { automation: 1, script: 0, scene: 0, helper: 1, group: 0, dashboard: 0 },
+        items: [
+          {
+            kind: 'automation',
+            id: 'automation.night',
+            name: 'Night',
+            edit: '/config/automation/edit/night',
+            refs: [
+              { type: 'action', id: 'light.turn_onn', suggestion: 'light.turn_on' },
+              { type: 'trigger_id', id: 'night', suggestion: null, known: ['evening', 'morning'] },
+              { type: 'zone', id: 'zone.office', suggestion: null },
+            ],
+          },
+          { kind: 'helper', id: 'abc', name: 'Total power', domain: 'min_max', edit: '/config/integrations/integration/min_max', refs: [{ type: 'source', id: 'sensor.gone_plug', suggestion: null }] },
+        ],
+      },
+    },
+  };
+  let html = p._references();
+  assert.match(html, /<code>light\.turn_onn<\/code>[\s\S]*?Unknown action · did you mean light\.turn_on\?/);
+  assert.match(html, /No trigger carries this ID · IDs: evening, morning/);
+  assert.match(html, /Zone gone/);
+  assert.match(html, /Source gone · the helper stays unknown/);
+  assert.match(html, /Helper · min_max/);
+  // A tile for the helpers (one broken), none for the groups (none)
+  assert.match(html, />Helpers</);
+  assert.doesNotMatch(html, />Groups</);
+  // One filter per family found, All first
+  const chips = [...html.matchAll(/data-action="rf_type" data-type="(\w*)"/g)].map((m) => m[1]);
+  assert.deepEqual(chips, ['', 'action', 'place', 'trigger_id', 'source']);
+  p._rfType = 'place';
+  html = p._references();
+  assert.match(html, /zone\.office/);
+  assert.doesNotMatch(html, /light\.turn_onn|sensor\.gone_plug/);
+  // A filter whose family is gone shows everything again
+  p._rfType = 'device';
+  assert.match(p._references(), /sensor\.gone_plug/);
+});

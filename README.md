@@ -769,7 +769,19 @@ Lists the entities their integration no longer provides, and the devices left be
 
 The registry is scanned every 15 minutes and a few seconds after it changes, but not during the 10 minutes after a start. Every removal checks again first: an entity no longer orphaned is kept. The history stays in the database.
 
-**Broken references**: the second view of the tab lists the automations, scripts, scenes and dashboards (storage mode) that point at an entity or a device that no longer exists — not in the states nor in the registries, a disabled entity counts as existing. For a gone entity, an entity of the same domain with a close name is suggested (a rename). Each item links to its editor; **Ignore** leaves one reference out (Settings → Cleanup keeps the list). Read when the view is shown, kept 5 minutes; the count shows on the Status tab as something to watch.
+**Broken references**: the second view of the tab lists what points at something that no longer exists, with filters by kind:
+
+| Gone | In | Listed when |
+|---|---|---|
+| Entity, device | automations, scripts, scenes, dashboards (storage mode) | not in the states nor in the registries (a disabled entity counts as existing) |
+| Action, notification | automations, scripts | no integration offers it, its integration loaded or removed (one retrying may offer it once back) |
+| Area, floor, label | automations, scripts | no longer in its registry |
+| Zone | automations, scripts | its `zone.*` entity is gone |
+| Trigger ID | automations | a `trigger` condition tests an ID no trigger of the automation carries |
+| Source | helpers set up in the UI (min/max, utility meter, derivative, statistics, threshold, trend…) | a source entity is gone |
+| Member | YAML groups | a member entity is gone |
+
+For a gone entity or action, one of the same domain with a close name is suggested (a rename). Templates are never guessed at. Each item links to its editor; **Ignore** leaves one reference out (Settings → Cleanup keeps the list). Read when the view is shown, kept 5 minutes; the count shows on the Status tab as something to watch.
 
 | View | Light | Dark |
 |---|---|---|

@@ -143,24 +143,58 @@ export var SH_INSIGHTS_METHODS = {
       return `${head}<ha-card class="note">${note}</ha-card>`;
     }
     var d = rf.data;
-    var kinds = ['automation', 'script', 'scene', 'dashboard'];
-    var icons = { automation: 'mdi:robot-outline', script: 'mdi:script-text-outline', scene: 'mdi:palette-outline', dashboard: 'mdi:view-dashboard-outline' };
-    var tiles = kinds.map((k) => this._tile(icons[k], `<b>${d.counts[k] || 0}</b>`, this._t(`rf_kind_${k}`), d.counts[k] ? 'warn' : 'good'));
+    var kinds = ['automation', 'script', 'scene', 'helper', 'group', 'dashboard'];
+    var icons = {
+      automation: 'mdi:robot-outline',
+      script: 'mdi:script-text-outline',
+      scene: 'mdi:palette-outline',
+      helper: 'mdi:tools',
+      group: 'mdi:group',
+      dashboard: 'mdi:view-dashboard-outline',
+    };
+    // Helpers and groups get a tile once one of them is broken: few have any
+    var tiles = kinds.filter((k) => !['helper', 'group'].includes(k) || d.counts[k]).map((k) => this._tile(icons[k], `<b>${d.counts[k] || 0}</b>`, this._t(`rf_kind_${k}`), d.counts[k] ? 'warn' : 'good'));
     var actions = `<div class="actions">${head}<span class="grow"></span><span class="scnote">${shEsc(this._t('sc_scanned', { when: this._scWhen(d.checked) }))}</span>
       ${this._button('rf_scan', 'mdi:magnify-scan', this._t('rf_scan'), { quiet: true, busy: rf.busy })}</div>`;
+    // What a gone reference is, by type: its icon, its words, and the family its filter groups it in
+    var types = {
+      entity: ['mdi:link-variant-off', 'rf_gone_entity', 'entity'],
+      device: ['mdi:devices', 'rf_gone_device', 'device'],
+      action: ['mdi:lightning-bolt-outline', 'rf_gone_action', 'action'],
+      notify: ['mdi:bell-off-outline', 'rf_gone_notify', 'action'],
+      area: ['mdi:texture-box', 'rf_gone_area', 'place'],
+      floor: ['mdi:home-floor-1', 'rf_gone_floor', 'place'],
+      label: ['mdi:label-off-outline', 'rf_gone_label', 'place'],
+      zone: ['mdi:map-marker-off-outline', 'rf_gone_zone', 'place'],
+      trigger_id: ['mdi:identifier', 'rf_gone_trigger_id', 'trigger_id'],
+      source: ['mdi:link-variant-off', 'rf_gone_source', 'source'],
+      member: ['mdi:link-variant-off', 'rf_gone_member', 'source'],
+    };
+    var family = (r) => (types[r.type] || types.entity)[2];
+    var counted = {};
+    for (var item of d.items) for (var r of item.refs) counted[family(r)] = (counted[family(r)] || 0) + 1;
+    var only = this._rfType && counted[this._rfType] ? this._rfType : '';
+    var chip = (f, label, n) => `<button class="btab${f === only ? ' on' : ''}" data-action="rf_type" data-type="${f}" aria-pressed="${f === only}">${shEsc(label)} · ${n}</button>`;
+    var families = ['entity', 'device', 'action', 'place', 'trigger_id', 'source'].filter((f) => counted[f]);
+    var filter = families.length > 1 ? `<div class="btabs rftypes" role="group">${chip('', this._t('rf_type_all'), d.count)}${families.map((f) => chip(f, this._t(`rf_type_${f}`), counted[f])).join('')}</div>` : '';
     var items = d.items
       .map((item) => {
-        var refs = item.refs
-          .map((r) => {
-            var key = `${item.id}|${r.id}`;
-            var sub = [this._t(r.type === 'device' ? 'rf_gone_device' : 'rf_gone_entity'), r.suggestion ? this._t('rf_suggest', { id: r.suggestion }) : ''].filter(Boolean).join(' · ');
+        var shown = item.refs.filter((ref) => !only || family(ref) === only);
+        if (!shown.length) return '';
+        var refs = shown
+          .map((ref) => {
+            var key = `${item.id}|${ref.id}`;
+            var [icon, words] = types[ref.type] || types.entity;
+            var hint = ref.suggestion ? this._t(ref.type === 'action' || ref.type === 'notify' ? 'rf_suggest_action' : 'rf_suggest', { id: ref.suggestion }) : '';
+            var known = ref.type === 'trigger_id' && ref.known?.length ? this._t('rf_trigger_ids', { ids: ref.known.join(', ') }) : '';
+            var sub = [this._t(words), hint, known].filter(Boolean).join(' · ');
             var ignore = this._button('rf_ignore', 'mdi:eye-off-outline', this._t('sc_ignore'), { quiet: true, data: { key }, busy: this._busy[`rf_ignore:${key}`] });
-            return this._inRow(r.type === 'device' ? 'mdi:devices' : 'mdi:link-variant-off', `<code>${shEsc(r.id)}</code>`, shEsc(sub), 'warn', ignore);
+            return this._inRow(icon, `<code>${shEsc(ref.id)}</code>`, shEsc(sub), 'warn', ignore);
           })
           .join('');
-        var sub = [this._t(`rf_kind1_${item.kind}`), item.last_triggered ? this._t('rf_ran', { when: this._rel(item.last_triggered) }) : ''].filter(Boolean).join(' · ');
+        var sub = [this._t(`rf_kind1_${item.kind}`), item.domain ? item.domain : '', item.last_triggered ? this._t('rf_ran', { when: this._rel(item.last_triggered) }) : ''].filter(Boolean).join(' · ');
         var end = this._inPill(this._t('rf_n', { n: item.refs.length }), 'bad') + this._inLink(item.edit, 'mdi:pencil-outline', this._t('rf_edit'));
-        return `<div class="rfgroup">${this._inRow(icons[item.kind], shEsc(item.name), shEsc(sub), '', end)}<div class="rfrefs">${refs}</div></div>`;
+        return `<div class="rfgroup">${this._inRow(icons[item.kind] || icons.automation, shEsc(item.name), shEsc(sub), '', end)}<div class="rfrefs">${refs}</div></div>`;
       })
       .join('');
     var list = this._scList(
@@ -170,7 +204,7 @@ export var SH_INSIGHTS_METHODS = {
       items || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('rf_none'))),
       d.ignored ? shEsc(this._t('rf_ignored', { n: d.ignored })) : '',
     );
-    return `<div class="tiles">${tiles.join('')}</div>${actions}${this._message('rf')}${list}`;
+    return `<div class="tiles">${tiles.join('')}</div>${actions}${filter}${this._message('rf')}${list}`;
   },
 
   // ── Startup tab ──
@@ -570,6 +604,9 @@ export var SH_INSIGHTS_METHODS = {
         return this._mtCall('stop');
       case 'rf_view':
         this._rfView = data.view;
+        return this._render();
+      case 'rf_type':
+        this._rfType = data.type;
         return this._render();
       case 'rf_scan':
         return this._inLoad('rf', { type: 'system_hub/references', force: true }, 0, true, 'orphans').then(() => this._load());
