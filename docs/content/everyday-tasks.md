@@ -146,7 +146,8 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 1. Open **System → Database**: its size, its growth and the devices that write the most.
 2. In **Advised configuration**, keep the integrations ticked, then copy the YAML block into `configuration.yaml` and restart.
-3. Click **Purge and repack** to reclaim the space now.
+3. In **Orphaned statistics**, tick the statistics of entities you removed (or that are no longer measured) and **Remove their statistics** — the ones the Energy dashboard uses are flagged.
+4. Click **Purge and repack** to reclaim the space now.
 
 ## Clean up leftover entities and old files
 

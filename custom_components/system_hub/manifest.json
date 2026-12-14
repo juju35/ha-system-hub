@@ -3,9 +3,11 @@
   "name": "System Hub",
   "after_dependencies": [
     "bluetooth",
+    "energy",
     "hassio",
     "recorder",
-    "systemmonitor"
+    "systemmonitor",
+    "trace"
   ],
   "categories": ["computers_network.monitoring"],
   "codeowners": [
@@ -26,5 +28,5 @@
   "issue_tracker": "https://github.com/juju35/ha-system-hub/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "3.31.0"
+  "version": "3.32.0"
 }

@@ -16,7 +16,7 @@ The setup ticks every module that can run on your installation. You can keep the
 |---|---|---|
 | **Resources** | CPU, RAM, disks and their wear, temperature, network; when the disk will be full; restart and reboot buttons | always |
 | **Containers** | Core, Supervisor and add-ons: state, version, CPU, memory (monitoring only) | with the Supervisor |
-| **Database** | Size and growth of the database, who writes the most, a recorder configuration to copy | on |
+| **Database** | Size and growth of the database, who writes the most, orphaned statistics, a recorder configuration to copy | on |
 | **Startup** | How long Home Assistant takes to start, and which integration slows it down | on |
 
 ## Security

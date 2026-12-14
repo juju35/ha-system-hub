@@ -360,6 +360,7 @@ The **Database** tab reads the recorder's database (SQLite, MariaDB / MySQL or P
 - **Tables**, the biggest first, with their rows and size
 - **Devices that write the most** in 24 hours, each unfolding to its entities: tick some to **Purge their history** or copy the `recorder: exclude:` lines
 - **Advised configuration**: the integrations that write a lot of states nobody reads, as `entity_globs` wildcards ready to copy into `configuration.yaml`, with the states a day it saves
+- **Orphaned statistics**: the recorder's long-term statistics whose entity is gone or no longer has a `state_class` (nothing new is recorded, the old rows are kept), the biggest first, with their rows, their months and their size (MariaDB / MySQL, PostgreSQL); those the energy settings name are flagged. Tick some to **Remove their statistics** (asked first, checked again, through the recorder)
 - **Purge and repack** (asked first)
 
 | Entity | Description |

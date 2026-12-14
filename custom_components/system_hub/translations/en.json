@@ -2361,7 +2361,18 @@
         "lo_selected": "{n} selected · {size}",
         "lo_confirm": "Remove {n}? It cannot be undone.",
         "lo_confirm_files": "Delete {n} file(s) from the disk? It cannot be undone; a backup keeps them.",
-        "lo_n_short": "Leftovers: {n}"
+        "lo_n_short": "Leftovers: {n}",
+        "os_title": "Orphaned statistics",
+        "os_none": "No statistics kept for nothing.",
+        "os_gone": "Entity gone",
+        "os_not_measured": "No longer measured (no state class)",
+        "os_energy": "Energy dashboard",
+        "os_remove": "Remove their statistics",
+        "os_note": "Statistics whose entity is gone, or that no longer has a state class: nothing new is recorded, the old rows are kept. Removing them goes through the recorder.",
+        "os_rows": "{n} rows",
+        "os_selected": "{n} selected · {rows} rows",
+        "os_confirm": "Remove the statistics of {n} entities? Their history in the charts goes too; it cannot be undone.",
+        "os_confirm_energy": "{n} of them feed the Energy dashboard: its history goes with them."
       }
     },
     "battery_type": {

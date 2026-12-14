@@ -2361,7 +2361,18 @@
         "lo_selected": "{n} geselecteerd · {size}",
         "lo_confirm": "{n} verwijderen? Dit kan niet ongedaan worden.",
         "lo_confirm_files": "{n} bestand(en) van de schijf verwijderen? Dit is definitief; een back-up bewaart ze.",
-        "lo_n_short": "Restanten: {n}"
+        "lo_n_short": "Restanten: {n}",
+        "os_title": "Verweesde statistieken",
+        "os_none": "Geen statistieken voor niets bewaard.",
+        "os_gone": "Entiteit verdwenen",
+        "os_not_measured": "Niet meer gemeten (geen state_class)",
+        "os_energy": "Energiedashboard",
+        "os_remove": "Hun statistieken verwijderen",
+        "os_note": "Statistieken waarvan de entiteit weg is of geen state_class meer heeft: er wordt niets nieuws vastgelegd, de oude rijen blijven. Verwijderen gaat via de recorder.",
+        "os_rows": "{n} rijen",
+        "os_selected": "{n} geselecteerd · {rows} rijen",
+        "os_confirm": "Statistieken van {n} entiteiten verwijderen? Hun geschiedenis in de grafieken gaat ook; dit is definitief.",
+        "os_confirm_energy": "{n} ervan voeden het energiedashboard: die geschiedenis gaat mee."
       }
     },
     "battery_type": {

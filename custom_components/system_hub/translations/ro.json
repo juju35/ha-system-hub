@@ -2361,7 +2361,18 @@
         "lo_selected": "{n} selectate · {size}",
         "lo_confirm": "Elimini {n}? Nu se poate anula.",
         "lo_confirm_files": "Ștergi {n} fișier(e) de pe disc? Este definitiv; o copie de rezervă le păstrează.",
-        "lo_n_short": "Resturi: {n}"
+        "lo_n_short": "Resturi: {n}",
+        "os_title": "Statistici orfane",
+        "os_none": "Nicio statistică păstrată degeaba.",
+        "os_gone": "Entitate eliminată",
+        "os_not_measured": "Nu mai este măsurată (fără state_class)",
+        "os_energy": "Panou energie",
+        "os_remove": "Șterge statisticile lor",
+        "os_note": "Statistici a căror entitate nu mai există sau nu mai are state_class: nimic nou nu se înregistrează, rândurile vechi rămân. Ștergerea trece prin recorder.",
+        "os_rows": "{n} rânduri",
+        "os_selected": "{n} selectate · {rows} rânduri",
+        "os_confirm": "Ștergi statisticile a {n} entități? Dispare și istoricul din grafice; este definitiv.",
+        "os_confirm_energy": "{n} dintre ele alimentează panoul de energie: istoricul lui pleacă odată cu ele."
       }
     },
     "battery_type": {

@@ -2361,7 +2361,18 @@
         "lo_selected": "{n} seleccionados · {size}",
         "lo_confirm": "¿Quitar {n}? No se puede deshacer.",
         "lo_confirm_files": "¿Eliminar {n} archivo(s) del disco? Es definitivo; una copia de seguridad los conserva.",
-        "lo_n_short": "Restos: {n}"
+        "lo_n_short": "Restos: {n}",
+        "os_title": "Estadísticas huérfanas",
+        "os_none": "Ninguna estadística se guarda para nada.",
+        "os_gone": "Entidad eliminada",
+        "os_not_measured": "Ya no se mide (sin state_class)",
+        "os_energy": "Panel de energía",
+        "os_remove": "Eliminar sus estadísticas",
+        "os_note": "Estadísticas cuya entidad ya no existe o ya no tiene state_class: no se registra nada nuevo y las filas antiguas se conservan. Se eliminan a través del recorder.",
+        "os_rows": "{n} filas",
+        "os_selected": "{n} seleccionadas · {rows} filas",
+        "os_confirm": "¿Eliminar las estadísticas de {n} entidades? También se va su historial en los gráficos; es definitivo.",
+        "os_confirm_energy": "{n} alimentan el panel de energía: su historial se va con ellas."
       }
     },
     "battery_type": {

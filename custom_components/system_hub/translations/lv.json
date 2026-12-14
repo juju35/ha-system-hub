@@ -2361,7 +2361,18 @@
         "lo_selected": "Atlasīti: {n} · {size}",
         "lo_confirm": "Noņemt {n}? To nevar atsaukt.",
         "lo_confirm_files": "Dzēst {n} failu(s) no diska? Tas ir neatgriezeniski; rezerves kopija tos saglabā.",
-        "lo_n_short": "Atliekas: {n}"
+        "lo_n_short": "Atliekas: {n}",
+        "os_title": "Bāreņu statistika",
+        "os_none": "Nav lieki glabātas statistikas.",
+        "os_gone": "Vienība noņemta",
+        "os_not_measured": "Vairs netiek mērīta (nav state_class)",
+        "os_energy": "Enerģijas panelis",
+        "os_remove": "Dzēst to statistiku",
+        "os_note": "Statistika, kuras vienība ir pazudusi vai vairs nav state_class: nekas jauns netiek ierakstīts, vecās rindas paliek. Dzēšana notiek caur recorder.",
+        "os_rows": "{n} rindas",
+        "os_selected": "Atlasīti: {n} · {rows} rindas",
+        "os_confirm": "Dzēst {n} vienību statistiku? Pazudīs arī to vēsture diagrammās; tas ir neatgriezeniski.",
+        "os_confirm_energy": "{n} no tām baro enerģijas paneli: tā vēsture pazudīs līdz ar tām."
       }
     },
     "battery_type": {

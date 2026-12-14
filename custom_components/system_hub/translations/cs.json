@@ -2361,7 +2361,18 @@
         "lo_selected": "Vybráno: {n} · {size}",
         "lo_confirm": "Odebrat {n}? Nelze to vrátit.",
         "lo_confirm_files": "Smazat {n} soubor(ů) z disku? Je to trvalé; záloha je zachová.",
-        "lo_n_short": "Zbytky: {n}"
+        "lo_n_short": "Zbytky: {n}",
+        "os_title": "Osiřelé statistiky",
+        "os_none": "Žádné statistiky se neuchovávají zbytečně.",
+        "os_gone": "Entita odstraněna",
+        "os_not_measured": "Už se neměří (bez state_class)",
+        "os_energy": "Panel energie",
+        "os_remove": "Smazat jejich statistiky",
+        "os_note": "Statistiky, jejichž entita zmizela nebo už nemá state_class: nic nového se nezaznamenává, staré řádky zůstávají. Odstranění jde přes recorder.",
+        "os_rows": "{n} řádků",
+        "os_selected": "Vybráno: {n} · {rows} řádků",
+        "os_confirm": "Smazat statistiky {n} entit? Zmizí i jejich historie v grafech; je to trvalé.",
+        "os_confirm_energy": "{n} z nich napájí panel energie: jeho historie zmizí s nimi."
       }
     },
     "battery_type": {

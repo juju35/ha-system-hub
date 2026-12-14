@@ -2361,7 +2361,18 @@
         "lo_selected": "Izbrano: {n} · {size}",
         "lo_confirm": "Odstranim {n}? Tega ni mogoče razveljaviti.",
         "lo_confirm_files": "Izbrišem {n} datotek z diska? To je dokončno; varnostna kopija jih ohrani.",
-        "lo_n_short": "Ostanki: {n}"
+        "lo_n_short": "Ostanki: {n}",
+        "os_title": "Osirotele statistike",
+        "os_none": "Nobena statistika se ne hrani zaman.",
+        "os_gone": "Entiteta odstranjena",
+        "os_not_measured": "Ni več merjena (brez state_class)",
+        "os_energy": "Nadzorna plošča energije",
+        "os_remove": "Izbriši njihove statistike",
+        "os_note": "Statistike, katerih entiteta ne obstaja več ali nima več state_class: nič novega se ne beleži, stare vrstice ostanejo. Brisanje gre prek recorderja.",
+        "os_rows": "{n} vrstic",
+        "os_selected": "Izbrano: {n} · {rows} vrstic",
+        "os_confirm": "Izbrišem statistike {n} entitet? Izgine tudi njihova zgodovina v grafih; dokončno je.",
+        "os_confirm_energy": "{n} od njih napaja nadzorno ploščo energije: njena zgodovina izgine z njimi."
       }
     },
     "battery_type": {

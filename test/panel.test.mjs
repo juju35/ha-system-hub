@@ -2940,3 +2940,34 @@ test('cleanup, leftovers: resources, files picked and removed after asking, the 
   p._inClick({ dataset: {} }, 'rf_lo_cancel');
   assert.doesNotMatch(p._content(), /rf_lo_remove/);
 });
+
+test('database, orphaned statistics: why each is listed, the Energy ones flagged, removed after asking', () => {
+  const p = panel({ loaded: true, modules: ['database'], tabs: ['database'] }, 'database');
+  p._render = () => {};
+  p._hass.callWS = async () => ({});
+  p._in = {
+    os: {
+      at: Date.now(),
+      data: {
+        statistics: [
+          { statistic_id: 'sensor.old_linky', unit: 'kWh', rows: 600000, short_rows: 12000, first: 1680000000, last: 1750000000, reason: 'gone', size: 75000000, energy: true },
+          { statistic_id: 'sensor.cellar_temp', unit: '°C', rows: 96000, short_rows: 0, first: null, last: null, reason: 'not_measured', size: null, energy: false },
+        ],
+        rows: 708000,
+        size: 75000000,
+      },
+    },
+  };
+  let html = p._osCard();
+  assert.match(html, /Orphaned statistics/);
+  assert.match(html, /<code>sensor\.old_linky<\/code>[\s\S]*?Entity gone · 612,000 rows/);
+  assert.match(html, /No longer measured \(no state class\)/);
+  assert.match(html, /class="pill warn">Energy dashboard</);
+  p._inClick({ dataset: { id: 'sensor.old_linky' } }, 'os_sel');
+  html = p._osCard();
+  assert.match(html, /1 selected · 612,000 rows · 71\.5 MiB/);
+  p._inClick({ dataset: {} }, 'os_ask');
+  assert.match(p._osCard(), /Remove the statistics of 1 entities\?[\s\S]*?1 of them feed the Energy dashboard/);
+  p._inClick({ dataset: {} }, 'os_cancel');
+  assert.doesNotMatch(p._osCard(), /data-action="os_clear"/);
+});

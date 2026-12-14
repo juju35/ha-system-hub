@@ -2361,7 +2361,18 @@
         "lo_selected": "{n} ausgewählt · {size}",
         "lo_confirm": "{n} entfernen? Das lässt sich nicht rückgängig machen.",
         "lo_confirm_files": "{n} Datei(en) von der Festplatte löschen? Das ist endgültig; eine Sicherung behält sie.",
-        "lo_n_short": "Überbleibsel: {n}"
+        "lo_n_short": "Überbleibsel: {n}",
+        "os_title": "Verwaiste Statistiken",
+        "os_none": "Keine Statistik wird umsonst aufbewahrt.",
+        "os_gone": "Entität entfernt",
+        "os_not_measured": "Nicht mehr gemessen (keine state_class)",
+        "os_energy": "Energie-Dashboard",
+        "os_remove": "Ihre Statistiken löschen",
+        "os_note": "Statistiken, deren Entität fehlt oder keine state_class mehr hat: Neues wird nicht aufgezeichnet, alte Zeilen bleiben. Das Löschen läuft über den Recorder.",
+        "os_rows": "{n} Zeilen",
+        "os_selected": "{n} ausgewählt · {rows} Zeilen",
+        "os_confirm": "Statistiken von {n} Entitäten löschen? Ihr Verlauf in den Diagrammen geht mit; das ist endgültig.",
+        "os_confirm_energy": "{n} davon speisen das Energie-Dashboard: dessen Verlauf geht mit."
       }
     },
     "battery_type": {

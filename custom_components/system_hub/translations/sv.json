@@ -2361,7 +2361,18 @@
         "lo_selected": "{n} markerade · {size}",
         "lo_confirm": "Ta bort {n}? Det går inte att ångra.",
         "lo_confirm_files": "Radera {n} fil(er) från disken? Det är permanent; en säkerhetskopia behåller dem.",
-        "lo_n_short": "Rester: {n}"
+        "lo_n_short": "Rester: {n}",
+        "os_title": "Föräldralösa statistiker",
+        "os_none": "Ingen statistik sparas i onödan.",
+        "os_gone": "Entitet borttagen",
+        "os_not_measured": "Mäts inte längre (ingen state_class)",
+        "os_energy": "Energipanel",
+        "os_remove": "Radera deras statistik",
+        "os_note": "Statistik vars entitet är borta eller saknar state_class: inget nytt registreras, gamla rader finns kvar. Borttagning går via recorder.",
+        "os_rows": "{n} rader",
+        "os_selected": "{n} markerade · {rows} rader",
+        "os_confirm": "Radera statistik för {n} entiteter? Deras historik i diagrammen försvinner också; det är permanent.",
+        "os_confirm_energy": "{n} av dem matar energipanelen: dess historik försvinner med dem."
       }
     },
     "battery_type": {
