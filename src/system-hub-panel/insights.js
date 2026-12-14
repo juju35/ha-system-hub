@@ -291,6 +291,55 @@ export var SH_INSIGHTS_METHODS = {
     return `<div class="tiles">${tiles.join('')}</div>${actions}${this._message('lo')}${cards.join('')}${empty}${ignored}`;
   },
 
+  // ── Host health (System group) ──
+  // What the Supervisor says is wrong (its codes in words; an unknown code as it is), the fixes it suggests, and the
+  // host's vitals: a reboot it waits for, disk wear, the clock, under-voltage
+  _hhWords(kind, code) {
+    var key = `hh_${kind}_${code}`;
+    var words = this._t(key);
+    return words !== key ? words : code;
+  },
+
+  _hostHealth() {
+    var h = this._state.host;
+    if (!h || h.loading) return `<ha-card class="note">${this._spinner(this._t('loading'))}</ha-card>`;
+    var host = h.host || {};
+    var wear = typeof host.disk_life_time === 'number' ? Math.round(host.disk_life_time) : null;
+    var wearTone = wear === null ? '' : wear >= 90 ? 'bad' : wear >= 75 ? 'warn' : 'good';
+    var problems = h.unhealthy.length + h.unsupported.length;
+    var tiles = [
+      this._tile('mdi:alert-circle-outline', `<b>${problems}</b>`, this._t('hh_tile_problems'), h.unhealthy.length ? 'bad' : problems ? 'warn' : 'good'),
+      this._tile('mdi:wrench-outline', `<b>${h.issues.length}</b>`, this._t('hh_tile_issues'), h.issues.length ? 'warn' : 'good'),
+      this._tile('mdi:restart', `<b>${h.reboot ? 1 : 0}</b>`, this._t('hh_tile_reboot'), h.reboot ? 'warn' : 'good'),
+      this._tile('mdi:sd', wear === null ? '—' : `<b>${wear} %</b>`, this._t('hh_tile_wear'), wearTone),
+    ];
+    var actions = `<div class="actions">${this._message('hh')}<span class="grow"></span>${h.error ? `<span class="msg warn-text">${shEsc(this._t('failed', { error: h.error }))}</span>` : ''}
+      ${this._button('hh_scan', 'mdi:magnify-scan', this._t('rf_scan'), { quiet: true, busy: this._busy.hh_scan })}</div>`;
+    var fix = (s) => this._button('hh_apply', 'mdi:auto-fix', this._t('hh_apply', { fix: this._hhWords('fix', s.type) }), { quiet: true, data: { uuid: s.uuid }, busy: this._busy[`hh_apply:${s.uuid}`] });
+    var rows = [
+      ...h.unhealthy.map((code) => this._inRow('mdi:alert-circle-outline', shEsc(this._t('hh_unhealthy', { what: this._hhWords('unhealthy', code) })), `<code>${shEsc(code)}</code> · ${shEsc(this._t('hh_unhealthy_hint'))}`, 'bad', this._inPill(this._t('hh_pill_unhealthy'), 'bad'))),
+      ...h.unsupported.map((code) => this._inRow('mdi:alert-outline', shEsc(this._t('hh_unsupported', { what: this._hhWords('unsupported', code) })), `<code>${shEsc(code)}</code> · ${shEsc(this._t('hh_unsupported_hint'))}`, 'warn', this._inPill(this._t('hh_pill_unsupported'), 'warn'))),
+      ...h.issues.map((i) => {
+        var sub = [i.reference ? `${i.context} · ${i.reference}` : i.context, ...i.suggestions.map((s) => this._t('hh_suggested', { fix: this._hhWords('fix', s.type) }))].filter(Boolean).join(' · ');
+        var end = i.suggestions.map(fix).join('') + this._button('hh_dismiss', 'mdi:eye-off-outline', this._t('hh_dismiss'), { quiet: true, data: { uuid: i.uuid }, busy: this._busy[`hh_dismiss:${i.uuid}`] });
+        return this._inRow('mdi:wrench-outline', shEsc(this._hhWords('issue', i.type)), shEsc(sub), 'warn', end);
+      }),
+    ];
+    var supervisor = this._scList('mdi:lifebuoy', this._t('hh_supervisor'), String(rows.length), rows.join('') || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('hh_none'))), shEsc(this._t('hh_note')));
+    var ok = (good) => this._inPill(this._t(good ? 'st_all_good' : 'hh_to_watch'), good ? 'good' : 'warn');
+    var vitals = [
+      h.reboot
+        ? this._inRow('mdi:restart', shEsc(this._t('hh_reboot')), shEsc(this._t('hh_reboot_hint')), 'warn', this._haButtons().includes('reboot') ? this._button('ha_ask:reboot', 'mdi:restart', this._t('ha_reboot'), { danger: true }) : '')
+        : this._inRow('mdi:restart', shEsc(this._t('hh_reboot_none')), '', '', ok(true)),
+      wear === null ? '' : this._inRow('mdi:sd', shEsc(this._t('hh_wear', { n: wear })), shEsc(this._t('hh_wear_hint')), wearTone === 'good' ? '' : wearTone, ok(wearTone === 'good')),
+      h.under_voltage === null || h.under_voltage === undefined ? '' : this._inRow('mdi:flash-alert-outline', shEsc(this._t(h.under_voltage ? 'hh_voltage_bad' : 'hh_voltage_ok')), shEsc(this._t('hh_voltage_hint')), h.under_voltage ? 'warn' : '', ok(!h.under_voltage)),
+      host.dt_synchronized === null || host.dt_synchronized === undefined ? '' : this._inRow('mdi:clock-check-outline', shEsc(this._t(host.dt_synchronized ? 'hh_clock_ok' : 'hh_clock_bad')), shEsc(host.use_ntp ? 'NTP' : ''), host.dt_synchronized ? '' : 'warn', ok(host.dt_synchronized)),
+      host.operating_system ? this._inRow('mdi:harddisk', shEsc(host.operating_system), shEsc([host.chassis, host.deployment].filter(Boolean).join(' · ')), '', '') : '',
+    ].join('');
+    var hostCard = this._scList('mdi:chip', this._t('hh_host'), '', vitals);
+    return `<div class="tiles">${tiles.join('')}</div>${actions}${supervisor}${hostCard}${this._haDialog()}`;
+  },
+
   // ── Orphaned statistics (Database tab) ──
   // The recorder's statistics kept for nothing (entity gone, or no longer measured): ticked, removed after asking
   _osCard() {
@@ -732,6 +781,11 @@ export var SH_INSIGHTS_METHODS = {
       case 'rf_view':
         this._rfView = data.view;
         return this._render();
+      case 'hh_scan':
+        return call('hh_scan', { type: 'system_hub/host' }, () => this._load());
+      case 'hh_apply':
+      case 'hh_dismiss':
+        return call(`${action}:${data.uuid}`, { type: 'system_hub/host_fix', action: action === 'hh_apply' ? 'apply' : 'dismiss', uuid: data.uuid }, () => this._load());
       case 'os_sel':
         this._osSel ??= new Set();
         if (this._osSel.has(data.id)) this._osSel.delete(data.id);

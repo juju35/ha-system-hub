@@ -10,11 +10,15 @@ subtitle: What each module does for you, and which ones are on by default.
 
 The setup ticks every module that can run on your installation. You can keep them all: each one only shows up when it has something to say. Purge and Versioning stay off until you choose them, because they delete files or need a Git repository.
 
+> [!EXAMPLE]
+> A Home Assistant OS update asks for a reboot of the host: **System → Host health** shows *Host reboot pending* with a **Reboot the host** button, and the Status tab counts it as something to watch.
+
 ## System
 
 | Module | What it does for you | Default |
 |---|---|---|
 | **Resources** | CPU, RAM, disks and their wear, temperature, network; when the disk will be full; restart and reboot buttons | always |
+| **Host health** | What the Supervisor says is wrong (unhealthy, unsupported, its issues and the fixes it suggests, applied with a click), a reboot pending, disk wear, the clock, under-voltage | with the Supervisor |
 | **Containers** | Core, Supervisor and add-ons: state, version, CPU, memory (monitoring only) | with the Supervisor |
 | **Database** | Size and growth of the database, who writes the most, orphaned statistics, a recorder configuration to copy | on |
 | **Startup** | How long Home Assistant takes to start, and which integration slows it down | on |

@@ -46,6 +46,17 @@ export var SH_STATUS_METHODS = {
       var value = high.length ? this._t('st_high', { what: high.join(', ') }) : fc?.tone && fc.tone !== 'good' ? this._t('fc_full_short', { n: fc.days }) : this._t('st_normal');
       return [tone, value, join([...checks.map(([, v, label, unit]) => `${label ? `${label} ` : ''}${Math.round(v)} ${unit}`), fc?.days != null ? this._t('fc_full_short', { n: fc.days }) : ''])];
     }
+    if (tab === 'system_host') {
+      var hh = s.host;
+      if (!hh || hh.loading) return null;
+      var hhWear = typeof hh.host?.disk_life_time === 'number' ? Math.round(hh.host.disk_life_time) : null;
+      var hhProblems = hh.unhealthy.length + hh.unsupported.length;
+      return [
+        hh.tone || 'good',
+        hh.unhealthy.length ? this._t('hh_pill_unhealthy') : hhProblems ? this._t('hh_pill_unsupported') : hh.issues.length ? n('hh_n_issues', hh.issues.length) : hh.reboot ? this._t('hh_reboot') : this._t('st_all_good'),
+        join([hh.issues.length && hhProblems ? n('hh_n_issues', hh.issues.length) : '', hh.reboot && (hhProblems || hh.issues.length) ? this._t('hh_reboot') : '', hhWear !== null ? this._t('hh_wear', { n: hhWear }) : '', hh.under_voltage ? this._t('hh_voltage_bad') : '']),
+      ];
+    }
     if (tab === 'containers') {
       var data = s.containers;
       if (!data) return null;
@@ -257,6 +268,7 @@ export var SH_STATUS_METHODS = {
     var disks = shDisks(s.system || []).map((d) => shNum(d.state)).filter((v) => v !== null);
     if ((disks.length && Math.max(...disks) >= th.disk[1]) || s.forecast?.tone === 'bad') caps.push(['system', this._t('st_cap_disk')]);
     if (s.security && this._scSummary()?.clear.length) caps.push(['security', this._t('st_cap_clear')]);
+    if (s.host?.unhealthy?.length) caps.push(['system_host', this._t('st_cap_unhealthy')]);
     return caps;
   },
 

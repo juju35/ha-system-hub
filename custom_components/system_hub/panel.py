@@ -21,6 +21,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from . import automations, panel_insights
+from . import host as host_module
 from . import maintenance as maintenance_module
 from .const import (
     BUTTONS,
@@ -139,6 +140,8 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_database)
         websocket_api.async_register_command(hass, ws_database_advice)
         websocket_api.async_register_command(hass, ws_statistics)
+        websocket_api.async_register_command(hass, ws_host)
+        websocket_api.async_register_command(hass, ws_host_fix)
         websocket_api.async_register_command(hass, ws_statistics_clear)
         websocket_api.async_register_command(hass, ws_purge)
         websocket_api.async_register_command(hass, ws_purge_browse)
@@ -584,6 +587,8 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         "maintenance": maintenance.state() if (maintenance := maintenance_module.get(hass)) else {"active": False},
         # The disk that fills first at the last read (the System tab reads the rest itself: system_hub/forecast)
         "forecast": data.forecast.worst() if data.forecast else None,
+        # The Supervisor's resolution center and the host's vitals (None without the Supervisor)
+        "host": host_module.async_state(hass),
     }
     if data.startup is not None:
         result["startup"] = data.startup.state()
@@ -775,6 +780,43 @@ async def ws_database_advice(
         connection.send_result(msg["id"], await database_advice(hass, hass.data.setdefault(DOMAIN, {})))
     except Exception as err:  # noqa: BLE001 - shown in the tab
         connection.send_error(msg["id"], "failed", str(err))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/host"})
+@websocket_api.async_response
+async def ws_host(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The Supervisor's resolution center and the host's vitals, read now (Host health tab, Check again)."""
+    if not host_module.available(hass):
+        connection.send_error(msg["id"], "not_supported", "No Supervisor")
+        return
+    await host_module.async_refresh(hass)
+    connection.send_result(msg["id"], host_module.async_state(hass))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/host_fix",
+        vol.Required("action"): vol.In(["apply", "dismiss"]),
+        vol.Required("uuid"): vol.Match(r"^[0-9a-fA-F-]{32,36}$"),
+    }
+)
+@websocket_api.async_response
+async def ws_host_fix(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Apply a fix the Supervisor suggests, or dismiss one of its issues."""
+    if not host_module.available(hass):
+        connection.send_error(msg["id"], "not_supported", "No Supervisor")
+        return
+    try:
+        if msg["action"] == "apply":
+            await host_module.async_apply(hass, msg["uuid"])
+        else:
+            await host_module.async_dismiss(hass, msg["uuid"])
+    except Exception as err:  # noqa: BLE001 - shown in the tab
+        connection.send_error(msg["id"], "failed", str(err))
+        return
+    connection.send_result(msg["id"], host_module.async_state(hass))
 
 
 @websocket_api.require_admin
