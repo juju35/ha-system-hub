@@ -12,6 +12,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from homeassistant.components import persistent_notification
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
@@ -129,6 +130,7 @@ def test_card_entities() -> None:
 
 
 async def test_broken_references(hass: HomeAssistant, hass_ws_client) -> None:
+    assert await async_setup_component(hass, "light", {})
     hass.states.async_set("light.salon_ceiling", "on")
     assert await async_setup_component(
         hass,
@@ -170,6 +172,82 @@ async def test_broken_references(hass: HomeAssistant, hass_ws_client) -> None:
     assert response["result"]["ignored"] == 1
     state = await _ws(hass, hass_ws_client, {"type": "system_hub/state"})
     assert state["result"]["orphans"]["broken"] == 0
+
+
+async def test_broken_references_of_every_kind(hass: HomeAssistant, hass_ws_client) -> None:
+    """Actions, notifications, zones, trigger IDs, areas, helper sources and group members gone."""
+    assert await async_setup_component(hass, "light", {})
+    hass.states.async_set("light.hall", "on")
+    hass.states.async_set("binary_sensor.motion", "off")
+    hass.states.async_set("sensor.dryer_power", "12")
+    area = ar.async_get(hass).async_create("Hall")
+    hass.services.async_register("notify", "mobile_app_pixel_9", lambda call: None)
+    assert await async_setup_component(
+        hass,
+        "automation",
+        {
+            "automation": [
+                {
+                    "id": "night",
+                    "alias": "Night",
+                    "triggers": [
+                        {"trigger": "state", "entity_id": "binary_sensor.motion", "id": "evening"},
+                        {
+                            "trigger": "zone",
+                            "entity_id": "binary_sensor.motion",
+                            "zone": "zone.office",
+                            "event": "enter",
+                        },
+                    ],
+                    "conditions": [{"condition": "trigger", "id": "night"}],
+                    "actions": [
+                        {"action": "light.turn_onn", "target": {"area_id": [area.id, "attic"]}},
+                        {"action": "notify.mobile_app_pixel_6", "data": {"message": "hi"}},
+                        {"action": "notify.{{ 'x' }}"},
+                        {"choose": [{"conditions": [{"condition": "trigger", "id": "evening"}], "sequence": []}]},
+                    ],
+                },
+            ]
+        },
+    )
+    helper = MockConfigEntry(
+        domain="min_max", title="Total power", options={"entity_ids": ["sensor.dryer_power", "sensor.gone_plug"]}
+    )
+    helper.add_to_hass(hass)
+    hass.states.async_set(
+        "group.downstairs", "on", {"entity_id": ["light.hall", "light.old_lamp"], "friendly_name": "Downstairs"}
+    )
+    await hass.async_block_till_done()
+    await _setup(hass, ["orphans"])
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/references", "force": True})
+    result = response["result"]
+    by_kind = {i["kind"]: i for i in result["items"]}
+    refs = {(r["type"], r["id"]): r for r in by_kind["automation"]["refs"]}
+    assert set(refs) == {
+        ("area", "attic"),
+        ("zone", "zone.office"),
+        ("action", "light.turn_onn"),
+        ("notify", "notify.mobile_app_pixel_6"),
+        ("trigger_id", "night"),
+    }
+    assert refs[("action", "light.turn_onn")]["suggestion"] == "light.turn_on"
+    assert refs[("notify", "notify.mobile_app_pixel_6")]["suggestion"] == "notify.mobile_app_pixel_9"
+    assert refs[("trigger_id", "night")]["known"] == ["evening"]
+    assert by_kind["helper"]["refs"] == [{"type": "source", "id": "sensor.gone_plug", "suggestion": None}]
+    assert by_kind["helper"]["edit"] == "/config/integrations/integration/min_max"
+    assert by_kind["group"]["refs"] == [{"type": "member", "id": "light.old_lamp", "suggestion": None}]
+    assert result["counts"]["helper"] == 1
+    assert result["counts"]["group"] == 1
+    assert result["types"] == {
+        "area": 1,
+        "zone": 1,
+        "action": 1,
+        "notify": 1,
+        "trigger_id": 1,
+        "source": 1,
+        "member": 1,
+    }
+    assert result["count"] == 7
 
 
 # ── Startup ──
