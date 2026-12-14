@@ -27,13 +27,16 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     devices = dr.async_get(hass)
     entities = er.async_get(hass)
 
+    made: dict[str, dr.DeviceEntry] = {}
+
     def device(name, area, via=None, ident=None):
-        d = devices.async_get_or_create(
-            config_entry_id=zig.entry_id, identifiers={("zha", ident or name)}, name=name, via_device=via
-        )
-        if area:
-            devices.async_update_device(d.id, area_id=area.id)
-        return d
+        d = devices.async_get_or_create(config_entry_id=zig.entry_id, identifiers={("zha", ident or name)}, name=name)
+        # via_device_id set by update: async_get_or_create's via_device is deprecated, via_device_id is newer
+        changes = {"area_id": area.id} if area else {}
+        if via:
+            changes["via_device_id"] = made[via[1]].id
+        made[name] = devices.async_update_device(d.id, **changes) if changes else d
+        return made[name]
 
     coordinator = device("Coordinator", kitchen)
     router = device("Hall plug", hall, via=("zha", "Coordinator"))
@@ -56,7 +59,7 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     entity(leak, "sensor", "leak_battery", "12", dc="battery")
     entity(loose, "device_tracker", "phone", "home")
     kettle = entity(deduced, "switch", "kettle", "off")
-    entities.async_update_entity(kettle.entity_id, area_id=kitchen.id)
+    entities.async_update_entity(kettle.entity_id, name="Kettle", area_id=kitchen.id)
     assert await async_setup_component(
         hass,
         "automation",
