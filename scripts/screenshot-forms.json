@@ -1414,6 +1414,158 @@
       },
       {
         "selector": {
+          "label": {
+            "multiple": true
+          }
+        },
+        "name": "excluded_labels",
+        "description": {
+          "suggested_value": []
+        },
+        "required": false,
+        "optional": true
+      },
+      {
+        "selector": {
+          "number": {
+            "min": 1.0,
+            "max": 1440.0,
+            "step": 1.0,
+            "mode": "box",
+            "unit_of_measurement": "min"
+          }
+        },
+        "name": "unavailable_threshold_minutes",
+        "required": true,
+        "default": 15
+      },
+      {
+        "selector": {
+          "boolean": {}
+        },
+        "name": "exclude_off_automations",
+        "required": true,
+        "default": false
+      },
+      {
+        "selector": {
+          "entity": {
+            "domain": [
+              "automation"
+            ],
+            "multiple": true,
+            "reorder": false
+          }
+        },
+        "name": "excluded_from_linked",
+        "description": {
+          "suggested_value": []
+        },
+        "required": false,
+        "optional": true
+      },
+      {
+        "selector": {
+          "number": {
+            "min": 1.0,
+            "max": 100.0,
+            "step": 1.0,
+            "mode": "box"
+          }
+        },
+        "name": "failure_streak_threshold",
+        "required": true,
+        "default": 1
+      },
+      {
+        "selector": {
+          "object": {
+            "multiple": false
+          }
+        },
+        "name": "entity_streak_overrides",
+        "description": {
+          "suggested_value": {}
+        },
+        "required": false,
+        "optional": true
+      },
+      {
+        "selector": {
+          "entity": {
+            "domain": [
+              "automation"
+            ],
+            "multiple": true,
+            "reorder": false
+          }
+        },
+        "name": "excluded_from_failures",
+        "description": {
+          "suggested_value": []
+        },
+        "required": false,
+        "optional": true
+      },
+      {
+        "selector": {
+          "text": {
+            "multiple": true,
+            "multiline": false
+          }
+        },
+        "name": "ignored_error_texts",
+        "description": {
+          "suggested_value": []
+        },
+        "required": false,
+        "optional": true
+      },
+      {
+        "selector": {
+          "object": {
+            "multiple": false
+          }
+        },
+        "name": "conditional_labels",
+        "description": {
+          "suggested_value": {}
+        },
+        "required": false,
+        "optional": true
+      },
+      {
+        "selector": {
+          "number": {
+            "min": 0.0,
+            "max": 240.0,
+            "step": 1.0,
+            "mode": "box",
+            "unit_of_measurement": "min"
+          }
+        },
+        "name": "condition_grace_minutes",
+        "required": true,
+        "default": 5
+      },
+      {
+        "selector": {
+          "boolean": {}
+        },
+        "name": "repairs_failed",
+        "required": true,
+        "default": false
+      },
+      {
+        "selector": {
+          "boolean": {}
+        },
+        "name": "repairs_linked",
+        "required": true,
+        "default": false
+      },
+      {
+        "selector": {
           "number": {
             "min": 1.0,
             "max": 3650.0,
