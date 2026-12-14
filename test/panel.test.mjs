@@ -2971,3 +2971,39 @@ test('database, orphaned statistics: why each is listed, the Energy ones flagged
   p._inClick({ dataset: {} }, 'os_cancel');
   assert.doesNotMatch(p._osCard(), /data-action="os_clear"/);
 });
+
+test('host health: a tab beside Resources with the Supervisor only, its codes in words, its tone on Status', () => {
+  const host = {
+    available: true,
+    unhealthy: [],
+    unsupported: ['software', 'brand_new_reason'],
+    issues: [{ uuid: '0123456789abcdef0123456789abcdef', type: 'mount_failed', context: 'mount', reference: 'nas_backup', suggestions: [{ uuid: 'fedcba9876543210fedcba9876543210', type: 'execute_reload', auto: false }] }],
+    host: { disk_life_time: 78, dt_synchronized: true, use_ntp: true, operating_system: 'Home Assistant OS 17.0' },
+    reboot: true,
+    under_voltage: false,
+    tone: 'warn',
+  };
+  const state = { loaded: true, modules: [], tabs: ['status', 'system'], system: [], host };
+  const p = panel(state, 'system_host');
+  assert.deepEqual([...p._tabs()], ['status', 'system', 'system_host', 'settings']);
+  const html = p._hostHealth();
+  assert.match(html, /Unsupported: software running outside the add-ons/);
+  // A code System Hub does not know: shown as it is
+  assert.match(html, /Unsupported: brand_new_reason/);
+  assert.match(html, /A network storage cannot be mounted[\s\S]*?mount · nas_backup · suggested fix: reload it/);
+  assert.match(html, /data-action="hh_apply" data-uuid="fedcba9876543210fedcba9876543210"/);
+  assert.match(html, /data-action="hh_dismiss" data-uuid="0123456789abcdef0123456789abcdef"/);
+  assert.match(html, /Host reboot pending/);
+  assert.match(html, /Disk wear: 78 %/);
+  assert.match(html, /Clock synchronised/);
+  const [tone, value] = p._stArea('system_host');
+  assert.equal(tone, 'warn');
+  assert.equal(value, 'Unsupported');
+  // Without the Supervisor: no tab
+  assert.ok(![...panel({ ...state, host: null })._tabs()].includes('system_host'));
+  // Unhealthy: needing action, and the score capped
+  host.unhealthy = ['docker'];
+  host.tone = 'bad';
+  assert.equal(p._stArea('system_host')[0], 'bad');
+  assert.ok(p._stTone().caps.some(([key]) => key === 'system_host'));
+});

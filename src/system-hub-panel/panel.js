@@ -755,8 +755,9 @@ export class SystemHubPanel extends HTMLElement {
     if (!this._state.loaded) return ['system', 'settings'];
     var modules = this._state.modules || [];
     var shown = shGroupTabs(this._state.tabs).filter((t) => t === 'status' || t === 'system' || modules.includes(t));
-    // A module whose sections are sub-tabs: its sub-tabs in its place
-    return [...shown.flatMap((t) => SH_SUBTABS[t] || [t]), 'settings'];
+    // A module whose sections are sub-tabs: its sub-tabs in its place; Host health right after Resources, with the
+    // Supervisor only
+    return [...shown.flatMap((t) => SH_SUBTABS[t] || (t === 'system' && this._state.host ? ['system', 'system_host'] : [t])), 'settings'];
   }
 
   // The tabs under the toolbar: Status, the groups with a tab shown, Settings
@@ -1159,6 +1160,7 @@ export class SystemHubPanel extends HTMLElement {
       backups: () => this._backups(),
       purge: () => this._purge(),
       database: () => this._database(),
+      system_host: () => this._hostHealth(),
       security: () => this._security('security'),
       security_accounts: () => this._security('security_accounts'),
       security_system: () => this._security('security_system'),
@@ -3771,7 +3773,7 @@ export class SystemHubPanel extends HTMLElement {
     var button = ev.target.closest?.('[data-action]');
     if (!button || button.disabled) return;
     var action = button.dataset.action;
-    if (/^(mt|rf|ai|fw|rp|su|os)_/.test(action) && this._inClick(button, action) !== false) return;
+    if (/^(mt|rf|ai|fw|rp|su|os|hh)_/.test(action) && this._inClick(button, action) !== false) return;
     if ((action.startsWith('cfg_') || action.startsWith('open_settings') || action === 'set_view') && this._cfgClick(button)) return;
     if (action.startsWith('pk_') || action === 'pg_remove') return this._pkClick(button, action);
     if (action.startsWith('sc_')) {

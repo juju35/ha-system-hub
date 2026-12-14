@@ -43,6 +43,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
 - **One admin panel** in the sidebar, with a **Status** tab that scores the health of the instance out of 100 and points at what needs a look, and a count badge on its sidebar entry
 - **System** group
   - **Resources**: CPU, RAM, disks, temperature, network and processes (from System Monitor), a **disk forecast** (when the disk will be full, what grows the most), with **Reload configuration**, **Restart** and **Reboot the host** buttons and shortcuts
+  - **Host health**: with the Supervisor, what it says is wrong (unhealthy, unsupported, its issues and the fixes it suggests), a reboot pending, disk wear, the clock and under-voltage
   - **Containers**: Home Assistant Core, the Supervisor and every add-on — state, version, CPU, memory. Monitoring only, nothing is restarted
   - **Database**: size and growth of the recorder's database (SQLite, MariaDB / MySQL, PostgreSQL), its tables, the devices that write the most, and an advised `recorder:` configuration to copy
   - **Startup**: how long Home Assistant takes to start, the last starts compared, and the integrations that slow it down
@@ -225,6 +226,7 @@ The **Status** tab scores the health out of 100: 100, minus 15 per area needing 
 | Backups | the last backup failed |
 | Disk | a disk is above its red threshold, or the disk forecast says it is full within 7 days |
 | Security | passwords are written in clear in the YAML files |
+| Host health | the Supervisor calls the system unhealthy |
 
 A capped score shows a red band naming the caps, with the score without them. **To handle first** lists every area that is not fine with its gain — the points the score wins once that area is fine, caps included (*+15 pts*) — the biggest gain first.
 
@@ -368,6 +370,17 @@ The **Database** tab reads the recorder's database (SQLite, MariaDB / MySQL or P
 | `sensor.system_hub_database_database_size` | Size of the database, read every 15 minutes (so the recorder keeps its history). Attribute: `engine` (`sqlite`, `mysql`, `postgresql`) |
 
 With MySQL 8, sizes can lag up to a day (`information_schema_stats_expiry`); MariaDB reads them live.
+
+### Host health
+
+With the Supervisor only (Home Assistant OS, Supervised), a tab beside Resources, nothing to turn on: what the Supervisor's resolution center says is wrong, and the host's vitals.
+
+- **Unhealthy** (updates blocked) and **unsupported** reasons, each code in words (a code System Hub does not know is shown as it is)
+- **Issues** with the fixes the Supervisor suggests: **Apply** one, or **Dismiss** the issue
+- **Host reboot pending** (asked by an update), with **Reboot the host**
+- **Disk wear** of the eMMC or SD card (to watch from 75 %, needing action from 90 %), the **clock** synchronised or not, and **under-voltage** when the Raspberry Pi power integration is set up
+
+Read in the background and kept a minute; **Check again** reads it at once. An unhealthy system caps the Status score at 60.
 
 ### Startup
 

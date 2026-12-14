@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.33.0 - 2026-12-14
+
+### Features
+- **System → Host health**: with the Supervisor, a tab beside Resources shows what its resolution center says is wrong — unhealthy and unsupported reasons in words, its issues with the fixes it suggests (**Apply**, **Dismiss**) — and the host's vitals: a reboot pending (**Reboot the host**), disk wear, the clock and under-voltage (Raspberry Pi). It counts on the Status tab, and an unhealthy system caps the score at 60.
+
 ## 3.32.0 - 2026-12-14
 
 ### Features
