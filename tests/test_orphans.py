@@ -726,6 +726,11 @@ async def test_unavailable_since_survives_restart(
         },
     }
     await _setup(hass)
+    # Right after the start, an entity still down may only be late to answer: not judged on its old moment yet
+    assert await _scan(hass) == {}
+    # Fixed while Home Assistant was off, it answers within the margin: forgotten, never listed
+    hass.states.async_set(back, "on")
+    freezer.tick(timedelta(minutes=6))
     listed = await _scan(hass)
     assert listed == {dead: "unavailable"}
     item = next(e for e in hass.states.get(ORPHANS).attributes["entities"] if e["entity_id"] == dead)

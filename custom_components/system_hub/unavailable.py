@@ -12,7 +12,8 @@ The rule, for an entity down in state S:
 - its `last_changed` is a real change made since the tracker started (later than the start plus a margin): that is the
   moment, noted;
 - else (the state may be the one a start gives every entity): the moment noted before, if it was for S, else
-  `last_changed`, noted.
+  `last_changed`, noted — but only once the margin is over: until then the entity may only be late to answer (fixed
+  while Home Assistant was off), so its own `last_changed` is used and nothing noted is changed.
 An entity seen up again, or no longer in the entity registry, is forgotten.
 """
 
@@ -53,10 +54,13 @@ class UnavailableTracker:
         """Since when `state` (unavailable or unknown) has held, restarts included; noted for the next start."""
         changed = state.last_changed
         noted = self._seen.get(state.entity_id)
-        if changed > self.started + START_MARGIN or noted is None or noted[0] != state.state:
-            moment = changed
-        else:
-            moment = min(noted[1], changed)
+        settled = self.started + START_MARGIN
+        # Right after a start, an entity still down may only be late to answer (a device fixed while Home Assistant
+        # was off): it is judged once the margin is over, the moment noted before kept untouched until then.
+        if changed <= settled and dt_util.utcnow() < settled:
+            return changed
+        new = changed > settled or noted is None or noted[0] != state.state
+        moment = changed if new else min(noted[1], changed)
         if noted != (state.state, moment):
             self._seen[state.entity_id] = (state.state, moment)
             self._save()
