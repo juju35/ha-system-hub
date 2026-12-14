@@ -1234,6 +1234,524 @@
     "automations_rebuild": {
       "name": "Znovu sestavit propojené entity",
       "description": "Znovu načte entity používané automatizacemi, skripty a scénami a zobrazí ty, které jsou dost dlouho nedostupné."
+    },
+    "area_create": {
+      "name": "Vytvořit oblast",
+      "description": "Vytvoří oblast s podlažím, ikonou, obrázkem, aliasy a štítky. Vrátí její area_id.",
+      "fields": {
+        "name": {
+          "name": "Název",
+          "description": "Nový název."
+        },
+        "floor_id": {
+          "name": "Podlaží",
+          "description": "Podlaží; prázdné pro žádné."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona jako mdi:sofa; prázdné pro vymazání."
+        },
+        "picture": {
+          "name": "Obrázek",
+          "description": "Adresa obrázku; prázdné pro vymazání."
+        },
+        "aliases": {
+          "name": "Aliasy",
+          "description": "Další názvy, kterým Assist rozumí."
+        },
+        "labels": {
+          "name": "Štítky",
+          "description": "Nesené štítky (nahradí stávající)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Změnit oblast",
+      "description": "Změní název, podlaží, ikonu, obrázek nebo štítky oblasti. Prázdné pole hodnotu vymaže.",
+      "fields": {
+        "area_id": {
+          "name": "Oblast",
+          "description": "Oblast; prázdné pro žádnou."
+        },
+        "name": {
+          "name": "Název",
+          "description": "Nový název."
+        },
+        "floor_id": {
+          "name": "Podlaží",
+          "description": "Podlaží; prázdné pro žádné."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona jako mdi:sofa; prázdné pro vymazání."
+        },
+        "picture": {
+          "name": "Obrázek",
+          "description": "Adresa obrázku; prázdné pro vymazání."
+        },
+        "labels": {
+          "name": "Štítky",
+          "description": "Nesené štítky (nahradí stávající)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Smazat oblasti",
+      "description": "Smaže oblasti. Jejich zařízení a entity zůstanou bez oblasti.",
+      "fields": {
+        "area_id": {
+          "name": "Oblast",
+          "description": "Oblast; prázdné pro žádnou."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Změnit aliasy oblasti",
+      "description": "Nahradí, přidá nebo odebere aliasy oblasti.",
+      "fields": {
+        "area_id": {
+          "name": "Oblast",
+          "description": "Oblast; prázdné pro žádnou."
+        },
+        "set": {
+          "name": "Nahradit",
+          "description": "Aliasy k ponechání, všechny ostatní odebrány."
+        },
+        "add": {
+          "name": "Přidat",
+          "description": "Aliasy k přidání."
+        },
+        "remove": {
+          "name": "Odebrat",
+          "description": "Aliasy k odebrání."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Přesunout oblasti na podlaží",
+      "description": "Umístí oblasti na podlaží, nebo je z něj odebere, když podlaží není zadáno.",
+      "fields": {
+        "area_id": {
+          "name": "Oblast",
+          "description": "Oblast; prázdné pro žádnou."
+        },
+        "floor_id": {
+          "name": "Podlaží",
+          "description": "Podlaží; prázdné pro žádné."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Vytvořit podlaží",
+      "description": "Vytvoří podlaží s úrovní, ikonou a aliasy. Vrátí jeho floor_id.",
+      "fields": {
+        "name": {
+          "name": "Název",
+          "description": "Nový název."
+        },
+        "level": {
+          "name": "Úroveň",
+          "description": "Úroveň podlaží: 0 pro přízemí, záporná pod zemí."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona jako mdi:sofa; prázdné pro vymazání."
+        },
+        "aliases": {
+          "name": "Aliasy",
+          "description": "Další názvy, kterým Assist rozumí."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Změnit podlaží",
+      "description": "Změní název, úroveň nebo ikonu podlaží.",
+      "fields": {
+        "floor_id": {
+          "name": "Podlaží",
+          "description": "Podlaží; prázdné pro žádné."
+        },
+        "name": {
+          "name": "Název",
+          "description": "Nový název."
+        },
+        "level": {
+          "name": "Úroveň",
+          "description": "Úroveň podlaží: 0 pro přízemí, záporná pod zemí."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona jako mdi:sofa; prázdné pro vymazání."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Smazat podlaží",
+      "description": "Smaže podlaží. Jejich oblasti zůstanou bez podlaží.",
+      "fields": {
+        "floor_id": {
+          "name": "Podlaží",
+          "description": "Podlaží; prázdné pro žádné."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Změnit aliasy podlaží",
+      "description": "Nahradí, přidá nebo odebere aliasy podlaží.",
+      "fields": {
+        "floor_id": {
+          "name": "Podlaží",
+          "description": "Podlaží; prázdné pro žádné."
+        },
+        "set": {
+          "name": "Nahradit",
+          "description": "Aliasy k ponechání, všechny ostatní odebrány."
+        },
+        "add": {
+          "name": "Přidat",
+          "description": "Aliasy k přidání."
+        },
+        "remove": {
+          "name": "Odebrat",
+          "description": "Aliasy k odebrání."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Vytvořit štítek",
+      "description": "Vytvoří štítek s barvou, ikonou a popisem. Vrátí jeho label_id.",
+      "fields": {
+        "name": {
+          "name": "Název",
+          "description": "Nový název."
+        },
+        "color": {
+          "name": "Barva",
+          "description": "Název barvy nebo hexadecimální kód."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona jako mdi:sofa; prázdné pro vymazání."
+        },
+        "description": {
+          "name": "Popis",
+          "description": "K čemu štítek slouží."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Změnit štítek",
+      "description": "Změní název, barvu, ikonu nebo popis štítku.",
+      "fields": {
+        "label_id": {
+          "name": "Štítek",
+          "description": "Štítky."
+        },
+        "name": {
+          "name": "Název",
+          "description": "Nový název."
+        },
+        "color": {
+          "name": "Barva",
+          "description": "Název barvy nebo hexadecimální kód."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona jako mdi:sofa; prázdné pro vymazání."
+        },
+        "description": {
+          "name": "Popis",
+          "description": "K čemu štítek slouží."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Smazat štítky",
+      "description": "Smaže štítky ze všeho, co je nese.",
+      "fields": {
+        "label_id": {
+          "name": "Štítek",
+          "description": "Štítky."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Přidat štítky",
+      "description": "Přidá štítky entitám, zařízením a oblastem.",
+      "fields": {
+        "label_id": {
+          "name": "Štítek",
+          "description": "Štítky."
+        },
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entity."
+        },
+        "device_id": {
+          "name": "Zařízení",
+          "description": "Zařízení."
+        },
+        "area_id": {
+          "name": "Oblast",
+          "description": "Oblast; prázdné pro žádnou."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Odebrat štítky",
+      "description": "Odebere štítky z entit, zařízení a oblastí.",
+      "fields": {
+        "label_id": {
+          "name": "Štítek",
+          "description": "Štítky."
+        },
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entity."
+        },
+        "device_id": {
+          "name": "Zařízení",
+          "description": "Zařízení."
+        },
+        "area_id": {
+          "name": "Oblast",
+          "description": "Oblast; prázdné pro žádnou."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Vytvořit kategorii",
+      "description": "Vytvoří kategorii automatizací, skriptů, scén nebo pomocníků. Vrátí její category_id.",
+      "fields": {
+        "scope": {
+          "name": "Druh",
+          "description": "Co kategorie seskupuje."
+        },
+        "name": {
+          "name": "Název",
+          "description": "Nový název."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona jako mdi:sofa; prázdné pro vymazání."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Změnit kategorii",
+      "description": "Změní název nebo ikonu kategorie.",
+      "fields": {
+        "scope": {
+          "name": "Druh",
+          "description": "Co kategorie seskupuje."
+        },
+        "category_id": {
+          "name": "Kategorie",
+          "description": "ID kategorie; prázdné pro žádnou."
+        },
+        "name": {
+          "name": "Název",
+          "description": "Nový název."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona jako mdi:sofa; prázdné pro vymazání."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Smazat kategorii",
+      "description": "Smaže kategorii. Její obsah zůstane bez kategorie.",
+      "fields": {
+        "scope": {
+          "name": "Druh",
+          "description": "Co kategorie seskupuje."
+        },
+        "category_id": {
+          "name": "Kategorie",
+          "description": "ID kategorie; prázdné pro žádnou."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Zařadit entity do kategorie",
+      "description": "Zařadí automatizace, skripty, scény nebo pomocníky do kategorie, nebo je z ní vyjme, když kategorie není zadána.",
+      "fields": {
+        "scope": {
+          "name": "Druh",
+          "description": "Co kategorie seskupuje."
+        },
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entity."
+        },
+        "category_id": {
+          "name": "Kategorie",
+          "description": "ID kategorie; prázdné pro žádnou."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Změnit entitu",
+      "description": "Změní název, ikonu, třídu, ID, oblast nebo štítky entity, nebo ji skryje, zobrazí, povolí či zakáže. Vrátí její entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entity."
+        },
+        "name": {
+          "name": "Název",
+          "description": "Nový název."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona jako mdi:sofa; prázdné pro vymazání."
+        },
+        "device_class": {
+          "name": "Třída zařízení",
+          "description": "Zobrazená třída, např. door nebo window; prázdné pro třídu integrace."
+        },
+        "new_entity_id": {
+          "name": "Nové ID entity",
+          "description": "Přejmenuje ID: co používá staré, se nezmění."
+        },
+        "area_id": {
+          "name": "Oblast",
+          "description": "Oblast; prázdné pro žádnou."
+        },
+        "labels": {
+          "name": "Štítky",
+          "description": "Nesené štítky (nahradí stávající)."
+        },
+        "hidden": {
+          "name": "Skrytá",
+          "description": "Skrýt na řídicích panelech, které vypisují vše."
+        },
+        "enabled": {
+          "name": "Povolená",
+          "description": "Povolit nebo zakázat."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Změnit aliasy entit",
+      "description": "Nahradí, přidá nebo odebere aliasy entit.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entity."
+        },
+        "set": {
+          "name": "Nahradit",
+          "description": "Aliasy k ponechání, všechny ostatní odebrány."
+        },
+        "add": {
+          "name": "Přidat",
+          "description": "Aliasy k přidání."
+        },
+        "remove": {
+          "name": "Odebrat",
+          "description": "Aliasy k odebrání."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Zpřístupnit entity asistentům",
+      "description": "Zpřístupní entity pro Assist, Alexa nebo Google Assistant, nebo to ukončí.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entity."
+        },
+        "assistants": {
+          "name": "Asistenti",
+          "description": "Assist, Alexa, Google Assistant; Assist, je-li prázdné."
+        },
+        "expose": {
+          "name": "Zpřístupnit",
+          "description": "Zpřístupnit, nebo zpřístupnění ukončit."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Přečíst záznam entity v registru",
+      "description": "Vrátí záznam entity: integrace, zařízení, oblast, název, ikona, třída, štítky, kategorie, aliasy.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entity."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Změnit zařízení",
+      "description": "Změní oblast nebo štítky zařízení, povolí je či zakáže, nebo jedno přejmenuje.",
+      "fields": {
+        "device_id": {
+          "name": "Zařízení",
+          "description": "Zařízení."
+        },
+        "name": {
+          "name": "Název",
+          "description": "Nový název."
+        },
+        "area_id": {
+          "name": "Oblast",
+          "description": "Oblast; prázdné pro žádnou."
+        },
+        "labels": {
+          "name": "Štítky",
+          "description": "Nesené štítky (nahradí stávající)."
+        },
+        "enabled": {
+          "name": "Povolená",
+          "description": "Povolit nebo zakázat."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Vypsat zařízení a entity",
+      "description": "Vrátí zařízení a entity filtrované podle domény, integrace, oblasti nebo štítku.",
+      "fields": {
+        "domain": {
+          "name": "Doména",
+          "description": "Jen entity této domény, např. light."
+        },
+        "integration": {
+          "name": "Integrace",
+          "description": "Jen ty z této integrace, např. zha."
+        },
+        "area_id": {
+          "name": "Oblast",
+          "description": "Oblast; prázdné pro žádnou."
+        },
+        "label_id": {
+          "name": "Štítek",
+          "description": "Štítky."
+        },
+        "include_disabled": {
+          "name": "I zakázané",
+          "description": "Zahrnout zakázané."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Hledat entity",
+      "description": "Vrátí entity, jejichž ID, název nebo aliasy obsahují každé hledané slovo.",
+      "fields": {
+        "query": {
+          "name": "Slova",
+          "description": "Hledaná slova v libovolném pořadí."
+        },
+        "domain": {
+          "name": "Doména",
+          "description": "Jen entity této domény, např. light."
+        },
+        "limit": {
+          "name": "Nejvýše",
+          "description": "Nejvyšší počet entit v odpovědi."
+        }
+      }
     }
   },
   "common": {
@@ -1419,6 +1937,33 @@
     },
     "unknown_repository": {
       "message": "Neznámý repozitář {repository}. Nastavené repozitáře: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "Oblast {id} neexistuje."
+    },
+    "admin_unknown_floor": {
+      "message": "Podlaží {id} neexistuje."
+    },
+    "admin_unknown_label": {
+      "message": "Štítek {id} neexistuje."
+    },
+    "admin_unknown_category": {
+      "message": "Kategorie {id} neexistuje."
+    },
+    "admin_unknown_entity": {
+      "message": "Entita {id} neexistuje."
+    },
+    "admin_unknown_device": {
+      "message": "Zařízení {id} neexistuje."
+    },
+    "admin_refused": {
+      "message": "Home Assistant odmítl: {error}"
+    },
+    "admin_no_target": {
+      "message": "Zadejte alespoň jednu entitu, zařízení nebo oblast."
+    },
+    "admin_one_device": {
+      "message": "Název lze dát vždy jen jednomu zařízení."
     }
   },
   "issues": {
@@ -2680,6 +3225,21 @@
         "containers": "Containers",
         "sentinel": "Strážce",
         "firmware": "Firmware"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Automatizace",
+        "script": "Skripty",
+        "scene": "Scény",
+        "helpers": "Pomocníci"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
       }
     }
   }

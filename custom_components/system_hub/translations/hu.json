@@ -1234,6 +1234,524 @@
     "automations_rebuild": {
       "name": "Kapcsolt entitások újraépítése",
       "description": "Újra beolvassa az automatizálások, szkriptek és jelenetek által használt entitásokat, és megjeleníti az elég ideje elérhetetleneket."
+    },
+    "area_create": {
+      "name": "Terület létrehozása",
+      "description": "Létrehoz egy területet emelettel, ikonnal, képpel, álnevekkel és címkékkel. Válaszként az area_id-t adja.",
+      "fields": {
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "floor_id": {
+          "name": "Emelet",
+          "description": "Az emelet; üresen nincs."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        },
+        "picture": {
+          "name": "Kép",
+          "description": "A kép címe; üresen törli."
+        },
+        "aliases": {
+          "name": "Álnevek",
+          "description": "Más nevek, amelyeket az Assist megért."
+        },
+        "labels": {
+          "name": "Címkék",
+          "description": "A viselt címkék (lecserélik a jelenlegieket)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Terület módosítása",
+      "description": "Módosítja egy terület nevét, emeletét, ikonját, képét vagy címkéit. Az üres mező törli az értéket.",
+      "fields": {
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "floor_id": {
+          "name": "Emelet",
+          "description": "Az emelet; üresen nincs."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        },
+        "picture": {
+          "name": "Kép",
+          "description": "A kép címe; üresen törli."
+        },
+        "labels": {
+          "name": "Címkék",
+          "description": "A viselt címkék (lecserélik a jelenlegieket)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Területek törlése",
+      "description": "Törli a területeket. Eszközeik és entitásaik terület nélkül megmaradnak.",
+      "fields": {
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Terület álneveinek módosítása",
+      "description": "Lecseréli, hozzáadja vagy eltávolítja egy terület álneveit.",
+      "fields": {
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        },
+        "set": {
+          "name": "Csere erre",
+          "description": "A megtartandó álnevek, minden más eltávolítva."
+        },
+        "add": {
+          "name": "Hozzáadás",
+          "description": "Hozzáadandó álnevek."
+        },
+        "remove": {
+          "name": "Eltávolítás",
+          "description": "Eltávolítandó álnevek."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Területek emeletre helyezése",
+      "description": "Emeletre helyezi a területeket, vagy leveszi őket, ha nincs megadva emelet.",
+      "fields": {
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        },
+        "floor_id": {
+          "name": "Emelet",
+          "description": "Az emelet; üresen nincs."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Emelet létrehozása",
+      "description": "Létrehoz egy emeletet szinttel, ikonnal és álnevekkel. Válaszként a floor_id-t adja.",
+      "fields": {
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "level": {
+          "name": "Szint",
+          "description": "Az emelet szintje: 0 a földszint, negatív a föld alatt."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        },
+        "aliases": {
+          "name": "Álnevek",
+          "description": "Más nevek, amelyeket az Assist megért."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Emelet módosítása",
+      "description": "Módosítja egy emelet nevét, szintjét vagy ikonját.",
+      "fields": {
+        "floor_id": {
+          "name": "Emelet",
+          "description": "Az emelet; üresen nincs."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "level": {
+          "name": "Szint",
+          "description": "Az emelet szintje: 0 a földszint, negatív a föld alatt."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Emeletek törlése",
+      "description": "Törli az emeleteket. Területeik emelet nélkül megmaradnak.",
+      "fields": {
+        "floor_id": {
+          "name": "Emelet",
+          "description": "Az emelet; üresen nincs."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Emelet álneveinek módosítása",
+      "description": "Lecseréli, hozzáadja vagy eltávolítja egy emelet álneveit.",
+      "fields": {
+        "floor_id": {
+          "name": "Emelet",
+          "description": "Az emelet; üresen nincs."
+        },
+        "set": {
+          "name": "Csere erre",
+          "description": "A megtartandó álnevek, minden más eltávolítva."
+        },
+        "add": {
+          "name": "Hozzáadás",
+          "description": "Hozzáadandó álnevek."
+        },
+        "remove": {
+          "name": "Eltávolítás",
+          "description": "Eltávolítandó álnevek."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Címke létrehozása",
+      "description": "Létrehoz egy címkét színnel, ikonnal és leírással. Válaszként a label_id-t adja.",
+      "fields": {
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "color": {
+          "name": "Szín",
+          "description": "Színnév vagy hexakód."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        },
+        "description": {
+          "name": "Leírás",
+          "description": "Mire szolgál a címke."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Címke módosítása",
+      "description": "Módosítja egy címke nevét, színét, ikonját vagy leírását.",
+      "fields": {
+        "label_id": {
+          "name": "Címke",
+          "description": "A címkék."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "color": {
+          "name": "Szín",
+          "description": "Színnév vagy hexakód."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        },
+        "description": {
+          "name": "Leírás",
+          "description": "Mire szolgál a címke."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Címkék törlése",
+      "description": "Törli a címkéket mindenről, ami viseli őket.",
+      "fields": {
+        "label_id": {
+          "name": "Címke",
+          "description": "A címkék."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Címkék hozzáadása",
+      "description": "Címkéket tesz entitásokra, eszközökre és területekre.",
+      "fields": {
+        "label_id": {
+          "name": "Címke",
+          "description": "A címkék."
+        },
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitások."
+        },
+        "device_id": {
+          "name": "Eszköz",
+          "description": "Az eszközök."
+        },
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Címkék levétele",
+      "description": "Leveszi a címkéket entitásokról, eszközökről és területekről.",
+      "fields": {
+        "label_id": {
+          "name": "Címke",
+          "description": "A címkék."
+        },
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitások."
+        },
+        "device_id": {
+          "name": "Eszköz",
+          "description": "Az eszközök."
+        },
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Kategória létrehozása",
+      "description": "Létrehoz egy kategóriát automatizálásokhoz, szkriptekhez, jelenetekhez vagy segédekhez. Válaszként a category_id-t adja.",
+      "fields": {
+        "scope": {
+          "name": "Fajta",
+          "description": "Mit csoportosít a kategória."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Kategória módosítása",
+      "description": "Módosítja egy kategória nevét vagy ikonját.",
+      "fields": {
+        "scope": {
+          "name": "Fajta",
+          "description": "Mit csoportosít a kategória."
+        },
+        "category_id": {
+          "name": "Kategória",
+          "description": "A kategória azonosítója; üresen nincs."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Kategória törlése",
+      "description": "Törli a kategóriát. Tartalma kategória nélkül megmarad.",
+      "fields": {
+        "scope": {
+          "name": "Fajta",
+          "description": "Mit csoportosít a kategória."
+        },
+        "category_id": {
+          "name": "Kategória",
+          "description": "A kategória azonosítója; üresen nincs."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Entitások kategóriába helyezése",
+      "description": "Kategóriába helyez automatizálásokat, szkripteket, jeleneteket vagy segédeket, vagy kiveszi őket, ha nincs megadva kategória.",
+      "fields": {
+        "scope": {
+          "name": "Fajta",
+          "description": "Mit csoportosít a kategória."
+        },
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitások."
+        },
+        "category_id": {
+          "name": "Kategória",
+          "description": "A kategória azonosítója; üresen nincs."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Entitás módosítása",
+      "description": "Módosítja egy entitás nevét, ikonját, osztályát, azonosítóját, területét vagy címkéit, illetve elrejti, megjeleníti, engedélyezi vagy letiltja. Válaszként az entity_id-t adja.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitások."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Egy ikon, például mdi:sofa; üresen törli."
+        },
+        "device_class": {
+          "name": "Eszközosztály",
+          "description": "A megjelenített osztály, például door vagy window; üresen az integrációé."
+        },
+        "new_entity_id": {
+          "name": "Új entitásazonosító",
+          "description": "Átnevezi az azonosítót: ami a régit használja, nem változik."
+        },
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        },
+        "labels": {
+          "name": "Címkék",
+          "description": "A viselt címkék (lecserélik a jelenlegieket)."
+        },
+        "hidden": {
+          "name": "Rejtett",
+          "description": "Elrejtés a mindent listázó irányítópultokról."
+        },
+        "enabled": {
+          "name": "Engedélyezett",
+          "description": "Engedélyezés vagy letiltás."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Entitások álneveinek módosítása",
+      "description": "Lecseréli, hozzáadja vagy eltávolítja entitások álneveit.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitások."
+        },
+        "set": {
+          "name": "Csere erre",
+          "description": "A megtartandó álnevek, minden más eltávolítva."
+        },
+        "add": {
+          "name": "Hozzáadás",
+          "description": "Hozzáadandó álnevek."
+        },
+        "remove": {
+          "name": "Eltávolítás",
+          "description": "Eltávolítandó álnevek."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Entitások elérhetővé tétele asszisztenseknek",
+      "description": "Elérhetővé teszi az entitásokat az Assist, Alexa vagy Google Assistant számára, vagy megszünteti ezt.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitások."
+        },
+        "assistants": {
+          "name": "Asszisztensek",
+          "description": "Assist, Alexa, Google Assistant; üresen Assist."
+        },
+        "expose": {
+          "name": "Elérhetővé tétel",
+          "description": "Elérhetővé tétel vagy megszüntetése."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Entitás nyilvántartási bejegyzésének olvasása",
+      "description": "Válaszként egy entitás bejegyzését adja: integráció, eszköz, terület, név, ikon, osztály, címkék, kategóriák, álnevek.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az entitások."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Eszközök módosítása",
+      "description": "Módosítja eszközök területét vagy címkéit, engedélyezi vagy letiltja őket, vagy átnevez egyet.",
+      "fields": {
+        "device_id": {
+          "name": "Eszköz",
+          "description": "Az eszközök."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Az új név."
+        },
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        },
+        "labels": {
+          "name": "Címkék",
+          "description": "A viselt címkék (lecserélik a jelenlegieket)."
+        },
+        "enabled": {
+          "name": "Engedélyezett",
+          "description": "Engedélyezés vagy letiltás."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Eszközök és entitások listázása",
+      "description": "Válaszként az eszközöket és entitásokat adja tartomány, integráció, terület vagy címke szerint szűrve.",
+      "fields": {
+        "domain": {
+          "name": "Tartomány",
+          "description": "Csak ennek a tartománynak az entitásai, például light."
+        },
+        "integration": {
+          "name": "Integráció",
+          "description": "Csak ennek az integrációnak az elemei, például zha."
+        },
+        "area_id": {
+          "name": "Terület",
+          "description": "A terület; üresen nincs."
+        },
+        "label_id": {
+          "name": "Címke",
+          "description": "A címkék."
+        },
+        "include_disabled": {
+          "name": "Letiltottak is",
+          "description": "A letiltottak is."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Entitások keresése",
+      "description": "Válaszként azokat az entitásokat adja, amelyek azonosítója, neve vagy álnevei minden keresett szót tartalmaznak.",
+      "fields": {
+        "query": {
+          "name": "Szavak",
+          "description": "A keresett szavak, tetszőleges sorrendben."
+        },
+        "domain": {
+          "name": "Tartomány",
+          "description": "Csak ennek a tartománynak az entitásai, például light."
+        },
+        "limit": {
+          "name": "Legfeljebb",
+          "description": "A válaszban szereplő entitások legnagyobb száma."
+        }
+      }
     }
   },
   "common": {
@@ -1419,6 +1937,33 @@
     },
     "unknown_repository": {
       "message": "Ismeretlen tároló: {repository}. Beállított tárolók: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "A(z) {id} terület nem létezik."
+    },
+    "admin_unknown_floor": {
+      "message": "A(z) {id} emelet nem létezik."
+    },
+    "admin_unknown_label": {
+      "message": "A(z) {id} címke nem létezik."
+    },
+    "admin_unknown_category": {
+      "message": "A(z) {id} kategória nem létezik."
+    },
+    "admin_unknown_entity": {
+      "message": "A(z) {id} entitás nem létezik."
+    },
+    "admin_unknown_device": {
+      "message": "A(z) {id} eszköz nem létezik."
+    },
+    "admin_refused": {
+      "message": "A Home Assistant elutasította: {error}"
+    },
+    "admin_no_target": {
+      "message": "Adjon meg legalább egy entitást, eszközt vagy területet."
+    },
+    "admin_one_device": {
+      "message": "Egyszerre csak egy eszköznek adható név."
     }
   },
   "issues": {
@@ -2680,6 +3225,21 @@
         "containers": "Containers",
         "sentinel": "Őrszem",
         "firmware": "Firmware"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Automatizálások",
+        "script": "Szkriptek",
+        "scene": "Jelenetek",
+        "helpers": "Segédek"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
       }
     }
   }

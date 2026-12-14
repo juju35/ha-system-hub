@@ -1234,6 +1234,524 @@
     "automations_rebuild": {
       "name": "Reconstruir entidades ligadas",
       "description": "Volta a ler as entidades usadas pelas automações, scripts e cenas, e lista as indisponíveis há tempo suficiente."
+    },
+    "area_create": {
+      "name": "Criar uma divisão",
+      "description": "Cria uma divisão com piso, ícone, imagem, aliases e etiquetas. Responde o seu area_id.",
+      "fields": {
+        "name": {
+          "name": "Nome",
+          "description": "O novo nome."
+        },
+        "floor_id": {
+          "name": "Piso",
+          "description": "O piso; vazio para nenhum."
+        },
+        "icon": {
+          "name": "Ícone",
+          "description": "Um ícone como mdi:sofa; vazio para o apagar."
+        },
+        "picture": {
+          "name": "Imagem",
+          "description": "O endereço da imagem; vazio para a apagar."
+        },
+        "aliases": {
+          "name": "Aliases",
+          "description": "Outros nomes que o Assist entende."
+        },
+        "labels": {
+          "name": "Etiquetas",
+          "description": "As etiquetas que tem (substituem as atuais)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Alterar uma divisão",
+      "description": "Altera o nome, o piso, o ícone, a imagem ou as etiquetas de uma divisão. Um campo vazio apaga-o.",
+      "fields": {
+        "area_id": {
+          "name": "Divisão",
+          "description": "A divisão; vazio para nenhuma."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "O novo nome."
+        },
+        "floor_id": {
+          "name": "Piso",
+          "description": "O piso; vazio para nenhum."
+        },
+        "icon": {
+          "name": "Ícone",
+          "description": "Um ícone como mdi:sofa; vazio para o apagar."
+        },
+        "picture": {
+          "name": "Imagem",
+          "description": "O endereço da imagem; vazio para a apagar."
+        },
+        "labels": {
+          "name": "Etiquetas",
+          "description": "As etiquetas que tem (substituem as atuais)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Eliminar divisões",
+      "description": "Elimina divisões. Os seus dispositivos e entidades ficam sem divisão.",
+      "fields": {
+        "area_id": {
+          "name": "Divisão",
+          "description": "A divisão; vazio para nenhuma."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Alterar os aliases de uma divisão",
+      "description": "Substitui, acrescenta ou retira os aliases de uma divisão.",
+      "fields": {
+        "area_id": {
+          "name": "Divisão",
+          "description": "A divisão; vazio para nenhuma."
+        },
+        "set": {
+          "name": "Substituir por",
+          "description": "Os aliases a manter; os outros são retirados."
+        },
+        "add": {
+          "name": "Acrescentar",
+          "description": "Aliases a acrescentar."
+        },
+        "remove": {
+          "name": "Retirar",
+          "description": "Aliases a retirar."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Mover divisões para um piso",
+      "description": "Coloca divisões num piso, ou retira-as se nenhum piso for indicado.",
+      "fields": {
+        "area_id": {
+          "name": "Divisão",
+          "description": "A divisão; vazio para nenhuma."
+        },
+        "floor_id": {
+          "name": "Piso",
+          "description": "O piso; vazio para nenhum."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Criar um piso",
+      "description": "Cria um piso com nível, ícone e aliases. Responde o seu floor_id.",
+      "fields": {
+        "name": {
+          "name": "Nome",
+          "description": "O novo nome."
+        },
+        "level": {
+          "name": "Nível",
+          "description": "O nível do piso: 0 para o rés-do-chão, negativo no subsolo."
+        },
+        "icon": {
+          "name": "Ícone",
+          "description": "Um ícone como mdi:sofa; vazio para o apagar."
+        },
+        "aliases": {
+          "name": "Aliases",
+          "description": "Outros nomes que o Assist entende."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Alterar um piso",
+      "description": "Altera o nome, o nível ou o ícone de um piso.",
+      "fields": {
+        "floor_id": {
+          "name": "Piso",
+          "description": "O piso; vazio para nenhum."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "O novo nome."
+        },
+        "level": {
+          "name": "Nível",
+          "description": "O nível do piso: 0 para o rés-do-chão, negativo no subsolo."
+        },
+        "icon": {
+          "name": "Ícone",
+          "description": "Um ícone como mdi:sofa; vazio para o apagar."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Eliminar pisos",
+      "description": "Elimina pisos. As suas divisões ficam sem piso.",
+      "fields": {
+        "floor_id": {
+          "name": "Piso",
+          "description": "O piso; vazio para nenhum."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Alterar os aliases de um piso",
+      "description": "Substitui, acrescenta ou retira os aliases de um piso.",
+      "fields": {
+        "floor_id": {
+          "name": "Piso",
+          "description": "O piso; vazio para nenhum."
+        },
+        "set": {
+          "name": "Substituir por",
+          "description": "Os aliases a manter; os outros são retirados."
+        },
+        "add": {
+          "name": "Acrescentar",
+          "description": "Aliases a acrescentar."
+        },
+        "remove": {
+          "name": "Retirar",
+          "description": "Aliases a retirar."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Criar uma etiqueta",
+      "description": "Cria uma etiqueta com cor, ícone e descrição. Responde o seu label_id.",
+      "fields": {
+        "name": {
+          "name": "Nome",
+          "description": "O novo nome."
+        },
+        "color": {
+          "name": "Cor",
+          "description": "Um nome de cor ou um código hexadecimal."
+        },
+        "icon": {
+          "name": "Ícone",
+          "description": "Um ícone como mdi:sofa; vazio para o apagar."
+        },
+        "description": {
+          "name": "Descrição",
+          "description": "Para que serve a etiqueta."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Alterar uma etiqueta",
+      "description": "Altera o nome, a cor, o ícone ou a descrição de uma etiqueta.",
+      "fields": {
+        "label_id": {
+          "name": "Etiqueta",
+          "description": "As etiquetas."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "O novo nome."
+        },
+        "color": {
+          "name": "Cor",
+          "description": "Um nome de cor ou um código hexadecimal."
+        },
+        "icon": {
+          "name": "Ícone",
+          "description": "Um ícone como mdi:sofa; vazio para o apagar."
+        },
+        "description": {
+          "name": "Descrição",
+          "description": "Para que serve a etiqueta."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Eliminar etiquetas",
+      "description": "Elimina etiquetas, retiradas de tudo o que as tem.",
+      "fields": {
+        "label_id": {
+          "name": "Etiqueta",
+          "description": "As etiquetas."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Acrescentar etiquetas",
+      "description": "Coloca etiquetas em entidades, dispositivos e divisões.",
+      "fields": {
+        "label_id": {
+          "name": "Etiqueta",
+          "description": "As etiquetas."
+        },
+        "entity_id": {
+          "name": "Entidade",
+          "description": "As entidades."
+        },
+        "device_id": {
+          "name": "Dispositivo",
+          "description": "Os dispositivos."
+        },
+        "area_id": {
+          "name": "Divisão",
+          "description": "A divisão; vazio para nenhuma."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Retirar etiquetas",
+      "description": "Retira etiquetas de entidades, dispositivos e divisões.",
+      "fields": {
+        "label_id": {
+          "name": "Etiqueta",
+          "description": "As etiquetas."
+        },
+        "entity_id": {
+          "name": "Entidade",
+          "description": "As entidades."
+        },
+        "device_id": {
+          "name": "Dispositivo",
+          "description": "Os dispositivos."
+        },
+        "area_id": {
+          "name": "Divisão",
+          "description": "A divisão; vazio para nenhuma."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Criar uma categoria",
+      "description": "Cria uma categoria de automações, scripts, cenas ou ajudantes. Responde o seu category_id.",
+      "fields": {
+        "scope": {
+          "name": "Tipo",
+          "description": "O que a categoria agrupa."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "O novo nome."
+        },
+        "icon": {
+          "name": "Ícone",
+          "description": "Um ícone como mdi:sofa; vazio para o apagar."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Alterar uma categoria",
+      "description": "Altera o nome ou o ícone de uma categoria.",
+      "fields": {
+        "scope": {
+          "name": "Tipo",
+          "description": "O que a categoria agrupa."
+        },
+        "category_id": {
+          "name": "Categoria",
+          "description": "O ID da categoria; vazio para nenhuma."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "O novo nome."
+        },
+        "icon": {
+          "name": "Ícone",
+          "description": "Um ícone como mdi:sofa; vazio para o apagar."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Eliminar uma categoria",
+      "description": "Elimina uma categoria. O que continha fica sem categoria.",
+      "fields": {
+        "scope": {
+          "name": "Tipo",
+          "description": "O que a categoria agrupa."
+        },
+        "category_id": {
+          "name": "Categoria",
+          "description": "O ID da categoria; vazio para nenhuma."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Colocar entidades numa categoria",
+      "description": "Coloca automações, scripts, cenas ou ajudantes numa categoria, ou retira-os se nenhuma categoria for indicada.",
+      "fields": {
+        "scope": {
+          "name": "Tipo",
+          "description": "O que a categoria agrupa."
+        },
+        "entity_id": {
+          "name": "Entidade",
+          "description": "As entidades."
+        },
+        "category_id": {
+          "name": "Categoria",
+          "description": "O ID da categoria; vazio para nenhuma."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Alterar uma entidade",
+      "description": "Altera o nome, o ícone, a classe, o ID, a divisão ou as etiquetas de uma entidade, ou oculta-a, mostra-a, ativa-a ou desativa-a. Responde o seu entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Entidade",
+          "description": "As entidades."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "O novo nome."
+        },
+        "icon": {
+          "name": "Ícone",
+          "description": "Um ícone como mdi:sofa; vazio para o apagar."
+        },
+        "device_class": {
+          "name": "Classe do dispositivo",
+          "description": "A classe mostrada, como door ou window; vazio para voltar à da integração."
+        },
+        "new_entity_id": {
+          "name": "Novo ID da entidade",
+          "description": "Muda o ID: o que usa o antigo não é alterado."
+        },
+        "area_id": {
+          "name": "Divisão",
+          "description": "A divisão; vazio para nenhuma."
+        },
+        "labels": {
+          "name": "Etiquetas",
+          "description": "As etiquetas que tem (substituem as atuais)."
+        },
+        "hidden": {
+          "name": "Oculta",
+          "description": "Ocultá-la dos painéis que listam tudo."
+        },
+        "enabled": {
+          "name": "Ativada",
+          "description": "Ativá-la ou desativá-la."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Alterar os aliases de entidades",
+      "description": "Substitui, acrescenta ou retira os aliases de entidades.",
+      "fields": {
+        "entity_id": {
+          "name": "Entidade",
+          "description": "As entidades."
+        },
+        "set": {
+          "name": "Substituir por",
+          "description": "Os aliases a manter; os outros são retirados."
+        },
+        "add": {
+          "name": "Acrescentar",
+          "description": "Aliases a acrescentar."
+        },
+        "remove": {
+          "name": "Retirar",
+          "description": "Aliases a retirar."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Expor entidades a assistentes",
+      "description": "Expõe entidades ao Assist, Alexa ou Google Assistant, ou deixa de as expor.",
+      "fields": {
+        "entity_id": {
+          "name": "Entidade",
+          "description": "As entidades."
+        },
+        "assistants": {
+          "name": "Assistentes",
+          "description": "Assist, Alexa, Google Assistant; Assist se vazio."
+        },
+        "expose": {
+          "name": "Expor",
+          "description": "Expô-las ou deixar de as expor."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Ler o registo de uma entidade",
+      "description": "Responde o registo de uma entidade: integração, dispositivo, divisão, nome, ícone, classe, etiquetas, categorias, aliases.",
+      "fields": {
+        "entity_id": {
+          "name": "Entidade",
+          "description": "As entidades."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Alterar dispositivos",
+      "description": "Altera a divisão ou as etiquetas de dispositivos, ativa-os ou desativa-os, ou muda o nome de um.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivo",
+          "description": "Os dispositivos."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "O novo nome."
+        },
+        "area_id": {
+          "name": "Divisão",
+          "description": "A divisão; vazio para nenhuma."
+        },
+        "labels": {
+          "name": "Etiquetas",
+          "description": "As etiquetas que tem (substituem as atuais)."
+        },
+        "enabled": {
+          "name": "Ativada",
+          "description": "Ativá-la ou desativá-la."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Listar dispositivos e entidades",
+      "description": "Responde os dispositivos e entidades, filtrados por domínio, integração, divisão ou etiqueta.",
+      "fields": {
+        "domain": {
+          "name": "Domínio",
+          "description": "Só entidades deste domínio, como light."
+        },
+        "integration": {
+          "name": "Integração",
+          "description": "Só as desta integração, como zha."
+        },
+        "area_id": {
+          "name": "Divisão",
+          "description": "A divisão; vazio para nenhuma."
+        },
+        "label_id": {
+          "name": "Etiqueta",
+          "description": "As etiquetas."
+        },
+        "include_disabled": {
+          "name": "Também desativados",
+          "description": "Incluir os desativados."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Procurar entidades",
+      "description": "Responde as entidades cujo ID, nome ou aliases contêm cada palavra procurada.",
+      "fields": {
+        "query": {
+          "name": "Palavras",
+          "description": "As palavras a encontrar, em qualquer ordem."
+        },
+        "domain": {
+          "name": "Domínio",
+          "description": "Só entidades deste domínio, como light."
+        },
+        "limit": {
+          "name": "No máximo",
+          "description": "O número máximo de entidades na resposta."
+        }
+      }
     }
   },
   "common": {
@@ -1419,6 +1937,33 @@
     },
     "unknown_repository": {
       "message": "Repositório desconhecido {repository}. Repositórios configurados: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "A divisão {id} não existe."
+    },
+    "admin_unknown_floor": {
+      "message": "O piso {id} não existe."
+    },
+    "admin_unknown_label": {
+      "message": "A etiqueta {id} não existe."
+    },
+    "admin_unknown_category": {
+      "message": "A categoria {id} não existe."
+    },
+    "admin_unknown_entity": {
+      "message": "A entidade {id} não existe."
+    },
+    "admin_unknown_device": {
+      "message": "O dispositivo {id} não existe."
+    },
+    "admin_refused": {
+      "message": "O Home Assistant recusou: {error}"
+    },
+    "admin_no_target": {
+      "message": "Indique pelo menos uma entidade, um dispositivo ou uma divisão."
+    },
+    "admin_one_device": {
+      "message": "Só se pode dar um nome a um dispositivo de cada vez."
     }
   },
   "issues": {
@@ -2680,6 +3225,21 @@
         "containers": "Containers",
         "sentinel": "Sentinela",
         "firmware": "Firmware"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Automações",
+        "script": "Scripts",
+        "scene": "Cenas",
+        "helpers": "Ajudantes"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
       }
     }
   }

@@ -197,6 +197,81 @@
     },
     "automations_rebuild": {
       "service": "mdi:link-variant"
+    },
+    "area_create": {
+      "service": "mdi:home-plus-outline"
+    },
+    "area_update": {
+      "service": "mdi:home-edit-outline"
+    },
+    "area_delete": {
+      "service": "mdi:home-remove-outline"
+    },
+    "area_aliases": {
+      "service": "mdi:tag-text-outline"
+    },
+    "area_floor": {
+      "service": "mdi:home-floor-1"
+    },
+    "floor_create": {
+      "service": "mdi:layers-plus"
+    },
+    "floor_update": {
+      "service": "mdi:layers-edit"
+    },
+    "floor_delete": {
+      "service": "mdi:layers-remove"
+    },
+    "floor_aliases": {
+      "service": "mdi:tag-text-outline"
+    },
+    "label_create": {
+      "service": "mdi:label-outline"
+    },
+    "label_update": {
+      "service": "mdi:label-variant-outline"
+    },
+    "label_delete": {
+      "service": "mdi:label-off-outline"
+    },
+    "label_add": {
+      "service": "mdi:tag-plus-outline"
+    },
+    "label_remove": {
+      "service": "mdi:tag-minus-outline"
+    },
+    "category_create": {
+      "service": "mdi:shape-plus-outline"
+    },
+    "category_update": {
+      "service": "mdi:shape-outline"
+    },
+    "category_delete": {
+      "service": "mdi:delete-outline"
+    },
+    "category_set": {
+      "service": "mdi:folder-move-outline"
+    },
+    "entity_update": {
+      "service": "mdi:pencil-outline"
+    },
+    "entity_aliases": {
+      "service": "mdi:tag-text-outline"
+    },
+    "entity_expose": {
+      "service": "mdi:account-voice"
+    },
+    "entity_get": {
+      "service": "mdi:card-search-outline"
+    },
+    "device_update": {
+      "service": "mdi:devices"
+    },
+    "registry_list": {
+      "service": "mdi:format-list-bulleted"
+    },
+    "entity_search": {
+      "service": "mdi:magnify"
     }
   }
 }

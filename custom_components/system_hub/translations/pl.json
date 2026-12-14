@@ -1234,6 +1234,524 @@
     "automations_rebuild": {
       "name": "Odbuduj powiązane encje",
       "description": "Ponownie odczytuje encje używane przez automatyzacje, skrypty i sceny oraz wymienia te niedostępne wystarczająco długo."
+    },
+    "area_create": {
+      "name": "Utwórz obszar",
+      "description": "Tworzy obszar z piętrem, ikoną, obrazem, aliasami i etykietami. Zwraca jego area_id.",
+      "fields": {
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "floor_id": {
+          "name": "Piętro",
+          "description": "Piętro; puste, by nie było żadnego."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        },
+        "picture": {
+          "name": "Obraz",
+          "description": "Adres obrazu; puste, by go wyczyścić."
+        },
+        "aliases": {
+          "name": "Aliasy",
+          "description": "Inne nazwy rozumiane przez Assist."
+        },
+        "labels": {
+          "name": "Etykiety",
+          "description": "Noszone etykiety (zastępują obecne)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Zmień obszar",
+      "description": "Zmienia nazwę, piętro, ikonę, obraz lub etykiety obszaru. Puste pole czyści wartość.",
+      "fields": {
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "floor_id": {
+          "name": "Piętro",
+          "description": "Piętro; puste, by nie było żadnego."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        },
+        "picture": {
+          "name": "Obraz",
+          "description": "Adres obrazu; puste, by go wyczyścić."
+        },
+        "labels": {
+          "name": "Etykiety",
+          "description": "Noszone etykiety (zastępują obecne)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Usuń obszary",
+      "description": "Usuwa obszary. Ich urządzenia i encje pozostają bez obszaru.",
+      "fields": {
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Zmień aliasy obszaru",
+      "description": "Zastępuje, dodaje lub usuwa aliasy obszaru.",
+      "fields": {
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        },
+        "set": {
+          "name": "Zastąp przez",
+          "description": "Aliasy do zachowania, wszystkie inne usunięte."
+        },
+        "add": {
+          "name": "Dodaj",
+          "description": "Aliasy do dodania."
+        },
+        "remove": {
+          "name": "Usuń",
+          "description": "Aliasy do usunięcia."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Przenieś obszary na piętro",
+      "description": "Umieszcza obszary na piętrze lub zdejmuje je, gdy nie podano piętra.",
+      "fields": {
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        },
+        "floor_id": {
+          "name": "Piętro",
+          "description": "Piętro; puste, by nie było żadnego."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Utwórz piętro",
+      "description": "Tworzy piętro z poziomem, ikoną i aliasami. Zwraca jego floor_id.",
+      "fields": {
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "level": {
+          "name": "Poziom",
+          "description": "Poziom piętra: 0 dla parteru, ujemny pod ziemią."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        },
+        "aliases": {
+          "name": "Aliasy",
+          "description": "Inne nazwy rozumiane przez Assist."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Zmień piętro",
+      "description": "Zmienia nazwę, poziom lub ikonę piętra.",
+      "fields": {
+        "floor_id": {
+          "name": "Piętro",
+          "description": "Piętro; puste, by nie było żadnego."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "level": {
+          "name": "Poziom",
+          "description": "Poziom piętra: 0 dla parteru, ujemny pod ziemią."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Usuń piętra",
+      "description": "Usuwa piętra. Ich obszary pozostają bez piętra.",
+      "fields": {
+        "floor_id": {
+          "name": "Piętro",
+          "description": "Piętro; puste, by nie było żadnego."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Zmień aliasy piętra",
+      "description": "Zastępuje, dodaje lub usuwa aliasy piętra.",
+      "fields": {
+        "floor_id": {
+          "name": "Piętro",
+          "description": "Piętro; puste, by nie było żadnego."
+        },
+        "set": {
+          "name": "Zastąp przez",
+          "description": "Aliasy do zachowania, wszystkie inne usunięte."
+        },
+        "add": {
+          "name": "Dodaj",
+          "description": "Aliasy do dodania."
+        },
+        "remove": {
+          "name": "Usuń",
+          "description": "Aliasy do usunięcia."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Utwórz etykietę",
+      "description": "Tworzy etykietę z kolorem, ikoną i opisem. Zwraca jej label_id.",
+      "fields": {
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "color": {
+          "name": "Kolor",
+          "description": "Nazwa koloru lub kod szesnastkowy."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        },
+        "description": {
+          "name": "Opis",
+          "description": "Do czego służy etykieta."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Zmień etykietę",
+      "description": "Zmienia nazwę, kolor, ikonę lub opis etykiety.",
+      "fields": {
+        "label_id": {
+          "name": "Etykieta",
+          "description": "Etykiety."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "color": {
+          "name": "Kolor",
+          "description": "Nazwa koloru lub kod szesnastkowy."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        },
+        "description": {
+          "name": "Opis",
+          "description": "Do czego służy etykieta."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Usuń etykiety",
+      "description": "Usuwa etykiety ze wszystkiego, co je nosi.",
+      "fields": {
+        "label_id": {
+          "name": "Etykieta",
+          "description": "Etykiety."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Dodaj etykiety",
+      "description": "Nadaje etykiety encjom, urządzeniom i obszarom.",
+      "fields": {
+        "label_id": {
+          "name": "Etykieta",
+          "description": "Etykiety."
+        },
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encje."
+        },
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Urządzenia."
+        },
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Zdejmij etykiety",
+      "description": "Zdejmuje etykiety z encji, urządzeń i obszarów.",
+      "fields": {
+        "label_id": {
+          "name": "Etykieta",
+          "description": "Etykiety."
+        },
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encje."
+        },
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Urządzenia."
+        },
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Utwórz kategorię",
+      "description": "Tworzy kategorię automatyzacji, skryptów, scen lub pomocników. Zwraca jej category_id.",
+      "fields": {
+        "scope": {
+          "name": "Rodzaj",
+          "description": "Co grupuje kategoria."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Zmień kategorię",
+      "description": "Zmienia nazwę lub ikonę kategorii.",
+      "fields": {
+        "scope": {
+          "name": "Rodzaj",
+          "description": "Co grupuje kategoria."
+        },
+        "category_id": {
+          "name": "Kategoria",
+          "description": "ID kategorii; puste, by nie było żadnej."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Usuń kategorię",
+      "description": "Usuwa kategorię. Jej zawartość pozostaje bez kategorii.",
+      "fields": {
+        "scope": {
+          "name": "Rodzaj",
+          "description": "Co grupuje kategoria."
+        },
+        "category_id": {
+          "name": "Kategoria",
+          "description": "ID kategorii; puste, by nie było żadnej."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Umieść encje w kategorii",
+      "description": "Umieszcza automatyzacje, skrypty, sceny lub pomocników w kategorii albo je z niej wyjmuje, gdy nie podano kategorii.",
+      "fields": {
+        "scope": {
+          "name": "Rodzaj",
+          "description": "Co grupuje kategoria."
+        },
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encje."
+        },
+        "category_id": {
+          "name": "Kategoria",
+          "description": "ID kategorii; puste, by nie było żadnej."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Zmień encję",
+      "description": "Zmienia nazwę, ikonę, klasę, ID, obszar lub etykiety encji albo ją ukrywa, pokazuje, włącza lub wyłącza. Zwraca jej entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encje."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, np. mdi:sofa; puste, by ją wyczyścić."
+        },
+        "device_class": {
+          "name": "Klasa urządzenia",
+          "description": "Wyświetlana klasa, np. door lub window; puste, by wrócić do klasy integracji."
+        },
+        "new_entity_id": {
+          "name": "Nowe ID encji",
+          "description": "Zmienia ID: to, co używa starego, nie jest zmieniane."
+        },
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        },
+        "labels": {
+          "name": "Etykiety",
+          "description": "Noszone etykiety (zastępują obecne)."
+        },
+        "hidden": {
+          "name": "Ukryta",
+          "description": "Ukryć w pulpitach, które pokazują wszystko."
+        },
+        "enabled": {
+          "name": "Włączona",
+          "description": "Włączyć lub wyłączyć."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Zmień aliasy encji",
+      "description": "Zastępuje, dodaje lub usuwa aliasy encji.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encje."
+        },
+        "set": {
+          "name": "Zastąp przez",
+          "description": "Aliasy do zachowania, wszystkie inne usunięte."
+        },
+        "add": {
+          "name": "Dodaj",
+          "description": "Aliasy do dodania."
+        },
+        "remove": {
+          "name": "Usuń",
+          "description": "Aliasy do usunięcia."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Udostępnij encje asystentom",
+      "description": "Udostępnia encje dla Assist, Alexa lub Google Assistant albo przestaje je udostępniać.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encje."
+        },
+        "assistants": {
+          "name": "Asystenci",
+          "description": "Assist, Alexa, Google Assistant; Assist, gdy puste."
+        },
+        "expose": {
+          "name": "Udostępnij",
+          "description": "Udostępnić lub przestać udostępniać."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Odczytaj wpis encji w rejestrze",
+      "description": "Zwraca wpis encji: integracja, urządzenie, obszar, nazwa, ikona, klasa, etykiety, kategorie, aliasy.",
+      "fields": {
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encje."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Zmień urządzenia",
+      "description": "Zmienia obszar lub etykiety urządzeń, włącza je lub wyłącza albo zmienia nazwę jednego.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Urządzenia."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nowa nazwa."
+        },
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        },
+        "labels": {
+          "name": "Etykiety",
+          "description": "Noszone etykiety (zastępują obecne)."
+        },
+        "enabled": {
+          "name": "Włączona",
+          "description": "Włączyć lub wyłączyć."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Wypisz urządzenia i encje",
+      "description": "Zwraca urządzenia i encje filtrowane według domeny, integracji, obszaru lub etykiety.",
+      "fields": {
+        "domain": {
+          "name": "Domena",
+          "description": "Tylko encje tej domeny, np. light."
+        },
+        "integration": {
+          "name": "Integracja",
+          "description": "Tylko te z tej integracji, np. zha."
+        },
+        "area_id": {
+          "name": "Obszar",
+          "description": "Obszar; puste, by nie było żadnego."
+        },
+        "label_id": {
+          "name": "Etykieta",
+          "description": "Etykiety."
+        },
+        "include_disabled": {
+          "name": "Także wyłączone",
+          "description": "Uwzględnić wyłączone."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Szukaj encji",
+      "description": "Zwraca encje, których ID, nazwa lub aliasy zawierają każde szukane słowo.",
+      "fields": {
+        "query": {
+          "name": "Słowa",
+          "description": "Słowa do znalezienia, w dowolnej kolejności."
+        },
+        "domain": {
+          "name": "Domena",
+          "description": "Tylko encje tej domeny, np. light."
+        },
+        "limit": {
+          "name": "Najwyżej",
+          "description": "Maksymalna liczba zwracanych encji."
+        }
+      }
     }
   },
   "common": {
@@ -1419,6 +1937,33 @@
     },
     "unknown_repository": {
       "message": "Nieznane repozytorium {repository}. Skonfigurowane repozytoria: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "Obszar {id} nie istnieje."
+    },
+    "admin_unknown_floor": {
+      "message": "Piętro {id} nie istnieje."
+    },
+    "admin_unknown_label": {
+      "message": "Etykieta {id} nie istnieje."
+    },
+    "admin_unknown_category": {
+      "message": "Kategoria {id} nie istnieje."
+    },
+    "admin_unknown_entity": {
+      "message": "Encja {id} nie istnieje."
+    },
+    "admin_unknown_device": {
+      "message": "Urządzenie {id} nie istnieje."
+    },
+    "admin_refused": {
+      "message": "Home Assistant odmówił: {error}"
+    },
+    "admin_no_target": {
+      "message": "Podaj co najmniej jedną encję, urządzenie lub obszar."
+    },
+    "admin_one_device": {
+      "message": "Nazwę można nadać tylko jednemu urządzeniu naraz."
     }
   },
   "issues": {
@@ -2680,6 +3225,21 @@
         "containers": "Containers",
         "sentinel": "Strażnik",
         "firmware": "Firmware"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Automatyzacje",
+        "script": "Skrypty",
+        "scene": "Sceny",
+        "helpers": "Pomocnicy"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
       }
     }
   }

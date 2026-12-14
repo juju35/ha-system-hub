@@ -1234,6 +1234,524 @@
     "automations_rebuild": {
       "name": "Znova sestavi povezane entitete",
       "description": "Znova prebere entitete, ki jih uporabljajo avtomatizacije, skripti in scene, in prikaže tiste, ki so dovolj dolgo nedosegljive."
+    },
+    "area_create": {
+      "name": "Ustvari območje",
+      "description": "Ustvari območje z nadstropjem, ikono, sliko, vzdevki in oznakami. Vrne njegov area_id.",
+      "fields": {
+        "name": {
+          "name": "Ime",
+          "description": "Novo ime."
+        },
+        "floor_id": {
+          "name": "Nadstropje",
+          "description": "Nadstropje; prazno za nobeno."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, kot je mdi:sofa; prazno za izbris."
+        },
+        "picture": {
+          "name": "Slika",
+          "description": "Naslov slike; prazno za izbris."
+        },
+        "aliases": {
+          "name": "Vzdevki",
+          "description": "Druga imena, ki jih Assist razume."
+        },
+        "labels": {
+          "name": "Oznake",
+          "description": "Nošene oznake (zamenjajo trenutne)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Spremeni območje",
+      "description": "Spremeni ime, nadstropje, ikono, sliko ali oznake območja. Prazno polje vrednost izbriše.",
+      "fields": {
+        "area_id": {
+          "name": "Območje",
+          "description": "Območje; prazno za nobeno."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Novo ime."
+        },
+        "floor_id": {
+          "name": "Nadstropje",
+          "description": "Nadstropje; prazno za nobeno."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, kot je mdi:sofa; prazno za izbris."
+        },
+        "picture": {
+          "name": "Slika",
+          "description": "Naslov slike; prazno za izbris."
+        },
+        "labels": {
+          "name": "Oznake",
+          "description": "Nošene oznake (zamenjajo trenutne)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Izbriši območja",
+      "description": "Izbriše območja. Njihove naprave in entitete ostanejo brez območja.",
+      "fields": {
+        "area_id": {
+          "name": "Območje",
+          "description": "Območje; prazno za nobeno."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Spremeni vzdevke območja",
+      "description": "Zamenja, doda ali odstrani vzdevke območja.",
+      "fields": {
+        "area_id": {
+          "name": "Območje",
+          "description": "Območje; prazno za nobeno."
+        },
+        "set": {
+          "name": "Zamenjaj z",
+          "description": "Vzdevki, ki ostanejo, vsi drugi odstranjeni."
+        },
+        "add": {
+          "name": "Dodaj",
+          "description": "Vzdevki za dodajanje."
+        },
+        "remove": {
+          "name": "Odstrani",
+          "description": "Vzdevki za odstranitev."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Premakni območja v nadstropje",
+      "description": "Postavi območja v nadstropje ali jih odstrani, če nadstropje ni podano.",
+      "fields": {
+        "area_id": {
+          "name": "Območje",
+          "description": "Območje; prazno za nobeno."
+        },
+        "floor_id": {
+          "name": "Nadstropje",
+          "description": "Nadstropje; prazno za nobeno."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Ustvari nadstropje",
+      "description": "Ustvari nadstropje z ravnjo, ikono in vzdevki. Vrne njegov floor_id.",
+      "fields": {
+        "name": {
+          "name": "Ime",
+          "description": "Novo ime."
+        },
+        "level": {
+          "name": "Raven",
+          "description": "Raven nadstropja: 0 za pritličje, negativna pod zemljo."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, kot je mdi:sofa; prazno za izbris."
+        },
+        "aliases": {
+          "name": "Vzdevki",
+          "description": "Druga imena, ki jih Assist razume."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Spremeni nadstropje",
+      "description": "Spremeni ime, raven ali ikono nadstropja.",
+      "fields": {
+        "floor_id": {
+          "name": "Nadstropje",
+          "description": "Nadstropje; prazno za nobeno."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Novo ime."
+        },
+        "level": {
+          "name": "Raven",
+          "description": "Raven nadstropja: 0 za pritličje, negativna pod zemljo."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, kot je mdi:sofa; prazno za izbris."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Izbriši nadstropja",
+      "description": "Izbriše nadstropja. Njihova območja ostanejo brez nadstropja.",
+      "fields": {
+        "floor_id": {
+          "name": "Nadstropje",
+          "description": "Nadstropje; prazno za nobeno."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Spremeni vzdevke nadstropja",
+      "description": "Zamenja, doda ali odstrani vzdevke nadstropja.",
+      "fields": {
+        "floor_id": {
+          "name": "Nadstropje",
+          "description": "Nadstropje; prazno za nobeno."
+        },
+        "set": {
+          "name": "Zamenjaj z",
+          "description": "Vzdevki, ki ostanejo, vsi drugi odstranjeni."
+        },
+        "add": {
+          "name": "Dodaj",
+          "description": "Vzdevki za dodajanje."
+        },
+        "remove": {
+          "name": "Odstrani",
+          "description": "Vzdevki za odstranitev."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Ustvari oznako",
+      "description": "Ustvari oznako z barvo, ikono in opisom. Vrne njen label_id.",
+      "fields": {
+        "name": {
+          "name": "Ime",
+          "description": "Novo ime."
+        },
+        "color": {
+          "name": "Barva",
+          "description": "Ime barve ali šestnajstiška koda."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, kot je mdi:sofa; prazno za izbris."
+        },
+        "description": {
+          "name": "Opis",
+          "description": "Čemu služi oznaka."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Spremeni oznako",
+      "description": "Spremeni ime, barvo, ikono ali opis oznake.",
+      "fields": {
+        "label_id": {
+          "name": "Oznaka",
+          "description": "Oznake."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Novo ime."
+        },
+        "color": {
+          "name": "Barva",
+          "description": "Ime barve ali šestnajstiška koda."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, kot je mdi:sofa; prazno za izbris."
+        },
+        "description": {
+          "name": "Opis",
+          "description": "Čemu služi oznaka."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Izbriši oznake",
+      "description": "Izbriše oznake z vsega, kar jih nosi.",
+      "fields": {
+        "label_id": {
+          "name": "Oznaka",
+          "description": "Oznake."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Dodaj oznake",
+      "description": "Doda oznake entitetam, napravam in območjem.",
+      "fields": {
+        "label_id": {
+          "name": "Oznaka",
+          "description": "Oznake."
+        },
+        "entity_id": {
+          "name": "Entiteta",
+          "description": "Entitete."
+        },
+        "device_id": {
+          "name": "Naprava",
+          "description": "Naprave."
+        },
+        "area_id": {
+          "name": "Območje",
+          "description": "Območje; prazno za nobeno."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Odstrani oznake",
+      "description": "Odstrani oznake z entitet, naprav in območij.",
+      "fields": {
+        "label_id": {
+          "name": "Oznaka",
+          "description": "Oznake."
+        },
+        "entity_id": {
+          "name": "Entiteta",
+          "description": "Entitete."
+        },
+        "device_id": {
+          "name": "Naprava",
+          "description": "Naprave."
+        },
+        "area_id": {
+          "name": "Območje",
+          "description": "Območje; prazno za nobeno."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Ustvari kategorijo",
+      "description": "Ustvari kategorijo avtomatizacij, skriptov, scen ali pomočnikov. Vrne njen category_id.",
+      "fields": {
+        "scope": {
+          "name": "Vrsta",
+          "description": "Kaj kategorija združuje."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Novo ime."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, kot je mdi:sofa; prazno za izbris."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Spremeni kategorijo",
+      "description": "Spremeni ime ali ikono kategorije.",
+      "fields": {
+        "scope": {
+          "name": "Vrsta",
+          "description": "Kaj kategorija združuje."
+        },
+        "category_id": {
+          "name": "Kategorija",
+          "description": "ID kategorije; prazno za nobeno."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Novo ime."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, kot je mdi:sofa; prazno za izbris."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Izbriši kategorijo",
+      "description": "Izbriše kategorijo. Njena vsebina ostane brez kategorije.",
+      "fields": {
+        "scope": {
+          "name": "Vrsta",
+          "description": "Kaj kategorija združuje."
+        },
+        "category_id": {
+          "name": "Kategorija",
+          "description": "ID kategorije; prazno za nobeno."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Uvrsti entitete v kategorijo",
+      "description": "Uvrsti avtomatizacije, skripte, scene ali pomočnike v kategorijo ali jih iz nje vzame, če kategorija ni podana.",
+      "fields": {
+        "scope": {
+          "name": "Vrsta",
+          "description": "Kaj kategorija združuje."
+        },
+        "entity_id": {
+          "name": "Entiteta",
+          "description": "Entitete."
+        },
+        "category_id": {
+          "name": "Kategorija",
+          "description": "ID kategorije; prazno za nobeno."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Spremeni entiteto",
+      "description": "Spremeni ime, ikono, razred, ID, območje ali oznake entitete, ali jo skrije, prikaže, omogoči ali onemogoči. Vrne njen entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteta",
+          "description": "Entitete."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Novo ime."
+        },
+        "icon": {
+          "name": "Ikona",
+          "description": "Ikona, kot je mdi:sofa; prazno za izbris."
+        },
+        "device_class": {
+          "name": "Razred naprave",
+          "description": "Prikazani razred, kot door ali window; prazno za razred integracije."
+        },
+        "new_entity_id": {
+          "name": "Nov ID entitete",
+          "description": "Preimenuje ID: kar uporablja starega, se ne spremeni."
+        },
+        "area_id": {
+          "name": "Območje",
+          "description": "Območje; prazno za nobeno."
+        },
+        "labels": {
+          "name": "Oznake",
+          "description": "Nošene oznake (zamenjajo trenutne)."
+        },
+        "hidden": {
+          "name": "Skrita",
+          "description": "Skrij jo na nadzornih ploščah, ki naštevajo vse."
+        },
+        "enabled": {
+          "name": "Omogočena",
+          "description": "Omogoči ali onemogoči."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Spremeni vzdevke entitet",
+      "description": "Zamenja, doda ali odstrani vzdevke entitet.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteta",
+          "description": "Entitete."
+        },
+        "set": {
+          "name": "Zamenjaj z",
+          "description": "Vzdevki, ki ostanejo, vsi drugi odstranjeni."
+        },
+        "add": {
+          "name": "Dodaj",
+          "description": "Vzdevki za dodajanje."
+        },
+        "remove": {
+          "name": "Odstrani",
+          "description": "Vzdevki za odstranitev."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Izpostavi entitete pomočnikom",
+      "description": "Izpostavi entitete za Assist, Alexa ali Google Assistant ali to preneha.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteta",
+          "description": "Entitete."
+        },
+        "assistants": {
+          "name": "Pomočniki",
+          "description": "Assist, Alexa, Google Assistant; Assist, če je prazno."
+        },
+        "expose": {
+          "name": "Izpostavi",
+          "description": "Izpostavi jih ali prenehaj z izpostavljanjem."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Preberi vnos entitete v registru",
+      "description": "Vrne vnos entitete: integracija, naprava, območje, ime, ikona, razred, oznake, kategorije, vzdevki.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteta",
+          "description": "Entitete."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Spremeni naprave",
+      "description": "Spremeni območje ali oznake naprav, jih omogoči ali onemogoči ali eno preimenuje.",
+      "fields": {
+        "device_id": {
+          "name": "Naprava",
+          "description": "Naprave."
+        },
+        "name": {
+          "name": "Ime",
+          "description": "Novo ime."
+        },
+        "area_id": {
+          "name": "Območje",
+          "description": "Območje; prazno za nobeno."
+        },
+        "labels": {
+          "name": "Oznake",
+          "description": "Nošene oznake (zamenjajo trenutne)."
+        },
+        "enabled": {
+          "name": "Omogočena",
+          "description": "Omogoči ali onemogoči."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Izpiši naprave in entitete",
+      "description": "Vrne naprave in entitete, filtrirane po domeni, integraciji, območju ali oznaki.",
+      "fields": {
+        "domain": {
+          "name": "Domena",
+          "description": "Samo entitete te domene, kot light."
+        },
+        "integration": {
+          "name": "Integracija",
+          "description": "Samo tiste iz te integracije, kot zha."
+        },
+        "area_id": {
+          "name": "Območje",
+          "description": "Območje; prazno za nobeno."
+        },
+        "label_id": {
+          "name": "Oznaka",
+          "description": "Oznake."
+        },
+        "include_disabled": {
+          "name": "Tudi onemogočene",
+          "description": "Vključi onemogočene."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Išči entitete",
+      "description": "Vrne entitete, katerih ID, ime ali vzdevki vsebujejo vsako iskano besedo.",
+      "fields": {
+        "query": {
+          "name": "Besede",
+          "description": "Iskane besede v poljubnem vrstnem redu."
+        },
+        "domain": {
+          "name": "Domena",
+          "description": "Samo entitete te domene, kot light."
+        },
+        "limit": {
+          "name": "Največ",
+          "description": "Največje število entitet v odgovoru."
+        }
+      }
     }
   },
   "common": {
@@ -1419,6 +1937,33 @@
     },
     "unknown_repository": {
       "message": "Neznan repozitorij {repository}. Nastavljeni repozitoriji: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "Območje {id} ne obstaja."
+    },
+    "admin_unknown_floor": {
+      "message": "Nadstropje {id} ne obstaja."
+    },
+    "admin_unknown_label": {
+      "message": "Oznaka {id} ne obstaja."
+    },
+    "admin_unknown_category": {
+      "message": "Kategorija {id} ne obstaja."
+    },
+    "admin_unknown_entity": {
+      "message": "Entiteta {id} ne obstaja."
+    },
+    "admin_unknown_device": {
+      "message": "Naprava {id} ne obstaja."
+    },
+    "admin_refused": {
+      "message": "Home Assistant je zavrnil: {error}"
+    },
+    "admin_no_target": {
+      "message": "Podajte vsaj eno entiteto, napravo ali območje."
+    },
+    "admin_one_device": {
+      "message": "Ime je mogoče dati le eni napravi naenkrat."
     }
   },
   "issues": {
@@ -2680,6 +3225,21 @@
         "containers": "Containers",
         "sentinel": "Stražar",
         "firmware": "Vdelana programska oprema"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Avtomatizacije",
+        "script": "Skripti",
+        "scene": "Scene",
+        "helpers": "Pomočniki"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
       }
     }
   }

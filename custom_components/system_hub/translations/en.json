@@ -1234,6 +1234,524 @@
     "automations_rebuild": {
       "name": "Rebuild linked entities",
       "description": "Read again the entities the automations, scripts and scenes use, and list those unavailable for long enough."
+    },
+    "area_create": {
+      "name": "Create an area",
+      "description": "Create an area, with its floor, icon, picture, aliases and labels. Answers its area_id.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "The new name."
+        },
+        "floor_id": {
+          "name": "Floor",
+          "description": "The floor; empty for none."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "An icon such as mdi:sofa; empty to clear it."
+        },
+        "picture": {
+          "name": "Picture",
+          "description": "The picture's address; empty to clear it."
+        },
+        "aliases": {
+          "name": "Aliases",
+          "description": "Other names Assist understands."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "The labels it carries (replaces those it has)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Change an area",
+      "description": "Change an area's name, floor, icon, picture or labels. A field left empty clears it.",
+      "fields": {
+        "area_id": {
+          "name": "Area",
+          "description": "The area; empty for none."
+        },
+        "name": {
+          "name": "Name",
+          "description": "The new name."
+        },
+        "floor_id": {
+          "name": "Floor",
+          "description": "The floor; empty for none."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "An icon such as mdi:sofa; empty to clear it."
+        },
+        "picture": {
+          "name": "Picture",
+          "description": "The picture's address; empty to clear it."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "The labels it carries (replaces those it has)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Delete areas",
+      "description": "Delete areas. Their devices and entities stay, with no area.",
+      "fields": {
+        "area_id": {
+          "name": "Area",
+          "description": "The area; empty for none."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Change an area's aliases",
+      "description": "Replace, add or remove the aliases of an area.",
+      "fields": {
+        "area_id": {
+          "name": "Area",
+          "description": "The area; empty for none."
+        },
+        "set": {
+          "name": "Replace with",
+          "description": "The aliases to keep, all others removed."
+        },
+        "add": {
+          "name": "Add",
+          "description": "Aliases to add."
+        },
+        "remove": {
+          "name": "Remove",
+          "description": "Aliases to remove."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Move areas to a floor",
+      "description": "Put areas on a floor, or take them off it when no floor is given.",
+      "fields": {
+        "area_id": {
+          "name": "Area",
+          "description": "The area; empty for none."
+        },
+        "floor_id": {
+          "name": "Floor",
+          "description": "The floor; empty for none."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Create a floor",
+      "description": "Create a floor, with its level, icon and aliases. Answers its floor_id.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "The new name."
+        },
+        "level": {
+          "name": "Level",
+          "description": "The floor's level: 0 for the ground floor, below 0 underground."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "An icon such as mdi:sofa; empty to clear it."
+        },
+        "aliases": {
+          "name": "Aliases",
+          "description": "Other names Assist understands."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Change a floor",
+      "description": "Change a floor's name, level or icon.",
+      "fields": {
+        "floor_id": {
+          "name": "Floor",
+          "description": "The floor; empty for none."
+        },
+        "name": {
+          "name": "Name",
+          "description": "The new name."
+        },
+        "level": {
+          "name": "Level",
+          "description": "The floor's level: 0 for the ground floor, below 0 underground."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "An icon such as mdi:sofa; empty to clear it."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Delete floors",
+      "description": "Delete floors. Their areas stay, with no floor.",
+      "fields": {
+        "floor_id": {
+          "name": "Floor",
+          "description": "The floor; empty for none."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Change a floor's aliases",
+      "description": "Replace, add or remove the aliases of a floor.",
+      "fields": {
+        "floor_id": {
+          "name": "Floor",
+          "description": "The floor; empty for none."
+        },
+        "set": {
+          "name": "Replace with",
+          "description": "The aliases to keep, all others removed."
+        },
+        "add": {
+          "name": "Add",
+          "description": "Aliases to add."
+        },
+        "remove": {
+          "name": "Remove",
+          "description": "Aliases to remove."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Create a label",
+      "description": "Create a label, with its color, icon and description. Answers its label_id.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "The new name."
+        },
+        "color": {
+          "name": "Color",
+          "description": "A color name or a hex code."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "An icon such as mdi:sofa; empty to clear it."
+        },
+        "description": {
+          "name": "Description",
+          "description": "What the label is for."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Change a label",
+      "description": "Change a label's name, color, icon or description.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "The labels."
+        },
+        "name": {
+          "name": "Name",
+          "description": "The new name."
+        },
+        "color": {
+          "name": "Color",
+          "description": "A color name or a hex code."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "An icon such as mdi:sofa; empty to clear it."
+        },
+        "description": {
+          "name": "Description",
+          "description": "What the label is for."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Delete labels",
+      "description": "Delete labels, taken off everything that carries them.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "The labels."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Add labels",
+      "description": "Put labels on entities, devices and areas.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "The labels."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "The entities."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The devices."
+        },
+        "area_id": {
+          "name": "Area",
+          "description": "The area; empty for none."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Remove labels",
+      "description": "Take labels off entities, devices and areas.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "The labels."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "The entities."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The devices."
+        },
+        "area_id": {
+          "name": "Area",
+          "description": "The area; empty for none."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Create a category",
+      "description": "Create a category of automations, scripts, scenes or helpers. Answers its category_id.",
+      "fields": {
+        "scope": {
+          "name": "Kind",
+          "description": "What the category groups."
+        },
+        "name": {
+          "name": "Name",
+          "description": "The new name."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "An icon such as mdi:sofa; empty to clear it."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Change a category",
+      "description": "Change a category's name or icon.",
+      "fields": {
+        "scope": {
+          "name": "Kind",
+          "description": "What the category groups."
+        },
+        "category_id": {
+          "name": "Category",
+          "description": "The category's ID; empty for none."
+        },
+        "name": {
+          "name": "Name",
+          "description": "The new name."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "An icon such as mdi:sofa; empty to clear it."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Delete a category",
+      "description": "Delete a category. What was in it stays, with no category.",
+      "fields": {
+        "scope": {
+          "name": "Kind",
+          "description": "What the category groups."
+        },
+        "category_id": {
+          "name": "Category",
+          "description": "The category's ID; empty for none."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Put entities in a category",
+      "description": "Put automations, scripts, scenes or helpers in a category, or take them out when no category is given.",
+      "fields": {
+        "scope": {
+          "name": "Kind",
+          "description": "What the category groups."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "The entities."
+        },
+        "category_id": {
+          "name": "Category",
+          "description": "The category's ID; empty for none."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Change an entity",
+      "description": "Change an entity's name, icon, class, entity ID, area, labels, or hide, show, enable or disable it. Answers its entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "The entities."
+        },
+        "name": {
+          "name": "Name",
+          "description": "The new name."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "An icon such as mdi:sofa; empty to clear it."
+        },
+        "device_class": {
+          "name": "Device class",
+          "description": "The class shown, such as door or window; empty to go back to the integration's."
+        },
+        "new_entity_id": {
+          "name": "New entity ID",
+          "description": "Rename the entity ID: what uses the old one is not changed."
+        },
+        "area_id": {
+          "name": "Area",
+          "description": "The area; empty for none."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "The labels it carries (replaces those it has)."
+        },
+        "hidden": {
+          "name": "Hidden",
+          "description": "Hide it from the dashboards that list everything."
+        },
+        "enabled": {
+          "name": "Enabled",
+          "description": "Turn it on, or disable it."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Change an entity's aliases",
+      "description": "Replace, add or remove the aliases of entities.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "The entities."
+        },
+        "set": {
+          "name": "Replace with",
+          "description": "The aliases to keep, all others removed."
+        },
+        "add": {
+          "name": "Add",
+          "description": "Aliases to add."
+        },
+        "remove": {
+          "name": "Remove",
+          "description": "Aliases to remove."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Expose entities to assistants",
+      "description": "Expose entities to Assist, Alexa or Google Assistant, or stop exposing them.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "The entities."
+        },
+        "assistants": {
+          "name": "Assistants",
+          "description": "Assist, Alexa, Google Assistant; Assist when empty."
+        },
+        "expose": {
+          "name": "Expose",
+          "description": "Expose them, or stop exposing them."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Read an entity's registry entry",
+      "description": "Answers an entity's registry entry: integration, device, area, name, icon, class, labels, categories, aliases.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "The entities."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Change devices",
+      "description": "Change devices' area, labels, enable or disable them, or rename one.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The devices."
+        },
+        "name": {
+          "name": "Name",
+          "description": "The new name."
+        },
+        "area_id": {
+          "name": "Area",
+          "description": "The area; empty for none."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "The labels it carries (replaces those it has)."
+        },
+        "enabled": {
+          "name": "Enabled",
+          "description": "Turn it on, or disable it."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "List devices and entities",
+      "description": "Answers the devices and entities, filtered by domain, integration, area or label.",
+      "fields": {
+        "domain": {
+          "name": "Domain",
+          "description": "Only entities of this domain, such as light."
+        },
+        "integration": {
+          "name": "Integration",
+          "description": "Only those of this integration, such as zha."
+        },
+        "area_id": {
+          "name": "Area",
+          "description": "The area; empty for none."
+        },
+        "label_id": {
+          "name": "Label",
+          "description": "The labels."
+        },
+        "include_disabled": {
+          "name": "Disabled too",
+          "description": "Include those disabled."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Search entities",
+      "description": "Answers the entities whose ID, name or aliases hold every word searched.",
+      "fields": {
+        "query": {
+          "name": "Words",
+          "description": "The words to find, in any order."
+        },
+        "domain": {
+          "name": "Domain",
+          "description": "Only entities of this domain, such as light."
+        },
+        "limit": {
+          "name": "At most",
+          "description": "The most entities answered."
+        }
+      }
     }
   },
   "common": {
@@ -1419,6 +1937,33 @@
     },
     "unknown_repository": {
       "message": "Unknown repository {repository}. Repositories set up: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "The area {id} doesn't exist."
+    },
+    "admin_unknown_floor": {
+      "message": "The floor {id} doesn't exist."
+    },
+    "admin_unknown_label": {
+      "message": "The label {id} doesn't exist."
+    },
+    "admin_unknown_category": {
+      "message": "The category {id} doesn't exist."
+    },
+    "admin_unknown_entity": {
+      "message": "The entity {id} doesn't exist."
+    },
+    "admin_unknown_device": {
+      "message": "The device {id} doesn't exist."
+    },
+    "admin_refused": {
+      "message": "Home Assistant refused: {error}"
+    },
+    "admin_no_target": {
+      "message": "Give at least one entity, device or area."
+    },
+    "admin_one_device": {
+      "message": "A name can be given to one device at a time."
     }
   },
   "issues": {
@@ -2680,6 +3225,21 @@
         "containers": "Containers",
         "sentinel": "Sentinel",
         "firmware": "Firmware"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Automations",
+        "script": "Scripts",
+        "scene": "Scenes",
+        "helpers": "Helpers"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
       }
     }
   }

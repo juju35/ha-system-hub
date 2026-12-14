@@ -1234,6 +1234,524 @@
     "automations_rebuild": {
       "name": "Поново изгради повезане ентитете",
       "description": "Поново чита ентитете које користе аутоматизације, скрипте и сцене и приказује оне који су довољно дуго недоступни."
+    },
+    "area_create": {
+      "name": "Направи област",
+      "description": "Прави област са спратом, иконом, сликом, алијасима и ознакама. Враћа њен area_id.",
+      "fields": {
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "floor_id": {
+          "name": "Спрат",
+          "description": "Спрат; празно за ниједан."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        },
+        "picture": {
+          "name": "Слика",
+          "description": "Адреса слике; празно за брисање."
+        },
+        "aliases": {
+          "name": "Алијаси",
+          "description": "Други називи које Assist разуме."
+        },
+        "labels": {
+          "name": "Ознаке",
+          "description": "Ознаке које носи (замењују тренутне)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Измени област",
+      "description": "Мења назив, спрат, икону, слику или ознаке области. Празно поље брише вредност.",
+      "fields": {
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        },
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "floor_id": {
+          "name": "Спрат",
+          "description": "Спрат; празно за ниједан."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        },
+        "picture": {
+          "name": "Слика",
+          "description": "Адреса слике; празно за брисање."
+        },
+        "labels": {
+          "name": "Ознаке",
+          "description": "Ознаке које носи (замењују тренутне)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Обриши области",
+      "description": "Брише области. Њихови уређаји и ентитети остају без области.",
+      "fields": {
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Измени алијасе области",
+      "description": "Замењује, додаје или уклања алијасе области.",
+      "fields": {
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        },
+        "set": {
+          "name": "Замени са",
+          "description": "Алијаси који остају, сви остали уклоњени."
+        },
+        "add": {
+          "name": "Додај",
+          "description": "Алијаси за додавање."
+        },
+        "remove": {
+          "name": "Уклони",
+          "description": "Алијаси за уклањање."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Премести области на спрат",
+      "description": "Ставља области на спрат или их скида ако спрат није наведен.",
+      "fields": {
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        },
+        "floor_id": {
+          "name": "Спрат",
+          "description": "Спрат; празно за ниједан."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Направи спрат",
+      "description": "Прави спрат са нивоом, иконом и алијасима. Враћа његов floor_id.",
+      "fields": {
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "level": {
+          "name": "Ниво",
+          "description": "Ниво спрата: 0 за приземље, негативан под земљом."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        },
+        "aliases": {
+          "name": "Алијаси",
+          "description": "Други називи које Assist разуме."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Измени спрат",
+      "description": "Мења назив, ниво или икону спрата.",
+      "fields": {
+        "floor_id": {
+          "name": "Спрат",
+          "description": "Спрат; празно за ниједан."
+        },
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "level": {
+          "name": "Ниво",
+          "description": "Ниво спрата: 0 за приземље, негативан под земљом."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Обриши спратове",
+      "description": "Брише спратове. Њихове области остају без спрата.",
+      "fields": {
+        "floor_id": {
+          "name": "Спрат",
+          "description": "Спрат; празно за ниједан."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Измени алијасе спрата",
+      "description": "Замењује, додаје или уклања алијасе спрата.",
+      "fields": {
+        "floor_id": {
+          "name": "Спрат",
+          "description": "Спрат; празно за ниједан."
+        },
+        "set": {
+          "name": "Замени са",
+          "description": "Алијаси који остају, сви остали уклоњени."
+        },
+        "add": {
+          "name": "Додај",
+          "description": "Алијаси за додавање."
+        },
+        "remove": {
+          "name": "Уклони",
+          "description": "Алијаси за уклањање."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Направи ознаку",
+      "description": "Прави ознаку са бојом, иконом и описом. Враћа њен label_id.",
+      "fields": {
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "color": {
+          "name": "Боја",
+          "description": "Назив боје или хексадецимални код."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        },
+        "description": {
+          "name": "Опис",
+          "description": "Чему служи ознака."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Измени ознаку",
+      "description": "Мења назив, боју, икону или опис ознаке.",
+      "fields": {
+        "label_id": {
+          "name": "Ознака",
+          "description": "Ознаке."
+        },
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "color": {
+          "name": "Боја",
+          "description": "Назив боје или хексадецимални код."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        },
+        "description": {
+          "name": "Опис",
+          "description": "Чему служи ознака."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Обриши ознаке",
+      "description": "Брише ознаке са свега што их носи.",
+      "fields": {
+        "label_id": {
+          "name": "Ознака",
+          "description": "Ознаке."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Додај ознаке",
+      "description": "Ставља ознаке на ентитете, уређаје и области.",
+      "fields": {
+        "label_id": {
+          "name": "Ознака",
+          "description": "Ознаке."
+        },
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитети."
+        },
+        "device_id": {
+          "name": "Уређај",
+          "description": "Уређаји."
+        },
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Уклони ознаке",
+      "description": "Скида ознаке са ентитета, уређаја и области.",
+      "fields": {
+        "label_id": {
+          "name": "Ознака",
+          "description": "Ознаке."
+        },
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитети."
+        },
+        "device_id": {
+          "name": "Уређај",
+          "description": "Уређаји."
+        },
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Направи категорију",
+      "description": "Прави категорију аутоматизација, скрипти, сцена или помоћника. Враћа њен category_id.",
+      "fields": {
+        "scope": {
+          "name": "Врста",
+          "description": "Шта категорија групише."
+        },
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Измени категорију",
+      "description": "Мења назив или икону категорије.",
+      "fields": {
+        "scope": {
+          "name": "Врста",
+          "description": "Шта категорија групише."
+        },
+        "category_id": {
+          "name": "Категорија",
+          "description": "ID категорије; празно за ниједну."
+        },
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Обриши категорију",
+      "description": "Брише категорију. Њен садржај остаје без категорије.",
+      "fields": {
+        "scope": {
+          "name": "Врста",
+          "description": "Шта категорија групише."
+        },
+        "category_id": {
+          "name": "Категорија",
+          "description": "ID категорије; празно за ниједну."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Стави ентитете у категорију",
+      "description": "Ставља аутоматизације, скрипте, сцене или помоћнике у категорију, или их вади ако категорија није наведена.",
+      "fields": {
+        "scope": {
+          "name": "Врста",
+          "description": "Шта категорија групише."
+        },
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитети."
+        },
+        "category_id": {
+          "name": "Категорија",
+          "description": "ID категорије; празно за ниједну."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Измени ентитет",
+      "description": "Мења назив, икону, класу, ID, област или ознаке ентитета, или га сакрива, приказује, омогућава или онемогућава. Враћа његов entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитети."
+        },
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "icon": {
+          "name": "Икона",
+          "description": "Икона као mdi:sofa; празно за брисање."
+        },
+        "device_class": {
+          "name": "Класа уређаја",
+          "description": "Приказана класа, као door или window; празно за класу интеграције."
+        },
+        "new_entity_id": {
+          "name": "Нови ID ентитета",
+          "description": "Преименује ID: оно што користи стари се не мења."
+        },
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        },
+        "labels": {
+          "name": "Ознаке",
+          "description": "Ознаке које носи (замењују тренутне)."
+        },
+        "hidden": {
+          "name": "Сакривен",
+          "description": "Сакриј га на контролним таблама које приказују све."
+        },
+        "enabled": {
+          "name": "Омогућен",
+          "description": "Омогући или онемогући."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Измени алијасе ентитета",
+      "description": "Замењује, додаје или уклања алијасе ентитета.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитети."
+        },
+        "set": {
+          "name": "Замени са",
+          "description": "Алијаси који остају, сви остали уклоњени."
+        },
+        "add": {
+          "name": "Додај",
+          "description": "Алијаси за додавање."
+        },
+        "remove": {
+          "name": "Уклони",
+          "description": "Алијаси за уклањање."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Изложи ентитете асистентима",
+      "description": "Излаже ентитете за Assist, Alexa или Google Assistant, или престаје да их излаже.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитети."
+        },
+        "assistants": {
+          "name": "Асистенти",
+          "description": "Assist, Alexa, Google Assistant; Assist ако је празно."
+        },
+        "expose": {
+          "name": "Изложи",
+          "description": "Изложи их или престани да их излажеш."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Прочитај запис ентитета у регистру",
+      "description": "Враћа запис ентитета: интеграција, уређај, област, назив, икона, класа, ознаке, категорије, алијаси.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитети."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Измени уређаје",
+      "description": "Мења област или ознаке уређаја, омогућава их или онемогућава, или преименује један.",
+      "fields": {
+        "device_id": {
+          "name": "Уређај",
+          "description": "Уређаји."
+        },
+        "name": {
+          "name": "Назив",
+          "description": "Нови назив."
+        },
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        },
+        "labels": {
+          "name": "Ознаке",
+          "description": "Ознаке које носи (замењују тренутне)."
+        },
+        "enabled": {
+          "name": "Омогућен",
+          "description": "Омогући или онемогући."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Наведи уређаје и ентитете",
+      "description": "Враћа уређаје и ентитете, филтриране по домену, интеграцији, области или ознаци.",
+      "fields": {
+        "domain": {
+          "name": "Домен",
+          "description": "Само ентитети овог домена, као light."
+        },
+        "integration": {
+          "name": "Интеграција",
+          "description": "Само они из ове интеграције, као zha."
+        },
+        "area_id": {
+          "name": "Област",
+          "description": "Област; празно за ниједну."
+        },
+        "label_id": {
+          "name": "Ознака",
+          "description": "Ознаке."
+        },
+        "include_disabled": {
+          "name": "И онемогућени",
+          "description": "Укључи онемогућене."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Претражи ентитете",
+      "description": "Враћа ентитете чији ID, назив или алијаси садрже сваку тражену реч.",
+      "fields": {
+        "query": {
+          "name": "Речи",
+          "description": "Тражене речи, било којим редом."
+        },
+        "domain": {
+          "name": "Домен",
+          "description": "Само ентитети овог домена, као light."
+        },
+        "limit": {
+          "name": "Највише",
+          "description": "Највећи број ентитета у одговору."
+        }
+      }
     }
   },
   "common": {
@@ -1419,6 +1937,33 @@
     },
     "unknown_repository": {
       "message": "Непознат репозиторијум {repository}. Подешени репозиторијуми: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "Област {id} не постоји."
+    },
+    "admin_unknown_floor": {
+      "message": "Спрат {id} не постоји."
+    },
+    "admin_unknown_label": {
+      "message": "Ознака {id} не постоји."
+    },
+    "admin_unknown_category": {
+      "message": "Категорија {id} не постоји."
+    },
+    "admin_unknown_entity": {
+      "message": "Ентитет {id} не постоји."
+    },
+    "admin_unknown_device": {
+      "message": "Уређај {id} не постоји."
+    },
+    "admin_refused": {
+      "message": "Home Assistant је одбио: {error}"
+    },
+    "admin_no_target": {
+      "message": "Наведите бар један ентитет, уређај или област."
+    },
+    "admin_one_device": {
+      "message": "Назив се може дати само једном уређају одједном."
     }
   },
   "issues": {
@@ -2680,6 +3225,21 @@
         "containers": "Containers",
         "sentinel": "Стражар",
         "firmware": "Фирмвер"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Аутоматизације",
+        "script": "Скрипте",
+        "scene": "Сцене",
+        "helpers": "Помоћници"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
       }
     }
   }

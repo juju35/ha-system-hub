@@ -33,6 +33,7 @@ from homeassistant.helpers.typing import ConfigType
 from . import maintenance as maintenance_module
 from . import report as report_module
 from .admin import admin_only
+from .administration import async_setup_administration
 from .automations.settings import Settings as AutomationSettings
 from .automations.takeover import async_take_over as async_take_over_automations
 from .automations.tracker import AutomationTracker
@@ -465,6 +466,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     )
     async_register_admin_service(hass, DOMAIN, SERVICE_AUTOMATIONS_REBUILD, automations_rebuild)
 
+    async_setup_administration(hass)
     async_setup_git_sync_services(hass, lambda: loaded_git_syncs(hass))
     async_setup_orphans_services(hass, lambda: loaded_orphans(hass))
     return True

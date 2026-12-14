@@ -62,6 +62,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
   - **Silent devices**: Zigbee, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth devices not heard from, weak signals, an interactive map of each network, and the **firmware** of the coordinators and devices
   - **Batteries**: low batteries notified twice a day, replacement forecast, spare batteries to buy
   - **Cleanup**: entities their integration no longer provides and devices left behind, removed or ignored in bulk, and the **broken references** of automations, scripts, scenes and dashboards
+- **Administration actions**: areas, floors, labels, categories, entities and devices created, changed and deleted from an automation, a script or the developer tools (administrators only)
 - **Maintenance mode**: notifications, the Sentinel and the night's purge paused for a while (works, a migration)
 - **Weekly report**: a health summary sent to your phone once a week
 - **Lovelace cards** for the status and every module, served by the integration: nothing else to install
@@ -899,6 +900,71 @@ A tab of the Devices group, nothing to turn on: the home drawn floor by floor, r
 | Plan | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house.png" alt="House tab, plan of the home" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-dark.png" alt="House tab, plan of the home, dark theme" width="400"> |
 | A device picked | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-device.png" alt="House tab, a device's dialog" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-device-dark.png" alt="House tab, a device's dialog, dark theme" width="400"> |
 | List | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-list.png" alt="House tab, list of the devices to watch" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-house-list-dark.png" alt="House tab, list of the devices to watch, dark theme" width="400"> |
+
+## Administration actions
+
+Change Home Assistant itself from an automation, a script or **Developer tools → Actions**. They are always there, whatever the modules turned on, and only administrators can call them (an automation can). A field left out changes nothing; a field given empty clears what can be cleared (an area's floor, an icon). An action that **answers** returns its result with `response_variable`.
+
+### Areas and floors
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.area_create` | Create an area, with its floor, icon, picture, aliases and labels. Answers its area_id. | `name`*, `floor_id`, `icon`, `picture`, `aliases`, `labels` |
+| `system_hub.area_update` | Change an area's name, floor, icon, picture or labels. A field left empty clears it. | `area_id`*, `name`, `floor_id`, `icon`, `picture`, `labels` |
+| `system_hub.area_delete` | Delete areas. Their devices and entities stay, with no area. | `area_id`* |
+| `system_hub.area_aliases` | Replace, add or remove the aliases of an area. | `area_id`*, `set`, `add`, `remove` |
+| `system_hub.area_floor` | Put areas on a floor, or take them off it when no floor is given. | `area_id`*, `floor_id` |
+| `system_hub.floor_create` | Create a floor, with its level, icon and aliases. Answers its floor_id. | `name`*, `level`, `icon`, `aliases` |
+| `system_hub.floor_update` | Change a floor's name, level or icon. | `floor_id`*, `name`, `level`, `icon` |
+| `system_hub.floor_delete` | Delete floors. Their areas stay, with no floor. | `floor_id`* |
+| `system_hub.floor_aliases` | Replace, add or remove the aliases of a floor. | `floor_id`*, `set`, `add`, `remove` |
+
+### Labels and categories
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.label_create` | Create a label, with its color, icon and description. Answers its label_id. | `name`*, `color`, `icon`, `description` |
+| `system_hub.label_update` | Change a label's name, color, icon or description. | `label_id`*, `name`, `color`, `icon`, `description` |
+| `system_hub.label_delete` | Delete labels, taken off everything that carries them. | `label_id`* |
+| `system_hub.label_add` | Put labels on entities, devices and areas. | `label_id`*, `entity_id`, `device_id`, `area_id` |
+| `system_hub.label_remove` | Take labels off entities, devices and areas. | `label_id`*, `entity_id`, `device_id`, `area_id` |
+| `system_hub.category_create` | Create a category of automations, scripts, scenes or helpers. Answers its category_id. | `scope`*, `name`*, `icon` |
+| `system_hub.category_update` | Change a category's name or icon. | `scope`*, `category_id`*, `name`, `icon` |
+| `system_hub.category_delete` | Delete a category. What was in it stays, with no category. | `scope`*, `category_id`* |
+| `system_hub.category_set` | Put automations, scripts, scenes or helpers in a category, or take them out when no category is given. | `scope`*, `entity_id`*, `category_id` |
+
+### Entities and devices
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.entity_update` | Change an entity's name, icon, class, entity ID, area, labels, or hide, show, enable or disable it. Answers its entity_id. | `entity_id`*, `name`, `icon`, `device_class`, `new_entity_id`, `area_id`, `labels`, `hidden`, `enabled` |
+| `system_hub.entity_aliases` | Replace, add or remove the aliases of entities. | `entity_id`*, `set`, `add`, `remove` |
+| `system_hub.entity_expose` | Expose entities to Assist, Alexa or Google Assistant, or stop exposing them. | `entity_id`*, `assistants`, `expose` |
+| `system_hub.entity_get` | Answers an entity's registry entry: integration, device, area, name, icon, class, labels, categories, aliases. | `entity_id`* |
+| `system_hub.device_update` | Change devices' area, labels, enable or disable them, or rename one. | `device_id`*, `name`, `area_id`, `labels`, `enabled` |
+
+### Reading
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.registry_list` | Answers the devices and entities, filtered by domain, integration, area or label. | `domain`, `integration`, `area_id`, `label_id`, `include_disabled` |
+| `system_hub.entity_search` | Answers the entities whose ID, name or aliases hold every word searched. | `query`*, `domain`, `limit` |
+
+`*` required.
+
+```yaml
+# Put the Christmas lights in a label, and every light of the garden in it
+actions:
+  - action: system_hub.label_create
+    data:
+      name: Christmas
+      color: red
+    response_variable: created
+  - action: system_hub.label_add
+    data:
+      label_id: "{{ created.label_id }}"
+      area_id: garden
+```
 
 ## Maintenance mode
 

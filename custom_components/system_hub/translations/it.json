@@ -1234,6 +1234,524 @@
     "automations_rebuild": {
       "name": "Ricostruisci entità collegate",
       "description": "Rilegge le entità usate da automazioni, script e scene ed elenca quelle non disponibili da abbastanza tempo."
+    },
+    "area_create": {
+      "name": "Crea un'area",
+      "description": "Crea un'area con piano, icona, immagine, alias ed etichette. Risponde con il suo area_id.",
+      "fields": {
+        "name": {
+          "name": "Nome",
+          "description": "Il nuovo nome."
+        },
+        "floor_id": {
+          "name": "Piano",
+          "description": "Il piano; vuoto per nessuno."
+        },
+        "icon": {
+          "name": "Icona",
+          "description": "Un'icona come mdi:sofa; vuoto per cancellarla."
+        },
+        "picture": {
+          "name": "Immagine",
+          "description": "L'indirizzo dell'immagine; vuoto per cancellarla."
+        },
+        "aliases": {
+          "name": "Alias",
+          "description": "Altri nomi compresi da Assist."
+        },
+        "labels": {
+          "name": "Etichette",
+          "description": "Le etichette portate (sostituiscono quelle attuali)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Modifica un'area",
+      "description": "Modifica nome, piano, icona, immagine o etichette di un'area. Un campo vuoto lo cancella.",
+      "fields": {
+        "area_id": {
+          "name": "Area",
+          "description": "L'area; vuoto per nessuna."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Il nuovo nome."
+        },
+        "floor_id": {
+          "name": "Piano",
+          "description": "Il piano; vuoto per nessuno."
+        },
+        "icon": {
+          "name": "Icona",
+          "description": "Un'icona come mdi:sofa; vuoto per cancellarla."
+        },
+        "picture": {
+          "name": "Immagine",
+          "description": "L'indirizzo dell'immagine; vuoto per cancellarla."
+        },
+        "labels": {
+          "name": "Etichette",
+          "description": "Le etichette portate (sostituiscono quelle attuali)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Elimina aree",
+      "description": "Elimina aree. I loro dispositivi ed entità restano, senza area.",
+      "fields": {
+        "area_id": {
+          "name": "Area",
+          "description": "L'area; vuoto per nessuna."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Modifica gli alias di un'area",
+      "description": "Sostituisce, aggiunge o rimuove gli alias di un'area.",
+      "fields": {
+        "area_id": {
+          "name": "Area",
+          "description": "L'area; vuoto per nessuna."
+        },
+        "set": {
+          "name": "Sostituisci con",
+          "description": "Gli alias da tenere, tutti gli altri rimossi."
+        },
+        "add": {
+          "name": "Aggiungi",
+          "description": "Alias da aggiungere."
+        },
+        "remove": {
+          "name": "Rimuovi",
+          "description": "Alias da rimuovere."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Sposta aree su un piano",
+      "description": "Mette aree su un piano, o le toglie se non è indicato un piano.",
+      "fields": {
+        "area_id": {
+          "name": "Area",
+          "description": "L'area; vuoto per nessuna."
+        },
+        "floor_id": {
+          "name": "Piano",
+          "description": "Il piano; vuoto per nessuno."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Crea un piano",
+      "description": "Crea un piano con livello, icona e alias. Risponde con il suo floor_id.",
+      "fields": {
+        "name": {
+          "name": "Nome",
+          "description": "Il nuovo nome."
+        },
+        "level": {
+          "name": "Livello",
+          "description": "Il livello del piano: 0 per il piano terra, negativo sotto terra."
+        },
+        "icon": {
+          "name": "Icona",
+          "description": "Un'icona come mdi:sofa; vuoto per cancellarla."
+        },
+        "aliases": {
+          "name": "Alias",
+          "description": "Altri nomi compresi da Assist."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Modifica un piano",
+      "description": "Modifica nome, livello o icona di un piano.",
+      "fields": {
+        "floor_id": {
+          "name": "Piano",
+          "description": "Il piano; vuoto per nessuno."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Il nuovo nome."
+        },
+        "level": {
+          "name": "Livello",
+          "description": "Il livello del piano: 0 per il piano terra, negativo sotto terra."
+        },
+        "icon": {
+          "name": "Icona",
+          "description": "Un'icona come mdi:sofa; vuoto per cancellarla."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Elimina piani",
+      "description": "Elimina piani. Le loro aree restano, senza piano.",
+      "fields": {
+        "floor_id": {
+          "name": "Piano",
+          "description": "Il piano; vuoto per nessuno."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Modifica gli alias di un piano",
+      "description": "Sostituisce, aggiunge o rimuove gli alias di un piano.",
+      "fields": {
+        "floor_id": {
+          "name": "Piano",
+          "description": "Il piano; vuoto per nessuno."
+        },
+        "set": {
+          "name": "Sostituisci con",
+          "description": "Gli alias da tenere, tutti gli altri rimossi."
+        },
+        "add": {
+          "name": "Aggiungi",
+          "description": "Alias da aggiungere."
+        },
+        "remove": {
+          "name": "Rimuovi",
+          "description": "Alias da rimuovere."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Crea un'etichetta",
+      "description": "Crea un'etichetta con colore, icona e descrizione. Risponde con il suo label_id.",
+      "fields": {
+        "name": {
+          "name": "Nome",
+          "description": "Il nuovo nome."
+        },
+        "color": {
+          "name": "Colore",
+          "description": "Un nome di colore o un codice esadecimale."
+        },
+        "icon": {
+          "name": "Icona",
+          "description": "Un'icona come mdi:sofa; vuoto per cancellarla."
+        },
+        "description": {
+          "name": "Descrizione",
+          "description": "A cosa serve l'etichetta."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Modifica un'etichetta",
+      "description": "Modifica nome, colore, icona o descrizione di un'etichetta.",
+      "fields": {
+        "label_id": {
+          "name": "Etichetta",
+          "description": "Le etichette."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Il nuovo nome."
+        },
+        "color": {
+          "name": "Colore",
+          "description": "Un nome di colore o un codice esadecimale."
+        },
+        "icon": {
+          "name": "Icona",
+          "description": "Un'icona come mdi:sofa; vuoto per cancellarla."
+        },
+        "description": {
+          "name": "Descrizione",
+          "description": "A cosa serve l'etichetta."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Elimina etichette",
+      "description": "Elimina etichette, tolte da tutto ciò che le porta.",
+      "fields": {
+        "label_id": {
+          "name": "Etichetta",
+          "description": "Le etichette."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Aggiungi etichette",
+      "description": "Mette etichette su entità, dispositivi e aree.",
+      "fields": {
+        "label_id": {
+          "name": "Etichetta",
+          "description": "Le etichette."
+        },
+        "entity_id": {
+          "name": "Entità",
+          "description": "Le entità."
+        },
+        "device_id": {
+          "name": "Dispositivo",
+          "description": "I dispositivi."
+        },
+        "area_id": {
+          "name": "Area",
+          "description": "L'area; vuoto per nessuna."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Rimuovi etichette",
+      "description": "Toglie etichette da entità, dispositivi e aree.",
+      "fields": {
+        "label_id": {
+          "name": "Etichetta",
+          "description": "Le etichette."
+        },
+        "entity_id": {
+          "name": "Entità",
+          "description": "Le entità."
+        },
+        "device_id": {
+          "name": "Dispositivo",
+          "description": "I dispositivi."
+        },
+        "area_id": {
+          "name": "Area",
+          "description": "L'area; vuoto per nessuna."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Crea una categoria",
+      "description": "Crea una categoria di automazioni, script, scene o aiutanti. Risponde con il suo category_id.",
+      "fields": {
+        "scope": {
+          "name": "Tipo",
+          "description": "Cosa raggruppa la categoria."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Il nuovo nome."
+        },
+        "icon": {
+          "name": "Icona",
+          "description": "Un'icona come mdi:sofa; vuoto per cancellarla."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Modifica una categoria",
+      "description": "Modifica nome o icona di una categoria.",
+      "fields": {
+        "scope": {
+          "name": "Tipo",
+          "description": "Cosa raggruppa la categoria."
+        },
+        "category_id": {
+          "name": "Categoria",
+          "description": "L'ID della categoria; vuoto per nessuna."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Il nuovo nome."
+        },
+        "icon": {
+          "name": "Icona",
+          "description": "Un'icona come mdi:sofa; vuoto per cancellarla."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Elimina una categoria",
+      "description": "Elimina una categoria. Ciò che conteneva resta, senza categoria.",
+      "fields": {
+        "scope": {
+          "name": "Tipo",
+          "description": "Cosa raggruppa la categoria."
+        },
+        "category_id": {
+          "name": "Categoria",
+          "description": "L'ID della categoria; vuoto per nessuna."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Metti entità in una categoria",
+      "description": "Mette automazioni, script, scene o aiutanti in una categoria, o li toglie se non è indicata una categoria.",
+      "fields": {
+        "scope": {
+          "name": "Tipo",
+          "description": "Cosa raggruppa la categoria."
+        },
+        "entity_id": {
+          "name": "Entità",
+          "description": "Le entità."
+        },
+        "category_id": {
+          "name": "Categoria",
+          "description": "L'ID della categoria; vuoto per nessuna."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Modifica un'entità",
+      "description": "Modifica nome, icona, classe, ID, area o etichette di un'entità, o la nasconde, mostra, abilita o disabilita. Risponde con il suo entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Entità",
+          "description": "Le entità."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Il nuovo nome."
+        },
+        "icon": {
+          "name": "Icona",
+          "description": "Un'icona come mdi:sofa; vuoto per cancellarla."
+        },
+        "device_class": {
+          "name": "Classe del dispositivo",
+          "description": "La classe mostrata, come door o window; vuoto per tornare a quella dell'integrazione."
+        },
+        "new_entity_id": {
+          "name": "Nuovo ID entità",
+          "description": "Rinomina l'ID: ciò che usa il vecchio non viene modificato."
+        },
+        "area_id": {
+          "name": "Area",
+          "description": "L'area; vuoto per nessuna."
+        },
+        "labels": {
+          "name": "Etichette",
+          "description": "Le etichette portate (sostituiscono quelle attuali)."
+        },
+        "hidden": {
+          "name": "Nascosta",
+          "description": "Nasconderla dalle plance che elencano tutto."
+        },
+        "enabled": {
+          "name": "Abilitata",
+          "description": "Abilitarla o disabilitarla."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Modifica gli alias di entità",
+      "description": "Sostituisce, aggiunge o rimuove gli alias di entità.",
+      "fields": {
+        "entity_id": {
+          "name": "Entità",
+          "description": "Le entità."
+        },
+        "set": {
+          "name": "Sostituisci con",
+          "description": "Gli alias da tenere, tutti gli altri rimossi."
+        },
+        "add": {
+          "name": "Aggiungi",
+          "description": "Alias da aggiungere."
+        },
+        "remove": {
+          "name": "Rimuovi",
+          "description": "Alias da rimuovere."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Esponi entità agli assistenti",
+      "description": "Espone entità ad Assist, Alexa o Google Assistant, o smette di esporle.",
+      "fields": {
+        "entity_id": {
+          "name": "Entità",
+          "description": "Le entità."
+        },
+        "assistants": {
+          "name": "Assistenti",
+          "description": "Assist, Alexa, Google Assistant; Assist se vuoto."
+        },
+        "expose": {
+          "name": "Esponi",
+          "description": "Esporle o smettere di esporle."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Leggi la voce di registro di un'entità",
+      "description": "Risponde con la voce di registro di un'entità: integrazione, dispositivo, area, nome, icona, classe, etichette, categorie, alias.",
+      "fields": {
+        "entity_id": {
+          "name": "Entità",
+          "description": "Le entità."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Modifica dispositivi",
+      "description": "Modifica area o etichette di dispositivi, li abilita o disabilita, o ne rinomina uno.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivo",
+          "description": "I dispositivi."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Il nuovo nome."
+        },
+        "area_id": {
+          "name": "Area",
+          "description": "L'area; vuoto per nessuna."
+        },
+        "labels": {
+          "name": "Etichette",
+          "description": "Le etichette portate (sostituiscono quelle attuali)."
+        },
+        "enabled": {
+          "name": "Abilitata",
+          "description": "Abilitarla o disabilitarla."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Elenca dispositivi ed entità",
+      "description": "Risponde con dispositivi ed entità, filtrati per dominio, integrazione, area o etichetta.",
+      "fields": {
+        "domain": {
+          "name": "Dominio",
+          "description": "Solo le entità di questo dominio, come light."
+        },
+        "integration": {
+          "name": "Integrazione",
+          "description": "Solo quelle di questa integrazione, come zha."
+        },
+        "area_id": {
+          "name": "Area",
+          "description": "L'area; vuoto per nessuna."
+        },
+        "label_id": {
+          "name": "Etichetta",
+          "description": "Le etichette."
+        },
+        "include_disabled": {
+          "name": "Anche disabilitati",
+          "description": "Includere quelli disabilitati."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Cerca entità",
+      "description": "Risponde con le entità il cui ID, nome o alias contengono ogni parola cercata.",
+      "fields": {
+        "query": {
+          "name": "Parole",
+          "description": "Le parole da trovare, in qualsiasi ordine."
+        },
+        "domain": {
+          "name": "Dominio",
+          "description": "Solo le entità di questo dominio, come light."
+        },
+        "limit": {
+          "name": "Al massimo",
+          "description": "Il numero massimo di entità nella risposta."
+        }
+      }
     }
   },
   "common": {
@@ -1419,6 +1937,33 @@
     },
     "unknown_repository": {
       "message": "Repository sconosciuto {repository}. Repository configurati: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "L'area {id} non esiste."
+    },
+    "admin_unknown_floor": {
+      "message": "Il piano {id} non esiste."
+    },
+    "admin_unknown_label": {
+      "message": "L'etichetta {id} non esiste."
+    },
+    "admin_unknown_category": {
+      "message": "La categoria {id} non esiste."
+    },
+    "admin_unknown_entity": {
+      "message": "L'entità {id} non esiste."
+    },
+    "admin_unknown_device": {
+      "message": "Il dispositivo {id} non esiste."
+    },
+    "admin_refused": {
+      "message": "Home Assistant ha rifiutato: {error}"
+    },
+    "admin_no_target": {
+      "message": "Indica almeno un'entità, un dispositivo o un'area."
+    },
+    "admin_one_device": {
+      "message": "Un nome può essere dato a un solo dispositivo alla volta."
     }
   },
   "issues": {
@@ -2680,6 +3225,21 @@
         "containers": "Containers",
         "sentinel": "Sentinella",
         "firmware": "Firmware"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Automazioni",
+        "script": "Script",
+        "scene": "Scene",
+        "helpers": "Aiutanti"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
       }
     }
   }

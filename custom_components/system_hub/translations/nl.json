@@ -1234,6 +1234,524 @@
     "automations_rebuild": {
       "name": "Gekoppelde entiteiten opnieuw opbouwen",
       "description": "Leest opnieuw de entiteiten die automatiseringen, scripts en scènes gebruiken, en vermeldt die lang genoeg onbeschikbaar zijn."
+    },
+    "area_create": {
+      "name": "Ruimte maken",
+      "description": "Maakt een ruimte met verdieping, pictogram, afbeelding, aliassen en labels. Antwoordt met de area_id.",
+      "fields": {
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "floor_id": {
+          "name": "Verdieping",
+          "description": "De verdieping; leeg voor geen."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        },
+        "picture": {
+          "name": "Afbeelding",
+          "description": "Het adres van de afbeelding; leeg om te wissen."
+        },
+        "aliases": {
+          "name": "Aliassen",
+          "description": "Andere namen die Assist begrijpt."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "De labels die het draagt (vervangen de huidige)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Ruimte wijzigen",
+      "description": "Wijzigt naam, verdieping, pictogram, afbeelding of labels van een ruimte. Een leeg veld wist de waarde.",
+      "fields": {
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "floor_id": {
+          "name": "Verdieping",
+          "description": "De verdieping; leeg voor geen."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        },
+        "picture": {
+          "name": "Afbeelding",
+          "description": "Het adres van de afbeelding; leeg om te wissen."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "De labels die het draagt (vervangen de huidige)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Ruimten verwijderen",
+      "description": "Verwijdert ruimten. Hun apparaten en entiteiten blijven, zonder ruimte.",
+      "fields": {
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Aliassen van een ruimte wijzigen",
+      "description": "Vervangt, voegt toe of verwijdert de aliassen van een ruimte.",
+      "fields": {
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        },
+        "set": {
+          "name": "Vervangen door",
+          "description": "De aliassen om te houden, alle andere weg."
+        },
+        "add": {
+          "name": "Toevoegen",
+          "description": "Toe te voegen aliassen."
+        },
+        "remove": {
+          "name": "Weghalen",
+          "description": "Weg te halen aliassen."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Ruimten naar een verdieping verplaatsen",
+      "description": "Zet ruimten op een verdieping, of haalt ze eraf als er geen verdieping is opgegeven.",
+      "fields": {
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        },
+        "floor_id": {
+          "name": "Verdieping",
+          "description": "De verdieping; leeg voor geen."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Verdieping maken",
+      "description": "Maakt een verdieping met niveau, pictogram en aliassen. Antwoordt met de floor_id.",
+      "fields": {
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "level": {
+          "name": "Niveau",
+          "description": "Het niveau van de verdieping: 0 voor de begane grond, negatief ondergronds."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        },
+        "aliases": {
+          "name": "Aliassen",
+          "description": "Andere namen die Assist begrijpt."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Verdieping wijzigen",
+      "description": "Wijzigt naam, niveau of pictogram van een verdieping.",
+      "fields": {
+        "floor_id": {
+          "name": "Verdieping",
+          "description": "De verdieping; leeg voor geen."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "level": {
+          "name": "Niveau",
+          "description": "Het niveau van de verdieping: 0 voor de begane grond, negatief ondergronds."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Verdiepingen verwijderen",
+      "description": "Verwijdert verdiepingen. Hun ruimten blijven, zonder verdieping.",
+      "fields": {
+        "floor_id": {
+          "name": "Verdieping",
+          "description": "De verdieping; leeg voor geen."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Aliassen van een verdieping wijzigen",
+      "description": "Vervangt, voegt toe of verwijdert de aliassen van een verdieping.",
+      "fields": {
+        "floor_id": {
+          "name": "Verdieping",
+          "description": "De verdieping; leeg voor geen."
+        },
+        "set": {
+          "name": "Vervangen door",
+          "description": "De aliassen om te houden, alle andere weg."
+        },
+        "add": {
+          "name": "Toevoegen",
+          "description": "Toe te voegen aliassen."
+        },
+        "remove": {
+          "name": "Weghalen",
+          "description": "Weg te halen aliassen."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Label maken",
+      "description": "Maakt een label met kleur, pictogram en beschrijving. Antwoordt met de label_id.",
+      "fields": {
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "color": {
+          "name": "Kleur",
+          "description": "Een kleurnaam of een hexcode."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        },
+        "description": {
+          "name": "Beschrijving",
+          "description": "Waarvoor het label dient."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Label wijzigen",
+      "description": "Wijzigt naam, kleur, pictogram of beschrijving van een label.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "De labels."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "color": {
+          "name": "Kleur",
+          "description": "Een kleurnaam of een hexcode."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        },
+        "description": {
+          "name": "Beschrijving",
+          "description": "Waarvoor het label dient."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Labels verwijderen",
+      "description": "Verwijdert labels, overal weggehaald.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "De labels."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Labels toevoegen",
+      "description": "Zet labels op entiteiten, apparaten en ruimten.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "De labels."
+        },
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteiten."
+        },
+        "device_id": {
+          "name": "Apparaat",
+          "description": "De apparaten."
+        },
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Labels weghalen",
+      "description": "Haalt labels weg van entiteiten, apparaten en ruimten.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "De labels."
+        },
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteiten."
+        },
+        "device_id": {
+          "name": "Apparaat",
+          "description": "De apparaten."
+        },
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Categorie maken",
+      "description": "Maakt een categorie van automatiseringen, scripts, scènes of helpers. Antwoordt met de category_id.",
+      "fields": {
+        "scope": {
+          "name": "Soort",
+          "description": "Wat de categorie groepeert."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Categorie wijzigen",
+      "description": "Wijzigt naam of pictogram van een categorie.",
+      "fields": {
+        "scope": {
+          "name": "Soort",
+          "description": "Wat de categorie groepeert."
+        },
+        "category_id": {
+          "name": "Categorie",
+          "description": "De ID van de categorie; leeg voor geen."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Categorie verwijderen",
+      "description": "Verwijdert een categorie. De inhoud blijft, zonder categorie.",
+      "fields": {
+        "scope": {
+          "name": "Soort",
+          "description": "Wat de categorie groepeert."
+        },
+        "category_id": {
+          "name": "Categorie",
+          "description": "De ID van de categorie; leeg voor geen."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Entiteiten in een categorie plaatsen",
+      "description": "Plaatst automatiseringen, scripts, scènes of helpers in een categorie, of haalt ze eruit als er geen categorie is opgegeven.",
+      "fields": {
+        "scope": {
+          "name": "Soort",
+          "description": "Wat de categorie groepeert."
+        },
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteiten."
+        },
+        "category_id": {
+          "name": "Categorie",
+          "description": "De ID van de categorie; leeg voor geen."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Entiteit wijzigen",
+      "description": "Wijzigt naam, pictogram, klasse, entiteit-ID, ruimte of labels van een entiteit, of verbergt, toont, activeert of deactiveert haar. Antwoordt met de entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteiten."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Een pictogram zoals mdi:sofa; leeg om te wissen."
+        },
+        "device_class": {
+          "name": "Apparaatklasse",
+          "description": "De getoonde klasse, zoals door of window; leeg voor die van de integratie."
+        },
+        "new_entity_id": {
+          "name": "Nieuwe entiteit-ID",
+          "description": "Hernoemt de ID: wat de oude gebruikt, wordt niet gewijzigd."
+        },
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "De labels die het draagt (vervangen de huidige)."
+        },
+        "hidden": {
+          "name": "Verborgen",
+          "description": "Verbergen in dashboards die alles tonen."
+        },
+        "enabled": {
+          "name": "Geactiveerd",
+          "description": "Activeren of deactiveren."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Aliassen van entiteiten wijzigen",
+      "description": "Vervangt, voegt toe of verwijdert de aliassen van entiteiten.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteiten."
+        },
+        "set": {
+          "name": "Vervangen door",
+          "description": "De aliassen om te houden, alle andere weg."
+        },
+        "add": {
+          "name": "Toevoegen",
+          "description": "Toe te voegen aliassen."
+        },
+        "remove": {
+          "name": "Weghalen",
+          "description": "Weg te halen aliassen."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Entiteiten aan assistenten tonen",
+      "description": "Stelt entiteiten beschikbaar aan Assist, Alexa of Google Assistant, of stopt ermee.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteiten."
+        },
+        "assistants": {
+          "name": "Assistenten",
+          "description": "Assist, Alexa, Google Assistant; Assist als leeg."
+        },
+        "expose": {
+          "name": "Beschikbaar stellen",
+          "description": "Beschikbaar stellen of ermee stoppen."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Registervermelding van een entiteit lezen",
+      "description": "Antwoordt met de registervermelding van een entiteit: integratie, apparaat, ruimte, naam, pictogram, klasse, labels, categorieën, aliassen.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteiten."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Apparaten wijzigen",
+      "description": "Wijzigt ruimte of labels van apparaten, activeert of deactiveert ze, of hernoemt er één.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat",
+          "description": "De apparaten."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "De nieuwe naam."
+        },
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "De labels die het draagt (vervangen de huidige)."
+        },
+        "enabled": {
+          "name": "Geactiveerd",
+          "description": "Activeren of deactiveren."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Apparaten en entiteiten tonen",
+      "description": "Antwoordt met apparaten en entiteiten, gefilterd op domein, integratie, ruimte of label.",
+      "fields": {
+        "domain": {
+          "name": "Domein",
+          "description": "Alleen entiteiten van dit domein, zoals light."
+        },
+        "integration": {
+          "name": "Integratie",
+          "description": "Alleen die van deze integratie, zoals zha."
+        },
+        "area_id": {
+          "name": "Ruimte",
+          "description": "De ruimte; leeg voor geen."
+        },
+        "label_id": {
+          "name": "Label",
+          "description": "De labels."
+        },
+        "include_disabled": {
+          "name": "Ook gedeactiveerde",
+          "description": "Gedeactiveerde meenemen."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Entiteiten zoeken",
+      "description": "Antwoordt met de entiteiten waarvan ID, naam of aliassen elk gezocht woord bevatten.",
+      "fields": {
+        "query": {
+          "name": "Woorden",
+          "description": "De te vinden woorden, in willekeurige volgorde."
+        },
+        "domain": {
+          "name": "Domein",
+          "description": "Alleen entiteiten van dit domein, zoals light."
+        },
+        "limit": {
+          "name": "Hoogstens",
+          "description": "Het maximum aantal entiteiten in het antwoord."
+        }
+      }
     }
   },
   "common": {
@@ -1419,6 +1937,33 @@
     },
     "unknown_repository": {
       "message": "Onbekende repository {repository}. Ingestelde repository's: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "De ruimte {id} bestaat niet."
+    },
+    "admin_unknown_floor": {
+      "message": "De verdieping {id} bestaat niet."
+    },
+    "admin_unknown_label": {
+      "message": "Het label {id} bestaat niet."
+    },
+    "admin_unknown_category": {
+      "message": "De categorie {id} bestaat niet."
+    },
+    "admin_unknown_entity": {
+      "message": "De entiteit {id} bestaat niet."
+    },
+    "admin_unknown_device": {
+      "message": "Het apparaat {id} bestaat niet."
+    },
+    "admin_refused": {
+      "message": "Home Assistant weigerde: {error}"
+    },
+    "admin_no_target": {
+      "message": "Geef minstens één entiteit, apparaat of ruimte op."
+    },
+    "admin_one_device": {
+      "message": "Een naam kan maar aan één apparaat tegelijk worden gegeven."
     }
   },
   "issues": {
@@ -2680,6 +3225,21 @@
         "containers": "Containers",
         "sentinel": "Wachter",
         "firmware": "Firmware"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Automatiseringen",
+        "script": "Scripts",
+        "scene": "Scènes",
+        "helpers": "Helpers"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
       }
     }
   }

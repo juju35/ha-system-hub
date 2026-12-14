@@ -1234,6 +1234,524 @@
     "automations_rebuild": {
       "name": "Reconstruiește entitățile legate",
       "description": "Recitește entitățile folosite de automatizări, scripturi și scene și le listează pe cele indisponibile de suficient timp."
+    },
+    "area_create": {
+      "name": "Creează o zonă",
+      "description": "Creează o zonă cu etaj, pictogramă, imagine, aliasuri și etichete. Răspunde cu area_id.",
+      "fields": {
+        "name": {
+          "name": "Nume",
+          "description": "Noul nume."
+        },
+        "floor_id": {
+          "name": "Etaj",
+          "description": "Etajul; gol pentru niciunul."
+        },
+        "icon": {
+          "name": "Pictogramă",
+          "description": "O pictogramă precum mdi:sofa; gol pentru a o șterge."
+        },
+        "picture": {
+          "name": "Imagine",
+          "description": "Adresa imaginii; gol pentru a o șterge."
+        },
+        "aliases": {
+          "name": "Aliasuri",
+          "description": "Alte nume înțelese de Assist."
+        },
+        "labels": {
+          "name": "Etichete",
+          "description": "Etichetele purtate (le înlocuiesc pe cele actuale)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Modifică o zonă",
+      "description": "Modifică numele, etajul, pictograma, imaginea sau etichetele unei zone. Un câmp gol îl șterge.",
+      "fields": {
+        "area_id": {
+          "name": "Zonă",
+          "description": "Zona; gol pentru niciuna."
+        },
+        "name": {
+          "name": "Nume",
+          "description": "Noul nume."
+        },
+        "floor_id": {
+          "name": "Etaj",
+          "description": "Etajul; gol pentru niciunul."
+        },
+        "icon": {
+          "name": "Pictogramă",
+          "description": "O pictogramă precum mdi:sofa; gol pentru a o șterge."
+        },
+        "picture": {
+          "name": "Imagine",
+          "description": "Adresa imaginii; gol pentru a o șterge."
+        },
+        "labels": {
+          "name": "Etichete",
+          "description": "Etichetele purtate (le înlocuiesc pe cele actuale)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Șterge zone",
+      "description": "Șterge zone. Dispozitivele și entitățile lor rămân fără zonă.",
+      "fields": {
+        "area_id": {
+          "name": "Zonă",
+          "description": "Zona; gol pentru niciuna."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Modifică aliasurile unei zone",
+      "description": "Înlocuiește, adaugă sau elimină aliasurile unei zone.",
+      "fields": {
+        "area_id": {
+          "name": "Zonă",
+          "description": "Zona; gol pentru niciuna."
+        },
+        "set": {
+          "name": "Înlocuiește cu",
+          "description": "Aliasurile de păstrat, toate celelalte eliminate."
+        },
+        "add": {
+          "name": "Adaugă",
+          "description": "Aliasuri de adăugat."
+        },
+        "remove": {
+          "name": "Elimină",
+          "description": "Aliasuri de eliminat."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Mută zone pe un etaj",
+      "description": "Pune zone pe un etaj sau le scoate dacă nu e dat niciun etaj.",
+      "fields": {
+        "area_id": {
+          "name": "Zonă",
+          "description": "Zona; gol pentru niciuna."
+        },
+        "floor_id": {
+          "name": "Etaj",
+          "description": "Etajul; gol pentru niciunul."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Creează un etaj",
+      "description": "Creează un etaj cu nivel, pictogramă și aliasuri. Răspunde cu floor_id.",
+      "fields": {
+        "name": {
+          "name": "Nume",
+          "description": "Noul nume."
+        },
+        "level": {
+          "name": "Nivel",
+          "description": "Nivelul etajului: 0 pentru parter, negativ la subsol."
+        },
+        "icon": {
+          "name": "Pictogramă",
+          "description": "O pictogramă precum mdi:sofa; gol pentru a o șterge."
+        },
+        "aliases": {
+          "name": "Aliasuri",
+          "description": "Alte nume înțelese de Assist."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Modifică un etaj",
+      "description": "Modifică numele, nivelul sau pictograma unui etaj.",
+      "fields": {
+        "floor_id": {
+          "name": "Etaj",
+          "description": "Etajul; gol pentru niciunul."
+        },
+        "name": {
+          "name": "Nume",
+          "description": "Noul nume."
+        },
+        "level": {
+          "name": "Nivel",
+          "description": "Nivelul etajului: 0 pentru parter, negativ la subsol."
+        },
+        "icon": {
+          "name": "Pictogramă",
+          "description": "O pictogramă precum mdi:sofa; gol pentru a o șterge."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Șterge etaje",
+      "description": "Șterge etaje. Zonele lor rămân fără etaj.",
+      "fields": {
+        "floor_id": {
+          "name": "Etaj",
+          "description": "Etajul; gol pentru niciunul."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Modifică aliasurile unui etaj",
+      "description": "Înlocuiește, adaugă sau elimină aliasurile unui etaj.",
+      "fields": {
+        "floor_id": {
+          "name": "Etaj",
+          "description": "Etajul; gol pentru niciunul."
+        },
+        "set": {
+          "name": "Înlocuiește cu",
+          "description": "Aliasurile de păstrat, toate celelalte eliminate."
+        },
+        "add": {
+          "name": "Adaugă",
+          "description": "Aliasuri de adăugat."
+        },
+        "remove": {
+          "name": "Elimină",
+          "description": "Aliasuri de eliminat."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Creează o etichetă",
+      "description": "Creează o etichetă cu culoare, pictogramă și descriere. Răspunde cu label_id.",
+      "fields": {
+        "name": {
+          "name": "Nume",
+          "description": "Noul nume."
+        },
+        "color": {
+          "name": "Culoare",
+          "description": "Un nume de culoare sau un cod hexazecimal."
+        },
+        "icon": {
+          "name": "Pictogramă",
+          "description": "O pictogramă precum mdi:sofa; gol pentru a o șterge."
+        },
+        "description": {
+          "name": "Descriere",
+          "description": "La ce folosește eticheta."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Modifică o etichetă",
+      "description": "Modifică numele, culoarea, pictograma sau descrierea unei etichete.",
+      "fields": {
+        "label_id": {
+          "name": "Etichetă",
+          "description": "Etichetele."
+        },
+        "name": {
+          "name": "Nume",
+          "description": "Noul nume."
+        },
+        "color": {
+          "name": "Culoare",
+          "description": "Un nume de culoare sau un cod hexazecimal."
+        },
+        "icon": {
+          "name": "Pictogramă",
+          "description": "O pictogramă precum mdi:sofa; gol pentru a o șterge."
+        },
+        "description": {
+          "name": "Descriere",
+          "description": "La ce folosește eticheta."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Șterge etichete",
+      "description": "Șterge etichete, scoase de pe tot ce le poartă.",
+      "fields": {
+        "label_id": {
+          "name": "Etichetă",
+          "description": "Etichetele."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Adaugă etichete",
+      "description": "Pune etichete pe entități, dispozitive și zone.",
+      "fields": {
+        "label_id": {
+          "name": "Etichetă",
+          "description": "Etichetele."
+        },
+        "entity_id": {
+          "name": "Entitate",
+          "description": "Entitățile."
+        },
+        "device_id": {
+          "name": "Dispozitiv",
+          "description": "Dispozitivele."
+        },
+        "area_id": {
+          "name": "Zonă",
+          "description": "Zona; gol pentru niciuna."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Elimină etichete",
+      "description": "Scoate etichete de pe entități, dispozitive și zone.",
+      "fields": {
+        "label_id": {
+          "name": "Etichetă",
+          "description": "Etichetele."
+        },
+        "entity_id": {
+          "name": "Entitate",
+          "description": "Entitățile."
+        },
+        "device_id": {
+          "name": "Dispozitiv",
+          "description": "Dispozitivele."
+        },
+        "area_id": {
+          "name": "Zonă",
+          "description": "Zona; gol pentru niciuna."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Creează o categorie",
+      "description": "Creează o categorie de automatizări, scripturi, scene sau ajutoare. Răspunde cu category_id.",
+      "fields": {
+        "scope": {
+          "name": "Tip",
+          "description": "Ce grupează categoria."
+        },
+        "name": {
+          "name": "Nume",
+          "description": "Noul nume."
+        },
+        "icon": {
+          "name": "Pictogramă",
+          "description": "O pictogramă precum mdi:sofa; gol pentru a o șterge."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Modifică o categorie",
+      "description": "Modifică numele sau pictograma unei categorii.",
+      "fields": {
+        "scope": {
+          "name": "Tip",
+          "description": "Ce grupează categoria."
+        },
+        "category_id": {
+          "name": "Categorie",
+          "description": "ID-ul categoriei; gol pentru niciuna."
+        },
+        "name": {
+          "name": "Nume",
+          "description": "Noul nume."
+        },
+        "icon": {
+          "name": "Pictogramă",
+          "description": "O pictogramă precum mdi:sofa; gol pentru a o șterge."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Șterge o categorie",
+      "description": "Șterge o categorie. Ce conținea rămâne fără categorie.",
+      "fields": {
+        "scope": {
+          "name": "Tip",
+          "description": "Ce grupează categoria."
+        },
+        "category_id": {
+          "name": "Categorie",
+          "description": "ID-ul categoriei; gol pentru niciuna."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Pune entități într-o categorie",
+      "description": "Pune automatizări, scripturi, scene sau ajutoare într-o categorie sau le scoate dacă nu e dată nicio categorie.",
+      "fields": {
+        "scope": {
+          "name": "Tip",
+          "description": "Ce grupează categoria."
+        },
+        "entity_id": {
+          "name": "Entitate",
+          "description": "Entitățile."
+        },
+        "category_id": {
+          "name": "Categorie",
+          "description": "ID-ul categoriei; gol pentru niciuna."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Modifică o entitate",
+      "description": "Modifică numele, pictograma, clasa, ID-ul, zona sau etichetele unei entități, ori o ascunde, o afișează, o activează sau o dezactivează. Răspunde cu entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitate",
+          "description": "Entitățile."
+        },
+        "name": {
+          "name": "Nume",
+          "description": "Noul nume."
+        },
+        "icon": {
+          "name": "Pictogramă",
+          "description": "O pictogramă precum mdi:sofa; gol pentru a o șterge."
+        },
+        "device_class": {
+          "name": "Clasa dispozitivului",
+          "description": "Clasa afișată, precum door sau window; gol pentru a reveni la cea a integrării."
+        },
+        "new_entity_id": {
+          "name": "ID nou al entității",
+          "description": "Redenumește ID-ul: ce îl folosește pe cel vechi nu se modifică."
+        },
+        "area_id": {
+          "name": "Zonă",
+          "description": "Zona; gol pentru niciuna."
+        },
+        "labels": {
+          "name": "Etichete",
+          "description": "Etichetele purtate (le înlocuiesc pe cele actuale)."
+        },
+        "hidden": {
+          "name": "Ascunsă",
+          "description": "Ascunde-o din panourile care listează tot."
+        },
+        "enabled": {
+          "name": "Activată",
+          "description": "Activeaz-o sau dezactiveaz-o."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Modifică aliasurile entităților",
+      "description": "Înlocuiește, adaugă sau elimină aliasurile entităților.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitate",
+          "description": "Entitățile."
+        },
+        "set": {
+          "name": "Înlocuiește cu",
+          "description": "Aliasurile de păstrat, toate celelalte eliminate."
+        },
+        "add": {
+          "name": "Adaugă",
+          "description": "Aliasuri de adăugat."
+        },
+        "remove": {
+          "name": "Elimină",
+          "description": "Aliasuri de eliminat."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Expune entități asistenților",
+      "description": "Expune entități către Assist, Alexa sau Google Assistant ori încetează să le expună.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitate",
+          "description": "Entitățile."
+        },
+        "assistants": {
+          "name": "Asistenți",
+          "description": "Assist, Alexa, Google Assistant; Assist dacă e gol."
+        },
+        "expose": {
+          "name": "Expune",
+          "description": "Expune-le sau încetează să le expui."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Citește înregistrarea unei entități",
+      "description": "Răspunde cu înregistrarea unei entități: integrare, dispozitiv, zonă, nume, pictogramă, clasă, etichete, categorii, aliasuri.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitate",
+          "description": "Entitățile."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Modifică dispozitive",
+      "description": "Modifică zona sau etichetele dispozitivelor, le activează sau dezactivează ori redenumește unul.",
+      "fields": {
+        "device_id": {
+          "name": "Dispozitiv",
+          "description": "Dispozitivele."
+        },
+        "name": {
+          "name": "Nume",
+          "description": "Noul nume."
+        },
+        "area_id": {
+          "name": "Zonă",
+          "description": "Zona; gol pentru niciuna."
+        },
+        "labels": {
+          "name": "Etichete",
+          "description": "Etichetele purtate (le înlocuiesc pe cele actuale)."
+        },
+        "enabled": {
+          "name": "Activată",
+          "description": "Activeaz-o sau dezactiveaz-o."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Listează dispozitive și entități",
+      "description": "Răspunde cu dispozitivele și entitățile, filtrate după domeniu, integrare, zonă sau etichetă.",
+      "fields": {
+        "domain": {
+          "name": "Domeniu",
+          "description": "Doar entitățile acestui domeniu, precum light."
+        },
+        "integration": {
+          "name": "Integrare",
+          "description": "Doar cele ale acestei integrări, precum zha."
+        },
+        "area_id": {
+          "name": "Zonă",
+          "description": "Zona; gol pentru niciuna."
+        },
+        "label_id": {
+          "name": "Etichetă",
+          "description": "Etichetele."
+        },
+        "include_disabled": {
+          "name": "Și dezactivate",
+          "description": "Include-le pe cele dezactivate."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Caută entități",
+      "description": "Răspunde cu entitățile al căror ID, nume sau aliasuri conțin fiecare cuvânt căutat.",
+      "fields": {
+        "query": {
+          "name": "Cuvinte",
+          "description": "Cuvintele de găsit, în orice ordine."
+        },
+        "domain": {
+          "name": "Domeniu",
+          "description": "Doar entitățile acestui domeniu, precum light."
+        },
+        "limit": {
+          "name": "Cel mult",
+          "description": "Numărul maxim de entități din răspuns."
+        }
+      }
     }
   },
   "common": {
@@ -1419,6 +1937,33 @@
     },
     "unknown_repository": {
       "message": "Depozit necunoscut {repository}. Depozite configurate: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "Zona {id} nu există."
+    },
+    "admin_unknown_floor": {
+      "message": "Etajul {id} nu există."
+    },
+    "admin_unknown_label": {
+      "message": "Eticheta {id} nu există."
+    },
+    "admin_unknown_category": {
+      "message": "Categoria {id} nu există."
+    },
+    "admin_unknown_entity": {
+      "message": "Entitatea {id} nu există."
+    },
+    "admin_unknown_device": {
+      "message": "Dispozitivul {id} nu există."
+    },
+    "admin_refused": {
+      "message": "Home Assistant a refuzat: {error}"
+    },
+    "admin_no_target": {
+      "message": "Indicați cel puțin o entitate, un dispozitiv sau o zonă."
+    },
+    "admin_one_device": {
+      "message": "Un nume poate fi dat unui singur dispozitiv odată."
     }
   },
   "issues": {
@@ -2680,6 +3225,21 @@
         "containers": "Containers",
         "sentinel": "Santinelă",
         "firmware": "Firmware"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Automatizări",
+        "script": "Scripturi",
+        "scene": "Scene",
+        "helpers": "Ajutoare"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
       }
     }
   }

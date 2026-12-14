@@ -1234,6 +1234,524 @@
     "automations_rebuild": {
       "name": "Verknüpfte Entitäten neu aufbauen",
       "description": "Liest die von Automationen, Skripten und Szenen genutzten Entitäten neu ein und führt die lange genug nicht verfügbaren auf."
+    },
+    "area_create": {
+      "name": "Bereich erstellen",
+      "description": "Erstellt einen Bereich mit Etage, Symbol, Bild, Aliasen und Labels. Antwortet mit seiner area_id.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Der neue Name."
+        },
+        "floor_id": {
+          "name": "Etage",
+          "description": "Die Etage; leer für keine."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Ein Symbol wie mdi:sofa; leer zum Löschen."
+        },
+        "picture": {
+          "name": "Bild",
+          "description": "Die Adresse des Bildes; leer zum Löschen."
+        },
+        "aliases": {
+          "name": "Aliase",
+          "description": "Weitere Namen, die Assist versteht."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "Die getragenen Labels (ersetzen die vorhandenen)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Bereich ändern",
+      "description": "Ändert Name, Etage, Symbol, Bild oder Labels eines Bereichs. Ein leeres Feld löscht den Wert.",
+      "fields": {
+        "area_id": {
+          "name": "Bereich",
+          "description": "Der Bereich; leer für keinen."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Der neue Name."
+        },
+        "floor_id": {
+          "name": "Etage",
+          "description": "Die Etage; leer für keine."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Ein Symbol wie mdi:sofa; leer zum Löschen."
+        },
+        "picture": {
+          "name": "Bild",
+          "description": "Die Adresse des Bildes; leer zum Löschen."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "Die getragenen Labels (ersetzen die vorhandenen)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Bereiche löschen",
+      "description": "Löscht Bereiche. Ihre Geräte und Entitäten bleiben, ohne Bereich.",
+      "fields": {
+        "area_id": {
+          "name": "Bereich",
+          "description": "Der Bereich; leer für keinen."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Aliase eines Bereichs ändern",
+      "description": "Ersetzt, ergänzt oder entfernt die Aliase eines Bereichs.",
+      "fields": {
+        "area_id": {
+          "name": "Bereich",
+          "description": "Der Bereich; leer für keinen."
+        },
+        "set": {
+          "name": "Ersetzen durch",
+          "description": "Die zu behaltenden Aliase, alle anderen werden entfernt."
+        },
+        "add": {
+          "name": "Hinzufügen",
+          "description": "Hinzuzufügende Aliase."
+        },
+        "remove": {
+          "name": "Entfernen",
+          "description": "Zu entfernende Aliase."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Bereiche einer Etage zuordnen",
+      "description": "Ordnet Bereiche einer Etage zu oder entfernt sie, wenn keine Etage angegeben ist.",
+      "fields": {
+        "area_id": {
+          "name": "Bereich",
+          "description": "Der Bereich; leer für keinen."
+        },
+        "floor_id": {
+          "name": "Etage",
+          "description": "Die Etage; leer für keine."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Etage erstellen",
+      "description": "Erstellt eine Etage mit Ebene, Symbol und Aliasen. Antwortet mit ihrer floor_id.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Der neue Name."
+        },
+        "level": {
+          "name": "Ebene",
+          "description": "Die Ebene der Etage: 0 für das Erdgeschoss, negativ im Untergeschoss."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Ein Symbol wie mdi:sofa; leer zum Löschen."
+        },
+        "aliases": {
+          "name": "Aliase",
+          "description": "Weitere Namen, die Assist versteht."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Etage ändern",
+      "description": "Ändert Name, Ebene oder Symbol einer Etage.",
+      "fields": {
+        "floor_id": {
+          "name": "Etage",
+          "description": "Die Etage; leer für keine."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Der neue Name."
+        },
+        "level": {
+          "name": "Ebene",
+          "description": "Die Ebene der Etage: 0 für das Erdgeschoss, negativ im Untergeschoss."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Ein Symbol wie mdi:sofa; leer zum Löschen."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Etagen löschen",
+      "description": "Löscht Etagen. Ihre Bereiche bleiben, ohne Etage.",
+      "fields": {
+        "floor_id": {
+          "name": "Etage",
+          "description": "Die Etage; leer für keine."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Aliase einer Etage ändern",
+      "description": "Ersetzt, ergänzt oder entfernt die Aliase einer Etage.",
+      "fields": {
+        "floor_id": {
+          "name": "Etage",
+          "description": "Die Etage; leer für keine."
+        },
+        "set": {
+          "name": "Ersetzen durch",
+          "description": "Die zu behaltenden Aliase, alle anderen werden entfernt."
+        },
+        "add": {
+          "name": "Hinzufügen",
+          "description": "Hinzuzufügende Aliase."
+        },
+        "remove": {
+          "name": "Entfernen",
+          "description": "Zu entfernende Aliase."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Label erstellen",
+      "description": "Erstellt ein Label mit Farbe, Symbol und Beschreibung. Antwortet mit seiner label_id.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Der neue Name."
+        },
+        "color": {
+          "name": "Farbe",
+          "description": "Ein Farbname oder ein Hex-Code."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Ein Symbol wie mdi:sofa; leer zum Löschen."
+        },
+        "description": {
+          "name": "Beschreibung",
+          "description": "Wofür das Label dient."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Label ändern",
+      "description": "Ändert Name, Farbe, Symbol oder Beschreibung eines Labels.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "Die Labels."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Der neue Name."
+        },
+        "color": {
+          "name": "Farbe",
+          "description": "Ein Farbname oder ein Hex-Code."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Ein Symbol wie mdi:sofa; leer zum Löschen."
+        },
+        "description": {
+          "name": "Beschreibung",
+          "description": "Wofür das Label dient."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Labels löschen",
+      "description": "Löscht Labels und entfernt sie überall.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "Die Labels."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Labels hinzufügen",
+      "description": "Setzt Labels auf Entitäten, Geräte und Bereiche.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "Die Labels."
+        },
+        "entity_id": {
+          "name": "Entität",
+          "description": "Die Entitäten."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Geräte."
+        },
+        "area_id": {
+          "name": "Bereich",
+          "description": "Der Bereich; leer für keinen."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Labels entfernen",
+      "description": "Entfernt Labels von Entitäten, Geräten und Bereichen.",
+      "fields": {
+        "label_id": {
+          "name": "Label",
+          "description": "Die Labels."
+        },
+        "entity_id": {
+          "name": "Entität",
+          "description": "Die Entitäten."
+        },
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Geräte."
+        },
+        "area_id": {
+          "name": "Bereich",
+          "description": "Der Bereich; leer für keinen."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Kategorie erstellen",
+      "description": "Erstellt eine Kategorie für Automationen, Skripte, Szenen oder Helfer. Antwortet mit ihrer category_id.",
+      "fields": {
+        "scope": {
+          "name": "Art",
+          "description": "Was die Kategorie gruppiert."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Der neue Name."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Ein Symbol wie mdi:sofa; leer zum Löschen."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Kategorie ändern",
+      "description": "Ändert Name oder Symbol einer Kategorie.",
+      "fields": {
+        "scope": {
+          "name": "Art",
+          "description": "Was die Kategorie gruppiert."
+        },
+        "category_id": {
+          "name": "Kategorie",
+          "description": "Die ID der Kategorie; leer für keine."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Der neue Name."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Ein Symbol wie mdi:sofa; leer zum Löschen."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Kategorie löschen",
+      "description": "Löscht eine Kategorie. Ihr Inhalt bleibt, ohne Kategorie.",
+      "fields": {
+        "scope": {
+          "name": "Art",
+          "description": "Was die Kategorie gruppiert."
+        },
+        "category_id": {
+          "name": "Kategorie",
+          "description": "Die ID der Kategorie; leer für keine."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Entitäten einer Kategorie zuordnen",
+      "description": "Ordnet Automationen, Skripte, Szenen oder Helfer einer Kategorie zu oder nimmt sie heraus, wenn keine Kategorie angegeben ist.",
+      "fields": {
+        "scope": {
+          "name": "Art",
+          "description": "Was die Kategorie gruppiert."
+        },
+        "entity_id": {
+          "name": "Entität",
+          "description": "Die Entitäten."
+        },
+        "category_id": {
+          "name": "Kategorie",
+          "description": "Die ID der Kategorie; leer für keine."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Entität ändern",
+      "description": "Ändert Name, Symbol, Klasse, Entitäts-ID, Bereich oder Labels einer Entität, oder blendet sie aus, ein, aktiviert oder deaktiviert sie. Antwortet mit ihrer entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Entität",
+          "description": "Die Entitäten."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Der neue Name."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Ein Symbol wie mdi:sofa; leer zum Löschen."
+        },
+        "device_class": {
+          "name": "Geräteklasse",
+          "description": "Die angezeigte Klasse, etwa door oder window; leer für die der Integration."
+        },
+        "new_entity_id": {
+          "name": "Neue Entitäts-ID",
+          "description": "Benennt die ID um: was die alte nutzt, wird nicht geändert."
+        },
+        "area_id": {
+          "name": "Bereich",
+          "description": "Der Bereich; leer für keinen."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "Die getragenen Labels (ersetzen die vorhandenen)."
+        },
+        "hidden": {
+          "name": "Ausgeblendet",
+          "description": "In Dashboards, die alles auflisten, ausblenden."
+        },
+        "enabled": {
+          "name": "Aktiviert",
+          "description": "Aktivieren oder deaktivieren."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Aliase von Entitäten ändern",
+      "description": "Ersetzt, ergänzt oder entfernt die Aliase von Entitäten.",
+      "fields": {
+        "entity_id": {
+          "name": "Entität",
+          "description": "Die Entitäten."
+        },
+        "set": {
+          "name": "Ersetzen durch",
+          "description": "Die zu behaltenden Aliase, alle anderen werden entfernt."
+        },
+        "add": {
+          "name": "Hinzufügen",
+          "description": "Hinzuzufügende Aliase."
+        },
+        "remove": {
+          "name": "Entfernen",
+          "description": "Zu entfernende Aliase."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Entitäten Assistenten bereitstellen",
+      "description": "Stellt Entitäten Assist, Alexa oder Google Assistant bereit oder beendet dies.",
+      "fields": {
+        "entity_id": {
+          "name": "Entität",
+          "description": "Die Entitäten."
+        },
+        "assistants": {
+          "name": "Assistenten",
+          "description": "Assist, Alexa, Google Assistant; Assist, wenn leer."
+        },
+        "expose": {
+          "name": "Bereitstellen",
+          "description": "Bereitstellen oder die Bereitstellung beenden."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Registereintrag einer Entität lesen",
+      "description": "Antwortet mit dem Registereintrag einer Entität: Integration, Gerät, Bereich, Name, Symbol, Klasse, Labels, Kategorien, Aliase.",
+      "fields": {
+        "entity_id": {
+          "name": "Entität",
+          "description": "Die Entitäten."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Geräte ändern",
+      "description": "Ändert Bereich oder Labels von Geräten, aktiviert oder deaktiviert sie, oder benennt eines um.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Die Geräte."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Der neue Name."
+        },
+        "area_id": {
+          "name": "Bereich",
+          "description": "Der Bereich; leer für keinen."
+        },
+        "labels": {
+          "name": "Labels",
+          "description": "Die getragenen Labels (ersetzen die vorhandenen)."
+        },
+        "enabled": {
+          "name": "Aktiviert",
+          "description": "Aktivieren oder deaktivieren."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Geräte und Entitäten auflisten",
+      "description": "Antwortet mit Geräten und Entitäten, gefiltert nach Domäne, Integration, Bereich oder Label.",
+      "fields": {
+        "domain": {
+          "name": "Domäne",
+          "description": "Nur Entitäten dieser Domäne, etwa light."
+        },
+        "integration": {
+          "name": "Integration",
+          "description": "Nur die dieser Integration, etwa zha."
+        },
+        "area_id": {
+          "name": "Bereich",
+          "description": "Der Bereich; leer für keinen."
+        },
+        "label_id": {
+          "name": "Label",
+          "description": "Die Labels."
+        },
+        "include_disabled": {
+          "name": "Auch deaktivierte",
+          "description": "Deaktivierte einschließen."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Entitäten suchen",
+      "description": "Antwortet mit den Entitäten, deren ID, Name oder Aliase jedes gesuchte Wort enthalten.",
+      "fields": {
+        "query": {
+          "name": "Wörter",
+          "description": "Die zu findenden Wörter, in beliebiger Reihenfolge."
+        },
+        "domain": {
+          "name": "Domäne",
+          "description": "Nur Entitäten dieser Domäne, etwa light."
+        },
+        "limit": {
+          "name": "Höchstens",
+          "description": "Die maximale Anzahl Entitäten in der Antwort."
+        }
+      }
     }
   },
   "common": {
@@ -1419,6 +1937,33 @@
     },
     "unknown_repository": {
       "message": "Unbekanntes Repository {repository}. Eingerichtete Repositorys: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "Der Bereich {id} existiert nicht."
+    },
+    "admin_unknown_floor": {
+      "message": "Die Etage {id} existiert nicht."
+    },
+    "admin_unknown_label": {
+      "message": "Das Label {id} existiert nicht."
+    },
+    "admin_unknown_category": {
+      "message": "Die Kategorie {id} existiert nicht."
+    },
+    "admin_unknown_entity": {
+      "message": "Die Entität {id} existiert nicht."
+    },
+    "admin_unknown_device": {
+      "message": "Das Gerät {id} existiert nicht."
+    },
+    "admin_refused": {
+      "message": "Home Assistant hat abgelehnt: {error}"
+    },
+    "admin_no_target": {
+      "message": "Geben Sie mindestens eine Entität, ein Gerät oder einen Bereich an."
+    },
+    "admin_one_device": {
+      "message": "Ein Name kann jeweils nur einem Gerät gegeben werden."
     }
   },
   "issues": {
@@ -2680,6 +3225,21 @@
         "containers": "Containers",
         "sentinel": "Wächter",
         "firmware": "Firmware"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Automationen",
+        "script": "Skripte",
+        "scene": "Szenen",
+        "helpers": "Helfer"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
       }
     }
   }

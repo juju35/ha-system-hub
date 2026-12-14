@@ -172,3 +172,455 @@ automations_clear:
           domain: automation
 
 automations_rebuild:
+
+area_create:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    floor_id:
+      selector:
+        floor:
+    icon:
+      selector:
+        icon:
+    picture:
+      selector:
+        text:
+    aliases:
+      selector:
+        text:
+          multiple: true
+    labels:
+      selector:
+        label:
+          multiple: true
+
+area_update:
+  fields:
+    area_id:
+      required: true
+      selector:
+        area:
+    name:
+      selector:
+        text:
+    floor_id:
+      selector:
+        floor:
+    icon:
+      selector:
+        icon:
+    picture:
+      selector:
+        text:
+    labels:
+      selector:
+        label:
+          multiple: true
+
+area_delete:
+  fields:
+    area_id:
+      required: true
+      selector:
+        area:
+          multiple: true
+
+area_aliases:
+  fields:
+    area_id:
+      required: true
+      selector:
+        area:
+    set:
+      selector:
+        text:
+          multiple: true
+    add:
+      selector:
+        text:
+          multiple: true
+    remove:
+      selector:
+        text:
+          multiple: true
+
+area_floor:
+  fields:
+    area_id:
+      required: true
+      selector:
+        area:
+          multiple: true
+    floor_id:
+      selector:
+        floor:
+
+floor_create:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    level:
+      selector:
+        number:
+          min: -10
+          max: 100
+          mode: "box"
+    icon:
+      selector:
+        icon:
+    aliases:
+      selector:
+        text:
+          multiple: true
+
+floor_update:
+  fields:
+    floor_id:
+      required: true
+      selector:
+        floor:
+    name:
+      selector:
+        text:
+    level:
+      selector:
+        number:
+          min: -10
+          max: 100
+          mode: "box"
+    icon:
+      selector:
+        icon:
+
+floor_delete:
+  fields:
+    floor_id:
+      required: true
+      selector:
+        floor:
+          multiple: true
+
+floor_aliases:
+  fields:
+    floor_id:
+      required: true
+      selector:
+        floor:
+    set:
+      selector:
+        text:
+          multiple: true
+    add:
+      selector:
+        text:
+          multiple: true
+    remove:
+      selector:
+        text:
+          multiple: true
+
+label_create:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    color:
+      selector:
+        text:
+    icon:
+      selector:
+        icon:
+    description:
+      selector:
+        text:
+
+label_update:
+  fields:
+    label_id:
+      required: true
+      selector:
+        label:
+    name:
+      selector:
+        text:
+    color:
+      selector:
+        text:
+    icon:
+      selector:
+        icon:
+    description:
+      selector:
+        text:
+
+label_delete:
+  fields:
+    label_id:
+      required: true
+      selector:
+        label:
+          multiple: true
+
+label_add:
+  fields:
+    label_id:
+      required: true
+      selector:
+        label:
+          multiple: true
+    entity_id:
+      selector:
+        entity:
+          multiple: true
+    device_id:
+      selector:
+        device:
+          multiple: true
+    area_id:
+      selector:
+        area:
+          multiple: true
+
+label_remove:
+  fields:
+    label_id:
+      required: true
+      selector:
+        label:
+          multiple: true
+    entity_id:
+      selector:
+        entity:
+          multiple: true
+    device_id:
+      selector:
+        device:
+          multiple: true
+    area_id:
+      selector:
+        area:
+          multiple: true
+
+category_create:
+  fields:
+    scope:
+      required: true
+      selector:
+        select:
+          options:
+            - "automation"
+            - "script"
+            - "scene"
+            - "helpers"
+          translation_key: "category_scope"
+    name:
+      required: true
+      selector:
+        text:
+    icon:
+      selector:
+        icon:
+
+category_update:
+  fields:
+    scope:
+      required: true
+      selector:
+        select:
+          options:
+            - "automation"
+            - "script"
+            - "scene"
+            - "helpers"
+          translation_key: "category_scope"
+    category_id:
+      required: true
+      selector:
+        text:
+    name:
+      selector:
+        text:
+    icon:
+      selector:
+        icon:
+
+category_delete:
+  fields:
+    scope:
+      required: true
+      selector:
+        select:
+          options:
+            - "automation"
+            - "script"
+            - "scene"
+            - "helpers"
+          translation_key: "category_scope"
+    category_id:
+      required: true
+      selector:
+        text:
+
+category_set:
+  fields:
+    scope:
+      required: true
+      selector:
+        select:
+          options:
+            - "automation"
+            - "script"
+            - "scene"
+            - "helpers"
+          translation_key: "category_scope"
+    entity_id:
+      required: true
+      selector:
+        entity:
+          multiple: true
+    category_id:
+      selector:
+        text:
+
+entity_update:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+    name:
+      selector:
+        text:
+    icon:
+      selector:
+        icon:
+    device_class:
+      selector:
+        text:
+    new_entity_id:
+      selector:
+        text:
+    area_id:
+      selector:
+        area:
+    labels:
+      selector:
+        label:
+          multiple: true
+    hidden:
+      selector:
+        boolean:
+    enabled:
+      selector:
+        boolean:
+
+entity_aliases:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          multiple: true
+    set:
+      selector:
+        text:
+          multiple: true
+    add:
+      selector:
+        text:
+          multiple: true
+    remove:
+      selector:
+        text:
+          multiple: true
+
+entity_expose:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          multiple: true
+    assistants:
+      selector:
+        select:
+          options:
+            - "conversation"
+            - "cloud.alexa"
+            - "cloud.google_assistant"
+          multiple: true
+          translation_key: "assistant"
+    expose:
+      default: true
+      selector:
+        boolean:
+
+entity_get:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+
+device_update:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          multiple: true
+    name:
+      selector:
+        text:
+    area_id:
+      selector:
+        area:
+    labels:
+      selector:
+        label:
+          multiple: true
+    enabled:
+      selector:
+        boolean:
+
+registry_list:
+  fields:
+    domain:
+      selector:
+        text:
+    integration:
+      selector:
+        text:
+    area_id:
+      selector:
+        area:
+    label_id:
+      selector:
+        label:
+    include_disabled:
+      default: false
+      selector:
+        boolean:
+
+entity_search:
+  fields:
+    query:
+      required: true
+      selector:
+        text:
+    domain:
+      selector:
+        text:
+    limit:
+      default: 50
+      selector:
+        number:
+          min: 1
+          max: 500
+          mode: "box"

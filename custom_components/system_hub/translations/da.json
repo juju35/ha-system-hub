@@ -1234,6 +1234,524 @@
     "automations_rebuild": {
       "name": "Genopbyg tilknyttede enheder",
       "description": "Læser igen de enheder, automatiseringer, scripts og scener bruger, og viser dem, der har været utilgængelige længe nok."
+    },
+    "area_create": {
+      "name": "Opret et område",
+      "description": "Opretter et område med etage, ikon, billede, aliaser og etiketter. Svarer med dets area_id.",
+      "fields": {
+        "name": {
+          "name": "Navn",
+          "description": "Det nye navn."
+        },
+        "floor_id": {
+          "name": "Etage",
+          "description": "Etagen; tom for ingen."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Et ikon som mdi:sofa; tom for at rydde det."
+        },
+        "picture": {
+          "name": "Billede",
+          "description": "Billedets adresse; tom for at rydde det."
+        },
+        "aliases": {
+          "name": "Aliaser",
+          "description": "Andre navne, som Assist forstår."
+        },
+        "labels": {
+          "name": "Etiketter",
+          "description": "De etiketter, den bærer (erstatter de nuværende)."
+        }
+      }
+    },
+    "area_update": {
+      "name": "Ændr et område",
+      "description": "Ændrer et områdes navn, etage, ikon, billede eller etiketter. Et tomt felt rydder værdien.",
+      "fields": {
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tom for intet."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Det nye navn."
+        },
+        "floor_id": {
+          "name": "Etage",
+          "description": "Etagen; tom for ingen."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Et ikon som mdi:sofa; tom for at rydde det."
+        },
+        "picture": {
+          "name": "Billede",
+          "description": "Billedets adresse; tom for at rydde det."
+        },
+        "labels": {
+          "name": "Etiketter",
+          "description": "De etiketter, den bærer (erstatter de nuværende)."
+        }
+      }
+    },
+    "area_delete": {
+      "name": "Slet områder",
+      "description": "Sletter områder. Deres enheder og entiteter bliver, uden område.",
+      "fields": {
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tom for intet."
+        }
+      }
+    },
+    "area_aliases": {
+      "name": "Ændr et områdes aliaser",
+      "description": "Erstatter, tilføjer eller fjerner et områdes aliaser.",
+      "fields": {
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tom for intet."
+        },
+        "set": {
+          "name": "Erstat med",
+          "description": "De aliaser, der beholdes; alle andre fjernes."
+        },
+        "add": {
+          "name": "Tilføj",
+          "description": "Aliaser, der skal tilføjes."
+        },
+        "remove": {
+          "name": "Fjern",
+          "description": "Aliaser, der skal fjernes."
+        }
+      }
+    },
+    "area_floor": {
+      "name": "Flyt områder til en etage",
+      "description": "Sætter områder på en etage, eller fjerner dem, hvis ingen etage er angivet.",
+      "fields": {
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tom for intet."
+        },
+        "floor_id": {
+          "name": "Etage",
+          "description": "Etagen; tom for ingen."
+        }
+      }
+    },
+    "floor_create": {
+      "name": "Opret en etage",
+      "description": "Opretter en etage med niveau, ikon og aliaser. Svarer med dens floor_id.",
+      "fields": {
+        "name": {
+          "name": "Navn",
+          "description": "Det nye navn."
+        },
+        "level": {
+          "name": "Niveau",
+          "description": "Etagens niveau: 0 for stueetagen, negativt under jorden."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Et ikon som mdi:sofa; tom for at rydde det."
+        },
+        "aliases": {
+          "name": "Aliaser",
+          "description": "Andre navne, som Assist forstår."
+        }
+      }
+    },
+    "floor_update": {
+      "name": "Ændr en etage",
+      "description": "Ændrer en etages navn, niveau eller ikon.",
+      "fields": {
+        "floor_id": {
+          "name": "Etage",
+          "description": "Etagen; tom for ingen."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Det nye navn."
+        },
+        "level": {
+          "name": "Niveau",
+          "description": "Etagens niveau: 0 for stueetagen, negativt under jorden."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Et ikon som mdi:sofa; tom for at rydde det."
+        }
+      }
+    },
+    "floor_delete": {
+      "name": "Slet etager",
+      "description": "Sletter etager. Deres områder bliver, uden etage.",
+      "fields": {
+        "floor_id": {
+          "name": "Etage",
+          "description": "Etagen; tom for ingen."
+        }
+      }
+    },
+    "floor_aliases": {
+      "name": "Ændr en etages aliaser",
+      "description": "Erstatter, tilføjer eller fjerner en etages aliaser.",
+      "fields": {
+        "floor_id": {
+          "name": "Etage",
+          "description": "Etagen; tom for ingen."
+        },
+        "set": {
+          "name": "Erstat med",
+          "description": "De aliaser, der beholdes; alle andre fjernes."
+        },
+        "add": {
+          "name": "Tilføj",
+          "description": "Aliaser, der skal tilføjes."
+        },
+        "remove": {
+          "name": "Fjern",
+          "description": "Aliaser, der skal fjernes."
+        }
+      }
+    },
+    "label_create": {
+      "name": "Opret en etiket",
+      "description": "Opretter en etiket med farve, ikon og beskrivelse. Svarer med dens label_id.",
+      "fields": {
+        "name": {
+          "name": "Navn",
+          "description": "Det nye navn."
+        },
+        "color": {
+          "name": "Farve",
+          "description": "Et farvenavn eller en hex-kode."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Et ikon som mdi:sofa; tom for at rydde det."
+        },
+        "description": {
+          "name": "Beskrivelse",
+          "description": "Hvad etiketten bruges til."
+        }
+      }
+    },
+    "label_update": {
+      "name": "Ændr en etiket",
+      "description": "Ændrer en etikets navn, farve, ikon eller beskrivelse.",
+      "fields": {
+        "label_id": {
+          "name": "Etiket",
+          "description": "Etiketterne."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Det nye navn."
+        },
+        "color": {
+          "name": "Farve",
+          "description": "Et farvenavn eller en hex-kode."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Et ikon som mdi:sofa; tom for at rydde det."
+        },
+        "description": {
+          "name": "Beskrivelse",
+          "description": "Hvad etiketten bruges til."
+        }
+      }
+    },
+    "label_delete": {
+      "name": "Slet etiketter",
+      "description": "Sletter etiketter, fjernet fra alt, der bærer dem.",
+      "fields": {
+        "label_id": {
+          "name": "Etiket",
+          "description": "Etiketterne."
+        }
+      }
+    },
+    "label_add": {
+      "name": "Tilføj etiketter",
+      "description": "Sætter etiketter på entiteter, enheder og områder.",
+      "fields": {
+        "label_id": {
+          "name": "Etiket",
+          "description": "Etiketterne."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteterne."
+        },
+        "device_id": {
+          "name": "Enhed",
+          "description": "Enhederne."
+        },
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tom for intet."
+        }
+      }
+    },
+    "label_remove": {
+      "name": "Fjern etiketter",
+      "description": "Fjerner etiketter fra entiteter, enheder og områder.",
+      "fields": {
+        "label_id": {
+          "name": "Etiket",
+          "description": "Etiketterne."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteterne."
+        },
+        "device_id": {
+          "name": "Enhed",
+          "description": "Enhederne."
+        },
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tom for intet."
+        }
+      }
+    },
+    "category_create": {
+      "name": "Opret en kategori",
+      "description": "Opretter en kategori af automatiseringer, scripts, scener eller hjælpere. Svarer med dens category_id.",
+      "fields": {
+        "scope": {
+          "name": "Type",
+          "description": "Hvad kategorien samler."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Det nye navn."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Et ikon som mdi:sofa; tom for at rydde det."
+        }
+      }
+    },
+    "category_update": {
+      "name": "Ændr en kategori",
+      "description": "Ændrer en kategoris navn eller ikon.",
+      "fields": {
+        "scope": {
+          "name": "Type",
+          "description": "Hvad kategorien samler."
+        },
+        "category_id": {
+          "name": "Kategori",
+          "description": "Kategoriens ID; tom for ingen."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Det nye navn."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Et ikon som mdi:sofa; tom for at rydde det."
+        }
+      }
+    },
+    "category_delete": {
+      "name": "Slet en kategori",
+      "description": "Sletter en kategori. Indholdet bliver, uden kategori.",
+      "fields": {
+        "scope": {
+          "name": "Type",
+          "description": "Hvad kategorien samler."
+        },
+        "category_id": {
+          "name": "Kategori",
+          "description": "Kategoriens ID; tom for ingen."
+        }
+      }
+    },
+    "category_set": {
+      "name": "Læg entiteter i en kategori",
+      "description": "Lægger automatiseringer, scripts, scener eller hjælpere i en kategori, eller tager dem ud, hvis ingen kategori er angivet.",
+      "fields": {
+        "scope": {
+          "name": "Type",
+          "description": "Hvad kategorien samler."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteterne."
+        },
+        "category_id": {
+          "name": "Kategori",
+          "description": "Kategoriens ID; tom for ingen."
+        }
+      }
+    },
+    "entity_update": {
+      "name": "Ændr en entitet",
+      "description": "Ændrer en entitets navn, ikon, klasse, ID, område eller etiketter, eller skjuler, viser, aktiverer eller deaktiverer den. Svarer med dens entity_id.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteterne."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Det nye navn."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Et ikon som mdi:sofa; tom for at rydde det."
+        },
+        "device_class": {
+          "name": "Enhedsklasse",
+          "description": "Den viste klasse, som door eller window; tom for integrationens."
+        },
+        "new_entity_id": {
+          "name": "Nyt entitets-ID",
+          "description": "Omdøber ID'et: det, der bruger det gamle, ændres ikke."
+        },
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tom for intet."
+        },
+        "labels": {
+          "name": "Etiketter",
+          "description": "De etiketter, den bærer (erstatter de nuværende)."
+        },
+        "hidden": {
+          "name": "Skjult",
+          "description": "Skjul den i dashboards, der viser alt."
+        },
+        "enabled": {
+          "name": "Aktiveret",
+          "description": "Aktivér eller deaktivér den."
+        }
+      }
+    },
+    "entity_aliases": {
+      "name": "Ændr entiteters aliaser",
+      "description": "Erstatter, tilføjer eller fjerner entiteters aliaser.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteterne."
+        },
+        "set": {
+          "name": "Erstat med",
+          "description": "De aliaser, der beholdes; alle andre fjernes."
+        },
+        "add": {
+          "name": "Tilføj",
+          "description": "Aliaser, der skal tilføjes."
+        },
+        "remove": {
+          "name": "Fjern",
+          "description": "Aliaser, der skal fjernes."
+        }
+      }
+    },
+    "entity_expose": {
+      "name": "Eksponér entiteter for assistenter",
+      "description": "Eksponerer entiteter for Assist, Alexa eller Google Assistant, eller stopper med det.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteterne."
+        },
+        "assistants": {
+          "name": "Assistenter",
+          "description": "Assist, Alexa, Google Assistant; Assist hvis tom."
+        },
+        "expose": {
+          "name": "Eksponér",
+          "description": "Eksponér dem, eller stop med det."
+        }
+      }
+    },
+    "entity_get": {
+      "name": "Læs en entitets registrering",
+      "description": "Svarer med en entitets registrering: integration, enhed, område, navn, ikon, klasse, etiketter, kategorier, aliaser.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitet",
+          "description": "Entiteterne."
+        }
+      }
+    },
+    "device_update": {
+      "name": "Ændr enheder",
+      "description": "Ændrer enheders område eller etiketter, aktiverer eller deaktiverer dem, eller omdøber én.",
+      "fields": {
+        "device_id": {
+          "name": "Enhed",
+          "description": "Enhederne."
+        },
+        "name": {
+          "name": "Navn",
+          "description": "Det nye navn."
+        },
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tom for intet."
+        },
+        "labels": {
+          "name": "Etiketter",
+          "description": "De etiketter, den bærer (erstatter de nuværende)."
+        },
+        "enabled": {
+          "name": "Aktiveret",
+          "description": "Aktivér eller deaktivér den."
+        }
+      }
+    },
+    "registry_list": {
+      "name": "Vis enheder og entiteter",
+      "description": "Svarer med enheder og entiteter, filtreret efter domæne, integration, område eller etiket.",
+      "fields": {
+        "domain": {
+          "name": "Domæne",
+          "description": "Kun entiteter i dette domæne, som light."
+        },
+        "integration": {
+          "name": "Integration",
+          "description": "Kun dem fra denne integration, som zha."
+        },
+        "area_id": {
+          "name": "Område",
+          "description": "Området; tom for intet."
+        },
+        "label_id": {
+          "name": "Etiket",
+          "description": "Etiketterne."
+        },
+        "include_disabled": {
+          "name": "Også deaktiverede",
+          "description": "Medtag de deaktiverede."
+        }
+      }
+    },
+    "entity_search": {
+      "name": "Søg efter entiteter",
+      "description": "Svarer med de entiteter, hvis ID, navn eller aliaser indeholder hvert søgt ord.",
+      "fields": {
+        "query": {
+          "name": "Ord",
+          "description": "Ordene, der skal findes, i vilkårlig rækkefølge."
+        },
+        "domain": {
+          "name": "Domæne",
+          "description": "Kun entiteter i dette domæne, som light."
+        },
+        "limit": {
+          "name": "Højst",
+          "description": "Det største antal entiteter i svaret."
+        }
+      }
     }
   },
   "common": {
@@ -1419,6 +1937,33 @@
     },
     "unknown_repository": {
       "message": "Ukendt repository {repository}. Opsatte repositories: {repositories}."
+    },
+    "admin_unknown_area": {
+      "message": "Området {id} findes ikke."
+    },
+    "admin_unknown_floor": {
+      "message": "Etagen {id} findes ikke."
+    },
+    "admin_unknown_label": {
+      "message": "Etiketten {id} findes ikke."
+    },
+    "admin_unknown_category": {
+      "message": "Kategorien {id} findes ikke."
+    },
+    "admin_unknown_entity": {
+      "message": "Entiteten {id} findes ikke."
+    },
+    "admin_unknown_device": {
+      "message": "Enheden {id} findes ikke."
+    },
+    "admin_refused": {
+      "message": "Home Assistant afviste: {error}"
+    },
+    "admin_no_target": {
+      "message": "Angiv mindst én entitet, enhed eller ét område."
+    },
+    "admin_one_device": {
+      "message": "Et navn kan kun gives til én enhed ad gangen."
     }
   },
   "issues": {
@@ -2680,6 +3225,21 @@
         "containers": "Containers",
         "sentinel": "Vagtpost",
         "firmware": "Firmware"
+      }
+    },
+    "category_scope": {
+      "options": {
+        "automation": "Automatiseringer",
+        "script": "Scripts",
+        "scene": "Scener",
+        "helpers": "Hjælpere"
+      }
+    },
+    "assistant": {
+      "options": {
+        "conversation": "Assist",
+        "cloud.alexa": "Amazon Alexa",
+        "cloud.google_assistant": "Google Assistant"
       }
     }
   }
