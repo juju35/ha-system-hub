@@ -2138,6 +2138,173 @@
           "description": "Asistentul Assist."
         }
       }
+    },
+    "repair_create": {
+      "name": "Semnalează o problemă",
+      "description": "Semnalează o problemă proprie în Setări → Reparații. Returnează issue_id-ul ei.",
+      "fields": {
+        "title": {
+          "name": "Titlu",
+          "description": "Titlul problemei."
+        },
+        "description": {
+          "name": "Descriere",
+          "description": "Ce e de făcut; Markdown permis."
+        },
+        "issue_id": {
+          "name": "ID problemă",
+          "description": "ID-ul ei, pentru a o înlocui sau elimina mai târziu; inventat dacă e gol."
+        },
+        "severity": {
+          "name": "Gravitate",
+          "description": "Cât de gravă este."
+        },
+        "persistent": {
+          "name": "Păstrată după repornire",
+          "description": "Păstreaz-o după o repornire."
+        },
+        "learn_more_url": {
+          "name": "Află mai multe",
+          "description": "O adresă afișată ca Află mai multe."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Elimină probleme",
+      "description": "Elimină probleme semnalate cu Semnalează o problemă.",
+      "fields": {
+        "issue_id": {
+          "name": "ID problemă",
+          "description": "ID-ul ei, pentru a o înlocui sau elimina mai târziu; inventat dacă e gol."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Ignoră probleme",
+      "description": "Ignoră probleme sau le arată din nou: cele date, altfel toate (ale unei integrări). Returnează cele schimbate.",
+      "fields": {
+        "issue": {
+          "name": "Probleme",
+          "description": "Problemele, scrise integrare.issue_id."
+        },
+        "domain": {
+          "name": "Integrare",
+          "description": "Doar cele ale acestei integrări, după domeniu."
+        },
+        "ignore": {
+          "name": "Ignoră",
+          "description": "Ignoră-le sau arată-le din nou."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Listează problemele",
+      "description": "Returnează problemele din Reparații: integrare, ID, gravitate, ignorată, creare.",
+      "fields": {
+        "domain": {
+          "name": "Integrare",
+          "description": "Doar cele ale acestei integrări, după domeniu."
+        },
+        "include_ignored": {
+          "name": "Și cele ignorate",
+          "description": "Include problemele ignorate."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Listează rulările unei automatizări",
+      "description": "Returnează rulările păstrate ale unei automatizări sau ale unui script: când, cum s-a terminat, eroare.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitate",
+          "description": "Entitatea."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Citește o rulare a unei automatizări",
+      "description": "Returnează o rulare a unei automatizări sau a unui script, pas cu pas; implicit ultima.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitate",
+          "description": "Entitatea."
+        },
+        "run_id": {
+          "name": "Rulare",
+          "description": "ID-ul rulării; ultima dacă e gol."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Citește jurnalul",
+      "description": "Returnează jurnalul entităților sau dispozitivelor, tot dacă nu e dat niciunul.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitate",
+          "description": "Entitatea."
+        },
+        "device_id": {
+          "name": "Dispozitiv",
+          "description": "Dispozitivele."
+        },
+        "hours": {
+          "name": "Ore",
+          "description": "Câte ore în urmă."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Listează notificările",
+      "description": "Returnează notificările persistente afișate.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Citește jurnalul de sistem",
+      "description": "Returnează avertismentele și erorile jurnalului de sistem.",
+      "fields": {
+        "level": {
+          "name": "Nivel",
+          "description": "Acest nivel și peste."
+        },
+        "integration": {
+          "name": "Integrare",
+          "description": "Doar aceste integrări, după domeniu."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Reconstruiește rutele Z-Wave",
+      "description": "Reconstruiește rutele dispozitivelor Z-Wave sau ale întregii rețele dacă nu e dat niciunul.",
+      "fields": {
+        "device_id": {
+          "name": "Dispozitiv",
+          "description": "Dispozitivele."
+        },
+        "entry_id": {
+          "name": "Rețea Z-Wave",
+          "description": "Intrările Z-Wave, după ID; toate dacă e gol."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Reintervievează dispozitive Z-Wave",
+      "description": "Reintervievează dispozitive Z-Wave, ca butonul lor Reintervievare.",
+      "fields": {
+        "device_id": {
+          "name": "Dispozitiv",
+          "description": "Dispozitivele."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Citește notele versiunii",
+      "description": "Returnează notele versiunii unei actualizări.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitate",
+          "description": "Entitatea."
+        }
+      }
     }
   },
   "common": {
@@ -2380,6 +2547,12 @@
     },
     "admin_path_refused": {
       "message": "{path} nu este într-un folder pe care Home Assistant îl poate folosi."
+    },
+    "admin_unknown_issue": {
+      "message": "Problema {id} nu există."
+    },
+    "admin_unknown_run": {
+      "message": "Rularea {id} nu există."
     }
   },
   "issues": {
@@ -2430,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} este indisponibilă",
       "description": "{entity_link} (`{entity_id}`) este indisponibilă din {unavailable_since}.\n\nFolosită de: {used_by}\n\nAceastă reparație dispare când este din nou disponibilă."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3672,6 +3849,20 @@
         "warning": "Avertisment",
         "error": "Eroare",
         "critical": "Critic"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Avertisment",
+        "error": "Eroare",
+        "critical": "Critic"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Avertisment",
+        "ERROR": "Eroare",
+        "CRITICAL": "Critic"
       }
     }
   }

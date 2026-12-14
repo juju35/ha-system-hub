@@ -2138,6 +2138,173 @@
           "description": "Assist asistents."
         }
       }
+    },
+    "repair_create": {
+      "name": "Ziņot par problēmu",
+      "description": "Ziņo par savu problēmu sadaļā Iestatījumi → Labojumi. Atgriež tās issue_id.",
+      "fields": {
+        "title": {
+          "name": "Nosaukums",
+          "description": "Problēmas nosaukums."
+        },
+        "description": {
+          "name": "Apraksts",
+          "description": "Kas jādara; Markdown atļauts."
+        },
+        "issue_id": {
+          "name": "Problēmas ID",
+          "description": "Tās ID, lai vēlāk to aizstātu vai noņemtu; izdomāts, ja tukšs."
+        },
+        "severity": {
+          "name": "Nopietnība",
+          "description": "Cik nopietna tā ir."
+        },
+        "persistent": {
+          "name": "Saglabāta pēc restartēšanas",
+          "description": "Saglabāt pēc restartēšanas."
+        },
+        "learn_more_url": {
+          "name": "Uzzināt vairāk",
+          "description": "Adrese, rādīta kā Uzzināt vairāk."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Noņemt problēmas",
+      "description": "Noņem problēmas, par kurām ziņots ar Ziņot par problēmu.",
+      "fields": {
+        "issue_id": {
+          "name": "Problēmas ID",
+          "description": "Tās ID, lai vēlāk to aizstātu vai noņemtu; izdomāts, ja tukšs."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Ignorēt problēmas",
+      "description": "Ignorē problēmas vai parāda tās atkal: dotās, citādi visas (integrācijas). Atgriež mainītās.",
+      "fields": {
+        "issue": {
+          "name": "Problēmas",
+          "description": "Problēmas, rakstītas integrācija.issue_id."
+        },
+        "domain": {
+          "name": "Integrācija",
+          "description": "Tikai šīs integrācijas, pēc domēna."
+        },
+        "ignore": {
+          "name": "Ignorēt",
+          "description": "Ignorēt tās vai parādīt atkal."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Uzskaitīt problēmas",
+      "description": "Atgriež Labojumu problēmas: integrācija, ID, nopietnība, ignorēta, izveidota.",
+      "fields": {
+        "domain": {
+          "name": "Integrācija",
+          "description": "Tikai šīs integrācijas, pēc domēna."
+        },
+        "include_ignored": {
+          "name": "Arī ignorētās",
+          "description": "Iekļaut ignorētās problēmas."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Uzskaitīt automatizācijas izpildes",
+      "description": "Atgriež saglabātās automatizācijas vai skripta izpildes: kad, kā beidzās, kļūda.",
+      "fields": {
+        "entity_id": {
+          "name": "Entītija",
+          "description": "Entītija."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Nolasīt automatizācijas izpildi",
+      "description": "Atgriež automatizācijas vai skripta izpildi soli pa solim; pēc noklusējuma pēdējo.",
+      "fields": {
+        "entity_id": {
+          "name": "Entītija",
+          "description": "Entītija."
+        },
+        "run_id": {
+          "name": "Izpilde",
+          "description": "Izpildes ID; pēdējā, ja tukšs."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Nolasīt žurnālu",
+      "description": "Atgriež entītiju vai ierīču žurnālu, visu, ja nav dotas.",
+      "fields": {
+        "entity_id": {
+          "name": "Entītija",
+          "description": "Entītija."
+        },
+        "device_id": {
+          "name": "Ierīce",
+          "description": "Ierīces."
+        },
+        "hours": {
+          "name": "Stundas",
+          "description": "Cik stundas atpakaļ."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Uzskaitīt paziņojumus",
+      "description": "Atgriež parādītos pastāvīgos paziņojumus.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Nolasīt sistēmas žurnālu",
+      "description": "Atgriež sistēmas žurnāla brīdinājumus un kļūdas.",
+      "fields": {
+        "level": {
+          "name": "Līmenis",
+          "description": "Šis līmenis un augstāk."
+        },
+        "integration": {
+          "name": "Integrācija",
+          "description": "Tikai šīs integrācijas, pēc domēna."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Pārbūvēt Z-Wave maršrutus",
+      "description": "Pārbūvē Z-Wave ierīču maršrutus vai visa tīkla, ja nav dotas.",
+      "fields": {
+        "device_id": {
+          "name": "Ierīce",
+          "description": "Ierīces."
+        },
+        "entry_id": {
+          "name": "Z-Wave tīkls",
+          "description": "Z-Wave ieraksti pēc ID; visi, ja tukšs."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Atkārtoti aptaujāt Z-Wave ierīces",
+      "description": "Atkārtoti aptaujā Z-Wave ierīces, kā to poga Aptaujāt atkārtoti.",
+      "fields": {
+        "device_id": {
+          "name": "Ierīce",
+          "description": "Ierīces."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Nolasīt laidiena piezīmes",
+      "description": "Atgriež atjauninājuma laidiena piezīmes.",
+      "fields": {
+        "entity_id": {
+          "name": "Entītija",
+          "description": "Entītija."
+        }
+      }
     }
   },
   "common": {
@@ -2380,6 +2547,12 @@
     },
     "admin_path_refused": {
       "message": "{path} nav mapē, ko Home Assistant drīkst izmantot."
+    },
+    "admin_unknown_issue": {
+      "message": "Problēma {id} neeksistē."
+    },
+    "admin_unknown_run": {
+      "message": "Izpilde {id} neeksistē."
     }
   },
   "issues": {
@@ -2430,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} ir nepieejama",
       "description": "{entity_link} (`{entity_id}`) ir nepieejama kopš {unavailable_since}.\n\nIzmanto: {used_by}\n\nŠis labojums pazūd, kad tā atkal ir pieejama."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3672,6 +3849,20 @@
         "warning": "Brīdinājums",
         "error": "Kļūda",
         "critical": "Kritisks"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Brīdinājums",
+        "error": "Kļūda",
+        "critical": "Kritisks"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Brīdinājums",
+        "ERROR": "Kļūda",
+        "CRITICAL": "Kritisks"
       }
     }
   }

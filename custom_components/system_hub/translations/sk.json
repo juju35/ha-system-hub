@@ -2138,6 +2138,173 @@
           "description": "Asistent Assist."
         }
       }
+    },
+    "repair_create": {
+      "name": "Nahlásiť problém",
+      "description": "Nahlási vlastný problém v Nastavenia → Opravy. Vráti jeho issue_id.",
+      "fields": {
+        "title": {
+          "name": "Názov",
+          "description": "Názov problému."
+        },
+        "description": {
+          "name": "Popis",
+          "description": "Čo urobiť; Markdown povolený."
+        },
+        "issue_id": {
+          "name": "ID problému",
+          "description": "Jeho ID, na neskoršie nahradenie alebo odobratie; vymyslené, ak je prázdne."
+        },
+        "severity": {
+          "name": "Závažnosť",
+          "description": "Aký je závažný."
+        },
+        "persistent": {
+          "name": "Zachovaný po reštarte",
+          "description": "Zachovať po reštarte."
+        },
+        "learn_more_url": {
+          "name": "Ďalšie informácie",
+          "description": "Adresa zobrazená ako Ďalšie informácie."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Odobrať problémy",
+      "description": "Odoberie problémy nahlásené cez Nahlásiť problém.",
+      "fields": {
+        "issue_id": {
+          "name": "ID problému",
+          "description": "Jeho ID, na neskoršie nahradenie alebo odobratie; vymyslené, ak je prázdne."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Ignorovať problémy",
+      "description": "Ignoruje problémy alebo ich znova zobrazí: zadané, inak všetky (integrácie). Vráti zmenené.",
+      "fields": {
+        "issue": {
+          "name": "Problémy",
+          "description": "Problémy, zapísané integrácia.issue_id."
+        },
+        "domain": {
+          "name": "Integrácia",
+          "description": "Len problémy tejto integrácie, podľa domény."
+        },
+        "ignore": {
+          "name": "Ignorovať",
+          "description": "Ignorovať ich, alebo znova zobraziť."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Vypísať problémy",
+      "description": "Vráti problémy z Opráv: integrácia, ID, závažnosť, ignorované, vytvorené.",
+      "fields": {
+        "domain": {
+          "name": "Integrácia",
+          "description": "Len problémy tejto integrácie, podľa domény."
+        },
+        "include_ignored": {
+          "name": "Aj ignorované",
+          "description": "Zahrnúť ignorované problémy."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Vypísať behy automatizácie",
+      "description": "Vráti uchované behy automatizácie alebo skriptu: kedy, ako skončil, chyba.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Prečítať beh automatizácie",
+      "description": "Vráti beh automatizácie alebo skriptu krok za krokom; predvolene posledný.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita."
+        },
+        "run_id": {
+          "name": "Beh",
+          "description": "ID behu; posledný, ak je prázdne."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Prečítať denník",
+      "description": "Vráti denník entít alebo zariadení, všetko, ak nie je zadané nič.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita."
+        },
+        "device_id": {
+          "name": "Zariadenie",
+          "description": "Zariadenia."
+        },
+        "hours": {
+          "name": "Hodiny",
+          "description": "Koľko hodín späť."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Vypísať oznámenia",
+      "description": "Vráti zobrazené trvalé oznámenia.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Prečítať systémový protokol",
+      "description": "Vráti varovania a chyby systémového protokolu.",
+      "fields": {
+        "level": {
+          "name": "Úroveň",
+          "description": "Táto úroveň a vyššie."
+        },
+        "integration": {
+          "name": "Integrácia",
+          "description": "Len tieto integrácie, podľa domény."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Znova zostaviť trasy Z-Wave",
+      "description": "Znova zostaví trasy zariadení Z-Wave, alebo celej siete, ak nie je zadané nič.",
+      "fields": {
+        "device_id": {
+          "name": "Zariadenie",
+          "description": "Zariadenia."
+        },
+        "entry_id": {
+          "name": "Sieť Z-Wave",
+          "description": "Položky Z-Wave, podľa ID; všetky, ak je prázdne."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Znova vypočuť zariadenia Z-Wave",
+      "description": "Znova vypočuje zariadenia Z-Wave, ako ich tlačidlo Znova vypočuť.",
+      "fields": {
+        "device_id": {
+          "name": "Zariadenie",
+          "description": "Zariadenia."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Prečítať poznámky k vydaniu",
+      "description": "Vráti poznámky k vydaniu aktualizácie.",
+      "fields": {
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita."
+        }
+      }
     }
   },
   "common": {
@@ -2380,6 +2547,12 @@
     },
     "admin_path_refused": {
       "message": "{path} nie je v priečinku, ktorý Home Assistant smie používať."
+    },
+    "admin_unknown_issue": {
+      "message": "Problém {id} neexistuje."
+    },
+    "admin_unknown_run": {
+      "message": "Beh {id} neexistuje."
     }
   },
   "issues": {
@@ -2430,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} je nedostupná",
       "description": "{entity_link} (`{entity_id}`) je nedostupná od {unavailable_since}.\n\nPoužíva: {used_by}\n\nTáto oprava zmizne, keď bude znova dostupná."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3672,6 +3849,20 @@
         "warning": "Varovanie",
         "error": "Chyba",
         "critical": "Kritické"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Varovanie",
+        "error": "Chyba",
+        "critical": "Kritické"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Varovanie",
+        "ERROR": "Chyba",
+        "CRITICAL": "Kritické"
       }
     }
   }

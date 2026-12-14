@@ -2138,6 +2138,173 @@
           "description": "Assist-assistenten."
         }
       }
+    },
+    "repair_create": {
+      "name": "Rapportér et problem",
+      "description": "Rapporterer et eget problem i Indstillinger → Reparationer. Returnerer dets issue_id.",
+      "fields": {
+        "title": {
+          "name": "Titel",
+          "description": "Problemets titel."
+        },
+        "description": {
+          "name": "Beskrivelse",
+          "description": "Hvad der skal gøres; Markdown tilladt."
+        },
+        "issue_id": {
+          "name": "Problem-ID",
+          "description": "Dets ID, til at erstatte eller fjerne det senere; opfundet når tom."
+        },
+        "severity": {
+          "name": "Alvor",
+          "description": "Hvor alvorligt det er."
+        },
+        "persistent": {
+          "name": "Bevaret efter genstart",
+          "description": "Bevar det efter en genstart."
+        },
+        "learn_more_url": {
+          "name": "Læs mere",
+          "description": "En adresse vist som Læs mere."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Fjern problemer",
+      "description": "Fjerner problemer rapporteret med Rapportér et problem.",
+      "fields": {
+        "issue_id": {
+          "name": "Problem-ID",
+          "description": "Dets ID, til at erstatte eller fjerne det senere; opfundet når tom."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Ignorér problemer",
+      "description": "Ignorerer problemer eller viser dem igen: de angivne, ellers alle (for en integration). Returnerer de ændrede.",
+      "fields": {
+        "issue": {
+          "name": "Problemer",
+          "description": "Problemerne, skrevet integration.issue_id."
+        },
+        "domain": {
+          "name": "Integration",
+          "description": "Kun dem for denne integration, efter domæne."
+        },
+        "ignore": {
+          "name": "Ignorér",
+          "description": "Ignorér dem, eller vis dem igen."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Vis problemer",
+      "description": "Returnerer Reparations-problemerne: integration, ID, alvor, ignoreret, oprettet.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Kun dem for denne integration, efter domæne."
+        },
+        "include_ignored": {
+          "name": "Også ignorerede",
+          "description": "Medtag de ignorerede problemer."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Vis kørsler af en automatisering",
+      "description": "Returnerer de gemte kørsler af en automatisering eller et script: hvornår, hvordan den sluttede, fejl.",
+      "fields": {
+        "entity_id": {
+          "name": "Enhed",
+          "description": "Enheden."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Læs en kørsel af en automatisering",
+      "description": "Returnerer en kørsel af en automatisering eller et script trin for trin; som standard den seneste.",
+      "fields": {
+        "entity_id": {
+          "name": "Enhed",
+          "description": "Enheden."
+        },
+        "run_id": {
+          "name": "Kørsel",
+          "description": "Kørslens ID; den seneste når tom."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Læs logbogen",
+      "description": "Returnerer logbogen for enheder eller apparater, alt når ingen er angivet.",
+      "fields": {
+        "entity_id": {
+          "name": "Enhed",
+          "description": "Enheden."
+        },
+        "device_id": {
+          "name": "Apparat",
+          "description": "Apparaterne."
+        },
+        "hours": {
+          "name": "Timer",
+          "description": "Hvor mange timer tilbage."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Vis notifikationer",
+      "description": "Returnerer de viste vedvarende notifikationer.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Læs systemloggen",
+      "description": "Returnerer systemloggens advarsler og fejl.",
+      "fields": {
+        "level": {
+          "name": "Niveau",
+          "description": "Dette niveau og over."
+        },
+        "integration": {
+          "name": "Integration",
+          "description": "Kun disse integrationer, efter domæne."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Genopbyg Z-Wave-ruter",
+      "description": "Genopbygger ruterne for Z-Wave-enheder eller hele netværket, når ingen er angivet.",
+      "fields": {
+        "device_id": {
+          "name": "Apparat",
+          "description": "Apparaterne."
+        },
+        "entry_id": {
+          "name": "Z-Wave-netværk",
+          "description": "Z-Wave-posterne, efter post-ID; alle når tom."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Interview Z-Wave-enheder igen",
+      "description": "Interviewer Z-Wave-enheder igen, som deres knap Interview igen.",
+      "fields": {
+        "device_id": {
+          "name": "Apparat",
+          "description": "Apparaterne."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Læs udgivelsesnoter",
+      "description": "Returnerer en opdaterings udgivelsesnoter.",
+      "fields": {
+        "entity_id": {
+          "name": "Enhed",
+          "description": "Enheden."
+        }
+      }
     }
   },
   "common": {
@@ -2380,6 +2547,12 @@
     },
     "admin_path_refused": {
       "message": "{path} er ikke i en mappe, Home Assistant må bruge."
+    },
+    "admin_unknown_issue": {
+      "message": "Problemet {id} findes ikke."
+    },
+    "admin_unknown_run": {
+      "message": "Kørslen {id} findes ikke."
     }
   },
   "issues": {
@@ -2430,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} er utilgængelig",
       "description": "{entity_link} (`{entity_id}`) har været utilgængelig siden {unavailable_since}.\n\nBrugt af: {used_by}\n\nDenne reparation forsvinder, når den igen er tilgængelig."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3672,6 +3849,20 @@
         "warning": "Advarsel",
         "error": "Fejl",
         "critical": "Kritisk"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Advarsel",
+        "error": "Fejl",
+        "critical": "Kritisk"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Advarsel",
+        "ERROR": "Fejl",
+        "CRITICAL": "Kritisk"
       }
     }
   }

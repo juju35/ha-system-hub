@@ -2138,6 +2138,173 @@
           "description": "De Assist-assistent."
         }
       }
+    },
+    "repair_create": {
+      "name": "Probleem melden",
+      "description": "Meldt een eigen probleem in Instellingen → Reparaties. Geeft zijn issue_id terug.",
+      "fields": {
+        "title": {
+          "name": "Titel",
+          "description": "De titel van het probleem."
+        },
+        "description": {
+          "name": "Beschrijving",
+          "description": "Wat te doen; Markdown toegestaan."
+        },
+        "issue_id": {
+          "name": "Probleem-ID",
+          "description": "Zijn ID, om het later te vervangen of te verwijderen; verzonnen als leeg."
+        },
+        "severity": {
+          "name": "Ernst",
+          "description": "Hoe ernstig het is."
+        },
+        "persistent": {
+          "name": "Bewaard na herstart",
+          "description": "Bewaar het na een herstart."
+        },
+        "learn_more_url": {
+          "name": "Meer informatie",
+          "description": "Een adres getoond als Meer informatie."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Problemen verwijderen",
+      "description": "Verwijdert problemen gemeld met Probleem melden.",
+      "fields": {
+        "issue_id": {
+          "name": "Probleem-ID",
+          "description": "Zijn ID, om het later te vervangen of te verwijderen; verzonnen als leeg."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Problemen negeren",
+      "description": "Negeert problemen, of toont ze weer: de gegeven, anders alle (van een integratie). Geeft de gewijzigde terug.",
+      "fields": {
+        "issue": {
+          "name": "Problemen",
+          "description": "De problemen, geschreven integratie.issue_id."
+        },
+        "domain": {
+          "name": "Integratie",
+          "description": "Alleen die van deze integratie, op domein."
+        },
+        "ignore": {
+          "name": "Negeren",
+          "description": "Negeer ze, of toon ze weer."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Problemen weergeven",
+      "description": "Geeft de problemen van Reparaties terug: integratie, ID, ernst, genegeerd, aangemaakt.",
+      "fields": {
+        "domain": {
+          "name": "Integratie",
+          "description": "Alleen die van deze integratie, op domein."
+        },
+        "include_ignored": {
+          "name": "Ook genegeerde",
+          "description": "Neem de genegeerde problemen mee."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Uitvoeringen van een automatisering weergeven",
+      "description": "Geeft de bewaarde uitvoeringen van een automatisering of script terug: wanneer, hoe beëindigd, fout.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteit."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Uitvoering van een automatisering lezen",
+      "description": "Geeft een uitvoering van een automatisering of script stap voor stap terug; standaard de laatste.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteit."
+        },
+        "run_id": {
+          "name": "Uitvoering",
+          "description": "De ID van de uitvoering; de laatste als leeg."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Logboek lezen",
+      "description": "Geeft het logboek van entiteiten of apparaten terug, alles als er geen gegeven zijn.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteit."
+        },
+        "device_id": {
+          "name": "Apparaat",
+          "description": "De apparaten."
+        },
+        "hours": {
+          "name": "Uren",
+          "description": "Hoeveel uur terug."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Meldingen weergeven",
+      "description": "Geeft de getoonde blijvende meldingen terug.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Systeemlogboek lezen",
+      "description": "Geeft de waarschuwingen en fouten van het systeemlogboek terug.",
+      "fields": {
+        "level": {
+          "name": "Niveau",
+          "description": "Dit niveau en hoger."
+        },
+        "integration": {
+          "name": "Integratie",
+          "description": "Alleen deze integraties, op domein."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Z-Wave-routes opnieuw opbouwen",
+      "description": "Bouwt de routes van Z-Wave-apparaten opnieuw op, of van het hele netwerk als er geen gegeven zijn.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat",
+          "description": "De apparaten."
+        },
+        "entry_id": {
+          "name": "Z-Wave-netwerk",
+          "description": "De Z-Wave-items, op item-ID; alle als leeg."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Z-Wave-apparaten opnieuw ondervragen",
+      "description": "Ondervraagt Z-Wave-apparaten opnieuw, zoals hun knop Opnieuw ondervragen.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat",
+          "description": "De apparaten."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Release-opmerkingen lezen",
+      "description": "Geeft de release-opmerkingen van een update terug.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "De entiteit."
+        }
+      }
     }
   },
   "common": {
@@ -2380,6 +2547,12 @@
     },
     "admin_path_refused": {
       "message": "{path} staat niet in een map die Home Assistant mag gebruiken."
+    },
+    "admin_unknown_issue": {
+      "message": "Het probleem {id} bestaat niet."
+    },
+    "admin_unknown_run": {
+      "message": "De uitvoering {id} bestaat niet."
     }
   },
   "issues": {
@@ -2430,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} is onbeschikbaar",
       "description": "{entity_link} (`{entity_id}`) is onbeschikbaar sinds {unavailable_since}.\n\nGebruikt door: {used_by}\n\nDeze reparatie verdwijnt zodra ze weer beschikbaar is."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3672,6 +3849,20 @@
         "warning": "Waarschuwing",
         "error": "Fout",
         "critical": "Kritiek"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Waarschuwing",
+        "error": "Fout",
+        "critical": "Kritiek"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Waarschuwing",
+        "ERROR": "Fout",
+        "CRITICAL": "Kritiek"
       }
     }
   }

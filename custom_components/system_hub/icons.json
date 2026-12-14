@@ -356,6 +356,42 @@
     },
     "assist_preferred": {
       "service": "mdi:microphone-message"
+    },
+    "repair_create": {
+      "service": "mdi:alert-plus-outline"
+    },
+    "repair_remove": {
+      "service": "mdi:alert-remove-outline"
+    },
+    "repair_ignore": {
+      "service": "mdi:eye-off-outline"
+    },
+    "repair_list": {
+      "service": "mdi:alert-circle-outline"
+    },
+    "trace_list": {
+      "service": "mdi:timeline-text-outline"
+    },
+    "trace_get": {
+      "service": "mdi:timeline-clock-outline"
+    },
+    "logbook_get": {
+      "service": "mdi:book-open-outline"
+    },
+    "notification_list": {
+      "service": "mdi:bell-outline"
+    },
+    "system_log_get": {
+      "service": "mdi:text-box-search-outline"
+    },
+    "zwave_rebuild_routes": {
+      "service": "mdi:transit-connection-variant"
+    },
+    "zwave_reinterview": {
+      "service": "mdi:refresh"
+    },
+    "update_release_notes": {
+      "service": "mdi:note-text-outline"
     }
   }
 }

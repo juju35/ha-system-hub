@@ -62,7 +62,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
   - **Silent devices**: Zigbee, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth devices not heard from, weak signals, an interactive map of each network, and the **firmware** of the coordinators and devices
   - **Batteries**: low batteries notified twice a day, replacement forecast, spare batteries to buy
   - **Cleanup**: entities their integration no longer provides and devices left behind, removed or ignored in bulk, and the **broken references** of automations, scripts, scenes and dashboards
-- **Administration actions**: areas, floors, labels, categories, entities and devices, integrations, users and sessions, dashboards and resources, time zone, log levels, retained MQTT messages, statistics, files and local media, preview features and the preferred Assist assistant, changed from an automation, a script or the developer tools (administrators only)
+- **Administration actions**: areas, floors, labels, categories, entities and devices, integrations, users and sessions, dashboards and resources, time zone, log levels, retained MQTT messages, statistics, files and local media, preview features and the preferred Assist assistant, Repairs issues, automation runs, logbook, notifications and system log, Z-Wave routes and interviews, release notes, from an automation, a script or the developer tools (administrators only)
 - **Maintenance mode**: notifications, the Sentinel and the night's purge paused for a while (works, a migration)
 - **Weekly report**: a health summary sent to your phone once a week
 - **Lovelace cards** for the status and every module, served by the integration: nothing else to install
@@ -998,6 +998,34 @@ Change Home Assistant itself from an automation, a script or **Developer tools �
 | `system_hub.labs_set` | Turn a Labs preview feature on or off. | `preview_feature`*, `enabled`* |
 | `system_hub.assist_preferred` | Set the assistant Assist uses by default. | `pipeline_id`* |
 Files are listed and deleted only in the folders Home Assistant may use (`allowlist_external_dirs`, plus its own configuration folder); local media are written `<media folder>/<path>`, such as `local/doorbell/*.jpg`, and never reach outside that folder. A dashboard in YAML mode, and resources in YAML mode, are changed in their file, not here. System Hub doesn't disable its own entry. A log level holds until the next restart, as with the logger's own action. `mqtt_clear_retained` needs the MQTT integration; `labs_set` needs a Home Assistant that has Labs. `media_list` answers each path as `media_delete` takes it.
+
+### Repairs
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.repair_create` | Raise an issue of your own in Settings → Repairs. Answers its issue_id. | `title`*, `description`, `issue_id`, `severity`, `persistent`, `learn_more_url` |
+| `system_hub.repair_remove` | Remove issues raised with Raise a repair issue. | `issue_id`* |
+| `system_hub.repair_ignore` | Ignore issues, or show them again: those given, else all of them (of an integration). Answers the issues changed. | `issue`, `domain`, `ignore` |
+| `system_hub.repair_list` | Answers the Repairs issues: integration, ID, severity, ignored, created. | `domain`, `include_ignored` |
+
+### Runs and logs
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.trace_list` | Answers the runs kept of an automation or a script: when, how it ended, error. | `entity_id`* |
+| `system_hub.trace_get` | Answers a run of an automation or a script, step by step; the latest by default. | `entity_id`*, `run_id` |
+| `system_hub.logbook_get` | Answers the logbook of entities or devices, everything when none is given. | `entity_id`, `device_id`, `hours` |
+| `system_hub.notification_list` | Answers the persistent notifications shown. | — |
+| `system_hub.system_log_get` | Answers the warnings and errors of the system log. | `level`, `integration` |
+
+### Z-Wave and updates
+
+| Action | What it does | Fields |
+|---|---|---|
+| `system_hub.zwave_rebuild_routes` | Rebuild the routes of Z-Wave devices, or of the whole network when none is given. | `device_id`, `entry_id` |
+| `system_hub.zwave_reinterview` | Interview Z-Wave devices again, as their Re-interview button does. | `device_id`* |
+| `system_hub.update_release_notes` | Answers the release notes of an update. | `entity_id`* |
+An issue raised with `repair_create` belongs to System Hub, its ID starting with `user_`: `repair_remove` removes only those, while `repair_ignore` ignores any integration's issues. The logbook needs the recorder; the Z-Wave actions need the Z-Wave JS integration.
 
 `*` required.
 

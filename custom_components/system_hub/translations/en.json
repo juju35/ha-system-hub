@@ -2138,6 +2138,173 @@
           "description": "The Assist assistant."
         }
       }
+    },
+    "repair_create": {
+      "name": "Raise a repair issue",
+      "description": "Raise an issue of your own in Settings → Repairs. Answers its issue_id.",
+      "fields": {
+        "title": {
+          "name": "Title",
+          "description": "The issue's title."
+        },
+        "description": {
+          "name": "Description",
+          "description": "What to do; Markdown allowed."
+        },
+        "issue_id": {
+          "name": "Issue ID",
+          "description": "Its ID, to replace or remove it later; made up when empty."
+        },
+        "severity": {
+          "name": "Severity",
+          "description": "How serious it is."
+        },
+        "persistent": {
+          "name": "Kept after a restart",
+          "description": "Keep it after a restart."
+        },
+        "learn_more_url": {
+          "name": "Learn more",
+          "description": "An address shown as Learn more."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Remove repair issues",
+      "description": "Remove issues raised with Raise a repair issue.",
+      "fields": {
+        "issue_id": {
+          "name": "Issue ID",
+          "description": "Its ID, to replace or remove it later; made up when empty."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Ignore repair issues",
+      "description": "Ignore issues, or show them again: those given, else all of them (of an integration). Answers the issues changed.",
+      "fields": {
+        "issue": {
+          "name": "Issues",
+          "description": "The issues, written integration.issue_id."
+        },
+        "domain": {
+          "name": "Integration",
+          "description": "Only those of this integration, by domain."
+        },
+        "ignore": {
+          "name": "Ignore",
+          "description": "Ignore them, or show them again."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "List repair issues",
+      "description": "Answers the Repairs issues: integration, ID, severity, ignored, created.",
+      "fields": {
+        "domain": {
+          "name": "Integration",
+          "description": "Only those of this integration, by domain."
+        },
+        "include_ignored": {
+          "name": "Ignored too",
+          "description": "Include the ignored issues."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "List the runs of an automation",
+      "description": "Answers the runs kept of an automation or a script: when, how it ended, error.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "The entity."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Read a run of an automation",
+      "description": "Answers a run of an automation or a script, step by step; the latest by default.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "The entity."
+        },
+        "run_id": {
+          "name": "Run",
+          "description": "The run's ID; the latest when empty."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Read the logbook",
+      "description": "Answers the logbook of entities or devices, everything when none is given.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "The entity."
+        },
+        "device_id": {
+          "name": "Device",
+          "description": "The devices."
+        },
+        "hours": {
+          "name": "Hours",
+          "description": "How many hours back."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "List notifications",
+      "description": "Answers the persistent notifications shown.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Read the system log",
+      "description": "Answers the warnings and errors of the system log.",
+      "fields": {
+        "level": {
+          "name": "Level",
+          "description": "This level and above."
+        },
+        "integration": {
+          "name": "Integration",
+          "description": "Only these integrations, by domain."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Rebuild Z-Wave routes",
+      "description": "Rebuild the routes of Z-Wave devices, or of the whole network when none is given.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The devices."
+        },
+        "entry_id": {
+          "name": "Z-Wave network",
+          "description": "The Z-Wave entries, by entry ID; all when empty."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Interview Z-Wave devices again",
+      "description": "Interview Z-Wave devices again, as their Re-interview button does.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The devices."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Read release notes",
+      "description": "Answers the release notes of an update.",
+      "fields": {
+        "entity_id": {
+          "name": "Entity",
+          "description": "The entity."
+        }
+      }
     }
   },
   "common": {
@@ -2380,6 +2547,12 @@
     },
     "admin_path_refused": {
       "message": "{path} isn't in a folder Home Assistant may use."
+    },
+    "admin_unknown_issue": {
+      "message": "The issue {id} doesn't exist."
+    },
+    "admin_unknown_run": {
+      "message": "The run {id} doesn't exist."
     }
   },
   "issues": {
@@ -2430,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} is unavailable",
       "description": "{entity_link} (`{entity_id}`) has been unavailable since {unavailable_since}.\n\nUsed by: {used_by}\n\nThis issue goes away once it is available again."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3672,6 +3849,20 @@
         "warning": "Warning",
         "error": "Error",
         "critical": "Critical"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Warning",
+        "error": "Error",
+        "critical": "Critical"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Warning",
+        "ERROR": "Error",
+        "CRITICAL": "Critical"
       }
     }
   }

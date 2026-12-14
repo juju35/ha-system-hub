@@ -2138,6 +2138,173 @@
           "description": "Assist асистент."
         }
       }
+    },
+    "repair_create": {
+      "name": "Пријави проблем",
+      "description": "Пријављује сопствени проблем у Подешавања → Поправке. Враћа његов issue_id.",
+      "fields": {
+        "title": {
+          "name": "Наслов",
+          "description": "Наслов проблема."
+        },
+        "description": {
+          "name": "Опис",
+          "description": "Шта урадити; Markdown дозвољен."
+        },
+        "issue_id": {
+          "name": "ID проблема",
+          "description": "Његов ID, да га касније замените или уклоните; измишљен ако је празно."
+        },
+        "severity": {
+          "name": "Озбиљност",
+          "description": "Колико је озбиљан."
+        },
+        "persistent": {
+          "name": "Задржан после поновног покретања",
+          "description": "Задржи после поновног покретања."
+        },
+        "learn_more_url": {
+          "name": "Сазнај више",
+          "description": "Адреса приказана као Сазнај више."
+        }
+      }
+    },
+    "repair_remove": {
+      "name": "Уклони проблеме",
+      "description": "Уклања проблеме пријављене са Пријави проблем.",
+      "fields": {
+        "issue_id": {
+          "name": "ID проблема",
+          "description": "Његов ID, да га касније замените или уклоните; измишљен ако је празно."
+        }
+      }
+    },
+    "repair_ignore": {
+      "name": "Занемари проблеме",
+      "description": "Занемарује проблеме или их поново приказује: дате, иначе све (интеграције). Враћа измењене.",
+      "fields": {
+        "issue": {
+          "name": "Проблеми",
+          "description": "Проблеми, записани интеграција.issue_id."
+        },
+        "domain": {
+          "name": "Интеграција",
+          "description": "Само проблеми ове интеграције, по домену."
+        },
+        "ignore": {
+          "name": "Занемари",
+          "description": "Занемари их или их поново прикажи."
+        }
+      }
+    },
+    "repair_list": {
+      "name": "Наведи проблеме",
+      "description": "Враћа проблеме из Поправки: интеграција, ID, озбиљност, занемарен, направљен.",
+      "fields": {
+        "domain": {
+          "name": "Интеграција",
+          "description": "Само проблеми ове интеграције, по домену."
+        },
+        "include_ignored": {
+          "name": "И занемарени",
+          "description": "Укључи занемарене проблеме."
+        }
+      }
+    },
+    "trace_list": {
+      "name": "Наведи покретања аутоматизације",
+      "description": "Враћа сачувана покретања аутоматизације или скрипте: када, како се завршило, грешка.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитет."
+        }
+      }
+    },
+    "trace_get": {
+      "name": "Прочитај покретање аутоматизације",
+      "description": "Враћа покретање аутоматизације или скрипте корак по корак; подразумевано последње.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитет."
+        },
+        "run_id": {
+          "name": "Покретање",
+          "description": "ID покретања; последње ако је празно."
+        }
+      }
+    },
+    "logbook_get": {
+      "name": "Прочитај дневник",
+      "description": "Враћа дневник ентитета или уређаја, све ако ништа није дато.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитет."
+        },
+        "device_id": {
+          "name": "Уређај",
+          "description": "Уређаји."
+        },
+        "hours": {
+          "name": "Сати",
+          "description": "Колико сати уназад."
+        }
+      }
+    },
+    "notification_list": {
+      "name": "Наведи обавештења",
+      "description": "Враћа приказана трајна обавештења.",
+      "fields": {}
+    },
+    "system_log_get": {
+      "name": "Прочитај системски дневник",
+      "description": "Враћа упозорења и грешке системског дневника.",
+      "fields": {
+        "level": {
+          "name": "Ниво",
+          "description": "Овај ниво и виши."
+        },
+        "integration": {
+          "name": "Интеграција",
+          "description": "Само ове интеграције, по домену."
+        }
+      }
+    },
+    "zwave_rebuild_routes": {
+      "name": "Поново изгради Z-Wave руте",
+      "description": "Поново гради руте Z-Wave уређаја, или целе мреже ако ништа није дато.",
+      "fields": {
+        "device_id": {
+          "name": "Уређај",
+          "description": "Уређаји."
+        },
+        "entry_id": {
+          "name": "Z-Wave мрежа",
+          "description": "Z-Wave уноси, по ID; сви ако је празно."
+        }
+      }
+    },
+    "zwave_reinterview": {
+      "name": "Поново испитај Z-Wave уређаје",
+      "description": "Поново испитује Z-Wave уређаје, као њихово дугме Поново испитај.",
+      "fields": {
+        "device_id": {
+          "name": "Уређај",
+          "description": "Уређаји."
+        }
+      }
+    },
+    "update_release_notes": {
+      "name": "Прочитај белешке о издању",
+      "description": "Враћа белешке о издању ажурирања.",
+      "fields": {
+        "entity_id": {
+          "name": "Ентитет",
+          "description": "Ентитет."
+        }
+      }
     }
   },
   "common": {
@@ -2380,6 +2547,12 @@
     },
     "admin_path_refused": {
       "message": "{path} није у фасцикли коју Home Assistant сме да користи."
+    },
+    "admin_unknown_issue": {
+      "message": "Проблем {id} не постоји."
+    },
+    "admin_unknown_run": {
+      "message": "Покретање {id} не постоји."
     }
   },
   "issues": {
@@ -2430,6 +2603,10 @@
     "linked_unavailable": {
       "title": "{name} је недоступан",
       "description": "{entity_link} (`{entity_id}`) је недоступан од {unavailable_since}.\n\nКористи га: {used_by}\n\nОва поправка нестаје када поново буде доступан."
+    },
+    "user_issue": {
+      "title": "{title}",
+      "description": "{description}"
     }
   },
   "selector": {
@@ -3672,6 +3849,20 @@
         "warning": "Упозорење",
         "error": "Грешка",
         "critical": "Критично"
+      }
+    },
+    "repair_severity": {
+      "options": {
+        "warning": "Упозорење",
+        "error": "Грешка",
+        "critical": "Критично"
+      }
+    },
+    "log_severity": {
+      "options": {
+        "WARNING": "Упозорење",
+        "ERROR": "Грешка",
+        "CRITICAL": "Критично"
       }
     }
   }
