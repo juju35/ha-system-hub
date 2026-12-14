@@ -93,6 +93,7 @@ export var SH_BANNER_STYLE = `
     .stkpis { grid-template-columns:repeat(5, minmax(0, 1fr)); }
     .stprio .stwhere { flex:none; font-size:12px; }
     .rftypes { flex-wrap:wrap; margin:0 0 12px; }
+    .scsess { margin-left:28px; }
     .loask { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 8px; }
     .lobar { margin:0 0 8px; }
     .list .item > input[type='checkbox'] { width:20px; height:20px; flex:none; accent-color:var(--primary-color); }

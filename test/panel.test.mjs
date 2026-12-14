@@ -3031,3 +3031,42 @@ test('configuration: automations not loaded with their error, integrations in tr
   assert.equal(tone, 'bad');
   assert.equal(value, '1 not loaded');
 });
+
+test('security, sessions: per account, the panel own one kept, signed out one by one or all the others', () => {
+  const p = panel({ loaded: true, modules: ['security'], tabs: ['security'] }, 'security_accounts');
+  p._render = () => {};
+  const now = Date.now() / 1000;
+  const d = {
+    users: [
+      {
+        id: 'u1',
+        name: 'Alex',
+        owner: true,
+        admin: true,
+        active: true,
+        mfa: true,
+        sessions: 3,
+        last_used: now,
+        session_list: [
+          { id: 's1', client: 'homeassistant.local:8123', created: now - 86400, last_used: now, last_ip: '192.168.1.20', inactive: false, current: true },
+          { id: 's2', client: 'android', created: now - 86400 * 400, last_used: now - 86400 * 200, last_ip: '82.64.12.9', inactive: true, current: false },
+        ],
+      },
+      { id: 'u2', name: 'Sam', owner: false, admin: false, active: true, mfa: false, sessions: 0, last_used: null, session_list: [] },
+    ],
+    token_unused_days: 90,
+  };
+  const pill = (text, tone = '') => `<span class="pill ${tone}">${text}</span>`;
+  let html = p._scSessions(d, pill);
+  assert.match(html, /Sessions by account/);
+  assert.match(html, /2 · 1 inactive/);
+  assert.match(html, /Browser · homeassistant\.local:8123[\s\S]*?This session/);
+  assert.match(html, /Home Assistant app · Android[\s\S]*?Inactive[\s\S]*?data-action="sc_revoke_confirm" data-token="s2"/);
+  assert.doesNotMatch(html, /data-token="s1"/);
+  // An account without a session is left out
+  assert.doesNotMatch(html, /Sam/);
+  assert.match(html, /data-action="sc_signout_confirm" data-user="u1"[^>]*>[\s\S]*?Sign out the others/);
+  p._scClick({ dataset: { user: 'u1' } }, 'sc_signout_confirm');
+  html = p._scSessions(d, pill);
+  assert.match(html, /Sign Alex out of 1 session\(s\)\?[\s\S]*?data-action="sc_signout" data-user="u1"/);
+});

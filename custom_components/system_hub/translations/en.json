@@ -2008,7 +2008,7 @@
         "sc_unused": "Unused",
         "sc_revoke": "Revoke",
         "sc_revoke_confirm": "Revoke the token “{name}”? Whatever uses it can no longer connect.",
-        "sc_tokens_note": "Only long-lived tokens are listed; the sessions of apps and browsers are counted per account.",
+        "sc_tokens_note": "Only long-lived tokens are listed here; the sessions of apps and browsers are below.",
         "sc_exposure": "Exposure",
         "sc_https_ok": "External URL over HTTPS",
         "sc_https_no": "External URL without HTTPS",
@@ -2468,7 +2468,21 @@
         "ch_pill_failed_unload": "Unload",
         "ch_n_not_loaded": "{n} not loaded",
         "ch_n_reauth": "{n} to sign in again",
-        "ch_n_integrations": "{n} integrations in trouble"
+        "ch_n_integrations": "{n} integrations in trouble",
+        "sc_sessions_title": "Sessions by account",
+        "sc_signout": "Sign out",
+        "sc_signout_others": "Sign out the others",
+        "sc_signout_all": "Sign out everywhere",
+        "sc_signout_all_confirm": "Sign {name} out of {n} session(s)? Their apps and browsers will ask to sign in again; long-lived tokens stay.",
+        "sc_signout_confirm": "Sign out {name}? It will ask to sign in again.",
+        "sc_this_session": "This session",
+        "sc_inactive": "Inactive",
+        "sc_n_inactive": "{n} inactive",
+        "sc_browser": "Browser · {host}",
+        "sc_app_android": "Home Assistant app · Android",
+        "sc_app_ios": "Home Assistant app · iPhone, iPad",
+        "sc_app_mac": "Home Assistant app · Mac",
+        "sc_sessions_note": "A session is inactive after {n} days unused. System accounts (Supervisor, Cloud) are left out, and no token is ever shown."
       }
     },
     "battery_type": {

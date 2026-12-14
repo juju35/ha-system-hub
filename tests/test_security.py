@@ -127,10 +127,27 @@ async def test_accounts_tokens_and_revoke(hass: HomeAssistant, hass_ws_client, h
     await client.send_json({"id": 2, "type": "system_hub/security_revoke", "token_id": old.id})
     assert (await client.receive_json())["result"] == {"revoked": old.id}
     assert hass.auth.async_get_refresh_token(old.id) is None
-    # Only a long-lived token: a session is not revoked here
-    session = next(t for t in hass_admin_user.refresh_tokens.values() if t.token_type == "normal")
-    await client.send_json({"id": 3, "type": "system_hub/security_revoke", "token_id": session.id})
+    # Sessions: listed per account (the panel's own marked), signed out one by one or all but the panel's own
+    phone = await hass.auth.async_create_refresh_token(hass_admin_user, "https://home-assistant.io/android")
+    laptop = await hass.auth.async_create_refresh_token(hass_admin_user, "http://homeassistant.local:8123/")
+    await client.send_json({"id": 3, "type": "system_hub/security"})
+    admin = next(u for u in (await client.receive_json())["result"]["users"] if u["id"] == hass_admin_user.id)
+    by_id = {s["id"]: s for s in admin["session_list"]}
+    assert by_id[phone.id]["client"] == "android"
+    assert by_id[laptop.id]["client"] == "homeassistant.local:8123"
+    assert by_id[phone.id]["current"] is False
+    current = next(s for s in admin["session_list"] if s["current"])
+    assert "token" not in current
+    await client.send_json({"id": 4, "type": "system_hub/security_revoke", "token_id": phone.id})
+    assert (await client.receive_json())["result"] == {"revoked": phone.id}
+    assert hass.auth.async_get_refresh_token(phone.id) is None
+    # Never the panel's own session
+    await client.send_json({"id": 5, "type": "system_hub/security_revoke", "token_id": current["id"]})
     assert (await client.receive_json())["error"]["code"] == "not_found"
+    await client.send_json({"id": 6, "type": "system_hub/security_signout", "user_id": hass_admin_user.id})
+    assert laptop.id in (await client.receive_json())["result"]["revoked"]
+    assert hass.auth.async_get_refresh_token(laptop.id) is None
+    assert hass.auth.async_get_refresh_token(current["id"]) is not None
 
 
 def test_credentials_in_clear(tmp_path) -> None:

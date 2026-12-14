@@ -47,7 +47,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
   - **Containers**: Home Assistant Core, the Supervisor and every add-on — state, version, CPU, memory. Monitoring only, nothing is restarted
   - **Database**: size and growth of the recorder's database (SQLite, MariaDB / MySQL, PostgreSQL), its tables, the devices that write the most, and an advised `recorder:` configuration to copy
   - **Startup**: how long Home Assistant takes to start, the last starts compared, and the integrations that slow it down
-- **Security** group: refused logins, accounts and 2FA, long-lived tokens, exposure, certificates about to expire, unprotected add-ons, passwords written in clear in the YAML files and, optionally, the hosts Home Assistant contacts
+- **Security** group: refused logins, accounts and 2FA, long-lived tokens and sessions, exposure, certificates about to expire, unprotected add-ons, passwords written in clear in the YAML files and, optionally, the hosts Home Assistant contacts
 - **Reliability** group
   - **Logs**: the log grouped by integration, only frequent errors counted as a problem
   - **Sentinel**: reloads the integrations whose entities are all unavailable, and power cycles hung devices through their smart plug
@@ -399,7 +399,7 @@ The two thresholds are set in **Settings → Startup ⚙** (**Slower by at least
 Four sub-tabs, each with its own address:
 
 - **Logins**: the **certificates** (below), refused logins over 7 days by address (Internet or local, banned or not), with **Ignore** or **Acknowledge**; the IP ban and `ip_bans.yaml`; exposure (HTTPS, trusted proxies, IP ban, Home Assistant Cloud). Each refused login from the Internet makes a notification (once an hour per address). Bans are tracked by default; turn off **Track IP bans** to neither record nor show them (refused logins are still recorded)
-- **Accounts**: role, 2FA, last activity, sessions; long-lived tokens, the unused ones (90 days by default) flagged, **Revoke**
+- **Accounts**: role, 2FA, last activity, sessions; long-lived tokens, the unused ones (90 days by default) flagged, **Revoke**; the **sessions** of each account (apps and browsers: what signed in, from which address, when), the inactive ones flagged, **Sign out** one, or **Sign out the others** of an account at once — never the session the panel is opened with, nor a system account's, and no token ever shown
 - **Add-ons & config**: add-ons with their protection mode off, full hardware access or host network (**Allow** one that needs it); passwords, tokens and keys written in clear in the YAML files instead of `!secret` (never the value)
 - **Outbound** (off by default, **Track outbound connections**): the hosts Home Assistant contacts, grouped by integration, new hosts flagged until marked **Known**
 

@@ -280,6 +280,33 @@ def _bans(hass: HomeAssistant, watcher: SecurityWatcher | None) -> tuple[list[di
     return sorted(bans, key=lambda b: -b["at"]), exposure
 
 
+def _client(client_id: str | None) -> str:
+    """What signed in, from its client ID: the companion apps by name, else the address the browser came to."""
+    value = str(client_id or "")
+    lowered = value.lower()
+    if "home-assistant.io/android" in lowered:
+        return "android"
+    if "home-assistant.io/ios" in lowered:
+        return "ios"
+    if "home-assistant.io/mac" in lowered:
+        return "mac"
+    return value.split("://", 1)[-1].rstrip("/") or "?"
+
+
+def _session(token: Any, now: float, unused_days: int) -> dict[str, Any]:
+    """A session of an account, as its profile page shows it (the token itself never leaves Home Assistant)."""
+    last = token.last_used_at.timestamp() if token.last_used_at else None
+    created = token.created_at.timestamp()
+    return {
+        "id": token.id,
+        "client": _client(token.client_id),
+        "created": created,
+        "last_used": last,
+        "last_ip": token.last_used_ip,
+        "inactive": now - (last or created) > unused_days * 86400,
+    }
+
+
 async def _accounts(hass: HomeAssistant, unused_days: int) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """The accounts (system ones left out) and the long-lived tokens."""
     from homeassistant.auth.models import TOKEN_TYPE_LONG_LIVED_ACCESS_TOKEN, TOKEN_TYPE_NORMAL  # noqa: PLC0415
@@ -304,6 +331,10 @@ async def _accounts(hass: HomeAssistant, unused_days: int) -> tuple[list[dict[st
                 "mfa": bool(mfa),
                 "sessions": len(sessions),
                 "last_used": max(used) if used else None,
+                # Each session (an app or a browser signed in): what signed in, from where, when last used; no token
+                "session_list": sorted(
+                    (_session(t, now, unused_days) for t in sessions), key=lambda s: -(s["last_used"] or s["created"])
+                ),
             }
         )
         for token in user.refresh_tokens.values():

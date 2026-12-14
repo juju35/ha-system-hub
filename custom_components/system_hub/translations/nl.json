@@ -2008,7 +2008,7 @@
         "sc_unused": "Ongebruikt",
         "sc_revoke": "Intrekken",
         "sc_revoke_confirm": "Het token „{name}” intrekken? Wat het gebruikt kan niet meer verbinden.",
-        "sc_tokens_note": "Alleen langdurige tokens worden getoond; de sessies van apps en browsers worden per account geteld.",
+        "sc_tokens_note": "Hier staan alleen langdurige tokens; de sessies van apps en browsers staan hieronder.",
         "sc_exposure": "Blootstelling",
         "sc_https_ok": "Externe URL via HTTPS",
         "sc_https_no": "Externe URL zonder HTTPS",
@@ -2468,7 +2468,21 @@
         "ch_pill_failed_unload": "Ontladen",
         "ch_n_not_loaded": "{n} niet geladen",
         "ch_n_reauth": "{n} opnieuw aanmelden",
-        "ch_n_integrations": "{n} integraties met problemen"
+        "ch_n_integrations": "{n} integraties met problemen",
+        "sc_sessions_title": "Sessies per account",
+        "sc_signout": "Afmelden",
+        "sc_signout_others": "De andere afmelden",
+        "sc_signout_all": "Overal afmelden",
+        "sc_signout_all_confirm": "{name} afmelden uit {n} sessie(s)? Apps en browsers vragen opnieuw om aan te melden; langdurige tokens blijven.",
+        "sc_signout_confirm": "{name} afmelden? Er wordt opnieuw om aanmelden gevraagd.",
+        "sc_this_session": "Deze sessie",
+        "sc_inactive": "Inactief",
+        "sc_n_inactive": "{n} inactief",
+        "sc_browser": "Browser · {host}",
+        "sc_app_android": "Home Assistant-app · Android",
+        "sc_app_ios": "Home Assistant-app · iPhone, iPad",
+        "sc_app_mac": "Home Assistant-app · Mac",
+        "sc_sessions_note": "Een sessie is inactief na {n} dagen ongebruikt. Systeemaccounts (Supervisor, Cloud) blijven buiten beschouwing en er wordt nooit een token getoond."
       }
     },
     "battery_type": {

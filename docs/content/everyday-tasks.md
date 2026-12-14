@@ -104,7 +104,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 ## Check the security of the instance
 
-1. Open the **Security** tab: refused logins, accounts without 2FA, unused tokens, unprotected add-ons, passwords in clear.
+1. Open the **Security** tab: refused logins, accounts without 2FA, unused tokens, unprotected add-ons, passwords in clear. In **Accounts**, the sessions of each account show what is signed in and from where: **Sign out** an old phone, or **Sign out the others** of an account.
 2. Fix what is red first; **Acknowledge** a banned address you have dealt with, **Allow** an add-on that needs its protection off.
 3. Bans are tracked by default: turn off **Track IP bans** in **Settings → Security ⚙** if you don't want them listed or counted.
 4. Optional: turn on **Track outbound connections** in **Settings → Security ⚙** to see which hosts each integration contacts.
