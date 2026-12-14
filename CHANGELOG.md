@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.39.0 - 2026-12-14
+
+### Features
+- **Security card**: a refused address or a ban has **✓** beside its row to acknowledge it from the dashboard; in the panel, **Acknowledge** is now a labelled button.
+- **Security → Add-ons & config**: **Ignore** a credential in clear that is not one — still listed, no longer counted nor capping the score (`ignored_clear` in the Security settings, as `file:key`).
+
+### Fixes
+- **Security → Add-ons & config**: a copy an application wrote of its own settings (Zigbee2MQTT's `configuration_backup_v3.yaml` when it migrates them) is marked *Backup copy*: it keeps the old password in clear even once the live file uses a secret, which read as a false alarm on the live file.
+
 ## 3.37.3 - 2026-12-14
 
 ### Fixes
