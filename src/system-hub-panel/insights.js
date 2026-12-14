@@ -291,6 +291,49 @@ export var SH_INSIGHTS_METHODS = {
     return `<div class="tiles">${tiles.join('')}</div>${actions}${this._message('lo')}${cards.join('')}${empty}${ignored}`;
   },
 
+  // ── Orphaned statistics (Database tab) ──
+  // The recorder's statistics kept for nothing (entity gone, or no longer measured): ticked, removed after asking
+  _osCard() {
+    this._inLoad('os', { type: 'system_hub/statistics' }, 600000, false, 'database');
+    var os = this._in?.os;
+    var head = (count, extra = '') => `<div class="lhead"><ha-icon icon="mdi:chart-box-outline"></ha-icon><span class="lname">${shEsc(this._t('os_title'))}</span><span class="muted">${shEsc(count)}</span>${extra}</div>`;
+    if (!os?.data) {
+      var note = os?.error ? shEsc(this._t('failed', { error: os.error })) : this._spinner(this._t('loading'));
+      return `<ha-card class="list">${head('')}<div class="item"><div class="who"><div class="s">${note}</div></div></div></ha-card>`;
+    }
+    var list = os.data.statistics || [];
+    if (!list.length) return `<ha-card class="list">${head('0')}${this._inRow('mdi:check-circle-outline', '', shEsc(this._t('os_none')))}</ha-card>`;
+    var sel = (this._osSel ??= new Set());
+    for (var id of [...sel]) if (!list.some((s) => s.statistic_id === id)) sel.delete(id);
+    var lang = this._hass?.language;
+    var picked = list.filter((s) => sel.has(s.statistic_id));
+    var size = (items) => {
+      var sized = items.filter((s) => typeof s.size === 'number');
+      return sized.length ? shBytes(sized.reduce((sum, s) => sum + s.size, 0)) : '';
+    };
+    var rowsOf = (items) => items.reduce((sum, s) => sum + s.rows + s.short_rows, 0).toLocaleString(lang);
+    var bar = `<div class="actions lobar"><input type="checkbox" data-action="os_all" aria-label="${shEsc(this._t('orph_select_all', { n: list.length }))}"${picked.length === list.length ? ' checked' : ''}>
+      <span class="muted">${shEsc([this._t('os_selected', { n: picked.length, rows: rowsOf(picked) }), size(picked)].filter(Boolean).join(' · '))}</span><span class="grow"></span>
+      ${picked.length ? this._button('os_ask', 'mdi:delete-outline', this._t('os_remove'), { quiet: true }) : ''}</div>`;
+    var energyPicked = picked.filter((s) => s.energy).length;
+    var ask = this._osAsk
+      ? `<div class="note warn loask"><ha-icon icon="mdi:alert-outline"></ha-icon><span class="grow">${shEsc(this._t('os_confirm', { n: picked.length }))}${energyPicked ? ` ${shEsc(this._t('os_confirm_energy', { n: energyPicked }))}` : ''}</span>
+        ${this._button('os_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}${this._button('os_clear', 'mdi:delete-outline', this._t('os_remove'), { primary: true, danger: true, busy: this._busy.os_clear })}</div>`
+      : '';
+    var day = (ts) => (ts ? new Date(ts * 1000).toLocaleDateString(lang, { month: 'short', year: 'numeric' }) : '');
+    var rows = list
+      .map((s) => {
+        var box = `<input type="checkbox" data-action="os_sel" data-id="${shEsc(s.statistic_id)}"${sel.has(s.statistic_id) ? ' checked' : ''} aria-label="${shEsc(s.statistic_id)}">`;
+        var span = s.first ? `${day(s.first)} → ${day(s.last)}` : '';
+        var sub = [this._t(s.reason === 'gone' ? 'os_gone' : 'os_not_measured'), this._t('os_rows', { n: (s.rows + s.short_rows).toLocaleString(lang) }), span, typeof s.size === 'number' ? shBytes(s.size) : ''].filter(Boolean).join(' · ');
+        var end = s.energy ? this._inPill(this._t('os_energy'), 'warn') : '';
+        return `<div class="item${s.energy ? ' warn' : ''}">${box}<ha-icon icon="mdi:chart-line"></ha-icon><div class="who"><div class="n"><code>${shEsc(s.statistic_id)}</code></div><div class="s">${shEsc(sub)}</div></div>${end}</div>`;
+      })
+      .join('');
+    var total = [this._t('os_rows', { n: rowsOf(list) }), size(list)].filter(Boolean).join(' · ');
+    return `<ha-card class="list">${head(String(list.length), `<span class="muted">${shEsc(total)}</span>`)}${bar}${ask}${rows}<div class="scnote">${shEsc(this._t('os_note'))}</div></ha-card>`;
+  },
+
   // ── Startup tab ──
   _startup() {
     var s = this._state.startup;
@@ -689,6 +732,30 @@ export var SH_INSIGHTS_METHODS = {
       case 'rf_view':
         this._rfView = data.view;
         return this._render();
+      case 'os_sel':
+        this._osSel ??= new Set();
+        if (this._osSel.has(data.id)) this._osSel.delete(data.id);
+        else this._osSel.add(data.id);
+        this._osAsk = false;
+        return this._render();
+      case 'os_all': {
+        var stats = this._in?.os?.data?.statistics || [];
+        this._osSel = new Set(this._osSel?.size === stats.length ? [] : stats.map((s) => s.statistic_id));
+        this._osAsk = false;
+        return this._render();
+      }
+      case 'os_ask':
+        this._osAsk = true;
+        return this._render();
+      case 'os_cancel':
+        this._osAsk = false;
+        return this._render();
+      case 'os_clear':
+        return call('os_clear', { type: 'system_hub/statistics_clear', statistic_ids: [...(this._osSel || [])] }, async () => {
+          this._osAsk = false;
+          this._osSel = new Set();
+          await this._inLoad('os', { type: 'system_hub/statistics' }, 0, true, 'database');
+        });
       case 'rf_lo_scan':
         this._loAsk = null;
         return this._inLoad('lo', { type: 'system_hub/leftovers', force: true }, 0, true, 'orphans').then(() => this._load());

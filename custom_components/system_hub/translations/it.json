@@ -2361,7 +2361,18 @@
         "lo_selected": "{n} selezionati · {size}",
         "lo_confirm": "Rimuovere {n}? Non si può annullare.",
         "lo_confirm_files": "Eliminare {n} file dal disco? È definitivo; un backup li conserva.",
-        "lo_n_short": "Avanzi: {n}"
+        "lo_n_short": "Avanzi: {n}",
+        "os_title": "Statistiche orfane",
+        "os_none": "Nessuna statistica conservata inutilmente.",
+        "os_gone": "Entità rimossa",
+        "os_not_measured": "Non più misurata (nessuna state_class)",
+        "os_energy": "Dashboard energia",
+        "os_remove": "Elimina le loro statistiche",
+        "os_note": "Statistiche la cui entità non esiste più o non ha più una state_class: non si registra nulla di nuovo, le righe vecchie restano. La rimozione passa dal recorder.",
+        "os_rows": "{n} righe",
+        "os_selected": "{n} selezionate · {rows} righe",
+        "os_confirm": "Eliminare le statistiche di {n} entità? Anche la loro cronologia nei grafici se ne va; è definitivo.",
+        "os_confirm_energy": "{n} alimentano la dashboard energia: la sua cronologia se ne va con esse."
       }
     },
     "battery_type": {

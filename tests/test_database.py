@@ -228,3 +228,50 @@ async def test_advice(recorder_mock, hass: HomeAssistant, hass_ws_client) -> Non
     assert "other" not in groups
     # In memory for the tests: no configuration.yaml to read, or an empty one
     assert result["current"] is None or result["current"]["entity_globs"] == []
+
+
+async def test_orphaned_statistics(recorder_mock, hass: HomeAssistant, hass_ws_client) -> None:
+    """Statistics of a gone entity or of one no longer measured are listed; removed after a check, the others kept."""
+    from datetime import timedelta  # noqa: PLC0415
+
+    from homeassistant.components.recorder.statistics import async_import_statistics  # noqa: PLC0415
+    from homeassistant.util import dt as dt_util  # noqa: PLC0415
+
+    await _setup(hass)
+    hass.states.async_set("sensor.kept", "1", {"state_class": "measurement"})
+    hass.states.async_set("sensor.no_class", "1")
+    start = dt_util.utcnow().replace(minute=0, second=0, microsecond=0) - timedelta(hours=5)
+    for statistic_id, hours in (("sensor.gone_meter", 3), ("sensor.no_class", 2), ("sensor.kept", 1)):
+        meta = {
+            "has_mean": True,
+            "mean_type": 1,
+            "has_sum": False,
+            "name": None,
+            "source": "recorder",
+            "statistic_id": statistic_id,
+            "unit_class": None,
+            "unit_of_measurement": "W",
+        }
+        rows = [{"start": start + timedelta(hours=h), "mean": 1.0, "min": 1.0, "max": 1.0} for h in range(hours)]
+        async_import_statistics(hass, meta, rows)
+    await async_wait_recording_done(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "system_hub/statistics"})
+    result = (await client.receive_json())["result"]
+    listed = {s["statistic_id"]: s for s in result["statistics"]}
+    assert set(listed) == {"sensor.gone_meter", "sensor.no_class"}
+    assert listed["sensor.gone_meter"]["reason"] == "gone"
+    assert listed["sensor.gone_meter"]["rows"] == 3
+    assert listed["sensor.no_class"]["reason"] == "not_measured"
+    assert listed["sensor.gone_meter"]["energy"] is False
+    # The biggest first
+    assert [s["statistic_id"] for s in result["statistics"]] == ["sensor.gone_meter", "sensor.no_class"]
+    assert result["rows"] == 5
+    await client.send_json(
+        {"id": 2, "type": "system_hub/statistics_clear", "statistic_ids": ["sensor.gone_meter", "sensor.kept"]}
+    )
+    assert (await client.receive_json())["result"] == {"removed": ["sensor.gone_meter"]}
+    await async_wait_recording_done(hass)
+    await client.send_json({"id": 3, "type": "system_hub/statistics"})
+    left = {s["statistic_id"] for s in (await client.receive_json())["result"]["statistics"]}
+    assert left == {"sensor.no_class"}

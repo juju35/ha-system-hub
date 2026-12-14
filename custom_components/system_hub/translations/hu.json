@@ -2361,7 +2361,18 @@
         "lo_selected": "{n} kijelölve · {size}",
         "lo_confirm": "Eltávolítod ({n})? Nem vonható vissza.",
         "lo_confirm_files": "Törlöd a fájlokat ({n}) a lemezről? Végleges; egy mentés megőrzi őket.",
-        "lo_n_short": "Maradványok: {n}"
+        "lo_n_short": "Maradványok: {n}",
+        "os_title": "Árva statisztikák",
+        "os_none": "Nincs feleslegesen tárolt statisztika.",
+        "os_gone": "Az entitás megszűnt",
+        "os_not_measured": "Már nem mért (nincs state_class)",
+        "os_energy": "Energia irányítópult",
+        "os_remove": "Statisztikáik törlése",
+        "os_note": "Statisztikák, amelyek entitása megszűnt vagy már nincs state_class-a: újat nem rögzít, a régi sorok megmaradnak. A törlés a recorderen keresztül történik.",
+        "os_rows": "{n} sor",
+        "os_selected": "{n} kijelölve · {rows} sor",
+        "os_confirm": "Törlöd {n} entitás statisztikáit? A grafikonokon lévő előzményük is eltűnik; végleges.",
+        "os_confirm_energy": "Közülük {n} az energia irányítópultot táplálja: annak előzményei is eltűnnek."
       }
     },
     "battery_type": {

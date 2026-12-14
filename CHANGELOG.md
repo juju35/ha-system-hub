@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.32.0 - 2026-12-14
+
+### Features
+- **Database → Orphaned statistics**: the recorder's long-term statistics kept for nothing — entity gone, or no longer measured (no `state_class`) — the biggest first, with their rows, their months and their size where the engine tells it. Those the Energy dashboard uses are flagged. Tick them and **Remove their statistics**: asked first, checked again, removed through the recorder.
+
 ## 3.31.0 - 2026-12-14
 
 ### Features

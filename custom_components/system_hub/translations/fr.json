@@ -2361,7 +2361,18 @@
         "lo_selected": "{n} sélectionnés · {size}",
         "lo_confirm": "Supprimer {n} élément(s) ? C’est définitif.",
         "lo_confirm_files": "Supprimer {n} fichier(s) du disque ? C’est définitif ; une sauvegarde les garde.",
-        "lo_n_short": "Restes : {n}"
+        "lo_n_short": "Restes : {n}",
+        "os_title": "Statistiques orphelines",
+        "os_none": "Aucune statistique conservée pour rien.",
+        "os_gone": "Entité disparue",
+        "os_not_measured": "Plus mesurée (pas de state_class)",
+        "os_energy": "Tableau Énergie",
+        "os_remove": "Supprimer leurs statistiques",
+        "os_note": "Statistiques dont l’entité n’existe plus, ou n’a plus de state_class : rien de nouveau n’est enregistré, les anciennes lignes restent. La suppression passe par le recorder.",
+        "os_rows": "{n} lignes",
+        "os_selected": "{n} sélectionnées · {rows} lignes",
+        "os_confirm": "Supprimer les statistiques de {n} entités ? Leur historique dans les graphiques part aussi ; c’est définitif.",
+        "os_confirm_energy": "{n} alimentent le tableau Énergie : son historique part avec."
       }
     },
     "battery_type": {

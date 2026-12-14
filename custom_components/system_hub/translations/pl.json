@@ -2361,7 +2361,18 @@
         "lo_selected": "Zaznaczono: {n} · {size}",
         "lo_confirm": "Usunąć {n}? Tego nie można cofnąć.",
         "lo_confirm_files": "Usunąć {n} plik(ów) z dysku? To nieodwracalne; kopia zapasowa je zachowa.",
-        "lo_n_short": "Pozostałości: {n}"
+        "lo_n_short": "Pozostałości: {n}",
+        "os_title": "Osierocone statystyki",
+        "os_none": "Żadne statystyki nie są przechowywane niepotrzebnie.",
+        "os_gone": "Encja usunięta",
+        "os_not_measured": "Już niemierzona (brak state_class)",
+        "os_energy": "Pulpit energii",
+        "os_remove": "Usuń ich statystyki",
+        "os_note": "Statystyki, których encja zniknęła lub nie ma już state_class: nic nowego nie jest zapisywane, stare wiersze zostają. Usuwanie przechodzi przez recorder.",
+        "os_rows": "{n} wierszy",
+        "os_selected": "Zaznaczono: {n} · {rows} wierszy",
+        "os_confirm": "Usunąć statystyki {n} encji? Ich historia na wykresach też zniknie; to nieodwracalne.",
+        "os_confirm_energy": "{n} z nich zasila pulpit energii: jego historia zniknie razem z nimi."
       }
     },
     "battery_type": {

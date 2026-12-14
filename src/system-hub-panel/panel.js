@@ -833,6 +833,8 @@ export class SystemHubPanel extends HTMLElement {
     this._rfType = '';
     this._loSel = new Set();
     this._loAsk = null;
+    this._osSel = new Set();
+    this._osAsk = false;
     this._mtForm = null;
     this._slSel = null;
     this._slOnly = false;
@@ -2970,6 +2972,7 @@ export class SystemHubPanel extends HTMLElement {
     return `<div class="tiles">${tiles.join('')}</div>${actions}
       <ha-card class="list"><div class="lhead"><ha-icon icon="mdi:chart-bar"></ha-icon><span class="lname">${shEsc(this._t('db_top'))}</span>
         <span class="muted">${shEsc(this._t('db_counted', { when: this._rel(new Date(data.counted_at * 1000).toISOString()) }))}</span></div>${rows}${picked}</ha-card>
+      ${this._osCard()}
       ${this._dbAdvice()}
       ${this._dbTables(data)}`;
   }
@@ -3768,7 +3771,7 @@ export class SystemHubPanel extends HTMLElement {
     var button = ev.target.closest?.('[data-action]');
     if (!button || button.disabled) return;
     var action = button.dataset.action;
-    if (/^(mt|rf|ai|fw|rp|su)_/.test(action) && this._inClick(button, action) !== false) return;
+    if (/^(mt|rf|ai|fw|rp|su|os)_/.test(action) && this._inClick(button, action) !== false) return;
     if ((action.startsWith('cfg_') || action.startsWith('open_settings') || action === 'set_view') && this._cfgClick(button)) return;
     if (action.startsWith('pk_') || action === 'pg_remove') return this._pkClick(button, action);
     if (action.startsWith('sc_')) {
@@ -3934,7 +3937,11 @@ export class SystemHubPanel extends HTMLElement {
       return this._render();
     }
     if (action.startsWith('dbadv_')) return this._dbAdvAction(action, button);
-    if (action === 'db_refresh') return this._dbLoad(true, true);
+    if (action === 'db_refresh') {
+      // The orphaned statistics are counted again with the rest
+      this._inLoad?.('os', { type: 'system_hub/statistics' }, 0, true, 'database');
+      return this._dbLoad(true, true);
+    }
     if (action === 'db_copy') return this._dbCopy(this._dbYaml([...(this._dbSel || [])]));
     if (action === 'db_purge_confirm' || action === 'db_repack_confirm') {
       this._confirm = action.replace('_confirm', '');

@@ -2361,7 +2361,18 @@
         "lo_selected": "{n} valgt · {size}",
         "lo_confirm": "Fjern {n}? Det kan ikke fortrydes.",
         "lo_confirm_files": "Slet {n} fil(er) fra disken? Det er endeligt; en sikkerhedskopi gemmer dem.",
-        "lo_n_short": "Rester: {n}"
+        "lo_n_short": "Rester: {n}",
+        "os_title": "Forældreløse statistikker",
+        "os_none": "Ingen statistik gemmes forgæves.",
+        "os_gone": "Entitet fjernet",
+        "os_not_measured": "Måles ikke længere (ingen state_class)",
+        "os_energy": "Energi-dashboard",
+        "os_remove": "Slet deres statistik",
+        "os_note": "Statistik, hvis entitet er væk eller ikke længere har state_class: intet nyt registreres, de gamle rækker bliver. Sletning går gennem recorder.",
+        "os_rows": "{n} rækker",
+        "os_selected": "{n} valgt · {rows} rækker",
+        "os_confirm": "Slet statistik for {n} entiteter? Deres historik i graferne forsvinder også; det er endeligt.",
+        "os_confirm_energy": "{n} af dem fodrer energi-dashboardet: dets historik forsvinder med dem."
       }
     },
     "battery_type": {
