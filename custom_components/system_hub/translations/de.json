@@ -260,10 +260,13 @@
       "backups": {
         "title": "Backups",
         "data": {
-          "max_age": "Warnung nach"
+          "max_age": "Warnung nach",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Tage ohne erfolgreiches automatisches Backup, bevor der Status-Tab warnt."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "Der rote Schwellenwert muss über dem orangen liegen.",
       "repository_exists": "Dieses Repository ist bereits eingerichtet.",
       "backup_not_loaded": "Die Backup-Integration ist nicht geladen.",
-      "purge_refused": "Diese Ordner können nicht bereinigt werden: {refused}. Nur Ordner innerhalb des Konfigurationsordners sind erlaubt, außer versteckten (.storage…) und den eigenen von Home Assistant (custom_components, backups…)."
+      "purge_refused": "Diese Ordner können nicht bereinigt werden: {refused}. Nur Ordner innerhalb des Konfigurationsordners sind erlaubt, außer versteckten (.storage…) und den eigenen von Home Assistant (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Nichts aus Battery Monitor zu importieren."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "Ein Neustart ist nötig",
         "hh_issue_update_failed": "Ein Update ist fehlgeschlagen",
         "hh_issue_mount_failed": "Ein Netzwerkspeicher kann nicht eingebunden werden",
-        "hh_issue_no_current_backup": "Keine aktuelle Sicherung",
+        "hh_issue_no_current_backup": "Keine aktuelle vollständige Sicherung",
+        "hh_backup_hint": "Eine automatische Sicherung kann unvollständig sein. Prüfe Datum und Inhalt der letzten vollständigen Sicherung, die der Supervisor erkannt hat.",
         "hh_issue_disk_lifetime": "Die Festplatte verschleißt",
         "hh_issue_dns_server_failed": "Ein DNS-Server antwortet nicht",
         "hh_issue_corrupt_docker": "Docker-Speicher ist beschädigt",
@@ -3863,6 +3868,14 @@
         "warning": "Warnung",
         "error": "Fehler",
         "critical": "Kritisch"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

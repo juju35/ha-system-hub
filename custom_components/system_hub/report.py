@@ -21,6 +21,7 @@ from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
 from . import maintenance
+from .backup_source import selected_backup
 from .const import DOMAIN
 from .notify import async_send_notify
 
@@ -90,6 +91,16 @@ def _updates(hass: HomeAssistant, _data: Any) -> Line | None:
 
 
 def _backups(hass: HomeAssistant, _data: Any) -> Line | None:
+    options = getattr(_data, "backup_options", None)
+    if selected := selected_backup(hass, options):
+        when = dt_util.parse_datetime(selected["last"]) if selected["last"] else None
+        if not when:
+            return ("bad", "backups_none", {})
+        age = (dt_util.utcnow() - when).total_seconds() / 86400
+        limit = options.get("max_age", BACKUP_DAYS)
+        level = "bad" if selected["failed"] or age > max(limit, BACKUP_BAD_DAYS) else "warn" if age > limit else "good"
+        name = "Proxmox VE" if selected["entity"] == selected["vm"] else "Home Assistant"
+        return (level, "backups", {"when": f"{dt_util.as_local(when):%Y-%m-%d %H:%M} ({name})"})
     if "backup" not in hass.config.components:
         return None
     entry = next(

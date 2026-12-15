@@ -260,10 +260,13 @@
       "backups": {
         "title": "Rezervne kopije",
         "data": {
-          "max_age": "Upozori posle"
+          "max_age": "Upozori posle",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Dani bez uspešne automatske kopije pre nego što kartica Status upozori."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "Crveni prag mora biti iznad narandžastog.",
       "repository_exists": "Ovaj repozitorijum je već podešen.",
       "backup_not_loaded": "Integracija Backup nije učitana.",
-      "purge_refused": "Ove fascikle se ne mogu čistiti: {refused}. Prihvataju se samo fascikle unutar fascikle konfiguracije, osim skrivenih (.storage…) i sopstvenih fascikli Home Assistant-a (custom_components, backups…)."
+      "purge_refused": "Ove fascikle se ne mogu čistiti: {refused}. Prihvataju se samo fascikle unutar fascikle konfiguracije, osim skrivenih (.storage…) i sopstvenih fascikli Home Assistant-a (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Nema šta da se uveze iz Battery Monitor."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "Potrebno je ponovno pokretanje",
         "hh_issue_update_failed": "Ažuriranje nije uspelo",
         "hh_issue_mount_failed": "Mrežno skladište ne može da se montira",
-        "hh_issue_no_current_backup": "Nema skorašnje rezervne kopije",
+        "hh_issue_no_current_backup": "Nema skorašnje potpune rezervne kopije",
+        "hh_backup_hint": "Automatska rezervna kopija može biti delimična. Proverite datum i sadržaj poslednje potpune kopije koju je prepoznao Supervisor.",
         "hh_issue_disk_lifetime": "Disk se haba",
         "hh_issue_dns_server_failed": "DNS server ne odgovara",
         "hh_issue_corrupt_docker": "Docker skladište je oštećeno",
@@ -3863,6 +3868,14 @@
         "warning": "Upozorenje",
         "error": "Greška",
         "critical": "Kritično"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

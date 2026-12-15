@@ -260,10 +260,13 @@
       "backups": {
         "title": "Резервные копии",
         "data": {
-          "max_age": "Предупреждать через"
+          "max_age": "Предупреждать через",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Дней без успешной автоматической копии, после которых вкладка «Статус» предупреждает."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "Красный порог должен быть выше оранжевого.",
       "repository_exists": "Этот репозиторий уже настроен.",
       "backup_not_loaded": "Интеграция Backup не загружена.",
-      "purge_refused": "Эти папки нельзя очищать: {refused}. Принимаются только папки внутри папки конфигурации, кроме скрытых (.storage…) и собственных папок Home Assistant (custom_components, backups…)."
+      "purge_refused": "Эти папки нельзя очищать: {refused}. Принимаются только папки внутри папки конфигурации, кроме скрытых (.storage…) и собственных папок Home Assistant (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Нечего импортировать из Battery Monitor."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "Нужна перезагрузка",
         "hh_issue_update_failed": "Обновление не удалось",
         "hh_issue_mount_failed": "Не удаётся подключить сетевое хранилище",
-        "hh_issue_no_current_backup": "Нет свежей резервной копии",
+        "hh_issue_no_current_backup": "Нет свежей полной резервной копии",
+        "hh_backup_hint": "Автоматическая копия может быть частичной. Проверьте дату и содержимое последней полной копии, обнаруженной Supervisor.",
         "hh_issue_disk_lifetime": "Диск изнашивается",
         "hh_issue_dns_server_failed": "DNS-сервер не отвечает",
         "hh_issue_corrupt_docker": "Хранилище Docker повреждено",
@@ -3863,6 +3868,14 @@
         "warning": "Предупреждение",
         "error": "Ошибка",
         "critical": "Критический"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

@@ -260,10 +260,13 @@
       "backups": {
         "title": "Backup",
         "data": {
-          "max_age": "Avvisa dopo"
+          "max_age": "Avvisa dopo",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Giorni senza un backup automatico riuscito prima che la scheda Stato avvisi."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "La soglia rossa deve essere sopra quella arancione.",
       "repository_exists": "Questo repository è già configurato.",
       "backup_not_loaded": "L'integrazione Backup non è caricata.",
-      "purge_refused": "Queste cartelle non possono essere ripulite: {refused}. Sono accettate solo cartelle all'interno della cartella di configurazione, tranne quelle nascoste (.storage…) e quelle proprie di Home Assistant (custom_components, backups…)."
+      "purge_refused": "Queste cartelle non possono essere ripulite: {refused}. Sono accettate solo cartelle all'interno della cartella di configurazione, tranne quelle nascoste (.storage…) e quelle proprie di Home Assistant (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Niente da importare da Battery Monitor."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "Serve un riavvio",
         "hh_issue_update_failed": "Un aggiornamento non è riuscito",
         "hh_issue_mount_failed": "Un archivio di rete non può essere montato",
-        "hh_issue_no_current_backup": "Nessun backup recente",
+        "hh_issue_no_current_backup": "Nessun backup completo recente",
+        "hh_backup_hint": "Un backup automatico può essere parziale. Verifica la data e il contenuto dell’ultimo backup completo riconosciuto dal Supervisor.",
         "hh_issue_disk_lifetime": "Il disco si sta usurando",
         "hh_issue_dns_server_failed": "Un server DNS non risponde",
         "hh_issue_corrupt_docker": "L’archivio Docker è danneggiato",
@@ -3863,6 +3868,14 @@
         "warning": "Avviso",
         "error": "Errore",
         "critical": "Critico"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

@@ -23,6 +23,7 @@ from homeassistant.helpers import entity_registry as er
 from . import automations, config_health, panel_insights
 from . import host as host_module
 from . import maintenance as maintenance_module
+from .backup_source import selected_backup
 from .const import (
     BUTTONS,
     CONF_BACKUP_MAX_AGE,
@@ -133,6 +134,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_update_settings)
         websocket_api.async_register_command(hass, ws_options_flow)
         websocket_api.async_register_command(hass, ws_stoppable_processes)
+        websocket_api.async_register_command(hass, ws_backup_source)
         websocket_api.async_register_command(hass, orphans_panel.ws_orphans)
         websocket_api.async_register_command(hass, ws_silent_ignore)
         websocket_api.async_register_command(hass, ws_silent_bluetooth)
@@ -550,6 +552,15 @@ def _git_sync(coordinator: Any) -> dict[str, Any]:
     }
 
 
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/backup_source"})
+@callback
+def ws_backup_source(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Only expose backup information to the same administrators as the panel."""
+    entry = _entry(hass)
+    connection.send_result(msg["id"], selected_backup(hass, entry.runtime_data.backup_options) if entry else None)
+
+
 @websocket_api.websocket_command({vol.Required("type"): "system_hub/stoppable_processes"})
 @callback
 def ws_stoppable_processes(
@@ -618,6 +629,8 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         backups = entry.options.get(MODULE_BACKUPS)
         max_age = backups.get(CONF_BACKUP_MAX_AGE) if isinstance(backups, dict) else None
         result["backups"] = {"max_age": int(max_age or DEFAULT_BACKUP_MAX_AGE)}
+        if selected := selected_backup(hass, backups if isinstance(backups, dict) else None):
+            result["backups"]["selected"] = selected
     if MODULE_DATABASE in result["modules"]:
         # The tab asks for the database itself (system_hub/database); the state carries the setting
         result["database"] = database_settings(entry.options.get(MODULE_DATABASE))

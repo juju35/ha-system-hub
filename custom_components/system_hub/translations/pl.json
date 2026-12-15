@@ -260,10 +260,13 @@
       "backups": {
         "title": "Kopie zapasowe",
         "data": {
-          "max_age": "Ostrzegaj po"
+          "max_age": "Ostrzegaj po",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Liczba dni bez udanej automatycznej kopii, po której karta Status ostrzega."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "Próg czerwony musi być wyższy niż pomarańczowy.",
       "repository_exists": "To repozytorium jest już skonfigurowane.",
       "backup_not_loaded": "Integracja Backup nie jest załadowana.",
-      "purge_refused": "Tych folderów nie można czyścić: {refused}. Akceptowane są tylko foldery wewnątrz folderu konfiguracji, z wyjątkiem ukrytych (.storage…) i własnych folderów Home Assistant (custom_components, backups…)."
+      "purge_refused": "Tych folderów nie można czyścić: {refused}. Akceptowane są tylko foldery wewnątrz folderu konfiguracji, z wyjątkiem ukrytych (.storage…) i własnych folderów Home Assistant (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Nic do zaimportowania z Battery Monitor."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "Wymagany restart",
         "hh_issue_update_failed": "Aktualizacja nie powiodła się",
         "hh_issue_mount_failed": "Nie można zamontować magazynu sieciowego",
-        "hh_issue_no_current_backup": "Brak aktualnej kopii zapasowej",
+        "hh_issue_no_current_backup": "Brak aktualnej pełnej kopii zapasowej",
+        "hh_backup_hint": "Automatyczna kopia może być częściowa. Sprawdź datę i zawartość ostatniej pełnej kopii rozpoznanej przez Supervisor.",
         "hh_issue_disk_lifetime": "Dysk się zużywa",
         "hh_issue_dns_server_failed": "Serwer DNS nie odpowiada",
         "hh_issue_corrupt_docker": "Magazyn Dockera jest uszkodzony",
@@ -3863,6 +3868,14 @@
         "warning": "Ostrzeżenie",
         "error": "Błąd",
         "critical": "Krytyczny"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

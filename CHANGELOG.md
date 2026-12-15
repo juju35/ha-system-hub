@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.1.0 - 2026-12-15
+
+### Features
+- Select a backup source for status and reports. Explain why the Supervisor can request a recent full backup after an automatic backup.
+
 ## 4.0.3 - 2026-12-15
 
 ### Fixes

@@ -260,10 +260,13 @@
       "backups": {
         "title": "Varnostne kopije",
         "data": {
-          "max_age": "Opozori po"
+          "max_age": "Opozori po",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Dnevi brez uspešne samodejne kopije, preden zavihek Stanje opozori."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "Rdeči prag mora biti nad oranžnim.",
       "repository_exists": "Ta repozitorij je že nastavljen.",
       "backup_not_loaded": "Integracija Backup ni naložena.",
-      "purge_refused": "Teh map ni mogoče čistiti: {refused}. Sprejete so samo mape znotraj konfiguracijske mape, razen skritih (.storage…) in lastnih map Home Assistant (custom_components, backups…)."
+      "purge_refused": "Teh map ni mogoče čistiti: {refused}. Sprejete so samo mape znotraj konfiguracijske mape, razen skritih (.storage…) in lastnih map Home Assistant (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Iz Battery Monitor ni ničesar za uvoz."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "Potreben je ponovni zagon",
         "hh_issue_update_failed": "Posodobitev ni uspela",
         "hh_issue_mount_failed": "Omrežne shrambe ni mogoče priklopiti",
-        "hh_issue_no_current_backup": "Ni nedavne varnostne kopije",
+        "hh_issue_no_current_backup": "Ni nedavne popolne varnostne kopije",
+        "hh_backup_hint": "Samodejna varnostna kopija je lahko delna. Preverite datum in vsebino zadnje popolne kopije, ki jo je prepoznal Supervisor.",
         "hh_issue_disk_lifetime": "Disk se obrablja",
         "hh_issue_dns_server_failed": "Strežnik DNS se ne odziva",
         "hh_issue_corrupt_docker": "Shramba Dockerja je poškodovana",
@@ -3863,6 +3868,14 @@
         "warning": "Opozorilo",
         "error": "Napaka",
         "critical": "Kritično"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

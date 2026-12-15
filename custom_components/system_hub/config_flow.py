@@ -11,6 +11,8 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.selector import (
     BooleanSelector,
+    EntitySelector,
+    EntitySelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -642,16 +644,36 @@ class SystemHubOptionsFlow(OptionsFlow):
     async def async_step_backups(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The age from which the last successful backup is a problem."""
         if user_input is not None:
-            return self._save(**{MODULE_BACKUPS: {CONF_BACKUP_MAX_AGE: int(user_input[CONF_BACKUP_MAX_AGE])}})
-        current = self._module(MODULE_BACKUPS).get(CONF_BACKUP_MAX_AGE, DEFAULT_BACKUP_MAX_AGE)
+            values: dict[str, Any] = {CONF_BACKUP_MAX_AGE: int(user_input[CONF_BACKUP_MAX_AGE])}
+            if user_input.get("source", "ha") != "ha":
+                values.update({k: user_input[k] for k in ("source", "vm_backup", "vm_status") if user_input.get(k)})
+            if values.get("source") not in ("proxmox", "both") or values.get("vm_backup"):
+                return self._save(**{MODULE_BACKUPS: values})
+        opts = user_input or self._module(MODULE_BACKUPS)
+        current = opts.get(CONF_BACKUP_MAX_AGE, DEFAULT_BACKUP_MAX_AGE)
         schema = vol.Schema(
             {
+                vol.Required("source", default=opts.get("source", "ha")): SelectSelector(
+                    SelectSelectorConfig(
+                        options=["ha", "proxmox", "both", "auto"],
+                        translation_key="backup_source",
+                        mode=SelectSelectorMode.LIST,
+                    )
+                ),
+                vol.Optional("vm_backup", description={"suggested_value": opts.get("vm_backup")}): EntitySelector(
+                    EntitySelectorConfig(domain="sensor", device_class="timestamp")
+                ),
+                vol.Optional("vm_status", description={"suggested_value": opts.get("vm_status")}): EntitySelector(
+                    EntitySelectorConfig(domain="binary_sensor")
+                ),
                 vol.Required(CONF_BACKUP_MAX_AGE, default=current): NumberSelector(
                     NumberSelectorConfig(min=1, max=60, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="d")
-                )
+                ),
             }
         )
-        return self.async_show_form(step_id="backups", data_schema=schema)
+        return self.async_show_form(
+            step_id="backups", data_schema=schema, errors={"vm_backup": "required"} if user_input else {}
+        )
 
     # Purge
 

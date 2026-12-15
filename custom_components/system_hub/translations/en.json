@@ -260,10 +260,13 @@
       "backups": {
         "title": "Backups",
         "data": {
-          "max_age": "Alert after"
+          "max_age": "Alert after",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Days without a successful automatic backup before the Status tab warns."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "The red threshold must be above the orange one.",
       "repository_exists": "This repository is already set up.",
       "backup_not_loaded": "The Backup integration is not loaded.",
-      "purge_refused": "These folders can't be purged: {refused}. Only folders inside the configuration folder are accepted, except the hidden ones (.storage…) and Home Assistant's own (custom_components, backups…)."
+      "purge_refused": "These folders can't be purged: {refused}. Only folders inside the configuration folder are accepted, except the hidden ones (.storage…) and Home Assistant's own (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Nothing to import from Battery Monitor."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "A reboot is needed",
         "hh_issue_update_failed": "An update failed",
         "hh_issue_mount_failed": "A network storage cannot be mounted",
-        "hh_issue_no_current_backup": "No recent backup",
+        "hh_issue_no_current_backup": "No recent full backup",
+        "hh_backup_hint": "An automatic backup can be partial. Check the date and contents of the last full backup recognized by the Supervisor.",
         "hh_issue_disk_lifetime": "The disk is wearing out",
         "hh_issue_dns_server_failed": "A DNS server does not answer",
         "hh_issue_corrupt_docker": "Docker storage is corrupt",
@@ -3863,6 +3868,14 @@
         "warning": "Warning",
         "error": "Error",
         "critical": "Critical"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

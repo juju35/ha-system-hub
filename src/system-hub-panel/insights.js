@@ -321,8 +321,9 @@ export var SH_INSIGHTS_METHODS = {
       ...h.unsupported.map((code) => this._inRow('mdi:alert-outline', shEsc(this._t('hh_unsupported', { what: this._hhWords('unsupported', code) })), `<code>${shEsc(code)}</code> · ${shEsc(this._t('hh_unsupported_hint'))}`, 'warn', this._inPill(this._t('hh_pill_unsupported'), 'warn'))),
       ...h.issues.map((i) => {
         var sub = [i.reference ? `${i.context} · ${i.reference}` : i.context, ...i.suggestions.map((s) => this._t('hh_suggested', { fix: this._hhWords('fix', s.type) }))].filter(Boolean).join(' · ');
+        if (i.type === 'no_current_backup') sub = this._t('hh_backup_hint');
         var end = i.suggestions.map(fix).join('') + this._button('hh_dismiss', 'mdi:eye-off-outline', this._t('hh_dismiss'), { quiet: true, data: { uuid: i.uuid }, busy: this._busy[`hh_dismiss:${i.uuid}`] });
-        return this._inRow('mdi:wrench-outline', shEsc(this._hhWords('issue', i.type)), shEsc(sub), 'warn', end);
+        return this._inRow(i.type === 'no_current_backup' ? 'mdi:alert' : 'mdi:wrench-outline', shEsc(this._hhWords('issue', i.type)), shEsc(sub), 'warn', end);
       }),
     ];
     var supervisor = this._scList('mdi:lifebuoy', this._t('hh_supervisor'), String(rows.length), rows.join('') || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('hh_none'))), shEsc(this._t('hh_note')));

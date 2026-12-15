@@ -260,10 +260,13 @@
       "backups": {
         "title": "Резервни копия",
         "data": {
-          "max_age": "Предупреждение след"
+          "max_age": "Предупреждение след",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Дни без успешно автоматично копие, преди разделът Състояние да предупреди."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "Червеният праг трябва да е над оранжевия.",
       "repository_exists": "Това хранилище вече е настроено.",
       "backup_not_loaded": "Интеграцията Backup не е заредена.",
-      "purge_refused": "Тези папки не могат да се почистват: {refused}. Приемат се само папки в папката с конфигурацията, освен скритите (.storage…) и собствените на Home Assistant (custom_components, backups…)."
+      "purge_refused": "Тези папки не могат да се почистват: {refused}. Приемат се само папки в папката с конфигурацията, освен скритите (.storage…) и собствените на Home Assistant (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Няма какво да се импортира от Battery Monitor."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "Нужно е рестартиране",
         "hh_issue_update_failed": "Актуализация е неуспешна",
         "hh_issue_mount_failed": "Мрежово хранилище не може да се монтира",
-        "hh_issue_no_current_backup": "Няма скорошно резервно копие",
+        "hh_issue_no_current_backup": "Няма скорошно пълно резервно копие",
+        "hh_backup_hint": "Автоматичното копие може да е частично. Проверете датата и съдържанието на последното пълно копие, разпознато от Supervisor.",
         "hh_issue_disk_lifetime": "Дискът се износва",
         "hh_issue_dns_server_failed": "DNS сървър не отговаря",
         "hh_issue_corrupt_docker": "Хранилището на Docker е повредено",
@@ -3863,6 +3868,14 @@
         "warning": "Предупреждение",
         "error": "Грешка",
         "critical": "Критично"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

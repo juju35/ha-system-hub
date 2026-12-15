@@ -260,10 +260,13 @@
       "backups": {
         "title": "Sauvegardes",
         "data": {
-          "max_age": "Alerte après"
+          "max_age": "Alerte après",
+          "source": "Source à surveiller",
+          "vm_backup": "Dernière sauvegarde de la VM Home Assistant",
+          "vm_status": "Sauvegarde VM réussie (on = succès)"
         },
         "data_description": {
-          "max_age": "Jours sans sauvegarde automatique réussie avant que l'onglet Statut ne signale un problème."
+          "max_age": "Âge maximal en jours de la dernière sauvegarde réussie."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "Le seuil rouge doit être au-dessus du seuil orange.",
       "repository_exists": "Ce dépôt est déjà configuré.",
       "backup_not_loaded": "L'intégration Backup n'est pas chargée.",
-      "purge_refused": "Ces dossiers ne peuvent pas être purgés : {refused}. Seuls les dossiers du dossier de configuration sont acceptés, sauf les dossiers cachés (.storage…) et ceux de Home Assistant (custom_components, backups…)."
+      "purge_refused": "Ces dossiers ne peuvent pas être purgés : {refused}. Seuls les dossiers du dossier de configuration sont acceptés, sauf les dossiers cachés (.storage…) et ceux de Home Assistant (custom_components, backups…).",
+      "required": "Sélectionnez le capteur de la VM."
     },
     "abort": {
       "nothing_to_import": "Rien à importer depuis Battery Monitor."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "Un redémarrage est nécessaire",
         "hh_issue_update_failed": "Une mise à jour a échoué",
         "hh_issue_mount_failed": "Un stockage réseau ne peut pas être monté",
-        "hh_issue_no_current_backup": "Pas de sauvegarde récente",
+        "hh_issue_no_current_backup": "Pas de sauvegarde complète récente",
+        "hh_backup_hint": "Une sauvegarde automatique peut être partielle. Vérifiez la date et le contenu de la dernière sauvegarde complète reconnue par le Supervisor.",
         "hh_issue_disk_lifetime": "Le disque s’use",
         "hh_issue_dns_server_failed": "Un serveur DNS ne répond pas",
         "hh_issue_corrupt_docker": "Le stockage Docker est corrompu",
@@ -3863,6 +3868,14 @@
         "warning": "Avertissement",
         "error": "Erreur",
         "critical": "Critique"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Les deux",
+        "auto": "Automatique"
       }
     }
   }

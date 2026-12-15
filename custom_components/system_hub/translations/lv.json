@@ -260,10 +260,13 @@
       "backups": {
         "title": "Dublējumi",
         "data": {
-          "max_age": "Brīdināt pēc"
+          "max_age": "Brīdināt pēc",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Dienas bez veiksmīga automātiska dublējuma, pirms cilne Statuss brīdina."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "Sarkanajam slieksnim jābūt virs oranžā.",
       "repository_exists": "Šis repozitorijs jau ir iestatīts.",
       "backup_not_loaded": "Backup integrācija nav ielādēta.",
-      "purge_refused": "Šīs mapes nevar tīrīt: {refused}. Tiek pieņemtas tikai mapes konfigurācijas mapē, izņemot slēptās (.storage…) un Home Assistant pašu mapes (custom_components, backups…)."
+      "purge_refused": "Šīs mapes nevar tīrīt: {refused}. Tiek pieņemtas tikai mapes konfigurācijas mapē, izņemot slēptās (.storage…) un Home Assistant pašu mapes (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "No Battery Monitor nav ko importēt."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "Nepieciešama pārstartēšana",
         "hh_issue_update_failed": "Atjauninājums neizdevās",
         "hh_issue_mount_failed": "Tīkla krātuvi nevar pievienot",
-        "hh_issue_no_current_backup": "Nav nesenas rezerves kopijas",
+        "hh_issue_no_current_backup": "Nav nesenas pilnas rezerves kopijas",
+        "hh_backup_hint": "Automātiskā rezerves kopija var būt daļēja. Pārbaudiet pēdējās Supervisor atpazītās pilnās rezerves kopijas datumu un saturu.",
         "hh_issue_disk_lifetime": "Disks nolietojas",
         "hh_issue_dns_server_failed": "DNS serveris neatbild",
         "hh_issue_corrupt_docker": "Docker krātuve ir bojāta",
@@ -3863,6 +3868,14 @@
         "warning": "Brīdinājums",
         "error": "Kļūda",
         "critical": "Kritisks"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

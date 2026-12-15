@@ -260,10 +260,13 @@
       "backups": {
         "title": "Sikkerhedskopier",
         "data": {
-          "max_age": "Advar efter"
+          "max_age": "Advar efter",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Dage uden vellykket automatisk sikkerhedskopi, før fanen Status advarer."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "Den røde tærskel skal ligge over den orange.",
       "repository_exists": "Dette repository er allerede sat op.",
       "backup_not_loaded": "Backup-integrationen er ikke indlæst.",
-      "purge_refused": "Disse mapper kan ikke ryddes op: {refused}. Kun mapper i konfigurationsmappen accepteres, undtagen skjulte (.storage…) og Home Assistants egne (custom_components, backups…)."
+      "purge_refused": "Disse mapper kan ikke ryddes op: {refused}. Kun mapper i konfigurationsmappen accepteres, undtagen skjulte (.storage…) og Home Assistants egne (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Intet at importere fra Battery Monitor."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "En genstart er nødvendig",
         "hh_issue_update_failed": "En opdatering mislykkedes",
         "hh_issue_mount_failed": "Et netværkslager kan ikke monteres",
-        "hh_issue_no_current_backup": "Ingen nylig sikkerhedskopi",
+        "hh_issue_no_current_backup": "Ingen nylig fuld sikkerhedskopi",
+        "hh_backup_hint": "En automatisk sikkerhedskopi kan være delvis. Tjek dato og indhold for den seneste fulde sikkerhedskopi, som Supervisor har registreret.",
         "hh_issue_disk_lifetime": "Disken slides",
         "hh_issue_dns_server_failed": "En DNS-server svarer ikke",
         "hh_issue_corrupt_docker": "Docker-lageret er beskadiget",
@@ -3863,6 +3868,14 @@
         "warning": "Advarsel",
         "error": "Fejl",
         "critical": "Kritisk"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

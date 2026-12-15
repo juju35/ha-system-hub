@@ -260,10 +260,13 @@
       "backups": {
         "title": "Zálohy",
         "data": {
-          "max_age": "Upozorniť po"
+          "max_age": "Upozorniť po",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Počet dní bez úspešnej automatickej zálohy, kým karta Stav upozorní."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "Červený prah musí byť nad oranžovým.",
       "repository_exists": "Tento repozitár je už nastavený.",
       "backup_not_loaded": "Integrácia Backup nie je načítaná.",
-      "purge_refused": "Tieto priečinky nemožno čistiť: {refused}. Prijímajú sa iba priečinky vo vnútri konfiguračného priečinka, okrem skrytých (.storage…) a vlastných priečinkov Home Assistant (custom_components, backups…)."
+      "purge_refused": "Tieto priečinky nemožno čistiť: {refused}. Prijímajú sa iba priečinky vo vnútri konfiguračného priečinka, okrem skrytých (.storage…) a vlastných priečinkov Home Assistant (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Z Battery Monitor nie je čo importovať."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "Je potrebný reštart",
         "hh_issue_update_failed": "Aktualizácia zlyhala",
         "hh_issue_mount_failed": "Sieťové úložisko sa nedá pripojiť",
-        "hh_issue_no_current_backup": "Žiadna nedávna záloha",
+        "hh_issue_no_current_backup": "Žiadna nedávna úplná záloha",
+        "hh_backup_hint": "Automatická záloha môže byť čiastočná. Skontrolujte dátum a obsah poslednej úplnej zálohy, ktorú Supervisor rozpoznal.",
         "hh_issue_disk_lifetime": "Disk sa opotrebúva",
         "hh_issue_dns_server_failed": "DNS server neodpovedá",
         "hh_issue_corrupt_docker": "Úložisko Dockera je poškodené",
@@ -3863,6 +3868,14 @@
         "warning": "Varovanie",
         "error": "Chyba",
         "critical": "Kritické"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

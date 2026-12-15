@@ -1372,7 +1372,11 @@ export class SystemHubPanel extends HTMLElement {
     var lastTry = one('backup_last_attempted_automatic_backup');
     var nextBackup = one('backup_next_scheduled_automatic_backup');
     var manager = one('backup_backup_manager_state');
-    if (lastOk || nextBackup) {
+    var selectedBackup = this._state.backups?.selected;
+    if (selectedBackup) {
+      var summary = this._bkSummary();
+      tiles.push(this._tile('mdi:backup-restore', shEsc(summary.lastOk ? this._rel(summary.lastOk) : this._t('never')), summary.failed ? this._t('backup_failed') : this._t('last_backup'), summary.tone, { entity: selectedBackup.entity }));
+    } else if (lastOk || nextBackup) {
       var okAt = Date.parse(lastOk?.state);
       var tryAt = Date.parse(lastTry?.state);
       var failed = !Number.isNaN(tryAt) && (Number.isNaN(okAt) || tryAt > okAt + 60000);
@@ -2774,7 +2778,8 @@ export class SystemHubPanel extends HTMLElement {
     var lastOk = valid(info ? info.last_completed_automatic_backup : sensor('backup_last_successful_automatic_backup'));
     var lastTry = valid(info ? info.last_attempted_automatic_backup : sensor('backup_last_attempted_automatic_backup'));
     var next = valid(info ? info.next_automatic_backup : sensor('backup_next_scheduled_automatic_backup'));
-    if (!info && !lastOk && !lastTry && !next) return null;
+    var selected = this._state.backups?.selected;
+    if (!selected && !info && !lastOk && !lastTry && !next) return null;
     var failed = Boolean(lastTry && (!lastOk || Date.parse(lastTry) > Date.parse(lastOk)));
     var old = !lastOk || Date.now() - Date.parse(lastOk) > max * 86400000;
     var backups = [...(info?.backups || [])].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
@@ -2787,6 +2792,13 @@ export class SystemHubPanel extends HTMLElement {
       return { id, name: names[id] || id, last: mine[0]?.date || null, count: mine.length, error, failed: Boolean(error) || Boolean(lastAuto?.failed_agent_ids?.includes(id)) };
     });
     var failing = agents.filter((a) => a.failed);
+    if (selected) {
+      lastOk = selected.last;
+      failed = selected.failed;
+      old = !lastOk || Date.now() - Date.parse(lastOk) > max * 86400000;
+      failing = [];
+      if (selected.source !== 'both') next = null;
+    }
     var tone = failed ? 'bad' : old || failing.length ? 'warn' : 'good';
     return { max, lastOk, lastTry, next, failed, old, backups, agents, failing, tone };
   }
@@ -2844,7 +2856,9 @@ export class SystemHubPanel extends HTMLElement {
         )}</div></div><span class="pill">${shEsc(this._bkSize(b))}</span></a>`,
       )
       .join('');
-    return `<div class="tiles">${tiles.join('')}</div>${actions}
+    const selected = this._state.backups?.selected;
+    const sourceInfo = selected ? `<ha-card class="note">${selected.source === 'both' ? 'Home Assistant · ' + shEsc(selected.ha ? this._rel(selected.ha) : this._t('never')) + '<br>' : ''}Proxmox VE · ${shEsc(selected.vm)} · ${shEsc(selected.pve ? this._rel(selected.pve) : this._t('never'))}</ha-card>` : '';
+    return `<div class="tiles">${tiles.join('')}</div>${sourceInfo}${actions}
       ${agents ? `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:server-network"></ha-icon><span class="lname">${shEsc(this._t('bk_locations'))}</span></div>${agents}</ha-card>` : ''}
       <ha-card class="block"><h2>${shEsc(this._t('bk_days'))}</h2><div class="bkdays" role="img" aria-label="${shEsc(this._t('bk_days'))}">${days}</div></ha-card>
       <ha-card class="list"><div class="lhead"><ha-icon icon="mdi:archive-outline"></ha-icon><span class="lname">${shEsc(this._t('bk_list'))}</span><span class="muted">${bk.backups.length}</span></div>${list || `<div class="item"><div class="who"><div class="s">${shEsc(this._t('bk_none'))}</div></div></div>`}</ha-card>`;

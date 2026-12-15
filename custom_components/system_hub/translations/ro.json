@@ -260,10 +260,13 @@
       "backups": {
         "title": "Copii de rezervă",
         "data": {
-          "max_age": "Alertă după"
+          "max_age": "Alertă după",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Zile fără o copie automată reușită înainte ca fila Stare să avertizeze."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "Pragul roșu trebuie să fie peste cel portocaliu.",
       "repository_exists": "Acest depozit este deja configurat.",
       "backup_not_loaded": "Integrarea Backup nu este încărcată.",
-      "purge_refused": "Aceste foldere nu pot fi curățate: {refused}. Sunt acceptate doar foldere din folderul de configurație, cu excepția celor ascunse (.storage…) și a celor proprii Home Assistant (custom_components, backups…)."
+      "purge_refused": "Aceste foldere nu pot fi curățate: {refused}. Sunt acceptate doar foldere din folderul de configurație, cu excepția celor ascunse (.storage…) și a celor proprii Home Assistant (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Nimic de importat din Battery Monitor."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "Este necesară o repornire",
         "hh_issue_update_failed": "O actualizare a eșuat",
         "hh_issue_mount_failed": "O stocare în rețea nu poate fi montată",
-        "hh_issue_no_current_backup": "Nicio copie de rezervă recentă",
+        "hh_issue_no_current_backup": "Nicio copie de rezervă completă recentă",
+        "hh_backup_hint": "O copie automată poate fi parțială. Verificați data și conținutul ultimei copii complete recunoscute de Supervisor.",
         "hh_issue_disk_lifetime": "Discul se uzează",
         "hh_issue_dns_server_failed": "Un server DNS nu răspunde",
         "hh_issue_corrupt_docker": "Stocarea Docker este coruptă",
@@ -3863,6 +3868,14 @@
         "warning": "Avertisment",
         "error": "Eroare",
         "critical": "Critic"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }
