@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Kontrola konfiguracji · {count}",
+      "description": "Potwierdzone · {count}\n\n[Zerwane odwołania](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Zasoby pulpitów · Duplikat",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Usuń zasób · `{url}`\n\nŁadowany też przez `{keep}`\n\nUsunąć 1? Tego nie można cofnąć."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} jest nadal niedostępna",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Zerwane: {n}",
         "rf_edit": "Edytuj",
         "rf_title": "Co wskazuje na coś usuniętego",
+        "rf_check_checks": "Kontrola konfiguracji",
+        "rf_check_confirmed": "Potwierdzone",
+        "rf_check_review": "Do sprawdzenia",
+        "rf_check_incomplete": "Niepełne",
+        "rf_check_attribute": "Brak atrybutu",
+        "rf_check_state": "Nieprawidłowy stan",
+        "rf_check_target": "Niezgodny cel",
+        "rf_check_function": "Nieznana funkcja lub filtr",
+        "rf_check_variable": "Nieznana zmienna",
+        "rf_check_limited": "Niedozwolona funkcja",
+        "rf_check_syntax": "Błąd składni",
+        "rf_check_icon": "Nieznana ikona",
+        "rf_check_view": "Brak widoku",
+        "rf_check_theme": "Nieznany motyw",
+        "rf_check_user": "Brak użytkownika",
+        "rf_check_entry": "Brak wpisu integracji",
+        "rf_check_engine": "Brak silnika",
         "rf_none": "Nic nie wskazuje na coś, czego już nie ma.",
         "rf_ignored": "Ignorowane: {n}",
         "rf_n_short": "Zerwane odwołania: {n}",

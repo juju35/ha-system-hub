@@ -538,7 +538,7 @@ async def test_remove_devices_checks_again_and_counts_entities(hass: HomeAssista
     back_entry.add_to_hass(hass)
 
     scanner = hass.config_entries.async_entries(DOMAIN)[0].runtime_data.orphans
-    removed, skipped, entities = scanner.async_remove_devices([old.id, back.id])
+    removed, skipped, entities = await scanner.async_remove_devices([old.id, back.id])
     await hass.async_block_till_done()
     assert (removed, skipped, sorted(entities)) == ([old.id], [back.id], sorted(nodes))
     devices = dr.async_get(hass)
@@ -772,3 +772,16 @@ async def test_provided_entity_cannot_be_removed(hass: HomeAssistant, freezer: F
     with pytest.raises(ServiceValidationError):
         scanner.async_remove([entity_id])
     assert er.async_get(hass).async_get(entity_id) is not None
+
+
+async def test_device_removal_only_counts_deleted_entities(hass: HomeAssistant):
+    device, _, ids = _orphan_device(hass, "old", entities=1)
+    if not hasattr(device, "config_entry_id"):
+        pytest.skip("This registry version removes every attached entity")
+    live = _entity(hass, "acme", "active", "on", _integration(hass, "acme"), device_id=device.id)
+    entry = await _setup(hass)
+    scanner = entry.runtime_data.orphans
+    _, _, removed = await scanner.async_remove_devices([device.id])
+    assert removed == ids
+    assert scanner.removed == 1
+    assert er.async_get(hass).async_get(live).device_id is None

@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Vérifications de la configuration · {count}",
+      "description": "Confirmé · {count}\n\n[Références cassées](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Ressources des tableaux de bord · Doublon",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Retirer la ressource `{url}` et conserver `{keep}` ? Le fichier reste sur le disque."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} est toujours indisponible",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Cassées : {n}",
         "rf_edit": "Modifier",
         "rf_title": "Ce qui pointe vers un élément disparu",
+        "rf_check_checks": "Vérifications de la configuration",
+        "rf_check_confirmed": "Confirmé",
+        "rf_check_review": "À vérifier",
+        "rf_check_incomplete": "Analyse incomplète",
+        "rf_check_attribute": "Attribut absent",
+        "rf_check_state": "État invalide",
+        "rf_check_target": "Cible incompatible",
+        "rf_check_function": "Fonction ou filtre inconnu",
+        "rf_check_variable": "Variable inconnue",
+        "rf_check_limited": "Fonction interdite ici",
+        "rf_check_syntax": "Syntaxe invalide",
+        "rf_check_icon": "Icône inconnue",
+        "rf_check_view": "Vue introuvable",
+        "rf_check_theme": "Thème inconnu",
+        "rf_check_user": "Utilisateur introuvable",
+        "rf_check_entry": "Entrée d’intégration introuvable",
+        "rf_check_engine": "Moteur introuvable",
         "rf_none": "Rien ne pointe vers quelque chose de disparu.",
         "rf_ignored": "Ignorées : {n}",
         "rf_n_short": "Références cassées : {n}",

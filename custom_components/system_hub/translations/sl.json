@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Pregled konfiguracije · {count}",
+      "description": "Potrjeno · {count}\n\n[Pokvarjene povezave](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Viri nadzornih plošč · Dvojnik",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Odstrani vir · `{url}`\n\nNaloži ga tudi `{keep}`\n\nOdstranim 1? Tega ni mogoče razveljaviti."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} še vedno ni na voljo",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Pokvarjene: {n}",
         "rf_edit": "Uredi",
         "rf_title": "Kar kaže na nekaj izginulega",
+        "rf_check_checks": "Pregled konfiguracije",
+        "rf_check_confirmed": "Potrjeno",
+        "rf_check_review": "Preveri",
+        "rf_check_incomplete": "Nepopolno",
+        "rf_check_attribute": "Manjka atribut",
+        "rf_check_state": "Neveljavno stanje",
+        "rf_check_target": "Nezdružljiv cilj",
+        "rf_check_function": "Neznana funkcija ali filter",
+        "rf_check_variable": "Neznana spremenljivka",
+        "rf_check_limited": "Nedovoljena funkcija",
+        "rf_check_syntax": "Neveljavna skladnja",
+        "rf_check_icon": "Neznana ikona",
+        "rf_check_view": "Manjka pogled",
+        "rf_check_theme": "Neznana tema",
+        "rf_check_user": "Manjka uporabnik",
+        "rf_check_entry": "Manjka vnos integracije",
+        "rf_check_engine": "Manjka pogon",
         "rf_none": "Nič ne kaže na nekaj odstranjenega.",
         "rf_ignored": "Prezrte: {n}",
         "rf_n_short": "Pokvarjene povezave: {n}",

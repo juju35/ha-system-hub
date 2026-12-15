@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Konfigurationsprüfung · {count}",
+      "description": "Bestätigt · {count}\n\n[Defekte Verweise](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Dashboard-Ressourcen · Doppelt",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Ressource entfernen · `{url}`\n\nAuch geladen von `{keep}`\n\n1 entfernen? Das lässt sich nicht rückgängig machen."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} ist weiterhin nicht verfügbar",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Defekt: {n}",
         "rf_edit": "Bearbeiten",
         "rf_title": "Was auf etwas Entferntes verweist",
+        "rf_check_checks": "Konfigurationsprüfung",
+        "rf_check_confirmed": "Bestätigt",
+        "rf_check_review": "Prüfen",
+        "rf_check_incomplete": "Unvollständig",
+        "rf_check_attribute": "Attribut fehlt",
+        "rf_check_state": "Ungültiger Zustand",
+        "rf_check_target": "Unpassendes Ziel",
+        "rf_check_function": "Unbekannte Funktion oder Filter",
+        "rf_check_variable": "Unbekannte Variable",
+        "rf_check_limited": "Funktion hier nicht erlaubt",
+        "rf_check_syntax": "Syntaxfehler",
+        "rf_check_icon": "Unbekanntes Symbol",
+        "rf_check_view": "Ansicht fehlt",
+        "rf_check_theme": "Unbekanntes Design",
+        "rf_check_user": "Benutzer fehlt",
+        "rf_check_entry": "Integrationseintrag fehlt",
+        "rf_check_engine": "Engine fehlt",
         "rf_none": "Nichts verweist auf etwas Entferntes.",
         "rf_ignored": "Ignoriert: {n}",
         "rf_n_short": "Defekte Verweise: {n}",

@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Kontrola konfigurace · {count}",
+      "description": "Potvrzeno · {count}\n\n[Poškozené odkazy](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Zdroje panelů · Duplikát",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Odebrat zdroj · `{url}`\n\nNačítá ho i `{keep}`\n\nOdebrat 1? Nelze to vrátit."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} je stále nedostupná",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Poškozené: {n}",
         "rf_edit": "Upravit",
         "rf_title": "Co odkazuje na něco zmizelého",
+        "rf_check_checks": "Kontrola konfigurace",
+        "rf_check_confirmed": "Potvrzeno",
+        "rf_check_review": "Zkontrolovat",
+        "rf_check_incomplete": "Neúplné",
+        "rf_check_attribute": "Chybí atribut",
+        "rf_check_state": "Neplatný stav",
+        "rf_check_target": "Nekompatibilní cíl",
+        "rf_check_function": "Neznámá funkce nebo filtr",
+        "rf_check_variable": "Neznámá proměnná",
+        "rf_check_limited": "Nepovolená funkce",
+        "rf_check_syntax": "Neplatná syntaxe",
+        "rf_check_icon": "Neznámá ikona",
+        "rf_check_view": "Chybí zobrazení",
+        "rf_check_theme": "Neznámý motiv",
+        "rf_check_user": "Chybí uživatel",
+        "rf_check_entry": "Chybí záznam integrace",
+        "rf_check_engine": "Chybí modul",
         "rf_none": "Nic neodkazuje na nic odstraněného.",
         "rf_ignored": "Ignorované: {n}",
         "rf_n_short": "Poškozené odkazy: {n}",

@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Provera konfiguracije · {count}",
+      "description": "Potvrđeno · {count}\n\n[Pokvarene reference](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Resursi kontrolnih tabli · Duplikat",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Ukloni resurs · `{url}`\n\nUčitava je i `{keep}`\n\nUkloniti 1? Ovo se ne može poništiti."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} je i dalje nedostupna",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Pokvarene: {n}",
         "rf_edit": "Uredi",
         "rf_title": "Šta pokazuje na nešto nestalo",
+        "rf_check_checks": "Provera konfiguracije",
+        "rf_check_confirmed": "Potvrđeno",
+        "rf_check_review": "Proveriti",
+        "rf_check_incomplete": "Nepotpuno",
+        "rf_check_attribute": "Nedostaje atribut",
+        "rf_check_state": "Nevažeće stanje",
+        "rf_check_target": "Neodgovarajući cilj",
+        "rf_check_function": "Nepoznata funkcija ili filter",
+        "rf_check_variable": "Nepoznata promenljiva",
+        "rf_check_limited": "Nedozvoljena funkcija",
+        "rf_check_syntax": "Nevažeća sintaksa",
+        "rf_check_icon": "Nepoznata ikona",
+        "rf_check_view": "Nedostaje prikaz",
+        "rf_check_theme": "Nepoznata tema",
+        "rf_check_user": "Nedostaje korisnik",
+        "rf_check_entry": "Nedostaje unos integracije",
+        "rf_check_engine": "Nedostaje mehanizam",
         "rf_none": "Ništa ne upućuje na nešto uklonjeno.",
         "rf_ignored": "Ignorisano: {n}",
         "rf_n_short": "Pokvarene reference: {n}",

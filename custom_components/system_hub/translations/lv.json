@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Konfigurācijas pārbaude · {count}",
+      "description": "Apstiprināts · {count}\n\n[Bojātas atsauces](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Paneļu resursi · Dublikāts",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Noņemt resursu · `{url}`\n\nIelādē arī `{keep}`\n\nNoņemt 1? To nevar atsaukt."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} joprojām nav pieejama",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Bojātas: {n}",
         "rf_edit": "Rediģēt",
         "rf_title": "Kas norāda uz kaut ko pazudušu",
+        "rf_check_checks": "Konfigurācijas pārbaude",
+        "rf_check_confirmed": "Apstiprināts",
+        "rf_check_review": "Pārbaudīt",
+        "rf_check_incomplete": "Nepilnīgs",
+        "rf_check_attribute": "Trūkst atribūta",
+        "rf_check_state": "Nederīgs stāvoklis",
+        "rf_check_target": "Nesaderīgs mērķis",
+        "rf_check_function": "Nezināma funkcija vai filtrs",
+        "rf_check_variable": "Nezināms mainīgais",
+        "rf_check_limited": "Neatļauta funkcija",
+        "rf_check_syntax": "Nederīga sintakse",
+        "rf_check_icon": "Nezināma ikona",
+        "rf_check_view": "Trūkst skata",
+        "rf_check_theme": "Nezināms motīvs",
+        "rf_check_user": "Trūkst lietotāja",
+        "rf_check_entry": "Trūkst integrācijas ieraksta",
+        "rf_check_engine": "Trūkst dziņa",
         "rf_none": "Nekas nenorāda uz kaut ko noņemtu.",
         "rf_ignored": "Ignorētas: {n}",
         "rf_n_short": "Bojātas atsauces: {n}",

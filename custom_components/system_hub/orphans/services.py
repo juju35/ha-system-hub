@@ -97,7 +97,7 @@ def async_setup_orphans_services(hass: HomeAssistant, loaded: Callable[[], tuple
         return {"removed": removed, "skipped": skipped}
 
     async def remove_devices(call: ServiceCall) -> ServiceResponse:
-        removed, skipped, entities = loaded()[1].async_remove_devices(call.data.get(ATTR_DEVICES))
+        removed, skipped, entities = await loaded()[1].async_remove_devices(call.data.get(ATTR_DEVICES))
         return {"removed": removed, "skipped": skipped, "entities": entities}
 
     async def ignore(call: ServiceCall) -> None:

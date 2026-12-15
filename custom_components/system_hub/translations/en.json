@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Configuration checks · {count}",
+      "description": "Confirmed · {count}\n\n[Broken references](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Dashboard resources · Duplicate",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Remove the resource `{url}` and keep `{keep}`? The file stays on disk."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} is still unavailable",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Broken: {n}",
         "rf_edit": "Edit",
         "rf_title": "What points at something gone",
+        "rf_check_checks": "Configuration checks",
+        "rf_check_confirmed": "Confirmed",
+        "rf_check_review": "Review",
+        "rf_check_incomplete": "Incomplete",
+        "rf_check_attribute": "Unknown attribute",
+        "rf_check_state": "Invalid state",
+        "rf_check_target": "Incompatible target",
+        "rf_check_function": "Unknown function or filter",
+        "rf_check_variable": "Unknown variable",
+        "rf_check_limited": "Restricted function",
+        "rf_check_syntax": "Invalid syntax",
+        "rf_check_icon": "Unknown icon",
+        "rf_check_view": "Unknown view",
+        "rf_check_theme": "Unknown theme",
+        "rf_check_user": "Unknown user",
+        "rf_check_entry": "Missing integration entry",
+        "rf_check_engine": "Missing engine",
         "rf_none": "Nothing points at something gone.",
         "rf_ignored": "Ignored: {n}",
         "rf_n_short": "Broken references: {n}",

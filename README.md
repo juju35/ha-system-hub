@@ -363,7 +363,7 @@ The **Database** tab reads the recorder's database (SQLite, MariaDB / MySQL or P
 - **Tables**, the biggest first, with their rows and size
 - **Devices that write the most** in 24 hours, each unfolding to its entities: tick some to **Purge their history** or copy the `recorder: exclude:` lines
 - **Advised configuration**: the integrations that write a lot of states nobody reads, as `entity_globs` wildcards ready to copy into `configuration.yaml`, with the states a day it saves
-- **Orphaned statistics**: the recorder's long-term statistics whose entity is gone or no longer has a `state_class` (nothing new is recorded, the old rows are kept), the biggest first, with their rows, their months and their size (MariaDB / MySQL, PostgreSQL); those the energy settings name are flagged. Tick some to **Remove their statistics** (asked first, checked again, through the recorder)
+- **Orphaned statistics**: the recorder's long-term statistics whose entity is gone or no longer has a `state_class` (nothing new is recorded, the old rows are kept), the biggest first, with their rows, their months and their size (MariaDB / MySQL, PostgreSQL); Energy history and entities that still exist are read-only. Only Recorder statistics with no entity in either the state machine or the registry can be selected. Confirmation repeats the source, registry and Energy checks.
 - **Purge and repack** (asked first)
 
 | Entity | Description |
@@ -862,12 +862,18 @@ The registry is scanned every 15 minutes and a few seconds after it changes, but
 
 For a gone entity or action, one of the same domain with a close name is suggested (a rename). Templates are never guessed at. Each item links to its editor; **Ignore** leaves one reference out (Settings → Cleanup keeps the list). Read when the view is shown, kept 5 minutes; the count shows on the Status tab as something to watch.
 
+**Configuration checks** appear below the broken references. A scan reads active automation and script definitions, stored dashboards, helper settings and local YAML. It parses Jinja without rendering templates or calling actions. Open the linked editor to review a finding, then scan again after saving.
+
+- **Confirmed** includes invalid template syntax, restricted functions in trigger variables and simple conditions that always evaluate to false. Home Assistant Repairs shows a summary of these findings.
+- **Review** includes literal references to absent attributes, incompatible targets, unexpected binary states, template variables, functions, icons, local dashboard views, themes and users. Some attributes only appear while an integration is active. The checks also inspect person trackers, groups, alerts, notification groups, proximity, HomeKit inclusions, Energy and Assist when available.
+- **Incomplete** identifies checks that lacked the required configuration. Dynamic identifiers and custom template contexts cannot always be resolved statically.
+
 **Leftovers**: the third view lists what stays behind once nothing uses it:
 
 | Leftover | Listed when | Action |
 |---|---|---|
-| Dashboard resource | its file is gone (`/local/…` under `www/`, `/hacsfiles/…` under `www/community/`), or the same file is loaded twice | **Remove the resource** (storage mode) |
-| File of `www/` | no dashboard, resource, theme, automation, script, YAML file, file of `.storage` (a person's picture, a helper made in the UI) nor other text file of `www/` (a page loading its script) names it; a link is removed, never what it points at; a card folder of `www/community/` that no resource loads counts as one | ticked, **Delete the selection** |
+| Dashboard resource | its file is gone (`/local/…` under `www/`, `/hacsfiles/…` under `www/community/`), or different URLs load the same local file and resource type | **Remove the resource** (storage mode). Repairs also offers to remove a duplicate after confirming the pair. The first Marketplace URL takes precedence |
+| File of `www/` | no dashboard, resource, theme, automation, script, YAML file, file of `.storage` (a person's picture, a helper made in the UI) nor other text file of `www/` (a page loading its script) names it; a link is removed, never what it points at; an unreferenced card folder counts as one. Incomplete resource or file inventories suspend file cleanup | ticked, **Delete the selection** |
 | Blueprint | no automation or script uses it | **Remove** |
 | Custom integration | installed but nothing sets it up, or refused by Home Assistant (a manifest without a version) | **Ignore** only |
 | Label, area, floor | no entity, device, area or automation carries the label; no device nor entity in the area; no area on the floor | **Remove** |

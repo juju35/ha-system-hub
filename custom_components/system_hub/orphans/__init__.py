@@ -18,6 +18,7 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
 from ..unavailable import UnavailableTracker
+from .broken import CACHE_KEY as CHECK_CACHE
 from .const import (
     CONF_GRACE_PERIOD,
     CONF_IGNORED_ENTITIES,
@@ -32,6 +33,8 @@ from .const import (
     EVENT_LOVELACE_UPDATED,
     REGISTRY_DEBOUNCE,
 )
+from .issues import sync_checks, sync_resources
+from .leftovers import CACHE_KEY as LEFTOVER_CACHE
 from .scanner import OrphanScanner
 
 
@@ -72,6 +75,10 @@ async def async_setup_orphans(hass: HomeAssistant, entry: ConfigEntry, options: 
 
     @callback
     def _cancel() -> None:
+        sync_checks(hass, [])
+        sync_resources(hass, [])
+        hass.data.pop(CHECK_CACHE, None)
+        hass.data.pop(LEFTOVER_CACHE, None)
         if pending is not None:
             pending()
 

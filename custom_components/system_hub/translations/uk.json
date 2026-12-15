@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Перевірка конфігурації · {count}",
+      "description": "Підтверджено · {count}\n\n[Зламані посилання](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Ресурси панелей · Дублікат",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Видалити ресурс · `{url}`\n\nТакож завантажується `{keep}`\n\nВидалити 1? Це неможливо скасувати."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} досі недоступна",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Зламані: {n}",
         "rf_edit": "Змінити",
         "rf_title": "Що посилається на зникле",
+        "rf_check_checks": "Перевірка конфігурації",
+        "rf_check_confirmed": "Підтверджено",
+        "rf_check_review": "Перевірити",
+        "rf_check_incomplete": "Не завершено",
+        "rf_check_attribute": "Немає атрибута",
+        "rf_check_state": "Неприпустимий стан",
+        "rf_check_target": "Несумісна ціль",
+        "rf_check_function": "Невідома функція або фільтр",
+        "rf_check_variable": "Невідома змінна",
+        "rf_check_limited": "Недозволена функція",
+        "rf_check_syntax": "Помилка синтаксису",
+        "rf_check_icon": "Невідомий значок",
+        "rf_check_view": "Немає подання",
+        "rf_check_theme": "Невідома тема",
+        "rf_check_user": "Немає користувача",
+        "rf_check_entry": "Немає запису інтеграції",
+        "rf_check_engine": "Немає рушія",
         "rf_none": "Ніщо не посилається на видалене.",
         "rf_ignored": "Ігноруються: {n}",
         "rf_n_short": "Зламані посилання: {n}",

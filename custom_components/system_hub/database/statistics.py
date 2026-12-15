@@ -6,7 +6,7 @@ are still kept). Statistics of other sources (an integration's imported ones, `s
 
 Each comes with its rows (hourly and 5-minute), its first and last hour, and the space they take: the tables' bytes
 shared by rows, when the engine tells the tables' sizes (MariaDB / MySQL, PostgreSQL), else unknown. A statistic the
-energy settings name is flagged: removing it removes its history from the Energy dashboard.
+energy settings name is protected, as are statistics of entities still present without a state class.
 
 Read on demand in the recorder's thread; removing goes through the recorder (`clear_statistics`), as Developer tools.
 """
@@ -65,7 +65,7 @@ def _bytes_per_row(tables: list[dict[str, Any]]) -> dict[str, float]:
     return per
 
 
-async def _energy_ids(hass: HomeAssistant) -> set[str]:
+async def _energy_ids(hass: HomeAssistant) -> set[str] | None:
     """The statistics the energy settings name (their history is the Energy dashboard's)."""
     if "energy" not in hass.config.components:
         return set()
@@ -74,7 +74,7 @@ async def _energy_ids(hass: HomeAssistant) -> set[str]:
 
         manager = await async_get_manager(hass)
     except Exception:  # noqa: BLE001 - no energy settings
-        return set()
+        return None
     found: set[str] = set()
 
     def walk(node: Any) -> None:
@@ -96,7 +96,12 @@ def _reason(hass: HomeAssistant, registry: er.EntityRegistry, statistic_id: str)
     state = hass.states.get(statistic_id)
     if state is None and registry.async_get(statistic_id) is None:
         return "gone"
-    if state is not None and state.attributes.get("state_class") is None:
+    if (
+        state is not None
+        and state.state not in ("unknown", "unavailable")
+        and not state.attributes.get("restored")
+        and state.attributes.get("state_class") is None
+    ):
         return "not_measured"
     return None
 
@@ -108,6 +113,8 @@ async def async_orphaned_statistics(hass: HomeAssistant) -> dict[str, Any]:
     from homeassistant.components.recorder import get_instance  # noqa: PLC0415
 
     instance = get_instance(hass)
+    if getattr(instance, "migration_in_progress", False) is True:
+        return {"statistics": [], "rows": 0, "size": None}
     stats = await instance.async_add_executor_job(_read, instance)
     tables = await instance.async_add_executor_job(_tables, instance)
     per = _bytes_per_row(tables["tables"])
@@ -121,7 +128,16 @@ async def async_orphaned_statistics(hass: HomeAssistant) -> dict[str, Any]:
         size = None
         if per:
             size = round(stat["rows"] * per.get(LONG, 0) + stat["short_rows"] * per.get(SHORT, 0))
-        found.append({**stat, "reason": reason, "size": size, "energy": stat["statistic_id"] in energy})
+        protected = energy is None or stat["statistic_id"] in energy
+        found.append(
+            {
+                **stat,
+                "reason": reason,
+                "size": size,
+                "energy": energy is not None and protected,
+                "removable": reason == "gone" and not protected,
+            }
+        )
     found.sort(key=lambda s: -(s["rows"] + s["short_rows"]))
     sized = [s["size"] for s in found if s["size"] is not None]
     return {
@@ -135,8 +151,10 @@ async def async_clear_statistics(hass: HomeAssistant, statistic_ids: list[str]) 
     """Remove the statistics asked for that are still orphaned (checked again first); returns those removed."""
     from homeassistant.components.recorder import get_instance  # noqa: PLC0415
 
-    registry = er.async_get(hass)
-    wanted = [s for s in dict.fromkeys(statistic_ids) if _reason(hass, registry, s) is not None]
+    # Repeat the same source, energy and registry checks as the report, including for direct calls.
+    report = await async_orphaned_statistics(hass)
+    eligible = {row["statistic_id"] for row in report["statistics"] if row["removable"]}
+    wanted = [s for s in dict.fromkeys(statistic_ids) if s in eligible]
     if not wanted:
         return []
     instance = get_instance(hass)

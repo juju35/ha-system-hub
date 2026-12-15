@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Проверка конфигурации · {count}",
+      "description": "Подтверждено · {count}\n\n[Битые ссылки](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Ресурсы панелей · Дубликат",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Удалить ресурс · `{url}`\n\nТакже загружается `{keep}`\n\nУдалить 1? Это нельзя отменить."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} по-прежнему недоступна",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Битые: {n}",
         "rf_edit": "Изменить",
         "rf_title": "Что ссылается на удалённое",
+        "rf_check_checks": "Проверка конфигурации",
+        "rf_check_confirmed": "Подтверждено",
+        "rf_check_review": "Проверить",
+        "rf_check_incomplete": "Не завершено",
+        "rf_check_attribute": "Нет атрибута",
+        "rf_check_state": "Недопустимое состояние",
+        "rf_check_target": "Несовместимая цель",
+        "rf_check_function": "Неизвестная функция или фильтр",
+        "rf_check_variable": "Неизвестная переменная",
+        "rf_check_limited": "Недопустимая функция",
+        "rf_check_syntax": "Ошибка синтаксиса",
+        "rf_check_icon": "Неизвестный значок",
+        "rf_check_view": "Нет представления",
+        "rf_check_theme": "Неизвестная тема",
+        "rf_check_user": "Нет пользователя",
+        "rf_check_entry": "Нет записи интеграции",
+        "rf_check_engine": "Нет движка",
         "rf_none": "Ничто не ссылается на удалённое.",
         "rf_ignored": "Игнорируются: {n}",
         "rf_n_short": "Битые ссылки: {n}",

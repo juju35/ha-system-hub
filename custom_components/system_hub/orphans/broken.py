@@ -27,6 +27,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 
+from .issues import sync_checks
 from .references import async_dashboards
 
 _LOGGER = logging.getLogger(__name__)
@@ -170,8 +171,12 @@ class Checker:
 def _walk(node: Any):
     """Every dictionary in a configuration, walked whole."""
     stack = [node]
+    seen: set[int] = set()
     while stack:
         item = stack.pop()
+        if id(item) in seen:
+            continue
+        seen.add(id(item))
         if isinstance(item, dict):
             yield item
             stack.extend(v for v in item.values() if isinstance(v, (dict, list)))
@@ -208,7 +213,16 @@ def _trigger_ids(config: Any) -> set[str]:
     triggers = config.get("triggers", config.get("trigger")) or []
     if isinstance(triggers, dict):
         triggers = [triggers]
-    return {str(t["id"]) for t in triggers if isinstance(t, dict) and t.get("id") is not None}
+
+    def flatten(items: Any):
+        for item in items if isinstance(items, list) else [items]:
+            if isinstance(item, dict):
+                if "triggers" in item:
+                    yield from flatten(item["triggers"])
+                else:
+                    yield item
+
+    return {str(item.get("id", position)) for position, item in enumerate(flatten(triggers))}
 
 
 def _trigger_id_conditions(config: Any) -> set[str]:
@@ -321,10 +335,10 @@ def _helpers(hass: HomeAssistant, checker: Checker) -> list[dict[str, Any]]:
     return items
 
 
-async def _dashboards(hass: HomeAssistant, checker: Checker) -> list[dict[str, Any]]:
+def _dashboards(dashboards: list[dict[str, Any]], checker: Checker) -> list[dict[str, Any]]:
     """The dashboards (storage mode, as for the orphans) whose cards name an entity that is gone."""
     items = []
-    for dashboard in await async_dashboards(hass):
+    for dashboard in dashboards:
         try:
             config = json.loads(dashboard["text"])
         except ValueError:
@@ -351,9 +365,19 @@ async def async_broken_references(hass: HomeAssistant, ignored: list[str], force
     """The items with a reference to something gone (ignored ones left out), the most recent first."""
     cache = hass.data.get(CACHE_KEY)
     if force or cache is None or cache[0] < time.monotonic():
+        from .checks import async_checks  # noqa: PLC0415
+
         checker = Checker(hass)
-        found = _items(hass, checker) + _helpers(hass, checker) + await _dashboards(hass, checker)
-        cache = (time.monotonic() + CACHE_SECONDS, found, time.time())
+
+        errors: list[str] = []
+        dashboards = await async_dashboards(hass, errors=errors)
+        found = _items(hass, checker) + _helpers(hass, checker) + _dashboards(dashboards, checker)
+        checks = await async_checks(hass, checker, dashboards)
+        checks.extend(
+            {"source": name, "id": "Lovelace", "code": "incomplete", "confidence": "incomplete", "edit": None}
+            for name in errors
+        )
+        cache = (time.monotonic() + CACHE_SECONDS, found, time.time(), checks)
         hass.data[CACHE_KEY] = cache
     skip = set(ignored)
     items = []
@@ -367,7 +391,10 @@ async def async_broken_references(hass: HomeAssistant, ignored: list[str], force
     for item in items:
         for ref in item["refs"]:
             types[ref["type"]] = types.get(ref["type"], 0) + 1
+    checks = [row for row in cache[3] if f"{row['source']}|{row['code']}|{row['id']}" not in skip]
+    sync_checks(hass, checks)
     return {
+        "checks": checks,
         "items": items,
         "count": sum(len(i["refs"]) for i in items),
         "counts": counts,

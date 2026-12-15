@@ -235,7 +235,7 @@ async def test_broken_references_of_every_kind(hass: HomeAssistant, hass_ws_clie
     }
     assert refs[("action", "light.turn_onn")]["suggestion"] == "light.turn_on"
     assert refs[("notify", "notify.mobile_app_pixel_6")]["suggestion"] == "notify.mobile_app_pixel_9"
-    assert refs[("trigger_id", "night")]["known"] == ["evening"]
+    assert refs[("trigger_id", "night")]["known"] == ["1", "evening"]
     assert by_kind["helper"]["refs"] == [{"type": "source", "id": "sensor.gone_plug", "suggestion": None}]
     assert by_kind["helper"]["edit"] == "/config/integrations/integration/min_max"
     assert by_kind["group"]["refs"] == [{"type": "member", "id": "light.old_lamp", "suggestion": None}]
@@ -1028,3 +1028,19 @@ async def test_leftovers(hass: HomeAssistant, hass_ws_client, tmp_path: Path) ->
     result = (await _ws(hass, hass_ws_client, {"type": "system_hub/leftovers"}))["result"]
     assert [i["id"] for i in result["integration"]] == ["noversion"]
     assert result["ignored"] == 1
+
+
+async def test_resource_identity_and_indirect_use(hass: HomeAssistant, tmp_path: Path) -> None:
+    for folder in ("a", "b", "community/demo"):
+        target = tmp_path / "www" / folder
+        target.mkdir(parents=True)
+        (target / "card.js").write_text("test")
+    assert await async_setup_component(hass, "lovelace", {})
+    resources = leftovers._resources_collection(hass)
+    await resources.async_get_info()
+    for url in ("/local/a/card.js", "/local/b/card.js", "/hacsfiles/demo/card.js", "/local/community/demo/card.js?v=2"):
+        await resources.async_create_item({"res_type": "module", "url": url})
+    _, bad = await leftovers._resources(hass, tmp_path)
+    assert [(r["url"], r["of"]) for r in bad] == [("/hacsfiles/demo/card.js", "/local/community/demo/card.js?v=2")]
+    files, _ = leftovers._scan_files(tmp_path, "/local/community/demo/card.js", set())
+    assert not any(f["folder"] for f in files)

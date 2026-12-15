@@ -3027,16 +3027,17 @@ test('database, orphaned statistics: why each is listed, the Energy ones flagged
       },
     },
   };
-  let html = p._osCard();
+  const html = p._osCard();
   assert.match(html, /Orphaned statistics/);
   assert.match(html, /<code>sensor\.old_linky<\/code>[\s\S]*?Entity gone · 612,000 rows/);
   assert.match(html, /No longer measured \(no state class\)/);
   assert.match(html, /class="pill warn">Energy dashboard</);
-  p._inClick({ dataset: { id: 'sensor.old_linky' } }, 'os_sel');
-  html = p._osCard();
-  assert.match(html, /1 selected · 612,000 rows · 71\.5 MiB/);
+  assert.doesNotMatch(html, /data-action="os_sel"/);
+  p._in.os.data.statistics.push({ statistic_id: 'sensor.gone', reason: 'gone', rows: 20, short_rows: 0, energy: false, removable: true });
+  p._inClick({ dataset: {} }, 'os_all');
+  assert.deepEqual([...p._osSel], ['sensor.gone']);
   p._inClick({ dataset: {} }, 'os_ask');
-  assert.match(p._osCard(), /Remove the statistics of 1 entities\?[\s\S]*?1 of them feed the Energy dashboard/);
+  assert.match(p._osCard(), /Remove the statistics of 1 entities\?/);
   p._inClick({ dataset: {} }, 'os_cancel');
   assert.doesNotMatch(p._osCard(), /data-action="os_clear"/);
 });
@@ -3276,4 +3277,18 @@ test('security: a ban acknowledged with a labelled button, a credential in clear
   p._tab = 'security';
   html = p._content();
   assert.match(html, /<button class="act quiet" data-action="sc_ack" data-ip="203\.0\.113\.9" data-ack="true"[^>]*>[\s\S]*?Acknowledge<\/button>/);
+});
+
+test('cleanup separates static checks by confidence and escapes source names', () => {
+  const p = panel({ loaded: true, modules: ['orphans'], tabs: ['orphans'], orphans: {} }, 'orphans');
+  p._in = { rf: { at: Date.now(), data: { count: 0, counts: {}, items: [], checked: Date.now()/1000, checks: [
+    {source: '<name>', id: 'other', confidence: 'review', code: 'attribute'},
+    {source: 'automation.test', id: 'false', confidence: 'confirmed', code: 'never'},
+    {source: 'configuration.yaml', id: 'YAML', confidence: 'incomplete', code: 'incomplete'}
+  ] } } };
+  const html = p._references();
+  assert.match(html, /Configuration checks · Confirmed/);
+  assert.match(html, /Configuration checks · Review/);
+  assert.match(html, /Configuration checks · Incomplete/);
+  assert.doesNotMatch(html, /<name>|rf_lo_remove|orph_confirm/);
 });

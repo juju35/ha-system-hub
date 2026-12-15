@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from unittest.mock import patch
+
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
@@ -270,8 +272,21 @@ async def test_orphaned_statistics(recorder_mock, hass: HomeAssistant, hass_ws_c
     # The biggest first
     assert [s["statistic_id"] for s in result["statistics"]] == ["sensor.gone_meter", "sensor.no_class"]
     assert result["rows"] == 5
+    assert not listed["sensor.no_class"]["removable"]
+    from custom_components.system_hub.database import statistics
+
+    for protected in (None, {"sensor.gone_meter"}):
+        with patch.object(statistics, "_energy_ids", return_value=protected):
+            assert await statistics.async_clear_statistics(hass, ["sensor.gone_meter"]) == []
+    for value in ("unavailable", "unknown"):
+        hass.states.async_set("sensor.kept", value)
+        assert statistics._reason(hass, er.async_get(hass), "sensor.kept") is None
     await client.send_json(
-        {"id": 2, "type": "system_hub/statistics_clear", "statistic_ids": ["sensor.gone_meter", "sensor.kept"]}
+        {
+            "id": 2,
+            "type": "system_hub/statistics_clear",
+            "statistic_ids": ["sensor.gone_meter", "sensor.kept", "external:import", "sensor.no_class"],
+        }
     )
     assert (await client.receive_json())["result"] == {"removed": ["sensor.gone_meter"]}
     await async_wait_recording_done(hass)

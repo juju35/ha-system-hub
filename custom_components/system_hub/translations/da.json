@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Konfigurationstjek · {count}",
+      "description": "Bekræftet · {count}\n\n[Brudte referencer](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Dashboard-ressourcer · Dublet",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Fjern ressourcen · `{url}`\n\nIndlæses også af `{keep}`\n\nFjern 1? Det kan ikke fortrydes."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} er stadig utilgængelig",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Brudte: {n}",
         "rf_edit": "Rediger",
         "rf_title": "Hvad der peger på noget der er væk",
+        "rf_check_checks": "Konfigurationstjek",
+        "rf_check_confirmed": "Bekræftet",
+        "rf_check_review": "Gennemgå",
+        "rf_check_incomplete": "Ufuldstændig",
+        "rf_check_attribute": "Attribut mangler",
+        "rf_check_state": "Ugyldig tilstand",
+        "rf_check_target": "Forkert mål",
+        "rf_check_function": "Ukendt funktion eller filter",
+        "rf_check_variable": "Ukendt variabel",
+        "rf_check_limited": "Begrænset funktion",
+        "rf_check_syntax": "Ugyldig syntaks",
+        "rf_check_icon": "Ukendt ikon",
+        "rf_check_view": "Visning mangler",
+        "rf_check_theme": "Ukendt tema",
+        "rf_check_user": "Bruger mangler",
+        "rf_check_entry": "Integrationspost mangler",
+        "rf_check_engine": "Motor mangler",
         "rf_none": "Intet peger på noget, der er fjernet.",
         "rf_ignored": "Ignoreret: {n}",
         "rf_n_short": "Brudte referencer: {n}",
