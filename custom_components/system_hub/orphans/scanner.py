@@ -34,6 +34,7 @@ from .const import (
 from .references import async_dashboards, find_dashboard_references, find_device_references, find_references
 
 _LOGGER = logging.getLogger(__name__)
+DIAGNOSTIC_REASONS = (REASON_UNAVAILABLE, REASON_UNKNOWN)
 
 
 def _entry_ids(device: dr.DeviceEntry) -> list[str]:
@@ -119,6 +120,7 @@ class OrphanScanner:
         # When Home Assistant started: no scan before started_at + grace_period. Set by async_setup_entry.
         self.started_at: datetime | None = None
         self.orphans: list[Orphan] = []
+        self.diagnostics: list[Orphan] = []
         self.devices: list[OrphanDevice] = []
         self.last_scan: datetime | None = None
         self.removed = 0
@@ -158,7 +160,7 @@ class OrphanScanner:
     @property
     def next_scan(self) -> datetime | None:
         """End of the grace period, while the first automatic scan is still waiting for it."""
-        if self.ready or self.started_at is None:
+        if self.last_scan is not None or self.ready or self.started_at is None:
             return None
         return self.started_at + self.grace_period
 
@@ -211,7 +213,8 @@ class OrphanScanner:
         if self.tracker is not None:
             self.tracker.prune(set(registry.entities))
         found.sort(key=lambda o: (REASONS.index(o.reason), o.platform, o.entity_id))
-        self.orphans = found
+        self.orphans = [o for o in found if o.reason not in DIAGNOSTIC_REASONS]
+        self.diagnostics = [o for o in found if o.reason in DIAGNOSTIC_REASONS]
         self.devices = self._orphan_devices(registry, devices)
         self.last_scan = now
         self.references = self._references()
@@ -413,7 +416,8 @@ class OrphanScanner:
             entry = registry.async_get(entity_id)
             if entry is None:
                 continue
-            if self._classify(entry, loaded, now)[0] is None:
+            reason, _ = self._classify(entry, loaded, now)
+            if reason is None or reason in DIAGNOSTIC_REASONS:
                 skipped.append(entity_id)
                 continue
             # Home Assistant drops the restored placeholder state with the registry entry.
@@ -440,7 +444,7 @@ class OrphanScanner:
         self._notify()
 
     def counts(self) -> dict[str, int]:
-        counts = dict.fromkeys(REASONS, 0)
+        counts = dict.fromkeys((r for r in REASONS if r not in DIAGNOSTIC_REASONS), 0)
         for o in self.orphans:
             counts[o.reason] += 1
         return counts

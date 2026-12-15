@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.1.1 - 2026-12-15
+
+### Fixes
+- Keep unavailable and unknown entities out of orphan counts and removal. Their tiles open read-only lists in Cleanup. Clear the first scan notice after a manual scan.
+
 ## 4.1.0 - 2026-12-15
 
 ### Features

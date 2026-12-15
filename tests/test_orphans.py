@@ -143,7 +143,7 @@ async def test_reasons(hass: HomeAssistant, freezer: FrozenDateTimeFactory):
     # Back for a moment, then down again: unavailable for less than the stale delay.
     hass.states.async_set(recent, "on")
     hass.states.async_set(recent, STATE_UNAVAILABLE)
-    await _setup(hass)
+    entry = await _setup(hass)
 
     listed = _listed(hass)
     assert listed == {
@@ -151,19 +151,19 @@ async def test_reasons(hass: HomeAssistant, freezer: FrozenDateTimeFactory):
         yaml_missing: "integration_missing",
         not_provided: "not_provided",
         no_state: "not_provided",
+    }
+    assert {o.entity_id: o.reason for o in entry.runtime_data.orphans.diagnostics} == {
         stale: "unavailable",
         unknown: "unknown",
     }
     for entity_id in (live, retrying, disabled, button, recent):
         assert entity_id not in listed
     state = hass.states.get(ORPHANS)
-    assert state.state == "6"
+    assert state.state == "4"
     assert state.attributes["counts"] == {
         "entry_removed": 1,
         "integration_missing": 1,
         "not_provided": 2,
-        "unavailable": 1,
-        "unknown": 1,
     }
     item = next(e for e in state.attributes["entities"] if e["entity_id"] == not_provided)
     assert item["platform"] == "acme"
@@ -178,8 +178,9 @@ async def test_stale_options(hass: HomeAssistant, freezer: FrozenDateTimeFactory
     stale = _entity(hass, "acme", "dead", STATE_UNAVAILABLE, acme)
     unknown = _entity(hass, "acme", "never_reported", STATE_UNKNOWN, acme)
     freezer.tick(timedelta(hours=2))
-    await _setup(hass, **{CONF_STALE_HOURS: 1, CONF_INCLUDE_UNKNOWN: False})
-    assert _listed(hass) == {stale: "unavailable"}
+    entry = await _setup(hass, **{CONF_STALE_HOURS: 1, CONF_INCLUDE_UNKNOWN: False})
+    assert _listed(hass) == {}
+    assert [o.entity_id for o in entry.runtime_data.orphans.diagnostics] == [stale]
     assert unknown not in _listed(hass)
 
 
@@ -247,7 +248,7 @@ async def test_manual_scan_within_grace_period(hass: HomeAssistant):
     await hass.services.async_call("button", "press", {"entity_id": BUTTON}, blocking=True)
     await hass.async_block_till_done()
     assert _listed(hass) == {orphan: "not_provided"}
-    assert hass.states.get(ORPHANS).attributes["next_scan"] is not None
+    assert hass.states.get(ORPHANS).attributes["next_scan"] is None
 
     hass.states.async_set(orphan, "on")
     await hass.services.async_call(DOMAIN, "orphans_scan", {}, blocking=True)
@@ -725,25 +726,26 @@ async def test_unavailable_since_survives_restart(
             }
         },
     }
-    await _setup(hass)
+    entry = await _setup(hass)
+    scanner = entry.runtime_data.orphans
     # Right after the start, an entity still down may only be late to answer: not judged on its old moment yet
     assert await _scan(hass) == {}
     # Fixed while Home Assistant was off, it answers within the margin: forgotten, never listed
     hass.states.async_set(back, "on")
     freezer.tick(timedelta(minutes=6))
-    listed = await _scan(hass)
-    assert listed == {dead: "unavailable"}
-    item = next(e for e in hass.states.get(ORPHANS).attributes["entities"] if e["entity_id"] == dead)
-    assert dt_util.parse_datetime(item["since"]) == long_ago
+    assert await _scan(hass) == {}
+    assert [(o.entity_id, o.reason, o.since) for o in scanner.diagnostics] == [(dead, "unavailable", long_ago)]
 
     # A real change after the start starts a new moment, even with an older one noted.
     freezer.tick(timedelta(minutes=10))
     hass.states.async_set(dead, "21")
     hass.states.async_set(dead, STATE_UNAVAILABLE)
-    assert dead not in await _scan(hass)
+    assert await _scan(hass) == {}
+    assert not scanner.diagnostics
     # Down for longer than the stale delay since that change: listed again, from the new moment.
     freezer.tick(timedelta(hours=25))
-    assert set(await _scan(hass)) == {dead, flaky}
+    assert await _scan(hass) == {}
+    assert {o.entity_id for o in scanner.diagnostics} == {dead, flaky}
 
     freezer.tick(timedelta(minutes=2))
     await hass.async_block_till_done()
@@ -753,3 +755,20 @@ async def test_unavailable_since_survives_restart(
     assert back not in saved
     assert "sensor.removed" not in saved
     assert dt_util.parse_datetime(saved[dead]["since"]) > long_ago
+
+
+@pytest.mark.parametrize("value", [STATE_UNAVAILABLE, STATE_UNKNOWN])
+async def test_provided_entity_cannot_be_removed(hass: HomeAssistant, freezer: FrozenDateTimeFactory, value: str):
+    """A provider can return after a scan without reporting a usable value."""
+    acme = _integration(hass, "acme")
+    entity_id = _entity(hass, "acme", "returning", STATE_UNAVAILABLE, acme, attributes=RESTORED)
+    entry = await _setup(hass)
+    scanner = entry.runtime_data.orphans
+    assert _listed(hass) == {entity_id: "not_provided"}
+    hass.states.async_set(entity_id, value, {})
+    freezer.tick(timedelta(hours=29))
+    assert scanner.async_remove([entity_id]) == ([], [entity_id])
+    assert await _scan(hass) == {}
+    with pytest.raises(ServiceValidationError):
+        scanner.async_remove([entity_id])
+    assert er.async_get(hass).async_get(entity_id) is not None

@@ -836,6 +836,13 @@ Lists the entities their integration no longer provides, and the devices left be
 | Integration removed | Its config entry no longer exists |
 | Integration not loaded | A YAML platform no longer loaded |
 | Not provided | Its integration is loaded but no longer creates it |
+
+**Read-only diagnostics**
+
+Select the Unavailable or Unknown tile to inspect entities still provided by their integrations. They stay out of the orphan count, the cleanup card and bulk removal.
+
+| State | Shown when |
+|---|---|
 | Unavailable | Unavailable for longer than **Stale after** (24 h), counted across restarts (an entity still down 5 minutes after a start keeps the moment it went down before; one that answers by then starts over) |
 | Unknown | Unknown for that long (with **Include unknown entities**) |
 

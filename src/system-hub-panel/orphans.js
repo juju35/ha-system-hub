@@ -119,12 +119,12 @@ export var SH_ORPHANS_METHODS = {
       ${this._button('orph_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
   },
 
-  _orphRow(e, names, on) {
+  _orphRow(e, names, on, readOnly = false) {
     var sub = [e.entity_id, names[e.platform] || e.platform, e.device, e.entry_title].filter(Boolean);
     var why = [this._t(`orph_reason_${e.reason}`), this._orphFor(e.since)].filter(Boolean).join(' · ');
     var tone = shOrphTone(e.reason);
     return `<div class="item orow ${tone}${on ? ' on' : ''}">
-      <input type="checkbox" data-orph-sel="${shEsc(e.entity_id)}"${on ? ' checked' : ''} aria-label="${shEsc(e.name)}">
+      ${readOnly ? '' : `<input type="checkbox" data-orph-sel="${shEsc(e.entity_id)}"${on ? ' checked' : ''} aria-label="${shEsc(e.name)}">`}
       <ha-icon icon="${SH_ORPH_ICONS[e.reason] || 'mdi:ghost-outline'}"></ha-icon>
       <div class="who"><div class="n">${shEsc(e.name)}${e.disabled ? ` <span class="muted">(${shEsc(this._t('orph_disabled'))})</span>` : ''}</div>
         <div class="s">${shEsc(sub.join(' · '))}</div><div class="s">${shEsc(why)}</div>${this._orphUses(e.used_by)}</div>
@@ -163,18 +163,22 @@ export var SH_ORPHANS_METHODS = {
       this._orphLoad().then(() => this._tab === 'orphans' && this._render());
     }
     var data = o.data || {};
-    var counts = data.counts || summary.counts || {};
+    var lastScan = data.last_scan || summary.last_scan;
+    var counts = { ...(data.counts || summary.counts) };
+    for (var item of data.diagnostics || []) counts[item.reason] = (counts[item.reason] || 0) + 1;
     var names = data.integrations || {};
     var f = this._orphFilters();
-    var entities = data.entities || [];
+    var readOnly = f.reason === 'unavailable' || f.reason === 'unknown';
+    var entities = readOnly ? (data.diagnostics || []).filter((e) => e.reason === f.reason) : data.entities || [];
+    var title = readOnly ? this._t(`orph_reason_${f.reason}`) : this._entityName('sensor', 'orphans_orphans');
     var devices = data.devices || [];
     var tiles = [
       ...SH_ORPH_REASONS.map((r) => this._orphTile(r, counts[r] ?? 0, f.reason === r)),
       this._tile('mdi:devices', `<b>${summary.devices ?? devices.length}</b>`, this._t('orph_devices_title'), summary.devices ? 'bad' : 'good'),
       this._tile('mdi:delete-sweep-outline', `<b>${summary.removed ?? 0}</b>`, this._t('orph_stat_removed'), '', { title: this._t('orph_stat_removed_hint') }),
-      this._tile('mdi:clock-check-outline', shEsc(summary.last_scan ? this._rel(summary.last_scan) : this._t('orph_never_scanned')), this._entityName('sensor', 'orphans_last_scan'), ''),
+      this._tile('mdi:clock-check-outline', shEsc(lastScan ? this._rel(lastScan) : this._t('orph_never_scanned')), this._entityName('sensor', 'orphans_last_scan'), ''),
     ];
-    var waiting = summary.next_scan ? `<span class="pill warn">${shEsc(this._t('orph_waiting'))} · ${shEsc(this._rel(summary.next_scan))}</span>` : '';
+    var waiting = !lastScan && summary.next_scan ? `<span class="pill warn">${shEsc(this._t('orph_waiting'))} · ${shEsc(this._rel(summary.next_scan))}</span>` : '';
     var actions = `<div class="actions">${this._rfViews('orphans')}${this._button('orphans_scan', 'mdi:magnify-scan', this._entityName('button', 'orphans_scan'))}
       ${waiting}${summary.ignored ? `<span class="pill">${shEsc(this._t('orph_stat_ignored'))} ${summary.ignored}</span>` : ''}
       ${this._message('orphans_scan')}${this._message('orphans')}
@@ -207,16 +211,16 @@ export var SH_ORPHANS_METHODS = {
         ? `<div class="obar">${this._button('orph_select_all', 'mdi:checkbox-multiple-marked-outline', this._t('orph_select_all', { n: matches.length }), { quiet: true })}</div>`
         : '';
     var confirm = o.confirm === 'remove' || o.confirm === 'ignore' ? this._orphConfirm(o.confirm, o.sel.size, used) : '';
-    var rows = shown.map((e) => this._orphRow(e, names, o.sel.has(e.entity_id))).join('');
-    var empty = entities.length
+    var rows = shown.map((e) => this._orphRow(e, names, o.sel.has(e.entity_id), readOnly)).join('');
+    var empty = entities.length || readOnly
       ? `<div class="empty">${shEsc(this._t('orph_no_match'))}</div>`
       : `<div class="empty good"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${shEsc(this._t('orph_empty'))}</div>`;
     var more = shown.length < matches.length ? `<div class="omore">${this._button('orph_all', 'mdi:chevron-down', this._t('orph_show_all', { n: matches.length }), { quiet: true })}</div>` : '';
     return `<div class="tiles">${tiles.join('')}</div>${actions}
-      <ha-card class="list"><div class="lhead"><ha-icon icon="mdi:ghost-outline"></ha-icon><span class="lname">${shEsc(this._entityName('sensor', 'orphans_orphans'))}</span>
+      <ha-card class="list"><div class="lhead"><ha-icon icon="${readOnly ? SH_ORPH_ICONS[f.reason] : 'mdi:ghost-outline'}"></ha-icon><span class="lname">${shEsc(title)}</span>
         <span class="muted">${matches.length === entities.length ? entities.length : `${matches.length} / ${entities.length}`}</span></div>
-        ${entities.length ? filters : ''}${bar}${confirm}${rows || empty}${more}</ha-card>
-      ${this._orphDevices(devices, o)}`;
+        ${entities.length ? filters : ''}${readOnly ? '' : bar + confirm}${rows || empty}${more}</ha-card>
+      ${readOnly ? '' : this._orphDevices(devices, o)}`;
   },
 
   // Checkboxes, filters by reason, selection and the confirmed actions; false: not an Orphans control

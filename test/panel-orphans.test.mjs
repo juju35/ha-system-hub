@@ -60,11 +60,12 @@ const ENTITIES = [
   orphan('sensor.old_node', 'zwave_js', 'entry_removed', { disabled: true }),
   orphan('light.hallway', 'hue', 'not_provided', { used_by: [{ type: 'automation', name: 'Night <light>', path: '/config/automation/edit/1' }] }),
   orphan('sensor.hallway_temperature', 'hue', 'not_provided'),
-  orphan('sensor.garage_door', 'zha', 'unavailable'),
+  orphan('sensor.garage_door', 'zha', 'integration_missing'),
 ];
 const DATA = {
   total: 4,
-  counts: { entry_removed: 1, integration_missing: 0, not_provided: 2, unavailable: 1, unknown: 0 },
+  counts: { entry_removed: 1, integration_missing: 1, not_provided: 2 },
+  diagnostics: [orphan('sensor.phone', 'mobile_app', 'unavailable'), orphan('sensor.rain', 'weather', 'unknown')],
   devices: [{ device_id: 'd1', name: 'Old hub', manufacturer: 'Acme', model: 'H1', entities: 2, since: hoursAgo(80), used_by: [] }],
   entities: ENTITIES,
   integrations: { hue: 'Philips Hue', zha: 'Zigbee Home Automation' },
@@ -122,7 +123,7 @@ test('orphans tab: counters by reason, the list with its integrations and what u
   const { p } = panel();
   const html = p._content();
   assert.match(html, /data-action="orph_reason" data-reason="not_provided"[^>]*>[\s\S]*?<b>2<\/b>[\s\S]*?Not provided/);
-  assert.match(html, /data-reason="integration_missing"[\s\S]*?<b>0<\/b>/);
+  assert.match(html, /data-reason="integration_missing"[\s\S]*?<b>1<\/b>/);
   assert.match(html, /Philips Hue/);
   assert.match(html, /data-orph-sel="light.hallway"/);
   assert.match(html, /<a class="use" href="\/config\/automation\/edit\/1" title="Automation">.*Night &#60;light&#62;<\/a>/);
@@ -148,7 +149,8 @@ test('orphans tab: search, integration and reason filters; a reason counter filt
   click(p, { action: 'orph_reason', reason: 'unavailable' });
   assert.equal(p._draft.orph_reason, 'unavailable');
   let html = p._content();
-  assert.match(html, /data-orph-sel="sensor.garage_door"/);
+  assert.match(html, /sensor.phone/);
+  assert.doesNotMatch(html, /data-orph-sel|orph_select_all|orph_confirm|sensor.rain/);
   assert.doesNotMatch(html, /data-orph-sel="light.hallway"/);
   assert.match(html, /aria-pressed="true"/);
   // Clicked again: every reason
@@ -253,4 +255,24 @@ test('card: finds the Orphans entities among the other System Hub modules', () =
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.oe.oeDevices(registry))), {
     o: { orphans: 'sensor.system_hub_orphans_orphaned_entities', last_scan: 'sensor.renamed', button: 'button.system_hub_orphans_scan_now' },
   });
+});
+
+test('provided entities stay out of bulk actions even with an existing selection', () => {
+  const { p } = panel();
+  click(p, { action: 'orph_select_all' });
+  assert.equal(p._orph().sel.size, 4);
+  for (const reason of ['unknown', 'unavailable']) {
+    click(p, { action: 'orph_reason', reason });
+    const html = p._content();
+    assert.match(html, reason === 'unknown' ? /sensor.rain/ : /sensor.phone/);
+    assert.doesNotMatch(html, /data-orph-sel|orph_select_all|orph_confirm|orph_remove|orph_ignore/);
+  }
+});
+
+test('a completed manual scan clears the pending first scan notice', () => {
+  const { p } = panel({ ...DATA, last_scan: hoursAgo(1) });
+  p._state.orphans.last_scan = null;
+  p._state.orphans.next_scan = hoursAgo(-1);
+  assert.ok(!p._content().includes(p._t('orph_waiting')));
+  assert.ok(!p._content().includes(p._t('orph_never_scanned')));
 });
