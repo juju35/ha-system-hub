@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.0.3 - 2026-12-15
+
+### Fixes
+- **Silent devices**: the Z-Wave network read from Z-Wave JS UI over MQTT no longer says that no gateway answered while one is online. A gateway that hasn't answered yet is asked again after 2 s, 4 s and 8 s, never in a loop (Home Assistant subscribes to its answers at the broker a moment after confirming it, so the first answers could be lost); its prefix and client id are read from discovery payloads given as text too (topics quoted, as in YAML), never with a quote in the prefix; and every gateway online under the discovery's prefixes or any one-level prefix is asked, even when the one named by the discovery doesn't answer (#234).
+
 ## 4.0.2 - 2026-12-15
 
 ### Fixes

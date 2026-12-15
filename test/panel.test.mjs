@@ -31,8 +31,8 @@ const context = {
   clearTimeout() {},
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shNetLayout, shTipPlace };`, context);
-const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shNetLayout, shTipPlace } = context.panel;
+vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace };`, context);
+const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace } = context.panel;
 
 // The strings as Home Assistant's localize returns them from the integration's English translations
 function localize(key, vars = {}) {
@@ -1811,7 +1811,9 @@ test('silent devices networks: Z-Wave from Z-Wave JS UI over MQTT, without the Z
   assert.equal(bare.nodes.find((n) => n.id === `${home}-1`).name, 'ZST39');
 
   // The panel, over MQTT: `debug` is what mqtt/device/debug_info answers, `fail` makes getNodes fail
-  const open = async ({ debug, prefix, fail = false }) => {
+  // `client` is the gateway answering, `lost` the number of first asks that reach it before Home Assistant has
+  // subscribed at the broker (their answers lost), `wait` the time the view may take
+  const open = async ({ debug, prefix, fail = false, client = gw, lost = 0, wait = 0 }) => {
     const state = { loaded: true, modules: ['silent'], tabs: ['silent'], silent: { tracked: 3, ignored: 0, integrations: ['mqtt'], devices: [] } };
     const p = panel(state, 'silent');
     p._hass.config = { components: ['mqtt'] };
@@ -1833,36 +1835,59 @@ test('silent devices networks: Z-Wave from Z-Wave JS UI over MQTT, without the Z
     };
     p._hass.callService = async (domain, service, data) => {
       published.push([domain, service, data.topic, data.payload]);
-      if (data.topic.endsWith('/getInfo/set')) setImmediate(() => send(`${prefix}/_CLIENTS/${gw}/api/getInfo`, { success: true, result: info }));
-      if (data.topic.endsWith('/getNodes/set')) setImmediate(() => send(`${prefix}/_CLIENTS/${gw}/api/getNodes`, fail ? { success: false, message: 'Driver not ready' } : { success: true, result: nodes }));
+      if (!data.topic.startsWith(`${prefix}/_CLIENTS/${client}/api/`) || lost-- > 0) return;
+      if (data.topic.endsWith('/getInfo/set')) setImmediate(() => send(`${prefix}/_CLIENTS/${client}/api/getInfo`, { success: true, result: info }));
+      if (data.topic.endsWith('/getNodes/set')) setImmediate(() => send(`${prefix}/_CLIENTS/${client}/api/getNodes`, fail ? { success: false, message: 'Driver not ready' } : { success: true, result: nodes }));
     };
     p._hass.connection = {
       subscribeMessage: async (cb, msg) => {
         subs.push(msg.topic);
         handlers.push(cb);
-        if (msg.topic === '+/_CLIENTS/+/status') setImmediate(() => send(`${prefix}/_CLIENTS/${gw}/status`, { value: true, time: 1 }));
+        if (msg.topic === '+/_CLIENTS/+/status') setImmediate(() => send(`${prefix}/_CLIENTS/${client}/status`, { value: true, time: 1 }));
         return () => {};
       },
     };
     p._render = () => {};
+    // With `wait`, the panel's timers run for real meanwhile, and are all stopped after
+    const stubs = { setTimeout: context.setTimeout, setInterval: context.setInterval };
+    const timers = [];
+    if (wait) {
+      context.setTimeout = (fn, ms) => timers.push(setTimeout(fn, ms)) && timers.at(-1);
+      context.setInterval = (fn, ms) => timers.push(setInterval(fn, ms)) && timers.at(-1);
+    }
     p._content();
     await new Promise((resolve) => setImmediate(resolve));
     assert.match(p._content(), /data-action="sl_view" data-view="zwave"/);
     p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'sl_view', view: 'zwave' } } : null) } });
     p._content();
     for (let i = 0; i < 12; i++) await new Promise((resolve) => setImmediate(resolve));
+    if (wait) {
+      await new Promise((resolve) => setTimeout(resolve, wait));
+      for (const t of timers) {
+        clearTimeout(t);
+        clearInterval(t);
+      }
+      Object.assign(context, stubs);
+    }
     return { p, subs, published, asked };
   };
-  const asks = (prefix) => [
-    ['mqtt', 'publish', `${prefix}/_CLIENTS/${gw}/api/getInfo/set`, '{"args":[]}'],
-    ['mqtt', 'publish', `${prefix}/_CLIENTS/${gw}/api/getNodes/set`, '{"args":[]}'],
+  const asks = (prefix, client = gw) => [
+    ['mqtt', 'publish', `${prefix}/_CLIENTS/${client}/api/getInfo/set`, '{"args":[]}'],
+    ['mqtt', 'publish', `${prefix}/_CLIENTS/${client}/api/getNodes/set`, '{"args":[]}'],
   ];
 
   // The gateway from the discovery's topics: any prefix, even of several levels, and no status needed (not retained)
   const debug = { entities: [{ subscriptions: [{ topic: `home/zwave/_CLIENTS/${gw}/status` }, { topic: 'home/zwave/hall/plug/37/0/currentValue' }], discovery_data: { payload: {} } }] };
   const a = await open({ debug, prefix: 'home/zwave' });
   assert.deepEqual(a.asked, ['uc']);
-  assert.deepEqual(a.subs, [`home/zwave/_CLIENTS/${gw}/api/getInfo`, `home/zwave/_CLIENTS/${gw}/api/getNodes`]);
+  assert.deepEqual(a.subs, [
+    'home/zwave/_CLIENTS/+/api/getInfo',
+    'home/zwave/_CLIENTS/+/api/getNodes',
+    '+/_CLIENTS/+/api/getInfo',
+    '+/_CLIENTS/+/api/getNodes',
+    'home/zwave/_CLIENTS/+/status',
+    '+/_CLIENTS/+/status',
+  ]);
   assert.deepEqual(a.published, asks('home/zwave'));
   assert.match(a.p._content(), /<svg class="nsvg" data-net="zwave"/);
   assert.match(a.p._content(), new RegExp(`data-node="${home}-5"`));
@@ -1876,6 +1901,50 @@ test('silent devices networks: Z-Wave from Z-Wave JS UI over MQTT, without the Z
   // A gateway that can't answer (driver not ready): the error at once, without waiting
   const c = await open({ debug, prefix: 'home/zwave', fail: true });
   assert.equal(c.p._slMap.zwave.error, en.selector.panel.options.sl_zui_none);
+
+  // Home Assistant's discovery payload as a text (YAML, its topics quoted) and no availability subscription: the
+  // gateway from the payload, not a prefix with its quote (#234)
+  const zui = 'ZWAVE_GATEWAY-zwave-js-ui';
+  const yaml = `name: Switch\navailability:\n- payload_available: 'true'\n  topic: 'zwave/nodeID_11/status'\n- topic: 'zwave/_CLIENTS/${zui}/status'\n  value_template: "{{'online' if value_json.value else 'offline'}}"\n- topic: zwave/driver/status\n`;
+  const d = await open({ debug: { entities: [{ subscriptions: [], discovery_data: { payload: yaml } }] }, prefix: 'zwave', client: zui });
+  assert.deepEqual(d.published, asks('zwave', zui));
+  assert.match(d.p._content(), /<svg class="nsvg" data-net="zwave"/);
+
+  // The first asks reach the gateway before Home Assistant has subscribed to its answers: asked again
+  const e = await open({ debug, prefix: 'home/zwave', lost: 2, wait: 2500 });
+  assert.deepEqual(e.published, [...asks('home/zwave'), ...asks('home/zwave')]);
+  assert.match(e.p._content(), /<svg class="nsvg" data-net="zwave"/);
+
+  // A gateway slow to answer (a big network): asked again after 2 s, then not before 4 s more — never in a loop
+  const slow = await open({ debug, prefix: 'home/zwave', lost: Number.POSITIVE_INFINITY, wait: 4500 });
+  assert.deepEqual(slow.published, [...asks('home/zwave'), ...asks('home/zwave')]);
+
+  // A gateway of the discovery that doesn't answer: the one online under any prefix still read, without waiting 15 s
+  const f = await open({ debug, prefix: 'zwave', client: zui, wait: 3300 });
+  assert.deepEqual(f.published.slice(0, 4), [...asks('home/zwave'), ...asks('zwave', zui)]);
+  assert.match(f.p._content(), /<svg class="nsvg" data-net="zwave"/);
+});
+
+test('silent devices networks: Z-Wave JS UI gateways from the debug info of its discovered devices', () => {
+  const gw = 'ZWAVE_GATEWAY-zwave-js-ui';
+  const plain = (r) => JSON.parse(JSON.stringify(r));
+  // Topics as Home Assistant subscribes to them, a discovery payload as an object
+  assert.deepEqual(plain(shZuiTopics([`zwave/_CLIENTS/${gw}/status`, 'zwave/nodeID_11/status', { availability: [{ topic: 'home/zw/driver/status' }] }])), {
+    gateways: [{ prefix: 'zwave', client: gw }],
+    prefixes: ['zwave', 'home/zw'],
+  });
+  // A text: YAML (quoted, single or double), JSON escaped in a string, flow style
+  for (const text of [
+    `availability:\n- topic: 'zwave/_CLIENTS/${gw}/status'\n`,
+    `availability:\n- topic: "zwave/_CLIENTS/${gw}/status"\n`,
+    JSON.stringify(JSON.stringify({ availability: [{ topic: `zwave/_CLIENTS/${gw}/status` }] })),
+    `availability: [{topic: zwave/_CLIENTS/${gw}/status}]`,
+    `availability:\n  - topic: |-\n      zwave/_CLIENTS/${gw}/status`,
+  ]) {
+    assert.deepEqual(plain(shZuiTopics([text]).gateways), [{ prefix: 'zwave', client: gw }], text);
+  }
+  // Wildcards, quotes or empty levels are never a prefix
+  assert.deepEqual(plain(shZuiTopics(['+/_CLIENTS/+/status', `/_CLIENTS/${gw}/status`, `a//b/_CLIENTS/${gw}/status`, null, 3])), { gateways: [], prefixes: [] });
 });
 
 test('silent devices networks: Z-Wave nodes carry what Z-Wave JS tells (status, security, rate, controller)', async () => {

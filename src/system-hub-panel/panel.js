@@ -2192,32 +2192,34 @@ export class SystemHubPanel extends HTMLElement {
     return shZwaveGraph(zui.networks, registry, zui.stats);
   }
 
-  // Z-Wave JS UI's MQTT gateways (prefix and client id), from the topics Home Assistant subscribes to for a few of its
-  // discovered devices (their availability, `<prefix>/_CLIENTS/<gateway>/status`): any prefix, retained or not
+  // Z-Wave JS UI's MQTT gateways (prefix and client id) and prefixes, from the topics Home Assistant subscribes to for a
+  // few of its discovered devices (their availability, `<prefix>/_CLIENTS/<gateway>/status` and `<prefix>/driver/status`)
+  // and their discovery payloads (an object or a text): any prefix, retained or not
   async _slZuiGateways(registry) {
-    var found = new Map();
     var mine = (registry || []).filter((d) => !d.disabled_by && (d.identifiers || []).some(([dom, id]) => dom === 'mqtt' && shZwKey(dom, id)));
+    var found = { gateways: [], prefixes: [] };
     for (var d of mine.slice(0, 3)) {
       var info = await this._hass.callWS({ type: 'mqtt/device/debug_info', device_id: d.id }).catch(() => null);
-      var topics = (info?.entities || []).flatMap((e) => [...(e?.subscriptions || []).map((x) => x?.topic), JSON.stringify(e?.discovery_data?.payload ?? '')]);
-      for (var t of topics) {
-        for (var m of String(t ?? '').matchAll(/([^"\s+#]+)\/_CLIENTS\/([^/"\s+#]+)\/status/g)) found.set(`${m[1]}/${m[2]}`, { prefix: m[1], client: m[2] });
-      }
-      if (found.size) break;
+      found = shZuiTopics((info?.entities || []).flatMap((e) => [...(e?.subscriptions || []).map((x) => x?.topic), e?.discovery_data?.payload]));
+      if (found.gateways.length) break;
     }
-    return [...found.values()];
+    return found;
   }
 
   // Z-Wave JS UI's gateways answering their MQTT API: the answers subscribed first (`…/api/getInfo` and `getNodes`),
-  // then each gateway asked on `…/api/<name>/set`. The gateways come from the discovery's topics; without them, from
-  // their status (retained) under any one-level prefix (`+`). Done once every gateway asked has answered (or failed),
-  // else after 15 s
+  // then each gateway asked on `…/api/<name>/set`: the gateways of the discovery's topics at once, and every gateway
+  // whose status (retained) says it is online, under the discovery's prefixes and any one-level prefix (`+`). Home
+  // Assistant subscribes at the broker a moment after it confirms, so a gateway that hasn't answered is asked again every
+  // 2 s, then 4 s, then 8 s (a big network can take a few seconds to list its nodes: never asked in a loop). Done once
+  // every gateway asked has answered (or failed), 3 s after the first answer, else after 15 s
   async _slZui(registry) {
     var conn = this._hass.connection;
     var known = await this._slZuiGateways(registry);
     var gateways = new Map();
     var subs = [];
     var timer;
+    var again;
+    var grace;
     var parse = (p) => {
       try {
         return JSON.parse(p);
@@ -2227,20 +2229,26 @@ export class SystemHubPanel extends HTMLElement {
     };
     var gateway = (prefix, client) => {
       var key = `${prefix}/${client}`;
-      if (!gateways.has(key)) gateways.set(key, { prefix, client, asked: false, failed: false, info: null, nodes: null });
+      if (!gateways.has(key)) gateways.set(key, { prefix, client, asked: 0, tries: 0, failed: false, info: null, nodes: null });
       return gateways.get(key);
     };
     try {
       await new Promise((resolve, reject) => {
         var asked = () => [...gateways.values()].filter((g) => g.asked);
         var ask = (g) => {
-          if (g.asked) return;
-          g.asked = true;
+          // Asked again after 2 s, 4 s, then 8 s (a tenth less, for the 2 s ticks that check it)
+          if (g.failed || (g.info && g.nodes) || (g.tries && Date.now() - g.asked < 1800 * 2 ** (g.tries - 1))) return;
+          g.asked = Date.now();
+          g.tries += 1;
           for (var api of ['getInfo', 'getNodes']) {
+            if (api === 'getInfo' ? g.info : g.nodes) continue;
             Promise.resolve(this._hass.callService('mqtt', 'publish', { topic: `${g.prefix}/_CLIENTS/${g.client}/api/${api}/set`, payload: JSON.stringify({ args: [] }) })).catch(() => {});
           }
         };
         timer = setTimeout(() => (asked().some((g) => g.info && g.nodes) ? resolve() : reject(new Error(this._t('sl_zui_none')))), 15000);
+        again = setInterval(() => {
+          for (var g of asked()) ask(g);
+        }, 2000);
         var onMsg = (msg) => {
           var m = /^(.+)\/_CLIENTS\/([^/]+)\/(status|api\/getInfo|api\/getNodes)$/.exec(String(msg?.topic ?? ''));
           if (!m) return;
@@ -2254,25 +2262,30 @@ export class SystemHubPanel extends HTMLElement {
           } else if (data && typeof data === 'object' && data.success === false) g.failed = true;
           var all = asked();
           if (all.length && all.every((x) => x.failed || (x.info && x.nodes))) resolve();
+          else if (!grace && all.some((x) => x.info && x.nodes)) grace = setTimeout(resolve, 3000);
         };
         var sub = (topic) => {
           var s = Promise.resolve(conn.subscribeMessage(onMsg, { type: 'mqtt/subscribe', topic }));
           subs.push(s);
           return s;
         };
-        var answers = known.length ? known.flatMap((g) => ['getInfo', 'getNodes'].map((api) => `${g.prefix}/_CLIENTS/${g.client}/api/${api}`)) : ['+/_CLIENTS/+/api/getInfo', '+/_CLIENTS/+/api/getNodes'];
-        Promise.all(answers.map(sub))
+        // A one-level prefix is under `+` already
+        var prefixes = [...known.prefixes.filter((p) => p.includes('/')), '+'];
+        Promise.all(prefixes.flatMap((p) => ['getInfo', 'getNodes'].map((api) => sub(`${p}/_CLIENTS/+/api/${api}`))))
           .then(() => {
-            if (!known.length) return sub('+/_CLIENTS/+/status');
-            for (var g of known) ask(gateway(g.prefix, g.client));
+            for (var g of known.gateways) ask(gateway(g.prefix, g.client));
+            return Promise.all(prefixes.map((p) => sub(`${p}/_CLIENTS/+/status`)));
           })
           .catch(reject);
       });
     } finally {
       clearTimeout(timer);
+      clearTimeout(grace);
+      clearInterval(again);
       for (var s of subs) s.then((stop) => stop?.()).catch(() => {});
     }
-    return [...gateways.values()].filter((g) => g.info && g.nodes);
+    // Only the gateways asked here: another's answers (to someone else's ask) seen under the wildcards are left out
+    return [...gateways.values()].filter((g) => g.asked && g.info && g.nodes);
   }
 
   _slZwaveStats(device_id) {
