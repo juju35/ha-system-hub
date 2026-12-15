@@ -724,6 +724,63 @@
     "data_schema": [
       {
         "selector": {
+          "select": {
+            "options": [
+              "ha",
+              "proxmox",
+              "both",
+              "auto"
+            ],
+            "translation_key": "backup_source",
+            "mode": "list",
+            "multiple": false,
+            "custom_value": false,
+            "sort": false
+          }
+        },
+        "name": "source",
+        "required": true,
+        "default": "ha"
+      },
+      {
+        "selector": {
+          "entity": {
+            "domain": [
+              "sensor"
+            ],
+            "device_class": [
+              "timestamp"
+            ],
+            "multiple": false,
+            "reorder": false
+          }
+        },
+        "name": "vm_backup",
+        "description": {
+          "suggested_value": null
+        },
+        "required": false,
+        "optional": true
+      },
+      {
+        "selector": {
+          "entity": {
+            "domain": [
+              "binary_sensor"
+            ],
+            "multiple": false,
+            "reorder": false
+          }
+        },
+        "name": "vm_status",
+        "description": {
+          "suggested_value": null
+        },
+        "required": false,
+        "optional": true
+      },
+      {
+        "selector": {
           "number": {
             "min": 1.0,
             "max": 60.0,
