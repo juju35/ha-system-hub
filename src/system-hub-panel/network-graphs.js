@@ -129,6 +129,34 @@ export function shZwKey(dom, id) {
   return m ? `${Number.parseInt(m[1], 16)}-${m[2]}` : null;
 }
 
+// Z-Wave JS UI's MQTT gateways and prefixes named in the debug info of its discovered devices: the topics Home Assistant
+// subscribes to (`<prefix>/_CLIENTS/<gateway>/status`, the gateway's status, and `<prefix>/driver/status`, the prefix
+// alone) and every string of their discovery payloads, an object or a text (JSON, YAML: its topics quoted or escaped)
+export function shZuiTopics(values) {
+  var gateways = new Map();
+  var prefixes = new Set();
+  var ok = (p) => !!p && !/[+#'"`\\\s]/.test(p) && !p.startsWith('/') && !p.endsWith('/') && !p.includes('//');
+  var topic = (t) => {
+    var m = /^(.+)\/_CLIENTS\/([^/]+)\/status$/.exec(t);
+    if (m && ok(m[1]) && ok(m[2])) {
+      gateways.set(`${m[1]}/${m[2]}`, { prefix: m[1], client: m[2] });
+      prefixes.add(m[1]);
+    }
+    m = /^(.+)\/(?:_CLIENTS\/[^/]+\/[^/]+|driver\/status)$/.exec(t);
+    if (m && ok(m[1])) prefixes.add(m[1]);
+  };
+  var walk = (v, depth) => {
+    if (typeof v === 'string') {
+      // A text: its topics between quotes, spaces, separators or escapes (`\n`, `\"`)
+      for (var tok of v.replace(/\\[nrt"'\\/]/g, ' ').split(/[\s"'`,;{}[\]()<>=|]+/)) topic(tok.replace(/^[-:]+|[:]+$/g, ''));
+    } else if (v && typeof v === 'object' && depth < 8) {
+      for (var x of Object.values(v)) walk(x, depth + 1);
+    }
+  };
+  for (var v of values || []) walk(v, 0);
+  return { gateways: [...gateways.values()], prefixes: [...prefixes] };
+}
+
 // Z-Wave JS UI's gateways (their getInfo and getNodes answers over MQTT) in the shape of zwave_js/network_status, and
 // each node's statistics with its routes' repeaters as Home Assistant device ids, as shZwaveGraph reads them
 export function shZuiNetworks(gateways, registry) {
