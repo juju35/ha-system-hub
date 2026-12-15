@@ -1915,6 +1915,10 @@ test('silent devices networks: Z-Wave from Z-Wave JS UI over MQTT, without the Z
   assert.deepEqual(e.published, [...asks('home/zwave'), ...asks('home/zwave')]);
   assert.match(e.p._content(), /<svg class="nsvg" data-net="zwave"/);
 
+  // A gateway slow to answer (a big network): asked again after 2 s, then not before 4 s more — never in a loop
+  const slow = await open({ debug, prefix: 'home/zwave', lost: Number.POSITIVE_INFINITY, wait: 4500 });
+  assert.deepEqual(slow.published, [...asks('home/zwave'), ...asks('home/zwave')]);
+
   // A gateway of the discovery that doesn't answer: the one online under any prefix still read, without waiting 15 s
   const f = await open({ debug, prefix: 'zwave', client: zui, wait: 3300 });
   assert.deepEqual(f.published.slice(0, 4), [...asks('home/zwave'), ...asks('zwave', zui)]);

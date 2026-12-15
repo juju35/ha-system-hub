@@ -2210,7 +2210,8 @@ export class SystemHubPanel extends HTMLElement {
   // then each gateway asked on `…/api/<name>/set`: the gateways of the discovery's topics at once, and every gateway
   // whose status (retained) says it is online, under the discovery's prefixes and any one-level prefix (`+`). Home
   // Assistant subscribes at the broker a moment after it confirms, so a gateway that hasn't answered is asked again every
-  // 2 s. Done once every gateway asked has answered (or failed), 3 s after the first answer, else after 15 s
+  // 2 s, then 4 s, then 8 s (a big network can take a few seconds to list its nodes: never asked in a loop). Done once
+  // every gateway asked has answered (or failed), 3 s after the first answer, else after 15 s
   async _slZui(registry) {
     var conn = this._hass.connection;
     var known = await this._slZuiGateways(registry);
@@ -2228,15 +2229,17 @@ export class SystemHubPanel extends HTMLElement {
     };
     var gateway = (prefix, client) => {
       var key = `${prefix}/${client}`;
-      if (!gateways.has(key)) gateways.set(key, { prefix, client, asked: 0, failed: false, info: null, nodes: null });
+      if (!gateways.has(key)) gateways.set(key, { prefix, client, asked: 0, tries: 0, failed: false, info: null, nodes: null });
       return gateways.get(key);
     };
     try {
       await new Promise((resolve, reject) => {
         var asked = () => [...gateways.values()].filter((g) => g.asked);
         var ask = (g) => {
-          if (g.failed || (g.info && g.nodes) || Date.now() - g.asked < 1000) return;
+          // Asked again after 2 s, 4 s, then 8 s (a tenth less, for the 2 s ticks that check it)
+          if (g.failed || (g.info && g.nodes) || (g.tries && Date.now() - g.asked < 1800 * 2 ** (g.tries - 1))) return;
           g.asked = Date.now();
+          g.tries += 1;
           for (var api of ['getInfo', 'getNodes']) {
             if (api === 'getInfo' ? g.info : g.nodes) continue;
             Promise.resolve(this._hass.callService('mqtt', 'publish', { topic: `${g.prefix}/_CLIENTS/${g.client}/api/${api}/set`, payload: JSON.stringify({ args: [] }) })).catch(() => {});
@@ -2281,7 +2284,8 @@ export class SystemHubPanel extends HTMLElement {
       clearInterval(again);
       for (var s of subs) s.then((stop) => stop?.()).catch(() => {});
     }
-    return [...gateways.values()].filter((g) => g.info && g.nodes);
+    // Only the gateways asked here: another's answers (to someone else's ask) seen under the wildcards are left out
+    return [...gateways.values()].filter((g) => g.asked && g.info && g.nodes);
   }
 
   _slZwaveStats(device_id) {
