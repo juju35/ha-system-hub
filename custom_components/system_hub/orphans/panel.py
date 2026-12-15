@@ -51,5 +51,6 @@ def ws_orphans(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
         connection.send_error(msg["id"], "module_disabled", "The Orphans module is turned off")
         return
     listed = orphans_list(scanner)
-    domains = {item["platform"] for item in listed["entities"]}
+    listed["diagnostics"] = [item.as_dict() for item in scanner.diagnostics]
+    domains = {item["platform"] for item in listed["entities"] + listed["diagnostics"]}
     connection.send_result(msg["id"], {**summary(scanner), **listed, "integrations": _integration_names(hass, domains)})

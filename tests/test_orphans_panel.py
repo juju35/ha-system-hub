@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.diagnostics import REDACTED
-from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr
@@ -125,3 +127,20 @@ async def test_one_device_for_the_module(hass: HomeAssistant) -> None:
         "System Hub Cleanup"
     ]
     assert any((DOMAIN, f"{entry.entry_id}_orphans") in d.identifiers for d in devices)
+
+
+async def test_provided_entities_are_only_diagnostics(
+    hass: HomeAssistant, hass_ws_client, freezer: FrozenDateTimeFactory
+):
+    acme = _integration(hass, "acme")
+    for i in range(57):
+        _entity(hass, "acme", f"sample_{i}", STATE_UNAVAILABLE if i < 29 else STATE_UNKNOWN, acme)
+    _, client = await _panel(hass, hass_ws_client)
+    freezer.tick(timedelta(hours=29))
+    assert await _scan(hass) == {}
+    assert hass.states.get(ORPHANS).state == "0"
+    await client.send_json_auto_id({"type": "system_hub/orphans"})
+    result = (await client.receive_json())["result"]
+    assert result["total"] == 0
+    assert result["entities"] == []
+    assert [item["reason"] for item in result["diagnostics"]] == ["unavailable"] * 29 + ["unknown"] * 28
