@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Konfigurationskontroller · {count}",
+      "description": "Bekräftat · {count}\n\n[Trasiga referenser](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Instrumentpanelresurser · Dubblett",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Ta bort resursen · `{url}`\n\nLaddas även av `{keep}`\n\nTa bort 1? Det går inte att ångra."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} är fortfarande otillgänglig",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Trasiga: {n}",
         "rf_edit": "Redigera",
         "rf_title": "Det som pekar på något som är borta",
+        "rf_check_checks": "Konfigurationskontroller",
+        "rf_check_confirmed": "Bekräftat",
+        "rf_check_review": "Granska",
+        "rf_check_incomplete": "Ofullständigt",
+        "rf_check_attribute": "Attribut saknas",
+        "rf_check_state": "Ogiltigt tillstånd",
+        "rf_check_target": "Fel mål",
+        "rf_check_function": "Okänd funktion eller filter",
+        "rf_check_variable": "Okänd variabel",
+        "rf_check_limited": "Begränsad funktion",
+        "rf_check_syntax": "Ogiltig syntax",
+        "rf_check_icon": "Okänd ikon",
+        "rf_check_view": "Vy saknas",
+        "rf_check_theme": "Okänt tema",
+        "rf_check_user": "Användare saknas",
+        "rf_check_entry": "Integrationspost saknas",
+        "rf_check_engine": "Motor saknas",
         "rf_none": "Inget pekar på något som är borttaget.",
         "rf_ignored": "Ignorerade: {n}",
         "rf_n_short": "Trasiga referenser: {n}",

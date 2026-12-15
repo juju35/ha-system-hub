@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -334,8 +335,9 @@ class OrphanScanner:
                 translation_placeholders={"max": str(MAX_BATCH)},
             )
 
-    @callback
-    def async_remove_devices(self, device_ids: Iterable[str] | None = None) -> tuple[list[str], list[str], list[str]]:
+    async def async_remove_devices(
+        self, device_ids: Iterable[str] | None = None
+    ) -> tuple[list[str], list[str], list[str]]:
         """Remove listed orphan devices (and their entities) from the registries; refuses the request if one isn't.
 
         None: every orphan device of the last scan (at most MAX_BATCH), even those the sensor leaves out.
@@ -373,9 +375,12 @@ class OrphanScanner:
             dropped.extend(
                 e.entity_id for e in er.async_entries_for_device(entities, device_id, include_disabled_entities=True)
             )
-            # The entity registry drops the device's entities with it.
             registry.async_remove_device(device_id)
             removed.append(device_id)
+        # The registry event can detach entities owned by another entry instead of deleting them.
+        if dropped:
+            await asyncio.sleep(0)
+            dropped = [entity_id for entity_id in dropped if entities.async_get(entity_id) is None]
         _LOGGER.info("Removed %d orphaned devices: %s", len(removed), ", ".join(removed))
         if skipped:
             _LOGGER.info("Kept %d devices no longer orphaned: %s", len(skipped), ", ".join(skipped))

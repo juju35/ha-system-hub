@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Controlli della configurazione · {count}",
+      "description": "Confermato · {count}\n\n[Riferimenti interrotti](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Risorse delle dashboard · Doppione",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Rimuovi la risorsa · `{url}`\n\nCaricata anche da `{keep}`\n\nRimuovere 1? Non si può annullare."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} è ancora non disponibile",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Interrotti: {n}",
         "rf_edit": "Modifica",
         "rf_title": "Ciò che punta a qualcosa di scomparso",
+        "rf_check_checks": "Controlli della configurazione",
+        "rf_check_confirmed": "Confermato",
+        "rf_check_review": "Da verificare",
+        "rf_check_incomplete": "Incompleto",
+        "rf_check_attribute": "Attributo assente",
+        "rf_check_state": "Stato non valido",
+        "rf_check_target": "Destinazione incompatibile",
+        "rf_check_function": "Funzione o filtro sconosciuto",
+        "rf_check_variable": "Variabile sconosciuta",
+        "rf_check_limited": "Funzione non consentita",
+        "rf_check_syntax": "Sintassi non valida",
+        "rf_check_icon": "Icona sconosciuta",
+        "rf_check_view": "Vista assente",
+        "rf_check_theme": "Tema sconosciuto",
+        "rf_check_user": "Utente assente",
+        "rf_check_entry": "Voce di integrazione assente",
+        "rf_check_engine": "Motore assente",
         "rf_none": "Nulla punta a qualcosa di rimosso.",
         "rf_ignored": "Ignorati: {n}",
         "rf_n_short": "Riferimenti interrotti: {n}",

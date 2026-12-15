@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Verificarea configurației · {count}",
+      "description": "Confirmat · {count}\n\n[Referințe rupte](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Resurse ale panourilor · Duplicat",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Elimină resursa · `{url}`\n\nÎncărcată și de `{keep}`\n\nElimini 1? Nu se poate anula."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} este încă indisponibilă",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Rupte: {n}",
         "rf_edit": "Editează",
         "rf_title": "Ce indică spre ceva dispărut",
+        "rf_check_checks": "Verificarea configurației",
+        "rf_check_confirmed": "Confirmat",
+        "rf_check_review": "De verificat",
+        "rf_check_incomplete": "Incomplet",
+        "rf_check_attribute": "Atribut lipsă",
+        "rf_check_state": "Stare invalidă",
+        "rf_check_target": "Destinație incompatibilă",
+        "rf_check_function": "Funcție sau filtru necunoscut",
+        "rf_check_variable": "Variabilă necunoscută",
+        "rf_check_limited": "Funcție interzisă",
+        "rf_check_syntax": "Sintaxă invalidă",
+        "rf_check_icon": "Pictogramă necunoscută",
+        "rf_check_view": "Vizualizare lipsă",
+        "rf_check_theme": "Temă necunoscută",
+        "rf_check_user": "Utilizator lipsă",
+        "rf_check_entry": "Intrare de integrare lipsă",
+        "rf_check_engine": "Motor lipsă",
         "rf_none": "Nimic nu indică spre ceva eliminat.",
         "rf_ignored": "Ignorate: {n}",
         "rf_n_short": "Referințe rupte: {n}",

@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.2.0 - 2026-12-15
+
+### Features
+- Inspect templates, automations, dashboards and integration settings in Cleanup. Review uncertain findings separately and confirm duplicate dashboard resource removal through Repairs.
+
+### Fixes
+- Protect imported and Energy statistics and entities still present. Preserve referenced community folders and distinct resources with matching filenames.
+- Recognize implicit and nested trigger IDs. Count only entities deleted with their device.
+
 ## 4.1.1 - 2026-12-15
 
 ### Fixes

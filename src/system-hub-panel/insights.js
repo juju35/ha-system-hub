@@ -208,7 +208,22 @@ export var SH_INSIGHTS_METHODS = {
       items || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('rf_none'))),
       d.ignored ? shEsc(this._t('rf_ignored', { n: d.ignored })) : '',
     );
-    return `<div class="tiles">${tiles.join('')}</div>${actions}${filter}${this._message('rf')}${list}`;
+    var checks = d.checks || [];
+    var labels = { source: 'rf_gone_source', never: 'au_never_true' };
+    var checksHtml = ['confirmed', 'review', 'incomplete'].map((level) => {
+      var group = checks.filter((row) => row.confidence === level);
+      if (!group.length) return '';
+      var rows = group.map((row) => {
+        var key = `${row.source}|${row.code}|${row.id}`;
+        var hint = row.suggestion ? this._t(row.code === 'action' || row.code === 'notify' ? 'rf_suggest_action' : 'rf_suggest', { id: row.suggestion }) : '';
+        var label = this._t(labels[row.code] || types[row.code]?.[1] || `rf_check_${row.code}`);
+        var end = this._inLink(row.edit, 'mdi:pencil-outline', this._t('rf_edit'));
+        if (level !== 'incomplete') end += this._button('rf_ignore', 'mdi:eye-off-outline', this._t('sc_ignore'), { quiet: true, data: { key }, busy: this._busy[`rf_ignore:${key}`] });
+        return this._inRow('mdi:clipboard-check-outline', shEsc(row.source), shEsc([label, row.id, hint].filter(Boolean).join(' · ')), level === 'confirmed' ? 'bad' : 'warn', end);
+      }).join('');
+      return this._scList('mdi:clipboard-text-search-outline', `${this._t('rf_check_checks')} · ${this._t(`rf_check_${level}`)}`, String(group.length), rows);
+    }).join('');
+    return `<div class="tiles">${tiles.join('')}</div>${actions}${filter}${this._message('rf')}${list}${checksHtml}`;
   },
 
   // ── Leftovers (Cleanup tab) ──
@@ -286,6 +301,7 @@ export var SH_INSIGHTS_METHODS = {
     ];
     var asked = ['blueprint', 'label', 'area', 'floor'].map(confirm).join('');
     if (other.length) cards.push(this._scList('mdi:broom', this._t('lo_other'), String(other.length), asked + other.join('')));
+    if (d.truncated && !d.file.length) cards.push(`<ha-card class="note warn">${shEsc(this._t('rf_check_incomplete'))} · ${shEsc(this._t('lo_files_note'))}</ha-card>`);
     var empty = cards.length ? '' : `<ha-card class="list">${this._inRow('mdi:check-circle-outline', '', shEsc(this._t('lo_none')))}</ha-card>`;
     var ignored = d.ignored ? `<div class="scnote">${shEsc(this._t('rf_ignored', { n: d.ignored }))}</div>` : '';
     return `<div class="tiles">${tiles.join('')}</div>${actions}${this._message('lo')}${cards.join('')}${empty}${ignored}`;
@@ -489,7 +505,8 @@ export var SH_INSIGHTS_METHODS = {
     var list = os.data.statistics || [];
     if (!list.length) return `<ha-card class="list">${head('0')}${this._inRow('mdi:check-circle-outline', '', shEsc(this._t('os_none')))}</ha-card>`;
     var sel = (this._osSel ??= new Set());
-    for (var id of [...sel]) if (!list.some((s) => s.statistic_id === id)) sel.delete(id);
+    var eligible = list.filter((s) => s.removable === true);
+    for (var id of [...sel]) if (!eligible.some((s) => s.statistic_id === id)) sel.delete(id);
     var lang = this._hass?.language;
     var picked = list.filter((s) => sel.has(s.statistic_id));
     var size = (items) => {
@@ -497,7 +514,7 @@ export var SH_INSIGHTS_METHODS = {
       return sized.length ? shBytes(sized.reduce((sum, s) => sum + s.size, 0)) : '';
     };
     var rowsOf = (items) => items.reduce((sum, s) => sum + s.rows + s.short_rows, 0).toLocaleString(lang);
-    var bar = `<div class="actions lobar"><input type="checkbox" data-action="os_all" aria-label="${shEsc(this._t('orph_select_all', { n: list.length }))}"${picked.length === list.length ? ' checked' : ''}>
+    var bar = `<div class="actions lobar"><input type="checkbox" data-action="os_all" aria-label="${shEsc(this._t('orph_select_all', { n: eligible.length }))}"${eligible.length ? '' : ' disabled'}${picked.length === eligible.length && eligible.length ? ' checked' : ''}>
       <span class="muted">${shEsc([this._t('os_selected', { n: picked.length, rows: rowsOf(picked) }), size(picked)].filter(Boolean).join(' · '))}</span><span class="grow"></span>
       ${picked.length ? this._button('os_ask', 'mdi:delete-outline', this._t('os_remove'), { quiet: true }) : ''}</div>`;
     var energyPicked = picked.filter((s) => s.energy).length;
@@ -508,7 +525,7 @@ export var SH_INSIGHTS_METHODS = {
     var day = (ts) => (ts ? new Date(ts * 1000).toLocaleDateString(lang, { month: 'short', year: 'numeric' }) : '');
     var rows = list
       .map((s) => {
-        var box = `<input type="checkbox" data-action="os_sel" data-id="${shEsc(s.statistic_id)}"${sel.has(s.statistic_id) ? ' checked' : ''} aria-label="${shEsc(s.statistic_id)}">`;
+        var box = s.removable !== true ? '<ha-icon icon="mdi:lock-outline"></ha-icon>' : `<input type="checkbox" data-action="os_sel" data-id="${shEsc(s.statistic_id)}"${sel.has(s.statistic_id) ? ' checked' : ''} aria-label="${shEsc(s.statistic_id)}">`;
         var span = s.first ? `${day(s.first)} → ${day(s.last)}` : '';
         var sub = [this._t(s.reason === 'gone' ? 'os_gone' : 'os_not_measured'), this._t('os_rows', { n: (s.rows + s.short_rows).toLocaleString(lang) }), span, typeof s.size === 'number' ? shBytes(s.size) : ''].filter(Boolean).join(' · ');
         var end = s.energy ? this._inPill(this._t('os_energy'), 'warn') : '';
@@ -939,7 +956,7 @@ export var SH_INSIGHTS_METHODS = {
         this._osAsk = false;
         return this._render();
       case 'os_all': {
-        var stats = this._in?.os?.data?.statistics || [];
+        var stats = (this._in?.os?.data?.statistics || []).filter((s) => s.removable === true);
         this._osSel = new Set(this._osSel?.size === stats.length ? [] : stats.map((s) => s.statistic_id));
         this._osAsk = false;
         return this._render();

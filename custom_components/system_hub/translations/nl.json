@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Configuratiecontroles · {count}",
+      "description": "Bevestigd · {count}\n\n[Verbroken verwijzingen](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Dashboardbronnen · Dubbel",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Bron verwijderen · `{url}`\n\nOok geladen door `{keep}`\n\n1 verwijderen? Dit kan niet ongedaan worden."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} is nog steeds niet beschikbaar",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Verbroken: {n}",
         "rf_edit": "Bewerken",
         "rf_title": "Wat verwijst naar iets dat verdwenen is",
+        "rf_check_checks": "Configuratiecontroles",
+        "rf_check_confirmed": "Bevestigd",
+        "rf_check_review": "Controleren",
+        "rf_check_incomplete": "Onvolledig",
+        "rf_check_attribute": "Attribuut ontbreekt",
+        "rf_check_state": "Ongeldige status",
+        "rf_check_target": "Ongeschikt doel",
+        "rf_check_function": "Onbekende functie of filter",
+        "rf_check_variable": "Onbekende variabele",
+        "rf_check_limited": "Functie hier niet toegestaan",
+        "rf_check_syntax": "Ongeldige syntaxis",
+        "rf_check_icon": "Onbekend pictogram",
+        "rf_check_view": "Weergave ontbreekt",
+        "rf_check_theme": "Onbekend thema",
+        "rf_check_user": "Gebruiker ontbreekt",
+        "rf_check_entry": "Integratie-item ontbreekt",
+        "rf_check_engine": "Engine ontbreekt",
         "rf_none": "Niets verwijst naar iets dat verdwenen is.",
         "rf_ignored": "Genegeerd: {n}",
         "rf_n_short": "Verbroken verwijzingen: {n}",

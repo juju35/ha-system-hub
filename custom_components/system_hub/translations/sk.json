@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Kontrola konfigurácie · {count}",
+      "description": "Potvrdené · {count}\n\n[Poškodené odkazy](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Zdroje panelov · Duplikát",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Odstrániť zdroj · `{url}`\n\nNačítava ho aj `{keep}`\n\nOdstrániť 1? Nedá sa to vrátiť."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} je stále nedostupná",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Poškodené: {n}",
         "rf_edit": "Upraviť",
         "rf_title": "Čo odkazuje na niečo zmiznuté",
+        "rf_check_checks": "Kontrola konfigurácie",
+        "rf_check_confirmed": "Potvrdené",
+        "rf_check_review": "Skontrolovať",
+        "rf_check_incomplete": "Neúplné",
+        "rf_check_attribute": "Chýba atribút",
+        "rf_check_state": "Neplatný stav",
+        "rf_check_target": "Nekompatibilný cieľ",
+        "rf_check_function": "Neznáma funkcia alebo filter",
+        "rf_check_variable": "Neznáma premenná",
+        "rf_check_limited": "Nepovolená funkcia",
+        "rf_check_syntax": "Neplatná syntax",
+        "rf_check_icon": "Neznáma ikona",
+        "rf_check_view": "Chýba zobrazenie",
+        "rf_check_theme": "Neznámy motív",
+        "rf_check_user": "Chýba používateľ",
+        "rf_check_entry": "Chýba záznam integrácie",
+        "rf_check_engine": "Chýba modul",
         "rf_none": "Nič neodkazuje na niečo odstránené.",
         "rf_ignored": "Ignorované: {n}",
         "rf_n_short": "Poškodené odkazy: {n}",

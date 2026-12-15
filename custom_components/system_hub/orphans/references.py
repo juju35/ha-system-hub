@@ -45,7 +45,7 @@ def _ref(hass: HomeAssistant, kind: str, entity_id: str) -> dict[str, Any]:
     return {"type": kind, "id": entity_id, "name": _name(hass, entity_id), "path": path}
 
 
-async def async_dashboards(hass: HomeAssistant) -> list[dict[str, Any]]:
+async def async_dashboards(hass: HomeAssistant, *, errors: list[str] | None = None) -> list[dict[str, Any]]:
     """The dashboards in storage mode, each with its config as JSON text. YAML dashboards are not read."""
     lovelace = hass.data.get("lovelace")
     # A dict before Home Assistant 2025.2, then a dataclass.
@@ -57,12 +57,16 @@ async def async_dashboards(hass: HomeAssistant) -> list[dict[str, Any]]:
         try:
             # Read from the store once, then from the dashboard's memory.
             config = await dashboard.async_load(False)
-        except Exception:  # noqa: BLE001 - auto-generated (ConfigNotFound), recovery mode: nothing to scan
+        except Exception as err:  # noqa: BLE001 - auto-generated dashboards have no stored configuration
+            if errors is not None and type(err).__name__ != "ConfigNotFound":
+                errors.append(url_path or "lovelace")
             continue
         info = getattr(dashboard, "config", None) or {}
         try:
             text = json_dumps(config)
         except (TypeError, ValueError):
+            if errors is not None:
+                errors.append(url_path or "lovelace")
             _LOGGER.debug("Dashboard %s could not be read", url_path, exc_info=True)
             continue
         found.append(

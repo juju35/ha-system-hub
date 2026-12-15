@@ -1,7 +1,8 @@
-"""Repairs: "Try again" on an integration the Watchdog gave up on; the missing .gitignore lines of Git Sync."""
+"""Repairs for failed integrations, missing Git exclusions and duplicate dashboard resources."""
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
@@ -14,6 +15,8 @@ from homeassistant.helpers import issue_registry as ir
 
 from . import loaded_git_syncs, loaded_watchdog
 from .const import DOMAIN
+from .orphans.issues import PREFIX
+from .orphans.leftovers import CACHE_KEY, _resources, _resources_collection
 from .watchdog.const import ATTR_ENTRY_ID
 
 
@@ -74,7 +77,45 @@ class GitignoreFixFlow(RepairsFlow):
         )
 
 
+class ResourceRepairFlow(RepairsFlow):
+    """Only remove the exact resource pair reviewed in the confirmation."""
+
+    def __init__(self, data: dict[str, Any]) -> None:
+        self._pair = data
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+        return await self.async_step_confirm()
+
+    async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+        issue = ir.async_get(self.hass).async_get_issue(DOMAIN, self.issue_id)
+        if issue is None or not issue.active or not self._pair:
+            return self.async_abort(reason="not_loaded")
+        if user_input is None:
+            return self.async_show_form(
+                step_id="confirm", data_schema=vol.Schema({}), description_placeholders=issue.translation_placeholders
+            )
+        collection = _resources_collection(self.hass)
+        _, problems = await _resources(self.hass, Path(self.hass.config.path()))
+        if (
+            collection is None
+            or collection is not _resources_collection(self.hass)
+            or not any(
+                row["problem"] == "duplicate"
+                and row["removable"]
+                and all(row[k] == self._pair.get(k) for k in ("id", "url", "of"))
+                for row in problems
+            )
+        ):
+            return self.async_abort(reason="not_loaded")
+        await collection.async_delete_item(self._pair["id"])
+        self.hass.data.pop(CACHE_KEY, None)
+        ir.async_delete_issue(self.hass, DOMAIN, self.issue_id)
+        return self.async_create_entry(data={})
+
+
 async def async_create_fix_flow(hass: HomeAssistant, issue_id: str, data: dict[str, Any] | None) -> RepairsFlow:
+    if issue_id.startswith(PREFIX):
+        return ResourceRepairFlow(data or {})
     if issue_id.startswith("git_sync_"):
         return GitignoreFixFlow(str((data or {}).get("repo_id") or ""))
     return GaveUpRepairFlow((data or {}).get(ATTR_ENTRY_ID) or issue_id.removeprefix("watchdog_gave_up_"))

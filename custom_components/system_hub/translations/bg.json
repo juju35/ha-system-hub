@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Проверка на конфигурацията · {count}",
+      "description": "Потвърдено · {count}\n\n[Счупени препратки](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Ресурси на таблата · Дубликат",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Премахни ресурса · `{url}`\n\nЗарежда се и от `{keep}`\n\nДа се премахнат 1? Не може да се отмени."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} все още е недостъпна",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Счупени: {n}",
         "rf_edit": "Редактиране",
         "rf_title": "Какво сочи към нещо изчезнало",
+        "rf_check_checks": "Проверка на конфигурацията",
+        "rf_check_confirmed": "Потвърдено",
+        "rf_check_review": "За проверка",
+        "rf_check_incomplete": "Непълно",
+        "rf_check_attribute": "Липсва атрибут",
+        "rf_check_state": "Невалидно състояние",
+        "rf_check_target": "Несъвместима цел",
+        "rf_check_function": "Неизвестна функция или филтър",
+        "rf_check_variable": "Неизвестна променлива",
+        "rf_check_limited": "Непозволена функция",
+        "rf_check_syntax": "Невалиден синтаксис",
+        "rf_check_icon": "Неизвестна икона",
+        "rf_check_view": "Липсва изглед",
+        "rf_check_theme": "Неизвестна тема",
+        "rf_check_user": "Липсва потребител",
+        "rf_check_entry": "Липсва запис за интеграция",
+        "rf_check_engine": "Липсва механизъм",
         "rf_none": "Нищо не сочи към нещо премахнато.",
         "rf_ignored": "Игнорирани: {n}",
         "rf_n_short": "Счупени препратки: {n}",

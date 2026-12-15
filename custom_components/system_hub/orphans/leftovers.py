@@ -1,7 +1,7 @@
 """Leftovers (Cleanup tab): what stays behind once nothing uses it.
 
 - Dashboard resources (storage mode) whose file is gone (`/local/…` under `www/`, `/hacsfiles/…` under
-  `www/community/`), and resources loaded twice (the same file name, or the same address but its query).
+  `www/community/`), and resources loaded twice (different URLs for the same local file).
 - Files of `www/` that nothing names: not a dashboard, a resource, a theme, an automation nor a script, nor any YAML
   file of the configuration. A card folder of `www/community/` counts as one item, used when a resource loads it.
 - Blueprints that no automation or script uses.
@@ -31,6 +31,7 @@ from homeassistant.helpers import label_registry as lr
 
 from ..const import DOMAIN
 from ..registry_compat import all_devices
+from .issues import sync_resources
 from .references import async_dashboards
 
 _LOGGER = logging.getLogger(__name__)
@@ -55,6 +56,8 @@ SKIP_DIRS: Final = {".storage", ".cloud", "custom_components", "deps", "tts", "w
 def _resource_file(config_dir: Path, url: str) -> Path | None:
     """The file a resource address points at, when it is one of the configuration's (else None: not checked)."""
     path = url.split("?", 1)[0].split("#", 1)[0]
+    if ".." in path.split("/") or "//" in path:
+        return None
     if path.startswith("/local/"):
         return config_dir / "www" / path.removeprefix("/local/")
     if path.startswith("/hacsfiles/"):
@@ -77,21 +80,17 @@ def _yaml_text(config_dir: Path) -> str:
     total = 0
     count = 0
     stack = [config_dir]
-    while stack and count < MAX_YAML:
+    while stack:
         folder = stack.pop()
-        try:
-            children = sorted(folder.iterdir())
-        except OSError:
-            continue
+        children = sorted(folder.iterdir())
         for child in children:
             if child.is_dir():
-                if child.name not in SKIP_DIRS and not child.name.startswith("."):
+                if not child.is_symlink() and child.name not in SKIP_DIRS and not child.name.startswith("."):
                     stack.append(child)
-            elif child.suffix in (".yaml", ".yml") and total < MAX_YAML_BYTES:
-                try:
-                    text = child.read_text(encoding="utf-8", errors="replace")
-                except OSError:
-                    continue
+            elif child.suffix in (".yaml", ".yml"):
+                if count >= MAX_YAML or total + child.stat().st_size > MAX_YAML_BYTES:
+                    raise OSError("YAML scan limit reached")
+                text = child.read_text(encoding="utf-8", errors="replace")
                 parts.append(text)
                 total += len(text)
                 count += 1
@@ -99,22 +98,19 @@ def _yaml_text(config_dir: Path) -> str:
 
 
 def _storage_text(config_dir: Path) -> str:
-    """The files of .storage, read for the names they hold (bounded; the biggest left out)."""
+    """Read storage references within bounds. A partial scan cannot authorise removal."""
     parts: list[str] = []
     total = 0
     storage = config_dir / ".storage"
     try:
         files = sorted(f for f in storage.iterdir() if f.is_file())
-    except OSError:
+    except FileNotFoundError:
         return ""
     for file in files:
-        try:
-            size = file.stat().st_size
-            if size > MAX_STORAGE_FILE or total + size > MAX_STORAGE_BYTES:
-                continue
-            parts.append(file.read_text(encoding="utf-8", errors="replace"))
-        except OSError:
-            continue
+        size = file.stat().st_size
+        if size > MAX_STORAGE_FILE or total + size > MAX_STORAGE_BYTES:
+            raise OSError("Storage scan limit reached")
+        parts.append(file.read_text(encoding="utf-8", errors="replace"))
         total += size
     return "\n".join(parts)
 
@@ -125,11 +121,9 @@ def _www_texts(www: Path, community: Path) -> dict[Path, str]:
     for file in www.rglob("*"):
         if file.suffix.lower() not in WWW_TEXT or community in file.parents or not file.is_file():
             continue
-        try:
-            if file.stat().st_size <= MAX_WWW_TEXT:
-                texts[file] = file.read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            continue
+        if file.stat().st_size > MAX_WWW_TEXT:
+            raise OSError("Web file scan limit reached")
+        texts[file] = file.read_text(encoding="utf-8", errors="replace")
     return texts
 
 
@@ -139,9 +133,13 @@ def _scan_files(config_dir: Path, corpus: str, folders_used: set[str]) -> tuple[
     found: list[dict[str, Any]] = []
     seen = 0
     community = www / "community"
+    texts = _www_texts(www, community)
+    references = "\n".join([corpus, *texts.values()])
     if community.is_dir():
         for folder in sorted(community.iterdir()):
             if not folder.is_dir() or folder.name in folders_used:
+                continue
+            if f"community/{folder.name}/" in references or f"/hacsfiles/{folder.name}/" in references:
                 continue
             size, newest = 0, 0.0
             for file in folder.rglob("*"):
@@ -153,7 +151,6 @@ def _scan_files(config_dir: Path, corpus: str, folders_used: set[str]) -> tuple[
     if not www.is_dir():
         return found, False
     # A file named by another file of www/ is used (a page loading its script); naming itself does not count
-    texts = _www_texts(www, community)
     for file in sorted(www.rglob("*")):
         if not file.is_file() or community in file.parents or file.name.startswith("."):
             continue
@@ -224,6 +221,7 @@ def _registries(hass: HomeAssistant) -> list[dict[str, Any]]:
     areas = ar.async_get(hass)
     carried: set[str] = set()
     used_areas: set[str] = set()
+    floors_used: set[str] = set()
     for entity in entities.entities.values():
         carried.update(entity.labels)
         if entity.area_id:
@@ -239,17 +237,19 @@ def _registries(hass: HomeAssistant) -> list[dict[str, Any]]:
             if state.domain == "automation":
                 carried.update(automation.labels_in_automation(hass, state.entity_id))
                 used_areas.update(automation.areas_in_automation(hass, state.entity_id))
+                floors_used.update(automation.floors_in_automation(hass, state.entity_id))
             else:
                 carried.update(script.labels_in_script(hass, state.entity_id))
                 used_areas.update(script.areas_in_script(hass, state.entity_id))
-        except Exception:  # noqa: BLE001 - one that can't be read must not stop the others
-            continue
+                floors_used.update(script.floors_in_script(hass, state.entity_id))
+        except Exception:  # noqa: BLE001 - keep places when a reference cannot be checked
+            return []
     found: list[dict[str, Any]] = [
         {"kind": "label", "id": label.label_id, "name": label.name}
         for label in sorted(lr.async_get(hass).async_list_labels(), key=lambda la: la.name.casefold())
         if label.label_id not in carried
     ]
-    floors_used = {area.floor_id for area in areas.async_list_areas() if area.floor_id}
+    floors_used.update(area.floor_id for area in areas.async_list_areas() if area.floor_id)
     found += [
         {"kind": "area", "id": area.id, "name": area.name}
         for area in sorted(areas.async_list_areas(), key=lambda a: a.name.casefold())
@@ -268,56 +268,70 @@ def _resources_collection(hass: HomeAssistant) -> Any:
     return lovelace.get("resources") if isinstance(lovelace, dict) else getattr(lovelace, "resources", None)
 
 
-async def _resources(hass: HomeAssistant, config_dir: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+async def _resources(hass: HomeAssistant, config_dir: Path) -> tuple[list[dict[str, Any]] | None, list[dict[str, Any]]]:
     """All the dashboard resources, and those missing or loaded twice (storage mode only: YAML is the user's file)."""
     collection = _resources_collection(hass)
     if collection is None:
-        return [], []
+        return None, []
     try:
         await collection.async_get_info()
         items = list(collection.async_items())
     except Exception:  # noqa: BLE001 - resources not set up
-        return [], []
+        return None, []
     removable = type(collection).__name__ == "ResourceStorageCollection"
     found: list[dict[str, Any]] = []
-    by_name: dict[str, dict[str, Any]] = {}
-    for item in items:
-        url = str(item.get("url") or "")
-        file = _resource_file(config_dir, url)
-        exists = file.is_file() if file is not None else True
-        if not exists:
-            found.append({"id": item.get("id"), "url": url, "problem": "missing", "removable": removable})
+    groups: dict[tuple[str, Path], list[dict[str, Any]]] = {}
+    local = [(item, _resource_file(config_dir, str(item.get("url") or ""))) for item in items]
+    existing = await hass.async_add_executor_job(lambda: {path for _, path in local if path and path.is_file()})
+    for item, path in local:
+        if path is None:
             continue
-        name = url.split("?", 1)[0].rsplit("/", 1)[-1]
-        if name in by_name:
-            found.append(
-                {
-                    "id": item.get("id"),
-                    "url": url,
-                    "problem": "duplicate",
-                    "of": by_name[name]["url"],
-                    "removable": removable,
-                }
-            )
-        else:
-            by_name[name] = item
+        if path not in existing:
+            found.append({"id": item.get("id"), "url": item["url"], "problem": "missing", "removable": removable})
+            continue
+        groups.setdefault((item.get("type", "module"), path), []).append(item)
+    for group in groups.values():
+        # Keep the first Marketplace URL even if a legacy alias was registered earlier.
+        keep = next((r for r in group if r["url"].startswith("/local/community/")), group[0])
+        found.extend(
+            {
+                "id": item.get("id"),
+                "url": item["url"],
+                "problem": "duplicate",
+                "of": keep["url"],
+                "removable": removable,
+            }
+            for item in group
+            if item["url"] != keep["url"]
+        )
     return items, found
 
 
-async def async_leftovers(hass: HomeAssistant, ignored: list[str], force: bool = False) -> dict[str, Any]:
+async def async_leftovers(
+    hass: HomeAssistant, ignored: list[str], force: bool = False, *, publish: bool = True
+) -> dict[str, Any]:
     """Everything left behind, by kind (ignored ones left out)."""
     cache = hass.data.get(CACHE_KEY)
     if force or cache is None or cache[0] < time.monotonic():
         config_dir = Path(hass.config.path())
         resources, bad_resources = await _resources(hass, config_dir)
-        dashboards = await async_dashboards(hass)
+        complete = resources is not None
+        resources = resources or []
+        errors: list[str] = []
+        dashboards = await async_dashboards(hass, errors=errors)
+        complete = complete and not errors
         texts = [d["text"] for d in dashboards] + [str(r.get("url") or "") for r in resources]
         folders_used = {f for r in resources if (f := _card_folder(str(r.get("url") or "")))}
 
         def _read() -> tuple[list[dict[str, Any]], bool, list[dict[str, Any]], list[dict[str, Any]]]:
-            corpus = "\n".join([*texts, _yaml_text(config_dir), _storage_text(config_dir)])
-            files, truncated = _scan_files(config_dir, corpus, folders_used)
-            return files, truncated, _blueprints(hass, config_dir), _integrations(hass, config_dir)
+            try:
+                corpus = "\n".join([*texts, _yaml_text(config_dir), _storage_text(config_dir)])
+                files, truncated = _scan_files(config_dir, corpus, folders_used) if complete else ([], True)
+                blueprints = [bp for bp in _blueprints(hass, config_dir) if bp["id"].partition("/")[2] not in corpus]
+            except OSError:
+                _LOGGER.debug("Incomplete reference scan, skipping file cleanup", exc_info=True)
+                files, truncated, blueprints = [], True, []
+            return files, truncated, blueprints, _integrations(hass, config_dir)
 
         files, truncated, blueprints, integrations = await hass.async_add_executor_job(_read)
         found = {
@@ -325,7 +339,13 @@ async def async_leftovers(hass: HomeAssistant, ignored: list[str], force: bool =
             "file": files,
             "blueprint": blueprints,
             "integration": integrations,
-            "places": _registries(hass),
+            "places": [
+                place
+                for place in _registries(hass)
+                if not any(place["id"] in dashboard["text"] for dashboard in dashboards)
+            ]
+            if complete
+            else [],
             "truncated": truncated,
         }
         cache = (time.monotonic() + CACHE_SECONDS, found, time.time())
@@ -336,6 +356,8 @@ async def async_leftovers(hass: HomeAssistant, ignored: list[str], force: bool =
     places = [i for i in found["places"] if f"{i['kind']}|{i['id']}" not in skip]
     for kind in ("label", "area", "floor"):
         result[kind] = [i for i in places if i["kind"] == kind]
+    if publish:
+        sync_resources(hass, result["resource"])
     result["counts"] = {kind: len(result[kind]) for kind in KINDS}
     result["size"] = sum(i["size"] for i in result["file"])
     result["truncated"] = found["truncated"]
@@ -369,7 +391,7 @@ def _inside(root: Path, relative: str) -> Path:
 
 async def async_remove_leftovers(hass: HomeAssistant, kind: str, ids: list[str]) -> list[str]:
     """Remove leftovers of one kind; returns what was removed. Checked again first: one used since is kept."""
-    current = await async_leftovers(hass, [], force=True)
+    current = await async_leftovers(hass, [], force=True, publish=False)
     listed = {str(i["id"]): i for i in current[kind]}
     wanted = [i for i in dict.fromkeys(ids) if i in listed]
     removed: list[str] = []

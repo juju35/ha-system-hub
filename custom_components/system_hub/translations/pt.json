@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Verificações da configuração · {count}",
+      "description": "Confirmado · {count}\n\n[Referências quebradas](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Recursos dos painéis · Duplicado",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Remover o recurso · `{url}`\n\nTambém carregado por `{keep}`\n\nRemover 1? Não pode ser desfeito."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} continua indisponível",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Quebradas: {n}",
         "rf_edit": "Editar",
         "rf_title": "O que aponta para algo desaparecido",
+        "rf_check_checks": "Verificações da configuração",
+        "rf_check_confirmed": "Confirmado",
+        "rf_check_review": "Verificar",
+        "rf_check_incomplete": "Incompleto",
+        "rf_check_attribute": "Atributo ausente",
+        "rf_check_state": "Estado inválido",
+        "rf_check_target": "Destino incompatível",
+        "rf_check_function": "Função ou filtro desconhecido",
+        "rf_check_variable": "Variável desconhecida",
+        "rf_check_limited": "Função restrita",
+        "rf_check_syntax": "Sintaxe inválida",
+        "rf_check_icon": "Ícone desconhecido",
+        "rf_check_view": "Vista ausente",
+        "rf_check_theme": "Tema desconhecido",
+        "rf_check_user": "Utilizador ausente",
+        "rf_check_entry": "Entrada de integração ausente",
+        "rf_check_engine": "Motor ausente",
         "rf_none": "Nada aponta para algo removido.",
         "rf_ignored": "Ignoradas: {n}",
         "rf_n_short": "Referências quebradas: {n}",

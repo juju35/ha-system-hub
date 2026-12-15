@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Beállítások ellenőrzése · {count}",
+      "description": "Megerősítve · {count}\n\n[Hibás hivatkozások](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Irányítópult-erőforrások · Ismétlődő",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Erőforrás eltávolítása · `{url}`\n\nEzt is betölti: `{keep}`\n\nEltávolítod (1)? Nem vonható vissza."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "{title} továbbra sem érhető el",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Hibás: {n}",
         "rf_edit": "Szerkesztés",
         "rf_title": "Ami eltűnt dologra mutat",
+        "rf_check_checks": "Beállítások ellenőrzése",
+        "rf_check_confirmed": "Megerősítve",
+        "rf_check_review": "Ellenőrizendő",
+        "rf_check_incomplete": "Hiányos",
+        "rf_check_attribute": "Hiányzó attribútum",
+        "rf_check_state": "Érvénytelen állapot",
+        "rf_check_target": "Nem megfelelő cél",
+        "rf_check_function": "Ismeretlen függvény vagy szűrő",
+        "rf_check_variable": "Ismeretlen változó",
+        "rf_check_limited": "Nem engedélyezett függvény",
+        "rf_check_syntax": "Szintaktikai hiba",
+        "rf_check_icon": "Ismeretlen ikon",
+        "rf_check_view": "Hiányzó nézet",
+        "rf_check_theme": "Ismeretlen téma",
+        "rf_check_user": "Hiányzó felhasználó",
+        "rf_check_entry": "Hiányzó integrációs bejegyzés",
+        "rf_check_engine": "Hiányzó motor",
         "rf_none": "Semmi sem mutat megszűnt dologra.",
         "rf_ignored": "Figyelmen kívül hagyva: {n}",
         "rf_n_short": "Hibás hivatkozások: {n}",

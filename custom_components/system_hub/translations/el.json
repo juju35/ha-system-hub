@@ -2560,6 +2560,20 @@
     }
   },
   "issues": {
+    "cleanup_configuration": {
+      "title": "Έλεγχοι διαμόρφωσης · {count}",
+      "description": "Επιβεβαιωμένο · {count}\n\n[Σπασμένες αναφορές](/system-hub/orphans)"
+    },
+    "cleanup_resource": {
+      "title": "Πόροι πινάκων · Διπλότυπο",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "description": "Αφαίρεση πόρου · `{url}`\n\nΦορτώνεται και από `{keep}`\n\nΑφαίρεση 1; Δεν αναιρείται."
+          }
+        }
+      }
+    },
     "watchdog_gave_up": {
       "title": "Το {title} παραμένει μη διαθέσιμο",
       "fix_flow": {
@@ -3392,6 +3406,23 @@
         "rf_n": "Σπασμένες: {n}",
         "rf_edit": "Επεξεργασία",
         "rf_title": "Ό,τι δείχνει σε κάτι που χάθηκε",
+        "rf_check_checks": "Έλεγχοι διαμόρφωσης",
+        "rf_check_confirmed": "Επιβεβαιωμένο",
+        "rf_check_review": "Για έλεγχο",
+        "rf_check_incomplete": "Ελλιπές",
+        "rf_check_attribute": "Λείπει ιδιότητα",
+        "rf_check_state": "Μη έγκυρη κατάσταση",
+        "rf_check_target": "Ασύμβατος στόχος",
+        "rf_check_function": "Άγνωστη συνάρτηση ή φίλτρο",
+        "rf_check_variable": "Άγνωστη μεταβλητή",
+        "rf_check_limited": "Μη επιτρεπτή συνάρτηση",
+        "rf_check_syntax": "Σφάλμα σύνταξης",
+        "rf_check_icon": "Άγνωστο εικονίδιο",
+        "rf_check_view": "Λείπει προβολή",
+        "rf_check_theme": "Άγνωστο θέμα",
+        "rf_check_user": "Λείπει χρήστης",
+        "rf_check_entry": "Λείπει καταχώριση ενσωμάτωσης",
+        "rf_check_engine": "Λείπει μηχανή",
         "rf_none": "Τίποτα δεν δείχνει σε κάτι που αφαιρέθηκε.",
         "rf_ignored": "Αγνοούνται: {n}",
         "rf_n_short": "Σπασμένες αναφορές: {n}",
