@@ -260,10 +260,13 @@
       "backups": {
         "title": "Резервні копії",
         "data": {
-          "max_age": "Попереджати через"
+          "max_age": "Попереджати через",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Днів без успішної автоматичної копії, після яких вкладка «Стан» попереджає."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "Червоний поріг має бути вищим за помаранчевий.",
       "repository_exists": "Цей репозиторій уже налаштовано.",
       "backup_not_loaded": "Інтеграцію Backup не завантажено.",
-      "purge_refused": "Ці теки не можна очищати: {refused}. Приймаються лише теки всередині теки конфігурації, крім прихованих (.storage…) і власних тек Home Assistant (custom_components, backups…)."
+      "purge_refused": "Ці теки не можна очищати: {refused}. Приймаються лише теки всередині теки конфігурації, крім прихованих (.storage…) і власних тек Home Assistant (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Нічого імпортувати з Battery Monitor."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "Потрібне перезавантаження",
         "hh_issue_update_failed": "Оновлення не вдалося",
         "hh_issue_mount_failed": "Не вдається підключити мережеве сховище",
-        "hh_issue_no_current_backup": "Немає свіжої резервної копії",
+        "hh_issue_no_current_backup": "Немає свіжої повної резервної копії",
+        "hh_backup_hint": "Автоматична копія може бути частковою. Перевірте дату й вміст останньої повної копії, яку розпізнав Supervisor.",
         "hh_issue_disk_lifetime": "Диск зношується",
         "hh_issue_dns_server_failed": "DNS-сервер не відповідає",
         "hh_issue_corrupt_docker": "Сховище Docker пошкоджено",
@@ -3863,6 +3868,14 @@
         "warning": "Попередження",
         "error": "Помилка",
         "critical": "Критичний"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

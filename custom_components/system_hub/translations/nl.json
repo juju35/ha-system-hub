@@ -260,10 +260,13 @@
       "backups": {
         "title": "Back-ups",
         "data": {
-          "max_age": "Waarschuwen na"
+          "max_age": "Waarschuwen na",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Dagen zonder geslaagde automatische back-up voordat het tabblad Status waarschuwt."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "De rode drempel moet boven de oranje liggen.",
       "repository_exists": "Deze repository is al ingesteld.",
       "backup_not_loaded": "De Backup-integratie is niet geladen.",
-      "purge_refused": "Deze mappen kunnen niet worden opgeschoond: {refused}. Alleen mappen binnen de configuratiemap zijn toegestaan, behalve verborgen mappen (.storage…) en de eigen mappen van Home Assistant (custom_components, backups…)."
+      "purge_refused": "Deze mappen kunnen niet worden opgeschoond: {refused}. Alleen mappen binnen de configuratiemap zijn toegestaan, behalve verborgen mappen (.storage…) en de eigen mappen van Home Assistant (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Niets te importeren uit Battery Monitor."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "Een herstart is nodig",
         "hh_issue_update_failed": "Een update is mislukt",
         "hh_issue_mount_failed": "Een netwerkopslag kan niet worden gekoppeld",
-        "hh_issue_no_current_backup": "Geen recente back-up",
+        "hh_issue_no_current_backup": "Geen recente volledige back-up",
+        "hh_backup_hint": "Een automatische back-up kan gedeeltelijk zijn. Controleer de datum en inhoud van de laatste volledige back-up die de Supervisor heeft herkend.",
         "hh_issue_disk_lifetime": "De schijf slijt",
         "hh_issue_dns_server_failed": "Een DNS-server antwoordt niet",
         "hh_issue_corrupt_docker": "Docker-opslag is beschadigd",
@@ -3863,6 +3868,14 @@
         "warning": "Waarschuwing",
         "error": "Fout",
         "critical": "Kritiek"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

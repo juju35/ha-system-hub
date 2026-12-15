@@ -260,10 +260,13 @@
       "backups": {
         "title": "Biztonsági mentések",
         "data": {
-          "max_age": "Figyelmeztetés ennyi után"
+          "max_age": "Figyelmeztetés ennyi után",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Napok sikeres automatikus mentés nélkül, mielőtt az Állapot lap figyelmeztet."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "A piros küszöbnek a narancssárga fölött kell lennie.",
       "repository_exists": "Ez a tároló már be van állítva.",
       "backup_not_loaded": "A Backup integráció nincs betöltve.",
-      "purge_refused": "Ezek a mappák nem takaríthatók: {refused}. Csak a konfigurációs mappán belüli mappák fogadhatók el, kivéve a rejtetteket (.storage…) és a Home Assistant saját mappáit (custom_components, backups…)."
+      "purge_refused": "Ezek a mappák nem takaríthatók: {refused}. Csak a konfigurációs mappán belüli mappák fogadhatók el, kivéve a rejtetteket (.storage…) és a Home Assistant saját mappáit (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Nincs mit importálni a Battery Monitorból."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "Újraindítás szükséges",
         "hh_issue_update_failed": "Egy frissítés sikertelen",
         "hh_issue_mount_failed": "Egy hálózati tároló nem csatolható",
-        "hh_issue_no_current_backup": "Nincs friss mentés",
+        "hh_issue_no_current_backup": "Nincs friss teljes biztonsági mentés",
+        "hh_backup_hint": "Az automatikus mentés részleges is lehet. Ellenőrizze a Supervisor által felismert legutóbbi teljes mentés dátumát és tartalmát.",
         "hh_issue_disk_lifetime": "A lemez kopik",
         "hh_issue_dns_server_failed": "Egy DNS-kiszolgáló nem válaszol",
         "hh_issue_corrupt_docker": "A Docker tároló sérült",
@@ -3863,6 +3868,14 @@
         "warning": "Figyelmeztetés",
         "error": "Hiba",
         "critical": "Kritikus"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

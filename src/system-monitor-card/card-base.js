@@ -123,6 +123,15 @@ export class SystemMonitorBase extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     this._loadStoppable();
+    if (hass.user?.is_admin && hass.callWS && this._config?.show_backups !== false && (!this._sourceAt || Date.now() - this._sourceAt >= 60000)) {
+      this._sourceAt = Date.now();
+      hass.callWS({ type: "system_hub/backup_source" }).then((source) => {
+        if (JSON.stringify(this._backupSource) === JSON.stringify(source)) return;
+        this._backupSource = source;
+        this._sig = null;
+        this._maybeRender();
+      }).catch(() => { this._backupSource = null; });
+    }
     this._maybeRender();
   }
 

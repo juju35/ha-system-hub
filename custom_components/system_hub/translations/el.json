@@ -260,10 +260,13 @@
       "backups": {
         "title": "Αντίγραφα ασφαλείας",
         "data": {
-          "max_age": "Ειδοποίηση μετά από"
+          "max_age": "Ειδοποίηση μετά από",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Ημέρες χωρίς επιτυχές αυτόματο αντίγραφο πριν η καρτέλα Κατάσταση προειδοποιήσει."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "Το κόκκινο όριο πρέπει να είναι πάνω από το πορτοκαλί.",
       "repository_exists": "Αυτό το αποθετήριο έχει ήδη ρυθμιστεί.",
       "backup_not_loaded": "Η ενσωμάτωση Backup δεν έχει φορτωθεί.",
-      "purge_refused": "Αυτοί οι φάκελοι δεν μπορούν να εκκαθαριστούν: {refused}. Γίνονται δεκτοί μόνο φάκελοι μέσα στον φάκελο ρυθμίσεων, εκτός από τους κρυφούς (.storage…) και τους φακέλους του Home Assistant (custom_components, backups…)."
+      "purge_refused": "Αυτοί οι φάκελοι δεν μπορούν να εκκαθαριστούν: {refused}. Γίνονται δεκτοί μόνο φάκελοι μέσα στον φάκελο ρυθμίσεων, εκτός από τους κρυφούς (.storage…) και τους φακέλους του Home Assistant (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Τίποτα για εισαγωγή από το Battery Monitor."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "Απαιτείται επανεκκίνηση",
         "hh_issue_update_failed": "Μια ενημέρωση απέτυχε",
         "hh_issue_mount_failed": "Ένας χώρος δικτύου δεν μπορεί να προσαρτηθεί",
-        "hh_issue_no_current_backup": "Δεν υπάρχει πρόσφατο αντίγραφο",
+        "hh_issue_no_current_backup": "Δεν υπάρχει πρόσφατο πλήρες αντίγραφο ασφαλείας",
+        "hh_backup_hint": "Ένα αυτόματο αντίγραφο μπορεί να είναι μερικό. Ελέγξτε την ημερομηνία και το περιεχόμενο του τελευταίου πλήρους αντιγράφου που αναγνώρισε ο Supervisor.",
         "hh_issue_disk_lifetime": "Ο δίσκος φθείρεται",
         "hh_issue_dns_server_failed": "Ένας διακομιστής DNS δεν απαντά",
         "hh_issue_corrupt_docker": "Ο χώρος Docker είναι κατεστραμμένος",
@@ -3863,6 +3868,14 @@
         "warning": "Προειδοποίηση",
         "error": "Σφάλμα",
         "critical": "Κρίσιμο"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

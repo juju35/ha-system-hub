@@ -260,10 +260,13 @@
       "backups": {
         "title": "Säkerhetskopior",
         "data": {
-          "max_age": "Varna efter"
+          "max_age": "Varna efter",
+          "source": "Backup source",
+          "vm_backup": "Last backup of the Home Assistant VM",
+          "vm_status": "VM backup successful (on = success)"
         },
         "data_description": {
-          "max_age": "Dagar utan lyckad automatisk säkerhetskopia innan fliken Status varnar."
+          "max_age": "Maximum age of a successful backup in days."
         }
       },
       "silent": {
@@ -598,7 +601,8 @@
       "critical_below_warning": "Det röda tröskelvärdet måste ligga över det orange.",
       "repository_exists": "Detta repository är redan konfigurerat.",
       "backup_not_loaded": "Backup-integrationen är inte inläst.",
-      "purge_refused": "Dessa mappar kan inte rensas: {refused}. Endast mappar i konfigurationsmappen godtas, utom dolda (.storage…) och Home Assistants egna (custom_components, backups…)."
+      "purge_refused": "Dessa mappar kan inte rensas: {refused}. Endast mappar i konfigurationsmappen godtas, utom dolda (.storage…) och Home Assistants egna (custom_components, backups…).",
+      "required": "Choose the VM sensor."
     },
     "abort": {
       "nothing_to_import": "Inget att importera från Battery Monitor."
@@ -3615,7 +3619,8 @@
         "hh_issue_reboot_required": "En omstart behövs",
         "hh_issue_update_failed": "En uppdatering misslyckades",
         "hh_issue_mount_failed": "En nätverkslagring kan inte monteras",
-        "hh_issue_no_current_backup": "Ingen färsk säkerhetskopia",
+        "hh_issue_no_current_backup": "Ingen ny fullständig säkerhetskopia",
+        "hh_backup_hint": "En automatisk säkerhetskopia kan vara partiell. Kontrollera datum och innehåll för den senaste fullständiga säkerhetskopian som Supervisor har identifierat.",
         "hh_issue_disk_lifetime": "Disken slits",
         "hh_issue_dns_server_failed": "En DNS-server svarar inte",
         "hh_issue_corrupt_docker": "Docker-lagringen är skadad",
@@ -3863,6 +3868,14 @@
         "warning": "Varning",
         "error": "Fel",
         "critical": "Kritisk"
+      }
+    },
+    "backup_source": {
+      "options": {
+        "ha": "Home Assistant",
+        "proxmox": "Proxmox VE",
+        "both": "Both",
+        "auto": "Automatic"
       }
     }
   }

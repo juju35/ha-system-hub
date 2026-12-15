@@ -48,6 +48,7 @@ from .const import (
     CONF_MODULES,
     DOMAIN,
     MODULE_AUTOMATIONS,
+    MODULE_BACKUPS,
     MODULE_BATTERIES,
     MODULE_CONTAINERS,
     MODULE_DATABASE,
@@ -135,6 +136,7 @@ class SystemHubData:
     # Always set up: the disk forecast of the System tab, the weekly report's schedule
     forecast: DiskForecast | None = None
     # The Automations module's settings when it is on (the weekly report reads its inactive automations)
+    backup_options: dict[str, Any] | None = None
     automations_options: dict[str, Any] | None = None
     # The failed automations and the unavailable linked entities, with the module on
     automations: AutomationTracker | None = None
@@ -558,6 +560,7 @@ async def _async_setup_rest(
     data.forecast = DiskForecast(hass, folders)
     await data.forecast.async_start()
     entry.async_on_unload(data.forecast.async_stop)
+    data.backup_options = module_options(entry, MODULE_BACKUPS) if MODULE_BACKUPS in modules else None
     data.automations_options = module_options(entry, MODULE_AUTOMATIONS) if MODULE_AUTOMATIONS in modules else None
     if data.automations_options is not None:
         data.automations = AutomationTracker(hass, AutomationSettings(lambda: data.automations_options or {}))

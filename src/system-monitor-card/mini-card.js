@@ -133,7 +133,7 @@ export class SystemMonitorMiniCard extends SystemMonitorZoomCard {
       );
     }
     // Backups too old, missing or failed: an item of their level, opening the backup sensor.
-    const bk = c.show_backups !== false ? discoverBackup(this._hass) : null;
+    const bk = c.show_backups !== false ? this._backupSource || discoverBackup(this._hass) : null;
     const b = bk ? backupStatus(this._hass, this._config, bk) : null;
     if (b && (b.level === "warn" || b.level === "crit")) {
       const text = b.failed ? this._t("backup_failed") : b.last === null ? this._t("backup_none") : `${this._t("backup")} ${fmtRelative(b.last, this._loc())}`;

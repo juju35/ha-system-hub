@@ -463,7 +463,7 @@ export class SystemMonitorCard extends SystemMonitorBase {
         <div class="row">${svgIcon(ICONS.database)}<span class="grow">${this._t("database")}</span></div>
         <div class="detail"><span>${fmtBytes(toBytes(this._s(db)), this._loc())}</span></div>
       </div>`);
-    const bk = this._config.show_backups !== false ? discoverBackup(this._hass) : null;
+    const bk = this._config.show_backups !== false ? this._backupSource || discoverBackup(this._hass) : null;
     if (bk) {
       const b = backupStatus(this._hass, this._config, bk);
       const loc = this._loc();

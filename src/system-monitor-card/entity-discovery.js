@@ -493,6 +493,12 @@ export const dateOf = (s) => {
  * failed) is critical; one running is neither.
  */
 export const backupStatus = (hass, config, b) => {
+  if (b.source) {
+    const last = b.last ? Date.parse(b.last) : null;
+    const age = last === null ? null : (Date.now() - last) / 86400000;
+    const lvl = b.failed || age === null ? "crit" : level(age, threshold(config, "backup_warning"), threshold(config, "backup_critical"));
+    return { id: b.entity, last, next: null, running: false, failed: b.failed, level: lvl };
+  }
   const st = (k) => (b[k] ? hass.states[b[k]] : undefined);
   const last = dateOf(st("last_successful_automatic_backup"));
   const attempt = dateOf(st("last_attempted_automatic_backup"));

@@ -503,3 +503,25 @@ test('firmware: every device with its firmware, by network', () => {
   assert.match(html, /Blind/);
   assert.equal(p._fwInventory([]), '');
 });
+
+test('#237: explain the full backup requirement only for the Supervisor backup warning', () => {
+  const issue = { type: 'no_current_backup', context: 'system', uuid: 'b', suggestions: [{ type: 'create_full_backup', uuid: 'fix' }] };
+  const p = panel({ host: { issues: [issue], unhealthy: [], unsupported: [] } }, 'host');
+  const html = p._hostHealth();
+  assert.match(html, /No recent full backup/);
+  assert.match(html, /An automatic backup can be partial/);
+  assert.match(html, /hh_apply/);
+  assert.match(html, /hh_dismiss/);
+  issue.type = 'another_issue';
+  assert.doesNotMatch(p._hostHealth(), /An automatic backup can be partial/);
+});
+
+test('#236: a good VM backup removes the native failed-attempt cap only with a selected source', () => {
+  const p = panel({ backups: { max_age: 3 }, system: [{key:'backup_last_attempted_automatic_backup',state:new Date().toISOString()}] }, 'backups');
+  assert.equal(p._bkSummary().failed, true);
+  p._state.backups.selected = { source:'both', last:new Date().toISOString(), failed:false, vm:'sensor.vm_100_last_backup' };
+  assert.equal(p._bkSummary().tone, 'good');
+  assert.equal(p._bkSummary().failed, false);
+  p._state.backups.selected.failed = true;
+  assert.equal(p._bkSummary().tone, 'bad');
+});
