@@ -16,6 +16,7 @@ Nothing is stored: everything is read from the registries and the states when th
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+from math import isfinite
 from typing import Any, Final
 
 from homeassistant.const import STATE_UNAVAILABLE
@@ -63,15 +64,27 @@ def _number(state: State | None) -> float | None:
         return None
 
 
-def _signal(hass: HomeAssistant, items: list[er.RegistryEntry]) -> dict[str, Any] | None:
+def device_signal(
+    hass: HomeAssistant, items: list[er.RegistryEntry], *, details: bool = False
+) -> dict[str, Any] | None:
     """The device's LQI, else its RSSI, with whether it is weak."""
     suffixes = tuple(f"_{k}" for k in LQI_KEYS)
     lqi = [i for i in items if (i.translation_key or "").lower() in LQI_KEYS or i.entity_id.endswith(suffixes)]
     rssi = [i for i in items if (i.device_class or i.original_device_class) == "signal_strength"]
     for kind, found, weak in (("lqi", lqi, WEAK_LQI), ("rssi", rssi, WEAK_RSSI)):
         for item in found:
-            if (value := _number(hass.states.get(item.entity_id))) is not None:
-                return {"kind": kind, "value": round(value), "weak": value < weak}
+            state = hass.states.get(item.entity_id)
+            if state is None or state.attributes.get("restored"):
+                continue
+            value = _number(state)
+            if value is None or not isfinite(value):
+                continue
+            signal: dict[str, Any] = {"kind": kind, "value": round(value), "weak": value < weak}
+            if details:
+                signal.update(
+                    source=item.entity_id, reported=getattr(state, "last_reported", state.last_updated).isoformat()
+                )
+            return signal
     return None
 
 
@@ -142,7 +155,7 @@ def silent_state(hass: HomeAssistant, options: Any) -> dict[str, Any]:
         on_battery, level = _battery(hass, items)
         hours = chosen[CONF_BATTERY_HOURS] if on_battery else chosen[CONF_MAINS_HOURS]
         silent = unavailable or now - last > timedelta(hours=hours)
-        signal = _signal(hass, items)
+        signal = device_signal(hass, items)
         if presence is not None and device_id in bt_macs and integration == "bluetooth":
             # Bluetooth: Home Assistant's own verdict, the latest time a scanner heard it, its last RSSI
             present, heard, rssi = presence(bt_macs[device_id])

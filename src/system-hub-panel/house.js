@@ -202,6 +202,79 @@ export var SH_HOUSE_METHODS = {
   },
 
 
+  _hsConnections(d) {
+    var rows = this._hsAll(d);
+    var devices = new Map(rows.map((row) => [row[0].id, row]));
+    var children = new Map();
+    var visible = new Set();
+    var matches = 0;
+    var pick = (key, label, options) => {
+      var value = this._draft[key];
+      var html = [...options].map(([id, name]) => `<option value="${shEsc(id)}"${id === value ? ' selected' : ''}>${shEsc(name)}</option>`).join('');
+      return `<select class="hsput" data-draft="${key}" aria-label="${shEsc(this._t(label))}"><option value="">${shEsc(this._t(label))} · ${shEsc(this._t('hs_show_all'))}</option>${html}</select>`;
+    };
+    var areas = [...d.floors.flatMap((f) => f.areas), ...d.loose];
+    var protocols = [...new Set(rows.flatMap(([dev]) => dev.protocols || []))].sort();
+    var filters = [
+      pick('hs_net_floor', 'hs_floor', d.floors.map((f) => [f.id, f.name])),
+      pick('hs_net_room', 'sl_net_area', areas.map((a) => [a.id, a.name])),
+      pick('hs_net_protocol', 'sl_zw_protocol', protocols.map((p) => [p, p])),
+    ];
+    for (var [dev, floor, area] of rows) {
+      if (dev.via && devices.has(dev.via)) {
+        if (!children.has(dev.via)) children.set(dev.via, []);
+        children.get(dev.via).push(dev);
+      }
+      if (!this._hsMatch(dev, area)) continue;
+      if (this._draft.hs_net_floor && floor?.id !== this._draft.hs_net_floor) continue;
+      if (this._draft.hs_net_room && area?.id !== this._draft.hs_net_room) continue;
+      if (this._draft.hs_net_protocol && !dev.protocols?.includes(this._draft.hs_net_protocol)) continue;
+      matches++;
+      // Keep every ancestor, including gateways outside the selected room.
+      for (var node = dev; node && !visible.has(node.id); node = devices.get(node.via)?.[0]) visible.add(node.id);
+    }
+    var bar = `<div class="actions hsbar">${filters.join('')}<span class="muted">${shEsc(this._t('hs_n_of', { n: matches, total: rows.length }))}</span></div>`;
+    var links = ['silent', 'watchdog'].filter((tab) => this._tabs().includes(tab))
+      .map((tab) => `<button class="act quiet" data-subtab="${tab}">${shEsc(this._tabName(tab))}</button>`).join('');
+    var hint = `<div class="scnote">${shEsc(this._t('hs_registered'))} ${links}</div>`;
+    if (!matches) return bar + hint + this._inRow('mdi:magnify', '', shEsc(this._t('sl_net_empty')));
+    // Draw gateway trees first. The final pass also covers cycles without a root.
+    var roots = rows.filter(([dev]) => !devices.has(dev.via)).sort(([a], [b]) => Number(children.has(b.id)) - Number(children.has(a.id)));
+    var stack = [...roots, ...rows].reverse().map(([dev]) => [dev, 0]);
+    var html = [];
+    while (stack.length) {
+      var [item, depth] = stack.pop();
+      if (!visible.delete(item.id)) continue;
+      var peers = children.get(item.id) || [];
+      for (var i = peers.length - 1; i >= 0; i--) stack.push([peers[i], depth + 1]);
+      var [, level, room] = devices.get(item.id);
+      var parent = devices.get(item.via)?.[0];
+      var via = parent && depth ? this._t('hs_via', { name: parent.name }) : this._t(item.via ? 'au_unknown' : 'hs_no_gateway');
+      var info = [level?.name, room?.name || this._t('hs_no_area'), ...(item.protocols || []), item.integration && this._integrationName(item.integration), via];
+      var time = item.down_since || item.reported;
+      if (time) info.push(`${this._t(item.down_since ? 'hs_status_unreachable' : 'hs_report')} · ${this._rel(time)}`);
+      var signal = item.signal;
+      var strength = signal ? `<div class="s"><span class="pill ${signal.weak ? 'warn' : ''}">${shEsc(signal.kind.toUpperCase())} ${shEsc(String(signal.value))}${signal.kind === 'rssi' ? ' dBm' : ''}</span> ${shEsc(signal.source)} · ${shEsc(this._rel(signal.reported))}</div>` : '';
+      var summary = this._hsOutage(peers);
+      html.push(`<div class="hsbranch" style="--level:${Math.min(depth, 6)}"><div class="item hsrow ${SH_HOUSE_TONES[item.status] || ''}">
+        ${this._hsMark(item)}<div class="who" data-action="hs_pick" data-id="${shEsc(item.id)}"><div class="n">${shEsc(item.name)}</div>
+        <div class="s">${shEsc([...new Set(info.filter(Boolean))].join(' · '))}</div>${strength}${summary}</div>
+        ${item.status === 'ok' ? '' : this._inPill(this._t(`hs_status_${item.status}`), SH_HOUSE_TONES[item.status])}</div></div>`);
+    }
+    return bar + hint + html.join('');
+  },
+
+  // Counts always refer to all monitored direct children, even in a filtered view.
+  _hsOutage(peers) {
+    var active = peers.filter((p) => !['ignored', 'disabled'].includes(p.status));
+    if (!active.length) return '';
+    var down = active.filter((p) => p.status === 'unreachable');
+    var times = down.map((p) => Date.parse(p.down_since)).filter(Number.isFinite).sort((a, b) => a - b);
+    var shared = times.some((t, i) => i > 0 && t - times[i - 1] <= 60000);
+    var label = shared ? ` · ${this._t('hs_shared')}` : '';
+    return `<div class="s"><span class="pill ${down.length ? 'warn' : 'info'}">${shEsc(this._t('hs_status_unreachable'))} ${down.length}/${active.length}${shEsc(label)}</span></div>`;
+  },
+
   _house() {
     this._hsLoad(false);
     var cur = this._in?.hs;
@@ -217,7 +290,7 @@ export var SH_HOUSE_METHODS = {
       this._tile('mdi:map-marker-question-outline', `<b>${c.no_area}</b>`, this._t('hs_no_area'), c.no_area ? 'warn' : 'good'),
     ];
     var view = this._hsView || 'plan';
-    var seg = ['plan', 'list'].map((v) => `<button class="hsseg${v === view ? ' on' : ''}" data-action="hs_view" data-view="${v}" aria-pressed="${v === view}">${shEsc(this._t(`hs_view_${v}`))}</button>`).join('');
+    var seg = ['plan', 'list', 'connections'].map((v) => `<button class="hsseg${v === view ? ' on' : ''}" data-action="hs_view" data-view="${v}" aria-pressed="${v === view}">${shEsc(this._t(`hs_view_${v}`))}</button>`).join('');
     var search = `<label class="box bsearch"><ha-icon icon="mdi:magnify"></ha-icon><input data-draft="hs_q" placeholder="${shEsc(this._t('hs_search'))}" value="${shEsc(this._draft.hs_q || '')}"></label>`;
     var chip = (id, label, on) => `<button class="hschipf${on ? ' on info' : ''}" data-action="hs_zoom" data-id="${shEsc(id)}">${shEsc(label)}</button>`;
     var floorN = (f) => f.areas.reduce((sum, a) => sum + a.devices.length, 0);
@@ -225,7 +298,7 @@ export var SH_HOUSE_METHODS = {
     var chips = view === 'plan' && (d.floors.length > 1 || (d.floors.length && d.loose.length))
       ? `<div class="actions hschips">${chip('', this._t('hs_whole_house', { n: c.devices }), !zoom)}${d.floors.map((f) => chip(f.id, `${f.name} · ${floorN(f)}`, zoom === f.id)).join('')}${d.loose.length ? chip('_loose', `${this._t('hs_outside')} · ${d.loose.reduce((s, a) => s + a.devices.length, 0)}`, zoom === '_loose') : ''}</div>`
       : '';
-    var main = view === 'list' ? this._hsList(d) : this._hsPlan(d);
+    var main = view === 'connections' ? this._hsConnections(d) : view === 'list' ? this._hsList(d) : this._hsPlan(d);
     return `<div class="tiles">${tiles.join('')}</div><div class="actions hstools"><div class="hssegs" role="group">${seg}</div>${search}</div>${chips}${this._message('hs')}
       <ha-card class="list hsmain">${main}${view === 'plan' ? this._hsLegend() : ''}</ha-card>${this._hsDialog()}`;
   },

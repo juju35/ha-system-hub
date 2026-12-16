@@ -994,7 +994,7 @@ export class SystemHubPanel extends HTMLElement {
       if (ev.target.dataset?.draft === 'au_dry' && this._in) delete this._in.au_dry;
       if (ev.target.dataset?.draft?.startsWith('au_')) this._render();
       // House: the search narrows the plan and the list; a device with no area put away at once
-      if (ev.target.dataset?.draft === 'hs_q') this._render();
+      if (ev.target.dataset?.draft === 'hs_q' || ev.target.dataset?.draft?.startsWith('hs_net_')) this._render();
       if (ev.target.dataset?.draft === 'hs_area') this._hsArea(ev.target);
     });
     this._attachFold();

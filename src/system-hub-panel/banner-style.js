@@ -100,7 +100,12 @@ export var SH_BANNER_STYLE = `
     .lobar { margin:0 0 8px; }
     /* House: the plan (floors under a roof, rooms, round marks), the list, the device picked beside */
     .hstools { flex-wrap:wrap; margin:0 0 8px; } .hstools .bsearch { flex:1; min-width:180px; }
-    .hssegs { display:inline-flex; padding:3px; border-radius:12px; background:color-mix(in srgb, var(--secondary-text-color) 12%, transparent); }
+    .hsbranch { margin-inline-start:calc(var(--level) * clamp(10px,2vw,24px)); border-inline-start:2px solid var(--divider-color); }
+    .hsbranch .item { flex-wrap:wrap; }
+    .hsbranch .who { flex:1 1 145px; min-width:0; }
+    .hsbranch .who .s { white-space:normal; overflow-wrap:anywhere; line-height:1.6; }
+    .hsbranch .pill { white-space:normal; }
+    .hssegs { display:inline-flex; flex-wrap:wrap; padding:3px; border-radius:12px; background:color-mix(in srgb, var(--secondary-text-color) 12%, transparent); }
     .hsseg { font:inherit; border:0; background:none; color:var(--secondary-text-color); padding:6px 16px; border-radius:9px; cursor:pointer; }
     .hsseg.on { background:var(--card-background-color); color:var(--primary-text-color); font-weight:500; box-shadow:0 1px 2px rgba(0,0,0,.12); }
     .hschips { flex-wrap:wrap; margin:0 0 12px; } .hschipf { font:inherit; font-size:13px; cursor:pointer; border:1px solid var(--divider-color); border-radius:16px; background:none; color:var(--primary-text-color); padding:5px 14px; }

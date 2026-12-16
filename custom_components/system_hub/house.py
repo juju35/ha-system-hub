@@ -32,6 +32,17 @@ from .orphans.references import (
     find_references,
 )
 from .registry_compat import all_devices, device_attr
+from .silent import device_signal
+from .silent.bluetooth import bluetooth_macs, scanner_sources
+
+_PROTOCOLS: Final = {
+    "zha": "Zigbee",
+    "deconz": "Zigbee",
+    "zwave_js": "Z-Wave",
+    "matter": "Matter",
+    "bluetooth": "Bluetooth",
+    "mqtt": "MQTT",
+}
 
 BATTERY_LOW: Final = 20
 # What a device is, from its entities: the first domain (and device class) found, in this order
@@ -141,6 +152,7 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
     devices = dr.async_get(hass)
     entities = er.async_get(hass)
     every = all_devices(devices)
+    scanners = scanner_sources(hass)
     parents = {d.via_device_id for d in every if d.via_device_id}
     ignored = _ignored(hass)
     found = []
@@ -185,9 +197,21 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
             areas = {e.area_id for e in enabled if e.area_id}
             area_id = areas.pop() if len(areas) == 1 else None
             inferred = area_id is not None
+        protocols = {_PROTOCOLS[domain] for domain in domains if domain in _PROTOCOLS}
+        if any(mac not in scanners for mac in bluetooth_macs(device)):
+            protocols.add("Bluetooth")
+        reports = [
+            getattr(state, "last_reported", state.last_updated)
+            for state in states
+            if state.state not in (STATE_UNAVAILABLE, "unknown") and not state.attributes.get("restored")
+        ]
         found.append(
             {
                 "id": device.id,
+                "protocols": sorted(protocols),
+                "signal": device_signal(hass, enabled, details=True),
+                "reported": max(reports).isoformat() if reports else None,
+                "down_since": max(s.last_changed for s in states).isoformat() if status == "unreachable" else None,
                 "name": device.name_by_user or device.name or device_attr(devices, device, "model") or device.id,
                 "area_id": area_id,
                 # Drawn in the area of all its entities, the device itself has none: Put away confirms it

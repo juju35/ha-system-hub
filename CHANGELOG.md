@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.5.0 - 2026-12-17
+
+### Features
+- Explore registered gateway dependencies in House. Filter by floor, area or protocol, inspect signal reports and spot devices that went offline together.
+
 ## 4.4.2 - 2026-12-16
 
 ### Fixes

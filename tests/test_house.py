@@ -113,6 +113,10 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     assert hall_devices["Hall bulb"]["status"] == "unreachable"
     assert hall_devices["Hall plug"]["status"] == "hub"
     assert hall_devices["Hall plug"]["kind"] == "plug"
+    assert hall_devices["Hall bulb"]["via"] == router.id
+    assert hall_devices["Hall bulb"]["down_since"]
+    assert hall_devices["Hall bulb"]["reported"] is None
+    assert hall_devices["Hall plug"]["protocols"] == ["Zigbee"]
     kitchen_devices = {d["name"]: d for d in result["floors"][1]["areas"][0]["devices"]}
     assert kitchen_devices["Leak sensor"]["status"] == "battery"
     assert kitchen_devices["Leak sensor"]["kind"] == "leak"
@@ -189,3 +193,25 @@ async def test_entity_down_dated_by_cleanup(hass: HomeAssistant) -> None:
     hub.runtime_data = SimpleNamespace(orphans=None)
     detail = await house.async_device(hass, device.id)
     assert detail["entity_list"][0]["since"] == hass.states.get(lamp.entity_id).last_changed.isoformat()
+
+
+async def test_house_signal_provenance(hass: HomeAssistant) -> None:
+    entry = MockConfigEntry(domain="mqtt")
+    entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={("mqtt", "sensor")})
+    sensor = er.async_get(hass).async_get_or_create(
+        "sensor", "mqtt", "quality", device_id=device.id, suggested_object_id="garden_lqi"
+    )
+    hass.states.async_set(sensor.entity_id, "32")
+    row = house.async_house(hass)["no_area"][0]
+    assert row["protocols"] == ["MQTT"]
+    assert row["signal"] == {
+        "source": sensor.entity_id,
+        "reported": row["reported"],
+        "kind": "lqi",
+        "value": 32,
+        "weak": True,
+    }
+    for value, attrs in [("nan", {}), ("32", {"restored": True}), ("unknown", {})]:
+        hass.states.async_set(sensor.entity_id, value, attrs)
+        assert house.async_house(hass)["no_area"][0]["signal"] is None

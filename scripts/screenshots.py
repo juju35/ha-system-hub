@@ -1804,6 +1804,8 @@ def mock_house():
             "integration": integration,
             "entities": entities,
             "via": via,
+            "protocols": ["Zigbee"] if integration == "zha" else [],
+            "down_since": "2026-11-10T08:54:00+01:00" if status == "unreachable" else None,
         }
 
     def area(area_id, name, icon, devices):
@@ -1813,6 +1815,7 @@ def mock_house():
 
     coordinator = dev("Zigbee coordinator", "device", "hub", integration="zha", entities=1)
     plug = dev("Hallway plug", "plug", "hub", via=coordinator["id"])
+    plug["signal"] = {"kind": "lqi", "value": 162, "weak": False, "source": "sensor.hallway_lqi", "reported": NOW}
     up = [
         area(
             "bedroom",
@@ -2687,7 +2690,7 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
     if (view && tab === "settings") el._setView = view;
     // The House tab: the plan with the hallway plug picked, or the list
     if (tab === "house") {
-        el._hsView = view === "list" ? "list" : "plan";
+        el._hsView = ["list", "connections"].includes(view) ? view : "plan";
         if (view === "device") el._hsPick = state.house_device.id;
     }
     // The Cleanup tab on its broken references
@@ -2844,7 +2847,9 @@ SHOTS = [
     {"file": "panel-house-device", "theme": "light", "tab": "house", "view": "device"},
     {"file": "panel-house-device-dark", "theme": "dark", "tab": "house", "view": "device"},
     {"file": "panel-house-list", "theme": "light", "tab": "house", "view": "list"},
+    {"file": "panel-house-connections", "theme": "light", "tab": "house", "view": "connections"},
     {"file": "panel-house-list-dark", "theme": "dark", "tab": "house", "view": "list"},
+    {"file": "panel-house-connections-dark", "theme": "dark", "tab": "house", "view": "connections"},
     {"file": "panel-orphans-confirm", "theme": "light", "tab": "orphans", "orphans_confirm": True},
     {"file": "panel-orphans-confirm-dark", "theme": "dark", "tab": "orphans", "orphans_confirm": True},
     # The illustrated header of each tab, animated (one GIF per scene), and the Status tab's three states (and the Updates tab installing): some

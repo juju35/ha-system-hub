@@ -3325,3 +3325,36 @@ test('Status uses the latest backup sensors after leaving Backups', async () => 
   assert.equal(p._bkSummary().tone, 'good');
   assert.equal(p._bkSummary().lastOk, now);
 });
+
+test('house connections keep remote parents and compare the whole gateway, including when filtered', () => {
+  const p = panel({ loaded: true, house: true, modules: [] }, 'house');
+  const hub = { id: 'hub', name: 'Gateway <A>', kind: 'device', status: 'hub' };
+  const peers = Array.from({ length: 7 }, (_, i) => ({
+    id: 'd' + i, name: 'Outlet ' + i, via: 'hub', status: 'unreachable', protocols: ['Zigbee'], down_since: new Date(1700000000000 + i * 1000).toISOString(),
+  }));
+  const area = { id: 'hall', name: 'Hall', devices: peers };
+  const d = { floors: [{ id: 'up', name: 'Upstairs', areas: [area] }], loose: [], no_area: [hub], counts: {} };
+  p._in = { hs: { at: Date.now(), data: d } };
+  p._hsView = 'connections';
+  Object.assign(p._draft, { hs_net_floor: 'up', hs_net_room: 'hall', hs_net_protocol: 'Zigbee', hs_q: 'Outlet 0' });
+  let html = p._content();
+  assert.match(html, /Gateway &#60;A&#62;[\s\S]*Unreachable 7\/7 · Possible shared outage[\s\S]*Outlet 0/);
+  assert.doesNotMatch(html, /Outlet 1|Gateway <A>/);
+  for (const peer of peers.slice(1)) peer.status = 'ok';
+  peers[0].status = 'ok';
+  peers[0].signal = { kind: 'rssi', value: -86, weak: true, source: 'sensor.rx', reported: new Date().toISOString() };
+  peers[1].status = 'unreachable';
+  html = p._content();
+  assert.match(html, /Unreachable 1\/7/);
+  assert.match(html, /RSSI -86 dBm[\s\S]*sensor.rx/);
+  assert.doesNotMatch(html, /Possible shared outage/);
+  peers[2].status = 'unreachable';
+  peers[2].down_since = new Date(1700000150000).toISOString();
+  assert.doesNotMatch(p._content(), /Possible shared outage/);
+  p._draft.hs_net_protocol = 'Matter';
+  assert.match(p._content(), /No device found/);
+  p._draft = {};
+  hub.via = peers[0].id;
+  peers[1].via = 'missing';
+  assert.equal((p._content().match(/class="hsbranch"/g) || []).length, 8);
+});
