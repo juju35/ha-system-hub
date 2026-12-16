@@ -294,6 +294,7 @@ async def test_options_flow_add_and_remove(hass: HomeAssistant, plug: list[str])
         "report",
         "watchdog",
         "watchdog_add_power_cycle",
+        "watchdog_edit_power_cycle",
         "watchdog_remove_power_cycle",
     ]
     result = await hass.config_entries.options.async_configure(
@@ -340,3 +341,80 @@ async def test_power_cycles_in_the_panel(hass: HomeAssistant, plug: list[str], h
     assert cycle["off_time"] == 20
     assert cycle["unavailable"] is True
     assert cycle["count"] == 0
+
+
+def _peer(hass, entry, name):
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={("box", name)}, name=name
+    )
+    sensor = er.async_get(hass).async_get_or_create("sensor", "box", name, config_entry=entry, device_id=device.id)
+    hass.states.async_set(sensor.entity_id, STATE_UNAVAILABLE)
+    return device.id
+
+
+def _rule(target, minimum):
+    return {"device_id": target, "switch": PLUG, "delay": 10, "off_time": 20, "min_devices": minimum}
+
+
+async def test_gateway_threshold(hass, freezer, plug):
+    target = _device(hass, [STATE_UNAVAILABLE] * 2)
+    box = hass.config_entries.async_entries("box")[0]
+    other = MockConfigEntry(domain="box")
+    other.add_to_hass(hass)
+    _peer(hass, other, "unrelated")
+    peers = [_peer(hass, box, str(i)) for i in range(2, 4)]
+    entry = await _setup(hass, target, **{CONF_POWER_CYCLES: [_rule(target, 4)]})
+    freezer.tick(timedelta(minutes=10))
+    await _check(hass)
+    assert not plug
+    peers.extend(_peer(hass, box, str(i)) for i in range(4, 8))
+    freezer.tick(timedelta(minutes=9))
+    await _check(hass)
+    assert not plug
+    freezer.tick(timedelta(minutes=1))
+    await _check(hass)
+    assert plug == ["turn_off", "turn_on"]
+    for peer in peers:
+        _set_device(hass, peer, STATE_OFF)
+    await _check(hass)
+    row = entry.runtime_data.watchdog.history[0]
+    assert (row["recovered"], row["affected"]) == (6, 7)
+
+
+async def test_recovery_during_save(hass, freezer, plug):
+    target = _device(hass, [STATE_UNAVAILABLE])
+    peer = _peer(hass, hass.config_entries.async_entries("box")[0], "peer")
+    entry = await _setup(hass, target, **{CONF_POWER_CYCLES: [_rule(target, 2)]})
+    watchdog = entry.runtime_data.watchdog
+    freezer.tick(timedelta(minutes=10))
+    with patch.object(type(watchdog), "_async_save_now", side_effect=lambda: _set_device(hass, peer, STATE_ON)) as save:
+        await _check(hass)
+        assert save.await_count == 2
+    assert not plug and not watchdog.powered_off and not watchdog.history
+    assert watchdog.cycle_attempts[target].count == 0
+
+
+async def test_edit_only_selected_rule(hass, plug):
+    target = _device(hass, [STATE_ON])
+    peer = _peer(hass, hass.config_entries.async_entries("box")[0], "peer")
+    untouched = _rule(peer, 2)
+    entry = await _setup(hass, target, **{CONF_POWER_CYCLES: [untouched, _rule(target, 1)]})
+    options = hass.config_entries.options
+    flow = await options.async_init(entry.entry_id, context={"source": "system_hub_panel"})
+    key = flow["flow_id"]
+    await options.async_configure(key, {"next_step_id": "watchdog_edit_power_cycle"})
+    await options.async_configure(key, {"device_id": target})
+    edited = _rule(target, 4)
+    result = await options.async_configure(key, edited.copy())
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.options["watchdog"][CONF_POWER_CYCLES] == [untouched, edited]
+
+
+async def test_shared_plug_once_per_check(hass, freezer, plug):
+    target = _device(hass, [STATE_UNAVAILABLE])
+    peer = _peer(hass, hass.config_entries.async_entries("box")[0], "peer")
+    await _setup(hass, target, **{CONF_POWER_CYCLES: [_rule(target, 2), _rule(peer, 1)]})
+    freezer.tick(timedelta(minutes=10))
+    await _check(hass)
+    assert plug == ["turn_off", "turn_on"]

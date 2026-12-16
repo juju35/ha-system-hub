@@ -84,6 +84,7 @@
           "logs": "Dnevniki",
           "watchdog": "Stražar",
           "watchdog_add_power_cycle": "Stražar: Dodaj ponovni zagon prek vtičnice",
+          "watchdog_edit_power_cycle": "Uredi · Ponovni zagoni prek vtičnice",
           "watchdog_remove_power_cycle": "Stražar: Odstrani ponovne zagone prek vtičnice",
           "marketplace": "Posodobitve",
           "backups": "Varnostne kopije",
@@ -228,13 +229,21 @@
           "device_id": "Naprava",
           "switch": "Pametna vtičnica",
           "delay": "Nedosegljiva",
+          "min_devices": "Najmanjše število nedosegljivih naprav",
           "off_time": "Izklopljena za"
         },
         "data_description": {
           "device_id": "Naprava za ponovni zagon: vse njene omogočene entitete morajo biti nedosegljive.",
           "switch": "Stikalo, ki jo napaja. Izklopi se le, če je vklopljeno: izklopljena ali nedosegljiva vtičnica ostane nedotaknjena.",
           "delay": "Minute, ko morajo biti vse entitete naprave nedosegljive, preden se njena vtičnica izklopi. Čakanje med dvema ponovnima zagonoma se vsakič podvoji.",
+          "min_devices": "1 spremlja le to napravo. Višja vrednost zahteva, da je več naprav istega vnosa integracije, vključno z izbrano, nedosegljivih ves čas čakanja.",
           "off_time": "Sekunde, ko vtičnica ostane izklopljena, preden se znova vklopi."
+        }
+      },
+      "watchdog_edit_power_cycle": {
+        "title": "Uredi · Ponovni zagoni prek vtičnice",
+        "data": {
+          "device_id": "Ponovni zagoni prek vtičnice"
         }
       },
       "watchdog_remove_power_cycle": {
@@ -2816,6 +2825,8 @@
         "backup_failed": "Zadnja varnostna kopija ni uspela",
         "processes": "Procesi",
         "power_cycles": "Ponovni zagoni prek vtičnice",
+        "pc_threshold": "Najmanjše število nedosegljivih naprav",
+        "pc_observed": "Dosegljive ob naslednjem preverjanju",
         "pc_line": "nedosegljiva {delay} min · izklopljena {off} s",
         "pc_count": "ponovni zagoni: {n}/{max}",
         "pc_available": "Dosegljiva",

@@ -423,6 +423,8 @@ def _power_cycles(hass: HomeAssistant, watchdog: Any) -> list[dict[str, Any]]:
                 "switch_state": plug.state if plug else None,
                 "delay": int(cycle.delay.total_seconds() // 60),
                 "off_time": int(cycle.off_time.total_seconds()),
+                "min_devices": cycle.min_devices,
+                "affected": len(watchdog.cycle_outage(cycle)),
                 "unavailable": cycle.device_id in unavailable,
                 "count": attempts.count if attempts else 0,
                 "gave_up": attempts.gave_up if attempts else False,

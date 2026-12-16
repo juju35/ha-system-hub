@@ -84,6 +84,7 @@
           "logs": "Logfiler",
           "watchdog": "Vagtpost",
           "watchdog_add_power_cycle": "Vagtpost: Tilføj genstart via stik",
+          "watchdog_edit_power_cycle": "Rediger · Genstarter via stik",
           "watchdog_remove_power_cycle": "Vagtpost: Fjern genstarter via stik",
           "marketplace": "Opdateringer",
           "backups": "Sikkerhedskopier",
@@ -228,13 +229,21 @@
           "device_id": "Enhed",
           "switch": "Smart stik",
           "delay": "Utilgængelig i",
+          "min_devices": "Mindste antal utilgængelige enheder",
           "off_time": "Slukket i"
         },
         "data_description": {
           "device_id": "Enheden, der skal genstartes: alle dens aktiverede entiteter skal være utilgængelige.",
           "switch": "Kontakten, der forsyner den. Slukkes kun, når den er tændt: et stik, der er slukket eller utilgængeligt, røres ikke.",
           "delay": "Minutter, alle enhedens entiteter skal have været utilgængelige, før dens stik slukkes. Ventetiden mellem to genstarter fordobles hver gang.",
+          "min_devices": "1 overvåger kun denne enhed. Ved højere værdier skal flere enheder fra samme integrationspost, inklusive den valgte, være utilgængelige i hele ventetiden.",
           "off_time": "Sekunder, stikket forbliver slukket, før det tændes igen."
+        }
+      },
+      "watchdog_edit_power_cycle": {
+        "title": "Rediger · Genstarter via stik",
+        "data": {
+          "device_id": "Genstarter via stik"
         }
       },
       "watchdog_remove_power_cycle": {
@@ -2816,6 +2825,8 @@
         "backup_failed": "Seneste backup mislykkedes",
         "processes": "Processer",
         "power_cycles": "Genstarter via stik",
+        "pc_threshold": "Mindste antal utilgængelige enheder",
+        "pc_observed": "Tilgængelige ved næste kontrol",
         "pc_line": "utilgængelig {delay} min · slukket {off} s",
         "pc_count": "genstarter: {n}/{max}",
         "pc_available": "Tilgængelig",

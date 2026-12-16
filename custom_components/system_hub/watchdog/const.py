@@ -20,6 +20,7 @@ PAUSE_DOMAINS: Final = ["input_boolean", "switch", "binary_sensor", "schedule"]
 # Devices powered by a smart plug: switched off then on again when all their entities stay unavailable.
 # A list of {"device_id", "switch", "delay" (minutes), "off_time" (seconds)}.
 CONF_POWER_CYCLES: Final = "power_cycles"
+CONF_MIN_DEVICES: Final = "min_devices"
 CONF_DEVICE: Final = "device_id"
 CONF_SWITCH: Final = "switch"
 CONF_DELAY: Final = "delay"

@@ -674,6 +674,19 @@
         "selector": {
           "number": {
             "min": 1.0,
+            "max": 1000.0,
+            "step": 1.0,
+            "mode": "box"
+          }
+        },
+        "name": "min_devices",
+        "required": true,
+        "default": 1
+      },
+      {
+        "selector": {
+          "number": {
+            "min": 1.0,
             "max": 300.0,
             "step": 1.0,
             "mode": "box",

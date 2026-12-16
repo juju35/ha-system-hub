@@ -84,6 +84,7 @@
           "logs": "Registros",
           "watchdog": "Centinela",
           "watchdog_add_power_cycle": "Centinela: Añadir un reinicio por enchufe",
+          "watchdog_edit_power_cycle": "Editar · Reinicios por enchufe",
           "watchdog_remove_power_cycle": "Centinela: Quitar reinicios por enchufe",
           "marketplace": "Actualizaciones",
           "backups": "Copias de seguridad",
@@ -228,13 +229,21 @@
           "device_id": "Dispositivo",
           "switch": "Enchufe inteligente",
           "delay": "No disponible durante",
+          "min_devices": "Mínimo de dispositivos no disponibles",
           "off_time": "Apagado durante"
         },
         "data_description": {
           "device_id": "El dispositivo que reiniciar: todas sus entidades activas deben estar no disponibles.",
           "switch": "El interruptor que lo alimenta. Solo se apaga si está encendido: un enchufe apagado o no disponible no se toca.",
           "delay": "Minutos que todas las entidades del dispositivo deben estar no disponibles antes de apagar su enchufe. La espera entre dos reinicios se duplica cada vez.",
+          "min_devices": "1 supervisa solo este dispositivo. Un valor mayor exige que varios dispositivos de la misma entrada de integración, incluido el elegido, permanezcan sin conexión durante todo el plazo.",
           "off_time": "Segundos que el enchufe permanece apagado antes de volver a encenderse."
+        }
+      },
+      "watchdog_edit_power_cycle": {
+        "title": "Editar · Reinicios por enchufe",
+        "data": {
+          "device_id": "Reinicios por enchufe"
         }
       },
       "watchdog_remove_power_cycle": {
@@ -2816,6 +2825,8 @@
         "backup_failed": "Falló la última copia de seguridad",
         "processes": "Procesos",
         "power_cycles": "Reinicios por enchufe",
+        "pc_threshold": "Mínimo de dispositivos no disponibles",
+        "pc_observed": "Disponibles en la siguiente comprobación",
         "pc_line": "no disponible {delay} min · apagado {off} s",
         "pc_count": "reinicios: {n}/{max}",
         "pc_available": "Disponible",

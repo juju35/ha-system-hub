@@ -84,6 +84,7 @@
           "logs": "Journaux",
           "watchdog": "Sentinelle",
           "watchdog_add_power_cycle": "Sentinelle : Ajouter un redémarrage par prise",
+          "watchdog_edit_power_cycle": "Modifier un redémarrage par prise",
           "watchdog_remove_power_cycle": "Sentinelle : Retirer des redémarrages par prise",
           "marketplace": "Mises à jour",
           "backups": "Sauvegardes",
@@ -228,13 +229,21 @@
           "device_id": "Appareil",
           "switch": "Prise connectée",
           "delay": "Indisponible depuis",
+          "min_devices": "Minimum d’appareils indisponibles",
           "off_time": "Éteinte pendant"
         },
         "data_description": {
           "device_id": "L'appareil à redémarrer : toutes ses entités actives doivent être indisponibles.",
           "switch": "Le switch qui l'alimente. Éteint seulement s'il est allumé : une prise éteinte ou indisponible n'est pas touchée.",
           "delay": "Minutes pendant lesquelles toutes les entités de l'appareil doivent être indisponibles avant d'éteindre sa prise. Le délai entre deux redémarrages double à chaque fois.",
+          "min_devices": "1 surveille cet appareil seul. Au-delà, plusieurs appareils de la même entrée d’intégration doivent rester indisponibles pendant tout le délai. L’appareil choisi est inclus dans le seuil.",
           "off_time": "Secondes pendant lesquelles la prise reste éteinte avant d'être rallumée."
+        }
+      },
+      "watchdog_edit_power_cycle": {
+        "title": "Modifier un redémarrage par prise",
+        "data": {
+          "device_id": "Redémarrages par prise"
         }
       },
       "watchdog_remove_power_cycle": {
@@ -2816,6 +2825,8 @@
         "backup_failed": "Dernière sauvegarde en échec",
         "processes": "Processus",
         "power_cycles": "Redémarrages par prise",
+        "pc_threshold": "Minimum d’appareils indisponibles",
+        "pc_observed": "Disponibles au contrôle suivant",
         "pc_line": "indisponible depuis {delay} min · éteinte {off} s",
         "pc_count": "redémarrages : {n}/{max}",
         "pc_available": "Disponible",

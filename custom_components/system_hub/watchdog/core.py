@@ -98,6 +98,7 @@ class PowerCycle:
     delay: timedelta
     # How long the plug stays off.
     off_time: timedelta
+    min_devices: int = 1
 
 
 @dataclass(frozen=True)
@@ -665,15 +666,76 @@ class IntegrationWatchdog:
     # Power cycles
 
     @callback
-    def _device_states(self, cycle: PowerCycle) -> list[State]:
+    def _device_states(self, cycle: PowerCycle, device_id: str | None = None) -> list[State]:
         """States of the device's enabled entities, its plug left out (it may be on the device it powers)."""
         states = []
-        for entity in er.async_entries_for_device(er.async_get(self.hass), cycle.device_id):
+        for entity in er.async_entries_for_device(er.async_get(self.hass), device_id or cycle.device_id):
             if entity.disabled or entity.entity_id == cycle.switch:
                 continue
             if (state := self.hass.states.get(entity.entity_id)) is not None:
                 states.append(state)
         return states
+
+    @callback
+    def cycle_outage(self, cycle: PowerCycle) -> list[str]:
+        """Count distinct devices down for the full delay, scoped to the selected device's config entry."""
+        registry = dr.async_get(self.hass)
+        target = registry.async_get(cycle.device_id)
+        if target is None or target.disabled:
+            return []
+        candidates = [target]
+        if cycle.min_devices > 1:
+            entry_id = _device_entry_id(target)
+            entry = self.hass.config_entries.async_get_entry(entry_id) if entry_id else None
+            if entry is None or entry.disabled_by is not None:
+                return []
+            candidates = dr.async_entries_for_config_entry(registry, entry_id)
+        plug = er.async_get(self.hass).async_get(cycle.switch)
+        cutoff = dt_util.utcnow() - cycle.delay
+        affected = []
+        for device in candidates:
+            if device.disabled or (plug and plug.device_id == device.id):
+                continue
+            states = self._device_states(cycle, device.id)
+            if states and all(
+                s.state == STATE_UNAVAILABLE and s.last_changed <= cutoff and not s.attributes.get("restored")
+                for s in states
+            ):
+                affected.append(device.id)
+        return affected
+
+    def _ready_to_cycle(self, cycle: PowerCycle, affected: list[str]) -> bool:
+        return (
+            self.hass.state is CoreState.running
+            and not self._stopped
+            and not self.paused
+            and not maintenance.active(self.hass)
+            and self.hass.states.is_state(cycle.switch, STATE_ON)
+            and cycle.device_id in affected
+            and len(affected) >= cycle.min_devices >= 1
+        )
+
+    def _observe_cycles(self) -> None:
+        """Measure availability at the next check independently from switch service success."""
+        for row in self.history:
+            pending = row.pop("observe_devices", None)
+            if not isinstance(pending, list):
+                continue
+            cycle = next(
+                (c for c in self.power_cycles if c.device_id == row.get("device_id") and c.switch == row.get("switch")),
+                None,
+            )
+            if cycle:
+                row["recovered"] = sum(
+                    any(
+                        s.state not in (STATE_UNAVAILABLE, "unknown") and not s.attributes.get("restored")
+                        for s in self._device_states(cycle, d)
+                    )
+                    for d in pending
+                    if isinstance(d, str)
+                )
+                row["observed_at"] = dt_util.utcnow().isoformat()
+            self._save()
 
     @callback
     def async_find_unavailable_devices(self) -> list[tuple[PowerCycle, UnavailableDevice]]:
@@ -715,6 +777,7 @@ class IntegrationWatchdog:
 
     async def _async_power_cycles(self) -> None:
         """Power cycle the devices due, and start over for those available again."""
+        self._observe_cycles()
         configured = {cycle.device_id: cycle for cycle in self.power_cycles}
         unavailable = self.async_find_unavailable_devices()
         current = {cycle.device_id for cycle, _ in unavailable}
@@ -735,15 +798,18 @@ class IntegrationWatchdog:
                 attempts.recovered_at = now
             if attempts.count == 0 or now - attempts.recovered_at >= self._cycle_delay(attempts, cycle):
                 self._forget_device(device_id)
+        used_switches: set[str] = set()
         for cycle, item in unavailable:
+            if cycle.switch in used_switches:
+                continue
             if self.hass.state is not CoreState.running or self._stopped:
                 break
             try:
-                await self._async_handle_device(cycle, item)
+                await self._async_handle_device(cycle, item, used_switches)
             except Exception:  # noqa: BLE001 - one device must not stop the others
                 _LOGGER.exception("Power cycling %s (%s) failed", item.title, cycle.switch)
 
-    async def _async_handle_device(self, cycle: PowerCycle, item: UnavailableDevice) -> None:
+    async def _async_handle_device(self, cycle: PowerCycle, item: UnavailableDevice, used_switches: set[str]) -> None:
         now = dt_util.utcnow()
         if self.started_at is None or now - item.since < cycle.delay or now - self.started_at < self.grace_period:
             return
@@ -753,6 +819,8 @@ class IntegrationWatchdog:
         # Off (on purpose: the device is unavailable because it isn't powered) or unavailable: left alone.
         if not self.hass.states.is_state(cycle.switch, STATE_ON):
             _LOGGER.debug("%s not power cycled: %s is not on", item.title, cycle.switch)
+            return
+        if not self._ready_to_cycle(cycle, self.cycle_outage(cycle)):
             return
         attempts = self.cycle_attempts.setdefault(cycle.device_id, Attempts())
         if attempts.last is not None and now - attempts.last < self._cycle_delay(attempts, cycle):
@@ -777,17 +845,23 @@ class IntegrationWatchdog:
                 )
             return
         attempts.gave_up = False
-        _LOGGER.warning(
-            "Power cycling %s with %s: all its entities are unavailable since %s",
-            item.title,
-            cycle.switch,
-            item.since.isoformat(),
-        )
-        success = await self._async_power_cycle(cycle)
+        affected: list[str] = []
+        success = await self._async_power_cycle(cycle, affected)
+        if success is None:
+            return
+        used_switches.add(cycle.switch)
         attempts.count += 1
         attempts.last = dt_util.utcnow()
         kind = "power_cycled" if success else "power_cycle_failed"
-        self._record(kind, item, attempts.count, attempts.last, **self._cycle_extra(cycle, switch_name))
+        self._record(
+            kind,
+            item,
+            attempts.count,
+            attempts.last,
+            affected=len(affected),
+            observe_devices=affected,
+            **self._cycle_extra(cycle, switch_name),
+        )
         self.hass.bus.async_fire(
             EVENT_POWER_CYCLED,
             {
@@ -837,11 +911,25 @@ class IntegrationWatchdog:
             _LOGGER.exception("Could not save the plugs switched off")
             self._save()
 
-    async def _async_power_cycle(self, cycle: PowerCycle) -> bool:
+    async def _async_power_cycle(self, cycle: PowerCycle, affected: list[str] | None = None) -> bool | None:
         """Switch the plug off, wait, switch it on again (always, even when switching off failed or on a cancel)."""
         # Written at once: a plug left off by a restart during the power cycle is switched on at the next start.
         self.powered_off.add(cycle.switch)
         await self._async_save_now()
+        # Persistence yields control. A device may have recovered, or the owner turned off the plug.
+        current = self.cycle_outage(cycle)
+        if not self._ready_to_cycle(cycle, current):
+            self.powered_off.discard(cycle.switch)
+            await self._async_save_now()
+            return None
+        if affected is not None:
+            affected.extend(current)
+        _LOGGER.warning(
+            "Power cycling %s via %s after %d device(s) remained unavailable",
+            cycle.device_id,
+            cycle.switch,
+            len(current),
+        )
         success = False
         try:
             if await self._async_switch(SERVICE_TURN_OFF, cycle.switch):

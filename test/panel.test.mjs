@@ -351,16 +351,17 @@ test('watchdog tab: the power cycles, and the rooms of the batteries with their 
       watchdog: {
         max_reloads: 3,
         unavailable: [],
-        history: [],
+        history: [{ kind: 'power_cycled', title: 'Hub', domain: 'box', at: new Date().toISOString(), affected: 7, recovered: 6 }],
         power_cycles: [
-          { device_id: 'd1', device_name: 'Hub', area: 'Hall', switch: 'switch.p', switch_name: 'Hub plug', switch_state: 'off', delay: 20, off_time: 10, unavailable: true, count: 1 },
+          { device_id: 'd1', device_name: 'Hub', min_devices: 4, affected: 7, area: 'Hall', switch: 'switch.p', switch_name: 'Hub plug', switch_state: 'off', delay: 20, off_time: 10, unavailable: true, count: 1 },
         ],
       },
     },
     'watchdog',
   )._content();
   assert.match(html, /Power cycles/);
-  assert.match(html, /Hub plug · unavailable for 20 min · off for 10 s · power cycles: 1\/3/);
+  assert.match(html, /Available at next check 6\/7/);
+  assert.match(html, /Hub plug · Unavailable 7 · Minimum unavailable devices 4 · unavailable for 20 min · off for 10 s · power cycles: 1\/3/);
   assert.match(html, /Plug off: left alone/);
   assert.match(html, /href="\/config\/devices\/device\/d1"/);
   const p = panel({ loaded: true, modules: ['batteries'], tabs: ['batteries'], batteries: { batteries: [] } }, 'batteries');

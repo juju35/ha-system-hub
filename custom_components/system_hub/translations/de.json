@@ -84,6 +84,7 @@
           "logs": "Protokolle",
           "watchdog": "Wächter",
           "watchdog_add_power_cycle": "Wächter: Neustart per Steckdose hinzufügen",
+          "watchdog_edit_power_cycle": "Bearbeiten · Neustarts per Steckdose",
           "watchdog_remove_power_cycle": "Wächter: Neustarts per Steckdose entfernen",
           "marketplace": "Updates",
           "backups": "Backups",
@@ -228,13 +229,21 @@
           "device_id": "Gerät",
           "switch": "Smarte Steckdose",
           "delay": "Nicht verfügbar seit",
+          "min_devices": "Mindestzahl nicht verfügbarer Geräte",
           "off_time": "Aus für"
         },
         "data_description": {
           "device_id": "Das neu zu startende Gerät: alle seine aktivierten Entitäten müssen nicht verfügbar sein.",
           "switch": "Der Schalter, der es versorgt. Nur ausgeschaltet, wenn er an ist: eine ausgeschaltete oder nicht verfügbare Steckdose bleibt unberührt.",
           "delay": "Minuten, die alle Entitäten des Geräts nicht verfügbar sein müssen, bevor seine Steckdose ausgeschaltet wird. Die Wartezeit zwischen zwei Neustarts verdoppelt sich jedes Mal.",
+          "min_devices": "1 überwacht nur dieses Gerät. Bei höheren Werten müssen mehrere Geräte desselben Integrationseintrags einschließlich des ausgewählten Geräts während der gesamten Wartezeit ausfallen.",
           "off_time": "Sekunden, die die Steckdose aus bleibt, bevor sie wieder eingeschaltet wird."
+        }
+      },
+      "watchdog_edit_power_cycle": {
+        "title": "Bearbeiten · Neustarts per Steckdose",
+        "data": {
+          "device_id": "Neustarts per Steckdose"
         }
       },
       "watchdog_remove_power_cycle": {
@@ -2816,6 +2825,8 @@
         "backup_failed": "Letzte Sicherung fehlgeschlagen",
         "processes": "Prozesse",
         "power_cycles": "Neustarts per Steckdose",
+        "pc_threshold": "Mindestzahl nicht verfügbarer Geräte",
+        "pc_observed": "Bei der nächsten Prüfung verfügbar",
         "pc_line": "{delay} min nicht verfügbar · {off} s aus",
         "pc_count": "Neustarts: {n}/{max}",
         "pc_available": "Verfügbar",

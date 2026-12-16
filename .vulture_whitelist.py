@@ -21,7 +21,7 @@ _.async_step_batteries_types  # unused method (custom_components/system_hub/conf
 _.async_step_batteries_import  # unused method (custom_components/system_hub/config_flow.py:282)
 _.async_step_containers  # unused method (custom_components/system_hub/config_flow.py:170)
 _.async_step_watchdog  # unused method (custom_components/system_hub/config_flow.py:186)
-_.async_step_watchdog_add_power_cycle  # unused method (custom_components/system_hub/config_flow.py:198)
+_.async_step_watchdog_edit_power_cycle  # dispatched by the options menu
 _.async_step_watchdog_remove_power_cycle  # unused method (custom_components/system_hub/config_flow.py:216)
 _.async_step_marketplace  # unused method (custom_components/system_hub/config_flow.py:245)
 _.async_step_batteries  # unused method (custom_components/system_hub/config_flow.py:254)

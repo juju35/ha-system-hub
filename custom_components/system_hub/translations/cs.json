@@ -84,6 +84,7 @@
           "logs": "Protokoly",
           "watchdog": "Strážce",
           "watchdog_add_power_cycle": "Strážce: Přidat restart přes zásuvku",
+          "watchdog_edit_power_cycle": "Upravit · Restarty přes zásuvku",
           "watchdog_remove_power_cycle": "Strážce: Odebrat restarty přes zásuvku",
           "marketplace": "Aktualizace",
           "backups": "Zálohy",
@@ -228,13 +229,21 @@
           "device_id": "Zařízení",
           "switch": "Chytrá zásuvka",
           "delay": "Nedostupné po dobu",
+          "min_devices": "Minimum nedostupných zařízení",
           "off_time": "Vypnutá na"
         },
         "data_description": {
           "device_id": "Zařízení k restartu: všechny jeho povolené entity musí být nedostupné.",
           "switch": "Spínač, který ho napájí. Vypne se, jen když je zapnutý: vypnutá nebo nedostupná zásuvka zůstane nedotčená.",
           "delay": "Minuty, po které musí být všechny entity zařízení nedostupné, než se jeho zásuvka vypne. Čekání mezi dvěma restarty se pokaždé zdvojnásobí.",
+          "min_devices": "1 sleduje pouze toto zařízení. Vyšší hodnota vyžaduje, aby několik zařízení stejného záznamu integrace včetně vybraného bylo nedostupných po celou dobu čekání.",
           "off_time": "Sekundy, po které zásuvka zůstane vypnutá, než se znovu zapne."
+        }
+      },
+      "watchdog_edit_power_cycle": {
+        "title": "Upravit · Restarty přes zásuvku",
+        "data": {
+          "device_id": "Restarty přes zásuvku"
         }
       },
       "watchdog_remove_power_cycle": {
@@ -2816,6 +2825,8 @@
         "backup_failed": "Poslední záloha selhala",
         "processes": "Procesy",
         "power_cycles": "Restarty přes zásuvku",
+        "pc_threshold": "Minimum nedostupných zařízení",
+        "pc_observed": "Dostupná při další kontrole",
         "pc_line": "nedostupné {delay} min · vypnutá {off} s",
         "pc_count": "restarty: {n}/{max}",
         "pc_available": "Dostupné",

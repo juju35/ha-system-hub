@@ -25,6 +25,7 @@ from .const import (
     CONF_IGNORED,
     CONF_IGNORED_ENTRIES,
     CONF_MAX_RELOADS,
+    CONF_MIN_DEVICES,
     CONF_NOTIFY,
     CONF_OFF_TIME,
     CONF_PAUSE_ENTITY,
@@ -142,6 +143,7 @@ def power_cycles(items: Any) -> list[PowerCycle]:
                     str(item[CONF_SWITCH]),
                     timedelta(minutes=int(item.get(CONF_DELAY, DEFAULT_CYCLE_DELAY))),
                     timedelta(seconds=int(item.get(CONF_OFF_TIME, DEFAULT_OFF_TIME))),
+                    int(item.get(CONF_MIN_DEVICES, 1)),
                 )
             )
         except (KeyError, TypeError, ValueError, AttributeError):
