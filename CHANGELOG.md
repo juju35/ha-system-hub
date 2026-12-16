@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.4.2 - 2026-12-16
+
+### Fixes
+- Purge skips protected and hidden subfolders when counting, previewing and removing old files.
+- Git Sync leaves identical user-owned YAML files unmanaged and honours fast-forward pulls even when Git defaults to rebase.
+- Sentinel keeps interrupted power cycles pending while a plug has an unknown state.
+- Cleanup preserves blueprints with unreadable references and labels used by Batteries, recognises encoded local resources and identifies loaded YAML platforms in orphan scans.
+- Marketplace skips updates already in progress when processing the queue or retrying.
+- Native backup reports respect the configured age limit. Status picks up new backups after leaving the Backups tab.
+- Late panel responses can no longer replace newer state.
+
 ## 4.4.1 - 2026-12-16
 
 ### Fixes

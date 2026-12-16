@@ -6,6 +6,7 @@ import asyncio
 import logging
 from collections.abc import Callable
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any, Final
 
 from homeassistant.core import HomeAssistant, callback
@@ -98,7 +99,7 @@ class FilePurger:
             path, refused = resolve(config_dir, directory)
             item: dict[str, Any] = {"directory": directory, "path": str(path), "refused": refused}
             if refused is None:
-                item |= purge(path, self.max_age, dry_run)
+                item |= purge(path, self.max_age, dry_run, root=Path(config_dir).resolve())
             results.append(item)
         return results
 

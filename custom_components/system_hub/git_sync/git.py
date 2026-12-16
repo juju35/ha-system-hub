@@ -493,7 +493,7 @@ class GitRepo:
 
     async def pull_ff_only(self) -> None:
         """Fast-forward to the upstream; git refuses when it would overwrite a local change."""
-        await self.run("pull", "--ff-only", "--quiet", "--no-tags")
+        await self.run("pull", "--no-rebase", "--ff-only", "--quiet", "--no-tags")
 
     async def pull_rebase(self) -> None:
         """Rebase the local commits on the upstream; on a conflict, abort and raise RebaseConflictError."""

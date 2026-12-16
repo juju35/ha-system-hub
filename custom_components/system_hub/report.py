@@ -91,13 +91,13 @@ def _updates(hass: HomeAssistant, _data: Any) -> Line | None:
 
 
 def _backups(hass: HomeAssistant, _data: Any) -> Line | None:
-    options = getattr(_data, "backup_options", None)
+    options = getattr(_data, "backup_options", None) or {}
+    limit = options.get("max_age", BACKUP_DAYS)
     if selected := selected_backup(hass, options):
         when = dt_util.parse_datetime(selected["last"]) if selected["last"] else None
         if not when:
             return ("bad", "backups_none", {})
         age = (dt_util.utcnow() - when).total_seconds() / 86400
-        limit = options.get("max_age", BACKUP_DAYS)
         level = "bad" if selected["failed"] or age > max(limit, BACKUP_BAD_DAYS) else "warn" if age > limit else "good"
         name = "Proxmox VE" if selected["entity"] == selected["vm"] else "Home Assistant"
         return (level, "backups", {"when": f"{dt_util.as_local(when):%Y-%m-%d %H:%M} ({name})"})
@@ -118,9 +118,9 @@ def _backups(hass: HomeAssistant, _data: Any) -> Line | None:
     when = dt_util.parse_datetime(state.state) if state else None
     if when is None:
         return ("bad", "backups_none", {})
-    days = (dt_util.utcnow() - when).days
+    days = (dt_util.utcnow() - when).total_seconds() / 86400
     return (
-        "good" if days < BACKUP_DAYS else "warn" if days < BACKUP_BAD_DAYS else "bad",
+        "bad" if days > max(limit, BACKUP_BAD_DAYS) else "warn" if days > limit else "good",
         "backups",
         {"when": dt_util.as_local(when).strftime("%Y-%m-%d %H:%M")},
     )

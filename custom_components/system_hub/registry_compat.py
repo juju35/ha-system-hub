@@ -1,10 +1,16 @@
-"""Device registry across Home Assistant versions."""
+"""Registry and component compatibility across Home Assistant versions."""
 
 from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+
+
+def loaded_domains(hass: HomeAssistant) -> set[str]:
+    """YAML platforms may register only as domain.sensor, domain.switch, etc. (#244)."""
+    return {component.partition(".")[0] for component in hass.config.components.copy()}
 
 
 def full_device(devices: dr.DeviceRegistry, device: Any) -> dr.DeviceEntry | None:

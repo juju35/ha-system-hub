@@ -956,7 +956,7 @@ class IntegrationWatchdog:
             if state.state == STATE_OFF:
                 _LOGGER.warning("Switching %s on again: a power cycle was interrupted", switch)
                 await self._async_switch_on(switch)
-            else:
+            elif state.state == STATE_ON:
                 self.powered_off.discard(switch)
                 self._save()
 

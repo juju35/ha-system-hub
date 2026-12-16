@@ -18,7 +18,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from ..const import DOMAIN
-from ..registry_compat import device_attr
+from ..registry_compat import device_attr, loaded_domains
 from ..unavailable import UnavailableTracker
 from .const import (
     EVENT_DEVICES_REMOVED,
@@ -183,7 +183,7 @@ class OrphanScanner:
         now = dt_util.utcnow()
         registry = er.async_get(self.hass)
         devices = dr.async_get(self.hass)
-        loaded = self.hass.config.components
+        loaded = loaded_domains(self.hass)
         found: list[Orphan] = []
         for e in list(registry.entities.values()):
             if e.platform == DOMAIN or e.platform in self.ignored_integrations or e.entity_id in self.ignored_entities:
@@ -413,7 +413,7 @@ class OrphanScanner:
                 translation_placeholders={"entities": ", ".join(unknown[:10])},
             )
         registry = er.async_get(self.hass)
-        loaded = self.hass.config.components
+        loaded = loaded_domains(self.hass)
         now = dt_util.utcnow()
         removed: list[str] = []
         skipped: list[str] = []

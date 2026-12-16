@@ -86,6 +86,10 @@ async def test_a_git_identity_is_required(hass: HomeAssistant, repo: Path, monke
     git(repo, "config", "--unset", "user.email")
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    # Hosts with a fully qualified hostname can otherwise supply an implicit identity.
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "user.useConfigOnly")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", "true")
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], ONLY_GIT_SYNC)
     bad = await hass.config_entries.flow.async_configure(result["flow_id"], _repository(repo))
