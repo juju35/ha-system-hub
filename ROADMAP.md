@@ -48,7 +48,8 @@ Start with the gateway relationships already available in House and the measurem
 - [x] Add an interactive Connections view alongside Plan and List. Filter by floor, room and protocol. Keep gateways outside the selected room visible when devices inside depend on them.
 - [x] Show declared protocols, last entity report, signal (RSSI or LQI), report time and source where available. Explain the difference between registry links and radio routes.
 - [ ] Add verified local or cloud access and last radio contact where available. Keep these separate from entity reports.
-- [ ] Use a legend to distinguish registered gateway relationships, observed network hops and inferred dependencies. Never draw a direct radio hop from a registry link alone. Show unknown routes explicitly. Add Zigbee and Z-Wave hops as the network diagnostics in Priority 2 become available.
+- [x] Separate registered gateways from explicitly reported Zigbee parents and last working Z-Wave routes. Mark missing paths and absent reports. Exclude restored states from outage detection.
+- [x] Collapse branches, configure the outage window per browser and open an existing Sentinel rule for the selected device.
 - [ ] Select a gateway or relay to highlight dependent devices, affected automations and potential single points of failure. Link to device details, Silent devices and the relevant Sentinel rules.
 - [x] Test an isolated outage and a simultaneous outage of seven devices behind one gateway. Show the affected count, total and timing. Flag a possible shared failure without asserting a cause or triggering recovery from the map.
 

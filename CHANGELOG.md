@@ -4,6 +4,10 @@
 
 ### Features
 - Explore registered gateway dependencies in House. Filter by floor, area or protocol, inspect signal reports and spot devices that went offline together.
+- Fold gateway branches, choose an outage window, inspect reported Zigbee and Z-Wave paths and open a device’s Sentinel rule directly.
+
+### Fixes
+- Ignore restored states when assessing outages, distinguish missing data, clear obsolete House filters and require dBm for RSSI.
 
 ## 4.4.2 - 2026-12-16
 

@@ -32,7 +32,7 @@ export var SH_HOUSE_KIND_ICONS = {
   sensor: 'mdi:leak',
   device: 'mdi:chip',
 };
-var SH_HOUSE_TONES = { unreachable: 'bad', battery: 'warn', hub: 'info', ok: '', ignored: '', disabled: '' };
+var SH_HOUSE_TONES = { unknown: 'info', unreachable: 'bad', battery: 'warn', hub: 'info', ok: '', ignored: '', disabled: '' };
 
 export var SH_HOUSE_METHODS = {
   // "1 device" / "{n} devices": the key's _one string for one
@@ -60,7 +60,7 @@ export var SH_HOUSE_METHODS = {
 
   _hsMark(dev, withName = false) {
     var tone = SH_HOUSE_TONES[dev.status];
-    var badge = dev.status === 'unreachable' ? '<span class="hsbadge bad">×</span>' : dev.status === 'battery' ? '<span class="hsbadge warn">!</span>' : '';
+    var badge = dev.status === 'unreachable' ? '<span class="hsbadge bad">×</span>' : dev.status === 'battery' ? '<span class="hsbadge warn">!</span>' : dev.status === 'unknown' ? '<span class="hsbadge">?</span>' : '';
     var picked = this._hsPick === dev.id ? ' picked' : '';
     var status = this._t(`hs_status_${dev.status}`);
     var label = `${dev.name} · ${status}`;
@@ -124,7 +124,7 @@ export var SH_HOUSE_METHODS = {
     var watch = this._hsWatch !== false;
     var all = this._hsAll(d).filter(([dev, , area]) => this._hsMatch(dev, area));
     var only = this._hsOnly === 'none';
-    var shown = all.filter(([dev, , area]) => (only ? !area || dev.area_inferred : !watch || !area || dev.area_inferred || ['unreachable', 'battery'].includes(dev.status)));
+    var shown = all.filter(([dev, , area]) => (only ? !area || dev.area_inferred : !watch || !area || dev.area_inferred || ['unreachable', 'battery', 'unknown'].includes(dev.status)));
     var areas = [...d.floors.flatMap((f) => f.areas), ...d.loose];
     var names = Object.fromEntries(this._hsAll(d).map(([dev]) => [dev.id, dev.name]));
     var groups = new Map();
@@ -176,6 +176,7 @@ export var SH_HOUSE_METHODS = {
       disabled: ['mdi:cancel', this._t('hs_problem_disabled', { by: d.disabled_by || '' })],
       ignored: ['mdi:eye-off-outline', this._t('hs_problem_ignored', { cleanup: this._tabName('orphans'), sentinel: this._tabName('watchdog'), silent: this._tabName('silent') })],
       hub: ['mdi:hub-outline', this._hsN('hs_problem_hub', d.below.length)],
+      unknown: ['mdi:help-circle-outline', this._t('hs_status_unknown')],
       ok: ['mdi:check-circle-outline', this._t('hs_problem_ok')],
     };
     var [pIcon, pText] = problems[d.status] || problems.ok;
@@ -202,6 +203,45 @@ export var SH_HOUSE_METHODS = {
   },
 
 
+  _hsSeconds() {
+    var seconds = Number(this._draft.hs_net_seconds);
+    try {
+      if (!seconds) seconds = Number(localStorage.getItem('system_hub.house.window'));
+    } catch { /* Storage is optional. */ }
+    return [15, 30, 60, 120, 300].includes(seconds) ? seconds : 60;
+  },
+
+  async _hsReadRoutes(net) {
+    if (this._hsReading || !['zigbee', 'zwave', 'z2m'].includes(net)) return;
+    this._hsReading = true;
+    delete this._messages.hs_routes;
+    this._render();
+    try {
+      var devices = await this._hass.callWS({ type: 'config/device_registry/list' });
+      this._slReg = { devices };
+      await this._slNetLoad(net, true);
+    } catch (err) {
+      this._messages.hs_routes = { tone: 'bad', text: this._t('sl_net_failed', { error: shErr(err) }) };
+    } finally {
+      this._hsReading = false;
+      if (this._tab === 'house') this._render();
+    }
+  },
+
+  async _hsRule(id) {
+    if (!this._state.watchdog?.power_cycles?.some((rule) => rule.device_id === id)) return;
+    this._goTab('settings');
+    this._setView = 'modules';
+    var step = 'watchdog_edit_power_cycle';
+    await this._cfgOpen('watchdog', step);
+    var cfg = this._cfgState();
+    if (this._tab !== 'settings' || cfg.module !== 'watchdog' || cfg.flow?.step_id !== step || cfg.error) return;
+    // Only advance the device selection. Saving the actual rule always requires user input.
+    cfg.data = { device_id: id };
+    await this._cfgSubmit();
+    this.shadowRoot?.querySelector('[data-row-tab="watchdog"]')?.scrollIntoView({ block: 'center' });
+  },
+
   _hsConnections(d) {
     var rows = this._hsAll(d);
     var devices = new Map(rows.map((row) => [row[0].id, row]));
@@ -209,6 +249,7 @@ export var SH_HOUSE_METHODS = {
     var visible = new Set();
     var matches = 0;
     var pick = (key, label, options) => {
+      if (!options.some(([id]) => id === this._draft[key])) delete this._draft[key];
       var value = this._draft[key];
       var html = [...options].map(([id, name]) => `<option value="${shEsc(id)}"${id === value ? ' selected' : ''}>${shEsc(name)}</option>`).join('');
       return `<select class="hsput" data-draft="${key}" aria-label="${shEsc(this._t(label))}"><option value="">${shEsc(this._t(label))} · ${shEsc(this._t('hs_show_all'))}</option>${html}</select>`;
@@ -220,6 +261,9 @@ export var SH_HOUSE_METHODS = {
       pick('hs_net_room', 'sl_net_area', areas.map((a) => [a.id, a.name])),
       pick('hs_net_protocol', 'sl_zw_protocol', protocols.map((p) => [p, p])),
     ];
+    var windowSeconds = this._hsSeconds();
+    var choices = [15, 30, 60, 120, 300].map((n) => `<option value="${n}"${n === windowSeconds ? ' selected' : ''}>${n} s</option>`).join('');
+    filters.push(`<label>${shEsc(this._t('hs_window'))} <select class="hsput" data-draft="hs_net_seconds">${choices}</select></label>`);
     for (var [dev, floor, area] of rows) {
       if (dev.via && devices.has(dev.via)) {
         if (!children.has(dev.via)) children.set(dev.via, []);
@@ -236,17 +280,46 @@ export var SH_HOUSE_METHODS = {
     var bar = `<div class="actions hsbar">${filters.join('')}<span class="muted">${shEsc(this._t('hs_n_of', { n: matches, total: rows.length }))}</span></div>`;
     var links = ['silent', 'watchdog'].filter((tab) => this._tabs().includes(tab))
       .map((tab) => `<button class="act quiet" data-subtab="${tab}">${shEsc(this._tabName(tab))}</button>`).join('');
-    var hint = `<div class="scnote">${shEsc(this._t('hs_registered'))} ${links}</div>`;
+    var paths = new Map();
+    var radios = [];
+    var hasZha = this._hass?.config?.components?.includes('zha');
+    var hasBridge = rows.some(([dev]) => dev.z2m);
+    for (var [net, protocol, available] of [['zigbee', 'ZHA', hasZha && protocols.includes('Zigbee')], ['z2m', 'Zigbee2MQTT', hasBridge], ['zwave', 'Z-Wave', protocols.includes('Z-Wave')]]) {
+      if (!available) continue;
+      var graph = this._slMap?.[net];
+      if (net === 'zigbee' && graph?.source === 'z2m') graph = null;
+      var label = `${protocol} · ${this._t('sl_net_reload')}`;
+      radios.push(this._button('hs_routes', 'mdi:routes', label, { quiet: true, data: { net }, busy: graph?.loading || this._hsReading }));
+      if (graph?.error) radios.push(shEsc(this._t('sl_net_failed', { error: graph.error })));
+      if (!graph?.nodes || graph.error || graph.loading) continue;
+      var found = false;
+      for (var n of graph.nodes) {
+        if (!n.observedPath || !devices.has(n.device_id)) continue;
+        found = true;
+        if (!paths.has(n.device_id)) paths.set(n.device_id, []);
+        paths.get(n.device_id).push(`${this._t('hs_path')} · ${protocol} · ${n.observedPath.join(' → ')} · ${this._rel(graph.at)}`);
+      }
+      if (!found) radios.push(shEsc(this._t('hs_status_unknown')));
+    }
+    var hint = `<div class="actions hsbar">${radios.join('')}${links}</div>${this._message('hs_routes')}<div class="scnote">${shEsc(this._t('hs_registered'))}</div>`;
     if (!matches) return bar + hint + this._inRow('mdi:magnify', '', shEsc(this._t('sl_net_empty')));
     // Draw gateway trees first. The final pass also covers cycles without a root.
     var roots = rows.filter(([dev]) => !devices.has(dev.via)).sort(([a], [b]) => Number(children.has(b.id)) - Number(children.has(a.id)));
-    var stack = [...roots, ...rows].reverse().map(([dev]) => [dev, 0]);
+    var stack = [...roots, ...rows].reverse().map(([dev]) => [dev, 0, false]);
+    var cycles = new Set((this._state.watchdog?.power_cycles || []).map((rule) => rule.device_id));
+    var filtering = matches !== rows.length;
     var html = [];
     while (stack.length) {
-      var [item, depth] = stack.pop();
+      var [item, depth, hidden] = stack.pop();
       if (!visible.delete(item.id)) continue;
       var peers = children.get(item.id) || [];
-      for (var i = peers.length - 1; i >= 0; i--) stack.push([peers[i], depth + 1]);
+      var folded = !filtering && this._hsFolded?.has(item.id);
+      for (var i = peers.length - 1; i >= 0; i--) stack.push([peers[i], depth + 1, hidden || folded]);
+      if (hidden) continue;
+      var toggle = peers.length && !filtering ? `<button class="icon-btn" data-action="hs_fold" data-id="${shEsc(item.id)}" aria-expanded="${!folded}" aria-label="${shEsc(item.name)}"><ha-icon icon="mdi:chevron-${folded ? 'right' : 'down'}"></ha-icon></button>` : '';
+      var edit = cycles.has(item.id) ? this._button('hs_rule', 'mdi:cog', this._tabName('watchdog'), { quiet: true, data: { id: item.id } }) : '';
+      var path = paths.get(item.id)?.join(' · ');
+      if (!path && item.protocols?.some((protocol) => ['Zigbee', 'Z-Wave'].includes(protocol))) path = `${this._t('hs_path')} · ${this._t('hs_status_unknown')}`;
       var [, level, room] = devices.get(item.id);
       var parent = devices.get(item.via)?.[0];
       var via = parent && depth ? this._t('hs_via', { name: parent.name }) : this._t(item.via ? 'au_unknown' : 'hs_no_gateway');
@@ -255,22 +328,23 @@ export var SH_HOUSE_METHODS = {
       if (time) info.push(`${this._t(item.down_since ? 'hs_status_unreachable' : 'hs_report')} · ${this._rel(time)}`);
       var signal = item.signal;
       var strength = signal ? `<div class="s"><span class="pill ${signal.weak ? 'warn' : ''}">${shEsc(signal.kind.toUpperCase())} ${shEsc(String(signal.value))}${signal.kind === 'rssi' ? ' dBm' : ''}</span> ${shEsc(signal.source)} · ${shEsc(this._rel(signal.reported))}</div>` : '';
-      var summary = this._hsOutage(peers);
+      var summary = this._hsOutage(peers, windowSeconds);
       html.push(`<div class="hsbranch" style="--level:${Math.min(depth, 6)}"><div class="item hsrow ${SH_HOUSE_TONES[item.status] || ''}">
-        ${this._hsMark(item)}<div class="who" data-action="hs_pick" data-id="${shEsc(item.id)}"><div class="n">${shEsc(item.name)}</div>
-        <div class="s">${shEsc([...new Set(info.filter(Boolean))].join(' · '))}</div>${strength}${summary}</div>
+        ${toggle}${this._hsMark(item)}<div class="who" data-action="hs_pick" data-id="${shEsc(item.id)}"><div class="n">${shEsc(item.name)}</div>
+        <div class="s">${shEsc([...new Set(info.filter(Boolean))].join(' · '))}</div>${strength}${summary}${path ? `<div class="s hsroute">${shEsc(path)}</div>` : ''}</div>${edit}
         ${item.status === 'ok' ? '' : this._inPill(this._t(`hs_status_${item.status}`), SH_HOUSE_TONES[item.status])}</div></div>`);
     }
     return bar + hint + html.join('');
   },
 
   // Counts always refer to all monitored direct children, even in a filtered view.
-  _hsOutage(peers) {
-    var active = peers.filter((p) => !['ignored', 'disabled'].includes(p.status));
+  _hsOutage(peers, windowSeconds) {
+    var active = peers.filter((p) => !['ignored', 'disabled', 'unknown'].includes(p.status));
     if (!active.length) return '';
     var down = active.filter((p) => p.status === 'unreachable');
     var times = down.map((p) => Date.parse(p.down_since)).filter(Number.isFinite).sort((a, b) => a - b);
-    var shared = times.some((t, i) => i > 0 && t - times[i - 1] <= 60000);
+    var windowMs = windowSeconds * 1000;
+    var shared = times.some((t, i) => i > 0 && t - times[i - 1] <= windowMs);
     var label = shared ? ` · ${this._t('hs_shared')}` : '';
     return `<div class="s"><span class="pill ${down.length ? 'warn' : 'info'}">${shEsc(this._t('hs_status_unreachable'))} ${down.length}/${active.length}${shEsc(label)}</span></div>`;
   },
@@ -304,13 +378,18 @@ export var SH_HOUSE_METHODS = {
   },
 
   _hsLegend() {
-    var item = (status, label) => `<span class="hsleg"><span class="hsdot ${status} ${SH_HOUSE_TONES[status]}"><ha-icon icon="mdi:lightbulb-outline"></ha-icon>${status === 'unreachable' ? '<span class="hsbadge bad">×</span>' : status === 'battery' ? '<span class="hsbadge warn">!</span>' : ''}</span>${shEsc(label)}</span>`;
-    return `<div class="hslegend">${['ok', 'hub', 'unreachable', 'battery', 'ignored', 'disabled'].map((s) => item(s, this._t(`hs_status_${s}`))).join('')}</div>`;
+    var item = (status, label) => `<span class="hsleg"><span class="hsdot ${status} ${SH_HOUSE_TONES[status]}"><ha-icon icon="mdi:lightbulb-outline"></ha-icon>${status === 'unreachable' ? '<span class="hsbadge bad">×</span>' : status === 'battery' ? '<span class="hsbadge warn">!</span>' : status === 'unknown' ? '<span class="hsbadge">?</span>' : ''}</span>${shEsc(label)}</span>`;
+    return `<div class="hslegend">${['ok', 'hub', 'unreachable', 'battery', 'unknown', 'ignored', 'disabled'].map((s) => item(s, this._t(`hs_status_${s}`))).join('')}</div>`;
   },
 
   _hsClick(button, action) {
     var data = button.dataset;
-    if (action === 'hs_view') {
+    if (action === 'hs_routes') return this._hsReadRoutes(data.net);
+    if (action === 'hs_rule') return this._hsRule(data.id);
+    if (action === 'hs_fold') {
+      this._hsFolded ||= new Set();
+      if (!this._hsFolded.delete(data.id)) this._hsFolded.add(data.id);
+    } else if (action === 'hs_view') {
       this._hsView = data.view;
       if (data.watch !== undefined) this._hsWatch = true;
       // Put away from the plan: the list of the devices with no area alone

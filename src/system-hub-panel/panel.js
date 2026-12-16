@@ -849,6 +849,8 @@ export class SystemHubPanel extends HTMLElement {
     this._slOnly = false;
     this._slBox = null;
     this._slLabels = true;
+    this._hsFolded = null;
+    this._hsPick = null;
     this._slTreeOpen = false;
     this._battView = 'level';
     this._periods = {};
@@ -994,6 +996,11 @@ export class SystemHubPanel extends HTMLElement {
       if (ev.target.dataset?.draft === 'au_dry' && this._in) delete this._in.au_dry;
       if (ev.target.dataset?.draft?.startsWith('au_')) this._render();
       // House: the search narrows the plan and the list; a device with no area put away at once
+      if (ev.target.dataset?.draft === 'hs_net_seconds') {
+        try {
+          localStorage.setItem('system_hub.house.window', String(this._hsSeconds()));
+        } catch { /* Keep the selection for this view. */ }
+      }
       if (ev.target.dataset?.draft === 'hs_q' || ev.target.dataset?.draft?.startsWith('hs_net_')) this._render();
       if (ev.target.dataset?.draft === 'hs_area') this._hsArea(ev.target);
     });
@@ -2128,12 +2135,12 @@ export class SystemHubPanel extends HTMLElement {
     this._slMap = { ...(this._slMap || {}), [net]: { ...(had || {}), loading: true, error: null, at: Date.now() } };
     if (force) this._render();
     try {
-      var graph = net === 'zigbee' ? await this._slZigbee() : net === 'zwave' ? await this._slZwave() : net === 'bluetooth' ? await this._slBluetooth() : await this._slMatter();
+      var graph = net === 'z2m' ? await this._slZ2m() : net === 'zigbee' ? await this._slZigbee() : net === 'zwave' ? await this._slZwave() : net === 'bluetooth' ? await this._slBluetooth() : await this._slMatter();
       this._slMap[net] = { ...graph, loading: false, error: null, at: Date.now() };
     } catch (err) {
       this._slMap[net] = { ...(had || {}), loading: false, error: shErr(err), at: Date.now() };
     }
-    if (this._tab === 'silent') this._render();
+    if (this._tab === 'silent' || this._tab === 'house') this._render();
   }
 
   async _slZigbee() {

@@ -76,6 +76,9 @@ def device_signal(
             state = hass.states.get(item.entity_id)
             if state is None or state.attributes.get("restored"):
                 continue
+            # A relative signal in dB is not received power in dBm.
+            if kind == "rssi" and state.attributes.get("unit_of_measurement") != "dBm":
+                continue
             value = _number(state)
             if value is None or not isfinite(value):
                 continue

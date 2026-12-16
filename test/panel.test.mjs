@@ -1596,6 +1596,8 @@ test('silent devices networks: the Zigbee mesh from ZHA or Zigbee2MQTT, Matter b
   assert.equal(node('r1').parent, 'c');
   assert.equal(node('e1').parent, 'r1');
   assert.equal(node('e1').lqi, 180);
+  assert.deepEqual([...node('e1').observedPath], ['Living plug', 'Living sensor']);
+  assert.equal(node('r1').observedPath, undefined);
   // A child in r2's table beats a neighbour with no relationship in r1's
   assert.equal(node('e2').parent, 'r2');
   assert.equal(graph.links.length, 6);
@@ -1734,6 +1736,8 @@ test('silent devices networks: Z-Wave from Z-Wave JS, each node under the last r
   assert.equal(graph.source, 'zwave');
   assert.deepEqual([node('42-1').role, node('42-2').role, node('42-4').role], ['coordinator', 'router', 'end']);
   assert.deepEqual([node('42-2').parent, node('42-3').parent, node('42-4').parent, node('42-5').parent], ['42-1', '42-2', '42-3', '42-1']);
+  assert.deepEqual([...node('42-4').observedPath], ['42-1', '42-2', '42-3', '42-4'].map((id) => node(id).name));
+  assert.equal(node('42-5').observedPath, undefined);
   // 127: no reading, so the last route's RSSI
   assert.deepEqual([node('42-2').rssi, node('42-3').rssi, node('42-4').rssi, node('42-5').rssi], [-62, -77, -88, null]);
   assert.deepEqual([node('42-5').available, node('42-5').name, node('42-4').available], [false, 'Back door', true]);
@@ -3351,10 +3355,72 @@ test('house connections keep remote parents and compare the whole gateway, inclu
   peers[2].status = 'unreachable';
   peers[2].down_since = new Date(1700000150000).toISOString();
   assert.doesNotMatch(p._content(), /Possible shared outage/);
-  p._draft.hs_net_protocol = 'Matter';
+  p._draft.hs_net_seconds = '300';
+  assert.match(p._content(), /Possible shared outage/);
+  p._draft.hs_net_seconds = '15';
+  assert.doesNotMatch(p._content(), /Possible shared outage/);
+  Object.assign(p._draft, { hs_net_protocol: 'Matter', hs_net_floor: 'removed', hs_net_room: 'removed' });
+  assert.match(p._content(), /Outlet 0/);
+  assert.equal(p._draft.hs_net_protocol, undefined);
+  assert.equal(p._draft.hs_net_floor, undefined);
+  assert.equal(p._draft.hs_net_room, undefined);
+  p._draft.hs_q = 'absent';
   assert.match(p._content(), /No device found/);
   p._draft = {};
   hub.via = peers[0].id;
   peers[1].via = 'missing';
   assert.equal((p._content().match(/class="hsbranch"/g) || []).length, 8);
+});
+
+test('house: folding, unknown reports, requested routes and safe access to an existing rule', async () => {
+  const p = panel({ loaded: true, house: true, modules: ['watchdog'], tabs: ['watchdog'], watchdog: { power_cycles: [{ device_id: 'kid' }] } }, 'house');
+  p._render = () => {};
+  const d = { floors: [], loose: [], no_area: [
+    { id: 'root', name: 'Root', status: 'hub' },
+    { id: 'kid', name: 'Remote sensor', status: 'ok', via: 'root', protocols: ['Zigbee'] },
+    { id: 'other', name: 'Empty', status: 'unknown', via: 'root' },
+  ] };
+  const calls = [];
+  p._hass.config = { components: ['zha'] };
+  p._hass.callWS = async ({type}) => {
+    calls.push(type);
+    if (type === 'config/device_registry/list') return [];
+    return [
+      { ieee: '1', device_reg_id: 'root', device_type: 'Coordinator', name: 'Root', neighbors: [{ ieee: '2', relationship: 'Child' }] },
+      { ieee: '2', device_reg_id: 'kid', device_type: 'EndDevice', name: 'Remote sensor' },
+    ];
+  };
+  d.no_area[2].z2m = true;
+  const first = p._hsConnections(d);
+  assert.match(first, /Zigbee2MQTT/);
+  assert.match(first, /ZHA/);
+  assert.match(first, /No data/);
+  assert.match(first, /Unreachable 0\/1/);
+  assert.match(first, /Reported path · No data/);
+  assert.deepEqual(calls, []);
+  p._hsClick({ dataset: {id: 'root'} }, 'hs_fold');
+  assert.doesNotMatch(p._hsConnections(d), /Remote sensor/);
+  p._draft.hs_q = 'remote';
+  assert.match(p._hsConnections(d), /Remote sensor/);
+  await p._hsReadRoutes('zigbee');
+  assert.deepEqual(calls, ['config/device_registry/list', 'zha/devices']);
+  assert.match(p._hsConnections(d), /Reported path · ZHA · Root → Remote sensor/);
+  p._slZ2m = async () => ({ source: 'z2m', nodes: [{ device_id: 'kid', observedPath: ['Relay', 'Remote sensor'] }] });
+  await p._hsReadRoutes('z2m');
+  assert.match(p._hsConnections(d), /ZHA · Root → Remote sensor.*Zigbee2MQTT · Relay → Remote sensor/);
+  assert.match(first, /data-action="hs_rule"[^>]*data-id="kid"/);
+  p._cfgOpen = async (module, step) => {
+    p._cfg = { module, flowId: 'abc', flow: {step_id: step}, step };
+  };
+  const writes = [];
+  p._hass.callApi = async (method, url, data) => {
+    writes.push(JSON.stringify(data));
+    return { type: 'form', step_id: 'watchdog_add_power_cycle', data_schema: [] };
+  };
+  await p._hsRule('other');
+  assert.equal(p._tab, 'house');
+  await p._hsRule('kid');
+  assert.equal(p._tab, 'settings');
+  assert.deepEqual(writes, ['{"device_id":"kid"}']);
+  assert.equal(p._cfg.step, 'watchdog_add_power_cycle');
 });

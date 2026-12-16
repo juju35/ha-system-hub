@@ -215,3 +215,31 @@ async def test_house_signal_provenance(hass: HomeAssistant) -> None:
     for value, attrs in [("nan", {}), ("32", {"restored": True}), ("unknown", {})]:
         hass.states.async_set(sensor.entity_id, value, attrs)
         assert house.async_house(hass)["no_area"][0]["signal"] is None
+
+
+async def test_restored_children_and_signal_units(hass: HomeAssistant) -> None:
+    entry = MockConfigEntry(domain="zha")
+    entry.add_to_hass(hass)
+    devices = dr.async_get(hass)
+    hub = devices.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("zha", "root")})
+    registry = er.async_get(hass)
+    strength = registry.async_get_or_create(
+        "sensor", "zha", "strength", device_id=hub.id, original_device_class="signal_strength"
+    )
+    for idx in ("a", "b"):
+        child = devices.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("zha", idx)})
+        devices.async_update_device(child.id, via_device_id=hub.id)
+        entity = registry.async_get_or_create("sensor", "zha", idx, device_id=child.id)
+        hass.states.async_set(entity.entity_id, "unavailable", {"restored": True})
+    for value, unit in [("unknown", "dBm"), ("12", "dB"), ("12", None), ("-88", "dBm")]:
+        hass.states.async_set(strength.entity_id, value, {"unit_of_measurement": unit})
+        result = house.async_house(hass)
+        assert result["counts"]["unreachable"] == 0
+        for row in result["no_area"]:
+            if row["via"]:
+                assert row["status"] == "unknown" and row["down_since"] is None
+            elif value == "-88":
+                assert row["signal"]["weak"] and row["signal"]["value"] == -88
+            else:
+                assert row["signal"] is None
+                assert row["status"] == ("unknown" if value == "unknown" else "hub")
