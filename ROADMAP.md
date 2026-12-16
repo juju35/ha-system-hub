@@ -35,6 +35,16 @@ The order below is proposed. Only the Sentinel milestone above targets 4.3.0. Ex
 
 ### Priority 1 · Explain failures and prevent unsafe cleanup
 
+#### House → Connections
+
+- [ ] Add an interactive Connections view alongside Plan and List. Filter by floor, room and protocol. Keep gateways outside the selected room visible when devices inside depend on them.
+- [ ] Reuse House registry chains and Silent devices measurements. Show protocol, local or cloud access, last contact, signal quality (RSSI or LQI), measurement time and source where available.
+- [ ] Use a legend to distinguish registered gateway relationships, observed network hops and inferred dependencies. Never draw a direct radio hop from a registry link alone. Show unknown routes explicitly. Add Zigbee and Z-Wave hops as the network diagnostics in Priority 2 become available.
+- [ ] Select a gateway or relay to highlight dependent devices, affected automations and potential single points of failure. Link to device details, Silent devices and the relevant Sentinel rules.
+- [ ] Test an isolated outage and a simultaneous outage of seven devices behind one gateway. Show the affected count, total and timing. Flag a possible shared failure without asserting a cause or triggering recovery from the map.
+
+#### Dependencies and repairs
+
 - [ ] **Dependency explorer.** Start from an entity, device, integration, area or helper. Show upstream sources and downstream automations, scripts, scenes, groups and dashboard cards. Link each reference to its location. Distinguish literal links from inferred ones.
 - [ ] **Change impact.** Preview the effects of renaming, disabling or removing an item. Show shared dependencies, single points of failure and unused items. Keep a missing reference separate from a temporarily unavailable source.
 - [ ] **Outage diagnosis.** Correlate failure and recovery times with integration errors and gateway availability. Show the first affected device, the group size, repeated disconnects and stale readings. Explain why Sentinel acted or skipped a rule.
