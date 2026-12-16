@@ -33,7 +33,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_ENTITY_ID, STATE_ON
-from homeassistant.core import CALLBACK_TYPE, Context, HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, Context, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
@@ -473,13 +473,16 @@ class MarketplaceRefresher:
                         translation_placeholders={"entity_id": entity_id},
                     )
                 candidates.append(entity_id)
-        return [
-            entity_id
-            for entity_id in candidates
-            if (state := self.hass.states.get(entity_id)) is not None
-            and state.state == STATE_ON
-            and not state.attributes.get("in_progress")
-        ]
+        return [entity_id for entity_id in candidates if self._pending_update(entity_id) is not None]
+
+    def _pending_update(self, entity_id: str) -> State | None:
+        """Check again after a backup, an earlier install or a retry delay."""
+        state = self.hass.states.get(entity_id)
+        if state is None or state.state != STATE_ON:
+            return None
+        progress = state.attributes.get("in_progress")
+        # A numeric 0 is an installation at zero percent, distinct from False.
+        return state if progress is None or progress is False else None
 
     @callback
     def async_start_install(
@@ -540,9 +543,8 @@ class MarketplaceRefresher:
             # One at a time: the Marketplace writes its data after each install.
             while self.installing:
                 entity_id = self.installing[0]
-                state = self.hass.states.get(entity_id)
-                # Installed or skipped meanwhile (from the Marketplace, another action): nothing left to do.
-                if state is not None and state.state == STATE_ON:
+                state = self._pending_update(entity_id)
+                if state is not None:
                     await self._async_install_one(entity_id, state.attributes.get("title") or state.name, context)
                 self.installing = self.installing[1:]
                 self._notify()
@@ -567,9 +569,7 @@ class MarketplaceRefresher:
                 if delay is not None and self._marketplace_available():
                     _LOGGER.info("Could not install the update of %s (%s), trying again in %s s", name, err, delay)
                     await asyncio.sleep(delay)
-                    state = self.hass.states.get(entity_id)
-                    # Installed or skipped meanwhile: nothing left to do.
-                    if state is None or state.state != STATE_ON:
+                    if self._pending_update(entity_id) is None:
                         return
                     continue
                 _LOGGER.warning("Could not install the update of %s: %s", name, err)

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import time
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, Final
 
@@ -67,10 +68,20 @@ def resolve(config_dir: str, directory: str) -> tuple[Path, str | None]:
     return real, REFUSED_PROTECTED if protected(real.relative_to(root)) else None
 
 
-def _count(folder: str, cutoff: float) -> dict[str, Any]:
+def _walk(
+    directory: Path, root: Path, onerror: Callable[[OSError], None] | None = None
+) -> Iterator[tuple[str, list[str]]]:
+    """Prune protected subtrees before counting, deleting or removing empty folders."""
+    for folder, dirs, names in os.walk(directory, onerror=onerror):
+        relative = Path(folder).relative_to(root)
+        dirs[:] = [name for name in dirs if not protected(relative / name)]
+        yield folder, names
+
+
+def _count(folder: str, cutoff: float, root: Path) -> dict[str, Any]:
     """The files of a folder and of its sub-folders (up to BROWSE_MAX_FILES), those older than the cutoff."""
     found = {"files": 0, "size": 0, "old_files": 0, "truncated": False}
-    for current, _dirs, names in os.walk(folder, onerror=lambda _err: None):
+    for current, names in _walk(Path(folder), root):
         for name in names:
             try:
                 stat = os.lstat(os.path.join(current, name))
@@ -130,16 +141,16 @@ def browse(config_dir: str, directory: str, max_age: int) -> dict[str, Any]:
         except OSError:
             entry["modified"] = None
         if not entry["protected"]:
-            entry |= _count(item.path, cutoff)
+            entry |= _count(item.path, cutoff, root)
             entry["folders"] = _has_folders(item.path)
         entries.append(entry)
     here = "" if target == root else shown(target)
     # The folder itself (picked from the address bar): what it holds
-    current = None if target == root or protected(target.relative_to(root)) else _count(str(target), cutoff)
+    current = None if target == root or protected(target.relative_to(root)) else _count(str(target), cutoff, root)
     return {"path": here, "entries": entries, "current": current}
 
 
-def purge(directory: Path, max_age: int, dry_run: bool) -> dict[str, Any]:
+def purge(directory: Path, max_age: int, dry_run: bool, *, root: Path | None = None) -> dict[str, Any]:
     """Delete the files of the folder (and of its sub-folders) not modified for max_age days. Blocking.
 
     Symbolic links are deleted as files, never followed. With dry_run nothing is deleted: the counts say what would be.
@@ -166,7 +177,10 @@ def purge(directory: Path, max_age: int, dry_run: bool) -> dict[str, Any]:
             errors.append(f"{err.filename}: {err.strerror}" if err.filename else str(err))
 
     emptied: set[str] = set()
-    for folder, _dirs, names in os.walk(directory, onerror=_error):
+    visited: list[str] = []
+    for folder, names in _walk(directory, root or directory.parent, _error):
+        if not dry_run:
+            visited.append(folder)
         for name in names:
             path = os.path.join(folder, name)
             try:
@@ -195,7 +209,7 @@ def purge(directory: Path, max_age: int, dry_run: bool) -> dict[str, Any]:
     if dry_run:
         return result
     # The sub-folders left empty, deepest first: those a file was deleted from, or not modified since the cutoff
-    for folder, _dirs, _names in os.walk(directory, topdown=False, onerror=_error):
+    for folder in reversed(visited):
         if folder == str(directory):
             continue
         try:

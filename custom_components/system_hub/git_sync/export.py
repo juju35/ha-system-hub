@@ -119,14 +119,14 @@ def export_dashboards(
         nonlocal written
         file = target / name
         if file.exists():
-            if _file_digest(file) == _digest(content):
-                result.files.append(name)
-                result.managed[name] = _digest(content)
-                return
             if name not in previous and not adopt and not _is_storage_copy(file, name):
                 # Not written by the integration: a file of the user that happens to have this name.
                 _LOGGER.warning("Not exporting %s: %s is not a file the export wrote, it is left as is", name, file)
                 result.skipped.append(name)
+                return
+            if _file_digest(file) == _digest(content):
+                result.files.append(name)
+                result.managed[name] = _digest(content)
                 return
         file.write_text(content, encoding="utf-8")
         written += 1

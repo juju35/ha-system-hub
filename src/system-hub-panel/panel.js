@@ -708,8 +708,14 @@ export class SystemHubPanel extends HTMLElement {
 
   async _load() {
     if (!this._hass) return;
+    // Allow slow polls to finish until a newer response has actually arrived.
+    var request = (this._loadSequence || 0) + 1;
+    this._loadSequence = request;
     try {
-      this._state = await this._hass.callWS({ type: 'system_hub/state' });
+      var state = await this._hass.callWS({ type: 'system_hub/state' });
+      if (request < this._appliedLoad) return;
+      this._appliedLoad = request;
+      this._state = state;
       this._error = null;
       // A check or installs running on the Marketplace tab: their progress every 2 seconds rather than every 10
       clearTimeout(this._fast);
@@ -730,9 +736,11 @@ export class SystemHubPanel extends HTMLElement {
       if (this._state?.backups && (this._routeTab || this._tab) === 'backups') await this._bkLoad();
       // The Purge tab shown: its folders scanned again every minute at most
       if (this._state?.purge && (this._routeTab || this._tab) === 'purge') await this._pgLoad();
+      if (request !== this._appliedLoad) return;
       this._reportTone();
       clearTimeout(this._retry);
     } catch (err) {
+      if (request < this._loadSequence) return;
       // Home Assistant restarting, the connection lost (the app back from the background): what is shown stays, read
       // again in a few seconds; the message only when nothing could be read yet
       if (!this._state?.loaded) this._error = shErr(err);
@@ -2779,9 +2787,15 @@ export class SystemHubPanel extends HTMLElement {
     var info = this._bk?.info;
     var sensor = (key) => (this._state.system || []).find((x) => x.key === key)?.state;
     var valid = (v) => (v && !Number.isNaN(Date.parse(v)) ? v : null);
-    var lastOk = valid(info ? info.last_completed_automatic_backup : sensor('backup_last_successful_automatic_backup'));
-    var lastTry = valid(info ? info.last_attempted_automatic_backup : sensor('backup_last_attempted_automatic_backup'));
-    var next = valid(info ? info.next_automatic_backup : sensor('backup_next_scheduled_automatic_backup'));
+    // Outside Backups the cached details stop refreshing. Keep location data, prefer fresh sensor timestamps.
+    var stamp = (field, key) => {
+      var cached = valid(info?.[field]);
+      var live = valid(sensor(key));
+      return live && (!cached || (this._bk.at && Date.now() - this._bk.at >= 60000)) ? live : cached;
+    };
+    var lastOk = stamp('last_completed_automatic_backup', 'backup_last_successful_automatic_backup');
+    var lastTry = stamp('last_attempted_automatic_backup', 'backup_last_attempted_automatic_backup');
+    var next = stamp('next_automatic_backup', 'backup_next_scheduled_automatic_backup');
     var selected = this._state.backups?.selected;
     if (!selected && !info && !lastOk && !lastTry && !next) return null;
     var failed = Boolean(lastTry && (!lastOk || Date.parse(lastTry) > Date.parse(lastOk)));

@@ -20,6 +20,7 @@ import logging
 import time
 from pathlib import Path
 from typing import Any, Final
+from urllib.parse import unquote
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -29,8 +30,9 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 
-from ..const import DOMAIN
-from ..registry_compat import all_devices
+from ..batteries.const import CONF_INCLUDED_LABELS
+from ..const import DOMAIN, MODULE_BATTERIES
+from ..registry_compat import all_devices, loaded_domains
 from .issues import sync_resources
 from .references import async_dashboards
 
@@ -55,8 +57,8 @@ SKIP_DIRS: Final = {".storage", ".cloud", "custom_components", "deps", "tts", "w
 
 def _resource_file(config_dir: Path, url: str) -> Path | None:
     """The file a resource address points at, when it is one of the configuration's (else None: not checked)."""
-    path = url.split("?", 1)[0].split("#", 1)[0]
-    if ".." in path.split("/") or "//" in path:
+    path = unquote(url.split("?", 1)[0].split("#", 1)[0])
+    if ".." in path.split("/") or "//" in path or "\x00" in path:
         return None
     if path.startswith("/local/"):
         return config_dir / "www" / path.removeprefix("/local/")
@@ -67,7 +69,7 @@ def _resource_file(config_dir: Path, url: str) -> Path | None:
 
 def _card_folder(url: str) -> str | None:
     """The folder of www/community/ a resource loads, or None."""
-    path = url.split("?", 1)[0]
+    path = unquote(url.split("?", 1)[0].split("#", 1)[0])
     for prefix in ("/hacsfiles/", "/local/community/"):
         if path.startswith(prefix):
             return path.removeprefix(prefix).split("/", 1)[0] or None
@@ -127,13 +129,19 @@ def _www_texts(www: Path, community: Path) -> dict[Path, str]:
     return texts
 
 
+def _references(text: str) -> str:
+    """Keep both literal names and URL-encoded references to them."""
+    return text if "%" not in text else text + "\n" + unquote(text)
+
+
 def _scan_files(config_dir: Path, corpus: str, folders_used: set[str]) -> tuple[list[dict[str, Any]], bool]:
     """The files of www/ nothing names, and the card folders of www/community/ no resource loads."""
     www = config_dir / "www"
     found: list[dict[str, Any]] = []
     seen = 0
     community = www / "community"
-    texts = _www_texts(www, community)
+    corpus = _references(corpus)
+    texts = {path: _references(text) for path, text in _www_texts(www, community).items()}
     references = "\n".join([corpus, *texts.values()])
     if community.is_dir():
         for folder in sorted(community.iterdir()):
@@ -182,8 +190,8 @@ def _blueprints(hass: HomeAssistant, config_dir: Path) -> list[dict[str, Any]]:
             path = file.relative_to(root).as_posix()
             try:
                 users = used(hass, path)
-            except Exception:  # noqa: BLE001 - the integration not set up: nothing uses it
-                users = []
+            except Exception:  # noqa: BLE001 - an unreadable reference list cannot prove disuse
+                continue
             if not users:
                 found.append({"id": f"{kind}/{path}", "kind_of": kind, "size": file.stat().st_size})
     return found
@@ -194,8 +202,7 @@ def _integrations(hass: HomeAssistant, config_dir: Path) -> list[dict[str, Any]]
     root = config_dir / "custom_components"
     if not root.is_dir():
         return found
-    # YAML platforms may only register as domain.sensor, domain.switch, etc. (#244).
-    loaded = {component.partition(".")[0] for component in hass.config.components.copy()}
+    loaded = loaded_domains(hass)
     for folder in sorted(root.iterdir()):
         manifest_file = folder / "manifest.json"
         if not folder.is_dir() or folder.name == DOMAIN or not manifest_file.is_file():
@@ -222,6 +229,10 @@ def _registries(hass: HomeAssistant) -> list[dict[str, Any]]:
     devices = dr.async_get(hass)
     areas = ar.async_get(hass)
     carried: set[str] = set()
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        options = entry.options.get(MODULE_BATTERIES)
+        if isinstance(options, dict):
+            carried.update(options.get(CONF_INCLUDED_LABELS, []))
     used_areas: set[str] = set()
     floors_used: set[str] = set()
     for entity in entities.entities.values():

@@ -3293,3 +3293,35 @@ test('cleanup separates static checks by confidence and escapes source names', (
   assert.match(html, /Configuration checks · Incomplete/);
   assert.doesNotMatch(html, /<name>|rf_lo_remove|orph_confirm/);
 });
+
+test('late state responses and errors cannot overwrite a newer panel snapshot', async () => {
+  const p = panel({}, 'status');
+  const pending = [];
+  p._hass.callWS = () => new Promise((resolve, reject) => pending.push({ resolve, reject }));
+  p._idleRender = () => {};
+  p._reportTone = () => {};
+  const requests = [p._load(), p._load(), p._load()];
+  pending[2].resolve({ loaded: true, revision: 3 });
+  await requests[2];
+  pending[1].resolve({ loaded: true, revision: 2 });
+  pending[0].reject(new Error('late'));
+  await Promise.all(requests);
+  assert.equal(p._state.revision, 3);
+  assert.equal(p._error, null);
+});
+
+test('Status uses the latest backup sensors after leaving Backups', async () => {
+  const p = panel({}, 'status');
+  const now = new Date().toISOString();
+  p._hass.callWS = async () => ({
+    loaded: true,
+    backups: { max_age: 3 },
+    system: [{ key: 'backup_last_successful_automatic_backup', state: now }],
+  });
+  p._idleRender = () => {};
+  p._reportTone = () => {};
+  p._bk = { at: Date.now() - 86400000, info: { last_completed_automatic_backup: new Date(Date.now() - 10 * 86400000).toISOString() } };
+  await p._load();
+  assert.equal(p._bkSummary().tone, 'good');
+  assert.equal(p._bkSummary().lastOk, now);
+});
