@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.4.0 - 2026-12-16
+
+### Features
+- Optionally monitor only battery entities with a selected Home Assistant label. Ignored entities and integrations stay excluded (#241).
+
 ## 4.3.0 - 2026-12-16
 
 ### Features

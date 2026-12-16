@@ -301,6 +301,7 @@
           "morning_time": "Reggeli értesítés",
           "evening_time": "Esti értesítés",
           "notify_services": "Értesítési műveletek",
+          "included_labels": "Csak az ilyen címkéjű elemek",
           "ignored_entities": "Figyelmen kívül hagyott elemek",
           "ignored_integrations": "Figyelmen kívül hagyott integrációk",
           "hide_ok": "A rendben lévő elemek elrejtése"

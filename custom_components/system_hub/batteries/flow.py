@@ -13,6 +13,8 @@ from homeassistant.helpers.selector import (
     EntityFilterSelectorConfig,
     EntitySelector,
     EntitySelectorConfig,
+    LabelSelector,
+    LabelSelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -35,6 +37,7 @@ from .const import (
     CONF_HIDE_OK,
     CONF_IGNORED_ENTITIES,
     CONF_IGNORED_INTEGRATIONS,
+    CONF_INCLUDED_LABELS,
     CONF_MORNING,
     CONF_NOTIFY,
     CONF_THRESHOLD,
@@ -94,6 +97,9 @@ async def settings_schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.S
             vol.Required(CONF_MORNING, default=current.get(CONF_MORNING, DEFAULT_MORNING)): TimeSelector(),
             vol.Required(CONF_EVENING, default=current.get(CONF_EVENING, DEFAULT_EVENING)): TimeSelector(),
             vol.Optional(CONF_NOTIFY, default=notify): _multi(notify_options),
+            vol.Optional(CONF_INCLUDED_LABELS, default=list(current.get(CONF_INCLUDED_LABELS, []))): LabelSelector(
+                LabelSelectorConfig(multiple=True)
+            ),
             vol.Optional(CONF_IGNORED_ENTITIES, default=list(current.get(CONF_IGNORED_ENTITIES, []))): EntitySelector(
                 EntitySelectorConfig(
                     multiple=True,
@@ -125,6 +131,7 @@ def settings_options(user_input: dict[str, Any]) -> dict[str, Any]:
         CONF_NOTIFY: sorted(
             {f"notify.{n.strip().removeprefix('notify.')}" for n in user_input.get(CONF_NOTIFY, []) if n.strip()}
         ),
+        CONF_INCLUDED_LABELS: sorted(set(user_input.get(CONF_INCLUDED_LABELS, []))),
         CONF_IGNORED_ENTITIES: sorted(set(user_input.get(CONF_IGNORED_ENTITIES, []))),
         CONF_IGNORED_INTEGRATIONS: sorted(
             {d.strip() for d in user_input.get(CONF_IGNORED_INTEGRATIONS, []) if d.strip()}
