@@ -194,6 +194,8 @@ def _integrations(hass: HomeAssistant, config_dir: Path) -> list[dict[str, Any]]
     root = config_dir / "custom_components"
     if not root.is_dir():
         return found
+    # YAML platforms may only register as domain.sensor, domain.switch, etc. (#244).
+    loaded = {component.partition(".")[0] for component in hass.config.components.copy()}
     for folder in sorted(root.iterdir()):
         manifest_file = folder / "manifest.json"
         if not folder.is_dir() or folder.name == DOMAIN or not manifest_file.is_file():
@@ -207,7 +209,7 @@ def _integrations(hass: HomeAssistant, config_dir: Path) -> list[dict[str, Any]]
         size = sum(f.stat().st_size for f in folder.rglob("*") if f.is_file())
         if not manifest.get("version"):
             found.append({"id": domain, "name": name, "size": size, "broken": True})
-        elif domain not in hass.config.components and not hass.config_entries.async_entries(domain):
+        elif domain not in loaded and not hass.config_entries.async_entries(domain):
             found.append({"id": domain, "name": name, "size": size, "broken": False})
     return found
 

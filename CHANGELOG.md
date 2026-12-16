@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.4.1 - 2026-12-16
+
+### Fixes
+- Cleanup no longer lists an active YAML platform as unused when Home Assistant loads only its qualified component name, such as `example_local.sensor` (#244).
+
 ## 4.4.0 - 2026-12-16
 
 ### Features
