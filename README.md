@@ -445,7 +445,10 @@ For a device that only comes back once its power is cut (a router, a hub, a came
 | Device | — | The device to restart: all its entities (the plug left out) must be unavailable |
 | Smart plug | — | The `switch` that powers it |
 | Unavailable for | 10 min | Before the plug is switched off, 1 to 1440 min |
+| Minimum unavailable devices | 1 | At 1, monitor only the chosen device. At 2 or more, require the chosen device and enough other devices on the same integration entry to remain unavailable for the full delay. |
 | Off for | 10 s | Before it is switched on again, 1 to 300 s |
+
+Existing rules stay at 1. Use **Edit a power cycle** to change one rule. For a shared gateway with seven outlets, a threshold of four requires the selected outlet and at least three others. Each device counts once. The history shows how many affected devices reported a value at the next check. This observation cannot establish what caused the recovery.
 
 A plug that is off or unavailable is left alone, and is always switched on again (even after a restart). Power cycles follow the same limits as reloads.
 
@@ -1396,6 +1399,8 @@ The cards are moved by themselves: at every start, System Hub rewrites the old c
 | `sensor.orphan_entities_*`, `button.orphan_entities_scan_now` | `sensor.system_hub_cleanup_*`, `button.system_hub_cleanup_scan_now` |
 
 ## Development
+
+See the [project roadmap](ROADMAP.md) for milestones, scope and remaining validation.
 
 ```bash
 npm install --no-save --no-package-lock acorn@8.19.0
