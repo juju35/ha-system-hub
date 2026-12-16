@@ -190,3 +190,18 @@ async def test_optional_sources(hass: HomeAssistant):
     ):
         await audit.async_optional()
     assert {row["id"] for row in audit.rows.values()} == {"sensor.missing", "missing_entry", "stt.missing"}
+
+
+async def test_loaded_yaml_platforms_are_not_leftovers(hass: HomeAssistant, tmp_path: Path) -> None:
+    """A YAML platform can be loaded as domain.sensor alone, without a config entry (#244)."""
+    for domain in ("example", "example_local", "other_local", "direct", "via_entry", "unused", "broken_local"):
+        folder = tmp_path / "custom_components" / domain
+        folder.mkdir(parents=True)
+        manifest = {"domain": domain, "name": domain}
+        if domain != "broken_local":
+            manifest["version"] = "1.0.0"
+        (folder / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    hass.config.components.update({"example_local.sensor", "other_local.switch", "direct", "broken_local.sensor"})
+    MockConfigEntry(domain="via_entry").add_to_hass(hass)
+    found = await hass.async_add_executor_job(leftovers._integrations, hass, tmp_path)
+    assert {item["id"]: item["broken"] for item in found} == {"example": False, "unused": False, "broken_local": True}
