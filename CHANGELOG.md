@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.3.0 - 2026-12-16
+
+### Features
+- Edit each Sentinel power rule separately. Require a minimum number of unavailable devices for shared gateways and see how many responded at the next check.
+
+### Fixes
+- Recheck availability, maintenance and plug state immediately before interrupting power.
+
 ## 4.2.0 - 2026-12-15
 
 ### Features

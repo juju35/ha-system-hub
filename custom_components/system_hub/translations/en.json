@@ -84,6 +84,7 @@
           "logs": "Logs",
           "watchdog": "Sentinel",
           "watchdog_add_power_cycle": "Sentinel: Add a power cycle",
+          "watchdog_edit_power_cycle": "Edit a power cycle",
           "watchdog_remove_power_cycle": "Sentinel: Remove power cycles",
           "marketplace": "Updates",
           "backups": "Backups",
@@ -228,13 +229,21 @@
           "device_id": "Device",
           "switch": "Smart plug",
           "delay": "Unavailable for",
+          "min_devices": "Minimum unavailable devices",
           "off_time": "Off for"
         },
         "data_description": {
           "device_id": "The device to restart: all its enabled entities must be unavailable.",
           "switch": "The switch that powers it. Only switched off when it is on: a plug that is off or unavailable is left alone.",
           "delay": "Minutes all the device's entities must have been unavailable before its plug is switched off. The delay between two power cycles doubles each time.",
+          "min_devices": "1 monitors only this device. A higher threshold also requires other devices on the same integration entry to stay unavailable for the entire delay. The selected device counts towards the threshold.",
           "off_time": "Seconds the plug stays off before being switched on again."
+        }
+      },
+      "watchdog_edit_power_cycle": {
+        "title": "Edit a power cycle",
+        "data": {
+          "device_id": "Power cycles"
         }
       },
       "watchdog_remove_power_cycle": {
@@ -2816,6 +2825,8 @@
         "backup_failed": "Last backup failed",
         "processes": "Processes",
         "power_cycles": "Power cycles",
+        "pc_threshold": "Minimum unavailable devices",
+        "pc_observed": "Available at next check",
         "pc_line": "unavailable for {delay} min · off for {off} s",
         "pc_count": "power cycles: {n}/{max}",
         "pc_available": "Available",

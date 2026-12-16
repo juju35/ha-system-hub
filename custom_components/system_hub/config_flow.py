@@ -76,7 +76,7 @@ from .silent import flow as silent_flow
 from .standalone import STANDALONE, further_git_sync, taken_over
 from .standalone import settings as standalone_settings
 from .watchdog import flow as watchdog_flow
-from .watchdog.const import CONF_DELAY, CONF_DEVICE, CONF_OFF_TIME, CONF_POWER_CYCLES, CONF_SWITCH
+from .watchdog.const import CONF_DELAY, CONF_DEVICE, CONF_MIN_DEVICES, CONF_OFF_TIME, CONF_POWER_CYCLES, CONF_SWITCH
 
 
 def _modules_schema(current: list[str]) -> vol.Schema:
@@ -206,6 +206,7 @@ class SystemHubConfigFlow(ConfigFlow, domain=DOMAIN):
 class SystemHubOptionsFlow(OptionsFlow):
     """The modules turned on, then the settings of each one; a module turned off keeps its settings."""
 
+    _editing_cycle: str | None = None
     _pending_modules: list[str] | None = None
     # Settings of the standalone integrations taken over by the modules being turned on.
     _taken_over: dict[str, Any] | None = None
@@ -245,7 +246,7 @@ class SystemHubOptionsFlow(OptionsFlow):
         if MODULE_WATCHDOG in modules:
             menu += ["watchdog", "watchdog_add_power_cycle"]
             if self._cycles():
-                menu.append("watchdog_remove_power_cycle")
+                menu += ["watchdog_edit_power_cycle", "watchdog_remove_power_cycle"]
         if MODULE_MARKETPLACE in modules:
             menu.append("marketplace")
         if MODULE_BACKUPS in modules:
@@ -355,29 +356,38 @@ class SystemHubOptionsFlow(OptionsFlow):
 
     async def async_step_watchdog_add_power_cycle(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         cycles = self._cycles()
-        errors = watchdog_flow.cycle_errors(self.hass, cycles, user_input) if user_input is not None else {}
+        index = (
+            next((i for i, c in enumerate(cycles) if c.get(CONF_DEVICE) == self._editing_cycle), None)
+            if self._editing_cycle
+            else None
+        )
+        if self._editing_cycle and index is None:
+            return self.async_abort(reason="not_loaded")
+        others = [c for i, c in enumerate(cycles) if i != index]
+        errors = watchdog_flow.cycle_errors(self.hass, others, user_input) if user_input is not None else {}
         if user_input is not None and not errors:
-            cycles.append(
-                {
-                    CONF_DEVICE: user_input[CONF_DEVICE],
-                    CONF_SWITCH: user_input[CONF_SWITCH],
-                    CONF_DELAY: int(user_input[CONF_DELAY]),
-                    CONF_OFF_TIME: int(user_input[CONF_OFF_TIME]),
-                }
-            )
+            rule = {
+                CONF_DEVICE: user_input[CONF_DEVICE],
+                CONF_SWITCH: user_input[CONF_SWITCH],
+                CONF_DELAY: int(user_input[CONF_DELAY]),
+                CONF_OFF_TIME: int(user_input[CONF_OFF_TIME]),
+            }
+            if user_input.get(CONF_MIN_DEVICES, 1) > 1:
+                rule[CONF_MIN_DEVICES] = int(user_input[CONF_MIN_DEVICES])
+            if index is None:
+                cycles.append(rule)
+            else:
+                cycles[index] = rule
             return self._save_cycles(cycles)
         schema = watchdog_flow.cycle_schema()
-        if user_input is not None:
-            schema = self.add_suggested_values_to_schema(schema, user_input)
+        if user_input is not None or index is not None:
+            schema = self.add_suggested_values_to_schema(
+                schema, user_input if user_input is not None else cycles[index]
+            )
         return self.async_show_form(step_id="watchdog_add_power_cycle", data_schema=schema, errors=errors)
 
-    async def async_step_watchdog_remove_power_cycle(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    def _cycle_choices(self) -> list[SelectOptionDict]:
         cycles = self._cycles()
-        if user_input is not None:
-            removed = set(user_input.get(CONF_POWER_CYCLES, []))
-            return self._save_cycles([c for c in cycles if c.get(CONF_DEVICE) not in removed])
         devices = dr.async_get(self.hass)
         options = []
         for cycle in cycles:
@@ -389,6 +399,32 @@ class SystemHubOptionsFlow(OptionsFlow):
                 f"{name or cycle.get(CONF_DEVICE)} → {plug} ({cycle.get(CONF_DELAY)} min, {cycle.get(CONF_OFF_TIME)} s)"
             )
             options.append(SelectOptionDict(value=cycle.get(CONF_DEVICE, ""), label=label))
+        return options
+
+    async def async_step_watchdog_edit_power_cycle(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        choices = self._cycle_choices()
+        if user_input is not None and user_input.get(CONF_DEVICE) in {choice["value"] for choice in choices}:
+            self._editing_cycle = user_input[CONF_DEVICE]
+            return await self.async_step_watchdog_add_power_cycle()
+        return self.async_show_form(
+            step_id="watchdog_edit_power_cycle",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_DEVICE): SelectSelector(
+                        SelectSelectorConfig(options=choices, mode=SelectSelectorMode.LIST)
+                    )
+                }
+            ),
+        )
+
+    async def async_step_watchdog_remove_power_cycle(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        cycles = self._cycles()
+        if user_input is not None:
+            removed = set(user_input.get(CONF_POWER_CYCLES, []))
+            return self._save_cycles([c for c in cycles if c.get(CONF_DEVICE) not in removed])
+        options = self._cycle_choices()
         schema = vol.Schema(
             {
                 vol.Optional(CONF_POWER_CYCLES, default=[]): SelectSelector(

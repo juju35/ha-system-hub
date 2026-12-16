@@ -84,6 +84,7 @@
           "logs": "Log",
           "watchdog": "Sentinella",
           "watchdog_add_power_cycle": "Sentinella: Aggiungi un riavvio tramite presa",
+          "watchdog_edit_power_cycle": "Modifica · Riavvii tramite presa",
           "watchdog_remove_power_cycle": "Sentinella: Rimuovi riavvii tramite presa",
           "marketplace": "Aggiornamenti",
           "backups": "Backup",
@@ -228,13 +229,21 @@
           "device_id": "Dispositivo",
           "switch": "Presa smart",
           "delay": "Non disponibile da",
+          "min_devices": "Minimo di dispositivi non disponibili",
           "off_time": "Spenta per"
         },
         "data_description": {
           "device_id": "Il dispositivo da riavviare: tutte le sue entità attive devono essere non disponibili.",
           "switch": "L'interruttore che lo alimenta. Spento solo se è acceso: una presa spenta o non disponibile non viene toccata.",
           "delay": "Minuti in cui tutte le entità del dispositivo devono essere non disponibili prima di spegnere la sua presa. L'attesa tra due riavvii raddoppia ogni volta.",
+          "min_devices": "1 controlla solo questo dispositivo. Valori maggiori richiedono che più dispositivi della stessa voce di integrazione, incluso quello scelto, restino indisponibili per tutto il ritardo.",
           "off_time": "Secondi in cui la presa resta spenta prima di essere riaccesa."
+        }
+      },
+      "watchdog_edit_power_cycle": {
+        "title": "Modifica · Riavvii tramite presa",
+        "data": {
+          "device_id": "Riavvii tramite presa"
         }
       },
       "watchdog_remove_power_cycle": {
@@ -2816,6 +2825,8 @@
         "backup_failed": "Ultimo backup non riuscito",
         "processes": "Processi",
         "power_cycles": "Riavvii tramite presa",
+        "pc_threshold": "Minimo di dispositivi non disponibili",
+        "pc_observed": "Disponibili al controllo successivo",
         "pc_line": "non disponibile per {delay} min · spenta {off} s",
         "pc_count": "riavvii: {n}/{max}",
         "pc_available": "Disponibile",

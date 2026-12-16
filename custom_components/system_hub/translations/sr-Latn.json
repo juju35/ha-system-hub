@@ -84,6 +84,7 @@
           "logs": "Dnevnici",
           "watchdog": "Stražar",
           "watchdog_add_power_cycle": "Stražar: Dodaj restart preko utičnice",
+          "watchdog_edit_power_cycle": "Uredi · Restarti preko utičnice",
           "watchdog_remove_power_cycle": "Stražar: Ukloni restarte preko utičnice",
           "marketplace": "Ažuriranja",
           "backups": "Rezervne kopije",
@@ -228,13 +229,21 @@
           "device_id": "Uređaj",
           "switch": "Pametna utičnica",
           "delay": "Nedostupan tokom",
+          "min_devices": "Minimum nedostupnih uređaja",
           "off_time": "Isključena tokom"
         },
         "data_description": {
           "device_id": "Uređaj za restart: svi njegovi omogućeni entiteti moraju biti nedostupni.",
           "switch": "Prekidač koji ga napaja. Isključuje se samo ako je uključen: isključena ili nedostupna utičnica se ne dira.",
           "delay": "Minuti tokom kojih svi entiteti uređaja moraju biti nedostupni pre isključivanja njegove utičnice. Čekanje između dva restarta se svaki put udvostručuje.",
+          "min_devices": "1 prati samo ovaj uređaj. Veća vrednost zahteva da više uređaja istog unosa integracije, uključujući izabrani, bude nedostupno sve vreme čekanja.",
           "off_time": "Sekunde tokom kojih utičnica ostaje isključena pre ponovnog uključivanja."
+        }
+      },
+      "watchdog_edit_power_cycle": {
+        "title": "Uredi · Restarti preko utičnice",
+        "data": {
+          "device_id": "Restarti preko utičnice"
         }
       },
       "watchdog_remove_power_cycle": {
@@ -2816,6 +2825,8 @@
         "backup_failed": "Poslednja rezervna kopija nije uspela",
         "processes": "Procesi",
         "power_cycles": "Restarti preko utičnice",
+        "pc_threshold": "Minimum nedostupnih uređaja",
+        "pc_observed": "Dostupni pri sledećoj proveri",
         "pc_line": "nedostupan {delay} min · isključena {off} s",
         "pc_count": "restarti: {n}/{max}",
         "pc_available": "Dostupan",

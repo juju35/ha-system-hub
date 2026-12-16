@@ -84,6 +84,7 @@
           "logs": "Jurnale",
           "watchdog": "Santinelă",
           "watchdog_add_power_cycle": "Santinelă: Adaugă o repornire prin priză",
+          "watchdog_edit_power_cycle": "Editează · Reporniri prin priză",
           "watchdog_remove_power_cycle": "Santinelă: Elimină reporniri prin priză",
           "marketplace": "Actualizări",
           "backups": "Copii de rezervă",
@@ -228,13 +229,21 @@
           "device_id": "Dispozitiv",
           "switch": "Priză inteligentă",
           "delay": "Indisponibil timp de",
+          "min_devices": "Număr minim de dispozitive indisponibile",
           "off_time": "Oprită timp de"
         },
         "data_description": {
           "device_id": "Dispozitivul de repornit: toate entitățile sale activate trebuie să fie indisponibile.",
           "switch": "Comutatorul care îl alimentează. Oprit doar dacă este pornit: o priză oprită sau indisponibilă nu este atinsă.",
           "delay": "Minute în care toate entitățile dispozitivului trebuie să fie indisponibile înainte de oprirea prizei sale. Așteptarea dintre două reporniri se dublează de fiecare dată.",
+          "min_devices": "1 verifică doar acest dispozitiv. Valorile mai mari cer ca mai multe dispozitive din aceeași intrare de integrare, inclusiv cel ales, să fie indisponibile pe întreaga durată de așteptare.",
           "off_time": "Secunde în care priza rămâne oprită înainte de a fi pornită din nou."
+        }
+      },
+      "watchdog_edit_power_cycle": {
+        "title": "Editează · Reporniri prin priză",
+        "data": {
+          "device_id": "Reporniri prin priză"
         }
       },
       "watchdog_remove_power_cycle": {
@@ -2816,6 +2825,8 @@
         "backup_failed": "Ultima copie de rezervă a eșuat",
         "processes": "Procese",
         "power_cycles": "Reporniri prin priză",
+        "pc_threshold": "Număr minim de dispozitive indisponibile",
+        "pc_observed": "Disponibile la următoarea verificare",
         "pc_line": "indisponibil {delay} min · oprită {off} s",
         "pc_count": "reporniri: {n}/{max}",
         "pc_available": "Disponibil",

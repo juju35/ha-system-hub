@@ -35,6 +35,7 @@ from .const import (
     CONF_IGNORED,
     CONF_IGNORED_ENTRIES,
     CONF_MAX_RELOADS,
+    CONF_MIN_DEVICES,
     CONF_NOTIFY,
     CONF_OFF_TIME,
     CONF_PAUSE_ENTITY,
@@ -183,6 +184,9 @@ def cycle_schema() -> vol.Schema:
             vol.Required(CONF_DEVICE): DeviceSelector(DeviceSelectorConfig()),
             vol.Required(CONF_SWITCH): EntitySelector(EntitySelectorConfig(domain="switch")),
             vol.Required(CONF_DELAY, default=DEFAULT_CYCLE_DELAY): _minutes(),
+            vol.Required(CONF_MIN_DEVICES, default=1): NumberSelector(
+                NumberSelectorConfig(min=1, max=1000, step=1, mode=NumberSelectorMode.BOX)
+            ),
             vol.Required(CONF_OFF_TIME, default=DEFAULT_OFF_TIME): NumberSelector(
                 NumberSelectorConfig(
                     min=1, max=MAX_OFF_TIME, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="s"

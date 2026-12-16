@@ -84,6 +84,7 @@
           "logs": "Registos",
           "watchdog": "Sentinela",
           "watchdog_add_power_cycle": "Sentinela: Adicionar um reinício por tomada",
+          "watchdog_edit_power_cycle": "Editar · Reinícios por tomada",
           "watchdog_remove_power_cycle": "Sentinela: Remover reinícios por tomada",
           "marketplace": "Atualizações",
           "backups": "Cópias de segurança",
@@ -228,13 +229,21 @@
           "device_id": "Dispositivo",
           "switch": "Tomada inteligente",
           "delay": "Indisponível durante",
+          "min_devices": "Mínimo de dispositivos indisponíveis",
           "off_time": "Desligada durante"
         },
         "data_description": {
           "device_id": "O dispositivo a reiniciar: todas as suas entidades ativas têm de estar indisponíveis.",
           "switch": "O interruptor que o alimenta. Só é desligado se estiver ligado: uma tomada desligada ou indisponível não é tocada.",
           "delay": "Minutos em que todas as entidades do dispositivo têm de estar indisponíveis antes de desligar a sua tomada. A espera entre dois reinícios duplica de cada vez.",
+          "min_devices": "1 verifica apenas este dispositivo. Valores superiores exigem que vários dispositivos da mesma entrada de integração, incluindo o selecionado, permaneçam indisponíveis durante todo o intervalo.",
           "off_time": "Segundos em que a tomada fica desligada antes de ser ligada de novo."
+        }
+      },
+      "watchdog_edit_power_cycle": {
+        "title": "Editar · Reinícios por tomada",
+        "data": {
+          "device_id": "Reinícios por tomada"
         }
       },
       "watchdog_remove_power_cycle": {
@@ -2816,6 +2825,8 @@
         "backup_failed": "A última cópia de segurança falhou",
         "processes": "Processos",
         "power_cycles": "Reinícios por tomada",
+        "pc_threshold": "Mínimo de dispositivos indisponíveis",
+        "pc_observed": "Disponíveis na próxima verificação",
         "pc_line": "indisponível {delay} min · desligada {off} s",
         "pc_count": "reinícios: {n}/{max}",
         "pc_available": "Disponível",

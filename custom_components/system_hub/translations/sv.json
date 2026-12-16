@@ -84,6 +84,7 @@
           "logs": "Loggar",
           "watchdog": "Väktare",
           "watchdog_add_power_cycle": "Väktare: Lägg till omstart via uttag",
+          "watchdog_edit_power_cycle": "Redigera · Omstarter via uttag",
           "watchdog_remove_power_cycle": "Väktare: Ta bort omstarter via uttag",
           "marketplace": "Uppdateringar",
           "backups": "Säkerhetskopior",
@@ -228,13 +229,21 @@
           "device_id": "Enhet",
           "switch": "Smart uttag",
           "delay": "Otillgänglig i",
+          "min_devices": "Minsta antal otillgängliga enheter",
           "off_time": "Avstängt i"
         },
         "data_description": {
           "device_id": "Enheten som ska startas om: alla dess aktiverade entiteter måste vara otillgängliga.",
           "switch": "Brytaren som driver den. Stängs bara av när den är på: ett uttag som är av eller otillgängligt lämnas orört.",
           "delay": "Minuter som alla enhetens entiteter måste ha varit otillgängliga innan dess uttag stängs av. Väntetiden mellan två omstarter fördubblas varje gång.",
+          "min_devices": "1 övervakar bara denna enhet. Högre värden kräver att flera enheter från samma integrationspost, inklusive den valda, är otillgängliga under hela väntetiden.",
           "off_time": "Sekunder som uttaget förblir avstängt innan det slås på igen."
+        }
+      },
+      "watchdog_edit_power_cycle": {
+        "title": "Redigera · Omstarter via uttag",
+        "data": {
+          "device_id": "Omstarter via uttag"
         }
       },
       "watchdog_remove_power_cycle": {
@@ -2816,6 +2825,8 @@
         "backup_failed": "Senaste säkerhetskopian misslyckades",
         "processes": "Processer",
         "power_cycles": "Omstarter via uttag",
+        "pc_threshold": "Minsta antal otillgängliga enheter",
+        "pc_observed": "Tillgängliga vid nästa kontroll",
         "pc_line": "otillgänglig {delay} min · av {off} s",
         "pc_count": "omstarter: {n}/{max}",
         "pc_available": "Tillgänglig",

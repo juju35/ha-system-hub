@@ -84,6 +84,7 @@
           "logs": "Žurnāli",
           "watchdog": "Sargs",
           "watchdog_add_power_cycle": "Sargs: Pievienot restartēšanu ar kontaktligzdu",
+          "watchdog_edit_power_cycle": "Rediģēt · Restartēšanas ar kontaktligzdu",
           "watchdog_remove_power_cycle": "Sargs: Noņemt restartēšanas ar kontaktligzdu",
           "marketplace": "Atjauninājumi",
           "backups": "Dublējumi",
@@ -228,13 +229,21 @@
           "device_id": "Ierīce",
           "switch": "Viedā kontaktligzda",
           "delay": "Nepieejama",
+          "min_devices": "Minimālais nepieejamo ierīču skaits",
           "off_time": "Izslēgta uz"
         },
         "data_description": {
           "device_id": "Restartējamā ierīce: visām tās iespējotajām entītijām jābūt nepieejamām.",
           "switch": "Slēdzis, kas to baro. Tiek izslēgts tikai tad, ja ir ieslēgts: izslēgta vai nepieejama kontaktligzda netiek aiztikta.",
           "delay": "Minūtes, cik ilgi visām ierīces entītijām jābūt nepieejamām, pirms tās kontaktligzda tiek izslēgta. Gaidīšana starp divām restartēšanām katru reizi dubultojas.",
+          "min_devices": "1 pārbauda tikai šo ierīci. Lielākai vērtībai vairākām viena integrācijas ieraksta ierīcēm, ieskaitot izvēlēto, jābūt nepieejamām visu gaidīšanas laiku.",
           "off_time": "Sekundes, cik ilgi kontaktligzda paliek izslēgta, pirms tiek atkal ieslēgta."
+        }
+      },
+      "watchdog_edit_power_cycle": {
+        "title": "Rediģēt · Restartēšanas ar kontaktligzdu",
+        "data": {
+          "device_id": "Restartēšanas ar kontaktligzdu"
         }
       },
       "watchdog_remove_power_cycle": {
@@ -2816,6 +2825,8 @@
         "backup_failed": "Pēdējā rezerves kopija neizdevās",
         "processes": "Procesi",
         "power_cycles": "Restartēšanas ar kontaktligzdu",
+        "pc_threshold": "Minimālais nepieejamo ierīču skaits",
+        "pc_observed": "Pieejamas nākamajā pārbaudē",
         "pc_line": "nepieejama {delay} min · izslēgta {off} s",
         "pc_count": "restartēšanas: {n}/{max}",
         "pc_available": "Pieejama",

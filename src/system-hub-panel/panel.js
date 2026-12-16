@@ -1774,9 +1774,12 @@ export class SystemHubPanel extends HTMLElement {
       .slice(0, 50)
       .map((h) => {
         var bad = h.kind.endsWith('failed') || h.kind.endsWith('gave_up');
+        var measured = h.recovered != null && h.affected;
+        var outcome = measured ? ` · ${this._t('pc_observed')} ${h.recovered}/${h.affected}` : '';
+        var tone = bad ? 'bad' : h.kind === 'power_cycled' && (!measured || h.recovered < h.affected) ? 'warn' : 'good';
         var icon = h.kind.startsWith('power_cycle') ? 'mdi:power-plug-outline' : 'mdi:restart';
-        return `<div class="item ${bad ? 'bad' : 'good'}"><ha-icon icon="${icon}"></ha-icon>
-          <div class="who"><div class="n">${shEsc(h.title)}</div><div class="s">${shEsc(h.domain)} · ${shEsc(h.kind.replaceAll('_', ' '))}</div></div>
+        return `<div class="item ${tone}"><ha-icon icon="${icon}"></ha-icon>
+          <div class="who"><div class="n">${shEsc(h.title)}</div><div class="s">${shEsc(h.domain)} · ${shEsc(h.kind.replaceAll('_', ' ') + outcome)}</div></div>
           <div class="side muted">${shEsc(this._rel(h.at))}</div></div>`;
       })
       .join('');
@@ -1798,6 +1801,7 @@ export class SystemHubPanel extends HTMLElement {
         var status = c.gave_up ? this._t('gave_up') : c.unavailable ? this._t('pc_unavailable') : this._t('pc_available');
         var sub = [
           c.switch_name || c.switch,
+          c.min_devices > 1 ? `${this._t('pc_unavailable')} ${c.affected} · ${this._t('pc_threshold')} ${c.min_devices}` : '',
           this._t('pc_line', { delay: c.delay, off: c.off_time }),
           c.count ? this._t('pc_count', { n: c.count, max: data.max_reloads ?? '' }) : '',
         ].filter(Boolean);

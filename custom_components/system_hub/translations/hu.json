@@ -84,6 +84,7 @@
           "logs": "Naplók",
           "watchdog": "Őrszem",
           "watchdog_add_power_cycle": "Őrszem: Újraindítás hozzáadása konnektorral",
+          "watchdog_edit_power_cycle": "Módosít · Konnektoros újraindítások",
           "watchdog_remove_power_cycle": "Őrszem: Konnektoros újraindítások eltávolítása",
           "marketplace": "Frissítések",
           "backups": "Biztonsági mentések",
@@ -228,13 +229,21 @@
           "device_id": "Eszköz",
           "switch": "Okoskonnektor",
           "delay": "Elérhetetlen ennyi ideje",
+          "min_devices": "Nem elérhető eszközök minimális száma",
           "off_time": "Kikapcsolva ennyi ideig"
         },
         "data_description": {
           "device_id": "Az újraindítandó eszköz: minden engedélyezett entitásának elérhetetlennek kell lennie.",
           "switch": "Az azt tápláló kapcsoló. Csak bekapcsolt állapotban kapcsol ki: a kikapcsolt vagy elérhetetlen konnektor érintetlen marad.",
           "delay": "Percek, ameddig az eszköz összes entitásának elérhetetlennek kell lennie, mielőtt a konnektora kikapcsol. A két újraindítás közötti várakozás minden alkalommal duplázódik.",
+          "min_devices": "1 esetén csak ezt az eszközt figyeli. Nagyobb értéknél ugyanazon integrációs bejegyzés több eszközének, köztük a kiválasztottnak is elérhetetlennek kell lennie a teljes várakozási idő alatt.",
           "off_time": "Másodpercek, ameddig a konnektor kikapcsolva marad, mielőtt újra bekapcsol."
+        }
+      },
+      "watchdog_edit_power_cycle": {
+        "title": "Módosít · Konnektoros újraindítások",
+        "data": {
+          "device_id": "Konnektoros újraindítások"
         }
       },
       "watchdog_remove_power_cycle": {
@@ -2816,6 +2825,8 @@
         "backup_failed": "Az utolsó biztonsági mentés sikertelen",
         "processes": "Folyamatok",
         "power_cycles": "Konnektoros újraindítások",
+        "pc_threshold": "Nem elérhető eszközök minimális száma",
+        "pc_observed": "Elérhető a következő ellenőrzéskor",
         "pc_line": "elérhetetlen {delay} perc · kikapcsolva {off} mp",
         "pc_count": "újraindítások: {n}/{max}",
         "pc_available": "Elérhető",

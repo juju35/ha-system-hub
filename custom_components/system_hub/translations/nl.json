@@ -84,6 +84,7 @@
           "logs": "Logboeken",
           "watchdog": "Wachter",
           "watchdog_add_power_cycle": "Wachter: Herstart via stekker toevoegen",
+          "watchdog_edit_power_cycle": "Bewerken · Herstarts via stekker",
           "watchdog_remove_power_cycle": "Wachter: Herstarts via stekker verwijderen",
           "marketplace": "Updates",
           "backups": "Back-ups",
@@ -228,13 +229,21 @@
           "device_id": "Apparaat",
           "switch": "Slimme stekker",
           "delay": "Onbeschikbaar gedurende",
+          "min_devices": "Minimumaantal niet-beschikbare apparaten",
           "off_time": "Uit gedurende"
         },
         "data_description": {
           "device_id": "Het te herstarten apparaat: al zijn ingeschakelde entiteiten moeten onbeschikbaar zijn.",
           "switch": "De schakelaar die het voedt. Alleen uitgeschakeld als die aan staat: een stekker die uit of onbeschikbaar is, blijft onaangeroerd.",
           "delay": "Minuten dat alle entiteiten van het apparaat onbeschikbaar moeten zijn voordat zijn stekker wordt uitgeschakeld. De wachttijd tussen twee herstarts verdubbelt telkens.",
+          "min_devices": "1 bewaakt alleen dit apparaat. Bij hogere waarden moeten meerdere apparaten van dezelfde integratievermelding, inclusief het gekozen apparaat, de hele wachttijd onbeschikbaar zijn.",
           "off_time": "Seconden dat de stekker uit blijft voordat hij weer wordt ingeschakeld."
+        }
+      },
+      "watchdog_edit_power_cycle": {
+        "title": "Bewerken · Herstarts via stekker",
+        "data": {
+          "device_id": "Herstarts via stekker"
         }
       },
       "watchdog_remove_power_cycle": {
@@ -2816,6 +2825,8 @@
         "backup_failed": "Laatste back-up mislukt",
         "processes": "Processen",
         "power_cycles": "Herstarts via stekker",
+        "pc_threshold": "Minimumaantal niet-beschikbare apparaten",
+        "pc_observed": "Beschikbaar bij de volgende controle",
         "pc_line": "{delay} min onbeschikbaar · {off} s uit",
         "pc_count": "herstarts: {n}/{max}",
         "pc_available": "Beschikbaar",

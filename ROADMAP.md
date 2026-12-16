@@ -1,0 +1,81 @@
+# System Hub roadmap
+
+Updated 2026-12-16. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+
+## Product scope
+
+System Hub monitors Home Assistant, explains faults and supports maintenance. Keep direct management of lights, covers, thermostats and media players out of scope. Sentinel may interrupt power only through a supply switch explicitly configured by the owner for recovery.
+
+## Delivered
+
+- [x] [Cleanup classification, #239](https://github.com/juju35/ha-system-hub/pull/239). A provided entity with an unknown or unavailable state stays out of orphan counts and removal actions. Regression case: 29 unavailable and 28 unknown entities yield zero orphans. Recheck ownership before removal.
+- [x] [Diagnostics and repairs, #240, v4.2.0](https://github.com/juju35/ha-system-hub/pull/240). Inspect automations, templates, scripts, dashboards, helpers and integration settings. Separate confirmed findings, uncertain references and incomplete scans. Require confirmation and revalidation for duplicate resource removal.
+- [x] Protect existing and imported statistics, Energy references, community folders still in use and distinct dashboard resources. Keep computed references under manual review.
+
+## In development · Sentinel 4.3.0
+
+A shared gateway outage can make several devices unavailable together. A single device losing contact is insufficient evidence of a gateway failure. The owner chooses the policy for each monitored device.
+
+- [x] Edit a rule in place, preserving other rules. Keep the existing default of one device. Choose the supply switch, outage delay, interruption duration and threshold per rule.
+- [x] For a shared gateway, require the selected device and enough other distinct devices from the same configuration entry to be unavailable for the full delay. A threshold of four includes the selected device and three peers. Exclude the supply device, disabled devices and restored states.
+- [x] Check the threshold, pause, maintenance and supply state again immediately before switching off. Cancellation consumes no attempt. Limit a shared switch to one cycle per check.
+- [x] Show the affected count and threshold. Record how many affected devices are available at the next check, separately from the result of the switch command.
+- [ ] Pass the full backend and frontend suites, compatibility checks and review before release.
+- [ ] After release, verify existing rules retain their settings. Review the threshold with the owner before changing a live rule. Validate recovery from a naturally occurring outage without deliberately cutting power.
+
+## Follow-up validation
+
+- [ ] Check whether independent retry budgets for rules sharing one supply could cause closely spaced cycles across consecutive checks. Evaluate a common cooldown without changing independent supplies.
+- [ ] Review cases where one configuration entry spans multiple physical gateways. Document when the entry is too broad to use as a gateway group.
+- [ ] Revisit ambiguous Cleanup findings using anonymized regression cases. Keep incomplete inventories and dynamic references out of destructive actions.
+
+## Feature backlog
+
+The order below is proposed. Only the Sentinel milestone above targets 4.3.0. Extend existing modules and administration actions where possible. Before starting a task, reproduce the missing behavior on a fixture and check whether an existing action already provides it.
+
+### Priority 1 · Explain failures and prevent unsafe cleanup
+
+#### House → Connections
+
+- [ ] Add an interactive Connections view alongside Plan and List. Filter by floor, room and protocol. Keep gateways outside the selected room visible when devices inside depend on them.
+- [ ] Reuse House registry chains and Silent devices measurements. Show protocol, local or cloud access, last contact, signal quality (RSSI or LQI), measurement time and source where available.
+- [ ] Use a legend to distinguish registered gateway relationships, observed network hops and inferred dependencies. Never draw a direct radio hop from a registry link alone. Show unknown routes explicitly. Add Zigbee and Z-Wave hops as the network diagnostics in Priority 2 become available.
+- [ ] Select a gateway or relay to highlight dependent devices, affected automations and potential single points of failure. Link to device details, Silent devices and the relevant Sentinel rules.
+- [ ] Test an isolated outage and a simultaneous outage of seven devices behind one gateway. Show the affected count, total and timing. Flag a possible shared failure without asserting a cause or triggering recovery from the map.
+
+#### Dependencies and repairs
+
+- [ ] **Dependency explorer.** Start from an entity, device, integration, area or helper. Show upstream sources and downstream automations, scripts, scenes, groups and dashboard cards. Link each reference to its location. Distinguish literal links from inferred ones.
+- [ ] **Change impact.** Preview the effects of renaming, disabling or removing an item. Show shared dependencies, single points of failure and unused items. Keep a missing reference separate from a temporarily unavailable source.
+- [ ] **Outage diagnosis.** Correlate failure and recovery times with integration errors and gateway availability. Show the first affected device, the group size, repeated disconnects and stale readings. Explain why Sentinel acted or skipped a rule.
+- [ ] **Automation and script diagnostics.** Combine traces, logbook events and state history into one timeline. Explain missed triggers, failed conditions, invalid targets and stopped runs. Offer a condition preview with no service calls.
+- [ ] **Configuration coverage.** Add regression cases for split device references, device event triggers, mismatched action domains, unknown condition and trigger types, invalid icons, missing dashboard views and themes. Report the exact configuration path.
+- [ ] **Template review.** Offer an on-demand check for restricted functions, numeric comparisons against text states, impossible conditions, undefined variables and stale attributes. Explain uncertain results without executing user templates.
+- [ ] **Guided repairs.** Preview reference replacements and removals, show a diff, back up editable storage, recheck the original value and verify the result. Link to the editor for YAML and unsupported formats. Never rewrite a dynamic reference automatically.
+- [ ] **Issue lifecycle.** Add timed snoozing, exclusions by label or rule, an explanation of the matching exclusion, and notifications when a finding appears, returns or clears.
+
+### Priority 2 · Device, network and data health
+
+- [ ] **Network detail.** Extend Silent devices with Zigbee routing and weak links, Z-Wave node health, Matter reachability, Thread network inventory and ESPHome logs. Identify unavailable diagnostics when a provider lacks support.
+- [ ] **Targeted troubleshooting.** Offer a device connectivity check and, where supported, a confirmed re-interview or reconfiguration. Record the outcome and avoid network-wide actions for one failing device.
+- [ ] **Energy quality.** Validate sources, solar forecast references, units and statistic metadata. Highlight gaps, anomalous jumps, persistent loads and energy use by area or device. Preview the impact of changing an Energy source.
+- [ ] **Recorder maintenance.** Show storage use per statistic. Preview unit changes and historical corrections with the affected time range and an export. Preserve imported data and active Energy dependencies during cleanup.
+- [ ] **Temporary diagnostics.** Start a time-limited debug session for one integration, restore the original log level automatically and export a redacted report. Add a scoped MQTT listener and a preview before clearing retained messages.
+- [ ] **Access review.** Combine session activity, reauthentication requests, new devices, exposed entities and voice or cloud access in an administrator-only audit. Show the effect of revoking access before confirmation.
+- [ ] **Assist health.** Check pipeline dependencies, preferred engines, recent failures and sentence matching without invoking device actions.
+
+### Priority 3 · Maintenance workflows
+
+- [ ] **Inventory review.** Flag empty floors and areas, unused labels, missing area sensors, obsolete customizations, unused blueprints and integrations. Show evidence of use before suggesting removal.
+- [ ] **Helpers and groups.** Inspect source chains, invalid members, sampling windows, thresholds and schedules. Preview membership changes and validate replacement sources.
+- [ ] **Dashboards and resources.** Map resources and icons to their consumers, flag unusable local icons and review publicly served files. Provide a per-view or per-card repair preview and restore point.
+- [ ] **Backups and updates.** Add a retention preview by location, protect the last known good copy, review blueprint updates and show compatibility warnings before a batch update.
+- [ ] **Maintenance windows.** Temporarily pause selected automations, display remaining time, and restore only the settings changed by the maintenance session, including after a restart.
+- [ ] **Health events.** Expose stale, flapping, recovered, integration failure, repair and update events for user automations. Support cooldowns and rate limits to prevent notification storms.
+- [ ] **Weekly report.** Summarize recurring faults, high-impact dependencies, unresolved repairs and observed recovery rates. Link each item to its diagnostic view.
+
+### Completion criteria
+
+- [ ] For each feature, document the supported Home Assistant versions, permissions and behavior with missing or partial data.
+- [ ] Add regression tests, translated panel text and user documentation. Test diagnostic paths without real device actions.
+- [ ] For changes to stored data, require an administrator, preview the exact scope, revalidate before writing and report partial failures. Document recovery steps.

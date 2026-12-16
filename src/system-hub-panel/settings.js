@@ -8,7 +8,7 @@ import { SystemHubPanel } from "./panel.js";
 export var SH_SETTINGS_STEPS = {
   system: ['system'],
   containers: ['containers'],
-  watchdog: ['watchdog', 'watchdog_add_power_cycle', 'watchdog_remove_power_cycle'],
+  watchdog: ['watchdog', 'watchdog_add_power_cycle', 'watchdog_edit_power_cycle', 'watchdog_remove_power_cycle'],
   marketplace: ['marketplace'],
   backups: ['backups'],
   purge: ['purge'],
