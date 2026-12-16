@@ -785,6 +785,7 @@ Every battery of the house (formerly Battery Monitor): a `sensor` or `binary_sen
 | Low for at least | 24 h | Before it is notified (`0`: at the next notification) |
 | Morning / evening notification | 09:00 / 19:00 | The two daily notifications |
 | Notify actions | — | Also send with these actions; a persistent notification is created too, unless turned off in **Settings → Notifications → Alert channels** |
+| Only batteries with these labels | None | Match any selected label on the entity itself. Leave empty to include all. Ignored entities and integrations still take precedence. |
 | Ignored batteries / integrations | `mobile_app` | Never monitored |
 | Battery types | — | Per battery or per device model; else from [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes) |
 

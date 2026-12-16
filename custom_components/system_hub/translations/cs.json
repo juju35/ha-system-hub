@@ -301,6 +301,7 @@
           "morning_time": "Ranní oznámení",
           "evening_time": "Večerní oznámení",
           "notify_services": "Akce oznámení",
+          "included_labels": "Pouze baterie s těmito štítky",
           "ignored_entities": "Ignorované baterie",
           "ignored_integrations": "Ignorované integrace",
           "hide_ok": "Skrýt baterie v pořádku"

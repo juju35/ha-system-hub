@@ -301,6 +301,7 @@
           "morning_time": "Јутарње обавештење",
           "evening_time": "Вечерње обавештење",
           "notify_services": "Акције обавештавања",
+          "included_labels": "Само батерије са овим ознакама",
           "ignored_entities": "Игнорисане батерије",
           "ignored_integrations": "Игнорисане интеграције",
           "hide_ok": "Сакриј батерије које су у реду"

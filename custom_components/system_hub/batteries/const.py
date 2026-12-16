@@ -11,6 +11,7 @@ CONF_DURATION: Final = "duration"
 CONF_MORNING: Final = "morning_time"
 CONF_EVENING: Final = "evening_time"
 CONF_NOTIFY: Final = "notify_services"
+CONF_INCLUDED_LABELS: Final = "included_labels"
 CONF_IGNORED_ENTITIES: Final = "ignored_entities"
 CONF_IGNORED_INTEGRATIONS: Final = "ignored_integrations"
 # Battery types set by hand, as in the Battery Monitor card: per battery (entity ID) and per device model, "2× AA".

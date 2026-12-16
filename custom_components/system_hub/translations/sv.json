@@ -301,6 +301,7 @@
           "morning_time": "Morgonavisering",
           "evening_time": "Kvällsavisering",
           "notify_services": "Aviseringsåtgärder",
+          "included_labels": "Endast batterier med dessa etiketter",
           "ignored_entities": "Ignorerade batterier",
           "ignored_integrations": "Ignorerade integrationer",
           "hide_ok": "Dölj batterier som är okej"

@@ -301,6 +301,7 @@
           "morning_time": "Morgendliche Benachrichtigung",
           "evening_time": "Abendliche Benachrichtigung",
           "notify_services": "Benachrichtigungsaktionen",
+          "included_labels": "Nur Batterien mit diesen Labels",
           "ignored_entities": "Ignorierte Batterien",
           "ignored_integrations": "Ignorierte Integrationen",
           "hide_ok": "Batterien in gutem Zustand ausblenden"

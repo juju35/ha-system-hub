@@ -301,6 +301,7 @@
           "morning_time": "Ранкове сповіщення",
           "evening_time": "Вечірнє сповіщення",
           "notify_services": "Дії сповіщення",
+          "included_labels": "Лише батареї з цими мітками",
           "ignored_entities": "Ігноровані батареї",
           "ignored_integrations": "Ігноровані інтеграції",
           "hide_ok": "Приховати батареї в доброму стані"

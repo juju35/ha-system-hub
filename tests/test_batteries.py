@@ -863,3 +863,22 @@ async def test_battery_type(hass: HomeAssistant, tmp_path) -> None:
     with open(hass.config.path("system_hub_batteries.csv"), encoding="utf-8", newline="") as file:
         rows = {r["name"]: r["battery_type"] for r in csv.DictReader(file)}
     assert rows == {"Door": "2× AA", "Remote": "CR2032", "Lamp": ""}
+
+
+async def test_battery_labels(hass: HomeAssistant) -> None:
+    """Any selected entity label qualifies, except for explicitly ignored batteries."""
+    door = add_battery(hass, "Door", "12")
+    lock = add_battery(hass, "Lock", "8")
+    add_battery(hass, "Car", "10")
+    registry = er.async_get(hass)
+    for entity_id in (door, lock):
+        registry.async_update_entity(entity_id, labels={"watch"})
+    await _setup(hass, included_labels=["watch", "other"], ignored_entities=[lock])
+    assert hass.states.get(LOW).state == "1"
+    assert len(_batteries(hass)) == 1
+    registry.async_update_entity(door, labels=set())
+    await hass.async_block_till_done()
+    assert hass.states.get(LOW).state == "0"
+    registry.async_update_entity(door, labels={"other"})
+    await hass.async_block_till_done()
+    assert hass.states.get(LOW).state == "1"

@@ -261,7 +261,9 @@ class BatteryMonitor:
         entry_id: str | None = None,
         battery_types: dict[str, str] | None = None,
         battery_models: dict[str, str] | None = None,
+        included_labels: Iterable[str] = (),
     ) -> None:
+        self.included_labels = set(included_labels)
         self.hass = hass
         self.entry_id = entry_id
         self.threshold = threshold
@@ -458,6 +460,8 @@ class BatteryMonitor:
         return unsubscribe
 
     def _ignored(self, entity_id: str, entry: er.RegistryEntry | None) -> bool:
+        if self.included_labels and (entry is None or self.included_labels.isdisjoint(entry.labels)):
+            return True
         if entity_id in self.ignored_entities:
             return True
         if entry is None:
