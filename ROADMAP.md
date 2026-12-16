@@ -28,3 +28,44 @@ A shared gateway outage can make several devices unavailable together. A single 
 - [ ] Check whether independent retry budgets for rules sharing one supply could cause closely spaced cycles across consecutive checks. Evaluate a common cooldown without changing independent supplies.
 - [ ] Review cases where one configuration entry spans multiple physical gateways. Document when the entry is too broad to use as a gateway group.
 - [ ] Revisit ambiguous Cleanup findings using anonymized regression cases. Keep incomplete inventories and dynamic references out of destructive actions.
+
+## Feature backlog
+
+The order below is proposed. Only the Sentinel milestone above targets 4.3.0. Extend existing modules and administration actions where possible. Before starting a task, reproduce the missing behavior on a fixture and check whether an existing action already provides it.
+
+### Priority 1 · Explain failures and prevent unsafe cleanup
+
+- [ ] **Dependency explorer.** Start from an entity, device, integration, area or helper. Show upstream sources and downstream automations, scripts, scenes, groups and dashboard cards. Link each reference to its location. Distinguish literal links from inferred ones.
+- [ ] **Change impact.** Preview the effects of renaming, disabling or removing an item. Show shared dependencies, single points of failure and unused items. Keep a missing reference separate from a temporarily unavailable source.
+- [ ] **Outage diagnosis.** Correlate failure and recovery times with integration errors and gateway availability. Show the first affected device, the group size, repeated disconnects and stale readings. Explain why Sentinel acted or skipped a rule.
+- [ ] **Automation and script diagnostics.** Combine traces, logbook events and state history into one timeline. Explain missed triggers, failed conditions, invalid targets and stopped runs. Offer a condition preview with no service calls.
+- [ ] **Configuration coverage.** Add regression cases for split device references, device event triggers, mismatched action domains, unknown condition and trigger types, invalid icons, missing dashboard views and themes. Report the exact configuration path.
+- [ ] **Template review.** Offer an on-demand check for restricted functions, numeric comparisons against text states, impossible conditions, undefined variables and stale attributes. Explain uncertain results without executing user templates.
+- [ ] **Guided repairs.** Preview reference replacements and removals, show a diff, back up editable storage, recheck the original value and verify the result. Link to the editor for YAML and unsupported formats. Never rewrite a dynamic reference automatically.
+- [ ] **Issue lifecycle.** Add timed snoozing, exclusions by label or rule, an explanation of the matching exclusion, and notifications when a finding appears, returns or clears.
+
+### Priority 2 · Device, network and data health
+
+- [ ] **Network detail.** Extend Silent devices with Zigbee routing and weak links, Z-Wave node health, Matter reachability, Thread network inventory and ESPHome logs. Identify unavailable diagnostics when a provider lacks support.
+- [ ] **Targeted troubleshooting.** Offer a device connectivity check and, where supported, a confirmed re-interview or reconfiguration. Record the outcome and avoid network-wide actions for one failing device.
+- [ ] **Energy quality.** Validate sources, solar forecast references, units and statistic metadata. Highlight gaps, anomalous jumps, persistent loads and energy use by area or device. Preview the impact of changing an Energy source.
+- [ ] **Recorder maintenance.** Show storage use per statistic. Preview unit changes and historical corrections with the affected time range and an export. Preserve imported data and active Energy dependencies during cleanup.
+- [ ] **Temporary diagnostics.** Start a time-limited debug session for one integration, restore the original log level automatically and export a redacted report. Add a scoped MQTT listener and a preview before clearing retained messages.
+- [ ] **Access review.** Combine session activity, reauthentication requests, new devices, exposed entities and voice or cloud access in an administrator-only audit. Show the effect of revoking access before confirmation.
+- [ ] **Assist health.** Check pipeline dependencies, preferred engines, recent failures and sentence matching without invoking device actions.
+
+### Priority 3 · Maintenance workflows
+
+- [ ] **Inventory review.** Flag empty floors and areas, unused labels, missing area sensors, obsolete customizations, unused blueprints and integrations. Show evidence of use before suggesting removal.
+- [ ] **Helpers and groups.** Inspect source chains, invalid members, sampling windows, thresholds and schedules. Preview membership changes and validate replacement sources.
+- [ ] **Dashboards and resources.** Map resources and icons to their consumers, flag unusable local icons and review publicly served files. Provide a per-view or per-card repair preview and restore point.
+- [ ] **Backups and updates.** Add a retention preview by location, protect the last known good copy, review blueprint updates and show compatibility warnings before a batch update.
+- [ ] **Maintenance windows.** Temporarily pause selected automations, display remaining time, and restore only the settings changed by the maintenance session, including after a restart.
+- [ ] **Health events.** Expose stale, flapping, recovered, integration failure, repair and update events for user automations. Support cooldowns and rate limits to prevent notification storms.
+- [ ] **Weekly report.** Summarize recurring faults, high-impact dependencies, unresolved repairs and observed recovery rates. Link each item to its diagnostic view.
+
+### Completion criteria
+
+- [ ] For each feature, document the supported Home Assistant versions, permissions and behavior with missing or partial data.
+- [ ] Add regression tests, translated panel text and user documentation. Test diagnostic paths without real device actions.
+- [ ] For changes to stored data, require an administrator, preview the exact scope, revalidate before writing and report partial failures. Document recovery steps.
