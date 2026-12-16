@@ -182,6 +182,8 @@ export var SH_HOUSE_METHODS = {
     var [pIcon, pText] = problems[d.status] || problems.ok;
     var problem = `<div class="hsprobbox ${tone || 'good'}"><ha-icon icon="${pIcon}"></ha-icon><div><b>${shEsc(this._t(`hs_status_${d.status}`))}</b><div>${shEsc(pText)}</div></div></div>`;
     var value = (e) => (e.state == null ? '—' : e.state === 'unavailable' ? this._t('hs_status_unreachable') : `${e.state}${e.unit ? ` ${e.unit}` : ''}`);
+    var rule = this._state.watchdog?.power_cycles?.some((cycle) => cycle.device_id === d.id)
+      ? this._button('hs_rule', 'mdi:cog', this._tabName('watchdog'), { quiet: true, data: { id: d.id } }) : '';
     var entities = list.length
       ? `<div class="hstitle">${shEsc(this._hsN('hs_n_entities', d.entities))}</div><div class="hsents">${list
           .map((e) => `<div class="hsent${e.state === 'unavailable' ? ' bad' : ''}" data-more="${shEsc(e.entity_id)}"><span class="grow">${shEsc(e.name)}</span><span class="hsval">${shEsc(value(e))}</span></div>`)
@@ -199,7 +201,7 @@ export var SH_HOUSE_METHODS = {
     var open = this._inLink(`/config/devices/device/${encodeURIComponent(d.id)}`, 'mdi:open-in-new', this._t('hs_open_device'));
     return frame(`<div class="hsdhead"><span class="hsdot ${d.status}${tone ? ` ${tone}` : ''}"><ha-icon icon="${icon}"></ha-icon></span><div class="who grow"><div class="n" id="hs-title">${shEsc(d.name)}</div><div class="s">${shEsc(what)}</div><div class="s">${shEsc(where)}</div></div>${close}</div>
       <div class="hsdbody">${problem}${entities}${chain}<div class="hstitle">${shEsc(this._t('hs_used_by', { n: d.used_by.length }))}</div>${used}${ifDown}</div>
-      <div class="actions hsdfoot">${putAway}<span class="grow"></span>${open}</div>`);
+      <div class="actions hsdfoot">${rule}${putAway}<span class="grow"></span>${open}</div>`);
   },
 
 
@@ -212,7 +214,7 @@ export var SH_HOUSE_METHODS = {
   },
 
   async _hsReadRoutes(net) {
-    if (this._hsReading || !['zigbee', 'zwave', 'z2m'].includes(net)) return;
+    if (this._hsReading || !['zigbee', 'zwave', 'z2m', 'matter'].includes(net)) return;
     this._hsReading = true;
     delete this._messages.hs_routes;
     this._render();
@@ -242,8 +244,131 @@ export var SH_HOUSE_METHODS = {
     this.shadowRoot?.querySelector('[data-row-tab="watchdog"]')?.scrollIntoView({ block: 'center' });
   },
 
+  // Each room has a strip below each row of icons and a gutter on the right.
+  // Cross-floor links use the outside margin so they never pass through an icon.
+  _hsMap(rows, visible, hops, children) {
+    var floors = new Map();
+    var totals = new Map();
+    var colors = new Map([['Zigbee', '#df9b13'], ['Matter', '#9671ed'], ['Thread', '#9671ed'], ['Z-Wave', '#3996d9'], ['Bluetooth', '#13a6b0'], ['Wi-Fi', '#1ca779'], ['Ethernet', '#7086ac'], ['MQTT', '#ce6d98']]);
+    var color = (name) => colors.get(name) || '#88929d';
+    var network = (dev) => dev.protocols?.find((p) => !['Matter', 'MQTT'].includes(p)) || dev.protocols?.[0] || '';
+    for (var [dev, floor, area] of rows) {
+      if (!visible.has(dev.id)) continue;
+      if (!floors.has(floor)) floors.set(floor, new Map());
+      var rooms = floors.get(floor);
+      if (!rooms.has(area)) rooms.set(area, []);
+      rooms.get(area).push(dev);
+      var key = network(dev);
+      if (!totals.has(key)) totals.set(key, { count: 0, weak: 0, measured: 0, oldest: Infinity });
+      var info = totals.get(key);
+      info.count++;
+      if (dev.signal) {
+        info.measured++;
+        if (dev.signal.weak) info.weak++;
+        var stamp = Date.parse(dev.signal.reported);
+        if (Number.isFinite(stamp)) info.oldest = Math.min(info.oldest, stamp);
+      }
+    }
+    var available = Math.max(260, (this.clientWidth || 1080) - 100);
+    var columns = this._narrow ? 1 : Math.max(1, Math.min(3, Math.floor((available - 28) / 252)));
+    var width = columns * 252 + 28;
+    var y = 8;
+    var points = new Map();
+    var cards = [];
+    for (var [level, group] of floors) {
+      cards.push(`<b class="hmfloor" style="top:${y}px">${shEsc(level?.name || this._t('hs_outside'))}</b>`);
+      y += 34;
+      var chunks = [...group];
+      for (var start = 0; start < chunks.length; start += columns) {
+        var line = chunks.slice(start, start + columns);
+        var height = 48 + Math.max(...line.map(([, list]) => Math.ceil(list.length / 5))) * 56;
+        line.forEach(([room, list], col) => {
+          var x = 22 + col * 252;
+          var name = room?.name || this._t('hs_no_area');
+          var icons = list.map((item, index) => {
+            var left = 10 + (index % 5) * 44;
+            var top = 40 + Math.floor(index / 5) * 56;
+            var net = network(item);
+            points.set(item.id, { x: x + left + 18, y: y + top + 36, gutter: x + 238, lane: y + height + 10, net });
+            var mark = this._hsMark(item);
+            var style = `left:${left}px;top:${top}px;--network:${color(net)}`;
+            return `<span class="hmnode${item.signal?.weak ? ' weak' : ''}${children.has(item.id) ? ' relay' : ''}" style="${style}">${mark}</span>`;
+          }).join('');
+          cards.push(`<div class="hmroom" style="left:${x}px;top:${y}px;height:${height}px"><div class="hmname"><ha-icon icon="${shEsc(room?.icon || 'mdi:map-marker-outline')}"></ha-icon><b title="${shEsc(name)}">${shEsc(name)}</b><span>${list.length}</span></div>${icons}</div>`);
+        });
+        y += height + 26;
+      }
+    }
+    var edges = [];
+    var draw = (from, to, observed, protocol) => {
+      var a = points.get(from);
+      var b = points.get(to);
+      if (!a || !b || from === to) return;
+      var ink = color(protocol || b.net);
+      var track = (Math.max(0, [...colors.keys()].indexOf(protocol || b.net)) % 5) * 2;
+      var exit = (p) => p.y + 7 + track;
+      var route = `M${a.x} ${a.y} V${exit(a)}`;
+      if (a.gutter !== b.gutter || a.lane !== b.lane) {
+        route += ` H${a.gutter + track} V${a.lane + track}`;
+        if (a.lane !== b.lane) route += ` H${7 + track} V${b.lane + track}`;
+        route += ` H${b.gutter + track} V${exit(b)}`;
+      } else if (a.y !== b.y) route += ` H${a.gutter + track} V${exit(b)}`;
+      route += ` H${b.x} V${b.y}`;
+      edges.push(`<path data-from="${shEsc(from)}" data-to="${shEsc(to)}" d="${route}" stroke="${ink}"${observed ? '' : ' stroke-dasharray="4 4"'} />`);
+    };
+    for (var [item] of rows) {
+      if (!visible.has(item.id)) continue;
+      if (item.via && !hops.get(item.id)?.has(item.via)) draw(item.via, item.id, false);
+      for (var [parent, protocol] of hops.get(item.id) || []) draw(parent, item.id, true, protocol);
+    }
+    var stats = [...totals].map(([net, info]) => {
+      var oldest = Number.isFinite(info.oldest) ? this._t('pg_oldest', { when: this._rel(info.oldest) }) : this._t('hs_status_unknown');
+      return `<button class="hmstat" style="--network:${color(net)}" data-action="hs_protocol" data-net="${shEsc(net || '_unknown')}" aria-pressed="${this._draft.hs_net_protocol === (net || '_unknown')}"><b>${shEsc(net || this._t('au_unknown'))} · ${info.count}</b><span>${shEsc(this._t('hs_report'))} ${info.measured}/${info.count}</span><span>${shEsc(oldest)}</span>${info.weak ? `<span class="pill warn">${shEsc(this._t('sl_n_weak', { n: info.weak }))}</span>` : ''}</button>`;
+    }).join('');
+    var zoom = this._hsScale || 1;
+    var adjust = (op, text) => `<button class="hsseg" data-action="hs_scale" data-op="${op}">${shEsc(text)}</button>`;
+    var controls = `<div class="actions hsbar"><span class="hmkey">${shEsc(this._t('hs_registered'))}</span><span class="hmkey solid">${shEsc(this._t('hs_path'))}</span><span class="grow"></span><div class="hssegs">${adjust('minus', '−')}${adjust('reset', this._hsScale ? `${Math.round(zoom * 100)} %` : this._t('sl_net_fit'))}${adjust('plus', '+')}</div></div>`;
+    var canvas = `<div class="hmviewport"><div class="hmboard" style="width:${width}px;height:${y}px;zoom:${zoom}">${cards.join('')}<svg aria-hidden="true" width="${width}" height="${y}" fill="none" stroke-width="2" stroke-linejoin="round">${edges.join('')}</svg></div></div>`;
+    return `${controls}<div class="hmlayout">${canvas}<aside class="hmstats">${stats}</aside></div>`;
+  },
+
+  _hsMountMap(main, previous) {
+    var viewport = main.querySelector('.hmviewport');
+    if (!viewport) return;
+    var board = viewport.querySelector('.hmboard');
+    if (!this._hsScale && viewport.clientWidth && board.offsetWidth > viewport.clientWidth) {
+      board.style.zoom = String(viewport.clientWidth / board.offsetWidth);
+    }
+    if (previous) {
+      viewport.scrollLeft = previous.left;
+      viewport.scrollTop = previous.top;
+    }
+    var lines = [...viewport.querySelectorAll('path[data-from]')];
+    var highlight = (event) => {
+      var id = event.target.closest?.('.hsmark')?.dataset.id;
+      for (var line of lines) {
+        var match = id && (id === line.dataset.from || id === line.dataset.to);
+        line.style.opacity = id && !match ? '0.13' : '1';
+        line.style.strokeWidth = match ? '3.5' : '2';
+      }
+    };
+    viewport.addEventListener('pointerover', highlight);
+    viewport.addEventListener('focusin', highlight);
+    viewport.addEventListener('pointerleave', highlight);
+    viewport.addEventListener('focusout', () => highlight({ target: viewport }));
+  },
+
   _hsConnections(d) {
     var rows = this._hsAll(d);
+    var matter = this._slMap?.matter;
+    if (matter?.nodes && !matter.loading && !matter.error) {
+      var transports = new Map(matter.nodes.filter((n) => n.hub).map((n) => [n.id, { thread: 'Thread', wifi: 'Wi-Fi', ethernet: 'Ethernet' }[n.hub]]));
+      var byDevice = new Map(matter.nodes.map((n) => [n.device_id, transports.get(n.parent)]));
+      rows = rows.map(([dev, floor, area]) => {
+        var transport = byDevice.get(dev.id);
+        return [transport ? { ...dev, protocols: [...(dev.protocols || []), transport] } : dev, floor, area];
+      });
+    }
     var devices = new Map(rows.map((row) => [row[0].id, row]));
     var children = new Map();
     var visible = new Set();
@@ -256,10 +381,15 @@ export var SH_HOUSE_METHODS = {
     };
     var areas = [...d.floors.flatMap((f) => f.areas), ...d.loose];
     var protocols = [...new Set(rows.flatMap(([dev]) => dev.protocols || []))].sort();
+    var modes = [['map', 'sl_net_map'], ['list', 'hs_view_list']].map(([mode, label]) => {
+      var selected = (this._hsMode || 'map') === mode;
+      return `<button class="hsseg${selected ? ' on' : ''}" data-action="hs_mode" data-mode="${mode}" aria-pressed="${selected}">${shEsc(this._t(label))}</button>`;
+    });
     var filters = [
+      `<div class="hssegs" role="group">${modes.join('')}</div>`,
       pick('hs_net_floor', 'hs_floor', d.floors.map((f) => [f.id, f.name])),
       pick('hs_net_room', 'sl_net_area', areas.map((a) => [a.id, a.name])),
-      pick('hs_net_protocol', 'sl_zw_protocol', protocols.map((p) => [p, p])),
+      pick('hs_net_protocol', 'sl_zw_protocol', [...protocols.map((p) => [p, p]), ...(rows.some(([dev]) => !dev.protocols?.length) ? [['_unknown', this._t('au_unknown')]] : [])]),
     ];
     var windowSeconds = this._hsSeconds();
     var choices = [15, 30, 60, 120, 300].map((n) => `<option value="${n}"${n === windowSeconds ? ' selected' : ''}>${n} s</option>`).join('');
@@ -272,7 +402,8 @@ export var SH_HOUSE_METHODS = {
       if (!this._hsMatch(dev, area)) continue;
       if (this._draft.hs_net_floor && floor?.id !== this._draft.hs_net_floor) continue;
       if (this._draft.hs_net_room && area?.id !== this._draft.hs_net_room) continue;
-      if (this._draft.hs_net_protocol && !dev.protocols?.includes(this._draft.hs_net_protocol)) continue;
+      var filter = this._draft.hs_net_protocol;
+      if (filter === '_unknown' ? dev.protocols?.length : filter && !dev.protocols?.includes(filter)) continue;
       matches++;
       // Keep every ancestor, including gateways outside the selected room.
       for (var node = dev; node && !visible.has(node.id); node = devices.get(node.via)?.[0]) visible.add(node.id);
@@ -281,10 +412,11 @@ export var SH_HOUSE_METHODS = {
     var links = ['silent', 'watchdog'].filter((tab) => this._tabs().includes(tab))
       .map((tab) => `<button class="act quiet" data-subtab="${tab}">${shEsc(this._tabName(tab))}</button>`).join('');
     var paths = new Map();
+    var hops = new Map();
     var radios = [];
     var hasZha = this._hass?.config?.components?.includes('zha');
     var hasBridge = rows.some(([dev]) => dev.z2m);
-    for (var [net, protocol, available] of [['zigbee', 'ZHA', hasZha && protocols.includes('Zigbee')], ['z2m', 'Zigbee2MQTT', hasBridge], ['zwave', 'Z-Wave', protocols.includes('Z-Wave')]]) {
+    for (var [net, protocol, available] of [['zigbee', 'ZHA', hasZha && protocols.includes('Zigbee')], ['z2m', 'Zigbee2MQTT', hasBridge], ['zwave', 'Z-Wave', protocols.includes('Z-Wave')], ['matter', 'Matter', protocols.includes('Matter')]]) {
       if (!available) continue;
       var graph = this._slMap?.[net];
       if (net === 'zigbee' && graph?.source === 'z2m') graph = null;
@@ -292,17 +424,31 @@ export var SH_HOUSE_METHODS = {
       radios.push(this._button('hs_routes', 'mdi:routes', label, { quiet: true, data: { net }, busy: graph?.loading || this._hsReading }));
       if (graph?.error) radios.push(shEsc(this._t('sl_net_failed', { error: graph.error })));
       if (!graph?.nodes || graph.error || graph.loading) continue;
+      if (net === 'matter') continue;
       var found = false;
       for (var n of graph.nodes) {
         if (!n.observedPath || !devices.has(n.device_id)) continue;
         found = true;
+        var ids = n.observedIds || [];
+        for (let i = 1; i < ids.length; i++) {
+          if (!devices.has(ids[i - 1]) || !devices.has(ids[i])) continue;
+          if (!hops.has(ids[i])) hops.set(ids[i], new Map());
+          hops.get(ids[i]).set(ids[i - 1], net === 'zwave' ? 'Z-Wave' : 'Zigbee');
+        }
         if (!paths.has(n.device_id)) paths.set(n.device_id, []);
         paths.get(n.device_id).push(`${this._t('hs_path')} · ${protocol} · ${n.observedPath.join(' → ')} · ${this._rel(graph.at)}`);
       }
       if (!found) radios.push(shEsc(this._t('hs_status_unknown')));
     }
-    var hint = `<div class="actions hsbar">${radios.join('')}${links}</div>${this._message('hs_routes')}<div class="scnote">${shEsc(this._t('hs_registered'))}</div>`;
+    var hint = `<div class="actions hsbar">${radios.join('')}${links}</div>${this._message('hs_routes')}`;
     if (!matches) return bar + hint + this._inRow('mdi:magnify', '', shEsc(this._t('sl_net_empty')));
+    if (this._hsMode !== 'list') {
+      // A filtered room still needs its upstream relays. Set iteration visits each added id once.
+      for (var id of visible) {
+        for (var parentId of hops.get(id)?.keys() || []) visible.add(parentId);
+      }
+      return bar + hint + this._hsMap(rows, visible, hops, children);
+    }
     // Draw gateway trees first. The final pass also covers cycles without a root.
     var roots = rows.filter(([dev]) => !devices.has(dev.via)).sort(([a], [b]) => Number(children.has(b.id)) - Number(children.has(a.id)));
     var stack = [...roots, ...rows].reverse().map(([dev]) => [dev, 0, false]);
@@ -386,7 +532,13 @@ export var SH_HOUSE_METHODS = {
     var data = button.dataset;
     if (action === 'hs_routes') return this._hsReadRoutes(data.net);
     if (action === 'hs_rule') return this._hsRule(data.id);
-    if (action === 'hs_fold') {
+    if (action === 'hs_mode') {
+      this._hsMode = data.mode;
+    } else if (action === 'hs_protocol') {
+      this._draft.hs_net_protocol = this._draft.hs_net_protocol === data.net ? '' : data.net;
+    } else if (action === 'hs_scale') {
+      this._hsScale = data.op === 'reset' ? null : Math.max(0.5, Math.min(2, (this._hsScale || 1) + (data.op === 'plus' ? 0.25 : -0.25)));
+    } else if (action === 'hs_fold') {
       this._hsFolded ||= new Set();
       if (!this._hsFolded.delete(data.id)) this._hsFolded.add(data.id);
     } else if (action === 'hs_view') {

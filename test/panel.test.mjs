@@ -3340,6 +3340,7 @@ test('house connections keep remote parents and compare the whole gateway, inclu
   const d = { floors: [{ id: 'up', name: 'Upstairs', areas: [area] }], loose: [], no_area: [hub], counts: {} };
   p._in = { hs: { at: Date.now(), data: d } };
   p._hsView = 'connections';
+  p._hsMode = 'list';
   Object.assign(p._draft, { hs_net_floor: 'up', hs_net_room: 'hall', hs_net_protocol: 'Zigbee', hs_q: 'Outlet 0' });
   let html = p._content();
   assert.match(html, /Gateway &#60;A&#62;[\s\S]*Unreachable 7\/7 · Possible shared outage[\s\S]*Outlet 0/);
@@ -3390,6 +3391,7 @@ test('house: folding, unknown reports, requested routes and safe access to an ex
       { ieee: '2', device_reg_id: 'kid', device_type: 'EndDevice', name: 'Remote sensor' },
     ];
   };
+  p._hsMode = 'list';
   d.no_area[2].z2m = true;
   const first = p._hsConnections(d);
   assert.match(first, /Zigbee2MQTT/);
@@ -3423,4 +3425,36 @@ test('house: folding, unknown reports, requested routes and safe access to an ex
   assert.equal(p._tab, 'settings');
   assert.deepEqual(writes, ['{"device_id":"kid"}']);
   assert.equal(p._cfg.step, 'watchdog_add_power_cycle');
+});
+
+test('house map distinguishes gateway links, measured hops and Matter transport with no inferred route', () => {
+  const p = panel({ loaded: true, house: true, modules: [] }, 'house');
+  p._render = () => {};
+  const root = { id: 'h', name: 'Gateway', status: 'hub' };
+  const relay = { id: 'r', name: 'Relay', status: 'ok', protocols: ['Zigbee'] };
+  const tag = { id: 't', name: 'Tag', via: 'h', status: 'ok', protocols: ['Zigbee'], signal: { weak: true, reported: new Date().toISOString() } };
+  const wifi = { id: 'w', name: 'Meter', status: 'ok', protocols: ['Matter'] };
+  const d = { floors: [{ id: 'up', name: 'Upper', areas: [{ id: 'a', name: 'Room <A>', devices: [tag, wifi] }] }], loose: [{ id: 'yard', name: 'Yard', devices: [relay] }], no_area: [root] };
+  p._hass.config = { components: ['zha'] };
+  p._slMap = {
+    matter: { nodes: [{ id: 'net', hub: 'wifi' }, { device_id: 'w', parent: 'net' }] },
+    zigbee: { nodes: [{ device_id: 't', observedIds: ['r', 't'], observedPath: ['Relay', 'Tag'] }] },
+  };
+  p._draft.hs_net_room = 'a';
+  const html = p._hsConnections(d);
+  assert.match(html, /Room &#60;A&#62;/);
+  assert.match(html, /data-from="h" data-to="t"[^>]+stroke-dasharray/);
+  assert.match(html, /data-from="r" data-to="t"/);
+  assert.doesNotMatch(html, /data-from="r"[^>]*stroke-dasharray|data-to="w"/);
+  assert.match(html, /Wi-Fi · 1/);
+  assert.match(html, /1 with a weak signal/);
+  p._hsClick({ dataset: { net: 'Wi-Fi' } }, 'hs_protocol');
+  const filtered = p._hsConnections(d);
+  assert.match(filtered, /Meter/);
+  assert.doesNotMatch(filtered, /data-from=|class="hmnode[^"]*"[^>]*>[^<]*<button[^>]*data-id="t"/);
+  p._hsClick({ dataset: { op: 'plus' } }, 'hs_scale');
+  assert.match(p._hsConnections(d), /zoom:1.25/);
+  p._hsClick({ dataset: { mode: 'list' } }, 'hs_mode');
+  assert.match(p._hsConnections(d), /class="hsbranch"/);
+  assert.equal(p._draft.hs_net_room, 'a');
 });

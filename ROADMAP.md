@@ -43,10 +43,14 @@ A shared gateway outage can make several devices unavailable together. A single 
 
 #### House → Connections
 
+- [x] Add a map alongside the connection list, grouped by floor and area. Keep devices without a room or a known route visible. Support zoom, protocol selection and device inspection.
+- [x] Summarize signal coverage, weak readings and oldest measurements per network. Draw registered dependencies separately from confirmed radio hops.
+
 Start with the gateway relationships already available in House and the measurements from Silent devices. The first view should explain which devices share a gateway even when network routes are unavailable.
 
 - [x] Add an interactive Connections view alongside Plan and List. Filter by floor, room and protocol. Keep gateways outside the selected room visible when devices inside depend on them.
 - [x] Show declared protocols, last entity report, signal (RSSI or LQI), report time and source where available. Explain the difference between registry links and radio routes.
+- [ ] Extend the map with verified access point and switch port associations from supported router integrations, plus Thread neighbor diagnostics. Leave unreported paths blank.
 - [ ] Add verified local or cloud access and last radio contact where available. Keep these separate from entity reports.
 - [x] Separate registered gateways from explicitly reported Zigbee parents and last working Z-Wave routes. Mark missing paths and absent reports. Exclude restored states from outage detection.
 - [x] Collapse branches, configure the outage window per browser and open an existing Sentinel rule for the selected device.

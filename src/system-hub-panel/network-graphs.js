@@ -42,7 +42,10 @@ export function shZhaGraph(list) {
     if (n.role === 'router') n.parent = coordinator?.id || null;
     else if (n.role === 'end') {
       var found = best.get(n.id);
-      if (found?.rank === 2) n.observedPath = [byId.get(found.parent).name, n.name];
+      if (found?.rank === 2) {
+        n.observedPath = [byId.get(found.parent).name, n.name];
+        n.observedIds = [byId.get(found.parent).device_id, n.device_id];
+      }
       n.parent = found?.parent || coordinator?.id || null;
       if (n.lqi === null && found) n.lqi = found.lqi;
     }
@@ -297,7 +300,9 @@ export function shZwaveGraph(networks, registry, stats) {
     var last = route(info.get(n.device_id)?.lwr);
     var reported = info.get(n.device_id)?.lwr?.repeaters;
     if (root && Array.isArray(reported) && last.length === reported.length && new Set([root, ...last]).size === last.length + 1) {
-      n.observedPath = [root, ...last, n].map((hop) => hop.name);
+      var chain = [root, ...last, n];
+      n.observedPath = chain.map((hop) => hop.name);
+      n.observedIds = chain.map((hop) => hop.device_id);
     }
     n.parent = (last.length ? last[last.length - 1] : root)?.id || null;
     var routes = [info.get(n.device_id)?.lwr, info.get(n.device_id)?.nlwr].filter(Boolean).map(route);

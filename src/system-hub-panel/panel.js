@@ -1039,6 +1039,8 @@ export class SystemHubPanel extends HTMLElement {
     var focusKey = active?.dataset?.draft;
     // The button or row with the focus keeps it through the refresh every few seconds
     var focusSel = !focusKey && active && main.contains(active) ? shFocusSelector(active) : null;
+    var oldMap = this._tab === 'house' && main.querySelector('.hmviewport');
+    var mapPosition = oldMap ? { left: oldMap.scrollLeft, top: oldMap.scrollTop } : null;
     main.innerHTML = this._top() + this._content();
     // As the mockups: what opens the tab (its tiles, actions, rings) sits in the header card, under the banner
     var top = main.querySelector(':scope > .shtop');
@@ -1102,6 +1104,7 @@ export class SystemHubPanel extends HTMLElement {
     this._mountBanner(main);
     var netSvg = main.querySelector('svg.nsvg');
     if (netSvg) this._slFixZoom(netSvg);
+    if (this._tab === 'house') this._hsMountMap(main, mapPosition);
     if (this._tab === 'settings') this._cfgMount(main);
     // Rows and tiles that open the entity's dialog: reached and opened from the keyboard too
     main.querySelectorAll('[data-more]:not(button):not(a)').forEach((el) => {

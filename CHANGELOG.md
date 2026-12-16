@@ -3,6 +3,7 @@
 ## 4.5.0 - 2026-12-17
 
 ### Features
+- Switch between a room map and a list. Highlight reported hops and registered links, compare signal coverage by network and inspect Matter transports.
 - Explore registered gateway dependencies in House. Filter by floor, area or protocol, inspect signal reports and spot devices that went offline together.
 - Fold gateway branches, choose an outage window, inspect reported Zigbee and Z-Wave paths and open a device’s Sentinel rule directly.
 

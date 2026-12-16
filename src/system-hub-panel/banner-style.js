@@ -100,6 +100,26 @@ export var SH_BANNER_STYLE = `
     .lobar { margin:0 0 8px; }
     /* House: the plan (floors under a roof, rooms, round marks), the list, the device picked beside */
     .hstools { flex-wrap:wrap; margin:0 0 8px; } .hstools .bsearch { flex:1; min-width:180px; }
+    .hmlayout { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; }
+    .hmviewport { flex:4 1 540px; min-width:0; overflow:auto; max-height:72vh; border:1px solid var(--divider-color); border-radius:16px; background:radial-gradient(var(--divider-color) 1px, transparent 1px) 0 0/18px 18px; }
+    .hmboard { direction:ltr; margin:auto; position:relative; }
+    .hmboard svg { position:absolute; inset:0; pointer-events:none; opacity:.85; }
+    .hmfloor { position:absolute; left:22px; right:12px; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .hmroom { position:absolute; width:232px; background:var(--card-background-color); border-radius:14px; box-shadow:inset 0 0 0 1px var(--divider-color); }
+    .hmname { padding:9px 12px; display:flex; align-items:center; gap:7px; font-size:13px; --mdc-icon-size:16px; }
+    .hmname b { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .hmnode { position:absolute; z-index:1; }
+    .hmnode .hsdot { border-color:var(--network); border-radius:11px; }
+    .hmnode.relay .hsdot { box-shadow:0 0 0 2px var(--network); }
+    .hmnode.weak .hsdot { outline:2px dashed var(--tone-warn); outline-offset:2px; }
+    .hmnode .hsmark:hover { transform:scale(1.12); }
+    .hmstats { flex:1 1 180px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr)); gap:10px; }
+    .hmstat { display:grid; text-align:start; gap:5px; font:inherit; font-size:12px; color:var(--secondary-text-color); background:var(--secondary-background-color); border:0; border-inline-start:4px solid var(--network); border-radius:10px; padding:12px; cursor:pointer; }
+    .hmstat b { color:var(--primary-text-color); font-size:14px; }
+    .hmstat:hover,.hmstat[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--network); }
+    .hmkey { display:flex; align-items:center; gap:6px; font-size:12px; }
+    .hmkey::before { content:''; width:23px; border-top:2px dashed var(--secondary-text-color); }
+    .hmkey.solid::before { border-style:solid none none; }
     .hsbranch { margin-inline-start:calc(var(--level) * clamp(10px,2vw,24px)); border-inline-start:2px solid var(--divider-color); }
     .hsbranch .item { flex-wrap:wrap; }
     .hsbranch .who { flex:1 1 145px; min-width:0; }
