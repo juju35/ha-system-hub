@@ -2694,7 +2694,28 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
     if (view && tab === "settings") el._setView = view;
     // The House tab: the plan with the hallway plug picked, or the list
     if (tab === "house") {
-        el._hsView = ["list", "connections"].includes(view) ? view : "plan";
+        el._hsView = ["list", "connections", "dependencies"].includes(view) ? view : "plan";
+        if (view === "dependencies") {
+            const meter = "entity:sensor.office_power";
+            el._hsTrail = [meter];
+            el._in = { ...el._in, hsDeps: { at: Date.now(), data: {
+                nodes: {
+                    [meter]: { kind: "entity", name: "Office power" },
+                    "area:office": { kind: "area", name: "Office", path: "/config/areas/area/office" },
+                    "device:desk": { kind: "device", name: "Desk plug", path: "/config/devices/device/desk" },
+                    "integration:meter": { kind: "integration", name: "Energy monitor · MQTT", path: "/config/integrations/integration/mqtt" },
+                    "entity:automation.alert": { kind: "automation", name: "High power alert", path: "/config/automation/edit/1" },
+                    "entity:binary_sensor.office_active": { kind: "helper", name: "Office active" },
+                    "dashboard:home/views[0].cards[2]": { kind: "dashboard", name: "Energy", path: "/home/0" },
+                    "entity:script.office": { kind: "script", name: "Check the office", path: "/config/script/edit/office" },
+                },
+                links: [
+                    ...["area:office", "device:desk", "integration:meter"].map(id => [id, meter, "registered"]),
+                    ...["entity:automation.alert", "entity:binary_sensor.office_active", "dashboard:home/views[0].cards[2]"].map(id => [meter, id, "direct"]),
+                    ["area:office", "entity:script.office", "direct"],
+                ],
+            } } };
+        }
         if (view === "device") el._hsPick = state.house_device.id;
         if (view === "connections") {
             const [bedroom, office] = state.house_info.floors[0].areas;
@@ -2865,6 +2886,8 @@ SHOTS = [
     {"file": "panel-house-device", "theme": "light", "tab": "house", "view": "device"},
     {"file": "panel-house-device-dark", "theme": "dark", "tab": "house", "view": "device"},
     {"file": "panel-house-list", "theme": "light", "tab": "house", "view": "list"},
+    {"file": "panel-house-dependencies", "theme": "light", "tab": "house", "view": "dependencies"},
+    {"file": "panel-house-dependencies-dark", "theme": "dark", "tab": "house", "view": "dependencies"},
     {"file": "panel-house-connections", "theme": "light", "tab": "house", "view": "connections"},
     {"file": "panel-house-list-dark", "theme": "dark", "tab": "house", "view": "list"},
     {"file": "panel-house-connections-dark", "theme": "dark", "tab": "house", "view": "connections"},

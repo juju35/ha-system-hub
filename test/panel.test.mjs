@@ -3560,3 +3560,40 @@ test('House draws only resolved controller links and lists switch ports separate
   assert.match(list, /UniFi · Ethernet · Switch &#60;1&#62; · #3/);
   assert.match(list, /Freebox · LAN/);
 });
+
+test('House dependencies search, follow sources, separate area matches and navigate back', () => {
+  const p = panel({ loaded: true, house: true, modules: [] }, 'house');
+  const data = { nodes: {
+    'area:den': { kind: 'area', name: 'Den' },
+    'entity:sensor.a': { kind: 'entity', name: 'Meter <A>' },
+    'entity:automation.run': { kind: 'automation', name: 'Run', path: '/config/automation/edit/1' },
+    'entity:script.desk': { kind: 'script', name: 'Desk' },
+    'dashboard:home/views[0].cards[1]': { kind: 'dashboard', name: 'Home', path: '/home/0' },
+  }, links: [
+    ['area:den','entity:sensor.a','registered'],
+    ['entity:sensor.a','entity:automation.run','direct'],
+    ['area:den','entity:automation.run','direct'],
+    ['area:den','entity:script.desk','direct'],
+    ['entity:sensor.a','dashboard:home/views[0].cards[1]','possible'],
+  ], incomplete: true };
+  p._in = { hsDeps: { at: Date.now(), data } };
+  p._render = () => {};
+  p._draft.hs_dep_kind = 'script';
+  assert.match(p._hsDependencies(), /Desk/);
+  assert.doesNotMatch(p._hsDependencies(), /Meter/);
+  p._draft.hs_dep_kind = '';
+  p._draft.hs_dep_q = 'sensor.a';
+  assert.doesNotMatch(p._hsDependencies(), /Desk|Meter <A>/);
+  const click = (id) => p._hsClick({ dataset: { id } }, id ? 'hs_dep' : 'hs_dep_back');
+  click('entity:sensor.a');
+  const detail = p._hsDependencies();
+  assert.match(detail, /Incomplete[\s\S]*Meter &#60;A&#62;[\s\S]*Sources · 1[\s\S]*Used by · 1[\s\S]*Possible references · 2/);
+  assert.match(detail, /href="\/home\/0"/);
+  assert.match(detail, /href="\/config\/automation\/edit\/1"/);
+  click('entity:automation.run');
+  assert.match(p._hsDependencies(), /Sources · 2/);
+  click();
+  assert.equal(p._hsDependencies(), detail);
+  click();
+  assert.doesNotMatch(p._hsDependencies(), /Desk/);
+});

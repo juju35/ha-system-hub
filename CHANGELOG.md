@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.9.0 - 2026-12-17
+
+### Features
+- Explore sources and consumers in House → Dependencies. Search by name, type or identifier, follow references in either direction and open the corresponding Home Assistant item or dashboard view.
+- Separate registered relationships, direct references and possible matches through area targets or dashboard text.
+
 ## 4.8.1 - 2026-12-17
 
 ### Fixes
