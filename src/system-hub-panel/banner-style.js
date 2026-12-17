@@ -177,6 +177,9 @@ export var SH_BANNER_STYLE = `
     .hstitle { font-size:12px; font-weight:500; letter-spacing:.06em; text-transform:uppercase; color:var(--secondary-text-color); margin:14px 0 6px; }
     .hschain { display:flex; flex-direction:column; gap:6px; } .hsstep { display:flex; align-items:center; gap:10px; } .hsstep .s { font-size:12px; color:var(--secondary-text-color); }
     .hsstep.me .n { font-weight:600; } .hsdown { margin-top:12px; display:flex; gap:8px; align-items:flex-start; padding:10px 12px; border-radius:12px; font-size:13px; line-height:1.4; background:color-mix(in srgb, var(--tone) 12%, transparent); border:1px solid color-mix(in srgb, var(--tone) 35%, transparent); }
+    .hsimpact { margin-top:10px; padding:10px; background:var(--secondary-background-color); border-radius:12px; overflow-wrap:anywhere; }
+    .hsimpact .actions { flex-wrap:wrap; gap:6px; }
+    .hsdbody .hschipf { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
     .hsdown ha-icon { --mdc-icon-size:18px; color:var(--tone); flex:none; }
     .hsbar { flex-wrap:wrap; margin:0 0 8px; } .hscheck { display:inline-flex; align-items:center; gap:6px; }
     .hsgroup { display:flex; justify-content:space-between; padding:12px 4px 4px; border-bottom:2px solid #c98d5f; margin-bottom:6px; }

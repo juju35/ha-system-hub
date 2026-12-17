@@ -3458,3 +3458,39 @@ test('house map distinguishes gateway links, measured hops and Matter transport 
   assert.match(p._hsConnections(d), /class="hsbranch"/);
   assert.equal(p._draft.hs_net_room, 'a');
 });
+
+test('house impact links a unique reference to its devices and isolates the selected gateway', () => {
+  const p = panel({ loaded: true, house: true, modules: [] }, 'house');
+  p._render = () => {};
+  const root = { id: 'root', name: 'Root', status: 'hub' };
+  const relay = { id: 'relay', name: 'Repeater', via: 'root', status: 'hub' };
+  const sensor = { id: 'sensor', name: 'Leak <sensor>', via: 'relay', status: 'ok' };
+  const other = { id: 'other', name: 'Remote', via: 'root', status: 'ok' };
+  const data = { floors: [], loose: [], no_area: [root, sensor, other, relay] };
+  const detail = p._hsImpact({
+    ...relay, below: [sensor], dashboards_incomplete: true,
+    impact: [
+      { type: 'automation', name: 'Alarm <test>', path: '/config/automation/edit/alarm', devices: ['sensor'], areas: [] },
+      { type: 'script', name: 'Leave home', path: null, devices: [], areas: ['sensor'] },
+    ],
+  });
+  assert.match(detail, /Dashboard · Incomplete/);
+  assert.match(detail, /Alarm &#60;test&#62;.*href="\/config\/automation\/edit\/alarm"/);
+  assert.match(detail, /Review · through its area/);
+  assert.match(detail, /data-action="hs_branch"[^>]*data-id="relay"/);
+  p._draft.hs_q = 'Remote';
+  p._hsClick({ dataset: { id: 'relay' } }, 'hs_branch');
+  const map = p._hsConnections(data);
+  assert.match(map, /Repeater/);
+  assert.match(map, /Leak &#60;sensor&#62;/);
+  assert.doesNotMatch(map, /Remote|Root/);
+  p._hsClick({ dataset: {mode: 'list'} }, 'hs_mode');
+  const list = p._hsConnections(data);
+  assert.match(list, /Repeater[\s\S]*Leak &#60;sensor&#62;/);
+  assert.doesNotMatch(list, /Remote/);
+  p._hsClick({ dataset: {} }, 'hs_branch');
+  assert.match(p._hsConnections(data), /Remote/);
+  p._draft.hs_branch = 'removed';
+  assert.match(p._hsConnections(data), /Root/);
+  assert.equal(p._draft.hs_branch, undefined);
+});

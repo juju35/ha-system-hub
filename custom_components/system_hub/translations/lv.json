@@ -3816,6 +3816,8 @@
         "hs_floor": "Stāvs",
         "hs_status_unknown": "Nav datu",
         "hs_window": "Noteikšanas intervāls",
+        "hs_impact": "Iespējamā ietekme",
+        "hs_branch": "Rādīt zaru",
         "hs_registered": "Reģistrētie savienojumi",
         "hs_path": "Ziņotais maršruts",
         "hs_report": "Pēdējais ziņojums",

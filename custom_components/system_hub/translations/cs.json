@@ -3816,6 +3816,8 @@
         "hs_floor": "Patro",
         "hs_status_unknown": "Bez dat",
         "hs_window": "Interval detekce",
+        "hs_impact": "Možný dopad",
+        "hs_branch": "Zobrazit větev",
         "hs_registered": "Registrované vazby",
         "hs_path": "Hlášená cesta",
         "hs_report": "Poslední hlášení",

@@ -3816,6 +3816,8 @@
         "hs_floor": "Piętro",
         "hs_status_unknown": "Brak danych",
         "hs_window": "Okno wykrywania",
+        "hs_impact": "Możliwe skutki",
+        "hs_branch": "Pokaż gałąź",
         "hs_registered": "Zarejestrowane połączenia",
         "hs_path": "Zgłoszona trasa",
         "hs_report": "Ostatni raport",

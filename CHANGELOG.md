@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.6.0 - 2026-12-17
+
+### Features
+- Inspect gateway impact in House, open downstream references and isolate a registered branch on the map or list. Review area targets separately.
+
+### Fixes
+- Include stored dashboard references in downstream counts and flag incomplete dashboard scans.
+
 ## 4.5.0 - 2026-12-17
 
 ### Features

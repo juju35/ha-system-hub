@@ -3816,6 +3816,8 @@
         "hs_floor": "Étage",
         "hs_status_unknown": "Sans données",
         "hs_window": "Fenêtre de détection",
+        "hs_impact": "Impact potentiel",
+        "hs_branch": "Voir la branche",
         "hs_registered": "Liens déclarés",
         "hs_path": "Chemin signalé",
         "hs_report": "Dernier relevé",

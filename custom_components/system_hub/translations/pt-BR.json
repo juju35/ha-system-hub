@@ -3816,6 +3816,8 @@
         "hs_floor": "Andar",
         "hs_status_unknown": "Sem dados",
         "hs_window": "Intervalo de detecção",
+        "hs_impact": "Impacto potencial",
+        "hs_branch": "Mostrar ramificação",
         "hs_registered": "Conexões registradas",
         "hs_path": "Caminho informado",
         "hs_report": "Último registro",

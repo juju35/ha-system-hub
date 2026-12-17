@@ -318,42 +318,69 @@ async def async_device(hass: HomeAssistant, device_id: str) -> dict[str, Any]:
         parent = devices.async_get(current)
         current = parent.via_device_id if parent else None
     chain.reverse()
-    children: dict[str | None, list[str]] = {}
-    for d in all_devices(devices):
-        children.setdefault(d.via_device_id, []).append(d.id)
+    children: dict[str, list[str]] = {}
+    for child in model.values():
+        if child["via"]:
+            children.setdefault(child["via"], []).append(child["id"])
     below: list[str] = []
+    visited = {device_id}
     stack = list(children.get(device_id, []))
     while stack:
         item = stack.pop()
-        if item in below or item == device_id:
+        if item in visited:
             continue
+        visited.add(item)
         below.append(item)
         stack.extend(children.get(item, []))
-    entity_ids = [e.entity_id for e in er.async_entries_for_device(entities, device_id)]
-    dashboards = await async_dashboards(hass)
-    by_entity = find_references(hass, entity_ids, find_dashboard_references(entity_ids, dashboards))
-    uses: dict[str, dict[str, Any]] = {}
-    for refs in by_entity.values():
-        for ref in refs:
-            uses.setdefault(ref["id"], {**ref, "how": "entity"})
-    for ref in find_device_references(hass, [device_id]).get(device_id, []):
-        uses[ref["id"]] = {**ref, "how": "device"}
-    if device.area_id and "automation" in hass.config.components:
-        from homeassistant.components import automation, script  # noqa: PLC0415
 
+    # Resolve all entity and device references in one pass for the entire branch.
+    owners = {e.entity_id: owner for owner in [device_id, *below] for e in er.async_entries_for_device(entities, owner)}
+    entity_ids = [key for key, owner in owners.items() if owner == device_id]
+    errors: list[str] = []
+    dashboards = await async_dashboards(hass, errors=errors)
+    by_entity = find_references(hass, owners, find_dashboard_references(owners, dashboards))
+    uses: dict[str, dict[str, Any]] = {}
+    impact: dict[str, dict[str, Any]] = {}
+
+    def add(owner: str, ref: dict[str, Any], how: str) -> None:
+        key = ref["id"]
+        if owner == device_id:
+            if key not in uses or how == "device":
+                uses[key] = {**ref, "how": how}
+            return
+        row = impact.setdefault(key, {**ref, "devices": set(), "areas": set()})
+        row["areas" if how == "area" else "devices"].add(owner)
+
+    for entity_id, refs in by_entity.items():
+        for ref in refs:
+            add(owners[entity_id], ref, "entity")
+    for owner, refs in find_device_references(hass, visited).items():
+        for ref in refs:
+            add(owner, ref, "device")
+
+    # An area target might only address some domains. Keep these candidates separate.
+    from homeassistant.components import automation, script  # noqa: PLC0415
+
+    area_members: dict[str, set[str]] = {}
+    for owner in visited:
+        member = devices.async_get(owner)
+        if member and member.area_id:
+            area_members.setdefault(member.area_id, set()).add(owner)
+    for entity_id, owner in owners.items():
+        entity = entities.async_get(entity_id)
+        if entity and entity.area_id:
+            area_members.setdefault(entity.area_id, set()).add(owner)
+    for area_id, members in area_members.items():
         for kind, finder in (("automation", automation.automations_with_area), ("script", script.scripts_with_area)):
             if kind not in hass.config.components:
                 continue
-            for entity_id in finder(hass, device.area_id):
-                if entity_id not in uses:
-                    uses[entity_id] = {**_ref(hass, kind, entity_id), "how": "area"}
-    depends = set()
-    if below:
-        below_entities = [e.entity_id for d in below for e in er.async_entries_for_device(entities, d)]
-        for refs in find_references(hass, below_entities, {}).values():
-            depends.update(r["id"] for r in refs)
-        for refs in find_device_references(hass, below).values():
-            depends.update(r["id"] for r in refs)
+            for user in finder(hass, area_id):
+                ref = _ref(hass, kind, user)
+                for owner in members:
+                    add(owner, ref, "area")
+    for row in impact.values():
+        row["areas"] = sorted(row["areas"] - row["devices"])
+        row["devices"] = sorted(row["devices"])
     area = areas.async_get_area(device.area_id) if device.area_id else None
     floor = fr.async_get(hass).async_get_floor(area.floor_id) if area and area.floor_id else None
     return {
@@ -369,7 +396,9 @@ async def async_device(hass: HomeAssistant, device_id: str) -> dict[str, Any]:
             key=lambda u: ({"device": 0, "entity": 1, "area": 2}[u["how"]], str(u.get("name")).casefold()),
         ),
         "below": [short(d) for d in below],
-        "depends": len(depends),
+        "depends": sum(bool(row["devices"]) for row in impact.values()),
+        "impact": sorted(impact.values(), key=lambda row: (not row["devices"], str(row["name"]).casefold())),
+        "dashboards_incomplete": bool(errors),
         "disabled_by": str(device.disabled_by) if device.disabled_by is not None else None,
         # Its area deduced from its entities, none of its own: the dialog offers Put away to set it
         "area_inferred": bool(model.get(device_id, {}).get("area_inferred")),

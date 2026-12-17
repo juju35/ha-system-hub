@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from unittest.mock import patch
+
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
@@ -144,6 +146,21 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     assert [c["name"] for c in detail["chain"]] == ["Coordinator"]
     assert [b["name"] for b in detail["below"]] == ["Hall bulb"]
     assert detail["depends"] == 1
+    impact = {ref["name"]: ref for ref in detail["impact"]}
+    assert impact["Hall at night"]["devices"] == [bulb.id]
+    assert impact["Hall at night"]["path"] == "/config/automation/edit/night"
+    assert impact["Leave"]["devices"] == []
+    assert impact["Leave"]["areas"] == [bulb.id]
+    assert detail["dashboards_incomplete"] is False
+    root = await house.async_device(hass, coordinator.id)
+    assert {item["id"] for item in root["below"]} == {router.id, bulb.id, leak.id}
+    assert root["depends"] == 1
+    assert root["impact"][0]["devices"] == [bulb.id]
+    # An entity assigned to a room independently of its device also contributes area candidates.
+    entities.async_update_entity(kettle.entity_id, area_id=hall.id)
+    inferred = await house.async_device(hass, deduced.id)
+    assert any(ref["name"] == "Leave" for ref in inferred["used_by"])
+    entities.async_update_entity(kettle.entity_id, area_id=kitchen.id)
     assert {u["name"]: u["how"] for u in detail["used_by"]} == {"Leave": "area"}
     detail = await house.async_device(hass, bulb.id)
     assert [c["name"] for c in detail["chain"]] == ["Coordinator", "Hall plug"]
@@ -243,3 +260,33 @@ async def test_restored_children_and_signal_units(hass: HomeAssistant) -> None:
             else:
                 assert row["signal"] is None
                 assert row["status"] == ("unknown" if value == "unknown" else "hub")
+
+
+async def test_gateway_dashboard_impact(hass: HomeAssistant) -> None:
+    """One dashboard can use multiple entities and multiple descendants."""
+    entry = MockConfigEntry(domain="zha")
+    entry.add_to_hass(hass)
+    devices = dr.async_get(hass)
+    hub = devices.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("zha", "gateway")})
+    children = []
+    sensors = []
+    for key in ("first", "second"):
+        child = devices.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("zha", key)})
+        devices.async_update_device(child.id, via_device_id=hub.id)
+        children.append(child.id)
+        for suffix in ("temperature", "humidity"):
+            sensor = er.async_get(hass).async_get_or_create("sensor", "zha", f"{key}_{suffix}", device_id=child.id)
+            sensors.append(sensor.entity_id)
+
+    async def dashboards(hass, *, errors):
+        errors.append("unreadable")
+        return [{"type": "dashboard", "id": "test", "name": "Room", "path": "/test", "text": " ".join(sensors)}]
+
+    with patch.object(house, "async_dashboards", dashboards):
+        detail = await house.async_device(hass, hub.id)
+    assert detail["dashboards_incomplete"]
+    assert detail["depends"] == 1
+    [ref] = detail["impact"]
+    assert ref["devices"] == sorted(children)
+    assert ref["areas"] == []
+    assert ref["path"] == "/test"

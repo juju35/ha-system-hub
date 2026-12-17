@@ -3816,6 +3816,8 @@
         "hs_floor": "Sprat",
         "hs_status_unknown": "Nema podataka",
         "hs_window": "Interval otkrivanja",
+        "hs_impact": "Mogući uticaj",
+        "hs_branch": "Prikaži granu",
         "hs_registered": "Registrovane veze",
         "hs_path": "Prijavljena putanja",
         "hs_report": "Poslednji izveštaj",

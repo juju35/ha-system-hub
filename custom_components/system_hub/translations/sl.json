@@ -3816,6 +3816,8 @@
         "hs_floor": "Nadstropje",
         "hs_status_unknown": "Ni podatkov",
         "hs_window": "Čas zaznavanja",
+        "hs_impact": "Možen vpliv",
+        "hs_branch": "Prikaži vejo",
         "hs_registered": "Registrirane povezave",
         "hs_path": "Sporočena pot",
         "hs_report": "Zadnje poročilo",

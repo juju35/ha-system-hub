@@ -3816,6 +3816,8 @@
         "hs_floor": "Floor",
         "hs_status_unknown": "No data",
         "hs_window": "Outage window",
+        "hs_impact": "Potential impact",
+        "hs_branch": "Show branch",
         "hs_registered": "Registered links",
         "hs_path": "Reported path",
         "hs_report": "Last report",

@@ -3816,6 +3816,8 @@
         "hs_floor": "Etaj",
         "hs_status_unknown": "Fără date",
         "hs_window": "Interval de detectare",
+        "hs_impact": "Impact posibil",
+        "hs_branch": "Arată ramura",
         "hs_registered": "Conexiuni înregistrate",
         "hs_path": "Rută raportată",
         "hs_report": "Ultima raportare",

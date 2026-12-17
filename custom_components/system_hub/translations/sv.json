@@ -3816,6 +3816,8 @@
         "hs_floor": "Våning",
         "hs_status_unknown": "Inga data",
         "hs_window": "Detekteringsintervall",
+        "hs_impact": "Möjlig påverkan",
+        "hs_branch": "Visa gren",
         "hs_registered": "Registrerade anslutningar",
         "hs_path": "Rapporterad väg",
         "hs_report": "Senaste rapport",
