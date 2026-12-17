@@ -1,6 +1,6 @@
 # System Hub roadmap
 
-Updated 2026-12-17 against [v4.8.1](https://github.com/juju35/ha-system-hub/releases/tag/v4.8.1). Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+Updated 2026-12-17 against [v4.9.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.9.0). Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
 
 ## Product scope
 
@@ -48,6 +48,10 @@ A shared gateway outage can make several devices unavailable together. A single 
 
 - [x] Preserve a shared retry deadline for each supply across checks and restarts.
 
+### [Dependency explorer · v4.9.0](https://github.com/juju35/ha-system-hub/pull/253)
+
+- [x] **Dependency explorer.** Search entities, devices, integration entries, areas and helpers. Navigate registered sources and consumers, loaded automations and scripts, scenes, groups and stored dashboard cards. Open the related item or view and identify nested cards by position. Separate direct references from possible text and area matches.
+
 ## Follow-up validation
 
 - [ ] Verify existing Sentinel rules retain their settings after upgrade. Review thresholds with the owner before changing a live rule. Validate recovery during a naturally occurring outage without deliberately cutting power.
@@ -57,7 +61,7 @@ A shared gateway outage can make several devices unavailable together. A single 
 
 ## Feature backlog
 
-**House → Dependencies** is in development for 4.9.0. Remaining work has no assigned release version. Extend existing modules and administration actions where possible. Before starting a task, reproduce the missing behavior on a fixture and check whether an existing action already provides it.
+[House → Dependencies → Potential impact, PR #254](https://github.com/juju35/ha-system-hub/pull/254) targets 4.10.0. The preview is under review. The latest published version is 4.9.0. Remaining work has no assigned release version. Extend existing modules and administration actions where possible. Before starting a task, reproduce the missing behavior on a fixture and check whether an existing action already provides it.
 
 ### Priority 1 · Explain failures and prevent unsafe cleanup
 
@@ -80,11 +84,24 @@ Start with the gateway relationships already available in House and the measurem
 - [ ] Evaluate alternate paths before classifying a relay as a single point of failure.
 - [x] Test an isolated outage and a simultaneous outage of seven devices behind one gateway. Show the affected count, total and timing. Flag a possible shared failure without asserting a cause or triggering recovery from the map.
 
+#### Dependencies · review of PR #254
+
+The preview is read-only. Counts cover detected references only. The following regression cases are covered on the 4.10.0 branch.
+
+- [x] **Direct script calls.** Resolve nested service calls and explicit entity targets from loaded scripts and automations. Deduplicate calls and flag dynamic actions without running them.
+- [x] **Child devices.** Preserve parent → child → entity links, inherited rooms and direct references to child devices where the registry supports them.
+- [x] **Coverage warnings.** Identify incomplete source categories and keep valid links visible.
+- [x] **Dashboard locations.** Distinguish nested single cards, headers and footers while preserving view links and excluding card content.
+- [x] **Preview performance.** Index area targets per snapshot and visit each relevant area once. Verified unchanged counts on synthetic graphs of 1,000 to 6,000 members with overlapping paths and a cycle.
+- [x] **Navigation.** Restore the mode, expanded result count and focused row on Back, including the 60th result.
+
 #### Dependencies and repairs
 
-- [x] **Dependency explorer.** Search entities, devices, integration entries, areas and helpers. Navigate registered sources and consumers, loaded automations and scripts, scenes, groups and stored dashboard cards. Open the related item or view and identify nested cards by position. Separate direct references from possible text and area matches.
-- [ ] Extend coverage to YAML dashboards and additional template helpers. Show unresolved targets separately from registered entities without live states. Measure search latency and snapshot size on a large installation.
-- [ ] **Change impact.** Preview the effects of renaming, disabling or removing an item. Show shared dependencies, single points of failure and unused items. Keep a missing reference separate from a temporarily unavailable source.
+- [ ] Extend coverage to YAML dashboards and additional template helpers. Measure search latency and snapshot size on a large installation.
+- [x] **Change impact preview · PR #254.** Review explicit references before changing an entity ID. For disablement or removal, follow registered and direct consumers through multiple levels. Count each consumer once, stop cycles and keep uncertain matches separate. No changes are applied.
+- [x] **Implemented on the PR #254 branch.** Distinguish unresolved literal entity IDs from registered entities without live states, disabled entities and unavailable or unknown states.
+- [ ] **Shared dependencies.** Compare multiple selections and show common sources. Evaluate alternate paths before calling any source a single point of failure.
+- [ ] **Usage coverage.** Review items without observed consumers against dynamic references, YAML and incomplete inventories before classifying anything as unused.
 - [ ] **Outage diagnosis.** Correlate failure and recovery times with integration errors and gateway availability. Show the first affected device, the group size, repeated disconnects and stale readings. Explain why Sentinel acted or skipped a rule.
 - [ ] **Automation and script diagnostics.** Combine traces, logbook events and state history into one timeline. Explain missed triggers, failed conditions, invalid targets and stopped runs. Offer a condition preview with no service calls.
 - [ ] **Configuration coverage.** Add regression cases for split device references, device event triggers, mismatched action domains, unknown condition and trigger types, invalid icons, missing dashboard views and themes. Report the exact configuration path.
