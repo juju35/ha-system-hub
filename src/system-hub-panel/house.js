@@ -597,14 +597,29 @@ export var SH_HOUSE_METHODS = {
     return `<div class="s"><span class="pill ${down.length ? 'warn' : 'info'}">${shEsc(this._t('hs_status_unreachable'))} ${down.length}/${active.length}${shEsc(label)}</span></div>`;
   },
 
-  // Only definite links extend a path. A possible reference never promotes its own consumers.
-  _hsPreview(graph, focus, mode) {
-    var outgoing = new Map(), areas = new Map();
+  _hsIndex(graph) {
+    if (this._hsDepIndex?.graph === graph) return this._hsDepIndex;
+    var outgoing = new Map(), incoming = new Map(), areas = new Map(), targets = new Map();
     for (var [from, to, how] of graph.links) {
       if (!outgoing.has(from)) outgoing.set(from, []);
+      if (!incoming.has(to)) incoming.set(to, []);
       outgoing.get(from).push([to, how]);
-      if (how === 'registered' && from.startsWith('area:')) areas.set(to, from);
+      incoming.get(to).push([from, how]);
+      if (!from.startsWith('area:')) continue;
+      if (how === 'registered') areas.set(to, from);
+      if (how === 'direct') {
+        if (!targets.has(from)) targets.set(from, []);
+        targets.get(from).push(to);
+      }
     }
+    this._hsDepIndex = { graph, outgoing, incoming, areas, targets };
+    return this._hsDepIndex;
+  },
+
+  // Only definite links extend a path. A possible reference never promotes its own consumers.
+  _hsPreview(graph, focus, mode) {
+    var { outgoing, areas, targets } = this._hsIndex(graph);
+    var reviewedAreas = new Set();
     var visited = new Set([focus]), direct = new Map(), indirect = new Map(), review = new Map();
     var via = (id) => this._t('hs_via', { name: graph.nodes[id].name });
     for (var source of visited) {
@@ -620,10 +635,9 @@ export var SH_HOUSE_METHODS = {
         if (mode !== 'rename') visited.add(target);
       }
       var area = areas.get(source);
-      if (mode !== 'rename' && area) {
-        for (var [user, evidence] of outgoing.get(area) || []) {
-          if (evidence === 'direct') review.set(user, via(area));
-        }
+      if (mode !== 'rename' && area && !reviewedAreas.has(area)) {
+        reviewedAreas.add(area);
+        for (var user of targets.get(area) || []) review.set(user, via(area));
       }
     }
     for (var id of visited) review.delete(id);
@@ -636,17 +650,20 @@ export var SH_HOUSE_METHODS = {
     var cache = this._in?.hsDeps;
     var graph = cache?.data;
     var trail = this._hsTrail || [];
-    var focus = trail.at(-1);
+    var focus = trail.at(-1)?.id;
     var back = trail.length ? this._button('hs_dep_back', 'mdi:arrow-left', this._t('pk_back'), { quiet: true }) : '';
     var refresh = this._button('hs_dep_refresh', 'mdi:refresh', this._t('refresh'), { quiet: true, busy: cache?.busy });
     var header = '<div class="actions hsbar">' + back + refresh + '</div>';
     if (cache?.error) return header + '<div class="scnote">' + shEsc(this._t('failed', { error: cache.error })) + '</div>';
     if (!graph) return header + this._spinner(this._t('loading'));
-    var { nodes, links } = graph;
-    if (graph.incomplete) header += this._inPill(this._t('rf_check_incomplete'), 'warn');
+    var { nodes } = graph;
     var labels = { device: 'open_device', area: 'sl_net_area', integration: 'hs_dep_integration', entity: 'hs_dep_entity' };
     var icons = { device: 'mdi:chip', area: 'mdi:map-marker-outline', integration: 'mdi:puzzle-outline', dashboard: 'mdi:view-dashboard-outline', automation: 'mdi:robot-outline', script: 'mdi:script-text-outline', helper: 'mdi:cog-outline', group: 'mdi:folder-multiple-outline', scene: 'mdi:palette-outline' };
     var kind = (node) => this._t(labels[node.kind] || 'rf_kind1_' + node.kind);
+    if (graph.incomplete) {
+      var categories = (graph.incomplete_kinds || []).map((name) => kind({ kind: name }));
+      header += this._inPill([this._t('rf_check_incomplete'), ...categories].join(' · '), 'warn');
+    }
     var sort = (a, b) => nodes[a].name.localeCompare(nodes[b].name) || a.localeCompare(b);
     var statuses = { missing: 'lo_missing', disabled: 'disabled', not_loaded: 'ch_pill_not_loaded', unavailable: 'unavailable', unknown: 'orph_reason_unknown' };
     var row = (key, how, selected = false) => {
@@ -679,20 +696,19 @@ export var SH_HOUSE_METHODS = {
       return header + select + section(this._t('orph_search'), results);
     }
     if (!nodes[focus]) return header + this._inPill(this._t('pg_missing_short'), 'warn');
-    var sources = new Map(), users = new Map(), possible = new Map(), areas = new Set();
-    var evidence = (how) => this._t(how === 'registered' ? 'hs_registered' : how === 'direct' ? 'hs_dep_direct' : 'hs_dep_possible');
-    for (var [a, b, how] of links) {
-      if (b === focus) {
-        if (!sources.has(a) || how === 'direct') sources.set(a, evidence(how));
-        if (a.startsWith('area:') && how === 'registered') areas.add(a);
-      }
-      if (a === focus) {
-        if (how === 'possible') possible.set(b, evidence(how));
-        else users.set(b, evidence(how));
-      }
+    var sources = new Map(), users = new Map(), possible = new Map();
+    var { outgoing, incoming, areas, targets } = this._hsIndex(graph);
+    var evidence = (how) => this._t(how === 'registered' ? 'hs_registered' : how === 'possible' ? 'hs_dep_possible' : 'hs_dep_direct');
+    for (var [sourceId, reason] of incoming.get(focus) || []) {
+      if (!sources.has(sourceId) || reason === 'direct') sources.set(sourceId, evidence(reason));
     }
-    for (var [area, consumer, reason] of links) {
-      if (areas.has(area) && reason === 'direct' && consumer !== focus) possible.set(consumer, this._t('hs_how_area') + ' · ' + nodes[area].name);
+    for (var [userId, relation] of outgoing.get(focus) || []) {
+      if (relation === 'possible') possible.set(userId, evidence(relation));
+      else users.set(userId, evidence(relation));
+    }
+    var area = areas.get(focus);
+    for (var consumer of targets.get(area) || []) {
+      if (consumer !== focus) possible.set(consumer, this._t('hs_how_area') + ' · ' + nodes[area].name);
     }
     for (var directUser of users.keys()) possible.delete(directUser);
     var modes = ['links'];
@@ -759,15 +775,16 @@ export var SH_HOUSE_METHODS = {
       this._hsPreviewMode = data.mode;
       this._hsDepLimit = 40;
     } else if (action === 'hs_dep') {
+      var previous = { id: data.id, mode: this._hsPreviewMode || 'links', limit: this._hsDepLimit || 40 };
       this._hsPreviewMode = 'links';
       this._hsPick = null;
       this._hsView = 'dependencies';
-      this._hsTrail = [...(this._hsTrail || []), data.id].slice(-50);
+      this._hsTrail = [...(this._hsTrail || []), previous].slice(-50);
       this._hsDepLimit = 40;
     } else if (action === 'hs_dep_back') {
-      this._hsPreviewMode = 'links';
-      this._hsTrail = this._hsTrail?.slice(0, -1);
-      this._hsDepLimit = 40;
+      var restore = this._hsTrail?.pop();
+      this._hsPreviewMode = restore?.mode || 'links';
+      this._hsDepLimit = restore?.limit || 40;
     } else if (action === 'hs_dep_more') {
       this._hsDepLimit = (this._hsDepLimit || 40) + 40;
     } else if (action === 'hs_dep_refresh') {
@@ -791,6 +808,8 @@ export var SH_HOUSE_METHODS = {
     } else if (action === 'hs_view') {
       this._hsView = data.view;
       this._hsTrail = [];
+      this._hsPreviewMode = 'links';
+      this._hsDepLimit = 40;
       if (data.watch !== undefined) this._hsWatch = true;
       // Put away from the plan: the list of the devices with no area alone
       this._hsOnly = data.only || null;
@@ -805,6 +824,13 @@ export var SH_HOUSE_METHODS = {
       this._hsWatch = !(this._hsWatch !== false);
     } else return false;
     this._render();
+    if (restore || action === 'hs_dep') {
+      var destination = restore
+        ? [...(this.shadowRoot?.querySelectorAll?.('.hsdep') || [])].find((item) => item.dataset.id === restore.id)
+        : this.shadowRoot?.querySelector?.('[data-action="hs_dep_back"]');
+      destination?.focus({ preventScroll: true });
+      destination?.scrollIntoView({ block: restore ? 'center' : 'nearest' });
+    }
     return true;
   },
 

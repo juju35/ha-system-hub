@@ -3616,9 +3616,62 @@ test('Dependency previews stop cycles, separate possible matches and limit ID ch
   assert.equal(rename.indirect.size, 0);
   assert.deepEqual([...rename.review.keys()], ['d']);
   p._in = { hsDeps: { at: Date.now(), data: graph } };
-  p._hsTrail = [focus];
+  p._hsTrail = [{ id: focus }];
   p._hsPreviewMode = 'loss';
   assert.match(p._hsDependencies(), /Preview only[\s\S]*Indirect impact · 1/);
   graph.nodes[focus].status = 'missing';
   assert.doesNotMatch(p._hsDependencies(), /data-more="sensor.input"|data-action="hs_preview"/);
+});
+
+test('Dependency history restores a later page, preview mode and focused result', () => {
+  const p = panel({ loaded: true, house: true, modules: [] }, 'house');
+  const source = 'entity:script.callee';
+  const nodes = { [source]: { name: 'Callee', kind: 'script' } };
+  const links = Array.from({ length: 60 }, (_, i) => {
+    const id = 'entity:script.caller_' + String(i).padStart(2, '0');
+    nodes[id] = { name: id, kind: 'script' };
+    return [source, id, 'service'];
+  });
+  const graph = { nodes, links, incomplete: true, incomplete_kinds: ['script', 'device'] };
+  p._in = { hsDeps: { at: Date.now(), data: graph } };
+  let focused = false, centered = false;
+  const last = links.at(-1)[1];
+  p.shadowRoot.querySelectorAll = () => [{
+    dataset: { id: last },
+    focus: () => { focused = true; },
+    scrollIntoView: ({ block }) => { centered = block === 'center'; },
+  }];
+  p._render = () => {};
+  const run = (action, dataset = {}) => p._hsClick({ dataset }, action);
+  run('hs_dep', { id: source });
+  run('hs_preview', { mode: 'rename' });
+  assert.match(p._hsDependencies(), /Used by · 0/);
+  run('hs_preview', { mode: 'loss' });
+  assert.match(p._hsDependencies(), /Incomplete · Script · Device[\s\S]*Used by · 60/);
+  assert.doesNotMatch(p._hsDependencies(), /caller_59/);
+  run('hs_dep_more');
+  const expanded = p._hsDependencies();
+  assert.match(expanded, /caller_59/);
+  run('hs_dep', { id: last });
+  run('hs_dep_back');
+  assert.equal(p._hsDependencies(), expanded);
+  assert.ok(focused && centered);
+});
+
+test('Dependency index visits a shared area once and refreshes on a new snapshot', () => {
+  const p = panel({ loaded: true, house: true, modules: [] }, 'house');
+  const nodes = { 'area:a': { name: 'Room' }, hub: { name: 'Hub' } };
+  const links = [['area:a', 'caller', 'direct']];
+  for (let i = 0; i < 1000; i++) {
+    links.push(['hub', String(i), 'registered'], ['area:a', String(i), 'registered']);
+  }
+  const graph = { nodes, links };
+  const index = p._hsIndex(graph);
+  let reads = 0;
+  index.targets.get = () => { reads++; return ['caller']; };
+  const preview = p._hsPreview(graph, 'hub', 'loss');
+  assert.equal(reads, 1);
+  assert.equal(preview.direct.size, 1000);
+  assert.deepEqual([...preview.review.keys()], ['caller']);
+  assert.equal(p._hsPreview({ nodes, links: [] }, 'hub', 'loss').direct.size, 0);
 });

@@ -6,6 +6,10 @@
 - Preview references before changing an entity ID and trace downstream impact before disabling or removing an item in House → Dependencies.
 - Distinguish missing entity IDs from disabled, unloaded, unavailable and unknown entities.
 
+### Fixes
+- Include direct script calls, child devices and nested dashboard cards in dependency results. Report incomplete source categories and restore the previous preview when navigating back.
+- Avoid repeatedly scanning the same room when tracing a large branch.
+
 ## 4.9.0 - 2026-12-17
 
 ### Features

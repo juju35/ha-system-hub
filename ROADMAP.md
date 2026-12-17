@@ -86,19 +86,19 @@ Start with the gateway relationships already available in House and the measurem
 
 #### Dependencies · review of PR #254
 
-The preview is read-only. Its counts cover detected references only. The first two cases below produced incomplete graphs without raising the incomplete-scan warning. Resolve them before relying on impact counts for a removal decision.
+The preview is read-only. Counts cover detected references only. The following regression cases are covered on the 4.10.0 branch.
 
-- [ ] **High priority · direct script calls.** A loaded caller using `action: script.callee` was absent from the callee’s consumers. The equivalent `script.turn_on` with an explicit target was found. Test both forms with loaded scripts and automations, including nested branches. Deduplicate calls and keep dynamic actions uncertain.
-- [ ] **High priority · child devices.** An entity registered to a child device retained only its integration link. Preserve the parent → child → entity path and effective area. Include references targeting the child. Test a real registry fixture on versions supporting child devices and retain compatibility with older registries.
-- [ ] **Coverage warnings.** Mark partial results when a known relationship cannot be resolved. Surface the affected source category. Test that partial scans preserve valid links and never imply safe removal.
-- [ ] **Dashboard locations.** Distinguish nested single-card fields such as `header.card` from the enclosing card. Preserve the correct view link and keep raw configuration out of the response.
-- [ ] **Preview performance.** Index direct area targets once per snapshot. The current traversal scans every room member for each affected member. Benchmark large rooms, overlapping paths and cycles, and verify identical counts.
-- [ ] **Navigation.** Preserve the preview mode and result position when following a consumer and returning with Back. Test a result beyond the first 40 rows.
+- [x] **Direct script calls.** Resolve nested service calls and explicit entity targets from loaded scripts and automations. Deduplicate calls and flag dynamic actions without running them.
+- [x] **Child devices.** Preserve parent → child → entity links, inherited rooms and direct references to child devices where the registry supports them.
+- [x] **Coverage warnings.** Identify incomplete source categories and keep valid links visible.
+- [x] **Dashboard locations.** Distinguish nested single cards, headers and footers while preserving view links and excluding card content.
+- [x] **Preview performance.** Index area targets per snapshot and visit each relevant area once. Verified unchanged counts on synthetic graphs of 1,000 to 6,000 members with overlapping paths and a cycle.
+- [x] **Navigation.** Restore the mode, expanded result count and focused row on Back, including the 60th result.
 
 #### Dependencies and repairs
 
 - [ ] Extend coverage to YAML dashboards and additional template helpers. Measure search latency and snapshot size on a large installation.
-- [ ] **Change impact preview · PR #254.** Validate the implementation against the review cases above. Review explicit references before changing an entity ID. For disablement or removal, follow registered and direct consumers through multiple levels. Count each consumer once, stop cycles and keep uncertain matches separate. No changes are applied.
+- [x] **Change impact preview · PR #254.** Review explicit references before changing an entity ID. For disablement or removal, follow registered and direct consumers through multiple levels. Count each consumer once, stop cycles and keep uncertain matches separate. No changes are applied.
 - [x] **Implemented on the PR #254 branch.** Distinguish unresolved literal entity IDs from registered entities without live states, disabled entities and unavailable or unknown states.
 - [ ] **Shared dependencies.** Compare multiple selections and show common sources. Evaluate alternate paths before calling any source a single point of failure.
 - [ ] **Usage coverage.** Review items without observed consumers against dynamic references, YAML and incomplete inventories before classifying anything as unused.

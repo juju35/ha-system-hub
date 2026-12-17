@@ -3,9 +3,11 @@
 import json
 from unittest.mock import patch
 
+import pytest
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.system_hub import dependencies
@@ -94,3 +96,97 @@ async def test_dependency_snapshot_preserves_unavailable_and_disabled_entities(h
     assert nodes["entity:" + disabled.entity_id]["status"] == "disabled"
     assert nodes["entity:sensor.missing"]["status"] == "missing"
     assert "entity:{{ inputs.variable }}" not in nodes
+
+
+async def test_loaded_script_actions_and_nested_automation(hass):
+    call = {"action": "script.callee"}
+    config = {
+        "script": {
+            "callee": {"sequence": [{"delay": 1}]},
+            "caller": {"sequence": [{"repeat": {"count": 1, "sequence": [call.copy(), call.copy()]}}]},
+            "other": {"sequence": [{"action": "script.turn_on", "target": {"entity_id": "script.callee"}}]},
+            "dynamic": {"sequence": [{"action": "script.{{ target }}"}]},
+        },
+        "automation": [
+            {
+                "alias": "Nested",
+                "trigger": [{"platform": "event", "event_type": "unused_test_event"}],
+                "action": [{"choose": [{"conditions": [], "sequence": [call.copy()]}]}],
+            }
+        ],
+    }
+    for domain in config:
+        assert await async_setup_component(hass, domain, config)
+    await hass.async_block_till_done()
+    graph = await dependencies.async_dependencies(hass)
+    links = graph["links"]
+    callee = "entity:script.callee"
+    assert links.count((callee, "entity:script.caller", "service")) == 1
+    assert (callee, "entity:automation.nested", "service") in links
+    assert (callee, "entity:script.other", "direct") in links
+    assert "entity:script.turn_on" not in graph["nodes"]
+    assert graph["incomplete_kinds"] == ["script"]
+    assert "{{" not in json.dumps(graph)
+
+
+async def test_child_references_and_inherited_area(hass):
+    devices = dr.async_get(hass)
+    if not hasattr(devices, "async_get_or_create_child"):
+        pytest.skip("This Home Assistant version has no child devices")
+    entry = MockConfigEntry(domain="demo")
+    entry.add_to_hass(hass)
+    area = ar.async_get(hass).async_create("Office")
+    parent = devices.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("demo", "parent")})
+    devices.async_update_device(parent.id, area_id=area.id)
+    child = devices.async_get_or_create_child(
+        config_entry_id=entry.entry_id, identifiers={("demo", "child")}, parent_device_id=parent.id
+    )
+    sensor = er.async_get(hass).async_get_or_create("sensor", "demo", "child", device_id=child.id, config_entry=entry)
+    board = {"id": "home", "name": "Board", "text": json.dumps({"views": [{"cards": [{"device_id": child.id}]}]})}
+    with patch.object(dependencies, "async_dashboards", return_value=[board]):
+        graph = await dependencies.async_dependencies(hass)
+    links = graph["links"]
+    key = "device:" + child.id
+    assert ("device:" + parent.id, key, "registered") in links
+    assert (key, "entity:" + sensor.entity_id, "registered") in links
+    assert (key, "dashboard:home/views[0].cards[0]", "direct") in links
+    for target in (key, "entity:" + sensor.entity_id):
+        assert ("area:" + area.id, target, "registered") in links
+    assert not graph["incomplete"]
+
+
+async def test_single_card_paths_and_partial_coverage(hass):
+    board = {
+        "id": "home",
+        "name": "Board",
+        "text": json.dumps(
+            {
+                "views": [
+                    {
+                        "path": "main",
+                        "cards": [
+                            {
+                                "header": {"card": {"entity": "sensor.a"}},
+                                "footer": {"card": {"entity": "sensor.b"}},
+                                "card": {"entity": "sensor.c"},
+                            }
+                        ],
+                    }
+                ]
+            }
+        ),
+    }
+    hass.states.async_set("script.test", "off")
+    with (
+        patch.object(dependencies, "async_dashboards", return_value=[board]),
+        patch.object(
+            dependencies, "_INPUTS", {"script": (lambda *_: [], lambda *_: ["unknown_device"], lambda *_: [])}
+        ),
+    ):
+        graph = await dependencies.async_dependencies(hass)
+    for sensor, location in (("a", "header.card"), ("b", "footer.card"), ("c", "card")):
+        card = f"dashboard:home/views[0].cards[0].{location}"
+        assert ("entity:sensor." + sensor, card, "direct") in graph["links"]
+        assert graph["nodes"][card]["path"] == "/home/main"
+    assert graph["incomplete"]
+    assert "device" in graph["incomplete_kinds"]

@@ -2697,7 +2697,7 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
         el._hsView = ["list", "connections", "dependencies"].includes(view) ? view : "plan";
         if (view === "dependencies") {
             const meter = "entity:sensor.office_power";
-            el._hsTrail = [meter];
+            el._hsTrail = [{ id: meter }];
             el._in = { ...el._in, hsDeps: { at: Date.now(), data: {
                 nodes: {
                     [meter]: { kind: "entity", name: "Office power" },
