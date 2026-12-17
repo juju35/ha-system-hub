@@ -99,6 +99,9 @@ export var SH_BANNER_STYLE = `
     .loask { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 8px; }
     .lobar { margin:0 0 8px; }
     /* House: the plan (floors under a roof, rooms, round marks), the list, the device picked beside */
+    .hschoose { cursor:pointer; font:inherit; border:1px solid var(--divider-color); border-radius:50%; width:30px; height:30px; margin-inline-end:8px; background:transparent; color:var(--primary-color); }
+    .hschoose[aria-pressed=true] { background:var(--primary-color); color:var(--text-primary-color,white); }
+    .hspath { margin:8px 0; padding:12px; border-inline-start:3px solid var(--primary-color); background:var(--secondary-background-color); border-radius:8px; overflow-wrap:anywhere; }
     .hsdep { color:var(--primary-color); background:none; border:0; font:inherit; cursor:pointer; padding:4px 0; text-align:start; overflow-wrap:anywhere; }
     .hsdep ha-icon { --mdc-icon-size:16px; }
     .hstools { flex-wrap:wrap; margin:0 0 8px; } .hstools .bsearch { flex:1; min-width:180px; }

@@ -2695,9 +2695,15 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
     // The House tab: the plan with the hallway plug picked, or the list
     if (tab === "house") {
         el._hsView = ["list", "connections", "dependencies"].includes(view) ? view : "plan";
-        if (view === "dependencies") {
+        if (view === "dependencies" || view === "comparison") {
             const meter = "entity:sensor.office_power";
-            el._hsTrail = [{ id: meter }];
+            el._hsView = "dependencies";
+            if (view === "comparison") {
+                el._hsSelection = ["entity:automation.alert", "dashboard:home/views[0].cards[2]"];
+                el._draft.hs_dep_q = "office";
+            } else {
+                el._hsTrail = [{ id: meter }];
+            }
             el._in = { ...el._in, hsDeps: { at: Date.now(), data: {
                 nodes: {
                     [meter]: { kind: "entity", name: "Office power" },
@@ -2713,6 +2719,7 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                     ...["area:office", "device:desk", "integration:meter"].map(id => [id, meter, "registered"]),
                     ...["entity:automation.alert", "entity:binary_sensor.office_active", "dashboard:home/views[0].cards[2]"].map(id => [meter, id, "direct"]),
                     ["area:office", "entity:script.office", "direct"],
+                    ["entity:binary_sensor.office_active", "entity:automation.alert", "direct"],
                 ],
             } } };
         }
@@ -2886,6 +2893,8 @@ SHOTS = [
     {"file": "panel-house-device", "theme": "light", "tab": "house", "view": "device"},
     {"file": "panel-house-device-dark", "theme": "dark", "tab": "house", "view": "device"},
     {"file": "panel-house-list", "theme": "light", "tab": "house", "view": "list"},
+    {"file": "panel-house-comparison", "theme": "light", "tab": "house", "view": "comparison"},
+    {"file": "panel-house-comparison-dark", "theme": "dark", "tab": "house", "view": "comparison"},
     {"file": "panel-house-dependencies", "theme": "light", "tab": "house", "view": "dependencies"},
     {"file": "panel-house-dependencies-dark", "theme": "dark", "tab": "house", "view": "dependencies"},
     {"file": "panel-house-connections", "theme": "light", "tab": "house", "view": "connections"},

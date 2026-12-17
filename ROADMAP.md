@@ -1,6 +1,6 @@
 # System Hub roadmap
 
-Updated 2026-12-17 against [v4.9.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.9.0). Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+Updated 2026-12-17 against [v4.10.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.10.0). Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
 
 ## Product scope
 
@@ -52,6 +52,17 @@ A shared gateway outage can make several devices unavailable together. A single 
 
 - [x] **Dependency explorer.** Search entities, devices, integration entries, areas and helpers. Navigate registered sources and consumers, loaded automations and scripts, scenes, groups and stored dashboard cards. Open the related item or view and identify nested cards by position. Separate direct references from possible text and area matches.
 
+### [Change impact · v4.10.0](https://github.com/juju35/ha-system-hub/pull/254)
+
+The preview is read-only. Counts cover detected references only. Entity ID changes show immediate references. Disablement and removal trace downstream consumers, preserving the difference between unresolved IDs and registered entities without live states.
+
+- [x] **Direct script calls.** Resolve nested service calls and explicit entity targets from loaded scripts and automations. Deduplicate calls and flag dynamic actions without running them.
+- [x] **Child devices.** Preserve parent → child → entity links, inherited rooms and direct references to child devices where the registry supports them.
+- [x] **Coverage warnings.** Identify incomplete source categories and keep valid links visible.
+- [x] **Dashboard locations.** Distinguish nested single cards, headers and footers while preserving view links and excluding card content.
+- [x] **Preview performance.** Index area targets per snapshot and visit each relevant area once. Verified unchanged counts on synthetic graphs of 1,000 to 6,000 members with overlapping paths and a cycle.
+- [x] **Navigation.** Restore the mode, expanded result count and focused row on Back, including the 60th result.
+
 ## Follow-up validation
 
 - [ ] Verify existing Sentinel rules retain their settings after upgrade. Review thresholds with the owner before changing a live rule. Validate recovery during a naturally occurring outage without deliberately cutting power.
@@ -61,7 +72,7 @@ A shared gateway outage can make several devices unavailable together. A single 
 
 ## Feature backlog
 
-[House → Dependencies → Potential impact, PR #254](https://github.com/juju35/ha-system-hub/pull/254) targets 4.10.0. The preview is under review. The latest published version is 4.9.0. Remaining work has no assigned release version. Extend existing modules and administration actions where possible. Before starting a task, reproduce the missing behavior on a fixture and check whether an existing action already provides it.
+**House → Dependencies → Compare** is in development for 4.11.0. Remaining work has no assigned release version. Extend existing modules and administration actions where possible. Before starting a task, reproduce the missing behavior on a fixture and check whether an existing action already provides it.
 
 ### Priority 1 · Explain failures and prevent unsafe cleanup
 
@@ -81,26 +92,13 @@ Start with the gateway relationships already available in House and the measurem
 - [x] Separate registered gateways from explicitly reported Zigbee parents and last working Z-Wave routes. Mark missing paths and absent reports. Exclude restored states from outage detection.
 - [x] Collapse branches, configure the outage window per browser and open an existing Sentinel rule for the selected device.
 - [x] Isolate a registered gateway branch and inspect its downstream references. Keep area-only matches separate. Link to device details, editors and existing Sentinel rules.
-- [ ] Evaluate alternate paths before classifying a relay as a single point of failure.
 - [x] Test an isolated outage and a simultaneous outage of seven devices behind one gateway. Show the affected count, total and timing. Flag a possible shared failure without asserting a cause or triggering recovery from the map.
-
-#### Dependencies · review of PR #254
-
-The preview is read-only. Counts cover detected references only. The following regression cases are covered on the 4.10.0 branch.
-
-- [x] **Direct script calls.** Resolve nested service calls and explicit entity targets from loaded scripts and automations. Deduplicate calls and flag dynamic actions without running them.
-- [x] **Child devices.** Preserve parent → child → entity links, inherited rooms and direct references to child devices where the registry supports them.
-- [x] **Coverage warnings.** Identify incomplete source categories and keep valid links visible.
-- [x] **Dashboard locations.** Distinguish nested single cards, headers and footers while preserving view links and excluding card content.
-- [x] **Preview performance.** Index area targets per snapshot and visit each relevant area once. Verified unchanged counts on synthetic graphs of 1,000 to 6,000 members with overlapping paths and a cycle.
-- [x] **Navigation.** Restore the mode, expanded result count and focused row on Back, including the 60th result.
 
 #### Dependencies and repairs
 
 - [ ] Extend coverage to YAML dashboards and additional template helpers. Measure search latency and snapshot size on a large installation.
-- [x] **Change impact preview · PR #254.** Review explicit references before changing an entity ID. For disablement or removal, follow registered and direct consumers through multiple levels. Count each consumer once, stop cycles and keep uncertain matches separate. No changes are applied.
-- [x] **Implemented on the PR #254 branch.** Distinguish unresolved literal entity IDs from registered entities without live states, disabled entities and unavailable or unknown states.
-- [ ] **Shared dependencies.** Compare multiple selections and show common sources. Evaluate alternate paths before calling any source a single point of failure.
+- [x] **Shared dependencies · 4.11.0 branch.** Compare two or more items across searches and filters. Find sources common to all selections, trace simple paths and test whether a path bypasses a selected intermediate. Exclude possible matches and room membership.
+- [ ] **Physical redundancy.** Require evidence from the underlying network before identifying a relay as a single point of failure. Dependency paths alone cannot establish failover.
 - [ ] **Usage coverage.** Review items without observed consumers against dynamic references, YAML and incomplete inventories before classifying anything as unused.
 - [ ] **Outage diagnosis.** Correlate failure and recovery times with integration errors and gateway availability. Show the first affected device, the group size, repeated disconnects and stale readings. Explain why Sentinel acted or skipped a rule.
 - [ ] **Automation and script diagnostics.** Combine traces, logbook events and state history into one timeline. Explain missed triggers, failed conditions, invalid targets and stopped runs. Offer a condition preview with no service calls.

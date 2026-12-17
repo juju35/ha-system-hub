@@ -3675,3 +3675,56 @@ test('Dependency index visits a shared area once and refreshes on a new snapshot
   assert.deepEqual([...preview.review.keys()], ['caller']);
   assert.equal(p._hsPreview({ nodes, links: [] }, 'hub', 'loss').direct.size, 0);
 });
+
+test('House compares all selected consumers, follows definite links and avoids an intermediate', () => {
+  const p = panel({ loaded: true, house: true, modules: [] }, 'house');
+  p._render = () => {};
+  const nodes = Object.fromEntries(['hub', 'a', 'b', 'c', 'left', 'right', 'area:den', 'maybe', 'first'].map(id =>
+    [id, { name: id === 'hub' ? 'Hub <1>' : id, kind: 'device' }]));
+  const links = [['hub','left','registered'], ['hub','right','registered'], ['left','a','direct'],
+    ['right','a','service'], ['left','b','direct'], ['hub','c','direct'], ['first','a','direct'],
+    ['first','b','direct'], ['a','right','direct'], ['left','left','direct']];
+  for (const id of ['a','b','c']) links.push(['area:den',id,'registered'], ['maybe',id,'possible']);
+  const graph = { nodes, links };
+  p._in = { hsDeps: { at: Date.now(), data: graph } };
+  const pick = id => p._hsClick({ dataset: { id } }, 'hs_choose');
+  pick('a');
+  pick('b');
+  assert.deepEqual([...p._hsShared(graph, p._hsSelection).sources].sort(), ['first','hub','left']);
+  p._draft.hs_dep_q = 'c';
+  pick('c');
+  const html = p._hsDependencies();
+  assert.match(html, /Shared sources · 1/);
+  assert.match(html, /Hub &#60;1&#62;/);
+  assert.doesNotMatch(html, /Hub <1>/);
+  p._draft.hs_dep_avoid = 'left';
+  p._hsDependencies();
+  const comparison = p._hsShared(graph, p._hsSelection);
+  assert.deepEqual([...comparison.alternatives[0]], ['hub','right','a']);
+  assert.equal(comparison.alternatives[1].length, 0);
+  assert.equal(comparison.alternatives[2].length, 0);
+  assert.deepEqual([...p._hsShared({ nodes, links: [] }, p._hsSelection).sources], []);
+  pick('b');
+  assert.equal(p._draft.hs_dep_avoid, undefined);
+  assert.match(p._hsComparison({ nodes: {}, links: [] }, p._hsSelection), /Not found/);
+  assert.deepEqual([...p._hsShared(graph, ['a','a']).sources], []);
+});
+
+test('Alternative dependency paths agree with exhaustive simple paths on all four-node directed graphs', () => {
+  const p = panel({ loaded: true, house: true, modules: [] }, 'house');
+  const ids = ['s','a','b','t'];
+  const edges = ids.flatMap(a => ids.filter(b => a !== b).map(b => [a,b]));
+  for (let mask = 0; mask < 2 ** edges.length; mask++) {
+    const out = new Map(ids.map(id => [id, new Set()]));
+    edges.forEach(([a,b], bit) => { if (mask & (1 << bit)) out.get(a).add(b); });
+    const paths = ['st','sat','sbt','sabt','sbat'].filter(path =>
+      [...path].slice(1).every((node, i) => out.get(path[i]).has(node)));
+    const main = p._hsRoutes(out, 's')('t');
+    assert.equal(main.length, paths[0]?.length || 0);
+    const alt = p._hsAlternative(out, main).join('');
+    assert.equal(!!alt, paths.length > 1);
+    if (alt) assert.ok(paths.includes(alt) && alt !== main.join(''));
+    const bypass = p._hsRoutes(out, 's', 'a')('t').join('');
+    assert.equal(bypass, paths.find(path => !path.includes('a')) || '');
+  }
+});

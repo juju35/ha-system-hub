@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.11.0 - 2026-12-17
+
+### Features
+- Compare several items in House → Dependencies to find their shared sources and follow alternative paths. Exclude an intermediate to check whether another known dependency path avoids it.
+
 ## 4.10.0 - 2026-12-17
 
 ### Features

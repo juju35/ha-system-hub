@@ -645,6 +645,129 @@ export var SH_HOUSE_METHODS = {
     return { direct, indirect, review };
   },
 
+  // Area membership is context. Only an explicit area target supplies a dependency.
+  _hsShared(graph, selection) {
+    var index = this._hsIndex(graph);
+    var ids = [...new Set(selection)];
+    var cached = index.comparison;
+    if (cached && ids.length === cached.ids.length && ids.every((id, i) => cached.ids[i] === id)) return cached;
+    var incoming = new Map(), outgoing = new Map();
+    for (var [from, to, how] of graph.links) {
+      if (how === 'possible' || (how === 'registered' && from.startsWith('area:'))) continue;
+      if (!incoming.has(to)) incoming.set(to, new Set());
+      if (!outgoing.has(from)) outgoing.set(from, new Set());
+      incoming.get(to).add(from);
+      outgoing.get(from).add(to);
+    }
+    // Intersect upstream closures. Rank the nearest common sources by total distance.
+    var scores = new Map();
+    for (var target of ids) {
+      var distance = new Map([[target, 0]]);
+      for (var [node, depth] of distance) {
+        for (var parent of incoming.get(node) || []) {
+          if (!distance.has(parent)) distance.set(parent, depth + 1);
+        }
+      }
+      if (target === ids[0]) {
+        scores = distance;
+        for (var selected of ids) scores.delete(selected);
+      } else {
+        for (var [candidate, total] of scores) {
+          if (distance.has(candidate)) scores.set(candidate, total + distance.get(candidate));
+          else scores.delete(candidate);
+        }
+      }
+      if (!scores.size) break;
+    }
+    var sources = ids.length < 2 ? [] : [...scores.keys()].sort((a, b) => scores.get(a) - scores.get(b) || a.localeCompare(b));
+    index.comparison = { ids, sources, outgoing };
+    return index.comparison;
+  },
+
+  // Walk only once per origin. First discovery gives a shortest path even in a cycle.
+  _hsRoutes(outgoing, origin, excluded) {
+    var previous = new Map([[origin, null]]);
+    for (var current of previous.keys()) {
+      for (var next of outgoing.get(current) || []) {
+        if (next !== excluded && !previous.has(next)) previous.set(next, current);
+      }
+    }
+    return (target) => {
+      if (!previous.has(target)) return [];
+      var path = [];
+      for (var step = target; step != null; step = previous.get(step)) path.push(step);
+      return path.reverse();
+    };
+  },
+
+  // A distinct simple path must leave this path and rejoin it farther down.
+  // An exhausted detour cannot reach a later join from a subsequent departure.
+  _hsAlternative(outgoing, path, excluded) {
+    var position = new Map(path.map((id, i) => [id, i]));
+    var visited = new Map();
+    for (let i = 0; i + 1 < path.length; i++) {
+      var queue = [path[i]];
+      for (var current of queue) {
+        for (var next of outgoing.get(current) || []) {
+          if (next === excluded || (current === path[i] && next === path[i + 1])) continue;
+          if (position.has(next)) {
+            if (position.get(next) <= i) continue;
+            var middle = [];
+            for (var step = current; step !== path[i]; step = visited.get(step)) middle.push(step);
+            return [...path.slice(0, i + 1), ...middle.reverse(), ...path.slice(position.get(next))];
+          }
+          if (visited.has(next)) continue;
+          visited.set(next, current);
+          queue.push(next);
+        }
+      }
+    }
+    return [];
+  },
+
+  _hsComparison(graph, selection) {
+    var { nodes } = graph;
+    var name = (id) => nodes[id]?.name || id;
+    var label = (id) => `${name(id)} · ${id.slice(id.indexOf(':') + 1)}`;
+    var chips = selection.map((id) => `<button class="hschipf" data-action="hs_choose" data-id="${shEsc(id)}" title="${shEsc(label(id))}" aria-label="${shEsc(this._t('hs_close') + ' ' + label(id))}">${shEsc(name(id))} ×</button>`).join('');
+    var header = `<div class="actions hsbar"><b>${shEsc(this._t('hs_compare'))} · ${selection.length}</b>${chips}</div>`;
+    if (selection.some((id) => !nodes[id])) return header + this._inPill(this._t('pg_missing_short'), 'warn');
+    if (selection.length < 2) return header + `<div class="scnote">${shEsc(this._t('hs_compare_hint'))}</div>`;
+    var comparison = this._hsShared(graph, selection);
+    var { sources, outgoing } = comparison;
+    var source = sources.includes(this._draft.hs_dep_source) ? this._draft.hs_dep_source : sources[0];
+    var caption = `${this._t('hs_common')} · ${sources.length}`;
+    header += `<div class="scnote">${shEsc(this._t('hs_paths_note'))}</div>`;
+    if (!source) return header + `<div class="hstitle">${shEsc(caption)}</div>`;
+    var select = (field, title, choices, value) => {
+      var options = choices.map((id) => `<option value="${shEsc(id)}"${id === value ? ' selected' : ''}>${id ? shEsc(label(id)) : '—'}</option>`).join('');
+      return `<label class="hscheck">${shEsc(title)} <select class="hsput" data-draft="${field}">${options}</select></label>`;
+    };
+    if (comparison.source !== source) {
+      var route = this._hsRoutes(outgoing, source);
+      comparison.paths = selection.map(route);
+      comparison.source = source;
+      comparison.excluded = null;
+    }
+    var relays = [...new Set(comparison.paths.flatMap((path) => path.slice(1, -1)))].filter((id) => !selection.includes(id));
+    var excluded = relays.includes(this._draft.hs_dep_avoid) ? this._draft.hs_dep_avoid : '';
+    if (comparison.excluded !== excluded) {
+      var bypass = excluded && this._hsRoutes(outgoing, source, excluded);
+      comparison.alternatives = comparison.paths.map((path) => bypass && path.includes(excluded)
+        ? bypass(path.at(-1)) : this._hsAlternative(outgoing, path, excluded));
+      comparison.excluded = excluded;
+    }
+    var controls = select('hs_dep_source', caption, sources, source);
+    if (relays.length) controls += select('hs_dep_avoid', this._t('hs_avoid'), ['', ...relays], excluded);
+    var draw = (path) => path.map((id) => `<button class="hsdep" data-action="hs_dep" data-id="${shEsc(id)}" title="${shEsc(label(id))}">${shEsc(name(id))}</button>`).join(' → ');
+    var rows = comparison.paths.map((path, i) => {
+      var other = comparison.alternatives[i];
+      var alternative = other.length ? draw(other) : shEsc(this._t('hs_no_alternative'));
+      return `<div class="hspath"><b>${shEsc(label(selection[i]))}</b><div>${draw(path)}</div><div class="muted">${shEsc(this._t('hs_alternative'))} · ${alternative}</div></div>`;
+    });
+    return header + `<div class="actions hsbar">${controls}</div>` + rows.join('');
+  },
+
   _hsDependencies() {
     this._inLoad('hsDeps', { type: 'system_hub/dependencies' }, 60000, false, 'house');
     var cache = this._in?.hsDeps;
@@ -664,6 +787,7 @@ export var SH_HOUSE_METHODS = {
       var categories = (graph.incomplete_kinds || []).map((name) => kind({ kind: name }));
       header += this._inPill([this._t('rf_check_incomplete'), ...categories].join(' · '), 'warn');
     }
+    var selection = this._hsSelection || [];
     var sort = (a, b) => nodes[a].name.localeCompare(nodes[b].name) || a.localeCompare(b);
     var statuses = { missing: 'lo_missing', disabled: 'disabled', not_loaded: 'ch_pill_not_loaded', unavailable: 'unavailable', unknown: 'orph_reason_unknown' };
     var row = (key, how, selected = false) => {
@@ -673,6 +797,10 @@ export var SH_HOUSE_METHODS = {
       var open = this._inLink(node.path, 'mdi:open-in-new', this._t('pk_open'));
       if (!open && node.status !== 'missing' && key.startsWith('entity:')) open = `<button class="act quiet" data-more="${shEsc(id)}">${shEsc(this._t('pk_open'))}</button>`;
       var title = selected ? shEsc(node.name) : `<button class="hsdep" data-action="hs_dep" data-id="${shEsc(key)}">${shEsc(node.name)} <ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
+      if (!focus) {
+        var checked = selection.includes(key);
+        title = `<button class="hschoose" data-action="hs_choose" data-id="${shEsc(key)}" aria-pressed="${checked}" aria-label="${shEsc(this._t('hs_compare') + ' ' + node.name)}">${checked ? '✓' : '+'}</button>` + title;
+      }
       return this._inRow(icons[node.kind] || 'mdi:link-variant', title, shEsc(detail), '', open);
     };
     var limit = this._hsDepLimit || 40;
@@ -693,7 +821,7 @@ export var SH_HOUSE_METHODS = {
       var options = [...kinds].sort((a, b) => a[1].localeCompare(b[1])).map(([value, name]) =>
         `<option value="${shEsc(value)}"${value === this._draft.hs_dep_kind ? ' selected' : ''}>${shEsc(name)}</option>`).join('');
       var select = `<select class="hsput" data-draft="hs_dep_kind" aria-label="${shEsc(this._t('hs_view_dependencies'))}"><option value="">${shEsc(this._t('hs_show_all'))}</option>${options}</select>`;
-      return header + select + section(this._t('orph_search'), results);
+      return header + this._hsComparison(graph, selection) + select + section(this._t('orph_search'), results);
     }
     if (!nodes[focus]) return header + this._inPill(this._t('pg_missing_short'), 'warn');
     var sources = new Map(), users = new Map(), possible = new Map();
@@ -771,7 +899,13 @@ export var SH_HOUSE_METHODS = {
     var data = button.dataset;
     if (action === 'hs_routes') return this._hsReadRoutes(data.net);
     if (action === 'hs_rule') return this._hsRule(data.id);
-    if (action === 'hs_preview') {
+    if (action === 'hs_choose') {
+      var selection = new Set(this._hsSelection);
+      if (!selection.delete(data.id)) selection.add(data.id);
+      this._hsSelection = [...selection];
+      delete this._draft.hs_dep_source;
+      delete this._draft.hs_dep_avoid;
+    } else if (action === 'hs_preview') {
       this._hsPreviewMode = data.mode;
       this._hsDepLimit = 40;
     } else if (action === 'hs_dep') {
