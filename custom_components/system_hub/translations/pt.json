@@ -3816,6 +3816,8 @@
         "hs_floor": "Piso",
         "hs_status_unknown": "Sem dados",
         "hs_window": "Intervalo de deteção",
+        "hs_impact": "Impacto potencial",
+        "hs_branch": "Ver ramo",
         "hs_registered": "Ligações registadas",
         "hs_path": "Percurso comunicado",
         "hs_report": "Último registo",

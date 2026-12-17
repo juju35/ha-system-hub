@@ -1955,13 +1955,17 @@ def mock_house():
             },
             {"type": "dashboard", "id": "lovelace", "name": "Home", "path": "/lovelace/0", "how": "entity"},
         ],
-        "below": [
-            {"id": "x", "name": "Bedside lamp"},
-            {"id": "y", "name": "Motion bedroom"},
-            {"id": "z", "name": "Ceiling light"},
-            {"id": "w", "name": "Floor lamp plug"},
+        "below": [d for d in every if d.get("via") == plug["id"]],
+        "depends": 1,
+        "impact": [
+            {
+                "type": "automation",
+                "name": "Bedtime",
+                "path": "/config/automation/edit/3",
+                "devices": [up[0]["devices"][0]["id"]],
+                "areas": [],
+            },
         ],
-        "depends": 3,
         "disabled_by": None,
         "entity_list": [
             {"entity_id": "switch.hallway_plug", "name": "Hallway plug", "state": "on", "unit": None, "since": None},

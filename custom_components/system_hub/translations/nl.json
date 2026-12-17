@@ -3816,6 +3816,8 @@
         "hs_floor": "Verdieping",
         "hs_status_unknown": "Geen gegevens",
         "hs_window": "Detectieperiode",
+        "hs_impact": "Mogelijke gevolgen",
+        "hs_branch": "Tak tonen",
         "hs_registered": "Geregistreerde verbindingen",
         "hs_path": "Gemeld pad",
         "hs_report": "Laatste melding",

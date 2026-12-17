@@ -3816,6 +3816,8 @@
         "hs_floor": "Piano",
         "hs_status_unknown": "Nessun dato",
         "hs_window": "Intervallo di rilevamento",
+        "hs_impact": "Possibile impatto",
+        "hs_branch": "Mostra ramo",
         "hs_registered": "Collegamenti registrati",
         "hs_path": "Percorso segnalato",
         "hs_report": "Ultimo rapporto",

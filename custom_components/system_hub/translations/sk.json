@@ -3816,6 +3816,8 @@
         "hs_floor": "Poschodie",
         "hs_status_unknown": "Bez údajov",
         "hs_window": "Interval detekcie",
+        "hs_impact": "Možný dosah",
+        "hs_branch": "Zobraziť vetvu",
         "hs_registered": "Registrované väzby",
         "hs_path": "Hlásená cesta",
         "hs_report": "Posledné hlásenie",

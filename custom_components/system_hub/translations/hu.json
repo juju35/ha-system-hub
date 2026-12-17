@@ -3816,6 +3816,8 @@
         "hs_floor": "Szint",
         "hs_status_unknown": "Nincs adat",
         "hs_window": "Észlelési időablak",
+        "hs_impact": "Lehetséges hatás",
+        "hs_branch": "Ág megjelenítése",
         "hs_registered": "Regisztrált kapcsolatok",
         "hs_path": "Jelentett útvonal",
         "hs_report": "Utolsó jelentés",

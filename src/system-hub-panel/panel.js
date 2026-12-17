@@ -1040,7 +1040,7 @@ export class SystemHubPanel extends HTMLElement {
     // The button or row with the focus keeps it through the refresh every few seconds
     var focusSel = !focusKey && active && main.contains(active) ? shFocusSelector(active) : null;
     var oldMap = this._tab === 'house' && main.querySelector('.hmviewport');
-    var mapPosition = oldMap ? { left: oldMap.scrollLeft, top: oldMap.scrollTop } : null;
+    var mapPosition = oldMap ? { left: oldMap.scrollLeft, top: oldMap.scrollTop, branch: oldMap.dataset.branch } : null;
     main.innerHTML = this._top() + this._content();
     // As the mockups: what opens the tab (its tiles, actions, rings) sits in the header card, under the banner
     var top = main.querySelector(':scope > .shtop');
