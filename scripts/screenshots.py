@@ -2696,6 +2696,20 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
     if (tab === "house") {
         el._hsView = ["list", "connections"].includes(view) ? view : "plan";
         if (view === "device") el._hsPick = state.house_device.id;
+        if (view === "connections") {
+            const [bedroom, office] = state.house_info.floors[0].areas;
+            const thermostat = bedroom.devices[3];
+            const outlet = office.devices[1];
+            for (const device of [thermostat, outlet]) {
+                device.protocols = ["Matter"];
+                device.integration = "matter";
+            }
+            el._slMap = { matter: { nodes: [], at: Date.now(), topology: {
+                transports: new Map([[thermostat.id, "Thread"], [outlet.id, "Thread"]]),
+                peers: new Map([[thermostat.id, new Map([[outlet.id, { rssi: -65, lqi: 3 }]])]]),
+                wifi: new Map(),
+            } } };
+        }
     }
     // The Cleanup tab on its broken references
     if (view && tab === "orphans") el._rfView = view;

@@ -24,6 +24,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
+from homeassistant.loader import async_get_loaded_integration
 
 from .const import DOMAIN, MODULE_BATTERIES, MODULE_ORPHANS, MODULE_SILENT, MODULE_WATCHDOG
 from .orphans.references import (
@@ -150,11 +151,25 @@ def _battery(
     return low, level
 
 
+def _access(hass: HomeAssistant, domain: str) -> str | None:
+    """Transport declared by the integration, independent of physical connectivity."""
+    try:
+        mode = async_get_loaded_integration(hass, domain).iot_class
+    except Exception:  # noqa: BLE001 - unloaded integrations have no available manifest
+        return None
+    if mode in ("local_polling", "local_push"):
+        return "local"
+    if mode in ("cloud_polling", "cloud_push"):
+        return "cloud"
+    return None
+
+
 def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
     devices = dr.async_get(hass)
     entities = er.async_get(hass)
     every = all_devices(devices)
     scanners = scanner_sources(hass)
+    access: dict[str, str | None] = {}
     parents = {d.via_device_id for d in every if d.via_device_id}
     ignored = _ignored(hass)
     found = []
@@ -206,6 +221,9 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
             areas = {e.area_id for e in enabled if e.area_id}
             area_id = areas.pop() if len(areas) == 1 else None
             inferred = area_id is not None
+        for domain in domains:
+            if domain not in access:
+                access[domain] = _access(hass, domain)
         protocols = {_PROTOCOLS[domain] for domain in domains if domain in _PROTOCOLS}
         z2m = False
         for domain, identifier in device.identifiers:
@@ -222,6 +240,7 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
             {
                 "id": device.id,
                 "protocols": sorted(protocols),
+                "access": {domain: access[domain] for domain in sorted(domains) if access[domain]},
                 "z2m": z2m,
                 "signal": device_signal(hass, enabled, details=True),
                 "reported": max(reports).isoformat() if reports else None,

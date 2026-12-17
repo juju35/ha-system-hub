@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from homeassistant.core import HomeAssistant
@@ -185,7 +186,6 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
 async def test_entity_down_dated_by_cleanup(hass: HomeAssistant) -> None:
     """An entity down is dated by Cleanup's record, restarts included, not by its last_changed (the start)."""
     from datetime import timedelta  # noqa: PLC0415
-    from types import SimpleNamespace  # noqa: PLC0415
 
     from homeassistant.util import dt as dt_util  # noqa: PLC0415
 
@@ -290,3 +290,25 @@ async def test_gateway_dashboard_impact(hass: HomeAssistant) -> None:
     assert ref["devices"] == sorted(children)
     assert ref["areas"] == []
     assert ref["path"] == "/test"
+
+
+async def test_declared_access_by_integration(hass: HomeAssistant) -> None:
+    """Only classify providers with an explicit access mode."""
+    for domain in ("local_source", "remote_source", "other", "gone"):
+        entry = MockConfigEntry(domain=domain)
+        entry.add_to_hass(hass)
+        dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={(domain, "shared")})
+    modes = {"local_source": "local_push", "remote_source": "cloud_polling", "other": "calculated"}
+
+    def loaded(hass, domain):
+        return SimpleNamespace(iot_class=modes[domain])
+
+    with patch.object(house, "async_get_loaded_integration", loaded):
+        rows = house.async_house(hass)["no_area"]
+    assert {row["integration"]: row["access"] for row in rows} == {
+        "local_source": {"local_source": "local"},
+        "remote_source": {"remote_source": "cloud"},
+        "gone": {},
+        "other": {},
+    }
+    assert not any(row["protocols"] for row in rows)

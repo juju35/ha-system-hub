@@ -80,6 +80,43 @@ export function shZ2mGraph(value, registry) {
   return { ...shZhaGraph(list), source: 'z2m' };
 }
 
+// Retain only observations that can be attributed to Home Assistant devices.
+// A Thread neighbor table describes reception, not a parent or a forwarding path.
+export function shMatterLinks(snapshot) {
+  if (!Array.isArray(snapshot?.nodes) || !Array.isArray(snapshot?.connections)) return null;
+  var nodes = new Map(snapshot.nodes.filter((n) => n?.id).map((n) => [n.id, n]));
+  var peers = new Map();
+  var wifi = new Map();
+  var transports = new Map();
+  for (var n of nodes.values()) {
+    if (!n.ha_device_id) continue;
+    var transport = { wifi: 'Wi-Fi', thread: 'Thread', ethernet: 'Ethernet' }[n.network_type];
+    if (typeof transport === 'string') transports.set(n.ha_device_id, transport);
+  }
+  var record = (listener, sender, reading, network) => {
+    var id = listener?.ha_device_id;
+    if (!id || !sender || !reading || typeof reading !== 'object') return;
+    var rssi = Number.isFinite(reading.rssi) && reading.rssi < 0 && reading.rssi > -128 ? reading.rssi : null;
+    if (network === 'wifi' && sender.kind === 'wifi_ap') {
+      wifi.set(id, { rssi, device: sender.ha_device_id || null });
+      return;
+    }
+    var peer = sender.ha_device_id;
+    if (network !== 'thread' || !peer || peer === id) return;
+    if (!peers.has(id)) peers.set(id, new Map());
+    var lqi = Number.isInteger(reading.lqi) && reading.lqi >= 0 && reading.lqi <= 3 ? reading.lqi : null;
+    peers.get(id).set(peer, { rssi, lqi });
+  };
+  for (var link of snapshot.connections) {
+    if (!link || link.via_route_table) continue;
+    var source = nodes.get(link.source);
+    var target = nodes.get(link.target);
+    record(source, target, link.source_to_target, link.network);
+    record(target, source, link.target_to_source, link.network);
+  }
+  return { peers, wifi, transports };
+}
+
 // The Matter devices by network (matter/node_diagnostics of each node): Thread (by network name), Wi-Fi, Ethernet;
 // Matter gives no neighbour table, so a node hangs from its network, the devices a bridge exposes from the bridge
 export function shMatterGraph(registry, diagnostics) {
