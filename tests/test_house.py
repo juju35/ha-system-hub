@@ -178,6 +178,9 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     await client.send_json_auto_id({"type": "system_hub/house"})
     msg = await client.receive_json()
     assert msg["success"] and msg["result"]["counts"]["devices"] == 8
+    await client.send_json_auto_id({"type": "system_hub/dependencies"})
+    msg = await client.receive_json()
+    assert msg["success"] and f"device:{coordinator.id}" in msg["result"]["nodes"]
     await client.send_json_auto_id({"type": "system_hub/house_device", "device_id": "nope"})
     msg = await client.receive_json()
     assert not msg["success"] and msg["error"]["code"] == "not_found"

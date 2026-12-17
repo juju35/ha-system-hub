@@ -1001,7 +1001,7 @@ export class SystemHubPanel extends HTMLElement {
           localStorage.setItem('system_hub.house.window', String(this._hsSeconds()));
         } catch { /* Keep the selection for this view. */ }
       }
-      if (ev.target.dataset?.draft === 'hs_q' || ev.target.dataset?.draft?.startsWith('hs_net_')) this._render();
+      if (['hs_q', 'hs_dep_q', 'hs_dep_kind'].includes(ev.target.dataset?.draft) || ev.target.dataset?.draft?.startsWith('hs_net_')) this._render();
       if (ev.target.dataset?.draft === 'hs_area') this._hsArea(ev.target);
     });
     this._attachFold();

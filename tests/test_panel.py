@@ -239,7 +239,7 @@ async def test_commands_are_for_administrators(
 ) -> None:
     await _setup(hass, [])
     client = await hass_ws_client(hass, hass_read_only_access_token)
-    for command in ("system_hub/state", "system_hub/update_settings"):
+    for command in ("system_hub/state", "system_hub/update_settings", "system_hub/dependencies"):
         await client.send_json_auto_id({"type": command})
         response = await client.receive_json()
         assert response["success"] is False

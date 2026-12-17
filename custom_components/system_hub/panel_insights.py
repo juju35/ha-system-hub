@@ -12,7 +12,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 
 from . import alerts as alerts_module
-from . import house
+from . import dependencies, house
 from . import maintenance as maintenance_module
 from . import report as report_module
 from .automations import insights as automation_insights
@@ -274,6 +274,14 @@ def ws_automation_audit(hass: HomeAssistant, connection: websocket_api.ActiveCon
 def ws_house(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The home floor by floor, room by room, each device with what it is and how it does (Devices → House)."""
     connection.send_result(msg["id"], house.async_house(hass))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/dependencies"})
+@websocket_api.async_response
+async def ws_dependencies(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Explore registered relationships and known references in House."""
+    await _answer(connection, msg, dependencies.async_dependencies(hass))
 
 
 @websocket_api.require_admin
@@ -545,6 +553,7 @@ COMMANDS = (
     ws_automation_audit,
     ws_house,
     ws_house_device,
+    ws_dependencies,
     ws_firmware,
     ws_maintenance,
 )
