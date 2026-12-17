@@ -2319,6 +2319,24 @@
           "description": "Entiteten."
         }
       }
+    },
+    "declare_dependencies": {
+      "name": "Deklarera beroenden",
+      "description": "Registrerar, uppdaterar eller rensar entitetsberoenden som läses i Python av en integration för Hem → Beroenden.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrationspost",
+          "description": "Konfigurationspost för den deklarerande integrationen (valfri om en förbrukare anges)."
+        },
+        "consumer": {
+          "name": "Förbrukare",
+          "description": "Standardförbrukande entitet, enhet eller nod när ett objekt inte anger en egen."
+        },
+        "dependencies": {
+          "name": "Beroenden",
+          "description": "Lista över lästa källentiteter (entity_id, valfri consumer, valfri mode: blocking, degraded eller fallback). Tom för att rensa."
+        }
+      }
     }
   },
   "common": {
@@ -2567,6 +2585,12 @@
     },
     "admin_unknown_run": {
       "message": "Körningen {id} finns inte."
+    },
+    "dependencies_owner_required": {
+      "message": "Ange en integrationspost eller en förbrukare."
+    },
+    "dependencies_invalid_reference": {
+      "message": "Ogiltig beroendereferens: {reference}."
     }
   },
   "issues": {
@@ -3865,7 +3889,11 @@
         "sc_backup_copy": "Säkerhetskopia",
         "sc_backup_hint": "en kopia av de gamla inställningarna som programmet skrev: radera den efter kontroll",
         "hs_status_ignored": "Ignorerad",
-        "hs_problem_ignored": "Ingen av dess entiteter svarar, men dess integration ignoreras i inställningarna för {cleanup} eller {sentinel} (eller enheten under {silent}): räknas inte."
+        "hs_problem_ignored": "Ingen av dess entiteter svarar, men dess integration ignoreras i inställningarna för {cleanup} eller {sentinel} (eller enheten under {silent}): räknas inte.",
+        "hs_dep_declared": "Deklarerad av integration",
+        "hs_dep_blocking": "Blockerande",
+        "hs_dep_degraded": "Begränsad drift",
+        "hs_dep_fallback": "Reservlösning"
       }
     },
     "battery_type": {

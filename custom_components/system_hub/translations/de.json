@@ -2319,6 +2319,24 @@
           "description": "Die Entität."
         }
       }
+    },
+    "declare_dependencies": {
+      "name": "Abhängigkeiten deklarieren",
+      "description": "Registriert, aktualisiert oder löscht von einer Integration in Python gelesene Entitätsabhängigkeiten für Haus → Abhängigkeiten.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrationseintrag",
+          "description": "Konfigurationseintrag der deklarierenden Integration (optional, wenn ein Verbraucher angegeben ist)."
+        },
+        "consumer": {
+          "name": "Verbraucher",
+          "description": "Standard-Verbraucherentität, -Gerät oder -Knoten, wenn ein Eintrag keinen eigenen angibt."
+        },
+        "dependencies": {
+          "name": "Abhängigkeiten",
+          "description": "Liste der gelesenen Quellentitäten (entity_id, optional consumer, optional mode: blocking, degraded oder fallback). Leer zum Löschen."
+        }
+      }
     }
   },
   "common": {
@@ -2567,6 +2585,12 @@
     },
     "admin_unknown_run": {
       "message": "Der Lauf {id} existiert nicht."
+    },
+    "dependencies_owner_required": {
+      "message": "Geben Sie einen Integrationseintrag oder einen Verbraucher an."
+    },
+    "dependencies_invalid_reference": {
+      "message": "Ungültiger Abhängigkeitsverweis: {reference}."
     }
   },
   "issues": {
@@ -3865,7 +3889,11 @@
         "sc_backup_copy": "Sicherungskopie",
         "sc_backup_hint": "eine Kopie der alten Einstellungen, die die Anwendung geschrieben hat: nach Prüfung löschen",
         "hs_status_ignored": "Ignoriert",
-        "hs_problem_ignored": "Keine seiner Entitäten antwortet, aber seine Integration wird in den Einstellungen von {cleanup} oder {sentinel} ignoriert (oder das Gerät bei {silent}): nicht gezählt."
+        "hs_problem_ignored": "Keine seiner Entitäten antwortet, aber seine Integration wird in den Einstellungen von {cleanup} oder {sentinel} ignoriert (oder das Gerät bei {silent}): nicht gezählt.",
+        "hs_dep_declared": "Von Integration deklariert",
+        "hs_dep_blocking": "Blockierend",
+        "hs_dep_degraded": "Eingeschränkter Betrieb",
+        "hs_dep_fallback": "Rückfalllösung"
       }
     },
     "battery_type": {

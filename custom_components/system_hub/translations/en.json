@@ -2319,6 +2319,24 @@
           "description": "The entity."
         }
       }
+    },
+    "declare_dependencies": {
+      "name": "Declare dependencies",
+      "description": "Register, update, or clear entity dependencies read in Python by an integration for House → Dependencies.",
+      "fields": {
+        "entry_id": {
+          "name": "Integration entry",
+          "description": "Config entry of the declaring integration (optional if a consumer is given)."
+        },
+        "consumer": {
+          "name": "Consumer",
+          "description": "Default consuming entity, device, or node when an item does not set its own."
+        },
+        "dependencies": {
+          "name": "Dependencies",
+          "description": "List of source entities read (entity_id, optional consumer, optional mode: blocking, degraded, or fallback). Empty to clear."
+        }
+      }
     }
   },
   "common": {
@@ -2567,6 +2585,12 @@
     },
     "admin_unknown_run": {
       "message": "The run {id} doesn't exist."
+    },
+    "dependencies_owner_required": {
+      "message": "Provide an integration entry or a consumer."
+    },
+    "dependencies_invalid_reference": {
+      "message": "Invalid dependency reference: {reference}."
     }
   },
   "issues": {
@@ -3865,7 +3889,11 @@
         "sc_backup_copy": "Backup copy",
         "sc_backup_hint": "a copy the application wrote of its old settings: delete it once checked",
         "hs_status_ignored": "Ignored",
-        "hs_problem_ignored": "None of its entities answers, but its integration is ignored in the {cleanup} or {sentinel} settings (or the device in {silent}): not counted."
+        "hs_problem_ignored": "None of its entities answers, but its integration is ignored in the {cleanup} or {sentinel} settings (or the device in {silent}): not counted.",
+        "hs_dep_declared": "Declared by integration",
+        "hs_dep_blocking": "Blocking",
+        "hs_dep_degraded": "Degraded operation",
+        "hs_dep_fallback": "Fallback"
       }
     },
     "battery_type": {

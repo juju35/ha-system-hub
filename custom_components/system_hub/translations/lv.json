@@ -2319,6 +2319,24 @@
           "description": "Entītija."
         }
       }
+    },
+    "declare_dependencies": {
+      "name": "Deklarēt atkarības",
+      "description": "Reģistrē, atjaunina vai notīra integrācijas Python lasītās entītiju atkarības sadaļai Māja → Atkarības.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrācijas ieraksts",
+          "description": "Deklarējošās integrācijas konfigurācijas ieraksts (nav obligāts, ja ir norādīts patērētājs)."
+        },
+        "consumer": {
+          "name": "Patērētājs",
+          "description": "Noklusējuma patērētāja entītija, ierīce vai mezgls, ja vienums nenorāda savu."
+        },
+        "dependencies": {
+          "name": "Atkarības",
+          "description": "Lasīto avota entītiju saraksts (entity_id, neobligāts consumer, neobligāts mode: blocking, degraded vai fallback). Tukšs, lai notīrītu."
+        }
+      }
     }
   },
   "common": {
@@ -2567,6 +2585,12 @@
     },
     "admin_unknown_run": {
       "message": "Izpilde {id} neeksistē."
+    },
+    "dependencies_owner_required": {
+      "message": "Norādiet integrācijas ierakstu vai patērētāju."
+    },
+    "dependencies_invalid_reference": {
+      "message": "Nederīga atkarības atsauce: {reference}."
     }
   },
   "issues": {
@@ -3865,7 +3889,11 @@
         "sc_backup_copy": "Rezerves kopija",
         "sc_backup_hint": "lietotnes ierakstīta veco iestatījumu kopija: pēc pārbaudes izdzēsiet",
         "hs_status_ignored": "Ignorēta",
-        "hs_problem_ignored": "Neviena no tās vienībām neatbild, bet tās integrācija tiek ignorēta {cleanup} vai {sentinel} iestatījumos (vai ierīce {silent}): netiek skaitīta."
+        "hs_problem_ignored": "Neviena no tās vienībām neatbild, bet tās integrācija tiek ignorēta {cleanup} vai {sentinel} iestatījumos (vai ierīce {silent}): netiek skaitīta.",
+        "hs_dep_declared": "Integrācijas deklarēts",
+        "hs_dep_blocking": "Bloķējoša",
+        "hs_dep_degraded": "Ierobežota darbība",
+        "hs_dep_fallback": "Rezerves risinājums"
       }
     },
     "battery_type": {

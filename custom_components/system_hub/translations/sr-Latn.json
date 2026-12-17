@@ -2319,6 +2319,24 @@
           "description": "Entitet."
         }
       }
+    },
+    "declare_dependencies": {
+      "name": "Prijavi zavisnosti",
+      "description": "Beleži, ažurira ili briše zavisnosti entiteta koje integracija čita u Python-u za Kuća → Zavisnosti.",
+      "fields": {
+        "entry_id": {
+          "name": "Unos integracije",
+          "description": "Unos konfiguracije integracije koja prijavljuje (opciono ako je dat potrošač)."
+        },
+        "consumer": {
+          "name": "Potrošač",
+          "description": "Podrazumevani potrošački entitet, uređaj ili čvor kada stavka ne navodi sopstveni."
+        },
+        "dependencies": {
+          "name": "Zavisnosti",
+          "description": "Lista izvornih entiteta koji se čitaju (entity_id, opcioni consumer, opcioni mode: blocking, degraded ili fallback). Prazno za brisanje."
+        }
+      }
     }
   },
   "common": {
@@ -2567,6 +2585,12 @@
     },
     "admin_unknown_run": {
       "message": "Pokretanje {id} ne postoji."
+    },
+    "dependencies_owner_required": {
+      "message": "Navedite unos integracije ili potrošača."
+    },
+    "dependencies_invalid_reference": {
+      "message": "Nevažeća referenca zavisnosti: {reference}."
     }
   },
   "issues": {
@@ -3865,7 +3889,11 @@
         "sc_backup_copy": "Rezervna kopija",
         "sc_backup_hint": "kopija starih podešavanja koju je aplikacija zapisala: obriši je nakon provere",
         "hs_status_ignored": "Zanemaren",
-        "hs_problem_ignored": "Nijedan njegov entitet ne odgovara, ali je integracija zanemarena u podešavanjima {cleanup} ili {sentinel} (ili uređaj u {silent}): ne računa se."
+        "hs_problem_ignored": "Nijedan njegov entitet ne odgovara, ali je integracija zanemarena u podešavanjima {cleanup} ili {sentinel} (ili uređaj u {silent}): ne računa se.",
+        "hs_dep_declared": "Prijavila integracija",
+        "hs_dep_blocking": "Blokirajuća",
+        "hs_dep_degraded": "Degradirani rad",
+        "hs_dep_fallback": "Rezervni režim"
       }
     },
     "battery_type": {

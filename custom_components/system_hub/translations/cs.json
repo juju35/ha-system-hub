@@ -2319,6 +2319,24 @@
           "description": "Entita."
         }
       }
+    },
+    "declare_dependencies": {
+      "name": "Deklarovat závislosti",
+      "description": "Registruje, aktualizuje nebo maže závislosti entit čtené v Pythonu integrací pro Dům → Závislosti.",
+      "fields": {
+        "entry_id": {
+          "name": "Položka integrace",
+          "description": "Konfigurační položka deklarující integrace (volitelná, pokud je uveden spotřebitel)."
+        },
+        "consumer": {
+          "name": "Spotřebitel",
+          "description": "Výchozí spotřebitelská entita, zařízení nebo uzel, pokud položka neuvádí vlastní."
+        },
+        "dependencies": {
+          "name": "Závislosti",
+          "description": "Seznam čtených zdrojových entit (entity_id, volitelný consumer, volitelný mode: blocking, degraded nebo fallback). Prázdný pro vymazání."
+        }
+      }
     }
   },
   "common": {
@@ -2567,6 +2585,12 @@
     },
     "admin_unknown_run": {
       "message": "Běh {id} neexistuje."
+    },
+    "dependencies_owner_required": {
+      "message": "Zadejte položku integrace nebo spotřebitele."
+    },
+    "dependencies_invalid_reference": {
+      "message": "Neplatný odkaz na závislost: {reference}."
     }
   },
   "issues": {
@@ -3865,7 +3889,11 @@
         "sc_backup_copy": "Záložní kopie",
         "sc_backup_hint": "kopie starých nastavení zapsaná aplikací: po kontrole ji smažte",
         "hs_status_ignored": "Ignorováno",
-        "hs_problem_ignored": "Žádná z jeho entit neodpovídá, ale jeho integrace je ignorována v nastavení {cleanup} nebo {sentinel} (nebo zařízení v {silent}): nepočítá se."
+        "hs_problem_ignored": "Žádná z jeho entit neodpovídá, ale jeho integrace je ignorována v nastavení {cleanup} nebo {sentinel} (nebo zařízení v {silent}): nepočítá se.",
+        "hs_dep_declared": "Deklarováno integrací",
+        "hs_dep_blocking": "Blokující",
+        "hs_dep_degraded": "Omezený provoz",
+        "hs_dep_fallback": "Záložní řešení"
       }
     },
     "battery_type": {

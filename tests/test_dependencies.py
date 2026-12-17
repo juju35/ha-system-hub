@@ -10,7 +10,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.system_hub import dependencies
+from custom_components.system_hub import DOMAIN, dependencies
 
 
 async def test_dependency_links(hass):
@@ -190,3 +190,132 @@ async def test_single_card_paths_and_partial_coverage(hass):
         assert graph["nodes"][card]["path"] == "/home/main"
     assert graph["incomplete"]
     assert "device" in graph["incomplete_kinds"]
+
+
+async def test_declared_integration_dependencies_modes_and_lifecycle(hass):
+    coord_entry = MockConfigEntry(domain="load_shedding", title="Load Shedding")
+    coord_entry.add_to_hass(hass)
+    reg_entry = MockConfigEntry(domain="heater_ctrl", title="Heater Control")
+    reg_entry.add_to_hass(hass)
+    entities = er.async_get(hass)
+    auth = entities.async_get_or_create(
+        "binary_sensor", "load_shedding", "auth", config_entry=coord_entry, suggested_object_id="shedding_auth"
+    )
+    reserve = entities.async_get_or_create(
+        "sensor", "heater_ctrl", "reserve", config_entry=reg_entry, suggested_object_id="heater_reserve"
+    )
+    climate = entities.async_get_or_create(
+        "climate", "heater_ctrl", "main", config_entry=reg_entry, suggested_object_id="heater_main"
+    )
+
+    # Declared via hass.data before or independently of system_hub loading (dict + list forms).
+    hass.data[dependencies.DATA_DECLARED_DEPENDENCIES] = {
+        reg_entry.entry_id: {
+            "entry_id": reg_entry.entry_id,
+            "consumer": climate.entity_id,
+            "dependencies": [
+                {"entity_id": auth.entity_id, "mode": "blocking"},
+                "sensor.missing_source",
+            ],
+        },
+        coord_entry.entry_id: [
+            {"entity_id": reserve.entity_id, "consumer": auth.entity_id, "mode": "fallback"},
+            {"entity_id": reserve.entity_id, "consumer": auth.entity_id, "mode": "degraded"},
+            {"entity_id": "sensor.ambient_temp", "consumer": f"integration:{coord_entry.entry_id}"},
+        ],
+    }
+
+    graph = await dependencies.async_dependencies(hass)
+    links = set(graph["links"])
+    assert (f"entity:{auth.entity_id}", f"entity:{climate.entity_id}", "declared_blocking") in links
+    assert ("entity:sensor.missing_source", f"entity:{climate.entity_id}", "declared") in links
+    assert graph["nodes"]["entity:sensor.missing_source"]["status"] == "missing"
+    # Higher severity declared link wins when the same (source, consumer) pair has multiple modes.
+    assert (f"entity:{reserve.entity_id}", f"entity:{auth.entity_id}", "declared_degraded") in links
+    assert (f"entity:{reserve.entity_id}", f"entity:{auth.entity_id}", "declared_fallback") not in links
+    assert ("entity:sensor.ambient_temp", f"integration:{coord_entry.entry_id}", "declared") in links
+    assert not graph["incomplete"]
+
+    # Disabled entry's declarations are excluded; invalid declarations mark integration incomplete.
+    from homeassistant.config_entries import ConfigEntryDisabler
+
+    hass.data[dependencies.DATA_DECLARED_DEPENDENCIES]["bad"] = {"consumer": climate.entity_id, "dependencies": [123]}
+    await hass.config_entries.async_set_disabled_by(reg_entry.entry_id, ConfigEntryDisabler.USER)
+    graph = await dependencies.async_dependencies(hass)
+    links = set(graph["links"])
+    assert (f"entity:{auth.entity_id}", f"entity:{climate.entity_id}", "declared_blocking") not in links
+    assert graph["incomplete"]
+    assert "integration" in graph["incomplete_kinds"]
+
+
+async def test_declare_dependencies_service_reconfigure_and_clear(hass):
+    from homeassistant.exceptions import ServiceValidationError
+
+    assert await async_setup_component(hass, DOMAIN, {})
+    coord_entry = MockConfigEntry(domain="load_shedding", title="Load Shedding")
+    coord_entry.add_to_hass(hass)
+    reg_entry = MockConfigEntry(domain="heater_ctrl", title="Heater Control")
+    reg_entry.add_to_hass(hass)
+    entities = er.async_get(hass)
+    auth = entities.async_get_or_create(
+        "binary_sensor", "load_shedding", "auth", config_entry=coord_entry, suggested_object_id="shedding_auth"
+    )
+    reserve = entities.async_get_or_create(
+        "sensor", "heater_ctrl", "reserve", config_entry=reg_entry, suggested_object_id="heater_reserve"
+    )
+    other = entities.async_get_or_create(
+        "sensor", "heater_ctrl", "other", config_entry=reg_entry, suggested_object_id="heater_other"
+    )
+
+    await hass.services.async_call(
+        DOMAIN,
+        "declare_dependencies",
+        {
+            "entry_id": coord_entry.entry_id,
+            "consumer": auth.entity_id,
+            "dependencies": [{"entity_id": reserve.entity_id, "mode": "fallback"}],
+        },
+        blocking=True,
+    )
+    graph = await dependencies.async_dependencies(hass)
+    assert (f"entity:{reserve.entity_id}", f"entity:{auth.entity_id}", "declared_fallback") in set(graph["links"])
+
+    # Reconfigure: replaces previous dependencies for this entry/consumer.
+    await hass.services.async_call(
+        DOMAIN,
+        "declare_dependencies",
+        {
+            "entry_id": coord_entry.entry_id,
+            "consumer": auth.entity_id,
+            "dependencies": [{"entity_id": other.entity_id, "mode": "blocking"}],
+        },
+        blocking=True,
+    )
+    graph = await dependencies.async_dependencies(hass)
+    links = set(graph["links"])
+    assert (f"entity:{reserve.entity_id}", f"entity:{auth.entity_id}", "declared_fallback") not in links
+    assert (f"entity:{other.entity_id}", f"entity:{auth.entity_id}", "declared_blocking") in links
+
+    # Clear on unload / reset.
+    await hass.services.async_call(
+        DOMAIN,
+        "declare_dependencies",
+        {"entry_id": coord_entry.entry_id, "consumer": auth.entity_id, "dependencies": []},
+        blocking=True,
+    )
+    graph = await dependencies.async_dependencies(hass)
+    assert (f"entity:{other.entity_id}", f"entity:{auth.entity_id}", "declared_blocking") not in set(graph["links"])
+
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "declare_dependencies", {"dependencies": ["sensor.a"]}, blocking=True)
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN, "declare_dependencies", {"entry_id": "missing_entry", "dependencies": ["sensor.a"]}, blocking=True
+        )
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN,
+            "declare_dependencies",
+            {"entry_id": coord_entry.entry_id, "dependencies": ["invalid_entity"]},
+            blocking=True,
+        )

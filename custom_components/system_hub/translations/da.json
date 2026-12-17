@@ -2319,6 +2319,24 @@
           "description": "Enheden."
         }
       }
+    },
+    "declare_dependencies": {
+      "name": "Erklær afhængigheder",
+      "description": "Registrerer, opdaterer eller rydder entitetsafhængigheder læst i Python af en integration til Hjem → Afhængigheder.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrationselement",
+          "description": "Konfigurationspost for den erklærende integration (valgfri, hvis en forbruger er angivet)."
+        },
+        "consumer": {
+          "name": "Forbruger",
+          "description": "Standardforbrugende entitet, enhed eller knude, når et element ikke angiver sin egen."
+        },
+        "dependencies": {
+          "name": "Afhængigheder",
+          "description": "Liste over læste kildeentiteter (entity_id, valgfri consumer, valgfri mode: blocking, degraded eller fallback). Tom for at rydde."
+        }
+      }
     }
   },
   "common": {
@@ -2567,6 +2585,12 @@
     },
     "admin_unknown_run": {
       "message": "Kørslen {id} findes ikke."
+    },
+    "dependencies_owner_required": {
+      "message": "Angiv en integrationselement eller en forbruger."
+    },
+    "dependencies_invalid_reference": {
+      "message": "Ugyldig afhængighedsreference: {reference}."
     }
   },
   "issues": {
@@ -3865,7 +3889,11 @@
         "sc_backup_copy": "Sikkerhedskopi",
         "sc_backup_hint": "en kopi af de gamle indstillinger, som programmet skrev: slet den efter kontrol",
         "hs_status_ignored": "Ignoreret",
-        "hs_problem_ignored": "Ingen af dens entiteter svarer, men dens integration ignoreres i indstillingerne for {cleanup} eller {sentinel} (eller enheden under {silent}): tælles ikke."
+        "hs_problem_ignored": "Ingen af dens entiteter svarer, men dens integration ignoreres i indstillingerne for {cleanup} eller {sentinel} (eller enheden under {silent}): tælles ikke.",
+        "hs_dep_declared": "Erklæret af integration",
+        "hs_dep_blocking": "Blokerende",
+        "hs_dep_degraded": "Degraderet drift",
+        "hs_dep_fallback": "Reserveløsning"
       }
     },
     "battery_type": {

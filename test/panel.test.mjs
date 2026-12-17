@@ -3728,3 +3728,48 @@ test('Alternative dependency paths agree with exhaustive simple paths on all fou
     assert.equal(bypass, paths.find(path => !path.includes('a')) || '');
   }
 });
+
+test('House dependencies show declared integration modes across links, previews and comparison', () => {
+  const p = panel({ loaded: true, house: true, modules: [] }, 'house');
+  p._render = () => {};
+  const graph = {
+    nodes: {
+      'entity:binary_sensor.auth': { name: 'Authorization', kind: 'entity' },
+      'entity:climate.heater': { name: 'Heater', kind: 'entity' },
+      'entity:sensor.reserve': { name: 'Power Reserve', kind: 'entity' },
+      'entity:automation.boost': { name: 'Boost', kind: 'automation' },
+      'entity:sensor.plain': { name: 'Plain', kind: 'entity' },
+    },
+    links: [
+      ['entity:binary_sensor.auth', 'entity:climate.heater', 'registered'],
+      ['entity:binary_sensor.auth', 'entity:climate.heater', 'declared_blocking'],
+      ['entity:sensor.reserve', 'entity:binary_sensor.auth', 'declared_fallback'],
+      ['entity:sensor.plain', 'entity:climate.heater', 'declared'],
+      ['entity:sensor.plain', 'entity:automation.boost', 'declared_degraded'],
+      ['entity:climate.heater', 'entity:automation.boost', 'direct'],
+    ],
+  };
+  p._in = { hsDeps: { at: Date.now(), data: graph } };
+  p._hsClick({ dataset: { id: 'entity:binary_sensor.auth' } }, 'hs_dep');
+  const linksHtml = p._hsDependencies();
+  assert.match(linksHtml, /Sources · 1[\s\S]*Power Reserve[\s\S]*Declared by integration · Fallback/);
+  assert.match(linksHtml, /Used by · 1[\s\S]*Heater[\s\S]*Declared by integration · Blocking/);
+
+  p._hsClick({ dataset: { mode: 'rename' } }, 'hs_preview');
+  const renameHtml = p._hsDependencies();
+  assert.match(renameHtml, /Used by · 1[\s\S]*Heater[\s\S]*Declared by integration · Blocking/);
+
+  p._hsClick({ dataset: { mode: 'loss' } }, 'hs_preview');
+  const lossHtml = p._hsDependencies();
+  assert.match(lossHtml, /Used by · 1[\s\S]*Heater[\s\S]*Declared by integration · Blocking/);
+  assert.match(lossHtml, /Indirect impact · 1[\s\S]*Boost/);
+
+  p._hsClick({ dataset: { id: 'entity:sensor.plain' } }, 'hs_dep');
+  const plainHtml = p._hsDependencies();
+  assert.match(plainHtml, /Heater[\s\S]*Declared by integration(?! ·)/);
+  assert.match(plainHtml, /Boost[\s\S]*Declared by integration · Degraded operation/);
+
+  const shared = p._hsShared(graph, ['entity:climate.heater', 'entity:automation.boost']);
+  assert.ok(shared.sources.includes('entity:sensor.plain'));
+  assert.ok(shared.sources.includes('entity:binary_sensor.auth'));
+});

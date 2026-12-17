@@ -2319,6 +2319,24 @@
           "description": "Encja."
         }
       }
+    },
+    "declare_dependencies": {
+      "name": "Zadeklaruj zależności",
+      "description": "Rejestruje, aktualizuje lub usuwa zależności encji odczytywane w Pythonie przez integrację dla Dom → Zależności.",
+      "fields": {
+        "entry_id": {
+          "name": "Wpis integracji",
+          "description": "Wpis konfiguracji deklarującej integracji (opcjonalny, jeśli podano odbiorcę)."
+        },
+        "consumer": {
+          "name": "Odbiorca",
+          "description": "Domyślna encja, urządzenie lub węzeł odbiorczy, gdy element nie określa własnego."
+        },
+        "dependencies": {
+          "name": "Zależności",
+          "description": "Lista odczytywanych encji źródłowych (entity_id, opcjonalny consumer, opcjonalny mode: blocking, degraded lub fallback). Pusta, aby wyczyścić."
+        }
+      }
     }
   },
   "common": {
@@ -2567,6 +2585,12 @@
     },
     "admin_unknown_run": {
       "message": "Uruchomienie {id} nie istnieje."
+    },
+    "dependencies_owner_required": {
+      "message": "Podaj wpis integracji lub odbiorcę."
+    },
+    "dependencies_invalid_reference": {
+      "message": "Nieprawidłowe odwołanie zależności: {reference}."
     }
   },
   "issues": {
@@ -3865,7 +3889,11 @@
         "sc_backup_copy": "Kopia zapasowa",
         "sc_backup_hint": "kopia starych ustawień zapisana przez aplikację: usuń ją po sprawdzeniu",
         "hs_status_ignored": "Ignorowane",
-        "hs_problem_ignored": "Żadna z jego encji nie odpowiada, ale jego integracja jest ignorowana w ustawieniach {cleanup} lub {sentinel} (albo urządzenie w {silent}): nie liczone."
+        "hs_problem_ignored": "Żadna z jego encji nie odpowiada, ale jego integracja jest ignorowana w ustawieniach {cleanup} lub {sentinel} (albo urządzenie w {silent}): nie liczone.",
+        "hs_dep_declared": "Zadeklarowane przez integrację",
+        "hs_dep_blocking": "Blokujące",
+        "hs_dep_degraded": "Praca ograniczona",
+        "hs_dep_fallback": "Rozwiązanie awaryjne"
       }
     },
     "battery_type": {

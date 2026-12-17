@@ -2319,6 +2319,24 @@
           "description": "Entitatea."
         }
       }
+    },
+    "declare_dependencies": {
+      "name": "Declară dependențe",
+      "description": "Înregistrează, actualizează sau șterge dependențele de entități citite în Python de o integrare pentru Casă → Dependențe.",
+      "fields": {
+        "entry_id": {
+          "name": "Intrare de integrare",
+          "description": "Intrarea de configurare a integrării declarante (opțională dacă este indicat un consumator)."
+        },
+        "consumer": {
+          "name": "Consumator",
+          "description": "Entitatea, dispozitivul sau nodul consumator implicit când un element nu îl specifică pe al său."
+        },
+        "dependencies": {
+          "name": "Dependențe",
+          "description": "Lista entităților sursă citite (entity_id, consumer opțional, mode opțional: blocking, degraded sau fallback). Goală pentru ștergere."
+        }
+      }
     }
   },
   "common": {
@@ -2567,6 +2585,12 @@
     },
     "admin_unknown_run": {
       "message": "Rularea {id} nu există."
+    },
+    "dependencies_owner_required": {
+      "message": "Furnizați o intrare de integrare sau un consumator."
+    },
+    "dependencies_invalid_reference": {
+      "message": "Referință de dependență nevalidă: {reference}."
     }
   },
   "issues": {
@@ -3865,7 +3889,11 @@
         "sc_backup_copy": "Copie de rezervă",
         "sc_backup_hint": "o copie a vechilor setări scrisă de aplicație: șterge-o după verificare",
         "hs_status_ignored": "Ignorat",
-        "hs_problem_ignored": "Niciuna dintre entitățile sale nu răspunde, dar integrarea e ignorată în setările {cleanup} sau {sentinel} (sau dispozitivul în {silent}): nu se numără."
+        "hs_problem_ignored": "Niciuna dintre entitățile sale nu răspunde, dar integrarea e ignorată în setările {cleanup} sau {sentinel} (sau dispozitivul în {silent}): nu se numără.",
+        "hs_dep_declared": "Declarat de integrare",
+        "hs_dep_blocking": "Blocant",
+        "hs_dep_degraded": "Funcționare degradată",
+        "hs_dep_fallback": "Soluție de rezervă"
       }
     },
     "battery_type": {

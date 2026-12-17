@@ -30,6 +30,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 
+from . import dependencies
 from . import maintenance as maintenance_module
 from . import report as report_module
 from .admin import admin_only
@@ -105,7 +106,32 @@ SERVICE_MAINTENANCE_STOP = "maintenance_stop"
 SERVICE_REPORT_SEND = "report_send"
 SERVICE_AUTOMATIONS_CLEAR = "automations_clear"
 SERVICE_AUTOMATIONS_REBUILD = "automations_rebuild"
+SERVICE_DECLARE_DEPENDENCIES = "declare_dependencies"
 ATTR_BACKUP = "backup"
+ATTR_CONSUMER = "consumer"
+ATTR_DEPENDENCIES = "dependencies"
+ATTR_MODE = "mode"
+DECLARE_DEPENDENCIES_SCHEMA = vol.Schema(
+    {
+        vol.Optional(ATTR_ENTRY_ID): cv.string,
+        vol.Optional(ATTR_CONSUMER): cv.string,
+        vol.Optional(ATTR_DEPENDENCIES, default=[]): vol.All(
+            cv.ensure_list,
+            [
+                vol.Any(
+                    cv.string,
+                    vol.Schema(
+                        {
+                            vol.Required(ATTR_ENTITY_ID): cv.string,
+                            vol.Optional(ATTR_CONSUMER): cv.string,
+                            vol.Optional(ATTR_MODE): vol.In(sorted(dependencies.DECLARED_MODES)),
+                        }
+                    ),
+                )
+            ],
+        ),
+    }
+)
 CHECK_UPDATES_SCHEMA = vol.Schema({vol.Optional(ATTR_WAIT, default=False): cv.boolean})
 CHECK_REPOSITORY_SCHEMA = vol.Schema({vol.Required(ATTR_ENTITY_ID): cv.entity_ids})
 INSTALL_UPDATES_SCHEMA = vol.Schema(
@@ -467,6 +493,51 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         vol.Schema({vol.Optional(ATTR_ENTITY_ID): cv.entity_id}),
     )
     async_register_admin_service(hass, DOMAIN, SERVICE_AUTOMATIONS_REBUILD, automations_rebuild)
+
+    async def declare_dependencies(call: ServiceCall) -> None:
+        """Store, update, or clear dependencies declared by a custom integration."""
+        entry_id: str | None = call.data.get(ATTR_ENTRY_ID)
+        consumer: str | None = call.data.get(ATTR_CONSUMER)
+        items: list[Any] = call.data[ATTR_DEPENDENCIES]
+        if not entry_id and not consumer:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="dependencies_owner_required",
+            )
+        if entry_id is not None and hass.config_entries.async_get_entry(entry_id) is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="watchdog_unknown_entry",
+                translation_placeholders={"entry_id": entry_id},
+            )
+        if consumer is not None and not dependencies.valid_declared_reference(consumer, allow_unprefixed_id=True):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="dependencies_invalid_reference",
+                translation_placeholders={"reference": consumer},
+            )
+        for item in items:
+            source_ref = item if isinstance(item, str) else item[ATTR_ENTITY_ID]
+            if not dependencies.valid_declared_reference(source_ref):
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN,
+                    translation_key="dependencies_invalid_reference",
+                    translation_placeholders={"reference": source_ref},
+                )
+            item_consumer = item.get(ATTR_CONSUMER) if isinstance(item, dict) else None
+            if item_consumer is not None and not dependencies.valid_declared_reference(
+                item_consumer, allow_unprefixed_id=True
+            ):
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN,
+                    translation_key="dependencies_invalid_reference",
+                    translation_placeholders={"reference": item_consumer},
+                )
+        dependencies.async_set_declared_dependencies(hass, entry_id=entry_id, consumer=consumer, items=items)
+
+    async_register_admin_service(
+        hass, DOMAIN, SERVICE_DECLARE_DEPENDENCIES, declare_dependencies, DECLARE_DEPENDENCIES_SCHEMA
+    )
 
     async_setup_administration(hass)
     async_setup_git_sync_services(hass, lambda: loaded_git_syncs(hass))

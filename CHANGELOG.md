@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.12.0 - 2026-12-17
+
+### Features
+- Allow custom Python integrations to declare entity dependencies read in code via `hass.data["system_hub_dependencies"]` or `system_hub.declare_dependencies` (with update on reconfiguration and removal on unload), optionally specifying `blocking`, `degraded` or `fallback` semantics (#256).
+- Display declared integration links and their mode in **House → Dependencies** (**Sources**, **Used by**, **Compare**, **Entity ID change** and **Disablement or removal** previews).
+
 ## 4.11.0 - 2026-12-17
 
 ### Features

@@ -616,22 +616,46 @@ export var SH_HOUSE_METHODS = {
     return this._hsDepIndex;
   },
 
+  _hsRank(how) {
+    if (how.startsWith('declared')) return 4;
+    if (how === 'direct') return 3;
+    if (how === 'service') return 2;
+    return how === 'registered' ? 1 : 0;
+  },
+
+  _hsEvidence(how) {
+    if (how === 'registered') return this._t('hs_registered');
+    if (how === 'possible') return this._t('hs_dep_possible');
+    var modeKeys = {
+      declared_blocking: 'hs_dep_blocking',
+      declared_degraded: 'hs_dep_degraded',
+      declared_fallback: 'hs_dep_fallback',
+    };
+    if (modeKeys[how]) return `${this._t('hs_dep_declared')} · ${this._t(modeKeys[how])}`;
+    if (how.startsWith('declared')) return this._t('hs_dep_declared');
+    return this._t('hs_dep_direct');
+  },
+
   // Only definite links extend a path. A possible reference never promotes its own consumers.
   _hsPreview(graph, focus, mode) {
     var { outgoing, areas, targets } = this._hsIndex(graph);
     var reviewedAreas = new Set();
-    var visited = new Set([focus]), direct = new Map(), indirect = new Map(), review = new Map();
+    var visited = new Set([focus]), direct = new Map(), directRank = new Map(), indirect = new Map(), review = new Map();
     var via = (id) => this._t('hs_via', { name: graph.nodes[id].name });
     for (var source of visited) {
       for (var [target, relation] of outgoing.get(source) || []) {
-        if (visited.has(target)) continue;
+        var rank = this._hsRank(relation);
+        if (visited.has(target) && (source !== focus || (directRank.get(target) ?? -1) >= rank)) continue;
         if (relation === 'possible') {
           review.set(target, via(source));
           continue;
         }
-        if ((mode === 'rename' || source.startsWith('area:')) && relation !== 'direct') continue;
-        if (source === focus) direct.set(target, this._t(relation === 'registered' ? 'hs_registered' : 'hs_dep_direct'));
-        else indirect.set(target, via(source));
+        var definite = relation === 'direct' || relation.startsWith('declared');
+        if ((mode === 'rename' || source.startsWith('area:')) && !definite) continue;
+        if (source === focus) {
+          direct.set(target, this._hsEvidence(relation));
+          directRank.set(target, rank);
+        } else indirect.set(target, via(source));
         if (mode !== 'rename') visited.add(target);
       }
       var area = areas.get(source);
@@ -824,15 +848,24 @@ export var SH_HOUSE_METHODS = {
       return header + this._hsComparison(graph, selection) + select + section(this._t('orph_search'), results);
     }
     if (!nodes[focus]) return header + this._inPill(this._t('pg_missing_short'), 'warn');
-    var sources = new Map(), users = new Map(), possible = new Map();
+    var sources = new Map(), sourceRank = new Map(), users = new Map(), userRank = new Map(), possible = new Map();
     var { outgoing, incoming, areas, targets } = this._hsIndex(graph);
-    var evidence = (how) => this._t(how === 'registered' ? 'hs_registered' : how === 'possible' ? 'hs_dep_possible' : 'hs_dep_direct');
     for (var [sourceId, reason] of incoming.get(focus) || []) {
-      if (!sources.has(sourceId) || reason === 'direct') sources.set(sourceId, evidence(reason));
+      var rank = this._hsRank(reason);
+      if (!sources.has(sourceId) || rank > sourceRank.get(sourceId)) {
+        sources.set(sourceId, this._hsEvidence(reason));
+        sourceRank.set(sourceId, rank);
+      }
     }
     for (var [userId, relation] of outgoing.get(focus) || []) {
-      if (relation === 'possible') possible.set(userId, evidence(relation));
-      else users.set(userId, evidence(relation));
+      if (relation === 'possible') possible.set(userId, this._hsEvidence(relation));
+      else {
+        var outRank = this._hsRank(relation);
+        if (!users.has(userId) || outRank > userRank.get(userId)) {
+          users.set(userId, this._hsEvidence(relation));
+          userRank.set(userId, outRank);
+        }
+      }
     }
     var area = areas.get(focus);
     for (var consumer of targets.get(area) || []) {

@@ -2319,6 +2319,24 @@
           "description": "L'entité."
         }
       }
+    },
+    "declare_dependencies": {
+      "name": "Déclarer des dépendances",
+      "description": "Enregistre, met à jour ou efface les dépendances lues en Python par une intégration pour Maison → Dépendances.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrée d’intégration",
+          "description": "Entrée de configuration de l’intégration déclarante (facultative si un consommateur est indiqué)."
+        },
+        "consumer": {
+          "name": "Consommateur",
+          "description": "Entité, appareil ou nœud consommateur par défaut si un élément n’en précise pas."
+        },
+        "dependencies": {
+          "name": "Dépendances",
+          "description": "Liste des entités sources lues (entity_id, consumer facultatif, mode facultatif : blocking, degraded ou fallback). Vide pour effacer."
+        }
+      }
     }
   },
   "common": {
@@ -2567,6 +2585,12 @@
     },
     "admin_unknown_run": {
       "message": "L'exécution {id} n'existe pas."
+    },
+    "dependencies_owner_required": {
+      "message": "Indiquez une entrée d’intégration ou un consommateur."
+    },
+    "dependencies_invalid_reference": {
+      "message": "Référence de dépendance invalide : {reference}."
     }
   },
   "issues": {
@@ -3865,7 +3889,11 @@
         "sc_backup_copy": "Copie de sauvegarde",
         "sc_backup_hint": "une copie que l’application a faite de ses anciens réglages : supprime-la après vérification",
         "hs_status_ignored": "Ignoré",
-        "hs_problem_ignored": "Aucune de ses entités ne répond, mais son intégration est ignorée dans les réglages {cleanup} ou {sentinel} (ou l’appareil dans {silent}) : non compté."
+        "hs_problem_ignored": "Aucune de ses entités ne répond, mais son intégration est ignorée dans les réglages {cleanup} ou {sentinel} (ou l’appareil dans {silent}) : non compté.",
+        "hs_dep_declared": "Déclaré par l’intégration",
+        "hs_dep_blocking": "Bloquant",
+        "hs_dep_degraded": "Fonctionnement dégradé",
+        "hs_dep_fallback": "Solution de repli"
       }
     },
     "battery_type": {

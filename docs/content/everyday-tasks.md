@@ -165,6 +165,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 2. Pick a floor to zoom in, or **List** to see only what needs a look.
 3. Pick a device: a dialog says what is wrong, lists its entities with their state, how it connects, what uses it and, for a hub, what stops if it goes down.
 4. The devices with no area fit on one line under the plan: **Put away** lists them, each with the room to put it in.
+5. Open **Dependencies** to search any entity, device, area, automation or integration, check **Sources** and **Used by** (including dependencies declared by custom Python integrations as blocking, degraded or fallback), preview an entity ID rename or removal, or **Compare** shared sources across items.
 
 > [!EXAMPLE]
 > The living room lamp no longer answers. **House** shows it dashed, and picking it shows it connects through the *Hallway plug* — which also carries three other devices. The plug is the one to check.
