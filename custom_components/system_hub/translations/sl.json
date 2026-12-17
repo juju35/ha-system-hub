@@ -2319,6 +2319,24 @@
           "description": "Entiteta."
         }
       }
+    },
+    "declare_dependencies": {
+      "name": "Navedi odvisnosti",
+      "description": "Registrira, posodobi ali počisti odvisnosti entitet, ki jih integracija bere v Pythonu za Dom → Odvisnosti.",
+      "fields": {
+        "entry_id": {
+          "name": "Vnos integracije",
+          "description": "Konfiguracijski vnos integracije, ki navaja odvisnosti (neobvezno, če je podan porabnik)."
+        },
+        "consumer": {
+          "name": "Porabnik",
+          "description": "Privzeta porabniška entiteta, naprava ali vozlišče, kadar element ne določi svojega."
+        },
+        "dependencies": {
+          "name": "Odvisnosti",
+          "description": "Seznam branih izvornih entitet (entity_id, neobvezni consumer, neobvezni mode: blocking, degraded ali fallback). Prazen za brisanje."
+        }
+      }
     }
   },
   "common": {
@@ -2567,6 +2585,12 @@
     },
     "admin_unknown_run": {
       "message": "Izvajanje {id} ne obstaja."
+    },
+    "dependencies_owner_required": {
+      "message": "Navedite vnos integracije ali porabnika."
+    },
+    "dependencies_invalid_reference": {
+      "message": "Neveljavna referenca odvisnosti: {reference}."
     }
   },
   "issues": {
@@ -3865,7 +3889,11 @@
         "sc_backup_copy": "Varnostna kopija",
         "sc_backup_hint": "kopija starih nastavitev, ki jo je zapisala aplikacija: po preverjanju jo izbriši",
         "hs_status_ignored": "Prezrta",
-        "hs_problem_ignored": "Nobena od njenih entitet ne odgovarja, a je njena integracija prezrta v nastavitvah {cleanup} ali {sentinel} (ali naprava v {silent}): ne šteje se."
+        "hs_problem_ignored": "Nobena od njenih entitet ne odgovarja, a je njena integracija prezrta v nastavitvah {cleanup} ali {sentinel} (ali naprava v {silent}): ne šteje se.",
+        "hs_dep_declared": "Navedeno s strani integracije",
+        "hs_dep_blocking": "Blokirajoče",
+        "hs_dep_degraded": "Omejeno delovanje",
+        "hs_dep_fallback": "Nadomestna rešitev"
       }
     },
     "battery_type": {

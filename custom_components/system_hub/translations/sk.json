@@ -2319,6 +2319,24 @@
           "description": "Entita."
         }
       }
+    },
+    "declare_dependencies": {
+      "name": "Deklarovať závislosti",
+      "description": "Zaregistruje, aktualizuje alebo vymaže závislosti entít čítané v Pythone integráciou pre Dom → Závislosti.",
+      "fields": {
+        "entry_id": {
+          "name": "Položka integrácie",
+          "description": "Konfiguračná položka deklarujúcej integrácie (voliteľná, ak je zadaný spotrebiteľ)."
+        },
+        "consumer": {
+          "name": "Spotrebiteľ",
+          "description": "Predvolená spotrebiteľská entita, zariadenie alebo uzol, ak položka neurčuje vlastný."
+        },
+        "dependencies": {
+          "name": "Závislosti",
+          "description": "Zoznam čítaných zdrojových entít (entity_id, voliteľný consumer, voliteľný mode: blocking, degraded alebo fallback). Prázdny na vymazanie."
+        }
+      }
     }
   },
   "common": {
@@ -2567,6 +2585,12 @@
     },
     "admin_unknown_run": {
       "message": "Beh {id} neexistuje."
+    },
+    "dependencies_owner_required": {
+      "message": "Zadajte položku integrácie alebo spotrebiteľa."
+    },
+    "dependencies_invalid_reference": {
+      "message": "Neplatný odkaz na závislosť: {reference}."
     }
   },
   "issues": {
@@ -3865,7 +3889,11 @@
         "sc_backup_copy": "Záložná kópia",
         "sc_backup_hint": "kópia starých nastavení zapísaná aplikáciou: po kontrole ju vymažte",
         "hs_status_ignored": "Ignorované",
-        "hs_problem_ignored": "Žiadna z jeho entít neodpovedá, ale jeho integrácia je ignorovaná v nastaveniach {cleanup} alebo {sentinel} (alebo zariadenie v {silent}): nepočíta sa."
+        "hs_problem_ignored": "Žiadna z jeho entít neodpovedá, ale jeho integrácia je ignorovaná v nastaveniach {cleanup} alebo {sentinel} (alebo zariadenie v {silent}): nepočíta sa.",
+        "hs_dep_declared": "Deklarované integráciou",
+        "hs_dep_blocking": "Blokujúce",
+        "hs_dep_degraded": "Obmedzená prevádzka",
+        "hs_dep_fallback": "Záložné riešenie"
       }
     },
     "battery_type": {

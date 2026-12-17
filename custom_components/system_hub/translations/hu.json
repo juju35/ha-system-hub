@@ -2319,6 +2319,24 @@
           "description": "Az entitás."
         }
       }
+    },
+    "declare_dependencies": {
+      "name": "Függőségek deklarálása",
+      "description": "Integráció által Pythonban olvasott entitásfüggőségek rögzítése, frissítése vagy törlése az Otthon → Függőségek nézethez.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrációs bejegyzés",
+          "description": "A deklaráló integráció konfigurációs bejegyzése (nem kötelező, ha meg van adva fogyasztó)."
+        },
+        "consumer": {
+          "name": "Fogyasztó",
+          "description": "Alapértelmezett fogyasztó entitás, eszköz vagy csomópont, ha egy elem nem ad meg sajátot."
+        },
+        "dependencies": {
+          "name": "Függőségek",
+          "description": "Olvasott forrásentitások listája (entity_id, opcionális consumer, opcionális mode: blocking, degraded vagy fallback). Üres lista a törléshez."
+        }
+      }
     }
   },
   "common": {
@@ -2567,6 +2585,12 @@
     },
     "admin_unknown_run": {
       "message": "A(z) {id} futás nem létezik."
+    },
+    "dependencies_owner_required": {
+      "message": "Adjon meg egy integrációs bejegyzést vagy egy fogyasztót."
+    },
+    "dependencies_invalid_reference": {
+      "message": "Érvénytelen függőségi hivatkozás: {reference}."
     }
   },
   "issues": {
@@ -3865,7 +3889,11 @@
         "sc_backup_copy": "Biztonsági másolat",
         "sc_backup_hint": "az alkalmazás által írt másolat a régi beállításokról: ellenőrzés után töröld",
         "hs_status_ignored": "Figyelmen kívül",
-        "hs_problem_ignored": "Egyik entitása sem válaszol, de az integrációja figyelmen kívül marad a {cleanup} vagy az {sentinel} beállításaiban (vagy az eszköz a {silent}): nem számít."
+        "hs_problem_ignored": "Egyik entitása sem válaszol, de az integrációja figyelmen kívül marad a {cleanup} vagy az {sentinel} beállításaiban (vagy az eszköz a {silent}): nem számít.",
+        "hs_dep_declared": "Integráció által deklarált",
+        "hs_dep_blocking": "Blokkoló",
+        "hs_dep_degraded": "Csökkentett működés",
+        "hs_dep_fallback": "Tartalékmegoldás"
       }
     },
     "battery_type": {

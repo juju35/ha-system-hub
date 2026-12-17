@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any
+from typing import Any, Final
 from urllib.parse import quote
 
 from homeassistant.components import automation, script
@@ -17,6 +17,16 @@ from homeassistant.helpers import entity_registry as er
 from .orphans.broken import HELPER_SOURCES, _entity_ids
 from .orphans.references import _ref, async_dashboards
 from .registry_compat import all_devices
+
+DATA_DECLARED_DEPENDENCIES: Final = "system_hub_dependencies"
+DECLARED_MODES: Final = frozenset({"blocking", "degraded", "fallback"})
+DECLARED_RELATIONS: Final = frozenset({"declared", *(f"declared_{mode}" for mode in DECLARED_MODES)})
+_DECLARED_PRIORITY: Final = {
+    "declared_blocking": 3,
+    "declared_degraded": 2,
+    "declared_fallback": 1,
+    "declared": 0,
+}
 
 _ENTITY = re.compile(r"(?<![\w.])[a-z_][a-z0-9_]*\.[a-z0-9_]+(?!\w)")
 _INPUTS = {
@@ -102,6 +112,158 @@ def _cards(dashboard: dict[str, Any], nodes: dict, edges: set) -> None:
             raise ValueError("Invalid view")
         path = quote(str(view.get("path") or index), safe="")
         visit(view, f"views[{index}]", "", f"/{base}/{path}")
+
+
+def declared_dependency_key(entry_id: str | None, consumer: str | None) -> str | None:
+    """Storage key in hass.data[DATA_DECLARED_DEPENDENCIES] for a service-declared dependency set."""
+    if entry_id and consumer:
+        return f"{entry_id}:{consumer}"
+    return entry_id or consumer or None
+
+
+def valid_declared_reference(raw: str, *, allow_unprefixed_id: bool = False) -> bool:
+    """Check whether a declared source or consumer reference has a valid syntax."""
+    value = raw.strip()
+    if not value:
+        return False
+    if ":" in value:
+        prefix, _, identifier = value.partition(":")
+        if prefix == "entity":
+            return valid_entity_id(identifier)
+        return prefix in {"device", "area", "integration"} and bool(identifier)
+    return True if allow_unprefixed_id else valid_entity_id(value)
+
+
+def async_set_declared_dependencies(
+    hass: HomeAssistant,
+    *,
+    entry_id: str | None = None,
+    consumer: str | None = None,
+    items: list[Any] | None = None,
+) -> None:
+    """Store, replace, or clear dependencies declared by an integration."""
+    key = declared_dependency_key(entry_id, consumer)
+    if key is None:
+        return
+    store = hass.data.setdefault(DATA_DECLARED_DEPENDENCIES, {})
+    if not items:
+        store.pop(key, None)
+        return
+    payload: dict[str, Any] = {"dependencies": list(items)}
+    if entry_id is not None:
+        payload["entry_id"] = entry_id
+    if consumer is not None:
+        payload["consumer"] = consumer
+    store[key] = payload
+
+
+def _resolve_declared_node(raw: Any, nodes: dict[str, Any]) -> str | None:
+    """Resolve an entity ID or prefixed node key (`entity:`, `device:`, `area:`, `integration:`)."""
+    if not isinstance(raw, str):
+        return None
+    value = raw.strip()
+    if not value:
+        return None
+    if ":" in value:
+        prefix, _, identifier = value.partition(":")
+        if prefix == "entity":
+            return value if valid_entity_id(identifier) else None
+        if prefix in {"device", "area", "integration"} and identifier:
+            return value if value in nodes else None
+        return None
+    if valid_entity_id(value):
+        return f"entity:{value}"
+    for prefix in ("device", "integration", "area"):
+        candidate = f"{prefix}:{value}"
+        if candidate in nodes:
+            return candidate
+    return None
+
+
+def _declared_relation(mode: Any) -> str | None:
+    """Normalize an optional dependency mode into its graph edge relation."""
+    if mode is None or mode == "":
+        return "declared"
+    if not isinstance(mode, str):
+        return None
+    normalized = mode.strip().lower()
+    if not normalized:
+        return "declared"
+    if normalized in DECLARED_MODES:
+        return f"declared_{normalized}"
+    return None
+
+
+def _declared_item(item: Any, default_consumer: Any, nodes: dict[str, Any]) -> tuple[str, str, str] | None:
+    """Parse one declared dependency entry into a `(source, consumer, relation)` edge."""
+    if isinstance(item, str):
+        source_raw, consumer_raw, mode_raw = item, default_consumer, None
+    elif isinstance(item, dict):
+        source_raw = item.get("entity_id") if "entity_id" in item else item.get("source")
+        consumer_raw = item.get("consumer") if "consumer" in item else item.get("target")
+        if consumer_raw is None:
+            consumer_raw = default_consumer
+        mode_raw = item.get("mode") if "mode" in item else item.get("impact", item.get("kind"))
+    else:
+        return None
+    source = _resolve_declared_node(source_raw, nodes)
+    consumer = _resolve_declared_node(consumer_raw, nodes)
+    relation = _declared_relation(mode_raw)
+    if source is None or consumer is None or relation is None:
+        return None
+    return (source, consumer, relation)
+
+
+def _declared_links(
+    hass: HomeAssistant,
+    entries: dict[str, Any],
+    nodes: dict[str, Any],
+    edges: set[tuple[str, str, str]],
+) -> bool:
+    """Collect dependencies declared by integrations via hass.data or system_hub.declare_dependencies."""
+    store = hass.data.get(DATA_DECLARED_DEPENDENCIES)
+    if store is None:
+        return False
+    if not isinstance(store, dict):
+        return True
+    incomplete = False
+    for key, raw in store.items():
+        if isinstance(raw, list):
+            entry_id = key if isinstance(key, str) and key in entries else None
+            default_consumer = None
+            items: Any = raw
+        elif isinstance(raw, dict):
+            entry_id = raw.get("entry_id")
+            if entry_id is not None and not isinstance(entry_id, str):
+                incomplete = True
+                continue
+            default_consumer = raw.get("consumer") if "consumer" in raw else raw.get("target")
+            items = raw.get("dependencies")
+            if items is None:
+                items = raw.get("sources")
+            if items is None:
+                items = raw.get("entities")
+            if items is None:
+                items = []
+        else:
+            incomplete = True
+            continue
+        if entry_id is not None:
+            entry = entries.get(entry_id)
+            if entry is None or entry.disabled_by is not None:
+                continue
+        if default_consumer is None and entry_id is not None:
+            default_consumer = f"integration:{entry_id}"
+        if not isinstance(items, list):
+            incomplete = True
+            continue
+        for item in items:
+            edge = _declared_item(item, default_consumer, nodes)
+            if edge is None:
+                incomplete = True
+            else:
+                edges.add(edge)
+    return incomplete
 
 
 async def async_dependencies(hass: HomeAssistant) -> dict[str, Any]:
@@ -206,14 +368,29 @@ async def async_dependencies(hass: HomeAssistant) -> dict[str, Any]:
             _cards(dashboard, nodes, edges)
         except (ValueError, TypeError, RecursionError):
             errors.add("dashboard")
+    if _declared_links(hass, entries, nodes, edges):
+        errors.add("integration")
     for source, _, relation in edges:
         if source in nodes:
             continue
         category, _, identifier = source.partition(":")
-        if category == "entity" and relation in {"direct", "service"} and valid_entity_id(identifier):
+        if (
+            category == "entity"
+            and relation in {"direct", "service", *DECLARED_RELATIONS}
+            and valid_entity_id(identifier)
+        ):
             nodes[source] = {"kind": "entity", "name": identifier, "status": "missing", "path": None}
         else:
             errors.add(category)
     edges.difference_update({(a, b, "service") for a, b, how in edges if how == "direct"})
+    best_declared: dict[tuple[str, str], str] = {}
+    for a, b, how in edges:
+        if how in _DECLARED_PRIORITY:
+            prev = best_declared.get((a, b))
+            if prev is None or _DECLARED_PRIORITY[how] > _DECLARED_PRIORITY[prev]:
+                best_declared[(a, b)] = how
+    edges.difference_update(
+        {(a, b, how) for a, b, how in edges if how in _DECLARED_PRIORITY and best_declared.get((a, b)) != how}
+    )
     links = sorted((a, b, how) for a, b, how in edges if a != b and a in nodes and b in nodes)
     return {"nodes": nodes, "links": links, "incomplete": bool(errors), "incomplete_kinds": sorted(errors)}

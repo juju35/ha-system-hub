@@ -1084,3 +1084,21 @@ update_release_notes:
       selector:
         entity:
           domain: "update"
+
+declare_dependencies:
+  fields:
+    entry_id:
+      selector:
+        config_entry:
+    consumer:
+      example: "climate.living_room"
+      selector:
+        text:
+    dependencies:
+      default: []
+      example:
+        - entity_id: "binary_sensor.shedding_authorization"
+          consumer: "climate.living_room"
+          mode: "blocking"
+      selector:
+        object:
