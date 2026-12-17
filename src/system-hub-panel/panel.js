@@ -1,6 +1,6 @@
 // ── End of the folded top bar ──
 import { SH_AUTO_MAX, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shProject, shTabBase } from "./core.js";
-import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shNetBox, shNetForce, shNetTree, shSignal, shSpark, shTipPlace, shTone, shZ2mGraph, shZhaGraph, shZuiNetworks, shZwaveGraph, shZwKey } from "./network-graphs.js";
+import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shMatterLinks, shNetBox, shNetForce, shNetTree, shSignal, shSpark, shTipPlace, shTone, shZ2mGraph, shZhaGraph, shZuiNetworks, shZwaveGraph, shZwKey } from "./network-graphs.js";
 import { SH_BUTTONS, SH_DEFAULT_SHORTCUTS, SH_HIDE_BAR_KEY, SH_SHORTCUTS } from "./diff-dialog.js";
 import { SH_BUCKETS, SH_COLORS, SH_ORPHANS_STYLE, SH_THRESHOLDS, SH_VIRTUAL_IF, shArea, shBuckets, shDiskPct, shDisks, shIface, shMount, shNiceMax, shPoints, shProcess, shRate, shRound } from "./monitor-helpers.js";
 import { systemHubPanelFold } from "./fold.js";
@@ -2345,8 +2345,14 @@ export class SystemHubPanel extends HTMLElement {
     var mine = registry.filter((d) => !d.disabled_by && (d.identifiers || []).some(([dom]) => dom === 'matter'));
     var ids = new Set(mine.map((d) => d.id));
     var tops = mine.filter((d) => !ids.has(d.via_device_id));
+    var topology = null;
+    try {
+      topology = shMatterLinks(await this._hass.callWS({ type: 'matter/network_topology', refresh: false }));
+    } catch {
+      // Older servers only expose diagnostics for individual nodes.
+    }
     var diags = await Promise.all(tops.map((d) => this._hass.callWS({ type: 'matter/node_diagnostics', device_id: d.id }).catch(() => null)));
-    return shMatterGraph(registry, tops.map((d, i) => [d.id, diags[i]]));
+    return { ...shMatterGraph(registry, tops.map((d, i) => [d.id, diags[i]])), topology };
   }
 
   // The Bluetooth scanners and who hears each Bluetooth device of the registry, read by System Hub on demand

@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.7.0 - 2026-12-17
+
+### Features
+- Show Thread neighbors separately from routes and inspect Matter Wi-Fi reception when the server provides cached topology.
+- Show each integration’s declared local or cloud access and separate Zigbee last contact from entity reports.
+
 ## 4.6.0 - 2026-12-17
 
 ### Features

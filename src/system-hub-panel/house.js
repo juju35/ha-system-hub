@@ -270,7 +270,7 @@ export var SH_HOUSE_METHODS = {
 
   // Each room has a strip below each row of icons and a gutter on the right.
   // Cross-floor links use the outside margin so they never pass through an icon.
-  _hsMap(rows, visible, hops, children) {
+  _hsMap(rows, visible, hops, children, neighbors) {
     var floors = new Map();
     var totals = new Map();
     var colors = new Map([['Zigbee', '#df9b13'], ['Matter', '#9671ed'], ['Thread', '#9671ed'], ['Z-Wave', '#3996d9'], ['Bluetooth', '#13a6b0'], ['Wi-Fi', '#1ca779'], ['Ethernet', '#7086ac'], ['MQTT', '#ce6d98']]);
@@ -338,20 +338,21 @@ export var SH_HOUSE_METHODS = {
         route += ` H${b.gutter + track} V${exit(b)}`;
       } else if (a.y !== b.y) route += ` H${a.gutter + track} V${exit(b)}`;
       route += ` H${b.x} V${b.y}`;
-      edges.push(`<path data-from="${shEsc(from)}" data-to="${shEsc(to)}" d="${route}" stroke="${ink}"${observed ? '' : ' stroke-dasharray="4 4"'} />`);
+      edges.push(`<path data-from="${shEsc(from)}" data-to="${shEsc(to)}" d="${route}" stroke="${ink}"${observed === 'neighbor' ? ' stroke-dasharray="1 5" stroke-linecap="round"' : observed ? '' : ' stroke-dasharray="4 4"'} />`);
     };
     for (var [item] of rows) {
       if (!visible.has(item.id)) continue;
       if (item.via && !hops.get(item.id)?.has(item.via)) draw(item.via, item.id, false);
       for (var [parent, protocol] of hops.get(item.id) || []) draw(parent, item.id, true, protocol);
     }
+    for (var [first, second] of neighbors) draw(first, second, 'neighbor', 'Thread');
     var stats = [...totals].map(([net, info]) => {
       var oldest = Number.isFinite(info.oldest) ? this._t('pg_oldest', { when: this._rel(info.oldest) }) : this._t('hs_status_unknown');
       return `<button class="hmstat" style="--network:${color(net)}" data-action="hs_protocol" data-net="${shEsc(net || '_unknown')}" aria-pressed="${this._draft.hs_net_protocol === (net || '_unknown')}"><b>${shEsc(net || this._t('au_unknown'))} · ${info.count}</b><span>${shEsc(this._t('hs_report'))} ${info.measured}/${info.count}</span><span>${shEsc(oldest)}</span>${info.weak ? `<span class="pill warn">${shEsc(this._t('sl_n_weak', { n: info.weak }))}</span>` : ''}</button>`;
     }).join('');
     var zoom = this._hsScale || 1;
     var adjust = (op, text) => `<button class="hsseg" data-action="hs_scale" data-op="${op}">${shEsc(text)}</button>`;
-    var controls = `<div class="actions hsbar"><span class="hmkey">${shEsc(this._t('hs_registered'))}</span><span class="hmkey solid">${shEsc(this._t('hs_path'))}</span><span class="grow"></span><div class="hssegs">${adjust('minus', '−')}${adjust('reset', this._hsScale ? `${Math.round(zoom * 100)} %` : this._t('sl_net_fit'))}${adjust('plus', '+')}</div></div>`;
+    var controls = `<div class="actions hsbar"><span class="hmkey">${shEsc(this._t('hs_registered'))}</span><span class="hmkey solid">${shEsc(this._t('hs_path'))}</span>${neighbors.length ? `<span class="hmkey neighbor">${shEsc(this._t('hs_neighbors'))}</span>` : ''}<span class="grow"></span><div class="hssegs">${adjust('minus', '−')}${adjust('reset', this._hsScale ? `${Math.round(zoom * 100)} %` : this._t('sl_net_fit'))}${adjust('plus', '+')}</div></div>`;
     var canvas = `<div class="hmviewport"><div class="hmboard" style="width:${width}px;height:${y}px;zoom:${zoom}">${cards.join('')}<svg aria-hidden="true" width="${width}" height="${y}" fill="none" stroke-width="2" stroke-linejoin="round">${edges.join('')}</svg></div></div>`;
     return `${controls}<div class="hmlayout">${canvas}<aside class="hmstats">${stats}</aside></div>`;
   },
@@ -386,11 +387,12 @@ export var SH_HOUSE_METHODS = {
   _hsConnections(d) {
     var rows = this._hsAll(d);
     var matter = this._slMap?.matter;
+    var topology = !matter?.loading && !matter?.error ? matter?.topology : null;
     if (matter?.nodes && !matter.loading && !matter.error) {
       var transports = new Map(matter.nodes.filter((n) => n.hub).map((n) => [n.id, { thread: 'Thread', wifi: 'Wi-Fi', ethernet: 'Ethernet' }[n.hub]]));
       var byDevice = new Map(matter.nodes.map((n) => [n.device_id, transports.get(n.parent)]));
       rows = rows.map(([dev, floor, area]) => {
-        var transport = byDevice.get(dev.id);
+        var transport = topology?.transports.get(dev.id) || byDevice.get(dev.id);
         return [transport ? { ...dev, protocols: [...(dev.protocols || []), transport] } : dev, floor, area];
       });
     }
@@ -458,7 +460,27 @@ export var SH_HOUSE_METHODS = {
     var links = ['silent', 'watchdog'].filter((tab) => this._tabs().includes(tab))
       .map((tab) => `<button class="act quiet" data-subtab="${tab}">${shEsc(this._tabName(tab))}</button>`).join('');
     var paths = new Map();
+    var heard = new Map();
+    var neighbors = [];
+    var observed = new Set();
+    for (var [listener, readings] of topology?.peers || []) {
+      if (!devices.has(listener)) continue;
+      for (var [peer, reading] of readings) {
+        if (!devices.has(peer)) continue;
+        var key = [listener, peer].sort().join(':');
+        if (!observed.has(key)) neighbors.push([listener, peer]);
+        observed.add(key);
+        if (!paths.has(listener)) paths.set(listener, []);
+        var quality = [reading.rssi != null && `${reading.rssi} dBm`, reading.lqi != null && `LQI ${reading.lqi}/3`].filter(Boolean);
+        paths.get(listener).push([this._t('hs_neighbors'), devices.get(peer)[0].name, ...quality].join(' · '));
+      }
+    }
     var hops = new Map();
+    for (var [client, ap] of topology?.wifi || []) {
+      var accessPoint = devices.get(ap.device)?.[0].name;
+      if (accessPoint && client !== ap.device) hops.set(client, new Map([[ap.device, 'Wi-Fi']]));
+      paths.set(client, [[this._t('hs_ap'), accessPoint, ap.rssi != null && `${ap.rssi} dBm`].filter(Boolean).join(' · ')]);
+    }
     var radios = [];
     var hasZha = this._hass?.config?.components?.includes('zha');
     var hasBridge = rows.some(([dev]) => dev.z2m);
@@ -470,9 +492,13 @@ export var SH_HOUSE_METHODS = {
       radios.push(this._button('hs_routes', 'mdi:routes', label, { quiet: true, data: { net }, busy: graph?.loading || this._hsReading }));
       if (graph?.error) radios.push(shEsc(this._t('sl_net_failed', { error: graph.error })));
       if (!graph?.nodes || graph.error || graph.loading) continue;
-      if (net === 'matter') continue;
+      if (net === 'matter') {
+        if (!topology || (!neighbors.length && protocols.includes('Thread'))) radios.push(shEsc(`${this._t('hs_neighbors')} · ${this._t('hs_status_unknown')}`));
+        continue;
+      }
       var found = false;
       for (var n of graph.nodes) {
+        if (n.seen && Number.isFinite(Date.parse(n.seen))) heard.set(n.device_id, n.seen);
         if (!n.observedPath || !devices.has(n.device_id)) continue;
         found = true;
         var ids = n.observedIds || [];
@@ -495,7 +521,16 @@ export var SH_HOUSE_METHODS = {
           if (!focus || branch.has(parentId)) visible.add(parentId);
         }
       }
-      return bar + hint + this._hsMap(rows, visible, hops, children);
+      // Only include one hop of context. Walking the entire mesh would undo the room filter.
+      var context = new Set(visible);
+      var shown = neighbors.filter(([a, b]) => {
+        if (focus && (!branch.has(a) || !branch.has(b))) return false;
+        if (!context.has(a) && !context.has(b)) return false;
+        visible.add(a);
+        visible.add(b);
+        return true;
+      });
+      return bar + hint + this._hsMap(rows, visible, hops, children, shown);
     }
     // Draw gateway trees first. The final pass also covers cycles without a root.
     var roots = rows.filter(([dev]) => dev.id === focus || !devices.has(dev.via)).sort(([a], [b]) => Number(children.has(b.id)) - Number(children.has(a.id)));
@@ -517,7 +552,11 @@ export var SH_HOUSE_METHODS = {
       var [, level, room] = devices.get(item.id);
       var parent = devices.get(item.via)?.[0];
       var via = parent && depth ? this._t('hs_via', { name: parent.name }) : this._t(item.via ? 'au_unknown' : 'hs_no_gateway');
-      var info = [level?.name, room?.name || this._t('hs_no_area'), ...(item.protocols || []), item.integration && this._integrationName(item.integration), via];
+      var info = [level?.name, room?.name || this._t('hs_no_area'), ...(item.protocols || []), item.integration && !item.access?.[item.integration] && this._integrationName(item.integration), via];
+      for (var [domain, access] of Object.entries(item.access || {})) {
+        info.push(`${this._integrationName(domain)} · ${this._t(access === 'local' ? 'sc_local_pill' : 'hs_cloud')}`);
+      }
+      if (heard.has(item.id)) info.push(`${this._t('sl_net_grid_last')} · ${this._rel(heard.get(item.id))}`);
       var time = item.down_since || item.reported;
       if (time) info.push(`${this._t(item.down_since ? 'hs_status_unreachable' : 'hs_report')} · ${this._rel(time)}`);
       var signal = item.signal;

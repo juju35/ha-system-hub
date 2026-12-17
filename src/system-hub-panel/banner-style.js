@@ -119,6 +119,7 @@ export var SH_BANNER_STYLE = `
     .hmstat:hover,.hmstat[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--network); }
     .hmkey { display:flex; align-items:center; gap:6px; font-size:12px; }
     .hmkey::before { content:''; width:23px; border-top:2px dashed var(--secondary-text-color); }
+    .hmkey.neighbor::before { border-top:3px dotted #9671ed; }
     .hmkey.solid::before { border-style:solid none none; }
     .hsbranch { margin-inline-start:calc(var(--level) * clamp(10px,2vw,24px)); border-inline-start:2px solid var(--divider-color); }
     .hsbranch .item { flex-wrap:wrap; }

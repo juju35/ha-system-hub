@@ -3406,6 +3406,8 @@ test('house: folding, unknown reports, requested routes and safe access to an ex
   assert.match(p._hsConnections(d), /Remote sensor/);
   await p._hsReadRoutes('zigbee');
   assert.deepEqual(calls, ['config/device_registry/list', 'zha/devices']);
+  p._slMap.zigbee.nodes.find((node) => node.device_id === 'kid').seen = new Date().toISOString();
+  assert.match(p._hsConnections(d), /Last heard/);
   assert.match(p._hsConnections(d), /Reported path · ZHA · Root → Remote sensor/);
   p._slZ2m = async () => ({ source: 'z2m', nodes: [{ device_id: 'kid', observedPath: ['Relay', 'Remote sensor'] }] });
   await p._hsReadRoutes('z2m');
@@ -3493,4 +3495,50 @@ test('house impact links a unique reference to its devices and isolates the sele
   p._draft.hs_branch = 'removed';
   assert.match(p._hsConnections(data), /Root/);
   assert.equal(p._draft.hs_branch, undefined);
+});
+
+test('House reads cached Thread observations, separates neighbors from routes and limits filter context to one hop', async () => {
+  const p = panel({ loaded: true, house: true, modules: [] }, 'house');
+  const devices = ['a', 'b', 'c', 'w'].map((id) => ({ id, name: 'Device ' + id, protocols: ['Matter'], status: 'ok', identifiers: [['matter', id]], access: { matter: 'local' } }));
+  const snapshot = {
+    nodes: [...devices.map(({id}) => ({ id, kind: 'matter', ha_device_id: id, network_type: id === 'w' ? 'wifi' : 'thread' })), { id: 'hidden-bssid', kind: 'wifi_ap' }],
+    connections: [
+      { source: 'a', target: 'b', network: 'thread', source_to_target: { rssi: -65, lqi: 3 }, target_to_source: { rssi: -84, lqi: 1 } },
+      { source: 'b', target: 'c', network: 'thread', source_to_target: { lqi: 2 } },
+      { source: 'a', target: 'c', network: 'thread', source_to_target: { lqi: 1 }, via_route_table: true },
+      { source: 'w', target: 'hidden-bssid', network: 'wifi', source_to_target: { rssi: -57 } },
+    ],
+  };
+  p._slReg = { devices };
+  p._hass.callWS = async (msg) => {
+    if (msg.type === 'matter/network_topology') return msg.refresh === false ? snapshot : null;
+    return {};
+  };
+  const graph = await p._slMatter();
+  assert.equal(graph.topology.peers.size, 2);
+  assert.equal(graph.topology.peers.get('b').get('a').rssi, -84);
+  const d = { floors: [], loose: [], no_area: devices };
+  p._slMap = { matter: graph };
+  p._draft.hs_q = 'Device a';
+  const map = p._hsConnections(d);
+  assert.match(map, /Thread neighbors/);
+  assert.match(map, /data-from="a" data-to="b"[^>]+stroke-dasharray="1 5"/);
+  assert.doesNotMatch(map, /Device c|Device w|hidden-bssid/);
+  p._hsMode = 'list';
+  p._draft.hs_q = '';
+  const list = p._hsConnections(d);
+  assert.match(list, /Thread neighbors · Device b · -65 dBm · LQI 3\/3/);
+  assert.match(list, /Wi-Fi access point · -57 dBm/);
+  assert.match(list, /Local/);
+  assert.doesNotMatch(list, /hidden-bssid|Reported path · Thread/);
+  p._hass.callWS = async (msg) => {
+    if (msg.type === 'matter/network_topology') throw Error('unsupported');
+    return { network_type: 'wifi', available: true };
+  };
+  p._slMap.matter = await p._slMatter();
+  assert.equal(p._slMap.matter.topology, null);
+  const fallback = p._hsConnections(d);
+  assert.match(fallback, /Thread neighbors · No data/);
+  assert.match(fallback, /Wi-Fi/);
+  assert.doesNotMatch(fallback, /-65 dBm/);
 });

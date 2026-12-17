@@ -1,6 +1,6 @@
 # System Hub roadmap
 
-Updated 2026-12-17 against [v4.5.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.5.0). Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+Updated 2026-12-17 against [v4.6.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.6.0). Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
 
 ## Product scope
 
@@ -32,6 +32,10 @@ A shared gateway outage can make several devices unavailable together. A single 
 
 - [x] Browse a floor and room map or list. Inspect registered dependencies, reported paths, Matter transports, signal coverage and potential shared outages.
 
+### [Gateway impact · v4.6.0](https://github.com/juju35/ha-system-hub/pull/249)
+
+- [x] Isolate a registered branch, inspect downstream references and review area-only targets separately.
+
 ## Follow-up validation
 
 - [ ] Verify existing Sentinel rules retain their settings after upgrade. Review thresholds with the owner before changing a live rule. Validate recovery during a naturally occurring outage without deliberately cutting power.
@@ -41,7 +45,7 @@ A shared gateway outage can make several devices unavailable together. A single 
 
 ## Feature backlog
 
-**House → Gateway impact** is in development for 4.6.0. Remaining work has no assigned release version. Extend existing modules and administration actions where possible. Before starting a task, reproduce the missing behavior on a fixture and check whether an existing action already provides it.
+**House → Thread neighbors and integration access** is in development for 4.7.0. Remaining work has no assigned release version. Extend existing modules and administration actions where possible. Before starting a task, reproduce the missing behavior on a fixture and check whether an existing action already provides it.
 
 ### Priority 1 · Explain failures and prevent unsafe cleanup
 
@@ -54,8 +58,9 @@ Start with the gateway relationships already available in House and the measurem
 
 - [x] Add an interactive Connections view alongside Plan and List. Filter by floor, room and protocol. Keep gateways outside the selected room visible when devices inside depend on them.
 - [x] Show declared protocols, last entity report, signal (RSSI or LQI), report time and source where available. Explain the difference between registry links and radio routes.
-- [ ] Extend the map with verified access point and switch port associations from supported router integrations, plus Thread neighbor diagnostics. Leave unreported paths blank.
-- [ ] Add verified local or cloud access and last radio contact where available. Keep these separate from entity reports.
+- [x] Show cached Matter Thread neighbors separately from routes and Wi-Fi reception when available.
+- [ ] Extend the map with verified access point and switch port associations from supported router integrations. Leave unreported paths blank.
+- [x] Show local or cloud access declared by loaded integrations and the last Zigbee contact when reported. Keep these separate from entity reports.
 - [x] Separate registered gateways from explicitly reported Zigbee parents and last working Z-Wave routes. Mark missing paths and absent reports. Exclude restored states from outage detection.
 - [x] Collapse branches, configure the outage window per browser and open an existing Sentinel rule for the selected device.
 - [x] Isolate a registered gateway branch and inspect its downstream references. Keep area-only matches separate. Link to device details, editors and existing Sentinel rules.
