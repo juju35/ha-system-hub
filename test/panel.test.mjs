@@ -3542,3 +3542,21 @@ test('House reads cached Thread observations, separates neighbors from routes an
   assert.match(fallback, /Wi-Fi/);
   assert.doesNotMatch(fallback, /-65 dBm/);
 });
+
+test('House draws only resolved controller links and lists switch ports separately from LAN presence', () => {
+  const p = panel({ loaded: true, house: true, modules: [] }, 'house');
+  const no_area = [
+    { id: 's', name: 'Switch <1>' },
+    { id: 'c', name: 'Desk', attachment: { source: 'UniFi', protocol: 'Ethernet', parent: 's', port: 3 } },
+    { id: 'f', name: 'Laptop', attachment: { source: 'Freebox', protocol: 'LAN' } },
+  ].map(dev => ({ ...dev, status: 'ok', protocols: dev.attachment ? [dev.attachment.protocol] : [] }));
+  const d = { floors: [], loose: [], no_area };
+  p._draft.hs_q = 'Desk';
+  assert.match(p._hsConnections(d), /data-from="s" data-to="c"/);
+  p._draft.hs_q = '';
+  assert.doesNotMatch(p._hsConnections(d), /data-(from|to)="f"/);
+  p._hsMode = 'list';
+  const list = p._hsConnections(d);
+  assert.match(list, /UniFi · Ethernet · Switch &#60;1&#62; · #3/);
+  assert.match(list, /Freebox · LAN/);
+});

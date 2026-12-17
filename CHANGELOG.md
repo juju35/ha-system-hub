@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.8.0 - 2026-12-17
+
+### Features
+- Show Wi-Fi access points reported by UniFi and Omada in House → Connections, plus UniFi Ethernet switches and reported port numbers.
+- Identify active Freebox LAN clients without guessing their connection type or route.
+
 ## 4.7.0 - 2026-12-17
 
 ### Features

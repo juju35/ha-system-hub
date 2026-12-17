@@ -27,6 +27,7 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.loader import async_get_loaded_integration
 
 from .const import DOMAIN, MODULE_BATTERIES, MODULE_ORPHANS, MODULE_SILENT, MODULE_WATCHDOG
+from .house_network import router_links
 from .orphans.references import (
     _ref,
     async_dashboards,
@@ -168,6 +169,7 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
     devices = dr.async_get(hass)
     entities = er.async_get(hass)
     every = all_devices(devices)
+    attachments = router_links(hass, every)
     scanners = scanner_sources(hass)
     access: dict[str, str | None] = {}
     parents = {d.via_device_id for d in every if d.via_device_id}
@@ -225,6 +227,9 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
             if domain not in access:
                 access[domain] = _access(hass, domain)
         protocols = {_PROTOCOLS[domain] for domain in domains if domain in _PROTOCOLS}
+        attachment = attachments.get(device.id)
+        if attachment:
+            protocols.add(attachment["protocol"])
         z2m = False
         for domain, identifier in device.identifiers:
             if domain != "mqtt":
@@ -240,6 +245,7 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
             {
                 "id": device.id,
                 "protocols": sorted(protocols),
+                "attachment": attachment,
                 "access": {domain: access[domain] for domain in sorted(domains) if access[domain]},
                 "z2m": z2m,
                 "signal": device_signal(hass, enabled, details=True),

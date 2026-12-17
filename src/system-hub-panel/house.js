@@ -481,6 +481,20 @@ export var SH_HOUSE_METHODS = {
       if (accessPoint && client !== ap.device) hops.set(client, new Map([[ap.device, 'Wi-Fi']]));
       paths.set(client, [[this._t('hs_ap'), accessPoint, ap.rssi != null && `${ap.rssi} dBm`].filter(Boolean).join(' · ')]);
     }
+    for (var [endpoint] of rows) {
+      var link = endpoint.attachment;
+      if (!link) continue;
+      var upstream = devices.get(link.parent)?.[0];
+      if (link.parent && (!upstream || upstream.id === endpoint.id)) continue;
+      if (upstream) {
+        if (!hops.has(endpoint.id)) hops.set(endpoint.id, new Map());
+        hops.get(endpoint.id).set(upstream.id, link.protocol);
+      }
+      var medium = link.protocol === 'Wi-Fi' ? this._t('hs_ap') : link.protocol;
+      var details = [link.source, medium, upstream?.name, link.port && '#' + link.port];
+      if (!paths.has(endpoint.id)) paths.set(endpoint.id, []);
+      paths.get(endpoint.id).push(details.filter(Boolean).join(' · '));
+    }
     var radios = [];
     var hasZha = this._hass?.config?.components?.includes('zha');
     var hasBridge = rows.some(([dev]) => dev.z2m);
