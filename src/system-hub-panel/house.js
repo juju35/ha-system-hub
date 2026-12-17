@@ -199,7 +199,7 @@ export var SH_HOUSE_METHODS = {
     var areas = [...(this._in?.hs?.data?.floors || []).flatMap((f) => f.areas), ...(this._in?.hs?.data?.loose || [])];
     var putAway = (!d.area || d.area_inferred) && areas.length ? this._hsPutAway({ id: d.id }, areas, d.area_inferred ? d.area_id || '' : '') : '';
     var open = this._inLink(`/config/devices/device/${encodeURIComponent(d.id)}`, 'mdi:open-in-new', this._t('hs_open_device'));
-    var explore = this._button('hs_dep', 'mdi:graph-outline', this._t('hs_view_dependencies'), { quiet: true, data: { id: 'device:' + d.id } });
+    var explore = this._button('hs_dep', 'mdi:source-branch', this._t('hs_view_dependencies'), { quiet: true, data: { id: 'device:' + d.id } });
     return frame(`<div class="hsdhead"><span class="hsdot ${d.status}${tone ? ` ${tone}` : ''}"><ha-icon icon="${icon}"></ha-icon></span><div class="who grow"><div class="n" id="hs-title">${shEsc(d.name)}</div><div class="s">${shEsc(what)}</div><div class="s">${shEsc(where)}</div></div>${close}</div>
       <div class="hsdbody">${problem}${entities}${chain}<div class="hstitle">${shEsc(this._t('hs_used_by', { n: d.used_by.length }))}</div>${used}${ifDown}${this._hsImpact(d)}</div>
       <div class="actions hsdfoot">${explore}${rule}${putAway}<span class="grow"></span>${open}</div>`);
@@ -611,7 +611,7 @@ export var SH_HOUSE_METHODS = {
     var { nodes, links } = graph;
     if (graph.incomplete) header += this._inPill(this._t('rf_check_incomplete'), 'warn');
     var labels = { device: 'open_device', area: 'sl_net_area', integration: 'hs_dep_integration', entity: 'hs_dep_entity' };
-    var icons = { device: 'mdi:chip', area: 'mdi:floor-plan', integration: 'mdi:puzzle-outline', dashboard: 'mdi:view-dashboard-outline', automation: 'mdi:robot-outline', script: 'mdi:script-text-outline', helper: 'mdi:tools', group: 'mdi:group', scene: 'mdi:palette-outline' };
+    var icons = { device: 'mdi:chip', area: 'mdi:map-marker-outline', integration: 'mdi:puzzle-outline', dashboard: 'mdi:view-dashboard-outline', automation: 'mdi:robot-outline', script: 'mdi:script-text-outline', helper: 'mdi:cog-outline', group: 'mdi:folder-multiple-outline', scene: 'mdi:palette-outline' };
     var kind = (node) => this._t(labels[node.kind] || 'rf_kind1_' + node.kind);
     var sort = (a, b) => nodes[a].name.localeCompare(nodes[b].name) || a.localeCompare(b);
     var row = (key, how, selected = false) => {
@@ -621,7 +621,7 @@ export var SH_HOUSE_METHODS = {
       var open = this._inLink(node.path, 'mdi:open-in-new', this._t('pk_open'));
       if (!open && key.startsWith('entity:')) open = `<button class="act quiet" data-more="${shEsc(id)}">${shEsc(this._t('pk_open'))}</button>`;
       var title = selected ? shEsc(node.name) : `<button class="hsdep" data-action="hs_dep" data-id="${shEsc(key)}">${shEsc(node.name)} <ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
-      return this._inRow(icons[node.kind] || 'mdi:shape-outline', title, shEsc(detail), '', open);
+      return this._inRow(icons[node.kind] || 'mdi:link-variant', title, shEsc(detail), '', open);
     };
     var limit = this._hsDepLimit || 40;
     var section = (label, items) => {
