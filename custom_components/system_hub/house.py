@@ -1,7 +1,8 @@
 """House (Devices → House): the home drawn floor by floor, room by room, each device with what it is and how it does.
 
 Read from the registries (floors, areas, devices, entities) and the states, on demand. A device is:
-- **unreachable** when it has enabled entities with a state and every one of them is unavailable;
+- **unreachable** when every enabled entity has a live unavailable state;
+- **unknown** when there are no usable reports and an outage cannot be confirmed;
 - **battery low** when its battery sensor reads 20 % or less, or its battery binary sensor is on;
 - a **hub** when other devices connect through it (`via_device`);
 - **disabled** when its registry entry says so.
@@ -14,6 +15,7 @@ through it (all the way down) and what uses those.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Final
 
 from homeassistant.const import STATE_UNAVAILABLE
@@ -32,6 +34,17 @@ from .orphans.references import (
     find_references,
 )
 from .registry_compat import all_devices, device_attr
+from .silent import device_signal
+from .silent.bluetooth import bluetooth_macs, scanner_sources
+
+_PROTOCOLS: Final = {
+    "zha": "Zigbee",
+    "deconz": "Zigbee",
+    "zwave_js": "Z-Wave",
+    "matter": "Matter",
+    "bluetooth": "Bluetooth",
+    "mqtt": "MQTT",
+}
 
 BATTERY_LOW: Final = 20
 # What a device is, from its entities: the first domain (and device class) found, in this order
@@ -141,6 +154,7 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
     devices = dr.async_get(hass)
     entities = er.async_get(hass)
     every = all_devices(devices)
+    scanners = scanner_sources(hass)
     parents = {d.via_device_id for d in every if d.via_device_id}
     ignored = _ignored(hass)
     found = []
@@ -150,8 +164,8 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
         mine = er.async_entries_for_device(entities, device.id, include_disabled_entities=True)
         enabled = [e for e in mine if e.disabled_by is None]
         states = [hass.states.get(e.entity_id) for e in enabled]
-        states = [s for s in states if s is not None]
-        unreachable = bool(states) and all(s.state == STATE_UNAVAILABLE for s in states)
+        states = [s for s in states if s is not None and not s.attributes.get("restored")]
+        unreachable = bool(states) and len(states) == len(enabled) and all(s.state == STATE_UNAVAILABLE for s in states)
         entry_ids = (
             [device.config_entry_id] if getattr(device, "config_entry_id", None) else list(device.config_entries)
         )
@@ -165,6 +179,11 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
         quiet = bool(
             domains & ignored["domains"] or set(entry_ids) & ignored["entries"] or device.id in ignored["devices"]
         )
+        reports = [
+            getattr(state, "last_reported", state.last_updated)
+            for state in states
+            if state.state not in (STATE_UNAVAILABLE, "unknown")
+        ]
         status = (
             "disabled"
             if device.disabled_by is not None
@@ -172,6 +191,8 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
             if unreachable and quiet
             else "unreachable"
             if unreachable
+            else "unknown"
+            if not reports
             else "battery"
             if low
             else "hub"
@@ -185,9 +206,26 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
             areas = {e.area_id for e in enabled if e.area_id}
             area_id = areas.pop() if len(areas) == 1 else None
             inferred = area_id is not None
+        protocols = {_PROTOCOLS[domain] for domain in domains if domain in _PROTOCOLS}
+        z2m = False
+        for domain, identifier in device.identifiers:
+            if domain != "mqtt":
+                continue
+            if re.fullmatch(r"zigbee2mqtt_0x[0-9a-f]+", str(identifier), re.IGNORECASE):
+                protocols.add("Zigbee")
+                z2m = True
+            if re.fullmatch(r"zwavejs2mqtt_0x[0-9a-f]+_node[0-9]+", str(identifier), re.IGNORECASE):
+                protocols.add("Z-Wave")
+        if any(mac not in scanners for mac in bluetooth_macs(device)):
+            protocols.add("Bluetooth")
         found.append(
             {
                 "id": device.id,
+                "protocols": sorted(protocols),
+                "z2m": z2m,
+                "signal": device_signal(hass, enabled, details=True),
+                "reported": max(reports).isoformat() if reports else None,
+                "down_since": max(s.last_changed for s in states).isoformat() if status == "unreachable" else None,
                 "name": device.name_by_user or device.name or device_attr(devices, device, "model") or device.id,
                 "area_id": area_id,
                 # Drawn in the area of all its entities, the device itself has none: Put away confirms it
@@ -214,7 +252,9 @@ def async_house(hass: HomeAssistant) -> dict[str, Any]:
     for items in by_area.values():
         items.sort(
             key=lambda d: (
-                {"unreachable": 0, "battery": 1, "hub": 2, "ok": 3, "ignored": 4, "disabled": 5}[d["status"]],
+                {"unreachable": 0, "battery": 1, "hub": 2, "ok": 3, "ignored": 4, "disabled": 5, "unknown": 6}[
+                    d["status"]
+                ],
                 d["name"].casefold(),
             )
         )

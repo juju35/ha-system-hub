@@ -42,6 +42,10 @@ export function shZhaGraph(list) {
     if (n.role === 'router') n.parent = coordinator?.id || null;
     else if (n.role === 'end') {
       var found = best.get(n.id);
+      if (found?.rank === 2) {
+        n.observedPath = [byId.get(found.parent).name, n.name];
+        n.observedIds = [byId.get(found.parent).device_id, n.device_id];
+      }
       n.parent = found?.parent || coordinator?.id || null;
       if (n.lqi === null && found) n.lqi = found.lqi;
     }
@@ -176,7 +180,7 @@ export function shZuiNetworks(gateways, registry) {
     var list = g.nodes.filter((n) => n && typeof n.id === 'number');
     var ctrl = list.find((n) => n.isControllerNode) || null;
     var dev = (n) => ids.get(`${home}-${n}`) || null;
-    var route = (r) => r && { repeaters: (r.repeaters || []).map(dev).filter(Boolean), protocol_data_rate: r.protocolDataRate, rssi: r.rssi };
+    var route = (r) => r && { repeaters: r.repeaters?.map(dev), protocol_data_rate: r.protocolDataRate, rssi: r.rssi };
     networks.push({
       home_id: home,
       sdk_version: ctrl?.sdkVersion ?? null,
@@ -294,6 +298,12 @@ export function shZwaveGraph(networks, registry, stats) {
     var root = controllers.get(n.home) || null;
     var route = (r) => (r?.repeaters || []).map((d) => byDevice.get(d)).filter((x) => x && x !== n && x.home === n.home);
     var last = route(info.get(n.device_id)?.lwr);
+    var reported = info.get(n.device_id)?.lwr?.repeaters;
+    if (root && Array.isArray(reported) && last.length === reported.length && new Set([root, ...last]).size === last.length + 1) {
+      var chain = [root, ...last, n];
+      n.observedPath = chain.map((hop) => hop.name);
+      n.observedIds = chain.map((hop) => hop.device_id);
+    }
     n.parent = (last.length ? last[last.length - 1] : root)?.id || null;
     var routes = [info.get(n.device_id)?.lwr, info.get(n.device_id)?.nlwr].filter(Boolean).map(route);
     for (var r of routes) {
