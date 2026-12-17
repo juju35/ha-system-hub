@@ -61,7 +61,7 @@ A shared gateway outage can make several devices unavailable together. A single 
 
 ## Feature backlog
 
-**House → Dependencies → Potential impact** is in development for 4.10.0. Remaining work has no assigned release version. Extend existing modules and administration actions where possible. Before starting a task, reproduce the missing behavior on a fixture and check whether an existing action already provides it.
+[House → Dependencies → Potential impact, PR #254](https://github.com/juju35/ha-system-hub/pull/254) targets 4.10.0. The preview is under review. The latest published version is 4.9.0. Remaining work has no assigned release version. Extend existing modules and administration actions where possible. Before starting a task, reproduce the missing behavior on a fixture and check whether an existing action already provides it.
 
 ### Priority 1 · Explain failures and prevent unsafe cleanup
 
@@ -84,11 +84,22 @@ Start with the gateway relationships already available in House and the measurem
 - [ ] Evaluate alternate paths before classifying a relay as a single point of failure.
 - [x] Test an isolated outage and a simultaneous outage of seven devices behind one gateway. Show the affected count, total and timing. Flag a possible shared failure without asserting a cause or triggering recovery from the map.
 
+#### Dependencies · review of PR #254
+
+The preview is read-only. Its counts cover detected references only. The first two cases below produced incomplete graphs without raising the incomplete-scan warning. Resolve them before relying on impact counts for a removal decision.
+
+- [ ] **High priority · direct script calls.** A loaded caller using `action: script.callee` was absent from the callee’s consumers. The equivalent `script.turn_on` with an explicit target was found. Test both forms with loaded scripts and automations, including nested branches. Deduplicate calls and keep dynamic actions uncertain.
+- [ ] **High priority · child devices.** An entity registered to a child device retained only its integration link. Preserve the parent → child → entity path and effective area. Include references targeting the child. Test a real registry fixture on versions supporting child devices and retain compatibility with older registries.
+- [ ] **Coverage warnings.** Mark partial results when a known relationship cannot be resolved. Surface the affected source category. Test that partial scans preserve valid links and never imply safe removal.
+- [ ] **Dashboard locations.** Distinguish nested single-card fields such as `header.card` from the enclosing card. Preserve the correct view link and keep raw configuration out of the response.
+- [ ] **Preview performance.** Index direct area targets once per snapshot. The current traversal scans every room member for each affected member. Benchmark large rooms, overlapping paths and cycles, and verify identical counts.
+- [ ] **Navigation.** Preserve the preview mode and result position when following a consumer and returning with Back. Test a result beyond the first 40 rows.
+
 #### Dependencies and repairs
 
 - [ ] Extend coverage to YAML dashboards and additional template helpers. Measure search latency and snapshot size on a large installation.
-- [x] **Change impact preview · 4.10.0 branch.** Review explicit references before changing an entity ID. For disablement or removal, follow registered and direct consumers through multiple levels. Count each consumer once, stop cycles and keep uncertain matches separate. No changes are applied.
-- [x] Distinguish unresolved literal entity IDs from registered entities without live states, disabled entities and unavailable or unknown states.
+- [ ] **Change impact preview · PR #254.** Validate the implementation against the review cases above. Review explicit references before changing an entity ID. For disablement or removal, follow registered and direct consumers through multiple levels. Count each consumer once, stop cycles and keep uncertain matches separate. No changes are applied.
+- [x] **Implemented on the PR #254 branch.** Distinguish unresolved literal entity IDs from registered entities without live states, disabled entities and unavailable or unknown states.
 - [ ] **Shared dependencies.** Compare multiple selections and show common sources. Evaluate alternate paths before calling any source a single point of failure.
 - [ ] **Usage coverage.** Review items without observed consumers against dynamic references, YAML and incomplete inventories before classifying anything as unused.
 - [ ] **Outage diagnosis.** Correlate failure and recovery times with integration errors and gateway availability. Show the first affected device, the group size, repeated disconnects and stale readings. Explain why Sentinel acted or skipped a rule.
