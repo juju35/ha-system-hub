@@ -66,9 +66,31 @@ async def test_dependency_links(hass):
     card = "dashboard:home/views[0].sections[0].cards"
     assert (source, card + "[0]", "direct") in links
     assert (source, card + "[1]", "possible") in links
-    assert card + "[2]" not in graph["nodes"]
+    missing = source + "_other"
+    assert (missing, card + "[2]", "direct") in links
+    assert graph["nodes"][missing]["status"] == "missing"
+    assert graph["nodes"][source]["status"] == "not_loaded"
+    assert graph["nodes"]["entity:scene.evening"]["status"] == "unknown"
     assert graph["nodes"][card + "[0]"]["path"] == "/home/living%20room"
     assert graph["nodes"]["entity:automation.heat"]["path"] == "/config/automation/edit/123"
     assert graph["nodes"]["entity:" + output.entity_id]["kind"] == "helper"
     assert graph["incomplete"]
     assert "secret" not in json.dumps(graph)
+
+
+async def test_dependency_snapshot_preserves_unavailable_and_disabled_entities(hass):
+    disabled = er.async_get(hass).async_get_or_create(
+        "sensor", "demo", "disabled", disabled_by=er.RegistryEntryDisabler.USER
+    )
+    hass.states.async_set("sensor.offline", "unavailable")
+    hass.states.async_set(
+        "group.room",
+        "unknown",
+        {"entity_id": ["sensor.offline", disabled.entity_id, "sensor.missing", "{{ inputs.variable }}"]},
+    )
+    graph = await dependencies.async_dependencies(hass)
+    nodes = graph["nodes"]
+    assert nodes["entity:sensor.offline"]["status"] == "unavailable"
+    assert nodes["entity:" + disabled.entity_id]["status"] == "disabled"
+    assert nodes["entity:sensor.missing"]["status"] == "missing"
+    assert "entity:{{ inputs.variable }}" not in nodes

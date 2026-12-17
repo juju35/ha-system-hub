@@ -597,6 +597,40 @@ export var SH_HOUSE_METHODS = {
     return `<div class="s"><span class="pill ${down.length ? 'warn' : 'info'}">${shEsc(this._t('hs_status_unreachable'))} ${down.length}/${active.length}${shEsc(label)}</span></div>`;
   },
 
+  // Only definite links extend a path. A possible reference never promotes its own consumers.
+  _hsPreview(graph, focus, mode) {
+    var outgoing = new Map(), areas = new Map();
+    for (var [from, to, how] of graph.links) {
+      if (!outgoing.has(from)) outgoing.set(from, []);
+      outgoing.get(from).push([to, how]);
+      if (how === 'registered' && from.startsWith('area:')) areas.set(to, from);
+    }
+    var visited = new Set([focus]), direct = new Map(), indirect = new Map(), review = new Map();
+    var via = (id) => this._t('hs_via', { name: graph.nodes[id].name });
+    for (var source of visited) {
+      for (var [target, relation] of outgoing.get(source) || []) {
+        if (visited.has(target)) continue;
+        if (relation === 'possible') {
+          review.set(target, via(source));
+          continue;
+        }
+        if ((mode === 'rename' || source.startsWith('area:')) && relation !== 'direct') continue;
+        if (source === focus) direct.set(target, this._t(relation === 'registered' ? 'hs_registered' : 'hs_dep_direct'));
+        else indirect.set(target, via(source));
+        if (mode !== 'rename') visited.add(target);
+      }
+      var area = areas.get(source);
+      if (mode !== 'rename' && area) {
+        for (var [user, evidence] of outgoing.get(area) || []) {
+          if (evidence === 'direct') review.set(user, via(area));
+        }
+      }
+    }
+    for (var id of visited) review.delete(id);
+    for (var reference of direct.keys()) review.delete(reference);
+    return { direct, indirect, review };
+  },
+
   _hsDependencies() {
     this._inLoad('hsDeps', { type: 'system_hub/dependencies' }, 60000, false, 'house');
     var cache = this._in?.hsDeps;
@@ -614,12 +648,13 @@ export var SH_HOUSE_METHODS = {
     var icons = { device: 'mdi:chip', area: 'mdi:map-marker-outline', integration: 'mdi:puzzle-outline', dashboard: 'mdi:view-dashboard-outline', automation: 'mdi:robot-outline', script: 'mdi:script-text-outline', helper: 'mdi:cog-outline', group: 'mdi:folder-multiple-outline', scene: 'mdi:palette-outline' };
     var kind = (node) => this._t(labels[node.kind] || 'rf_kind1_' + node.kind);
     var sort = (a, b) => nodes[a].name.localeCompare(nodes[b].name) || a.localeCompare(b);
+    var statuses = { missing: 'lo_missing', disabled: 'disabled', not_loaded: 'ch_pill_not_loaded', unavailable: 'unavailable', unknown: 'orph_reason_unknown' };
     var row = (key, how, selected = false) => {
       var node = nodes[key];
       var id = key.slice(key.indexOf(':') + 1);
-      var detail = [kind(node), id, how].filter(Boolean).join(' · ');
+      var detail = [kind(node), id, statuses[node.status] && this._t(statuses[node.status]), how].filter(Boolean).join(' · ');
       var open = this._inLink(node.path, 'mdi:open-in-new', this._t('pk_open'));
-      if (!open && key.startsWith('entity:')) open = `<button class="act quiet" data-more="${shEsc(id)}">${shEsc(this._t('pk_open'))}</button>`;
+      if (!open && node.status !== 'missing' && key.startsWith('entity:')) open = `<button class="act quiet" data-more="${shEsc(id)}">${shEsc(this._t('pk_open'))}</button>`;
       var title = selected ? shEsc(node.name) : `<button class="hsdep" data-action="hs_dep" data-id="${shEsc(key)}">${shEsc(node.name)} <ha-icon icon="mdi:chevron-right"></ha-icon></button>`;
       return this._inRow(icons[node.kind] || 'mdi:link-variant', title, shEsc(detail), '', open);
     };
@@ -660,7 +695,24 @@ export var SH_HOUSE_METHODS = {
       if (areas.has(area) && reason === 'direct' && consumer !== focus) possible.set(consumer, this._t('hs_how_area') + ' · ' + nodes[area].name);
     }
     for (var directUser of users.keys()) possible.delete(directUser);
-    return header + row(focus, '', true) + section(this._t('hs_dep_sources'), sources) + section(this._t('auto_used_by'), users)
+    var modes = ['links'];
+    if (nodes[focus].status !== 'missing' && !focus.startsWith('dashboard:')) {
+      if (focus.startsWith('entity:')) modes.push('rename');
+      modes.push('loss');
+    }
+    var mode = modes.includes(this._hsPreviewMode) ? this._hsPreviewMode : 'links';
+    var captions = { links: 'hs_view_dependencies', rename: 'hs_dep_rename', loss: 'hs_dep_loss' };
+    var controls = modes.length > 1 ? `<div class="actions hsbar"><div class="hssegs" role="group" aria-label="${shEsc(this._t('hs_impact'))}">${modes.map((choice) =>
+      `<button class="hsseg${choice === mode ? ' on' : ''}" data-action="hs_preview" data-mode="${choice}" aria-pressed="${choice === mode}">${shEsc(this._t(captions[choice]))}</button>`).join('')}</div></div>` : '';
+    var top = header + row(focus, '', true) + controls;
+    if (mode !== 'links') {
+      var { direct, indirect, review } = this._hsPreview(graph, focus, mode);
+      return top + `<div class="scnote">${shEsc(this._t('hs_dep_note'))}</div>`
+        + section(this._t('auto_used_by'), direct)
+        + (indirect.size ? section(this._t('hs_dep_indirect'), indirect) : '')
+        + (review.size ? section(this._t('hs_dep_possible'), review) : '');
+    }
+    return top + section(this._t('hs_dep_sources'), sources) + section(this._t('auto_used_by'), users)
       + (possible.size ? section(this._t('hs_dep_possible'), possible) : '');
   },
 
@@ -703,12 +755,17 @@ export var SH_HOUSE_METHODS = {
     var data = button.dataset;
     if (action === 'hs_routes') return this._hsReadRoutes(data.net);
     if (action === 'hs_rule') return this._hsRule(data.id);
-    if (action === 'hs_dep') {
+    if (action === 'hs_preview') {
+      this._hsPreviewMode = data.mode;
+      this._hsDepLimit = 40;
+    } else if (action === 'hs_dep') {
+      this._hsPreviewMode = 'links';
       this._hsPick = null;
       this._hsView = 'dependencies';
       this._hsTrail = [...(this._hsTrail || []), data.id].slice(-50);
       this._hsDepLimit = 40;
     } else if (action === 'hs_dep_back') {
+      this._hsPreviewMode = 'links';
       this._hsTrail = this._hsTrail?.slice(0, -1);
       this._hsDepLimit = 40;
     } else if (action === 'hs_dep_more') {

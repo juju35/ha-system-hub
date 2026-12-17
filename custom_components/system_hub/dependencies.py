@@ -8,7 +8,8 @@ from typing import Any
 from urllib.parse import quote
 
 from homeassistant.components import automation, script
-from homeassistant.core import HomeAssistant
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.core import HomeAssistant, valid_entity_id
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -44,7 +45,11 @@ def _cards(dashboard: dict[str, Any], nodes: dict, edges: set) -> None:
             if field in {"area_id", "device_id"}:
                 targets.add(f"{field[:-3]}:{value}")
             for target in targets:
-                if target not in nodes:
+                if target not in nodes and not (
+                    field in {"entity", "entities", "entity_id"}
+                    and target == f"entity:{value}"
+                    and valid_entity_id(value)
+                ):
                     continue
                 key = f"dashboard:{base}/{location}"
                 nodes[key] = {"kind": "dashboard", "name": dashboard["name"], "path": url}
@@ -108,6 +113,12 @@ async def async_dependencies(hass: HomeAssistant) -> dict[str, Any]:
             kind = "helper"
         name = state.name if state else (item.name or item.original_name or entity_id)
         nodes[key] = {"kind": kind, "name": name, "path": _ref(hass, domain, entity_id)["path"]}
+        if item and item.disabled_by is not None:
+            nodes[key]["status"] = "disabled"
+        elif not state:
+            nodes[key]["status"] = "not_loaded"
+        elif state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            nodes[key]["status"] = state.state
         if item:
             if entry:
                 edges.add((f"integration:{entry.entry_id}", key, "registered"))
@@ -134,5 +145,11 @@ async def async_dependencies(hass: HomeAssistant) -> dict[str, Any]:
             _cards(dashboard, nodes, edges)
         except (ValueError, TypeError, RecursionError):
             errors.append(dashboard["id"])
+    for source, _, relation in edges:
+        if relation != "direct" or source in nodes or not source.startswith("entity:"):
+            continue
+        identifier = source.removeprefix("entity:")
+        if valid_entity_id(identifier):
+            nodes[source] = {"kind": "entity", "name": identifier, "status": "missing", "path": None}
     links = sorted((a, b, how) for a, b, how in edges if a != b and a in nodes and b in nodes)
     return {"nodes": nodes, "links": links, "incomplete": bool(errors)}

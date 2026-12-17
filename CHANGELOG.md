@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.10.0 - 2026-12-17
+
+### Features
+- Preview references before changing an entity ID and trace downstream impact before disabling or removing an item in House → Dependencies.
+- Distinguish missing entity IDs from disabled, unloaded, unavailable and unknown entities.
+
 ## 4.9.0 - 2026-12-17
 
 ### Features

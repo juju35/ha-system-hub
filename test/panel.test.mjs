@@ -3597,3 +3597,28 @@ test('House dependencies search, follow sources, separate area matches and navig
   click();
   assert.doesNotMatch(p._hsDependencies(), /Desk/);
 });
+
+test('Dependency previews stop cycles, separate possible matches and limit ID changes to immediate references', () => {
+  const p = panel({ loaded: true, house: true, modules: [] }, 'house');
+  const focus = 'entity:sensor.input';
+  const graph = {
+    nodes: Object.fromEntries([focus, 'a', 'b', 'c', 'd', 'e', 'area:den'].map(id => [id, { name: id, kind: 'entity' }])),
+    links: [[focus, 'a', 'direct'], [focus, 'b', 'direct'], ['a', 'c', 'direct'], ['b', 'c', 'direct'],
+      ['c', focus, 'direct'], [focus, 'd', 'possible'], ['d', 'e', 'direct'], ['area:den', focus, 'registered'],
+      ['area:den', 'b', 'direct'], ['area:den', 'e', 'direct']],
+  };
+  const loss = p._hsPreview(graph, focus, 'loss');
+  assert.deepEqual([...loss.direct.keys()], ['a', 'b']);
+  assert.deepEqual([...loss.indirect.keys()], ['c']);
+  assert.deepEqual([...loss.review.keys()], ['d', 'e']);
+  assert.equal(p._hsPreview(graph, 'area:den', 'loss').direct.has(focus), false);
+  const rename = p._hsPreview(graph, focus, 'rename');
+  assert.equal(rename.indirect.size, 0);
+  assert.deepEqual([...rename.review.keys()], ['d']);
+  p._in = { hsDeps: { at: Date.now(), data: graph } };
+  p._hsTrail = [focus];
+  p._hsPreviewMode = 'loss';
+  assert.match(p._hsDependencies(), /Preview only[\s\S]*Indirect impact · 1/);
+  graph.nodes[focus].status = 'missing';
+  assert.doesNotMatch(p._hsDependencies(), /data-more="sensor.input"|data-action="hs_preview"/);
+});
