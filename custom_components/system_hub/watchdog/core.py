@@ -50,7 +50,7 @@ from homeassistant.util import dt as dt_util
 
 from .. import alerts, maintenance
 from ..const import DOMAIN
-from .const import EVENT_POWER_CYCLED, EVENT_RELOADED, HISTORY_SIZE, STORAGE_KEY, STORAGE_VERSION
+from .const import EVENT_POWER_CYCLED, EVENT_RELOADED, HISTORY_SIZE, MAX_MAX_RELOADS, STORAGE_KEY, STORAGE_VERSION
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -207,6 +207,7 @@ class IntegrationWatchdog:
         # The same per device, for the power cycles, and the plugs switched off and not switched on again yet
         # (Home Assistant stopped during a power cycle): switched on at the next check.
         self.cycle_attempts: dict[str, Attempts] = shared.setdefault("cycle_attempts", {})
+        self.switch_until: dict[str, datetime] = shared.setdefault("switch_until", {})
         self.powered_off: set[str] = shared.setdefault("powered_off", set())
         # Recent reloads and give-ups for the card, newest first, and the counts above: loaded from storage by
         # async_load (once per Home Assistant run, then shared).
@@ -289,6 +290,15 @@ class IntegrationWatchdog:
         powered_off = data.get("powered_off")
         if isinstance(powered_off, list):
             self.powered_off.update(s for s in powered_off if isinstance(s, str))
+        deadlines = data.get("switch_until")
+        now = dt_util.utcnow()
+        if isinstance(deadlines, dict):
+            for switch, value in deadlines.items():
+                until = dt_util.parse_datetime(value) if isinstance(value, str) else None
+                if isinstance(switch, str) and until and until.tzinfo and until > now:
+                    self.switch_until[switch] = until
+                else:
+                    dropped = True
         saved = data.get("power_cycles")
         if not isinstance(saved, dict):
             return dropped
@@ -299,19 +309,34 @@ class IntegrationWatchdog:
                 dropped = True
                 continue
             self.cycle_attempts.setdefault(device_id, attempts)
+        if deadlines is None:
+            # Older stores have only per-device attempts. Keep the longest outstanding delay per plug.
+            for cycle in self.power_cycles:
+                previous = self.cycle_attempts.get(cycle.device_id)
+                if (
+                    previous
+                    and previous.last
+                    and previous.last.tzinfo
+                    and 0 < previous.count <= MAX_MAX_RELOADS
+                    and previous.last <= now
+                ):
+                    until = previous.last + self._cycle_delay(previous, cycle)
+                    if until > self.switch_until.get(cycle.switch, now):
+                        self.switch_until[cycle.switch] = until
+                        dropped = True
         return dropped
 
     def _saved_data(self) -> dict[str, Any]:
         return {
             "history": list(self.history),
-            "attempts": {entry_id: attempts.as_dict() for entry_id, attempts in self.attempts.items()},
-            "power_cycles": {device_id: attempts.as_dict() for device_id, attempts in self.cycle_attempts.items()},
+            **self._counts(),
             "powered_off": sorted(self.powered_off),
         }
 
     def _counts(self) -> dict[str, Any]:
         """The counts saved with the history, to tell whether a check changed them."""
         return {
+            "switch_until": {switch: until.isoformat() for switch, until in self.switch_until.items()},
             "attempts": {entry_id: attempts.as_dict() for entry_id, attempts in self.attempts.items()},
             "power_cycles": {device_id: attempts.as_dict() for device_id, attempts in self.cycle_attempts.items()},
         }
@@ -798,18 +823,20 @@ class IntegrationWatchdog:
                 attempts.recovered_at = now
             if attempts.count == 0 or now - attempts.recovered_at >= self._cycle_delay(attempts, cycle):
                 self._forget_device(device_id)
-        used_switches: set[str] = set()
+        for switch, until in list(self.switch_until.items()):
+            if until <= now:
+                del self.switch_until[switch]
         for cycle, item in unavailable:
-            if cycle.switch in used_switches:
+            if cycle.switch in self.switch_until:
                 continue
             if self.hass.state is not CoreState.running or self._stopped:
                 break
             try:
-                await self._async_handle_device(cycle, item, used_switches)
+                await self._async_handle_device(cycle, item)
             except Exception:  # noqa: BLE001 - one device must not stop the others
                 _LOGGER.exception("Power cycling %s (%s) failed", item.title, cycle.switch)
 
-    async def _async_handle_device(self, cycle: PowerCycle, item: UnavailableDevice, used_switches: set[str]) -> None:
+    async def _async_handle_device(self, cycle: PowerCycle, item: UnavailableDevice) -> None:
         now = dt_util.utcnow()
         if self.started_at is None or now - item.since < cycle.delay or now - self.started_at < self.grace_period:
             return
@@ -849,9 +876,9 @@ class IntegrationWatchdog:
         success = await self._async_power_cycle(cycle, affected)
         if success is None:
             return
-        used_switches.add(cycle.switch)
         attempts.count += 1
         attempts.last = dt_util.utcnow()
+        self.switch_until[cycle.switch] = attempts.last + self._cycle_delay(attempts, cycle)
         kind = "power_cycled" if success else "power_cycle_failed"
         self._record(
             kind,

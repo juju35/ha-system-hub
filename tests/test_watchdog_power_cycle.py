@@ -418,3 +418,49 @@ async def test_shared_plug_once_per_check(hass, freezer, plug):
     freezer.tick(timedelta(minutes=10))
     await _check(hass)
     assert plug == ["turn_off", "turn_on"]
+
+    # A peer must not bypass the first rule's retry delay on the next scan.
+    freezer.tick(timedelta(minutes=5))
+    await _check(hass)
+    assert len(plug) == 2
+    freezer.tick(timedelta(minutes=5))
+    await _check(hass)
+    assert len(plug) == 4
+    _set_device(hass, target, "ok")
+    freezer.tick(timedelta(minutes=19))
+    await _check(hass)
+    assert len(plug) == 4
+    freezer.tick(timedelta(minutes=1))
+    await _check(hass)
+    assert len(plug) == 6
+
+
+@pytest.mark.parametrize("legacy", [True, False])
+async def test_supply_delay_survives_restart(hass, freezer, plug, hass_storage, legacy):
+    target = _device(hass, [STATE_UNAVAILABLE])
+    box = hass.config_entries.async_entries("box")[0]
+    peer = _peer(hass, box, "peer")
+    independent = _peer(hass, box, "other")
+    other = "switch.other"
+    hass.states.async_set(other, STATE_ON)
+    now = watchdog_module.dt_util.utcnow()
+    data = {"history": [], "attempts": {}, "power_cycles": {}}
+    if legacy:
+        data["power_cycles"][target] = {"count": 2, "last": now.isoformat(), "gave_up": False}
+    else:
+        data["switch_until"] = {PLUG: (now + timedelta(minutes=20)).isoformat(), other: "malformed"}
+    hass_storage[STORAGE_KEY] = {"version": 1, "key": STORAGE_KEY, "data": data}
+    rules = [_rule(target, 1), _rule(peer, 1), {**_rule(independent, 1), "switch": other}]
+    entry = await _setup(hass, target, **{CONF_POWER_CYCLES: rules})
+    watchdog = entry.runtime_data.watchdog
+    freezer.tick(timedelta(minutes=10))
+    await _check(hass)
+    assert plug == ["turn_off", "turn_on"]
+    assert watchdog.cycle_attempts[independent].count == 1
+    assert peer not in watchdog.cycle_attempts
+    assert watchdog._saved_data()["switch_until"][PLUG] == (now + timedelta(minutes=20)).isoformat()
+    _set_device(hass, independent, "ok")
+    freezer.tick(timedelta(minutes=10))
+    await _check(hass)
+    assert watchdog.cycle_attempts[peer if legacy else target].count == 1
+    assert len(plug) == 4

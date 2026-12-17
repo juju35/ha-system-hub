@@ -1,6 +1,6 @@
 # System Hub roadmap
 
-Updated 2026-12-17 against [v4.7.0 on main](https://github.com/juju35/ha-system-hub/pull/250). Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+Updated 2026-12-17 against [v4.8.0 on main](https://github.com/juju35/ha-system-hub/pull/251). Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
 
 ## Product scope
 
@@ -40,16 +40,20 @@ A shared gateway outage can make several devices unavailable together. A single 
 
 - [x] Separate Thread neighbors, Matter Wi-Fi reception, integration access and last Zigbee contact from registered routes and entity reports.
 
+### [Router connections · v4.8.0](https://github.com/juju35/ha-system-hub/pull/251)
+
+- [x] Resolve UniFi and Omada access points and UniFi switch ports. Display Freebox LAN presence separately.
+
 ## Follow-up validation
 
 - [ ] Verify existing Sentinel rules retain their settings after upgrade. Review thresholds with the owner before changing a live rule. Validate recovery during a naturally occurring outage without deliberately cutting power.
-- [ ] Check whether independent retry budgets for rules sharing one supply could cause closely spaced cycles across consecutive checks. Evaluate a common cooldown without changing independent supplies.
-- [ ] Review cases where one configuration entry spans multiple physical gateways. Document when the entry is too broad to use as a gateway group.
+- [x] Reproduced consecutive cycles from separate rules. Share the retry delay per switch across checks and restarts. Keep independent switches and per-device attempt counts separate.
+- [x] Document the limits of entry-wide outage thresholds for controllers managing multiple physical gateways.
 - [ ] Revisit ambiguous Cleanup findings using anonymized regression cases. Keep incomplete inventories and dynamic references out of destructive actions.
 
 ## Feature backlog
 
-**House → Router connections** is in development for 4.8.0. Remaining work has no assigned release version. Extend existing modules and administration actions where possible. Before starting a task, reproduce the missing behavior on a fixture and check whether an existing action already provides it.
+**Sentinel → Shared supply retry delay** is in development for 4.8.1. Remaining work has no assigned release version. Extend existing modules and administration actions where possible. Before starting a task, reproduce the missing behavior on a fixture and check whether an existing action already provides it.
 
 ### Priority 1 · Explain failures and prevent unsafe cleanup
 

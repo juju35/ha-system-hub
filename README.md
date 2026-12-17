@@ -450,6 +450,10 @@ For a device that only comes back once its power is cut (a router, a hub, a came
 
 Existing rules stay at 1. Use **Edit a power cycle** to change one rule. For a shared gateway with seven outlets, a threshold of four requires the selected outlet and at least three others. Each device counts once. The history shows how many affected devices reported a value at the next check. This observation cannot establish what caused the recovery.
 
+Before enabling a group threshold, check which devices belong to the same integration entry. For example, a single controller might manage two gateways on separate supplies. An outage behind the second gateway can then contribute to the first gateway’s threshold. Avoid automatic gateway power cycling when the entry spans independent supplies. A threshold of 1 allows the selected device alone to trigger a cycle.
+
+Rules using the same switch entity share a retry delay. If one rule cycles a plug after a 10-minute outage, every rule using that plug waits at least 10 minutes after the attempt finishes. A second consecutive attempt by that rule sets a 20-minute wait. Failed attempts also start the wait. Skipped rules keep their attempt counts. The saved deadline survives a restart. Other switches continue independently.
+
 A plug that is off or unavailable is left alone, and is always switched on again (even after a restart). Power cycles follow the same limits as reloads.
 
 #### Entities, actions and events

@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.8.1 - 2026-12-17
+
+### Fixes
+- Prevent a second Sentinel rule from cycling the same plug during the first rule’s retry delay. Restore saved delays on startup and keep independent plugs separate.
+
 ## 4.8.0 - 2026-12-17
 
 ### Features
