@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 from uuid import UUID
 
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.system_hub import host
@@ -102,3 +104,213 @@ def test_summary() -> None:
         == "warn"
     )
     assert host.summary({"unhealthy": ["docker"], "unsupported": [], "issues": []})["tone"] == "bad"
+    assert (
+        host.summary(
+            {
+                "unhealthy": [],
+                "unsupported": [],
+                "issues": [{"type": "no_current_backup"}],
+                "backup_check": {"status": "covered"},
+            }
+        )["tone"]
+        == "good"
+    )
+    assert (
+        host.summary(
+            {
+                "unhealthy": [],
+                "unsupported": [],
+                "issues": [{"type": "no_current_backup"}],
+                "backup_check": {"status": "partial"},
+            }
+        )["tone"]
+        == "warn"
+    )
+    assert (
+        host.summary(
+            {
+                "unhealthy": [],
+                "unsupported": [],
+                "issues": [{"type": "no_current_backup"}],
+                "backup_check": {"status": "unknown"},
+            }
+        )["tone"]
+        == "warn"
+    )
+    assert (
+        host.summary(
+            {
+                "unhealthy": [],
+                "unsupported": [],
+                "issues": [{"type": "no_current_backup"}],
+                "backup_check": {"status": "none"},
+            }
+        )["tone"]
+        == "bad"
+    )
+
+
+def _backup_client(
+    *,
+    backups: list[SimpleNamespace],
+    addons: list[SimpleNamespace] | None = None,
+    details_by_slug: dict[str, SimpleNamespace] | None = None,
+    default_mount: str | None = None,
+    days_until_stale: int = 30,
+) -> SimpleNamespace:
+    resolution = SimpleNamespace(
+        info=AsyncMock(
+            return_value=SimpleNamespace(
+                unhealthy=[],
+                unsupported=[],
+                issues=[SimpleNamespace(uuid=ISSUE, type="no_current_backup", context="system", reference=None)],
+            )
+        ),
+        suggestions_for_issue=AsyncMock(
+            return_value=[SimpleNamespace(uuid=FIX, type="create_full_backup", auto=False)]
+        ),
+    )
+    backups_api = SimpleNamespace(
+        info=AsyncMock(return_value=SimpleNamespace(days_until_stale=days_until_stale, backups=backups)),
+        backup_info=AsyncMock(side_effect=lambda slug: (details_by_slug or {})[slug]),
+    )
+    return SimpleNamespace(
+        resolution=resolution,
+        host=SimpleNamespace(
+            info=AsyncMock(
+                return_value=SimpleNamespace(
+                    disk_life_time=10.0,
+                    dt_synchronized=True,
+                    use_ntp=True,
+                    operating_system="Home Assistant OS 17.0",
+                    chassis="embedded",
+                    deployment=None,
+                )
+            )
+        ),
+        addons=SimpleNamespace(list=AsyncMock(return_value=addons or [])),
+        backups=backups_api,
+        mounts=SimpleNamespace(info=AsyncMock(return_value=SimpleNamespace(default_backup_mount=default_mount))),
+    )
+
+
+async def test_backup_cross_check_levels(hass: HomeAssistant) -> None:
+    """#259: cross-check no_current_backup against actual backup coverage and target location."""
+    now = dt_util.utcnow()
+    addons = [
+        SimpleNamespace(slug="core_mosquitto", name="Mosquitto broker"),
+        SimpleNamespace(slug="core_ssh", name="Terminal & SSH"),
+    ]
+    # 1. Newer addon-only backup + slightly older partial backup covering all essential parts (only media excluded)
+    covered_backup = SimpleNamespace(
+        slug="bk_auto",
+        name="Automatic 2026.12",
+        date=now - timedelta(hours=12),
+        type="partial",
+        location_attributes={".local": SimpleNamespace(protected=True, size_bytes=1024)},
+        content=SimpleNamespace(
+            homeassistant=True,
+            addons=["core_mosquitto", "core_ssh"],
+            folders=["share", "ssl"],
+        ),
+    )
+    addon_only = SimpleNamespace(
+        slug="bk_addon",
+        name="Pre-update ssh",
+        date=now - timedelta(hours=2),
+        type="partial",
+        location_attributes={".local": SimpleNamespace(protected=False, size_bytes=256)},
+        content=SimpleNamespace(homeassistant=False, addons=["core_ssh"], folders=[]),
+    )
+    client = _backup_client(
+        backups=[addon_only, covered_backup],
+        addons=addons,
+        details_by_slug={"bk_auto": SimpleNamespace(homeassistant_exclude_database=False)},
+        default_mount="nas_backup",
+    )
+    with patch.object(host, "_client", return_value=client):
+        data = await host.async_refresh(hass)
+    assert data["backup_check"]["status"] == "covered"
+    assert data["backup_check"]["backup_name"] == "Automatic 2026.12"
+    assert data["backup_check"]["excluded_optional"] == ["media", "addons/local"]
+    assert data["backup_target"] == {"encrypted": False, "location": "mount", "mount": "nas_backup"}
+    assert host.summary(data)["tone"] == "good"
+
+    # 2. Incomplete: missing database + Mosquitto + share folder
+    partial_backup = SimpleNamespace(
+        slug="bk_partial",
+        name="Partial",
+        date=now - timedelta(days=1),
+        type="partial",
+        location_attributes={".local": SimpleNamespace(protected=True, size_bytes=512)},
+        content=SimpleNamespace(homeassistant=True, addons=["core_ssh"], folders=["ssl"]),
+    )
+    client = _backup_client(
+        backups=[partial_backup],
+        addons=addons,
+        details_by_slug={"bk_partial": SimpleNamespace(homeassistant_exclude_database=True)},
+        default_mount=None,
+    )
+    with patch.object(host, "_client", return_value=client):
+        data = await host.async_refresh(hass)
+    assert data["backup_check"]["status"] == "partial"
+    assert data["backup_check"]["missing"] == [
+        {"kind": "database"},
+        {"kind": "folder", "id": "share"},
+        {"kind": "addon", "slug": "core_mosquitto", "name": "Mosquitto broker"},
+    ]
+    assert data["backup_target"] == {"encrypted": False, "location": "local", "mount": None}
+    assert host.summary(data)["tone"] == "warn"
+
+    # 3. None: only stale backup (> days_until_stale)
+    stale_backup = SimpleNamespace(
+        slug="bk_old",
+        name="Old",
+        date=now - timedelta(days=45),
+        type="full",
+        location_attributes={".local": SimpleNamespace(protected=True, size_bytes=512)},
+        content=SimpleNamespace(homeassistant=True, addons=["core_mosquitto", "core_ssh"], folders=["share", "ssl"]),
+    )
+    client = _backup_client(backups=[stale_backup], addons=addons, days_until_stale=30)
+    with patch.object(host, "_client", return_value=client):
+        data = await host.async_refresh(hass)
+    assert data["backup_check"]["status"] == "none"
+    assert host.summary(data)["tone"] == "bad"
+
+    # 4. Unknown: database inclusion unknown (homeassistant_exclude_database=None)
+    client = _backup_client(
+        backups=[covered_backup],
+        addons=addons,
+        details_by_slug={"bk_auto": SimpleNamespace(homeassistant_exclude_database=None)},
+    )
+    with patch.object(host, "_client", return_value=client):
+        data = await host.async_refresh(hass)
+    assert data["backup_check"]["status"] == "unknown"
+    assert data["backup_check"]["reason"] == "database_unverified"
+    assert host.summary(data)["tone"] == "warn"
+
+    # 5. Cloud-only backup via BackupManager fallback when Supervisor has no recent backups
+    client = _backup_client(backups=[], addons=addons)
+    cloud_backup = SimpleNamespace(
+        backup_id="cloud_1",
+        name="Cloud nightly",
+        date=(now - timedelta(hours=6)).isoformat(),
+        agents={"cloud.backup": SimpleNamespace(protected=True, size=2048)},
+        homeassistant_included=True,
+        database_included=True,
+        addons=[SimpleNamespace(slug="core_mosquitto"), SimpleNamespace(slug="core_ssh")],
+        folders=["share", "ssl"],
+        failed_addons=[],
+        failed_folders=[],
+    )
+    hass.data["backup_manager"] = SimpleNamespace(
+        async_get_backups=AsyncMock(return_value=({"cloud_1": cloud_backup}, {}))
+    )
+    try:
+        with patch.object(host, "_client", return_value=client):
+            data = await host.async_refresh(hass)
+    finally:
+        hass.data.pop("backup_manager", None)
+    assert data["backup_check"]["status"] == "covered"
+    assert data["backup_check"]["backup_name"] == "Cloud nightly"
+    assert host.summary(data)["tone"] == "good"

@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.13.0 - 2026-12-18
+
+### Features
+- Cross-check the Supervisor `no_current_backup` issue against actual Home Assistant and Supervisor backup contents in **System → Host health** and the **Status** health score: no penalty when a recent backup covers essential components (Home Assistant configuration, history/database, installed apps, `share` and `ssl`), warning with the missing items when incomplete, critical when no recent backup exists, and an explicit note when coverage cannot be verified (#259).
+- Show whether the Supervisor full backup created by **Apply: make a full backup** will be encrypted (not encrypted) and where it will be saved (Supervisor default network mount or local `/backup`) in a confirmation step before running (#259).
+
 ## 4.12.1 - 2026-12-18
 
 ### Fixes

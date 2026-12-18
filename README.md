@@ -377,7 +377,7 @@ With MySQL 8, sizes can lag up to a day (`information_schema_stats_expiry`); Mar
 With the Supervisor only (Home Assistant OS, Supervised), a tab beside Resources, nothing to turn on: what the Supervisor's resolution center says is wrong, and the host's vitals.
 
 - **Unhealthy** (updates blocked) and **unsupported** reasons, each code in words (a code System Hub does not know is shown as it is)
-- **Issues** with the fixes the Supervisor suggests: **Apply** one, or **Dismiss** the issue
+- **Issues** with the fixes the Supervisor suggests: **Apply** one, or **Dismiss** the issue. When the Supervisor flags `no_current_backup`, System Hub cross-checks recent backups against essential components (Home Assistant configuration, history/database, all installed add-ons, `share` and `ssl`): covered backups carry no health-score penalty, incomplete ones list what is missing, no recent backup is flagged as needing action, and **Apply: make a full backup** confirms upfront that the copy will not be encrypted and where Supervisor will save it
 - **Host reboot pending** (asked by an update), with **Reboot the host**
 - **Disk wear** of the eMMC or SD card (to watch from 75 %, needing action from 90 %), the **clock** synchronised or not, and **under-voltage** when the Raspberry Pi power integration is set up
 
@@ -616,7 +616,7 @@ Home Assistant's own backups at a glance: the last successful one (orange beyond
 
 In Backups options, Home Assistant keeps the existing behavior. Proxmox VE uses the last successful backup timestamp of the specific VM that runs Home Assistant. Optionally select a binary status sensor whose on state means success. Both accepts either successful source. Automatic uses a recent VM backup only with an explicit sensor or a unique matching HAOS or Home Assistant guest. A node timestamp cannot establish that the VM was included.
 
-Status, the weekly report and the administrator's System Monitor cards use this selection. The Supervisor's full backup warning is independent. The Backup now action and pre-update backups still use Home Assistant.
+Status, the weekly report and the administrator's System Monitor cards use this selection. On **System → Host health**, the Supervisor's `no_current_backup` warning stays visible in detail while its health-score impact checks whether a recent backup already covers essential components. The Backup now action and pre-update backups still use Home Assistant.
 
 ### Purge
 

@@ -51,10 +51,41 @@ export var SH_STATUS_METHODS = {
       if (!hh || hh.loading) return null;
       var hhWear = typeof hh.host?.disk_life_time === 'number' ? Math.round(hh.host.disk_life_time) : null;
       var hhProblems = hh.unhealthy.length + hh.unsupported.length;
+      var bkCheck = hh.issues.some((i) => i.type === 'no_current_backup') ? hh.backup_check : null;
+      var hhIssues = bkCheck?.status === 'covered' ? hh.issues.filter((i) => i.type !== 'no_current_backup') : hh.issues;
+      var bkHeadline =
+        bkCheck?.status === 'none'
+          ? this._t('hh_bk_status_none')
+          : bkCheck?.status === 'partial'
+            ? this._t('hh_bk_status_partial')
+            : '';
+      var bkMissing =
+        bkCheck?.status === 'partial' && bkCheck.missing?.length
+          ? this._t('hh_bk_missing_short', { items: bkCheck.missing.map((m) => this._hhMissingLabel(m)).join(', ') })
+          : bkCheck?.status === 'unknown'
+            ? this._t('hh_bk_status_unknown')
+            : '';
+      var hhValue = hh.unhealthy.length
+        ? this._t('hh_pill_unhealthy')
+        : hhProblems
+          ? this._t('hh_pill_unsupported')
+          : hhIssues.length === 1 && hhIssues[0].type === 'no_current_backup' && bkHeadline
+            ? bkHeadline
+            : hhIssues.length
+              ? n('hh_n_issues', hhIssues.length)
+              : hh.reboot
+                ? this._t('hh_reboot')
+                : this._t('st_all_good');
       return [
         hh.tone || 'good',
-        hh.unhealthy.length ? this._t('hh_pill_unhealthy') : hhProblems ? this._t('hh_pill_unsupported') : hh.issues.length ? n('hh_n_issues', hh.issues.length) : hh.reboot ? this._t('hh_reboot') : this._t('st_all_good'),
-        join([hh.issues.length && hhProblems ? n('hh_n_issues', hh.issues.length) : '', hh.reboot && (hhProblems || hh.issues.length) ? this._t('hh_reboot') : '', hhWear !== null ? this._t('hh_wear', { n: hhWear }) : '', hh.under_voltage ? this._t('hh_voltage_bad') : '']),
+        hhValue,
+        join([
+          hhIssues.length && hhProblems ? n('hh_n_issues', hhIssues.length) : '',
+          bkMissing,
+          hh.reboot && (hhProblems || hhIssues.length) ? this._t('hh_reboot') : '',
+          hhWear !== null ? this._t('hh_wear', { n: hhWear }) : '',
+          hh.under_voltage ? this._t('hh_voltage_bad') : '',
+        ]),
       ];
     }
     if (tab === 'configuration') {

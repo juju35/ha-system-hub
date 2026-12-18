@@ -516,6 +516,100 @@ test('#237: explain the full backup requirement only for the Supervisor backup w
   assert.doesNotMatch(p._hostHealth(), /An automatic backup can be partial/);
 });
 
+test('#259: cross-check no_current_backup levels on Status and Host health, and confirm encryption/location before full backup', async () => {
+  const issue = { type: 'no_current_backup', context: 'system', uuid: 'b', suggestions: [{ type: 'create_full_backup', uuid: 'fix-full' }] };
+  const nowIso = new Date(Date.now() - 3600 * 1000).toISOString();
+  const baseState = {
+    loaded: true,
+    modules: [],
+    tabs: ['status', 'system'],
+    system: [],
+    host: {
+      available: true,
+      unhealthy: [],
+      unsupported: [],
+      issues: [issue],
+      host: {},
+      reboot: false,
+      under_voltage: false,
+      tone: 'good',
+      backup_check: {
+        status: 'covered',
+        backup_name: 'Nightly',
+        backup_date: nowIso,
+        days_until_stale: 30,
+        missing: [],
+        unverified: [],
+        excluded_optional: ['media'],
+      },
+      backup_target: { encrypted: false, location: 'mount', mount: 'nas_backup' },
+    },
+  };
+  const p = panel(baseState, 'system_host');
+  // 1. Covered: no Status penalty, Status tile says All good, Host health keeps original issue visible
+  assert.equal(p._stTone().score, 100);
+  assert.deepEqual([...p._stArea('system_host').slice(0, 2)], ['good', 'All good']);
+  let html = p._hostHealth();
+  assert.match(html, /No recent full backup/);
+  assert.match(html, /Covered/);
+  assert.match(html, /Nightly/);
+  assert.match(html, /Media folder/);
+  assert.match(html, /Supervisor classifies it as partial/);
+
+  // 2. Pre-launch confirmation shows encryption & destination before calling system_hub/host_fix
+  const calls = [];
+  p._hass.callWS = async (msg) => {
+    calls.push(msg);
+    if (msg.type === 'system_hub/state') return baseState;
+    return {};
+  };
+  p._render = () => {};
+  await p._inClick({ dataset: { uuid: 'fix-full', kind: 'create_full_backup' } }, 'hh_apply');
+  assert.equal(calls.length, 0);
+  html = p._hostHealth();
+  assert.match(html, /role="alertdialog"/);
+  assert.match(html, /not encrypted/);
+  assert.match(html, /network storage “nas_backup”/);
+  await p._inClick({ dataset: {} }, 'hh_apply_cancel');
+  assert.doesNotMatch(p._hostHealth(), /role="alertdialog"/);
+  await p._inClick({ dataset: { uuid: 'fix-full', kind: 'create_full_backup' } }, 'hh_apply');
+  await p._inClick({ dataset: { uuid: 'fix-full' } }, 'hh_apply_confirm');
+  assert.equal(calls.filter((c) => c.type === 'system_hub/host_fix' && c.action === 'apply').length, 1);
+
+  // 3. Partial: -5 penalty, Status & Host health list missing components
+  baseState.host.tone = 'warn';
+  baseState.host.backup_check = {
+    status: 'partial',
+    backup_name: 'Manual',
+    backup_date: nowIso,
+    days_until_stale: 30,
+    missing: [{ kind: 'database' }, { kind: 'addon', slug: 'core_mosquitto', name: 'Mosquitto broker' }],
+    unverified: [],
+    excluded_optional: [],
+  };
+  assert.equal(p._stTone().score, 95);
+  assert.deepEqual([...p._stArea('system_host').slice(0, 2)], ['warn', 'Incomplete backup']);
+  assert.match(p._stArea('system_host')[2], /History \(database\), Mosquitto broker/);
+  html = p._hostHealth();
+  assert.match(html, /Incomplete/);
+  assert.match(html, /History \(database\), Mosquitto broker/);
+
+  // 4. None: -15 penalty, red tone
+  baseState.host.tone = 'bad';
+  baseState.host.backup_check = { status: 'none', days_until_stale: 30, missing: [], unverified: [], excluded_optional: [] };
+  assert.equal(p._stTone().score, 85);
+  assert.deepEqual([...p._stArea('system_host').slice(0, 2)], ['bad', 'No recent backup']);
+  html = p._hostHealth();
+  assert.match(html, /No backup found within the last 30 days/);
+
+  // 5. Unknown: -5 penalty, clearly marked unverified
+  baseState.host.tone = 'warn';
+  baseState.host.backup_check = { status: 'unknown', reason: 'metadata_unavailable', missing: [], unverified: [], excluded_optional: [] };
+  assert.equal(p._stTone().score, 95);
+  assert.match(p._stArea('system_host')[2], /Backup coverage unverified/);
+  assert.match(p._hostHealth(), /Backup coverage could not be verified/);
+});
+
 test('#236: a good VM backup removes the native failed-attempt cap only with a selected source', () => {
   const p = panel({ backups: { max_age: 3 }, system: [{key:'backup_last_attempted_automatic_backup',state:new Date().toISOString()}] }, 'backups');
   assert.equal(p._bkSummary().failed, true);
