@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.12.1 - 2026-12-18
+
+### Fixes
+- Update the user guide for House **Connections** and **Dependencies**, Sentinel shared-gateway rules, Batteries label filtering, Cleanup **Configuration checks**, and Proxmox VE backup sources, and move `Choosing a backup source` under **Backups** in the README.
+
 ## 4.12.0 - 2026-12-17
 
 ### Features

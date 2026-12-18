@@ -612,6 +612,12 @@ actions:
 
 Home Assistant's own backups at a glance: the last successful one (orange beyond 3 days by default, red when the last attempt failed), the next one, each location (local, network storage, cloud) with its last copy and errors, the last 30 days and the 10 latest backups. **Back up now** and **Backup settings**. The age is set in **Settings → Backups ⚙**.
 
+#### Choosing a backup source
+
+In Backups options, Home Assistant keeps the existing behavior. Proxmox VE uses the last successful backup timestamp of the specific VM that runs Home Assistant. Optionally select a binary status sensor whose on state means success. Both accepts either successful source. Automatic uses a recent VM backup only with an explicit sensor or a unique matching HAOS or Home Assistant guest. A node timestamp cannot establish that the VM was included.
+
+Status, the weekly report and the administrator's System Monitor cards use this selection. The Supervisor's full backup warning is independent. The Backup now action and pre-update backups still use Home Assistant.
+
 ### Purge
 
 Deletes every night (03:47) the files not modified for 30 days (by default) in the folders you pick, and the sub-folders left empty. The default folder is `mcp_backups`, where the Home Assistant MCP server keeps a copy of the configuration before each change. Off until you turn it on.
@@ -1451,9 +1457,3 @@ English, French, German, Spanish, Italian, Dutch, Portuguese (Portugal and Brazi
 If you find this project useful, you can support its development:
 
 <a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
-
-### Choosing a backup source
-
-In Backups options, Home Assistant keeps the existing behavior. Proxmox VE uses the last successful backup timestamp of the specific VM that runs Home Assistant. Optionally select a binary status sensor whose on state means success. Both accepts either successful source. Automatic uses a recent VM backup only with an explicit sensor or a unique matching HAOS or Home Assistant guest. A node timestamp cannot establish that the VM was included.
-
-Status, the weekly report and the administrator's System Monitor cards use this selection. The Supervisor's full backup warning is independent. The Backup now action and pre-update backups still use Home Assistant.

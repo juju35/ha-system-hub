@@ -39,7 +39,9 @@ Three tabs are always there, with nothing to turn on: **System → Host health**
 
 The plan draws the floors, the rooms and a mark for each device: a dashed mark with a cross is unreachable, a dot is a low battery, a double ring is a hub, a dashed grey mark is unreachable but ignored in System Hub's settings. Pick a floor to zoom in, or **List** to see only what needs a look. The devices with no room fit on one line under the plan, with **Put away**.
 
-Pick a device: a dialog says what is wrong in words, lists its entities with their state, how it connects, what uses it and, for a hub, what stops if it goes down.
+Pick a device: a dialog says what is wrong in words, lists its entities with their state, how it connects, what uses it and, for a hub, **Potential impact** with **Show branch** to isolate that gateway and its descendants across rooms (**Show all** returns).
+
+Switch to **Connections** to explore gateways, Matter transports, Thread neighbors, UniFi / Omada access points and switch ports, and active Freebox LAN clients on a room map or list, with an outage window and a direct link to Sentinel. Switch to **Dependencies** to search any entity, device, area, automation or integration, trace **Sources** and **Used by** (including dependencies declared by custom Python integrations), preview an **Entity ID change** or **Disablement or removal**, or **Compare** shared sources and alternative paths.
 
 > [!EXAMPLE]
 > The living-room lamp is dashed with a cross. Its dialog reads *None of its 2 entities answers, since 14/12 18:02* and shows it connects through the *Hallway plug*: that is the one to check.
@@ -47,6 +49,12 @@ Pick a device: a dialog says what is wrong in words, lists its entities with the
 ![House tab](shot:panel-house|760)
 
 ![A device's dialog](shot:panel-house-device|560)
+
+![House connections](shot:panel-house-connections|760)
+
+![House dependencies](shot:panel-house-dependencies|760)
+
+![Compare dependencies in House](shot:panel-house-comparison|760)
 
 ## Settings: one place for everything
 
