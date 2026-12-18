@@ -34,7 +34,7 @@ The setup ticks every module that can run on your installation. You can keep the
 | Module | What it does for you | Default |
 |---|---|---|
 | **Logs** | The log grouped by integration; only frequent errors count | on |
-| **Sentinel** | Reloads integrations whose entities are all unavailable; power cycles hung devices | on |
+| **Sentinel** | Reloads integrations whose entities are all unavailable; power cycles hung devices (with a per-rule threshold for shared gateways) | on |
 | **Automations** | Automations that haven't run for 60 days; why one didn't run, a dry run of what it would do now, a check of what is written so that it silently does nothing; the automations whose runs fail and the entities they use that stay unavailable, with two sensors and, if you want, a repair for each | on |
 | **Configuration** | Automations and scripts Home Assistant could not load, with the error; integrations to sign in again, retrying, failed or not loaded | always |
 
@@ -43,7 +43,7 @@ The setup ticks every module that can run on your installation. You can keep the
 | Module | What it does for you | Default |
 |---|---|---|
 | **Updates** | Every update in one place, with **Update all**, and the breaking changes of a release that concern you | HA 2026.11+ |
-| **Backups** | Last and next backup, each location, **Back up now** | on |
+| **Backups** | Last and next backup (from Home Assistant or Proxmox VE), each location, **Back up now** | on |
 | **Purge** | Deletes old files every night (`mcp_backups` by default) | off |
 | **Versioning** | Commits and pushes the configuration to Git, with AI commit messages | off |
 
@@ -52,9 +52,9 @@ The setup ticks every module that can run on your installation. You can keep the
 | Module | What it does for you | Default |
 |---|---|---|
 | **Silent devices** | Zigbee, Z-Wave, Matter, ESPHome, Bluetooth devices not heard from, with network maps and their firmware | with a radio integration |
-| **Batteries** | Low batteries notified twice a day, replacement forecast, spares to buy | on |
-| **Cleanup** | Entities and devices left behind, removed or ignored in bulk; automations and dashboards pointing at something gone; leftovers (files of `www/`, card folders, blueprints, custom integrations, labels and areas nothing uses) | on |
-| **House** | The home floor by floor, each device by its state (leaving out what System Hub is told to ignore); a dialog per device: what is wrong, its entities, what it connects through, what uses it and what depends on it | always |
+| **Batteries** | Low batteries notified twice a day (optionally limited to selected labels), replacement forecast, spares to buy | on |
+| **Cleanup** | Entities and devices left behind, removed or ignored in bulk; read-only diagnostics for unavailable and unknown entities; automations and dashboards pointing at something gone, with **Configuration checks**; leftovers (files of `www/`, card folders, blueprints, custom integrations, labels and areas nothing uses) | on |
+| **House** | The home floor by floor, each device by its state (leaving out what System Hub is told to ignore); **Connections** (gateway map and list, Thread neighbors, UniFi/Omada and Freebox links); **Dependencies** (**Sources**, **Used by**, **Compare**, rename and removal previews, declared integration links) | always |
 
 > [!TIP]
 > Change your mind any time in the panel's **Settings** tab: a module turned off keeps its settings, so turning it back on picks up where it left off.

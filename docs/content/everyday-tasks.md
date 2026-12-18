@@ -32,7 +32,7 @@ Sentinel works on its own: when every entity of an integration has been unavaila
 > Your weather integration loses its connection at 03:00 and all its entities become unavailable. At 03:15, Sentinel reloads it and the weather is back — you never noticed. If it fails 3 times, you get a notification in the morning.
 
 1. Open **Settings → Sentinel ⚙** to change the grace period, ignore an integration or add a **Pause entity** (for a planned outage).
-2. For a device that only comes back once unplugged (router, hub, camera): **Add a power cycle**, pick the device and the smart plug that powers it.
+2. For a device that only comes back once unplugged (router, hub, camera): **Add a power cycle**, pick the device and the smart plug that powers it (use **Edit a power cycle** later to adjust a shared gateway's **Minimum unavailable devices**). Rules sharing the same plug share a retry delay so another rule won't cut power again too soon.
 
 ## Choose which alerts reach you
 
@@ -46,7 +46,7 @@ Everything stays monitored; you only choose where each alert goes. Open **Settin
 
 ## Never miss a dead battery
 
-1. Nothing to do: every battery is followed, and those below 20 % for a day are notified at 09:00 and 19:00.
+1. Nothing to do: every battery is followed, and those below 20 % for a day are notified at 09:00 and 19:00 (or limit monitoring to tagged entities with **Only batteries with these labels** in **Settings → Batteries ⚙**).
 2. To get the notification on your phone, add `notify.mobile_app_…` in **Settings → Batteries ⚙ → Notify actions**.
 3. Set the battery types (**Battery types**, or [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes)), then your spare stock with `system_hub.batteries_set_stock`: System Hub tells you what to buy.
 
@@ -152,20 +152,21 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 ## Clean up leftover entities and old files
 
-1. Open **Devices → Cleanup**: the entities their integration no longer provides, with what still uses them.
+1. Open **Devices → Cleanup**: the entities their integration no longer provides, with what still uses them. Select the **Unavailable** or **Unknown** tile to inspect read-only diagnostics without touching the orphan count.
 2. Tick them (or **Select** every match), then **Remove** or **Ignore**.
 3. For old files (the MCP server's `mcp_backups`…), turn **Purge** on and choose the folders: files older than 30 days go every night.
-4. Switch to **Broken references**: the automations, scripts, scenes, dashboards, helpers and groups that still point at something removed — an entity or device, an action, a notification, an area, floor, label or zone, a trigger ID no trigger carries, a helper's source — with what it was probably renamed to. The filters above the list show one kind at a time; **Edit** opens it to fix.
-5. Switch to **Leftovers**: dashboard resources whose file is gone or loaded twice, files of `www/` nothing names, blueprints, custom integrations and labels, areas and floors nothing uses. Tick the files and **Delete the selection**, or **Remove** / **Ignore** each item: System Hub asks before anything goes.
+4. Switch to **Broken references**: the automations, scripts, scenes, dashboards, helpers and groups that still point at something removed — an entity or device, an action, a notification, an area, floor, label or zone, a trigger ID no trigger carries, a helper's source — with what it was probably renamed to. Below them, **Configuration checks** (**Confirmed**, **Review** and **Incomplete**) spot invalid template syntax, false conditions, absent attributes or incompatible targets. The filters above the list show one kind at a time; **Edit** opens it to fix.
+5. Switch to **Leftovers**: dashboard resources whose file is gone or loaded twice (with Repairs confirmation for duplicate pairs), files of `www/` nothing names, blueprints, custom integrations and labels, areas and floors nothing uses. Tick the files and **Delete the selection**, or **Remove** / **Ignore** each item: System Hub asks before anything goes.
 6. In **Reliability → Automations**, **Not run for 60 days** lists the automations that may no longer be useful: **Turn off** or **Ignore** them.
 
 ## See the house and what depends on a device
 
 1. Open **Devices → House**: the floors, the rooms and their devices. A dashed mark with a cross is unreachable, a dashed grey one unreachable but ignored (its integration ignored in the Cleanup or Sentinel settings), a dot is a low battery, a double ring is a hub.
 2. Pick a floor to zoom in, or **List** to see only what needs a look.
-3. Pick a device: a dialog says what is wrong, lists its entities with their state, how it connects, what uses it and, for a hub, what stops if it goes down.
+3. Pick a device: a dialog says what is wrong, lists its entities with their state, how it connects, what uses it and, for a hub, **Potential impact** with **Show branch** to isolate that gateway and its descendants across rooms.
 4. The devices with no area fit on one line under the plan: **Put away** lists them, each with the room to put it in.
-5. Open **Dependencies** to search any entity, device, area, automation or integration, check **Sources** and **Used by** (including dependencies declared by custom Python integrations as blocking, degraded or fallback), preview an entity ID rename or removal, or **Compare** shared sources across items.
+5. Open **Connections** to switch between a room map and a list of gateways, Matter transports, Thread neighbors, UniFi / Omada access points and switch ports, and Freebox LAN clients, choose an outage window and jump straight to a device's Sentinel rule.
+6. Open **Dependencies** to search any entity, device, area, automation or integration, check **Sources** and **Used by** (including dependencies declared by custom Python integrations as blocking, degraded or fallback), preview an **Entity ID change** or **Disablement or removal** (distinguishing missing IDs from disabled, unloaded, unavailable or unknown ones), or **Compare** shared sources and select an intermediate under **Avoid** to test alternative paths.
 
 > [!EXAMPLE]
 > The living room lamp no longer answers. **House** shows it dashed, and picking it shows it connects through the *Hallway plug* — which also carries three other devices. The plug is the one to check.
