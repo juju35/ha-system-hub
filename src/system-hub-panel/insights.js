@@ -316,6 +316,19 @@ export var SH_INSIGHTS_METHODS = {
     return words !== key ? words : code;
   },
 
+  _hhFolderLabel(id) {
+    var key = `hh_bk_folder_${id.replace('/', '_')}`;
+    var label = this._t(key);
+    return label !== key ? label : id;
+  },
+
+  _hhMissingLabel(item) {
+    if (item.kind === 'homeassistant') return this._t('hh_bk_part_ha');
+    if (item.kind === 'database') return this._t('hh_bk_part_db');
+    if (item.kind === 'folder') return this._hhFolderLabel(item.id);
+    return item.name || item.slug || '';
+  },
+
   _hostHealth() {
     var h = this._state.host;
     if (!h || h.loading) return `<ha-card class="note">${this._spinner(this._t('loading'))}</ha-card>`;
@@ -323,23 +336,72 @@ export var SH_INSIGHTS_METHODS = {
     var wear = typeof host.disk_life_time === 'number' ? Math.round(host.disk_life_time) : null;
     var wearTone = wear === null ? '' : wear >= 90 ? 'bad' : wear >= 75 ? 'warn' : 'good';
     var problems = h.unhealthy.length + h.unsupported.length;
+    var bkCheck = h.issues.some((i) => i.type === 'no_current_backup') ? h.backup_check : null;
+    var activeIssues = bkCheck?.status === 'covered' ? h.issues.filter((i) => i.type !== 'no_current_backup') : h.issues;
+    var issuesTone = bkCheck?.status === 'none' ? 'bad' : activeIssues.length ? 'warn' : 'good';
     var tiles = [
       this._tile('mdi:alert-circle-outline', `<b>${problems}</b>`, this._t('hh_tile_problems'), h.unhealthy.length ? 'bad' : problems ? 'warn' : 'good'),
-      this._tile('mdi:wrench-outline', `<b>${h.issues.length}</b>`, this._t('hh_tile_issues'), h.issues.length ? 'warn' : 'good'),
+      this._tile('mdi:wrench-outline', `<b>${h.issues.length}</b>`, this._t('hh_tile_issues'), issuesTone),
       this._tile('mdi:restart', `<b>${h.reboot ? 1 : 0}</b>`, this._t('hh_tile_reboot'), h.reboot ? 'warn' : 'good'),
       this._tile('mdi:sd', wear === null ? '—' : `<b>${wear} %</b>`, this._t('hh_tile_wear'), wearTone),
     ];
     var actions = `<div class="actions">${this._message('hh')}<span class="grow"></span>${h.error ? `<span class="msg warn-text">${shEsc(this._t('failed', { error: h.error }))}</span>` : ''}
       ${this._button('hh_scan', 'mdi:magnify-scan', this._t('rf_scan'), { quiet: true, busy: this._busy.hh_scan })}</div>`;
-    var fix = (s) => this._button('hh_apply', 'mdi:auto-fix', this._t('hh_apply', { fix: this._hhWords('fix', s.type) }), { quiet: true, data: { uuid: s.uuid }, busy: this._busy[`hh_apply:${s.uuid}`] });
+    var fix = (s) =>
+      this._button('hh_apply', 'mdi:auto-fix', this._t('hh_apply', { fix: this._hhWords('fix', s.type) }), {
+        quiet: true,
+        data: { uuid: s.uuid, ...(s.type === 'create_full_backup' ? { kind: 'create_full_backup' } : {}) },
+        busy: this._busy[`hh_apply:${s.uuid}`],
+      });
+    var bkLocation = () => {
+      var target = h.backup_target;
+      if (target?.location === 'mount' && target.mount) return this._t('hh_bk_target_mount', { mount: target.mount });
+      if (target?.location === 'local') return this._t('hh_bk_target_local');
+      return this._t('hh_bk_target_unknown');
+    };
     var rows = [
       ...h.unhealthy.map((code) => this._inRow('mdi:alert-circle-outline', shEsc(this._t('hh_unhealthy', { what: this._hhWords('unhealthy', code) })), `<code>${shEsc(code)}</code> · ${shEsc(this._t('hh_unhealthy_hint'))}`, 'bad', this._inPill(this._t('hh_pill_unhealthy'), 'bad'))),
       ...h.unsupported.map((code) => this._inRow('mdi:alert-outline', shEsc(this._t('hh_unsupported', { what: this._hhWords('unsupported', code) })), `<code>${shEsc(code)}</code> · ${shEsc(this._t('hh_unsupported_hint'))}`, 'warn', this._inPill(this._t('hh_pill_unsupported'), 'warn'))),
       ...h.issues.map((i) => {
+        var icon = 'mdi:wrench-outline';
+        var tone = 'warn';
+        var pill = '';
         var sub = [i.reference ? `${i.context} · ${i.reference}` : i.context, ...i.suggestions.map((s) => this._t('hh_suggested', { fix: this._hhWords('fix', s.type) }))].filter(Boolean).join(' · ');
-        if (i.type === 'no_current_backup') sub = this._t('hh_backup_hint');
-        var end = i.suggestions.map(fix).join('') + this._button('hh_dismiss', 'mdi:eye-off-outline', this._t('hh_dismiss'), { quiet: true, data: { uuid: i.uuid }, busy: this._busy[`hh_dismiss:${i.uuid}`] });
-        return this._inRow(i.type === 'no_current_backup' ? 'mdi:alert' : 'mdi:wrench-outline', shEsc(this._hhWords('issue', i.type)), shEsc(sub), 'warn', end);
+        if (i.type === 'no_current_backup') {
+          icon = 'mdi:alert';
+          if (bkCheck?.status === 'covered') {
+            icon = 'mdi:check-circle-outline';
+            tone = 'good';
+            pill = this._inPill(this._t('hh_bk_pill_covered'), 'good');
+            var when = bkCheck.backup_date ? this._rel(bkCheck.backup_date) : '—';
+            var opt = bkCheck.excluded_optional?.length ? this._t('hh_bk_excluded_opt', { items: bkCheck.excluded_optional.map((f) => this._hhFolderLabel(f)).join(', ') }) : '';
+            sub = [this._t('hh_bk_covered', { name: bkCheck.backup_name || '—', when }), opt, this._t('hh_bk_supervisor_origin')].filter(Boolean).join(' · ');
+          } else if (bkCheck?.status === 'partial') {
+            icon = 'mdi:alert-outline';
+            pill = this._inPill(this._t('hh_bk_pill_partial'), 'warn');
+            var whenPartial = bkCheck.backup_date ? this._rel(bkCheck.backup_date) : '—';
+            var missing = (bkCheck.missing || []).map((m) => this._hhMissingLabel(m)).join(', ');
+            sub = [this._t('hh_bk_partial', { name: bkCheck.backup_name || '—', when: whenPartial, missing }), bkCheck.unverified?.length ? this._t('hh_bk_unverified') : ''].filter(Boolean).join(' · ');
+          } else if (bkCheck?.status === 'none') {
+            icon = 'mdi:alert-circle-outline';
+            tone = 'bad';
+            pill = this._inPill(this._t('hh_bk_pill_none'), 'bad');
+            sub = [this._t('hh_bk_none', { days: bkCheck.days_until_stale ?? 30 }), this._t('hh_backup_hint')].join(' · ');
+          } else if (bkCheck?.status === 'unknown') {
+            pill = this._inPill(this._t('hh_bk_pill_unknown'), 'warn');
+            sub = [this._t('hh_bk_unknown'), this._t('hh_backup_hint')].join(' · ');
+          } else {
+            sub = this._t('hh_backup_hint');
+          }
+        }
+        var end = pill + i.suggestions.map(fix).join('') + this._button('hh_dismiss', 'mdi:eye-off-outline', this._t('hh_dismiss'), { quiet: true, data: { uuid: i.uuid }, busy: this._busy[`hh_dismiss:${i.uuid}`] });
+        var row = this._inRow(icon, shEsc(this._hhWords('issue', i.type)), shEsc(sub), tone, end);
+        var full = i.suggestions.find((s) => s.type === 'create_full_backup' && this._confirm === `hh_apply:${s.uuid}`);
+        if (!full) return row;
+        var confirm = `<div class="confirm" role="alertdialog"><span class="grow">${shEsc(this._t('hh_bk_confirm_full', { encryption: this._t('hh_bk_target_unencrypted'), location: bkLocation() }))}</span>
+          ${this._button('hh_apply_confirm', 'mdi:content-save-outline', this._t('hh_apply', { fix: this._hhWords('fix', full.type) }), { primary: true, data: { uuid: full.uuid }, busy: this._busy[`hh_apply:${full.uuid}`] })}
+          ${this._button('hh_apply_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
+        return `${row}${confirm}`;
       }),
     ];
     var supervisor = this._scList('mdi:lifebuoy', this._t('hh_supervisor'), String(rows.length), rows.join('') || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('hh_none'))), shEsc(this._t('hh_note')));
@@ -947,8 +1009,19 @@ export var SH_INSIGHTS_METHODS = {
       case 'hh_scan':
         return call('hh_scan', { type: 'system_hub/host' }, () => this._load());
       case 'hh_apply':
+        if (data.kind === 'create_full_backup') {
+          this._confirm = `hh_apply:${data.uuid}`;
+          return this._render();
+        }
+        return call(`${action}:${data.uuid}`, { type: 'system_hub/host_fix', action: 'apply', uuid: data.uuid }, () => this._load());
+      case 'hh_apply_cancel':
+        this._confirm = null;
+        return this._render();
+      case 'hh_apply_confirm':
+        this._confirm = null;
+        return call(`hh_apply:${data.uuid}`, { type: 'system_hub/host_fix', action: 'apply', uuid: data.uuid }, () => this._load());
       case 'hh_dismiss':
-        return call(`${action}:${data.uuid}`, { type: 'system_hub/host_fix', action: action === 'hh_apply' ? 'apply' : 'dismiss', uuid: data.uuid }, () => this._load());
+        return call(`${action}:${data.uuid}`, { type: 'system_hub/host_fix', action: 'dismiss', uuid: data.uuid }, () => this._load());
       case 'os_sel':
         this._osSel ??= new Set();
         if (this._osSel.has(data.id)) this._osSel.delete(data.id);

@@ -18,7 +18,7 @@ The setup ticks every module that can run on your installation. You can keep the
 | Module | What it does for you | Default |
 |---|---|---|
 | **Resources** | CPU, RAM, disks and their wear, temperature, network; when the disk will be full; restart and reboot buttons | always |
-| **Host health** | What the Supervisor says is wrong (unhealthy, unsupported, its issues and the fixes it suggests, applied with a click), a reboot pending, disk wear, the clock, under-voltage | with the Supervisor |
+| **Host health** | What the Supervisor says is wrong (unhealthy, unsupported, its issues and the fixes it suggests, applied with a click; `no_current_backup` is cross-checked against actual backup contents and confirms encryption and destination before creating a full backup), a reboot pending, disk wear, the clock, under-voltage | with the Supervisor |
 | **Containers** | Core, Supervisor and add-ons: state, version, CPU, memory (monitoring only) | with the Supervisor |
 | **Database** | Size and growth of the database, who writes the most, orphaned statistics, a recorder configuration to copy | on |
 | **Startup** | How long Home Assistant takes to start, and which integration slows it down | on |
