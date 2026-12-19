@@ -9,6 +9,7 @@ DOMAIN: Final = "system_hub"
 VERSION: Final = "4.45.0"
 VERSION: Final = "4.48.0"
 VERSION: Final = "4.46.0"
+VERSION: Final = "4.39.0"
 
 # Options: the modules turned on, then one dict of settings per module ({"watchdog": {...}}).
 CONF_MODULES: Final = "modules"
