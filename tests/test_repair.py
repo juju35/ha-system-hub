@@ -48,7 +48,12 @@ def test_rewrite() -> None:
     assert removable is False  # actions[0] holds only it
     _, _, removable = rewrite(config["actions"][1], "light.salon", None, "entity")
     assert removable is True
-    after, paths, _ = rewrite({"actions": [{"action": "light.turn_onn"}, {"x": "light.turn_onn"}]}, "light.turn_onn", "light.turn_on", "action")
+    after, paths, _ = rewrite(
+        {"actions": [{"action": "light.turn_onn"}, {"x": "light.turn_onn"}]},
+        "light.turn_onn",
+        "light.turn_on",
+        "action",
+    )
     assert paths == ["actions[0].action"]
     assert after["actions"][1]["x"] == "light.turn_onn"
 
@@ -61,7 +66,9 @@ async def _setup(hass: HomeAssistant, tmp_path: Path) -> MockConfigEntry:
     hass.states.async_set("light.salon_ceiling", "on")
     hass.states.async_set("light.kitchen", "on")
     hass.states.async_set("switch.salon", "on")
-    assert await async_setup_component(hass, "automation", {"automation": load_yaml(str(tmp_path / "automations.yaml"))})
+    assert await async_setup_component(
+        hass, "automation", {"automation": load_yaml(str(tmp_path / "automations.yaml"))}
+    )
     assert await async_setup_component(hass, "frontend", {})
     entry = MockConfigEntry(domain=DOMAIN, title="System Hub", options={CONF_MODULES: ["orphans"]})
     entry.add_to_hass(hass)
@@ -96,9 +103,13 @@ async def test_repair_preview_apply_undo(hass: HomeAssistant, hass_ws_client, ha
     # Removing: not where the field holds only it
     removing = (await ws({"type": "system_hub/repair_preview", **base, "new": None, "everywhere": True}))["result"]
     assert [t["id"] for t in removing["targets"]] == ["automation.kitchen_lights"]
-    assert removing["blocked"] == [{"kind": "automation", "id": sunset["id"], "name": "Living room at sunset", "reason": "not_removable"}]
+    assert removing["blocked"] == [
+        {"kind": "automation", "id": sunset["id"], "name": "Living room at sunset", "reason": "not_removable"}
+    ]
 
-    everywhere = (await ws({"type": "system_hub/repair_preview", **base, "new": "light.salon_ceiling", "everywhere": True}))["result"]
+    everywhere = (
+        await ws({"type": "system_hub/repair_preview", **base, "new": "light.salon_ceiling", "everywhere": True})
+    )["result"]
     targets = [{"kind": t["kind"], "id": t["id"], "hash": t["hash"]} for t in everywhere["targets"]]
     assert len(targets) == 2
 
@@ -106,14 +117,27 @@ async def test_repair_preview_apply_undo(hass: HomeAssistant, hass_ws_client, ha
     edited = load_yaml(str(tmp_path / "automations.yaml"))
     edited[1]["description"] = "edited"
     (tmp_path / "automations.yaml").write_text(dump(edited), encoding="utf-8")
-    applied = (await ws({"type": "system_hub/repair_apply", "ref_type": "entity", "old": "light.salon", "new": "light.salon_ceiling", "targets": targets}))["result"]
+    applied = (
+        await ws(
+            {
+                "type": "system_hub/repair_apply",
+                "ref_type": "entity",
+                "old": "light.salon",
+                "new": "light.salon_ceiling",
+                "targets": targets,
+            }
+        )
+    )["result"]
     assert [r["id"] for r in applied["done"]] == [sunset["id"]]
     assert [r["id"] for r in applied["changed"]] == ["automation.kitchen_lights"]
     assert applied["failed"] == []
     written = load_yaml(str(tmp_path / "automations.yaml"))
     assert written[0]["actions"][0]["target"]["entity_id"] == "light.salon_ceiling"
     assert written[1]["description"] == "edited"
-    assert hass_storage[STORAGE_KEY]["data"]["repairs"][0]["items"][0]["before"]["actions"][0]["target"]["entity_id"] == "light.salon"
+    assert (
+        hass_storage[STORAGE_KEY]["data"]["repairs"][0]["items"][0]["before"]["actions"][0]["target"]["entity_id"]
+        == "light.salon"
+    )
     # Reloaded and scanned again: the automation repaired no longer has it
     assert applied["left"] == 0
     refs = (await ws({"type": "system_hub/references"}))["result"]
@@ -134,8 +158,14 @@ async def test_repair_refused_outside_the_editors_files(hass: HomeAssistant, has
     await client.receive_json()
     # An automation not in automations.yaml (a package): pointed at its editor, never written
     (tmp_path / "automations.yaml").write_text("[]\n", encoding="utf-8")
-    msg = {"type": "system_hub/repair_preview", "kind": "automation", "item": "automation.living_room_at_sunset",
-           "ref_type": "entity", "old": "light.salon", "new": "light.salon_ceiling"}
+    msg = {
+        "type": "system_hub/repair_preview",
+        "kind": "automation",
+        "item": "automation.living_room_at_sunset",
+        "ref_type": "entity",
+        "old": "light.salon",
+        "new": "light.salon_ceiling",
+    }
     await client.send_json_auto_id(msg)
     result = (await client.receive_json())["result"]
     assert result["targets"] == []
@@ -146,7 +176,9 @@ async def test_repair_refused_outside_the_editors_files(hass: HomeAssistant, has
     assert (await client.receive_json())["success"] is False
 
 
-async def test_repair_dashboard_in_storage_mode(hass: HomeAssistant, hass_ws_client, hass_storage, tmp_path: Path) -> None:
+async def test_repair_dashboard_in_storage_mode(
+    hass: HomeAssistant, hass_ws_client, hass_storage, tmp_path: Path
+) -> None:
     dashboard_id = "lovelace"
     hass_storage["lovelace"] = {
         "version": 1,
@@ -160,13 +192,26 @@ async def test_repair_dashboard_in_storage_mode(hass: HomeAssistant, hass_ws_cli
     refs = (await client.receive_json())["result"]
     board = next(i for i in refs["items"] if i["kind"] == "dashboard")
     assert board["fixable"] is True
-    msg = {"kind": "dashboard", "item": dashboard_id, "ref_type": "entity", "old": "light.salon", "new": "light.salon_ceiling"}
+    msg = {
+        "kind": "dashboard",
+        "item": dashboard_id,
+        "ref_type": "entity",
+        "old": "light.salon",
+        "new": "light.salon_ceiling",
+    }
     await client.send_json_auto_id({"type": "system_hub/repair_preview", **msg})
     got = await client.receive_json()
     [target] = got["result"]["targets"]
     assert target["paths"] == ["views[0].cards[0].entity"]
-    await client.send_json_auto_id({"type": "system_hub/repair_apply", "ref_type": "entity", "old": "light.salon",
-                                    "new": "light.salon_ceiling", "targets": [{"kind": "dashboard", "id": dashboard_id, "hash": target["hash"]}]})
+    await client.send_json_auto_id(
+        {
+            "type": "system_hub/repair_apply",
+            "ref_type": "entity",
+            "old": "light.salon",
+            "new": "light.salon_ceiling",
+            "targets": [{"kind": "dashboard", "id": dashboard_id, "hash": target["hash"]}],
+        }
+    )
     applied = (await client.receive_json())["result"]
     assert [r["id"] for r in applied["done"]] == [dashboard_id]
     config = await Target(hass, "dashboard", dashboard_id).read()

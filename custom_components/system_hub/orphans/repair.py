@@ -182,7 +182,11 @@ class Target:
         if self.kind == "script":
             value = data.get(self.key) if isinstance(data, dict) else None
         else:
-            value = next((v for v in data if isinstance(v, dict) and v.get("id") == self.key), None) if isinstance(data, list) else None
+            value = (
+                next((v for v in data if isinstance(v, dict) and v.get("id") == self.key), None)
+                if isinstance(data, list)
+                else None
+            )
         if not isinstance(value, dict):
             raise RepairError(NOT_IN_FILE)
         return value
@@ -302,7 +306,9 @@ async def _rescan(hass: HomeAssistant, entry: Any, places: list[tuple[str, str]]
     hass.data.pop(CACHE_KEY, None)
     result = await async_broken_references(hass, entry.runtime_data.ignored_references(), True)
     wanted = set(places)
-    return sum(1 for item in result["items"] if (item["kind"], item["id"]) in wanted for r in item["refs"] if r["id"] == old)
+    return sum(
+        1 for item in result["items"] if (item["kind"], item["id"]) in wanted for r in item["refs"] if r["id"] == old
+    )
 
 
 async def async_apply(
