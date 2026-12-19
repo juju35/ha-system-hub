@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.19.0 - 2026-12-19
+
+### Features
+- **Cleanup → Broken references → Fix**: a gone entity or action replaced (an entity of the same domain, the suggestion first, or an action offered) or removed, in a dialog that shows where it is and the change as a diff, optionally also in the other places using it. A copy of the item is kept in `.storage/system_hub.repair_backup` and the item is read again before writing: changed since the preview, nothing is written. The item is then reloaded and the references scanned again; **Undo** takes the repair back. Only automations of `automations.yaml`, scripts of `scripts.yaml`, scenes of `scenes.yaml` and dashboards in storage mode are written; YAML dashboards, packages, helpers, groups and templates are left to their editor.
+
 ## 4.18.0 - 2026-12-19
 
 ### Features

@@ -184,6 +184,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 2. Tick them (or **Select** every match), then **Remove** or **Ignore**.
 3. For old files (the MCP server's `mcp_backups`…), turn **Purge** on and choose the folders: files older than 30 days go every night.
 4. Switch to **Broken references**: the automations, scripts, scenes, dashboards, helpers and groups that still point at something removed — an entity or device, an action, a notification, an area, floor, label or zone, a trigger ID no trigger carries, a helper's source — with what it was probably renamed to. Below them, **Configuration checks** (**Confirmed**, **Review** and **Incomplete**) spot invalid template syntax, conditions that can never be true, a state compared with a number without `| float`, absent attributes, incompatible targets, a device trigger pointing at another device's entity or a card condition a dashboard does not know — each with where it is (`triggers[0]`). The filters above the list show one kind at a time; **Edit** opens it to fix. A dashboard written in YAML shows `· YAML` after its name: fix it in its file.
+   **Fix**, on a gone entity or action, replaces or removes it for you: pick what takes its place, read the diff, tick **Also in the other places using it** if you want, then **Replace**. A copy is kept, nothing is written if the item changed meanwhile, and **Undo** takes it back.
 5. Switch to **Leftovers**: dashboard resources whose file is gone or loaded twice (with Repairs confirmation for duplicate pairs), files of `www/` nothing names, blueprints, custom integrations and labels, areas and floors nothing uses. Tick the files and **Delete the selection**, or **Remove** / **Ignore** each item: System Hub asks before anything goes.
 6. In **Reliability → Automations**, **Not run for 60 days** lists the automations that may no longer be useful: **Turn off** or **Ignore** them.
 
@@ -230,7 +231,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 > *Hall at night* never turns the light on: **Explain** shows 4 runs *Stopped by a condition* — `sun.sun` read `below_horizon`, wanted `above_horizon`. The condition was the wrong way round.
 
 > [!EXAMPLE]
-> You renamed `light.salon` to `light.salon_ceiling`: *Living room at sunset* still turns on `light.salon` and silently does nothing. Broken references shows it, with *renamed light.salon_ceiling?*.
+> You renamed `light.salon` to `light.salon_ceiling`: *Living room at sunset* still turns on `light.salon` and silently does nothing. Broken references shows it, with *renamed light.salon_ceiling?*. **Fix** → **Replace** writes `light.salon_ceiling` in its place and reloads the automation.
 
 > [!EXAMPLE]
 > You uninstalled a card from the Marketplace but its resource stayed: every dashboard logs an error. Leftovers lists `/hacsfiles/old-card/old-card.js` as *Missing* — **Remove the resource** and the error is gone.

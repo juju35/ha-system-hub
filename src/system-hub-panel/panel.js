@@ -1004,6 +1004,7 @@ export class SystemHubPanel extends HTMLElement {
       if (ev.target.dataset?.draft === 'hs_dep_source') delete this._draft.hs_dep_avoid;
       if (['hs_q', 'hs_dep_q', 'hs_dep_kind', 'hs_dep_source', 'hs_dep_avoid'].includes(ev.target.dataset?.draft) || ev.target.dataset?.draft?.startsWith('hs_net_')) this._render();
       if (ev.target.dataset?.draft === 'hs_area') this._hsArea(ev.target);
+      if (ev.target.dataset?.draft === 'fx_new') this._fxPreview();
     });
     this._attachFold();
   }
@@ -3885,6 +3886,7 @@ export class SystemHubPanel extends HTMLElement {
     if (action.startsWith('pk_') || action === 'pg_remove') return this._pkClick(button, action);
     if (action.startsWith('pw_') && this._pwClick(button, action) !== false) return;
     if (action.startsWith('ou_') && this._ouClick(button, action) !== false) return;
+    if (action.startsWith('fx_') && this._fxClick(button, action) !== false) return;
     if (action.startsWith('sc_')) {
       var handled = this._scClick(button, action);
       if (handled !== false) return handled;
