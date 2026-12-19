@@ -4020,6 +4020,7 @@ export class SystemHubPanel extends HTMLElement {
     if (!button || button.disabled) return;
     var action = button.dataset.action;
     if (action.startsWith('eq_') && this._eqClick(button, action) !== false) return;
+    if (action.startsWith('ac_') && this._acClick(button, action) !== false) return;
     if (action.startsWith('rs_') && this._rsClick(button, action) !== false) return;
     if (/^(mt|rf|ai|fw|rp|su|os|hh|ch|au)_/.test(action) && this._inClick(button, action) !== false) return;
     if (action.startsWith('hs_') && this._hsClick(button, action) !== false) return;

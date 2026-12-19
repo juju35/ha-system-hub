@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.44.0 - 2026-12-19
+
+### Features
+- **Security → Accounts → Access review**: the riskiest first — a session or a token used from a public address its account never used (**It's me** keeps it), the entities exposed to Assist and the cloud with the sensitive ones named, a mobile app registered this week, an integration asking to sign in again. **Revoke…** says what it stops (the app signed out, or what uses the token losing its access) before asking.
+
 ## 4.43.0 - 2026-12-19
 
 ### Features

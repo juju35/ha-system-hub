@@ -985,3 +985,44 @@ test('database, statistics: the heaviest first, a unit changed corrected step by
   assert.deepEqual(sent.find((m) => m.type === 'recorder/change_statistics_unit'), { type: 'recorder/change_statistics_unit', statistic_id: 'sensor.papp', old_unit_of_measurement: 'kW', new_unit_of_measurement: 'W' });
   assert.equal(p._rsFix, null);
 });
+
+test('security, access review: the riskiest first, a revocation shows what it stops, an address kept as known', async () => {
+  const calls = [];
+  const p = panel({ modules: ['security'], tabs: ['security'] }, 'security_accounts', calls);
+  p._render = () => {};
+  p._in = {
+    ac: {
+      at: Date.now(),
+      data: {
+        items: [
+          { kind: 'new_ip', level: 'bad', user: 'Julien', user_id: 'u1', ip: '1.1.1.1', token_id: 't1', client: 'Node-RED', last_used: Date.now() / 1000 - 60 },
+          { kind: 'exposed', level: 'warn', count: 142, by_assistant: { conversation: 142 }, sensitive: ['lock.front'] },
+          { kind: 'new_app', level: 'warn', name: 'Julien phone', user: 'Julien', created: Date.now() / 1000 - 86400, entry_id: 'm1' },
+          { kind: 'reauth', level: 'info', name: 'Netatmo', domain: 'netatmo' },
+        ],
+        effects: { t1: { kind: 'token', name: 'Node-RED', user: 'Julien', last_used: Date.now() / 1000 - 60 } },
+        first: false,
+      },
+    },
+  };
+  let html = p._acCard();
+  assert.match(html, /Access review/);
+  assert.match(html, /Used from a new address: 1\.1\.1\.1[\s\S]*?Julien · Node-RED/);
+  assert.match(html, /142 entities exposed to the assistants[\s\S]*?1 sensitive: lock\.front/);
+  assert.match(html, /New mobile app: Julien phone/);
+  assert.match(html, /Sign-in asked again: Netatmo/);
+  await p._acClick({ dataset: { token: 't1' } }, 'ac_ask');
+  html = p._acCard();
+  assert.match(html, /Revoke the token “Node-RED”\? Whatever uses it loses its access at once/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'system_hub/access_known') return { items: [], effects: {}, first: false };
+    return { revoked: 't1' };
+  };
+  await p._acClick({ dataset: { token: 't1' } }, 'ac_revoke_go');
+  assert.deepEqual(sent[0], { type: 'system_hub/security_revoke', token_id: 't1' });
+  await p._acClick({ dataset: { user: 'u1', ip: '1.1.1.1' } }, 'ac_known');
+  assert.deepEqual(sent.find((m) => m.type === 'system_hub/access_known'), { type: 'system_hub/access_known', user_id: 'u1', ip: '1.1.1.1' });
+  assert.match(p._acCard(), /Nothing new opens the house/);
+});

@@ -9,6 +9,7 @@ import "./fold.js";
 import "./panel.js";
 import "./orphans.js";
 import "./security.js";
+import "./access-review.js";
 import "./purge.js";
 import "./insights.js";
 import "./energy-quality.js";

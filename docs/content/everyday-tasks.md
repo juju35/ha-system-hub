@@ -147,7 +147,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 ## Check the security of the instance
 
-1. Open the **Security** tab: refused logins, accounts without 2FA, unused tokens, unprotected add-ons, passwords in clear. In **Accounts**, the sessions of each account show what is signed in and from where: **Sign out** an old phone, or **Sign out the others** of an account.
+1. Open the **Security** tab: refused logins, accounts without 2FA, unused tokens, unprotected add-ons, passwords in clear. In **Accounts**, the sessions of each account show what is signed in and from where: **Sign out** an old phone, or **Sign out the others** of an account. **Access review**, above them, flags a session used from an address never seen, the entities the voice assistants can control, a new phone and a sign-in an integration asks again; **Revoke…** says what it stops before asking, **It's me** keeps the address.
 2. Fix what is red first; **Acknowledge** a banned address you have dealt with (also from the Security card, with ✓), **Allow** an add-on that needs its protection off.
 3. A password in clear flagged in a *Backup copy* (Zigbee2MQTT writes one when it migrates its settings): delete that file once checked. One that is not a credential at all: **Ignore** it.
 4. Bans are tracked by default: turn off **Track IP bans** in **Settings → Security ⚙** if you don't want them listed or counted.

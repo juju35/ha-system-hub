@@ -167,7 +167,7 @@ Start with the gateway relationships already available in House and the measurem
 - [x] **Recorder maintenance (4.42.0).** Database → Statistics: the space of each statistic, the heaviest first, with Home Assistant's check; a unit changed fixed by a four-step assistant (range, preview, export required, apply through the recorder), Energy and imported statistics protected.
 - [x] **Temporary diagnostics (4.27.0).** Logs → Debug sessions: one integration's loggers (its package and the libraries its manifest names) in DEBUG for 5 minutes to 2 hours, every level put back as found when the time is up, on Stop or on unload; a downloadable report with addresses, e-mails, tokens and the integration's configuration values redacted.
 - [x] **Temporary diagnostics, more sources (4.43.0).** Logs → Debug sessions: an ESPHome device's own logs and an MQTT topic as sources (same duration, report and redaction); retained MQTT messages previewed, then cleared, only among those previewed.
-- [ ] **Access review.** Combine session activity, reauthentication requests, new devices, exposed entities and voice or cloud access in an administrator-only audit. Show the effect of revoking access before confirmation.
+- [x] **Access review (4.44.0).** Security → Accounts: new public addresses per account, entities exposed to Assist and the cloud (sensitive ones named), new mobile apps, re-authentications asked; a revocation shows what it stops before asking.
 - [ ] **Assist health.** Check pipeline dependencies, preferred engines, recent failures and sentence matching without invoking device actions.
 
 ### Priority 3 · Maintenance workflows

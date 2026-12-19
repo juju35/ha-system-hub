@@ -2486,7 +2486,7 @@ test('security tab: refused logins, accounts, tokens (Revoke), exposure, add-ons
   await click('sc_allow', { slug: 'ssh', allow: 'true' });
   await click('sc_scan');
   assert.deepEqual(
-    calls.filter((c) => !c.startsWith('system_hub/state') && c !== 'system_hub/security'),
+    calls.filter((c) => !c.startsWith('system_hub/state') && c !== 'system_hub/security' && c !== 'system_hub/access_review'),
     ['system_hub/security_revoke t1', 'system_hub/security_ignore 192.168.1.37', 'system_hub/security_allow_addon', 'system_hub/security force'],
   );
   // Acknowledge on the banned address: no more a problem, listed with Acknowledged and the way back, not ignored
