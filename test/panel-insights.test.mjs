@@ -1055,4 +1055,119 @@ test('configuration, voice assistants: a missing engine, failed runs, a sentence
   assert.match(html, /HassTurnOn · name kitchen/);
   assert.match(html, /light\.kitchen/);
   assert.ok(!sent.some((m) => m.type === 'conversation/process'));
+test('cleanup, without observed use: verdicts on complete sources, a filter per reason, where we looked, marked as checked', async () => {
+  const calls = [];
+  const p = panel({ modules: ['orphans'], tabs: ['orphans'], orphans: { broken: 0, leftovers: 0 } }, 'orphans', calls);
+  p._render = () => {};
+  p._rfView = 'usage';
+  const item = (id, name, kind, verdict, reasons = [], extra = {}) => ({ id, name, kind, verdict, reasons, path: `/edit/${id}`, marked: false, signature: 's', ...extra });
+  const data = {
+    items: [
+      item('input_boolean.holidays', 'Holidays', 'helper', 'unused'),
+      item('sensor.pump_power', 'Pump power', 'helper', 'review', [{ code: 'dynamic', detail: 'Template power' }]),
+      item('script.watering', 'Watering', 'script', 'review', [{ code: 'yaml', detail: 'packages/garden.yaml' }]),
+      item('input_number.meter', 'Meter', 'helper', 'indirect', [{ code: 'integration', detail: 'Utility meter' }]),
+    ],
+    totals: { unused: 1, review: 2, indirect: 1 },
+    counts: { automation: 40, script: 2, dashboard: 7, yaml: 12 },
+    incomplete: [],
+    checked: Date.now() / 1000,
+  };
+  p._in = { uu: { data, at: Date.now() } };
+  let html = p._content();
+  assert.match(html, /data-action="rf_view" data-view="usage"[^>]*aria-pressed="true"[^>]*>Without observed use/);
+  assert.match(html, /<b>1<\/b><\/div><div class="s">unused \(sources complete\)/);
+  assert.match(html, /<b>2<\/b><\/div><div class="s">to check/);
+  assert.match(html, /Holidays[\s\S]*?>Unused</);
+  assert.match(html, /Pump power[\s\S]*?Template[\s\S]*?>To check</);
+  // A filter per reason present
+  assert.match(html, /data-reason="dynamic"/);
+  assert.doesNotMatch(html, /data-reason="recent"/);
+  await p._uuClick({ dataset: { reason: 'yaml' } }, 'uu_reason');
+  html = p._content();
+  assert.match(html, /Watering/);
+  assert.doesNotMatch(html, /Holidays/);
+  await p._uuClick({ dataset: { reason: '' } }, 'uu_reason');
+  // Where we looked
+  await p._uuClick({ dataset: { id: 'sensor.pump_power' } }, 'uu_open');
+  html = p._content();
+  assert.match(html, /Where we looked/);
+  assert.match(html, /42 read, none uses it/);
+  assert.match(html, /a template builds or names it: Template power/);
+  assert.match(html, /12 read, none names it/);
+  assert.match(html, /href="\/edit\/sensor.pump_power"/);
+  assert.match(html, /data-action="uu_mark" data-id="sensor.pump_power" data-checked="1"/);
+  // Marked as checked: the answer is the new list
+  p._hass.callWS = async (msg) => {
+    calls.push(plain(msg));
+    return { ...data, items: [{ ...data.items[1], verdict: 'unused', marked: true }], totals: { unused: 1, review: 0, indirect: 0 } };
+  };
+  await p._uuClick({ dataset: { id: 'sensor.pump_power', checked: '1' } }, 'uu_mark');
+  assert.deepEqual(calls.at(-1), { type: 'system_hub/usage_mark', entity_id: 'sensor.pump_power', checked: true });
+  html = p._content();
+  assert.match(html, />checked</);
+  assert.match(html, /data-checked="0"/);
+  // A source not read in full: said, nothing called unused
+  p._in.uu.data = { ...data, incomplete: ['dashboard'] };
+  assert.match(p._content(), /Not read in full: dashboards/);
+});
+
+test('cleanup, inventory: usages first, evidence per item, a removal confirmed then checked again', async () => {
+  const calls = [];
+  const p = panel({ modules: ['orphans'], tabs: ['orphans'], orphans: { broken: 0, leftovers: 0 } }, 'orphans', calls);
+  p._render = () => {};
+  p._rfView = 'inventory';
+  const item = (kind, id, name, verdict, detail = {}, refs = []) => ({ kind, id, name, verdict, detail, refs });
+  const data = {
+    items: [
+      item('floor', 'attic', 'Attic', 'unused'),
+      item('label', 'test', 'Test', 'unused'),
+      item('blueprint', 'automation/homeassistant/motion_light.yaml', 'motion light', 'unused', { domain: 'automation', path: 'homeassistant/motion_light.yaml' }),
+      item('area', 'cellar', 'Cellar', 'review', {}, ['.storage/lovelace']),
+      item('customize', 'sensor.old_temp', 'sensor.old_temp', 'obsolete', {}, ['customize.yaml']),
+      item('integration', 'e1', 'Music', 'review', { domain: 'spotify', actions: true }),
+      item('sensors', 'office', 'Office', 'info', { missing: ['temperature', 'motion'], devices: 3 }),
+    ],
+    usages: { label: [{ name: 'Test', uses: 0 }, { name: 'Winter', uses: 3 }], blueprint: [{ name: 'homeassistant/motion_light.yaml', uses: 0 }], integration: [{ name: 'Music', uses: 0 }, { name: 'Weather', uses: 22 }] },
+    totals: { unused: 3, review: 2, obsolete: 1, info: 1 },
+    incomplete: [],
+    counts: { yaml: 12, dashboard: 3 },
+    checked: Date.now() / 1000,
+  };
+  p._in = { iv: { data, at: Date.now() } };
+  let html = p._content();
+  assert.match(html, /data-view="inventory"[^>]*aria-pressed="true"[^>]*>Inventory/);
+  assert.match(html, /Usages[\s\S]*?Labels[\s\S]*?Test 0 · Winter 3[\s\S]*?1 empty/);
+  assert.match(html, /Floor · Attic[\s\S]*?Looked for in 12 YAML files and 3 dashboards · no reference/);
+  assert.match(html, /Area · Cellar[\s\S]*?Named in \.storage\/lovelace/);
+  assert.match(html, /Its entity no longer exists · in customize\.yaml/);
+  assert.match(html, /it offers actions, which may be in use[\s\S]*?\/config\/integrations\/integration\/spotify/);
+  assert.match(html, /3 devices, no sensor for: temperature, motion/);
+  assert.doesNotMatch(html, /data-action="iv_ask" data-key="area:cellar"/);
+  await p._ivClick({ dataset: { kind: 'label' } }, 'iv_kind');
+  html = p._content();
+  assert.doesNotMatch(html, /Floor · Attic/);
+  await p._ivClick({ dataset: { kind: 'label' } }, 'iv_kind');
+  await p._ivClick({ dataset: { key: 'floor:attic' } }, 'iv_ask');
+  assert.match(p._content(), /Remove the floor “Attic”\? It holds no area and nothing names it/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'blueprint/delete') return null;
+    return { ...data, items: data.items.slice(1) };
+  };
+  await p._ivClick({ dataset: { key: 'floor:attic' } }, 'iv_remove');
+  assert.deepEqual(sent[0], { type: 'system_hub/inventory_remove', kind: 'floor', item_id: 'attic' });
+  assert.match(p._content(), /“Attic” removed/);
+  await p._ivClick({ dataset: { key: 'blueprint:automation/homeassistant/motion_light.yaml' } }, 'iv_remove');
+  assert.deepEqual(sent.slice(1), [
+    { type: 'blueprint/delete', domain: 'automation', path: 'homeassistant/motion_light.yaml' },
+    { type: 'system_hub/inventory', force: true },
+  ]);
+  p._hass.callWS = async () => {
+    throw { code: 'in_use', message: 'in_use' };
+  };
+  p._in.iv.data = data;
+  await p._ivClick({ dataset: { key: 'label:test' } }, 'iv_remove');
+  assert.match(p._content(), /“Test” is in use now: nothing was removed/);
 });

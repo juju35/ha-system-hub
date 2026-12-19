@@ -24,6 +24,20 @@
 
 ### Features
 - **Database → Energy**: the quality of what the Energy dashboard reads. Each source with what Home Assistant's check says, its jumps, gaps and meter resets of the last 30 days; the standing load (the lowest night use) and the share of each room. A source opened: what correcting a jump would do (adjusted in Developer tools → Statistics), its hours as a CSV, and the preview of replacing it with another statistic. Read only.
+## 4.48.0 - 2026-12-19
+
+### Features
+- **Cleanup**: the floors, areas, labels and blueprints nothing uses are reviewed in **Inventory** alone, with their evidence; **Leftovers** keeps the dashboard resources, the files of `www/` and the custom integrations. A label the Batteries module watches counts as used, and a blueprint whose users cannot be read stays to check.
+
+## 4.47.0 - 2026-12-19
+
+### Features
+- **Cleanup → Inventory**: empty floors and areas, labels on nothing, blueprints no automation or script uses, customizations of an entity gone, integrations without a device or an entity and areas without sensor — each with where its id was looked for (the YAML files and the stored dashboards). **Usages** on top: the labels, blueprints and integrations with how much each is used, the empty ones first. **Remove…** only for a floor, an area, a label or a blueprint nothing names, confirmed, checked again before removing.
+
+## 4.40.0 - 2026-12-19
+
+### Features
+- **Cleanup → Without observed use**: the helpers, scripts, scenes and groups nothing is seen to use. *Unused* only when every source was read in full; *To check* when a template names it, an automation targets its area, a YAML file names it, a source could not be read in full or it is less than a week old; *Used indirectly* when only Energy or an integration's settings name it. A filter per reason, **Where we looked** per item, **Mark as checked** until its reasons change. Read only.
 
 ## 4.37.0 - 2026-12-19
 

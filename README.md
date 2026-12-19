@@ -1017,11 +1017,33 @@ A finding seen for the first time in the last day is marked **new**, one that ca
 |---|---|---|
 | Dashboard resource | its file is gone (`/local/…` under `www/`, `/hacsfiles/…` under `www/community/`), or different URLs load the same local file and resource type | **Remove the resource** (storage mode). Repairs also offers to remove a duplicate after confirming the pair. The first Marketplace URL takes precedence |
 | File of `www/` | no dashboard, resource, theme, automation, script, YAML file, file of `.storage` (a person's picture, a helper made in the UI) nor other text file of `www/` (a page loading its script) names it; a link is removed, never what it points at; an unreferenced card folder counts as one. Incomplete resource or file inventories suspend file cleanup | ticked, **Delete the selection** |
-| Blueprint | no automation or script uses it | **Remove** |
 | Custom integration | installed but nothing sets it up, or refused by Home Assistant (a manifest without a version) | **Ignore** only |
-| Label, area, floor | no entity, device, area or automation carries the label; no device nor entity in the area; no area on the floor | **Remove** |
 
-Every removal asks first and checks the item again; files are only ever deleted under `www/` and `blueprints/`. **Ignore** leaves an item out (`ignored_leftovers` in the Cleanup settings). Read when the view is shown (5000 files of `www/` at most), kept 5 minutes; the count shows on the Status tab as something to know.
+Floors, areas, labels and blueprints nothing uses are reviewed in **Inventory**, with their evidence. Every removal asks first and checks the item again; files are only ever deleted under `www/`. **Ignore** leaves an item out (`ignored_leftovers` in the Cleanup settings). Read when the view is shown (5000 files of `www/` at most), kept 5 minutes; the count shows on the Status tab as something to know.
+
+**Without observed use**: the fourth view lists the helpers, scripts, scenes and groups nothing is seen to use, read from the same sources as Dependencies (automations and scripts loaded, scenes, groups, helper sources, UI and YAML dashboards), plus the YAML files of the configuration and the settings of Energy and of the integrations. An item with a direct consumer is left out; the others get a verdict:
+
+| Verdict | When |
+|---|---|
+| Unused | every source was read in full and nothing hints at a use |
+| To check | a template names it (*Template*), an automation or a script targets its area (*Area target*), a YAML file names it (*YAML*, a package not loaded or a customization), a source could not be read in full (*Incomplete inventory*: a dashboard in error, actions not readable, the YAML scan limit) or it was created less than 7 days ago (*Recent*) |
+| Used indirectly | only the Energy settings or the settings of an integration name it |
+
+Filter by reason; open a row for **Where we looked**: each source, complete or not, and what it says of this item, with **Open** (its editor) and, for an item to check, **Mark as checked**: it counts as unused until its reasons change (kept in `.storage/system_hub.usage_checked`). Read only: nothing is removed from this view. Read when the view is shown, kept 5 minutes.
+
+**Inventory**: the fifth view reviews what the house's own inventory keeps for nothing, each item with where its id was looked for — the targets of the loaded automations and scripts (Home Assistant's own reading), every YAML file of the configuration and the dashboards stored by Home Assistant. On top, **Usages**: the labels, blueprints and integrations with how many entities, devices, areas, automations or scripts use each, the empty ones first (a row filters the list).
+
+| Item | Listed when | Verdict and action |
+|---|---|---|
+| Floor | it holds no area | *Unused* when nothing names it: **Remove…** |
+| Area | it holds no device and no entity | *Unused* when nothing names it: **Remove…** |
+| Label | it is on no entity, device or area | *Unused* when nothing names it: **Remove…** |
+| Blueprint | no automation or script uses it (Home Assistant's own count) | *Unused* when no YAML file names its path either: **Remove…**, through Home Assistant's own command, which refuses one in use |
+| Customization | `customize:` names an entity that no longer exists | *Obsolete*, with the file that holds it: fix it there |
+| Integration | it has no device and no entity | *To check* (it may offer actions alone): a link to its page |
+| Area without sensor | it holds devices but no temperature, humidity or motion sensor | information only |
+
+*Unused* only when the automations, the YAML files and the dashboards were all read in full; a target or a name found in one of them makes the item *To check*, with where. **Remove…** says what goes and asks first; the removal scans again and refuses an item no longer unused. Nothing else is changed from this view. Read when the view is shown, kept 5 minutes.
 
 | View | Light | Dark |
 |---|---|---|

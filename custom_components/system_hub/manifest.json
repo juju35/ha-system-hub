@@ -1,41 +1,41 @@
 {
-  "domain": "system_hub",
-  "name": "System Hub",
-  "after_dependencies": [
-    "assist_pipeline",
-    "automation",
-    "bluetooth",
-    "energy",
-    "hassio",
-    "mqtt",
-    "recorder",
-    "script",
-    "systemmonitor",
-    "trace",
-    "zwave_js"
-  ],
-  "categories": [
-    "computers_network.monitoring"
-  ],
-  "codeowners": [
-    "@juju35"
-  ],
-  "config_flow": true,
-  "dependencies": [
-    "frontend",
-    "http",
-    "lovelace",
-    "panel_custom",
-    "persistent_notification",
-    "websocket_api"
-  ],
-  "documentation": "https://github.com/juju35/ha-system-hub",
-  "integration_type": "service",
-  "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/juju35/ha-system-hub/issues",
-  "requirements": [
-    "ruamel.yaml==0.19.1"
-  ],
-  "single_config_entry": true,
-  "version": "4.45.0"
+ "domain": "system_hub",
+ "name": "System Hub",
+ "after_dependencies": [
+  "assist_pipeline",
+  "automation",
+  "bluetooth",
+  "energy",
+  "hassio",
+  "mqtt",
+  "recorder",
+  "script",
+  "systemmonitor",
+  "trace",
+  "zwave_js"
+ ],
+ "categories": [
+  "computers_network.monitoring"
+ ],
+ "codeowners": [
+  "@juju35"
+ ],
+ "config_flow": true,
+ "dependencies": [
+  "frontend",
+  "http",
+  "lovelace",
+  "panel_custom",
+  "persistent_notification",
+  "websocket_api"
+ ],
+ "documentation": "https://github.com/juju35/ha-system-hub",
+ "integration_type": "service",
+ "iot_class": "local_polling",
+ "issue_tracker": "https://github.com/juju35/ha-system-hub/issues",
+ "requirements": [
+  "ruamel.yaml==0.19.1"
+ ],
+ "single_config_entry": true,
+ "version": "4.45.0"
 }
