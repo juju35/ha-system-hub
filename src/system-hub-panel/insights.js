@@ -538,7 +538,8 @@ export var SH_INSIGHTS_METHODS = {
         : this._inRow('mdi:check-circle-outline', '', shEsc(this._t('au_audit_none')))
       : this._inRow('', '', this._spinner(this._t('loading')));
     var auditCard = this._scList('mdi:code-braces', this._t('au_audit_title'), audit ? String(audit.reduce((n, i) => n + i.findings.length, 0)) : '', auditRows);
-    return `${whyCard}${dryCard}${auditCard}`;
+    // The tools (why, dry run) for the column beside the lists, the code audit under them
+    return [`${whyCard}${dryCard}`, auditCard];
   },
 
   // ── Configuration (Reliability group) ──
