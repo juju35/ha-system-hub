@@ -3489,7 +3489,6 @@
         "su_slower_short": "trager: {names}",
         "su_unknown": "Duur onbekend",
         "fc_title": "Schijfprognose",
-        "fc_disks": "Schijven",
         "fc_full": "Vol over ongeveer {n} dagen ({date})",
         "fc_full_short": "Schijf vol over ongeveer {n} dagen",
         "fc_stable": "Groeit niet",

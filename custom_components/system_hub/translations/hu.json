@@ -3489,7 +3489,6 @@
         "su_slower_short": "lassabbak: {names}",
         "su_unknown": "Ismeretlen időtartam",
         "fc_title": "Lemez előrejelzés",
-        "fc_disks": "Lemezek",
         "fc_full": "Kb. {n} nap múlva megtelik ({date})",
         "fc_full_short": "A lemez kb. {n} nap múlva megtelik",
         "fc_stable": "Nem növekszik",

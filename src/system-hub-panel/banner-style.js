@@ -73,13 +73,14 @@ export var SH_BANNER_STYLE = `
        uppercase list titles */
     :host { --sh-sec: color-mix(in srgb, var(--primary-text-color) 6%, var(--card-background-color, #fff)); }
     .shtop .shbody { padding:12px 16px 16px; display:flex; flex-direction:column; gap:12px; }
+    /* The tab's buttons to the right of its card, as the mockups */
+    .shtop .shbody > .actions { justify-content:flex-end; }
     .tiles { gap:8px; }
     .tile { background:var(--sh-sec); box-shadow:none; border:1px solid transparent; border-radius: 10px; min-height:56px; box-sizing:border-box;
             padding:8px 10px 8px 8px; gap:10px; }
     .tile { padding:10px 12px; }
     .tile .avatar { display:none; }
     .tile:is(.warn, .bad, .info) { background:color-mix(in srgb, var(--tone) 13%, var(--sh-sec)); }
-    .tile .who .n { font-size:17px; line-height:26px; }
     .tile .who .n b { font-weight:500; }
     .tile:is(.warn, .bad, .info) .who .n b { color:var(--tone-text); }
     .tile .who .s { font-size:12px; }
@@ -281,7 +282,11 @@ export var SH_BANNER_STYLE = `
     .stline .stval { font-size:12px; line-height:1.3; color:var(--tone-text, var(--primary-text-color)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .stline.good .stval { color:var(--secondary-text-color); }
     .stline .stdet { font-size:12px; line-height:1.3; color:var(--secondary-text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    @media (max-width: 1000px) { .stcols { grid-template-columns:minmax(0, 1fr); } }
+    .shsplit { display:grid; grid-template-columns:minmax(0, 1fr) 340px; gap:16px; align-items:start; }
+    .shsmain, .shsside { display:flex; flex-direction:column; gap:16px; min-width:0; }
+    .shsside .list .item { flex-wrap:wrap; row-gap:6px; }
+    .shsside .list .item > .who { flex:1 1 60%; }
+    @media (max-width: 1000px) { .stcols, .shsplit { grid-template-columns:minmax(0, 1fr); } }
     @media (max-width: 600px) { .stscore { gap:14px; padding:14px; } .string { width:84px; height:84px; } .ststitle { font-size:17px; } }
     .shdots { display:inline-flex; gap:4px; margin-left:10px; vertical-align:middle; }
     .shdot { width:7px; height:7px; border-radius:50%; background:var(--tone); }
@@ -302,7 +307,7 @@ export var SH_BANNER_STYLE = `
     .list .item { min-height:48px; }
     .list .item .who .n { font-size:13.5px; font-weight:500; }
     .list .item .who .s { font-size:12px; }
-    .tile .who .n { font-size:13.5px; }
+    .tile .who .n { font-size:20px; font-weight:500; line-height:26px; }
     .tile .who .n b { font-size:20px; }
     .tile .who .s { font-size:12px; }
     .pill { display:inline-flex; align-items:center; gap:4px; padding:1px 8px; line-height:16px; }

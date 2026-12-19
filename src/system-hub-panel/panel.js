@@ -1057,7 +1057,7 @@ export class SystemHubPanel extends HTMLElement {
       var body = document.createElement('ha-card');
       body.className = 'shbody';
       var next = top.nextElementSibling;
-      while (next && next.tagName !== 'HA-CARD' && next.tagName !== 'H2' && next.tagName !== 'SECTION' && !next.matches('.stcols, .stgroups, .mkgrid, .pair, .sctwo')) {
+      while (next && next.tagName !== 'HA-CARD' && next.tagName !== 'H2' && next.tagName !== 'SECTION' && !next.matches('.shsplit, .stcols, .stgroups, .mkgrid, .pair, .sctwo')) {
         var after = next.nextElementSibling;
         body.append(next);
         next = after;
@@ -1485,8 +1485,17 @@ export class SystemHubPanel extends HTMLElement {
     // With the Containers tab, the processes are listed there, next to the containers
     var procList = this._tabs().includes('containers') ? '' : this._processList();
     var lists = [diskList, procList].filter(Boolean);
-    return `${this._haControls()}${rings ? `<div class="rings">${rings}</div>` : ''}${tiles.length ? `<div class="tiles">${tiles.join('')}</div>` : ''}
-      ${charts.join('')}${pair.length ? `<div class="pair">${pair.join('')}</div>` : ''}${lists.length ? `<div class="pair">${lists.join('')}</div>` : ''}${this._forecast()}`;
+    // As the mockup: the rings and tiles with the buttons under them in the tab's card; then the charts and the disks,
+    // the forecast in the column beside them
+    var main = `${charts.join('')}${pair.length ? `<div class="pair">${pair.join('')}</div>` : ''}${lists.join('')}`;
+    return `${rings ? `<div class="rings">${rings}</div>` : ''}${tiles.length ? `<div class="tiles">${tiles.join('')}</div>` : ''}${this._haControls()}
+      ${this._split(main, this._forecast())}`;
+  }
+
+  // Two columns, as the mockups: the tab's main cards, and a narrower column of what goes beside them (a forecast, a
+  // module's settings, a timeline); one column on a narrow screen, the main cards alone when the column is empty
+  _split(main, side) {
+    return side ? `<div class="shsplit"><div class="shsmain">${main}</div><aside class="shsside">${side}</aside></div>` : main;
   }
 
   // The shortcuts chosen in Settings → Display (#133, #144), before the buttons below: a round icon each, shown only
@@ -1788,9 +1797,11 @@ export class SystemHubPanel extends HTMLElement {
     return `<div class="tiles">${tiles.join('')}</div>
       <div class="actions">${this._button('containers_refresh', 'mdi:refresh', this._serviceName('containers_refresh'))}${this._message('containers_refresh')}
       ${data.error ? `<span class="msg bad">${shEsc(data.error)}</span>` : ''}${this._configure()}</div>
-      <ha-card class="list"><div class="lhead"><ha-icon icon="mdi:docker"></ha-icon><span class="lname">${shEsc(this._t('containers'))}</span><span class="muted">${running}/${list.length}</span></div>
-      ${rows || `<div class="empty"><ha-icon icon="mdi:docker"></ha-icon>${shEsc(this._t('no_containers'))}</div>`}</ha-card>
-      ${this._processList()}`;
+      ${this._split(
+        `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:docker"></ha-icon><span class="lname">${shEsc(this._t('containers'))}</span><span class="muted">${running}/${list.length}</span></div>
+      ${rows || `<div class="empty"><ha-icon icon="mdi:docker"></ha-icon>${shEsc(this._t('no_containers'))}</div>`}</ha-card>`,
+        this._processList(),
+      )}`;
   }
 
   // Watchdog: the unavailable integrations and the recent reloads
@@ -3132,13 +3143,14 @@ export class SystemHubPanel extends HTMLElement {
         <div class="s">${shEsc(this._t('db_exclude'))}</div>
         <div class="dbyaml"><pre class="lgpre">${shEsc(this._dbYaml(chosen))}</pre>${this._button('db_copy', 'mdi:content-copy', this._t('db_copy'), { quiet: true })}</div></div>`
       : `<div class="item"><div class="who"><div class="s">${shEsc(this._t(top.length ? 'db_pick_hint' : 'db_none'))}</div></div></div>`;
-    return `<div class="tiles">${tiles.join('')}</div>${actions}
-      <ha-card class="list"><div class="lhead"><ha-icon icon="mdi:chart-bar"></ha-icon><span class="lname">${shEsc(this._t('db_top'))}</span>
+    // As the mockup: the devices, the advised configuration and the tables; the orphaned statistics and the state
+    // storms in the column beside them
+    var main = `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:chart-bar"></ha-icon><span class="lname">${shEsc(this._t('db_top'))}</span>
         <span class="muted">${shEsc(this._t('db_counted', { when: this._rel(new Date(data.counted_at * 1000).toISOString()) }))}</span></div>${rows}${picked}</ha-card>
-      ${this._stSection()}
-      ${this._osCard()}
       ${this._dbAdvice()}
       ${this._dbTables(data)}`;
+    return `<div class="tiles">${tiles.join('')}</div>${actions}
+      ${this._split(main, `${this._osCard()}${this._stSection()}`.trim())}`;
   }
 
   // The tables: their rows and their size, the biggest first, each bar its share of the size (of the rows when the

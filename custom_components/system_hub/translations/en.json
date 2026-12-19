@@ -3489,7 +3489,6 @@
         "su_slower_short": "slower: {names}",
         "su_unknown": "Duration unknown",
         "fc_title": "Disk forecast",
-        "fc_disks": "Disks",
         "fc_full": "Full in about {n} days ({date})",
         "fc_full_short": "Disk full in about {n} days",
         "fc_stable": "Not growing",

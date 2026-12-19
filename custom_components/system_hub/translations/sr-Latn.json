@@ -3489,7 +3489,6 @@
         "su_slower_short": "sporije: {names}",
         "su_unknown": "Trajanje nepoznato",
         "fc_title": "Prognoza diska",
-        "fc_disks": "Diskovi",
         "fc_full": "Pun za oko {n} dana ({date})",
         "fc_full_short": "Disk će biti pun za oko {n} dana",
         "fc_stable": "Ne raste",

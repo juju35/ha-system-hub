@@ -2840,6 +2840,12 @@ test('header: each tab opens on its illustrated banner, its status as the pill, 
   assert.equal(panel(null)._top(), '');
 });
 
+test('two columns: the main cards, and beside them the column when it has something', () => {
+  const p = panel({ loaded: true, modules: [], tabs: [] });
+  assert.equal(p._split('<ha-card>A</ha-card>', ''), '<ha-card>A</ha-card>');
+  assert.equal(p._split('<ha-card>A</ha-card>', '<ha-card>B</ha-card>'), '<div class="shsplit"><div class="shsmain"><ha-card>A</ha-card></div><aside class="shsside"><ha-card>B</ha-card></aside></div>');
+});
+
 test('the tab banner goes up as the top bar, the menu button in it, and the emptied header card goes', () => {
   const node = (cls, kids = []) => {
     const n = {

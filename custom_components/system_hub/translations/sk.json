@@ -3489,7 +3489,6 @@
         "su_slower_short": "pomalšie: {names}",
         "su_unknown": "Neznáme trvanie",
         "fc_title": "Predpoveď disku",
-        "fc_disks": "Disky",
         "fc_full": "Plný približne o {n} dní ({date})",
         "fc_full_short": "Disk plný približne o {n} dní",
         "fc_stable": "Nerastie",

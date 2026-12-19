@@ -3489,7 +3489,6 @@
         "su_slower_short": "lēnākas: {names}",
         "su_unknown": "Ilgums nezināms",
         "fc_title": "Diska prognoze",
-        "fc_disks": "Diski",
         "fc_full": "Pilns pēc aptuveni {n} dienām ({date})",
         "fc_full_short": "Disks būs pilns pēc aptuveni {n} dienām",
         "fc_stable": "Neaug",

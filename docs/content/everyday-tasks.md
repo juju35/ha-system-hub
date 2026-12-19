@@ -171,7 +171,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 ## Know before the disk is full
 
-1. Open **System → Resources** and scroll to **Disk forecast**: the day the disk would be full at the pace of the last 30 days, and what grows the most.
+1. Open **System → Resources** and look at **Disk forecast**, beside the charts: the day the disk would be full at the pace of the last 30 days, and what grows the most.
 2. The local backups usually lead: keep fewer, or move them to a network storage. A growing database: see the next task.
 
 > [!EXAMPLE]

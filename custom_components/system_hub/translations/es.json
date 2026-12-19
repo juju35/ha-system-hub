@@ -3489,7 +3489,6 @@
         "su_slower_short": "más lentas: {names}",
         "su_unknown": "Duración desconocida",
         "fc_title": "Previsión del disco",
-        "fc_disks": "Discos",
         "fc_full": "Lleno en unos {n} días ({date})",
         "fc_full_short": "Disco lleno en unos {n} días",
         "fc_stable": "No crece",

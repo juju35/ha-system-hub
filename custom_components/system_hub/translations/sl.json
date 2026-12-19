@@ -3489,7 +3489,6 @@
         "su_slower_short": "počasnejše: {names}",
         "su_unknown": "Trajanje neznano",
         "fc_title": "Napoved diska",
-        "fc_disks": "Diski",
         "fc_full": "Poln čez približno {n} dni ({date})",
         "fc_full_short": "Disk bo poln čez približno {n} dni",
         "fc_stable": "Ne raste",
