@@ -3705,8 +3705,8 @@ def main():
                 page.close()
                 continue
             if shot.get("hero"):
-                # The Status top bar, its tabs and its header card (the score and the counts), down to a 16 px margin.
-                capture(page, out / f"{shot['file']}.png", clip=down_to(page, ".shtop", 16), animations="disabled")
+                # The Status top bar, its tabs and its score card (the ring and the counts), down to a 16 px margin.
+                capture(page, out / f"{shot['file']}.png", clip=down_to(page, ".stscore", 16), animations="disabled")
                 page.close()
                 continue
             if shot["tab"] == "database":

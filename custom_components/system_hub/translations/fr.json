@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Demande un Home Assistant plus récent",
         "eh_f_deprecated": "Obsolète",
         "eh_f_not_offered": "N'est plus proposé",
-        "eh_f_store_gone": "Dépôt du store disparu"
+        "eh_f_store_gone": "Dépôt du store disparu",
+        "st_last24": "Dernières 24 h",
+        "st_last24_hint": "ce que System Hub a fait",
+        "st_tl_none": "Rien ces dernières 24 h",
+        "st_tl_reloaded": "{name} rechargée par la Sentinelle",
+        "st_tl_reload_failed": "{name} : le rechargement par la Sentinelle a échoué",
+        "st_tl_gave_up": "{name} : abandon de la Sentinelle",
+        "st_tl_power_cycled": "{name} : sa prise éteinte puis rallumée",
+        "st_tl_power_cycle_failed": "{name} : l'extinction et le rallumage de sa prise ont échoué",
+        "st_tl_power_cycle_gave_up": "{name} : coupures de la prise abandonnées",
+        "st_tl_backup": "Sauvegarde automatique faite",
+        "st_tl_backup_failed": "Sauvegarde automatique en échec",
+        "st_tl_purge": "Purge : {what}",
+        "st_running": "En cours",
+        "st_run_debug": "Débogage de {name}"
       }
     },
     "battery_type": {

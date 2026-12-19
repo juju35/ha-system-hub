@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Vereist een nieuwere Home Assistant",
         "eh_f_deprecated": "Verouderd verklaard",
         "eh_f_not_offered": "Niet meer aangeboden",
-        "eh_f_store_gone": "Store-repository verdwenen"
+        "eh_f_store_gone": "Store-repository verdwenen",
+        "st_last24": "Laatste 24 uur",
+        "st_last24_hint": "wat System Hub deed",
+        "st_tl_none": "Niets in de laatste 24 uur",
+        "st_tl_reloaded": "{name} herladen door de Wachter",
+        "st_tl_reload_failed": "{name}: herladen door de Wachter mislukt",
+        "st_tl_gave_up": "{name}: de Wachter gaf het op",
+        "st_tl_power_cycled": "{name}: stekker uit- en weer aangezet",
+        "st_tl_power_cycle_failed": "{name}: stekker uit- en aanzetten mislukt",
+        "st_tl_power_cycle_gave_up": "{name}: stekkerherstarts opgegeven",
+        "st_tl_backup": "Automatische back-up gemaakt",
+        "st_tl_backup_failed": "Automatische back-up mislukt",
+        "st_tl_purge": "Opschonen: {what}",
+        "st_running": "Bezig",
+        "st_run_debug": "Debuglogboek van {name}"
       }
     },
     "battery_type": {

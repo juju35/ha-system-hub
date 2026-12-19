@@ -10,7 +10,7 @@ subtitle: A tour of the System Hub page in the sidebar.
 
 ## Status: start here
 
-The score starts at 100 and loses **15** per area needing action, **5** per area to watch and **1** per area with something to know. Three things cap it at **60** whatever else passes: a failed backup, a disk nearly full and passwords written in clear — a red band names them, with the score you would have without them. Under **To handle first**, every area that is not fine is listed with the points you win by fixing it (*+15 pts*), the biggest gain first, each with **View** to open its tab. Each group shows its own score in a pill beside its name (*90/100*), in the group's colour. The same count shows as a badge on the sidebar entry — green, amber or red.
+The score starts at 100 and loses **15** per area needing action, **5** per area to watch and **1** per area with something to know. Three things cap it at **60** whatever else passes: a failed backup, a disk nearly full and passwords written in clear — a red band names them, with the score you would have without them. Under **To handle first**, every area that is not fine is listed with the points you win by fixing it (*+15 pts*), the biggest gain first, each with **View** to open its tab. Beside them, **Last 24 hours** lists what System Hub did — the Sentinel's reloads, the automatic backup, the night's purge — and **In progress** what runs now, such as a debug session. Under them, each group has its card with its score (*90/100*) as a bar in the group's colour, and a line per area. The same count shows as a badge on the sidebar entry — green, amber or red.
 
 > [!EXAMPLE]
 > One area needs action and two are to watch: your score is 100 − 15 − 5 − 5 = **75**, and the sidebar badge shows 3. The area that needs action reads *+15 pts*: fix it and the score goes back up to 90.
@@ -18,7 +18,7 @@ The score starts at 100 and loses **15** per area needing action, **5** per area
 > [!EXAMPLE]
 > Your last backup failed: the score shows **60**, even if it would be 90 otherwise. The backups area reads *+30 pts* — fix the backup and the cap goes with it.
 
-![Status tab header with the score](shot:status-score|640)
+![Status tab score card](shot:status-score|640)
 
 ## Maintenance mode
 
@@ -31,7 +31,7 @@ Before works or a migration, click **Maintenance mode** on the Status tab, give 
 
 ## Five groups of tabs
 
-**System**, **Security**, **Reliability**, **Maintenance** and **Devices**, with their modules as sub-tabs. A group's tab carries a badge when one of its modules needs a look. The tab is in the address bar, so you can bookmark it.
+**System**, **Security**, **Reliability**, **Maintenance** and **Devices**, with their modules as sub-tabs, the pills under the tabs. A group's tab carries a badge when one of its modules needs a look. The tab is in the address bar, so you can bookmark it.
 
 Four tabs are always there, with nothing to turn on: **System → Host health** when the Supervisor runs, **Reliability → Outages**, **Reliability → Configuration** and **Devices → House**.
 

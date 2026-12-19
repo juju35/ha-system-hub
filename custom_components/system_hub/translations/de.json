@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Benötigt ein neueres Home Assistant",
         "eh_f_deprecated": "Veraltet erklärt",
         "eh_f_not_offered": "Nicht mehr angeboten",
-        "eh_f_store_gone": "Store-Repository verschwunden"
+        "eh_f_store_gone": "Store-Repository verschwunden",
+        "st_last24": "Letzte 24 Stunden",
+        "st_last24_hint": "was System Hub getan hat",
+        "st_tl_none": "Nichts in den letzten 24 Stunden",
+        "st_tl_reloaded": "{name} vom Wächter neu geladen",
+        "st_tl_reload_failed": "{name}: Neuladen durch den Wächter fehlgeschlagen",
+        "st_tl_gave_up": "{name}: der Wächter hat aufgegeben",
+        "st_tl_power_cycled": "{name}: Steckdose aus- und wieder eingeschaltet",
+        "st_tl_power_cycle_failed": "{name}: Aus- und Einschalten der Steckdose fehlgeschlagen",
+        "st_tl_power_cycle_gave_up": "{name}: Steckdosen-Neustarts aufgegeben",
+        "st_tl_backup": "Automatische Sicherung erstellt",
+        "st_tl_backup_failed": "Automatische Sicherung fehlgeschlagen",
+        "st_tl_purge": "Bereinigung: {what}",
+        "st_running": "Läuft",
+        "st_run_debug": "Debug-Protokoll von {name}"
       }
     },
     "battery_type": {

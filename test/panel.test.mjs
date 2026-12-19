@@ -1368,7 +1368,7 @@ test('another tab shown: what was typed, chosen, sorted or ticked in the one lef
   assert.deepEqual(p._db, { data: { top: [] } });
 });
 
-test('status tab: a score, one tile per area in the order of the tabs, each opening its tab', () => {
+test('status tab: a score, one line per area in the order of the tabs, each opening its tab', () => {
   const state = {
     loaded: true,
     modules: ['watchdog', 'batteries', 'git_sync', 'orphans', 'containers', 'marketplace'],
@@ -1391,14 +1391,17 @@ test('status tab: a score, one tile per area in the order of the tabs, each open
   const p = panel(state, 'status');
   assert.deepEqual([...p._tabs()].slice(0, 2), ['status', 'batteries']);
   const html = p._content();
-  const order = [...html.matchAll(/class="sttile \w+" data-action="st_open" data-tab="(\w+)"/g)].map((m) => m[1]);
+  const order = [...html.matchAll(/class="stline \w+" data-action="st_open" data-tab="(\w+)"/g)].map((m) => m[1]);
   // By group, in the order of their first tab, under the group's name
   assert.deepEqual(order, ['batteries', 'orphans', 'system', 'containers', 'watchdog', 'git_sync', 'marketplace']);
-  const sections = [...html.matchAll(/<section class="stgroup"><h2 class="stsec"><span class="stgdot (\w+)"><\/span><span class="stgname">([^<]+)<\/span><span class="stgscore \w+" title="[^"]*">(\d+)<small>\/100<\/small><\/span><\/h2>/g)].map((m) => `${m[2]} ${m[1]} ${m[3]}`);
-  // Each group with its worst tone and its own score, on one line
-  assert.deepEqual(sections, ['Devices warn 95', 'System bad 70', 'Reliability bad 85', 'Maintenance warn 95']);
-  // The counts as tiles, then the critical areas to handle first, each with a button to its tab
-  assert.match(html, /^<div class="tiles stkpis">/);
+  const sections = [...html.matchAll(/<ha-card class="stgroup (\w+)"><h2 class="stsec"><span class="stgname">([^<]+)<\/span><span class="stgscore \w+" title="[^"]*">(\d+)<small>\/100<\/small><\/span><\/h2>\s*<div class="stbar"><span style="width:(\d+)%"><\/span><\/div>/g)].map((m) => `${m[2]} ${m[1]} ${m[3]} ${m[4]}`);
+  // Each group in its card with its worst tone and its own score, as a number and as a bar
+  assert.deepEqual(sections, ['Devices warn 95 95', 'System bad 70 70', 'Reliability bad 85 85', 'Maintenance warn 95 95']);
+  // The score card first (the ring, the title, the counts as pills), then the areas to handle first, each with a
+  // button to its tab, and beside them what System Hub did in the last 24 hours
+  assert.match(html, /^<div class="stcols"><div class="stmain"><ha-card class="stscore"><svg class="string bad"[^>]*aria-label="45 \/ 100"/);
+  assert.match(html, /<div class="ststitle">5 points to check<\/div><div class="stpills"><span class="pill bad">3 critical<\/span><span class="pill warn">2 to watch<\/span><span class="pill good">2 OK<\/span><\/div>/);
+  assert.match(html, /<aside class="stside"><ha-card class="list stlast">[\s\S]*?Last 24 hours[\s\S]*?Nothing in the last 24 hours/);
   const prio = html.match(/<ha-card class="list stprio">[\s\S]*?<\/ha-card>/)[0];
   // Every area that is not good, the one gaining the most points first
   assert.match(prio, /To handle first · 5/);
@@ -1407,18 +1410,54 @@ test('status tab: a score, one tile per area in the order of the tabs, each open
   // The disk above its red threshold caps the score at 60: named over the list, the score without the cap beside
   assert.match(html, /<div class="stcap bad">[\s\S]*?Score capped at 60<\/b> · the disk is nearly full[\s\S]*?without it: 45/);
   // Batteries to watch, the disk above its red threshold, a given-up integration and a process stopped: needing action
-  assert.match(html, /sttile warn" data-action="st_open" data-tab="batteries"/);
-  assert.match(html, /sttile bad" data-action="st_open" data-tab="system"/);
+  assert.match(html, /stline warn" data-action="st_open" data-tab="batteries"/);
+  assert.match(html, /stline bad" data-action="st_open" data-tab="system"/);
   assert.match(html, /High: Disk/);
-  assert.match(html, /sttile bad" data-action="st_open" data-tab="containers"[\s\S]*?1 stopped/);
-  assert.match(html, /sttile warn" data-action="st_open" data-tab="marketplace"[\s\S]*?2 available/);
-  assert.match(html, /sttile good" data-action="st_open" data-tab="git_sync"/);
+  assert.match(html, /stline bad" data-action="st_open" data-tab="containers"[\s\S]*?1 stopped/);
+  assert.match(html, /stline warn" data-action="st_open" data-tab="marketplace"[\s\S]*?2 available/);
+  assert.match(html, /stline good" data-action="st_open" data-tab="git_sync"/);
   // 100 − 3 × 15 − 2 × 5
-  assert.match(html, /<b>45 \/ 100<\/b>/);
+  assert.match(html, /<text x="50" y="52" class="stnum">45<\/text>/);
   assert.match(p._banner(), /<span class="shtitle">5 points to check<\/span><span class="shpill">3 critical · 2 to watch<\/span>/);
   p._render = () => {};
   p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'st_open', tab: 'watchdog' } } : null) } });
   assert.equal(p._tab, 'watchdog');
+});
+
+test('status tab: what System Hub did in the last 24 hours, the latest first, and what runs now', () => {
+  const ago = (h) => new Date(Date.now() - h * 3600000).toISOString();
+  const state = {
+    loaded: true,
+    modules: ['watchdog', 'purge', 'logs'],
+    tabs: ['status', 'watchdog', 'purge', 'logs'],
+    watchdog: {
+      unavailable: [],
+      history: [
+        { kind: 'reloaded', at: ago(2), domain: 'met', title: 'Weather' },
+        { kind: 'gave_up', at: ago(5), domain: 'ipp', title: 'Office printer' },
+        { kind: 'power_cycled', at: ago(30), domain: 'zha', title: 'Garage hub' },
+      ],
+    },
+    purge: { last_run: ago(3), last_files: 24, last_bytes: 1845493, last_errors: 0 },
+  };
+  const p = panel(state, 'status');
+  p._render = () => {};
+  const until = new Date(Date.now() + 600000).toISOString();
+  p._in = { dbg: { at: Date.now(), data: { running: [{ domain: 'zha', ends: until, lines: 1842 }], done: [] } } };
+  // Every kind the Sentinel writes has its line
+  for (const kind of ['reloaded', 'reload_failed', 'gave_up', 'power_cycled', 'power_cycle_failed', 'power_cycle_gave_up']) assert.ok(en.selector.panel.options[`st_tl_${kind}`], kind);
+  // Older than a day is left out
+  assert.deepEqual(Array.from(p._stLast24(), ([, text, tone]) => `${tone} ${text}`), [
+    'good Weather reloaded by the Sentinel',
+    'good Purge: 24 files deleted, 1.76 MiB freed',
+    'bad Office printer: the Sentinel gave up',
+  ]);
+  const html = p._content();
+  assert.match(html, /<div class="sttlitem good"><b>[^<]+<\/b> Weather reloaded by the Sentinel<\/div>/);
+  assert.match(html, /<ha-card class="list strun">[\s\S]*?<b>Debug logging of [^<]+<\/b> · until [^·]+ · 1842 lines/);
+  // Nothing runs: no card
+  p._in.dbg.data.running = [];
+  assert.doesNotMatch(p._content(), /strun/);
 });
 
 test('status tab: a cap holds the score down, and its area gains what the cap took', () => {
@@ -2795,9 +2834,9 @@ test('header: each tab opens on its illustrated banner, its status as the pill, 
   assert.match(p._banner(), /class="shpill">Backing up Home Assistant…</);
   state.marketplace = { list: [{ entity_id: 'update.a', title: 'A' }] };
   assert.doesNotMatch(p._banner(), /sh-drive|Installing/);
-  // The header card: the banner then the sub-tabs, kept as they were; nothing before the state is read
+  // The header: the banner then the sub-tabs; nothing before the state is read
   p._tab = 'system';
-  assert.match(p._top(), /^<ha-card class="shtop"><div class="shbanner[\s\S]*<nav class="subtabs"[\s\S]*<\/ha-card>$/);
+  assert.match(p._top(), /^<div class="shtop"><div class="shbanner[\s\S]*<nav class="subtabs"[\s\S]*<\/nav><\/div>$/);
   assert.equal(panel(null)._top(), '');
 });
 

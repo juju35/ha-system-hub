@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Needs a newer Home Assistant",
         "eh_f_deprecated": "Deprecated",
         "eh_f_not_offered": "No longer offered",
-        "eh_f_store_gone": "Store repository gone"
+        "eh_f_store_gone": "Store repository gone",
+        "st_last24": "Last 24 hours",
+        "st_last24_hint": "what System Hub did",
+        "st_tl_none": "Nothing in the last 24 hours",
+        "st_tl_reloaded": "{name} reloaded by the Sentinel",
+        "st_tl_reload_failed": "{name}: the Sentinel's reload failed",
+        "st_tl_gave_up": "{name}: the Sentinel gave up",
+        "st_tl_power_cycled": "{name}: its plug switched off and on",
+        "st_tl_power_cycle_failed": "{name}: switching its plug off and on failed",
+        "st_tl_power_cycle_gave_up": "{name}: plug cycles given up",
+        "st_tl_backup": "Automatic backup done",
+        "st_tl_backup_failed": "Automatic backup failed",
+        "st_tl_purge": "Purge: {what}",
+        "st_running": "In progress",
+        "st_run_debug": "Debug logging of {name}"
       }
     },
     "battery_type": {

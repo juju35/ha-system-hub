@@ -141,19 +141,6 @@ export class SystemHubPanel extends HTMLElement {
     .act[disabled] { opacity:.5; cursor:default; }
     .act[aria-busy="true"] { opacity:.8; cursor:progress; }
     .spin { animation:sh-spin 1s linear infinite; }
-    .stgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; }
-    .sttile { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:stretch; gap:8px; text-align:left; cursor:pointer;
-              padding:16px; border-radius:var(--ha-card-border-radius, 12px); border:1px solid var(--divider-color, rgba(127,127,127,.15));
-              background:var(--card-background-color, #fff); color:var(--primary-text-color); font:inherit; }
-    .sttile:hover { border-color:color-mix(in srgb, var(--tone) 50%, transparent); }
-    .sttile:focus-visible { outline:2px solid var(--primary-color); outline-offset:2px; }
-    .stic { width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex:none; --mdc-icon-size:22px;
-            color:var(--tone); background:color-mix(in srgb, var(--tone) 16%, transparent); }
-    .stname { flex:1; font-size:14px; font-weight:500; }
-    .stdot { width:9px; height:9px; border-radius:50%; background:var(--tone); box-shadow:0 0 8px var(--tone); }
-    .stval { position:relative; font-size:19px; font-weight:500; }
-    .stdet { position:relative; font-size:12px; color:var(--secondary-text-color); line-height:1.4;
-             display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
     .cfg { gap:0; }
     .cfg h2 { margin-bottom:4px; }
     .cfgrow { padding:6px 0; border-top:1px solid var(--divider-color, rgba(127,127,127,.15)); }
@@ -1067,10 +1054,10 @@ export class SystemHubPanel extends HTMLElement {
     // As the mockups: what opens the tab (its tiles, actions, rings) sits in the header card, under the banner
     var top = main.querySelector(':scope > .shtop');
     if (top) {
-      var body = document.createElement('div');
+      var body = document.createElement('ha-card');
       body.className = 'shbody';
       var next = top.nextElementSibling;
-      while (next && next.tagName !== 'HA-CARD' && next.tagName !== 'H2' && next.tagName !== 'SECTION' && !next.matches('.stgroups, .mkgrid, .pair, .sctwo')) {
+      while (next && next.tagName !== 'HA-CARD' && next.tagName !== 'H2' && next.tagName !== 'SECTION' && !next.matches('.stcols, .stgroups, .mkgrid, .pair, .sctwo')) {
         var after = next.nextElementSibling;
         body.append(next);
         next = after;
@@ -1178,11 +1165,12 @@ export class SystemHubPanel extends HTMLElement {
     if (!top.children.length) top.remove();
   }
 
-  // The tab's header card: its illustrated banner, then the sub-tabs of its group
+  // The tab's header: its illustrated banner (moved up as the top bar), the sub-tabs of its group as pills, then the
+  // card of what opens the tab
   _top() {
     var banner = this._banner();
     var subtabs = this._subtabs();
-    return banner || subtabs ? `<ha-card class="shtop">${banner}${subtabs}</ha-card>` : '';
+    return banner || subtabs ? `<div class="shtop">${banner}${subtabs}</div>` : '';
   }
 
   // The sub-tabs of the group shown, when it has more than one module turned on

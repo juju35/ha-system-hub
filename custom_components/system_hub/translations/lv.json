@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Nepieciešams jaunāks Home Assistant",
         "eh_f_deprecated": "Novecojis",
         "eh_f_not_offered": "Vairs netiek piedāvāts",
-        "eh_f_store_gone": "Veikala repozitorijs pazudis"
+        "eh_f_store_gone": "Veikala repozitorijs pazudis",
+        "st_last24": "Pēdējās 24 stundas",
+        "st_last24_hint": "ko paveica System Hub",
+        "st_tl_none": "Nekā pēdējās 24 stundās",
+        "st_tl_reloaded": "{name} pārlādēja Sargs",
+        "st_tl_reload_failed": "{name}: Sarga pārlāde neizdevās",
+        "st_tl_gave_up": "{name}: Sargs padevās",
+        "st_tl_power_cycled": "{name}: kontaktligzda izslēgta un ieslēgta",
+        "st_tl_power_cycle_failed": "{name}: kontaktligzdas izslēgšana un ieslēgšana neizdevās",
+        "st_tl_power_cycle_gave_up": "{name}: kontaktligzdas restarti pamesti",
+        "st_tl_backup": "Automātiskā rezerves kopija izveidota",
+        "st_tl_backup_failed": "Automātiskā rezerves kopija neizdevās",
+        "st_tl_purge": "Tīrīšana: {what}",
+        "st_running": "Notiek",
+        "st_run_debug": "{name} atkļūdošana"
       }
     },
     "battery_type": {

@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Потрібен новіший Home Assistant",
         "eh_f_deprecated": "Застаріле",
         "eh_f_not_offered": "Більше не пропонується",
-        "eh_f_store_gone": "Репозиторій магазину зник"
+        "eh_f_store_gone": "Репозиторій магазину зник",
+        "st_last24": "Останні 24 години",
+        "st_last24_hint": "що зробив System Hub",
+        "st_tl_none": "Нічого за останні 24 години",
+        "st_tl_reloaded": "{name} перезавантажено Вартовим",
+        "st_tl_reload_failed": "{name}: перезавантаження Вартовим не вдалося",
+        "st_tl_gave_up": "{name}: Вартовий здався",
+        "st_tl_power_cycled": "{name}: розетку вимкнено й увімкнено",
+        "st_tl_power_cycle_failed": "{name}: вимкнути й увімкнути розетку не вдалося",
+        "st_tl_power_cycle_gave_up": "{name}: перезапуски розетки припинено",
+        "st_tl_backup": "Автоматичну резервну копію створено",
+        "st_tl_backup_failed": "Автоматична резервна копія не вдалася",
+        "st_tl_purge": "Очищення: {what}",
+        "st_running": "Виконується",
+        "st_run_debug": "Налагодження {name}"
       }
     },
     "battery_type": {

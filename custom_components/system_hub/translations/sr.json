@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Захтева новији Home Assistant",
         "eh_f_deprecated": "Застарело",
         "eh_f_not_offered": "Више се не нуди",
-        "eh_f_store_gone": "Репозиторијум продавнице нестао"
+        "eh_f_store_gone": "Репозиторијум продавнице нестао",
+        "st_last24": "Последња 24 сата",
+        "st_last24_hint": "шта је System Hub урадио",
+        "st_tl_none": "Ништа у последња 24 сата",
+        "st_tl_reloaded": "{name} поново учитана од Стражара",
+        "st_tl_reload_failed": "{name}: поновно учитавање Стражара није успело",
+        "st_tl_gave_up": "{name}: Стражар је одустао",
+        "st_tl_power_cycled": "{name}: утичница искључена и укључена",
+        "st_tl_power_cycle_failed": "{name}: искључивање и укључивање утичнице није успело",
+        "st_tl_power_cycle_gave_up": "{name}: одустало се од рестарта утичнице",
+        "st_tl_backup": "Аутоматска резервна копија направљена",
+        "st_tl_backup_failed": "Аутоматска резервна копија није успела",
+        "st_tl_purge": "Чишћење: {what}",
+        "st_running": "У току",
+        "st_run_debug": "Отклањање грешака за {name}"
       }
     },
     "battery_type": {

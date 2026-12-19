@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Wymaga nowszego Home Assistant",
         "eh_f_deprecated": "Przestarzałe",
         "eh_f_not_offered": "Nie jest już oferowane",
-        "eh_f_store_gone": "Repozytorium sklepu zniknęło"
+        "eh_f_store_gone": "Repozytorium sklepu zniknęło",
+        "st_last24": "Ostatnie 24 godziny",
+        "st_last24_hint": "co zrobił System Hub",
+        "st_tl_none": "Nic w ciągu ostatnich 24 godzin",
+        "st_tl_reloaded": "{name} przeładowana przez Strażnika",
+        "st_tl_reload_failed": "{name}: przeładowanie przez Strażnika nie powiodło się",
+        "st_tl_gave_up": "{name}: Strażnik zrezygnował",
+        "st_tl_power_cycled": "{name}: gniazdko wyłączone i włączone",
+        "st_tl_power_cycle_failed": "{name}: wyłączenie i włączenie gniazdka nie powiodło się",
+        "st_tl_power_cycle_gave_up": "{name}: zrezygnowano z restartów gniazdka",
+        "st_tl_backup": "Automatyczna kopia zapasowa wykonana",
+        "st_tl_backup_failed": "Automatyczna kopia zapasowa nie powiodła się",
+        "st_tl_purge": "Czyszczenie: {what}",
+        "st_running": "W toku",
+        "st_run_debug": "Debugowanie {name}"
       }
     },
     "battery_type": {

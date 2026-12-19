@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Απαιτεί νεότερο Home Assistant",
         "eh_f_deprecated": "Καταργημένο",
         "eh_f_not_offered": "Δεν προσφέρεται πλέον",
-        "eh_f_store_gone": "Το αποθετήριο καταστήματος χάθηκε"
+        "eh_f_store_gone": "Το αποθετήριο καταστήματος χάθηκε",
+        "st_last24": "Τελευταίες 24 ώρες",
+        "st_last24_hint": "τι έκανε το System Hub",
+        "st_tl_none": "Τίποτα τις τελευταίες 24 ώρες",
+        "st_tl_reloaded": "{name}: επαναφόρτωση από τον Φρουρό",
+        "st_tl_reload_failed": "{name}: η επαναφόρτωση από τον Φρουρό απέτυχε",
+        "st_tl_gave_up": "{name}: ο Φρουρός τα παράτησε",
+        "st_tl_power_cycled": "{name}: η πρίζα έσβησε και άναψε",
+        "st_tl_power_cycle_failed": "{name}: το σβήσιμο και άναμμα της πρίζας απέτυχε",
+        "st_tl_power_cycle_gave_up": "{name}: οι επανεκκινήσεις της πρίζας εγκαταλείφθηκαν",
+        "st_tl_backup": "Αυτόματο αντίγραφο ασφαλείας έγινε",
+        "st_tl_backup_failed": "Το αυτόματο αντίγραφο ασφαλείας απέτυχε",
+        "st_tl_purge": "Εκκαθάριση: {what}",
+        "st_running": "Σε εξέλιξη",
+        "st_run_debug": "Αποσφαλμάτωση του {name}"
       }
     },
     "battery_type": {

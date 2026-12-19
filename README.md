@@ -217,11 +217,11 @@ actions:
 
 ## Panel
 
-**System Hub** in the sidebar (administrators only) gathers everything on one page: an illustrated banner at the top, then the tabs — **Status**, the five groups (**System**, **Security**, **Reliability**, **Maintenance**, **Devices**) with their modules as sub-tabs, and **Settings**. A group shows only when one of its modules is on; its tab carries a badge with how many modules need a look. The tab shown is in the address (`/system-hub/watchdog`, `/system-hub/devices`…), so a link or a reload opens it again.
+**System Hub** in the sidebar (administrators only) gathers everything on one page: an illustrated banner at the top, then the tabs — **Status**, the five groups (**System**, **Security**, **Reliability**, **Maintenance**, **Devices**) with their modules as sub-tabs (pills under the tabs), and **Settings**. A group shows only when one of its modules is on; its tab carries a badge with how many modules need a look. The tab shown is in the address (`/system-hub/watchdog`, `/system-hub/devices`…), so a link or a reload opens it again.
 
 ### Status tab
 
-The **Status** tab scores the health out of 100: 100, minus 15 per area needing action, 5 per area to watch and 1 per area with something to know. Its header shows the points to check and the score; then come the areas to handle first, each with **View**, and a tile per area, grouped like the tabs, each group with its own score.
+The **Status** tab scores the health out of 100: 100, minus 15 per area needing action, 5 per area to watch and 1 per area with something to know. Its score card shows the score as a ring, the points to check and their counts; then come the areas to handle first, each with **View**. Beside them, **Last 24 hours** lists what System Hub did (the Sentinel's reloads and plug cycles, the automatic backup, the night's purge) and **In progress** what runs now (debug sessions). Under them, one card per group, like the tabs: its score as a bar and a line per area.
 
 | Cap | The score is 60 at most while |
 |---|---|
@@ -232,8 +232,8 @@ The **Status** tab scores the health out of 100: 100, minus 15 per area needing 
 
 A capped score shows a red band naming the caps, with the score without them. **To handle first** lists every area that is not fine with its gain — the points the score wins once that area is fine, caps included (*+15 pts*) — the biggest gain first.
 
-<p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/status-score.png" alt="Status tab header, the health score and the counts" width="640"></p>
-<p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/status-score-dark.png" alt="Status tab header, the health score and the counts, dark theme" width="640"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/status-score.png" alt="Status tab score card, the health score and the counts" width="640"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/status-score-dark.png" alt="Status tab score card, the health score and the counts, dark theme" width="640"></p>
 
 The sidebar entry carries a badge with the number of points to check, in the Status tone (green when healthy, amber to watch, red for a problem), like the notifications count. It is refreshed by the panel when open, else every 5 minutes on an administrator's page.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.28.0 - 2026-12-19
+
+### Features
+- **Panel redesign, first part**: the sub-tabs are pills under the tabs, over the tab's card, each in its module's tone; the tiles are filled in their tone, the number first, without an icon.
+- **Status** as its new mockup: a score card (the score as a ring, the points to check, the counts as pills, the cap and **Maintenance mode**), **To handle first** with **View** on each area, and beside them **Last 24 hours** — what System Hub did: the Sentinel's reloads and plug cycles, the automatic backup and the night's purge — and **In progress**, the debug sessions running. Under them, one card per group: its score as a bar in its tone and a line per area, each opening its tab.
+
 ## 4.27.0 - 2026-12-19
 
 ### Features

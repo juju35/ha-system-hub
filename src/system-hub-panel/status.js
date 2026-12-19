@@ -380,53 +380,109 @@ export var SH_STATUS_METHODS = {
     ].filter(Boolean);
   },
 
-  // The Status tab, as its mockup: the counts as tiles (in the header card), the critical areas to handle first, then
-  // one compact tile per area, in four columns by group
+  // What System Hub did in the last 24 hours, the latest first: the Sentinel's reloads and plug cycles, the automatic
+  // backup and the night's purge. [time, text, tone] of each, eight at most.
+  _stLast24() {
+    var s = this._state;
+    var since = Date.now() - 86400000;
+    var recent = (iso) => {
+      var at = Date.parse(iso || '');
+      return Number.isNaN(at) || at < since ? null : at;
+    };
+    var items = [];
+    for (var h of s.watchdog?.history || []) {
+      var at = recent(h.at);
+      if (at === null) continue;
+      var bad = h.kind.endsWith('failed') || h.kind.endsWith('gave_up');
+      items.push([at, this._t(`st_tl_${h.kind}`, { name: h.title }), bad ? 'bad' : 'good']);
+    }
+    var bk = s.backups ? this._bkSummary() : null;
+    var bkOk = recent(bk?.lastOk);
+    var bkTry = recent(bk?.lastTry);
+    if (bk?.failed && bkTry !== null) items.push([bkTry, this._t('st_tl_backup_failed'), 'bad']);
+    else if (bkOk !== null) items.push([bkOk, this._t('st_tl_backup'), 'good']);
+    var pg = s.purge;
+    var pgAt = recent(pg?.last_run);
+    if (pgAt !== null) {
+      var done = this._t('pg_last_done', { n: pg.last_files ?? 0, size: shBytes(pg.last_bytes || 0) });
+      items.push([pgAt, this._t('st_tl_purge', { what: done }), pg.last_errors ? 'warn' : 'good']);
+    }
+    return items.sort((a, b) => b[0] - a[0]).slice(0, 8);
+  },
+
+  // What runs right now and will end by itself: the debug sessions of the Logs module
+  _stRunning() {
+    if (!this._tabs().includes('logs')) return [];
+    this._inLoad('dbg', { type: 'system_hub/debug_sessions' }, 15000, false, 'status');
+    var running = this._in?.dbg?.data?.running || [];
+    return running.map((r) => [this._t('st_run_debug', { name: this._integrationName(r.domain) }), [this._t('dbg_until', { time: this._dbgClock(r.ends) }), this._t('dbg_lines', { n: r.lines })].join(' · ')]);
+  },
+
+  // The score as a ring in its tone, with the number in the middle
+  _stRing(score, tone) {
+    var c = 2 * Math.PI * 42;
+    return `<svg class="string ${tone}" viewBox="0 0 100 100" role="img" aria-label="${shEsc(`${score} / 100`)}"><circle cx="50" cy="50" r="42" class="sttrack"/>
+      <circle cx="50" cy="50" r="42" class="starc" stroke-dasharray="${((c * score) / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/>
+      <text x="50" y="52" class="stnum">${score}</text><text x="50" y="68" class="stof">/ 100</text></svg>`;
+  },
+
+  // The Status tab, as its mockup: the score card (the ring, the counts, the cap, the maintenance mode) and the areas
+  // to handle first, beside them what System Hub did and what runs; under them one card per group, its score as a bar
+  // and a line per area
   _status() {
     var { areas, counts, score, raw, caps, gains, tone: ringTone } = this._stTone();
-    var word = (key) => this._t(key, { n: '' }).replace(/\s+/g, ' ').trim();
-    var kpis = [
-      this._tile('mdi:heart-pulse', `<b>${score} / 100</b>`, this._t('st_score').replace(/\s*\/\s*100\s*/, '').trim() || this._t('st_score'), ringTone),
-      this._tile('mdi:alert-circle-outline', `<b>${counts.bad}</b>`, word('st_n_bad'), counts.bad ? 'bad' : ''),
-      this._tile('mdi:alert-outline', `<b>${counts.warn}</b>`, word('st_n_warn'), counts.warn ? 'warn' : ''),
-      this._tile('mdi:layers-outline', `<b>${counts.info}</b>`, word('st_n_info'), ''),
-      this._tile('mdi:check-circle-outline', `<b>${counts.good}</b>`, word('st_n_good'), ''),
-    ];
-    var head = `<div class="tiles stkpis">${kpis.join('')}</div>`;
-    // A cap that holds the score down, named over the list, with the score it would have without it
+    var points = counts.bad + counts.warn + counts.info;
+    var pills = [
+      ['bad', 'st_n_bad', counts.bad],
+      ['warn', 'st_n_warn', counts.warn],
+      ['info', 'st_n_info', counts.info],
+      ['good', 'st_n_good', counts.good],
+    ]
+      .filter(([, , n]) => n)
+      .map(([tone, key, n]) => `<span class="pill ${tone}">${shEsc(this._t(key, { n }))}</span>`)
+      .join('');
+    // A cap that holds the score down, named under the counts, with the score it would have without it
     var capBand = caps.length
       ? `<div class="stcap bad"><ha-icon icon="mdi:lock-outline"></ha-icon><span class="grow"><b>${shEsc(this._t('st_cap', { n: SH_STATUS_CAP }))}</b> · ${shEsc(caps.map(([, label]) => label).join(' · '))}</span><span class="muted">${shEsc(this._t('st_cap_without', { n: raw }))}</span></div>`
       : '';
+    var maintenance = this._state.maintenance?.active ? '' : this._mtForm ? this._mtControl() : `<div class="actions"><span class="grow"></span>${this._mtControl()}</div>`;
+    var title = points ? this._t(points === 1 ? 'st_point' : 'st_points', { n: points }) : this._t('st_all_good');
+    var scoreCard = `<ha-card class="stscore">${this._stRing(score, ringTone)}<div class="stsbody"><div class="ststitle">${shEsc(title)}</div><div class="stpills">${pills}</div>${capBand}${maintenance}</div></ha-card>`;
     // The areas to handle first: every area that is not good, the one that gains the most points first
     var rank = { bad: 3, warn: 2, info: 1, good: 0 };
     var worst = areas.filter(([, [tone]]) => tone !== 'good').sort(([a, [ta]], [b, [tb]]) => gains[b] - gains[a] || rank[tb] - rank[ta]);
     var priority = worst.length
-      ? `<ha-card class="list stprio"><div class="lhead"><ha-icon icon="mdi:arrow-up-bold-circle-outline"></ha-icon><span class="lname">${shEsc(this._t('st_priority'))} · ${worst.length}</span><span class="muted">${shEsc(this._t('st_priority_hint'))}</span></div>
+      ? `<ha-card class="list stprio"><div class="lhead"><span class="lname">${shEsc(this._t('st_priority'))} · ${worst.length}</span><span class="grow"></span><span class="muted">${shEsc(this._t('st_priority_hint'))}</span></div>
         ${worst
           .map(
             ([tab, [tone, value, details]]) => `<div class="item ${tone}"><ha-icon icon="${SH_MODULE_ICONS[tab]}"></ha-icon>
           <div class="who"><div class="n">${shEsc(value)}</div>${details ? `<div class="s">${shEsc(details.split(' · ').slice(0, 3).join(' · '))}</div>` : ''}</div>
-          <span class="muted stwhere">${shEsc(this._tabName(tab))}</span>${gains[tab] > 0 ? `<span class="stgain" title="${shEsc(this._t('st_gain_hint'))}">${shEsc(this._t('st_gain', { n: gains[tab] }))}</span>` : ''}<button class="act quiet" data-action="st_open" data-tab="${tab}"><ha-icon icon="mdi:chevron-right"></ha-icon>${shEsc(this._t('st_view'))}</button></div>`,
+          <span class="muted stwhere">${shEsc(this._tabName(tab))}</span>${gains[tab] > 0 ? `<span class="stgain" title="${shEsc(this._t('st_gain_hint'))}">${shEsc(this._t('st_gain', { n: gains[tab] }))}</span>` : ''}<button class="act primary" data-action="st_open" data-tab="${tab}">${shEsc(this._t('st_view'))}</button></div>`,
           )
           .join('')}</ha-card>`
       : '';
-    var tile = ([tab, [tone, value, details]]) => `<button class="sttile ${tone}" data-action="st_open" data-tab="${tab}" aria-label="${shEsc(`${this._tabName(tab)}: ${value}`)}">
-        <span class="stic"><ha-icon icon="${SH_MODULE_ICONS[tab]}"></ha-icon></span><span class="sttxt"><span class="stname">${shEsc(this._tabName(tab))}</span>
-        <span class="stval">${shEsc(value)}</span>${details ? `<span class="stdet">${shEsc(details)}</span>` : ''}</span><span class="stdot"></span></button>`;
-    // The tiles by group, under the group's name with its worst tone and its count, in the order of the tabs
+    // Beside them: what System Hub did in the last 24 hours, as a timeline, and what runs now
+    var last = this._stLast24();
+    var timeline = last.length
+      ? `<div class="sttl">${last.map(([at, text, tone]) => `<div class="sttlitem ${tone}"><b>${shEsc(this._mtClock(new Date(at).toISOString()))}</b> ${shEsc(text)}</div>`).join('')}</div>`
+      : `<div class="muted">${shEsc(this._t('st_tl_none'))}</div>`;
+    var running = this._stRunning();
+    var side = `<aside class="stside"><ha-card class="list stlast"><div class="lhead"><span class="lname">${shEsc(this._t('st_last24'))}</span><span class="grow"></span><span class="muted">${shEsc(this._t('st_last24_hint'))}</span></div>${timeline}</ha-card>
+      ${running.length ? `<ha-card class="list strun"><div class="lhead"><span class="lname">${shEsc(this._t('st_running'))}</span></div>${running.map(([name, sub]) => `<div class="strunrow"><b>${shEsc(name)}</b> · ${shEsc(sub)}</div>`).join('')}</ha-card>` : ''}</aside>`;
+    // One card per group shown, in the order of the tabs: its score as a bar in its worst tone, then a line per area
+    var line = ([tab, [tone, value, details]]) => `<button class="stline ${tone}" data-action="st_open" data-tab="${tab}" aria-label="${shEsc(`${this._tabName(tab)}: ${value}`)}">
+        <span class="stldot"></span><span class="sttxt"><span class="stname">${shEsc(this._tabName(tab))}</span><span class="stval">${shEsc(value)}</span>${details ? `<span class="stdet">${shEsc(details)}</span>` : ''}</span></button>`;
     var shown = this._groups().filter((group) => areas.some(([tab]) => shGroupOf(tab) === group));
     var groups = shown
       .map((group) => {
         var mine = areas.filter(([tab]) => shGroupOf(tab) === group);
         var gtone = mine.reduce((w, [, [t]]) => (rank[t] > rank[w] ? t : w), 'good');
-        // The group's score on one line: a pill in its tone, the name shortened before it wraps
-        var score = this._stGroupScore(mine);
-        return `<section class="stgroup"><h2 class="stsec"><span class="stgdot ${gtone}"></span><span class="stgname">${shEsc(this._groupName(group))}</span><span class="stgscore ${gtone}" title="${shEsc(this._t('st_group_score', { n: score }))}">${score}<small>/100</small></span></h2><div class="stgrid">${mine.map(tile).join('')}</div></section>`;
+        var gscore = this._stGroupScore(mine);
+        return `<ha-card class="stgroup ${gtone}"><h2 class="stsec"><span class="stgname">${shEsc(this._groupName(group))}</span><span class="stgscore ${gtone}" title="${shEsc(this._t('st_group_score', { n: gscore }))}">${gscore}<small>/100</small></span></h2>
+          <div class="stbar"><span style="width:${gscore}%"></span></div>${mine.map(line).join('')}</ha-card>`;
       })
       .join('');
-    // One column per group shown, five at most (narrow screens: their own columns)
-    var maintenance = this._state.maintenance?.active ? '' : this._mtForm ? this._mtControl() : `<div class="actions"><span class="grow"></span>${this._mtControl()}</div>`;
-    return `${head}${capBand}${maintenance}${priority}<div class="stgroups" style="--stcols:${Math.min(5, Math.max(1, shown.length))}">${groups}</div>`;
+    return `<div class="stcols"><div class="stmain">${scoreCard}${priority}</div>${side}</div><div class="stgroups">${groups}</div>`;
   },
 };
 

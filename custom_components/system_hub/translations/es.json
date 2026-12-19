@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Requiere un Home Assistant más reciente",
         "eh_f_deprecated": "Obsoleto",
         "eh_f_not_offered": "Ya no se ofrece",
-        "eh_f_store_gone": "Repositorio de la tienda desaparecido"
+        "eh_f_store_gone": "Repositorio de la tienda desaparecido",
+        "st_last24": "Últimas 24 horas",
+        "st_last24_hint": "lo que ha hecho System Hub",
+        "st_tl_none": "Nada en las últimas 24 horas",
+        "st_tl_reloaded": "{name} recargada por el Centinela",
+        "st_tl_reload_failed": "{name}: la recarga del Centinela falló",
+        "st_tl_gave_up": "{name}: el Centinela se rindió",
+        "st_tl_power_cycled": "{name}: su enchufe apagado y encendido",
+        "st_tl_power_cycle_failed": "{name}: apagar y encender su enchufe falló",
+        "st_tl_power_cycle_gave_up": "{name}: reinicios del enchufe abandonados",
+        "st_tl_backup": "Copia de seguridad automática hecha",
+        "st_tl_backup_failed": "Copia de seguridad automática fallida",
+        "st_tl_purge": "Purga: {what}",
+        "st_running": "En curso",
+        "st_run_debug": "Depuración de {name}"
       }
     },
     "battery_type": {

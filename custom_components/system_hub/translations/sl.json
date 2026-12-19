@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Zahteva novejši Home Assistant",
         "eh_f_deprecated": "Opuščeno",
         "eh_f_not_offered": "Ni več na voljo",
-        "eh_f_store_gone": "Repozitorij trgovine je izginil"
+        "eh_f_store_gone": "Repozitorij trgovine je izginil",
+        "st_last24": "Zadnjih 24 ur",
+        "st_last24_hint": "kaj je naredil System Hub",
+        "st_tl_none": "Nič v zadnjih 24 urah",
+        "st_tl_reloaded": "{name} znova naložil Stražar",
+        "st_tl_reload_failed": "{name}: ponovno nalaganje Stražarja ni uspelo",
+        "st_tl_gave_up": "{name}: Stražar je odnehal",
+        "st_tl_power_cycled": "{name}: vtičnica izklopljena in vklopljena",
+        "st_tl_power_cycle_failed": "{name}: izklop in vklop vtičnice ni uspel",
+        "st_tl_power_cycle_gave_up": "{name}: ponovni zagoni vtičnice opuščeni",
+        "st_tl_backup": "Samodejna varnostna kopija narejena",
+        "st_tl_backup_failed": "Samodejna varnostna kopija ni uspela",
+        "st_tl_purge": "Čiščenje: {what}",
+        "st_running": "V teku",
+        "st_run_debug": "Razhroščevanje {name}"
       }
     },
     "battery_type": {

@@ -3,7 +3,7 @@ import { SystemHubPanel } from "./panel.js";
 import { SH_DECOR, SH_TONE_HEX, SH_WALLS, shDecor, shScene } from "./illustrated-header.js";
 
 export var SH_BANNER_STYLE = `
-    .shtop { padding:0; overflow:hidden; }
+    .shtop { display:flex; flex-direction:column; gap:12px; }
     .shbanner { position:relative; height:90px; overflow:hidden; color:#1d2733; background:var(--sh-wall); --sh-sub:#4a5a6c; container-type:inline-size; }
     .shbanner.night { color:#fff; --sh-sub:rgba(255,255,255,.78); }
     .shscene { position:absolute; right:62px; bottom:10px; height:80px; width:min(360px, 44%); }
@@ -31,13 +31,18 @@ export var SH_BANNER_STYLE = `
     .idle { --tone:#8a96a6; }
     @container (max-width:560px) { .shscene { width:40%; right:34px; } .shhead { right:calc(40% + 34px); } .shtrow { flex-wrap:wrap; row-gap:2px; } .shpill { max-width:100%; } }
     @container (max-width:340px) { .shscene { display:none; } .shhead { right:0; } }
-    .shtop .subtabs { gap:4px; padding:0 12px; border-bottom:1px solid var(--divider-color, rgba(127,127,127,.2)); overflow-x:auto; flex-wrap:nowrap; }
-    .shtop .subtab { min-height:0; padding:8px 10px; border:0; border-bottom:2px solid transparent; border-radius:6px 6px 0 0; margin-bottom:-1px;
-                     background:none; color:var(--secondary-text-color); font-size:13px; font-weight:500; white-space:nowrap; gap:6px; --mdc-icon-size:16px; }
-    .shtop .subtab:hover { color:var(--primary-text-color); border-color:transparent; }
-    .shtop .subtab.active { color:var(--primary-text-color); background:none; border-bottom-color:var(--primary-color); }
-    .shtop .subtab.active ha-icon { color:var(--primary-color); }
-    .shtop .subdot { width:6px; height:6px; }
+    /* Sub-tabs, as the mockups: pills over the tab's card, each icon in its module's tone, the one shown filled */
+    .shtop .subtabs { gap:8px; padding:0; overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
+    .shtop .subtab { --zc:var(--tone-good); min-height:34px; padding:0 14px; border:1px solid var(--divider-color, rgba(127,127,127,.25)); border-radius:17px;
+                     background:var(--card-background-color, #fff); color:var(--primary-text-color); font-size:13px; font-weight:500; white-space:nowrap; gap:6px; --mdc-icon-size:16px; }
+    .shtop .subtab:has(.subdot.warn) { --zc:var(--tone-warn); }
+    .shtop .subtab:has(.subdot.bad) { --zc:var(--tone-bad); }
+    .shtop .subtab:has(.subdot.info) { --zc:var(--info-color, #039be5); }
+    .shtop .subtab ha-icon, .shtop .subtab.active ha-icon { color:var(--zc); }
+    .shtop .subtab:hover { border-color:color-mix(in srgb, var(--primary-color) 45%, transparent); }
+    .shtop .subtab.active { color:var(--primary-text-color); border-color:color-mix(in srgb, var(--primary-color) 45%, transparent);
+                            background:color-mix(in srgb, var(--primary-color) 13%, var(--card-background-color, #fff)); }
+    .shtop .subdot { width:7px; height:7px; }
     .shscene .sh-blink { animation:sh-bl 1.2s steps(2) infinite; }
     .shscene .sh-fade { animation:sh-bl 1.6s ease-in-out infinite; }
     .shscene .sh-leaf { transform-box:fill-box; transform-origin:50% 100%; animation:sh-sway 4s ease-in-out infinite; }
@@ -71,10 +76,13 @@ export var SH_BANNER_STYLE = `
     .tiles { gap:8px; }
     .tile { background:var(--sh-sec); box-shadow:none; border:1px solid transparent; border-radius: 10px; min-height:56px; box-sizing:border-box;
             padding:8px 10px 8px 8px; gap:10px; }
-    .tile .avatar { width:40px; height:40px; --mdc-icon-size:22px; }
-    .tile:not(.warn):not(.bad):not(.info) .avatar { color:var(--primary-text-color); background:color-mix(in srgb, var(--secondary-text-color) 14%, transparent); }
-    .tile .who .n b { font-weight:400; }
+    .tile { padding:10px 12px; }
+    .tile .avatar { display:none; }
+    .tile:is(.warn, .bad, .info) { background:color-mix(in srgb, var(--tone) 13%, var(--sh-sec)); }
+    .tile .who .n { font-size:17px; line-height:26px; }
+    .tile .who .n b { font-weight:500; }
     .tile:is(.warn, .bad, .info) .who .n b { color:var(--tone-text); }
+    .tile .who .s { font-size:12px; }
     ha-card.list { padding:12px 16px 14px; display:flex; flex-direction:column; gap:6px; }
     .list .lhead { padding:0 0 4px; min-height:30px; }
     .lhead .lname { font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--secondary-text-color); }
@@ -87,10 +95,6 @@ export var SH_BANNER_STYLE = `
     .list .item.good > :is(ha-icon:first-child, input[type='checkbox'] + ha-icon) { color:var(--primary-text-color); background:color-mix(in srgb, var(--secondary-text-color) 14%, transparent); }
     .act { min-height:34px; box-sizing:border-box; padding:0 13px; border-radius:18px; }
     .lhead .act { min-height:30px; padding:0 11px; }
-    .sttile, .stic { border-radius:12px; }
-    .stic { border-radius:50%; }
-    /* Status: the counts in the header card, the areas to handle first, then a compact tile per area in four columns */
-    .stkpis { grid-template-columns:repeat(5, minmax(0, 1fr)); }
     .stprio .stwhere { flex:none; font-size:12px; }
     .rftypes { flex-wrap:wrap; margin:0 0 12px; }
     .scsess { margin-left:28px; }
@@ -232,27 +236,53 @@ export var SH_BANNER_STYLE = `
     @media (max-width: 600px) { .hsfloor, .hsout { grid-template-columns:minmax(0, 1fr); } .hsfname { flex-direction:row; justify-content:space-between; } }
     .list .item > input[type='checkbox'] { width:20px; height:20px; flex:none; accent-color:var(--primary-color); }
     .stgain { flex:none; font-size:13px; font-weight:500; padding:3px 9px; border-radius:10px; color:var(--success-color, #2e7d32); background:color-mix(in srgb, var(--success-color, #2e7d32) 14%, transparent); white-space:nowrap; }
-    .stcap { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 16px; border-radius:12px; color:var(--primary-text-color); background:color-mix(in srgb, var(--tone) 13%, var(--sh-sec)); border:1px solid color-mix(in srgb, var(--tone) 28%, transparent); }
-    .stcap > ha-icon { color:var(--tone); flex:none; }
-    .stgroups { display:grid; grid-template-columns:repeat(var(--stcols, 4), minmax(0, 1fr)); gap:16px 12px; align-items:start; }
-    .stgroup .stsec { display:flex; align-items:center; gap:8px; margin:0 4px 8px; font-size:14px; letter-spacing:0; text-transform:none; color:var(--primary-text-color); }
-    .stgroup .stsec { white-space:nowrap; min-width:0; }
+    /* Status, as its mockup: the score card and the areas to handle first, beside them what System Hub did and what
+       runs; under them one card per group, its score as a bar and a line per area */
+    .stcols { display:grid; grid-template-columns:minmax(0, 1fr) 340px; gap:16px; align-items:start; }
+    .stmain, .stside { display:flex; flex-direction:column; gap:16px; min-width:0; }
+    .stscore { display:flex; align-items:center; gap:20px; padding:16px 20px; }
+    .string { flex:none; width:112px; height:112px; }
+    .sttrack { fill:none; stroke:var(--sh-sec); stroke-width:10; }
+    .starc { fill:none; stroke:var(--tone); stroke-width:10; stroke-linecap:round; }
+    .stnum { font-size:28px; font-weight:500; text-anchor:middle; fill:var(--tone-text, var(--tone)); }
+    .stof { font-size:11px; text-anchor:middle; fill:var(--secondary-text-color); }
+    .stsbody { flex:1; min-width:0; display:flex; flex-direction:column; gap:10px; }
+    .ststitle { font-size:20px; font-weight:500; line-height:1.3; }
+    .stpills { display:flex; flex-wrap:wrap; gap:6px; }
+    .stpills .pill { font-size:12px; padding:3px 10px; background:color-mix(in srgb, var(--tone) 16%, transparent); }
+    .stsbody .actions { margin:0; }
+    .stcap { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:8px 12px; border-radius:10px; font-size:13px; color:var(--primary-text-color); background:color-mix(in srgb, var(--tone) 13%, var(--sh-sec)); border:1px solid color-mix(in srgb, var(--tone) 28%, transparent); }
+    .stcap > ha-icon { color:var(--tone); flex:none; --mdc-icon-size:18px; }
+    .stprio .act { flex:none; }
+    .sttl { position:relative; padding-left:18px; display:flex; flex-direction:column; gap:10px; font-size:13px; line-height:1.4; }
+    .sttl::before { content:""; position:absolute; left:4px; top:6px; bottom:6px; width:2px; background:var(--divider-color, rgba(127,127,127,.2)); }
+    .sttlitem { position:relative; }
+    .sttlitem::before { content:""; position:absolute; left:-18px; top:4px; width:10px; height:10px; border-radius:50%; background:var(--tone); }
+    .sttlitem b { font-weight:500; font-variant-numeric:tabular-nums; }
+    .stside .lname { white-space:nowrap; }
+    .strunrow { font-size:13px; line-height:1.5; }
+    .strunrow b { font-weight:500; }
+    .stgroups { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; align-items:start; margin-top:16px; }
+    .stgroup { padding:12px 14px; display:flex; flex-direction:column; }
+    .stgroup .stsec { display:flex; align-items:center; gap:8px; margin:0; font-size:14px; font-weight:500; letter-spacing:0; text-transform:none; color:var(--primary-text-color); white-space:nowrap; min-width:0; }
     .stgname { min-width:0; overflow:hidden; text-overflow:ellipsis; }
-    .stgscore { margin-left:auto; flex:none; font-size:13px; font-weight:600; padding:2px 8px; border-radius:10px; color:var(--tone-text, var(--tone)); background:color-mix(in srgb, var(--tone) 14%, transparent); font-variant-numeric:tabular-nums; }
+    .stgscore { margin-left:auto; flex:none; font-size:12px; font-weight:600; padding:2px 8px; border-radius:10px; color:var(--tone-text, var(--tone)); background:color-mix(in srgb, var(--tone) 14%, transparent); font-variant-numeric:tabular-nums; }
     .stgscore small { font-size:10px; font-weight:400; opacity:.75; margin-left:1px; }
-    .stgdot { width:8px; height:8px; border-radius:50%; flex:none; background:var(--tone); }
-    .stgroup .stgrid { grid-template-columns:minmax(0, 1fr); gap:8px; }
-    .sttile { flex-direction:row; align-items:center; gap:10px; min-height:56px; padding:8px 10px 8px 8px; border:1px solid transparent; background:var(--sh-sec); }
-    .sttile:hover { border-color:transparent; background:color-mix(in srgb, var(--tone) 13%, var(--sh-sec)); }
-    .sttile .stic { width:40px; height:40px; }
-    .sttile.good .stic { color:var(--primary-text-color); background:color-mix(in srgb, var(--secondary-text-color) 14%, transparent); }
-    .sttxt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-    .sttile .stname { font-size:14px; font-weight:500; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .sttile .stval { font-size:12px; line-height:1.25; color:var(--tone-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .sttile.good .stval { color:var(--secondary-text-color); font-weight:400; }
-    .sttile .stdet { font-size:12px; line-height:1.25; -webkit-line-clamp:1; }
-    .sttile .stdot { position:absolute; top:8px; right:8px; width:7px; height:7px; box-shadow:none; }
-    .sttile.good .stdot { display:none; }
+    .stbar { height:5px; border-radius:3px; background:var(--sh-sec); margin:8px 0 4px; overflow:hidden; }
+    .stbar > span { display:block; height:100%; border-radius:3px; background:var(--tone); }
+    .stline { display:flex; align-items:flex-start; gap:8px; width:100%; padding:7px 0; border:0; border-top:1px solid var(--divider-color, rgba(127,127,127,.15)); background:none;
+              font:inherit; color:var(--primary-text-color); text-align:left; cursor:pointer; }
+    .stline:first-of-type { border-top:0; }
+    .stline:hover .stname { color:var(--primary-color); }
+    .stline:focus-visible { outline:2px solid var(--primary-color); outline-offset:2px; border-radius:6px; }
+    .stldot { flex:none; width:8px; height:8px; margin-top:5px; border-radius:50%; background:var(--tone); }
+    .sttxt { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+    .stline .stname { font-size:13px; font-weight:500; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .stline .stval { font-size:12px; line-height:1.3; color:var(--tone-text, var(--primary-text-color)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .stline.good .stval { color:var(--secondary-text-color); }
+    .stline .stdet { font-size:12px; line-height:1.3; color:var(--secondary-text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    @media (max-width: 1000px) { .stcols { grid-template-columns:minmax(0, 1fr); } }
+    @media (max-width: 600px) { .stscore { gap:14px; padding:14px; } .string { width:84px; height:84px; } .ststitle { font-size:17px; } }
     .shdots { display:inline-flex; gap:4px; margin-left:10px; vertical-align:middle; }
     .shdot { width:7px; height:7px; border-radius:50%; background:var(--tone); }
     /* Updates: kept as tiles, filled and rounded, each group in its card under an uppercase title */
@@ -318,16 +348,6 @@ export var SH_BANNER_STYLE = `
     .lggroup .lgmsg { background:var(--sh-sec); border-radius:10px; padding:8px 10px; font-size:12.5px; }
     .who .s.mono { font-size:12px; }
     .item .side.fixed + .pill { margin-left:4px; }
-    /* Sub-tabs, as the mockups (the heating card's zones): under the banner with a margin, each icon in its module's
-       tone, the one shown underlined in that tone */
-    .shtop .subtabs { margin:0 16px; padding:0; }
-    .shtop .subtab { --zc:var(--tone-good); padding:8px 10px; }
-    .shtop .subtab:has(.subdot.warn) { --zc:var(--tone-warn); }
-    .shtop .subtab:has(.subdot.bad) { --zc:var(--tone-bad); }
-    .shtop .subtab:has(.subdot.info) { --zc:var(--info-color, #039be5); }
-    .shtop .subtab ha-icon, .shtop .subtab.active ha-icon { color:var(--zc); }
-    .shtop .subtab.active { border-bottom-color:var(--zc); }
-    .shtop .subdot { display:none; }
     /* One look for the controls of every tab, as the mockups: segmented choices on a filled track, the one picked
        raised on the card's background; search fields and lists filled pills; round icon buttons */
     .btabs, .segs { display:inline-flex; gap:4px; padding:3px; border-radius:12px; background:var(--sh-sec); overflow:visible; }
@@ -344,7 +364,7 @@ export var SH_BANNER_STYLE = `
     .bgroup .ghead { --mdc-icon-size:16px; color:var(--secondary-text-color); min-height:30px; }
     /* The round icons in their tone itself, as the mockups (the text keeps its readable shade) */
     .list .item:is(.bad, .warn, .info) > :is(ha-icon:first-child, input[type='checkbox'] + ha-icon), .tile:is(.bad, .warn, .info) .avatar,
-    .sttile:is(.bad, .warn, .info) .stic, .lggroup .lhead > ha-icon { color:var(--tone); }
+    .lggroup .lhead > ha-icon { color:var(--tone); }
     /* Settings: its title and how to order the tabs are in the banner */
     ha-card.block.cfg > h2, ha-card.block.cfg > .msg { display:none; }
     ha-card.block.cfg .cfggrid { margin-top:0; }
