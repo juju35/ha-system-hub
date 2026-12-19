@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Richiede un Home Assistant più recente",
         "eh_f_deprecated": "Deprecato",
         "eh_f_not_offered": "Non più offerto",
-        "eh_f_store_gone": "Repository dello store scomparso"
+        "eh_f_store_gone": "Repository dello store scomparso",
+        "st_last24": "Ultime 24 ore",
+        "st_last24_hint": "cosa ha fatto System Hub",
+        "st_tl_none": "Niente nelle ultime 24 ore",
+        "st_tl_reloaded": "{name} ricaricata dalla Sentinella",
+        "st_tl_reload_failed": "{name}: ricarica della Sentinella non riuscita",
+        "st_tl_gave_up": "{name}: la Sentinella ha rinunciato",
+        "st_tl_power_cycled": "{name}: presa spenta e riaccesa",
+        "st_tl_power_cycle_failed": "{name}: spegnimento e riaccensione della presa non riusciti",
+        "st_tl_power_cycle_gave_up": "{name}: riavvii della presa abbandonati",
+        "st_tl_backup": "Backup automatico eseguito",
+        "st_tl_backup_failed": "Backup automatico non riuscito",
+        "st_tl_purge": "Pulizia: {what}",
+        "st_running": "In corso",
+        "st_run_debug": "Debug di {name}"
       }
     },
     "battery_type": {

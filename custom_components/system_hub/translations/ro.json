@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Necesită un Home Assistant mai nou",
         "eh_f_deprecated": "Învechit",
         "eh_f_not_offered": "Nu mai este oferit",
-        "eh_f_store_gone": "Depozitul magazinului a dispărut"
+        "eh_f_store_gone": "Depozitul magazinului a dispărut",
+        "st_last24": "Ultimele 24 de ore",
+        "st_last24_hint": "ce a făcut System Hub",
+        "st_tl_none": "Nimic în ultimele 24 de ore",
+        "st_tl_reloaded": "{name} reîncărcată de Santinelă",
+        "st_tl_reload_failed": "{name}: reîncărcarea Santinelei a eșuat",
+        "st_tl_gave_up": "{name}: Santinela a renunțat",
+        "st_tl_power_cycled": "{name}: priza oprită și repornită",
+        "st_tl_power_cycle_failed": "{name}: oprirea și repornirea prizei au eșuat",
+        "st_tl_power_cycle_gave_up": "{name}: reporniri ale prizei abandonate",
+        "st_tl_backup": "Backup automatic făcut",
+        "st_tl_backup_failed": "Backup automatic eșuat",
+        "st_tl_purge": "Curățare: {what}",
+        "st_running": "În curs",
+        "st_run_debug": "Depanare pentru {name}"
       }
     },
     "battery_type": {

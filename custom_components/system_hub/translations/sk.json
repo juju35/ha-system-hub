@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Vyžaduje novší Home Assistant",
         "eh_f_deprecated": "Zastarané",
         "eh_f_not_offered": "Už sa neponúka",
-        "eh_f_store_gone": "Repozitár obchodu zmizol"
+        "eh_f_store_gone": "Repozitár obchodu zmizol",
+        "st_last24": "Posledných 24 hodín",
+        "st_last24_hint": "čo urobil System Hub",
+        "st_tl_none": "Nič za posledných 24 hodín",
+        "st_tl_reloaded": "{name} znovu načítaná Strážcom",
+        "st_tl_reload_failed": "{name}: opätovné načítanie Strážcom zlyhalo",
+        "st_tl_gave_up": "{name}: Strážca to vzdal",
+        "st_tl_power_cycled": "{name}: zásuvka vypnutá a zapnutá",
+        "st_tl_power_cycle_failed": "{name}: vypnutie a zapnutie zásuvky zlyhalo",
+        "st_tl_power_cycle_gave_up": "{name}: reštarty zásuvky vzdané",
+        "st_tl_backup": "Automatická záloha vytvorená",
+        "st_tl_backup_failed": "Automatická záloha zlyhala",
+        "st_tl_purge": "Čistenie: {what}",
+        "st_running": "Prebieha",
+        "st_run_debug": "Ladenie {name}"
       }
     },
     "battery_type": {

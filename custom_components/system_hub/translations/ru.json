@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Требуется более новый Home Assistant",
         "eh_f_deprecated": "Устарело",
         "eh_f_not_offered": "Больше не предлагается",
-        "eh_f_store_gone": "Репозиторий магазина исчез"
+        "eh_f_store_gone": "Репозиторий магазина исчез",
+        "st_last24": "Последние 24 часа",
+        "st_last24_hint": "что сделал System Hub",
+        "st_tl_none": "Ничего за последние 24 часа",
+        "st_tl_reloaded": "{name} перезагружена Стражем",
+        "st_tl_reload_failed": "{name}: перезагрузка Стражем не удалась",
+        "st_tl_gave_up": "{name}: Страж сдался",
+        "st_tl_power_cycled": "{name}: розетка выключена и включена",
+        "st_tl_power_cycle_failed": "{name}: выключить и включить розетку не удалось",
+        "st_tl_power_cycle_gave_up": "{name}: перезапуски розетки прекращены",
+        "st_tl_backup": "Автоматическая резервная копия создана",
+        "st_tl_backup_failed": "Автоматическая резервная копия не удалась",
+        "st_tl_purge": "Очистка: {what}",
+        "st_running": "Выполняется",
+        "st_run_debug": "Отладка {name}"
       }
     },
     "battery_type": {

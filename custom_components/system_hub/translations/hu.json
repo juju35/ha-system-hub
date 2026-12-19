@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Újabb Home Assistant szükséges",
         "eh_f_deprecated": "Elavult",
         "eh_f_not_offered": "Már nem érhető el",
-        "eh_f_store_gone": "Az áruház tárolója eltűnt"
+        "eh_f_store_gone": "Az áruház tárolója eltűnt",
+        "st_last24": "Elmúlt 24 óra",
+        "st_last24_hint": "amit a System Hub tett",
+        "st_tl_none": "Semmi az elmúlt 24 órában",
+        "st_tl_reloaded": "{name} újratöltve az Őrszem által",
+        "st_tl_reload_failed": "{name}: az Őrszem újratöltése sikertelen",
+        "st_tl_gave_up": "{name}: az Őrszem feladta",
+        "st_tl_power_cycled": "{name}: aljzat ki- és bekapcsolva",
+        "st_tl_power_cycle_failed": "{name}: az aljzat ki- és bekapcsolása sikertelen",
+        "st_tl_power_cycle_gave_up": "{name}: az aljzat újraindításai feladva",
+        "st_tl_backup": "Automatikus biztonsági mentés kész",
+        "st_tl_backup_failed": "Automatikus biztonsági mentés sikertelen",
+        "st_tl_purge": "Takarítás: {what}",
+        "st_running": "Folyamatban",
+        "st_run_debug": "{name} hibakeresése"
       }
     },
     "battery_type": {

@@ -16,7 +16,7 @@ System Hub looks after your Home Assistant in **one admin panel**: resources, up
 
 ![The System Hub panel, Status tab](shot:panel-status|900)
 
-*The Status tab: the points to check, the score, then a tile per area*
+*The Status tab: the score, what to handle first, what System Hub did, then a card per group*
 
 ## Three things to know
 

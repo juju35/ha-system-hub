@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Kräver en nyare Home Assistant",
         "eh_f_deprecated": "Utfasad",
         "eh_f_not_offered": "Erbjuds inte längre",
-        "eh_f_store_gone": "Butikens arkiv borta"
+        "eh_f_store_gone": "Butikens arkiv borta",
+        "st_last24": "Senaste 24 timmarna",
+        "st_last24_hint": "vad System Hub gjorde",
+        "st_tl_none": "Inget de senaste 24 timmarna",
+        "st_tl_reloaded": "{name} omladdad av Väktaren",
+        "st_tl_reload_failed": "{name}: Väktarens omladdning misslyckades",
+        "st_tl_gave_up": "{name}: Väktaren gav upp",
+        "st_tl_power_cycled": "{name}: uttaget av- och påslaget",
+        "st_tl_power_cycle_failed": "{name}: att slå av och på uttaget misslyckades",
+        "st_tl_power_cycle_gave_up": "{name}: omstarter av uttaget uppgivna",
+        "st_tl_backup": "Automatisk säkerhetskopia gjord",
+        "st_tl_backup_failed": "Automatisk säkerhetskopia misslyckades",
+        "st_tl_purge": "Rensning: {what}",
+        "st_running": "Pågår",
+        "st_run_debug": "Felsökning av {name}"
       }
     },
     "battery_type": {

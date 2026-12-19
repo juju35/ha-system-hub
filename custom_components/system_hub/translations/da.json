@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Kræver en nyere Home Assistant",
         "eh_f_deprecated": "Udfaset",
         "eh_f_not_offered": "Tilbydes ikke længere",
-        "eh_f_store_gone": "Butiksarkiv forsvundet"
+        "eh_f_store_gone": "Butiksarkiv forsvundet",
+        "st_last24": "Seneste 24 timer",
+        "st_last24_hint": "hvad System Hub gjorde",
+        "st_tl_none": "Intet de seneste 24 timer",
+        "st_tl_reloaded": "{name} genindlæst af Vagtposten",
+        "st_tl_reload_failed": "{name}: Vagtpostens genindlæsning mislykkedes",
+        "st_tl_gave_up": "{name}: Vagtposten gav op",
+        "st_tl_power_cycled": "{name}: stikket slukket og tændt",
+        "st_tl_power_cycle_failed": "{name}: at slukke og tænde stikket mislykkedes",
+        "st_tl_power_cycle_gave_up": "{name}: genstart af stikket opgivet",
+        "st_tl_backup": "Automatisk sikkerhedskopi lavet",
+        "st_tl_backup_failed": "Automatisk sikkerhedskopi mislykkedes",
+        "st_tl_purge": "Oprydning: {what}",
+        "st_running": "I gang",
+        "st_run_debug": "Fejlsøgning af {name}"
       }
     },
     "battery_type": {

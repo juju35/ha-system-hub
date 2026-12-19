@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Изисква по-нов Home Assistant",
         "eh_f_deprecated": "Остаряло",
         "eh_f_not_offered": "Вече не се предлага",
-        "eh_f_store_gone": "Хранилището на магазина изчезна"
+        "eh_f_store_gone": "Хранилището на магазина изчезна",
+        "st_last24": "Последните 24 часа",
+        "st_last24_hint": "какво направи System Hub",
+        "st_tl_none": "Нищо през последните 24 часа",
+        "st_tl_reloaded": "{name} презаредена от Стража",
+        "st_tl_reload_failed": "{name}: презареждането от Стража е неуспешно",
+        "st_tl_gave_up": "{name}: Стражът се отказа",
+        "st_tl_power_cycled": "{name}: контактът изключен и включен",
+        "st_tl_power_cycle_failed": "{name}: изключването и включването на контакта е неуспешно",
+        "st_tl_power_cycle_gave_up": "{name}: рестартите на контакта са изоставени",
+        "st_tl_backup": "Автоматично резервно копие направено",
+        "st_tl_backup_failed": "Автоматичното резервно копие е неуспешно",
+        "st_tl_purge": "Почистване: {what}",
+        "st_running": "В ход",
+        "st_run_debug": "Отстраняване на грешки за {name}"
       }
     },
     "battery_type": {

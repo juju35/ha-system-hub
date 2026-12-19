@@ -4306,7 +4306,21 @@
         "eh_f_needs_ha": "Requer um Home Assistant mais recente",
         "eh_f_deprecated": "Descontinuado",
         "eh_f_not_offered": "Não é mais oferecido",
-        "eh_f_store_gone": "Repositório da loja desapareceu"
+        "eh_f_store_gone": "Repositório da loja desapareceu",
+        "st_last24": "Últimas 24 horas",
+        "st_last24_hint": "o que o System Hub fez",
+        "st_tl_none": "Nada nas últimas 24 horas",
+        "st_tl_reloaded": "{name} recarregada pela Sentinela",
+        "st_tl_reload_failed": "{name}: a recarga da Sentinela falhou",
+        "st_tl_gave_up": "{name}: a Sentinela desistiu",
+        "st_tl_power_cycled": "{name}: tomada desligada e religada",
+        "st_tl_power_cycle_failed": "{name}: desligar e religar a tomada falhou",
+        "st_tl_power_cycle_gave_up": "{name}: reinícios da tomada abandonados",
+        "st_tl_backup": "Backup automático feito",
+        "st_tl_backup_failed": "Backup automático falhou",
+        "st_tl_purge": "Limpeza: {what}",
+        "st_running": "Em andamento",
+        "st_run_debug": "Depuração de {name}"
       }
     },
     "battery_type": {
