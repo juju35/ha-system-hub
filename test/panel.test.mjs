@@ -1254,6 +1254,39 @@ test('settings tab: a module opens on its Configure form, driven through the opt
   }
 });
 
+test('settings tab: a step that gets no answer at all (connection cut) is tried once more on a new flow', async () => {
+  const realGet = context.customElements.get;
+  context.customElements.get = (name) => (name === 'ha-form' ? class {} : undefined);
+  try {
+    const p = panel({ loaded: true, entry_id: 'E1', modules: ['git_sync'], tabs: ['git_sync'] }, 'settings');
+    p._render = () => {};
+    p._load = async () => {};
+    const calls = [];
+    let cut = 1;
+    p._hass.callWS = async (msg) => (msg.type === 'system_hub/options_flow' ? p._hass.callApi('POST', 'config/config_entries/options/flow', {}) : '');
+    p._hass.callApi = async (method, path, body) => {
+      calls.push([method, path, body]);
+      if (method === 'DELETE') return {};
+      if (path === 'config/config_entries/options/flow') return { type: 'menu', flow_id: `F${calls.length}`, menu_options: ['modules', 'git_sync_repository', 'git_sync'] };
+      if (cut-- > 0) throw { error: 'Request error' };
+      return { type: 'form', step_id: body.next_step_id, data_schema: [], errors: {} };
+    };
+    await p._cfgOpen('git_sync');
+    assert.equal(p._cfg.error, null);
+    assert.equal(p._cfg.step, 'git_sync');
+    assert.deepEqual(
+      calls.map((c) => `${c[0]} ${c[1]}`),
+      ['POST config/config_entries/options/flow', 'POST config/config_entries/options/flow/F1', 'DELETE config/config_entries/options/flow/F1', 'POST config/config_entries/options/flow', 'POST config/config_entries/options/flow/F4'],
+    );
+    // Twice: the error said in words, not as JSON
+    cut = 2;
+    await p._cfgOpen('git_sync');
+    assert.equal(p._cfg.error, 'Failed: Request error');
+  } finally {
+    context.customElements.get = realGet;
+  }
+});
+
 test('marketplace tab: a brand image gets its access token; read once', async () => {
   const marketplace = { state: 'idle', updates: 1, list: [{ entity_id: 'update.system_hub', title: 'System Hub', installed: 'v0.5.1', latest: 'v0.5.2', picture: '/api/brands/integration/system_hub/icon.png' }] };
   const p = panel({ loaded: true, modules: ['marketplace'], tabs: ['marketplace'], marketplace }, 'marketplace');

@@ -5,6 +5,11 @@
 ### Features
 - **Configuration file**: System Hub keeps its configuration in `system_hub.yaml`, in the configuration folder, in sync both ways with the options. Created with the options in use, applied within seconds when edited (`!secret` and `!include` work), written back to when the panel saves, comments and layout kept and the previous version as `.bak`. Secret values are never written to it; an invalid file is left alone, with a repair naming the error. The YAML tab shows and edits that file.
 
+## 4.36.2 - 2026-12-19
+
+### Fixes
+- **Settings**: a module's settings that got no answer at all (the connection dropped, a proxy cut it) are tried once more on a new form instead of failing at once; when it fails again the error reads *Request error*, not `{"error":"Request error"}`.
+
 ## 4.36.1 - 2026-12-19
 
 ### Fixes

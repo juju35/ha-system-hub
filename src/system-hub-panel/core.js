@@ -262,7 +262,8 @@ export async function shCopyText(text, root) {
 export function shErr(err) {
   if (err == null) return '';
   if (typeof err !== 'object') return String(err);
-  var text = err.message || err.error?.message || err.body?.message || err.error?.code || err.code;
+  // The frontend's fetch answers { error: 'Request error' } when the request never got an answer (connection cut)
+  var text = err.message || err.error?.message || err.body?.message || err.error?.code || err.code || (typeof err.error === 'string' ? err.error : '');
   if (typeof text === 'string' && text) return text;
   // A form's errors by field (a 400 of a flow), never "[object Object]"
   var errors = err.body?.errors;
