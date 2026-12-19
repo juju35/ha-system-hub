@@ -4069,7 +4069,21 @@
         "lc_back": "vrácené ×{n}",
         "lc_hidden_none": "Nic není skryto",
         "lc_rule_hint": "Zdroj přijímá zástupné znaky: automation.test_*",
-        "lc_notify_note": "Nastavení → Oznámení upozorní, když se nález objeví, vrátí nebo zmizí."
+        "lc_notify_note": "Nastavení → Oznámení upozorní, když se nález objeví, vrátí nebo zmizí.",
+        "wd_why_starting": "Čeká: Home Assistant se právě spustil (do {until})",
+        "wd_why_grace": "Čeká na svou ochrannou lhůtu (do {until})",
+        "wd_why_paused": "Zadrženo: vypínač pauzy je zapnutý",
+        "wd_why_maintenance": "Zadrženo: režim údržby",
+        "wd_why_backoff": "Čeká před dalším pokusem ({until})",
+        "wd_why_after_gave_up": "Poslední pokus ještě působí (do {until})",
+        "wd_why_gave_up": "Zadrženo: vzdáno, dokud se neobnoví",
+        "wd_why_reloaded": "Znovu načteno při poslední kontrole",
+        "wd_why_reload_failed": "Opětovné načtení při poslední kontrole selhalo",
+        "wd_why_plug_not_on": "Zadrženo: jeho zásuvka není zapnutá",
+        "wd_why_threshold": "Čeká: méně nedostupných zařízení, než pravidlo vyžaduje",
+        "wd_why_not_ready": "Čeká: není připraveno na restart napájení",
+        "wd_why_power_cycled": "Napájení restartováno při poslední kontrole",
+        "wd_why_power_cycle_failed": "Restart napájení při poslední kontrole selhal"
       }
     },
     "battery_type": {

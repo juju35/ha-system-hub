@@ -4069,7 +4069,21 @@
         "lc_back": "back ×{n}",
         "lc_hidden_none": "Nothing hidden",
         "lc_rule_hint": "A source takes wildcards: automation.test_*",
-        "lc_notify_note": "Settings → Notifications sends an alert when a finding appears, comes back or clears."
+        "lc_notify_note": "Settings → Notifications sends an alert when a finding appears, comes back or clears.",
+        "wd_why_starting": "Waits: Home Assistant just started (until {until})",
+        "wd_why_grace": "Waits for its grace period (until {until})",
+        "wd_why_paused": "Held: the pause switch is on",
+        "wd_why_maintenance": "Held: maintenance mode",
+        "wd_why_backoff": "Waits before the next attempt ({until})",
+        "wd_why_after_gave_up": "Last attempt settling (until {until})",
+        "wd_why_gave_up": "Held: given up until it recovers",
+        "wd_why_reloaded": "Reloaded at the last check",
+        "wd_why_reload_failed": "The reload at the last check failed",
+        "wd_why_plug_not_on": "Held: its plug is not on",
+        "wd_why_threshold": "Waits: fewer devices down than the rule needs",
+        "wd_why_not_ready": "Waits: not ready to power cycle",
+        "wd_why_power_cycled": "Power cycled at the last check",
+        "wd_why_power_cycle_failed": "The power cycle at the last check failed"
       }
     },
     "battery_type": {

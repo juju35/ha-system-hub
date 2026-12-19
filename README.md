@@ -471,6 +471,8 @@ Rules using the same switch entity share a retry delay. If one rule cycles a plu
 
 A plug that is off or unavailable is left alone, and is always switched on again (even after a restart). Power cycles follow the same limits as reloads.
 
+**Why it waits.** Under each unavailable integration and each unavailable device of a power cycle rule, the tab says what the last check decided: **Waits** (Home Assistant just started, its grace period, before the next attempt, the last attempt still settling, fewer devices down than the rule needs), **Held** (pause switch on, maintenance mode, given up until it recovers, plug not on) or what it did (reloaded, power cycled, failed). The time a wait ends is shown.
+
 #### Entities, actions and events
 
 | Entity | Description |
@@ -490,6 +492,7 @@ A plug that is off or unavailable is left alone, and is always switched on again
 |---|---|
 | `system_hub_integration_reloaded` | `entry_id`, `domain`, `title`, `success`, `unavailable_since`, `attempt`, `max_reloads` |
 | `system_hub_device_power_cycled` | `device_id`, `name`, `switch`, `success`, `unavailable_since`, `attempt`, `max_reloads` |
+| `system_hub_outage` | `state` (`started` once an integration, or a device of a power cycle rule, is still unavailable after its grace period; `ended` when it is back), `kind` (`integration` or `device`), `entry_id` and `domain` or `device_id`, `title`, `since`, `duration` (seconds, on `ended`). Not sent during the grace period after a start. |
 
 ```yaml
 # Log each reload in the logbook
@@ -503,6 +506,20 @@ actions:
       message: >
         reloaded {{ trigger.event.data.title }} ({{ trigger.event.data.domain }}),
         attempt {{ trigger.event.data.attempt }}/{{ trigger.event.data.max_reloads }}
+```
+
+```yaml
+# Tell the phone when an integration has been down past its grace period, then when it is back
+triggers:
+  - trigger: event
+    event_type: system_hub_outage
+actions:
+  - action: notify.mobile_app_phone
+    data:
+      message: >
+        {{ trigger.event.data.title }}
+        {{ 'is down' if trigger.event.data.state == 'started'
+           else 'is back after ' ~ (trigger.event.data.duration // 60) ~ ' min' }}
 ```
 
 ### Outages

@@ -44,6 +44,8 @@ SERVICE_RESET: Final = "watchdog_reset"
 ATTR_ENTRY_ID: Final = "entry_id"
 EVENT_RELOADED: Final = f"{DOMAIN}_integration_reloaded"
 EVENT_POWER_CYCLED: Final = f"{DOMAIN}_device_power_cycled"
+# An integration, or a device of a power cycle rule, confirmed down (its grace period over), then back (4.21.0)
+EVENT_OUTAGE: Final = f"{DOMAIN}_outage"
 
 
 # Recent reloads (and give-ups) kept for the card, newest first, saved across restarts with the reload counts.

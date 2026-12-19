@@ -4069,7 +4069,21 @@
         "lc_back": "vrnjeno ×{n}",
         "lc_hidden_none": "Nič ni skrito",
         "lc_rule_hint": "Vir sprejme nadomestne znake: automation.test_*",
-        "lc_notify_note": "Nastavitve → Obvestila opozori, ko se ugotovitev pojavi, vrne ali izgine."
+        "lc_notify_note": "Nastavitve → Obvestila opozori, ko se ugotovitev pojavi, vrne ali izgine.",
+        "wd_why_starting": "Čaka: Home Assistant se je pravkar zagnal (do {until})",
+        "wd_why_grace": "Čaka na svoje obdobje odloga (do {until})",
+        "wd_why_paused": "Zadržano: stikalo za premor je vklopljeno",
+        "wd_why_maintenance": "Zadržano: način vzdrževanja",
+        "wd_why_backoff": "Čaka pred naslednjim poskusom ({until})",
+        "wd_why_after_gave_up": "Zadnji poskus še deluje (do {until})",
+        "wd_why_gave_up": "Zadržano: opuščeno, dokler se ne obnovi",
+        "wd_why_reloaded": "Ponovno naloženo ob zadnjem preverjanju",
+        "wd_why_reload_failed": "Ponovno nalaganje ob zadnjem preverjanju ni uspelo",
+        "wd_why_plug_not_on": "Zadržano: njegova vtičnica ni vklopljena",
+        "wd_why_threshold": "Čaka: manj nedosegljivih naprav, kot zahteva pravilo",
+        "wd_why_not_ready": "Čaka: ni pripravljeno za ponovni zagon napajanja",
+        "wd_why_power_cycled": "Napajanje ponovno zagnano ob zadnjem preverjanju",
+        "wd_why_power_cycle_failed": "Ponovni zagon napajanja ob zadnjem preverjanju ni uspel"
       }
     },
     "battery_type": {

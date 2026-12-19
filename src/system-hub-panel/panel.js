@@ -385,6 +385,7 @@ export class SystemHubPanel extends HTMLElement {
     .legend i { width:14px; height:4px; border-radius:2px; }
     .pair { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:10px; }
     .ha-ctl { margin-bottom:10px; }
+    .wdwhy { display:flex; align-items:center; gap:4px; } .wdwhy ha-icon { --mdc-icon-size:14px; flex:none; }
     .ha-backdrop { position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,.45); backdrop-filter:blur(2px); }
     .ha-dialog { position:fixed; z-index:1001; left:50%; top:50%; transform:translate(-50%, -50%); width:min(440px, calc(100vw - 32px));
                  box-sizing:border-box; padding:20px 20px 16px; border-radius:16px; background:var(--card-background-color, #fff);
@@ -1789,7 +1790,7 @@ export class SystemHubPanel extends HTMLElement {
     var rows = unavailable
       .map(
         (u) => `<div class="item ${u.gave_up ? 'bad' : 'warn'}"><ha-icon icon="mdi:puzzle-remove-outline"></ha-icon>
-        <div class="who"><div class="n">${shEsc(u.title)}</div><div class="s">${shEsc(u.domain)} · ${shEsc(this._t('unavailable_since', { date: this._ago(u.since) }))}</div></div>
+        <div class="who"><div class="n">${shEsc(u.title)}</div><div class="s">${shEsc(u.domain)} · ${shEsc(this._t('unavailable_since', { date: this._ago(u.since) }))}</div>${this._wdWhy(data, `entry:${u.entry_id}`)}</div>
         ${u.gave_up ? `<span class="pill bad">${shEsc(this._t('gave_up'))}</span>` : `<span class="pill warn">${u.reloads ?? 0}/${data.max_reloads ?? ''}</span>`}
         ${this._button(`watchdog_reset:${u.entry_id}`, 'mdi:restart', this._t('try_again'), { quiet: true })}</div>`,
       )
@@ -1824,6 +1825,16 @@ export class SystemHubPanel extends HTMLElement {
       ${history || `<div class="empty">${shEsc(this._t('no_history'))}</div>`}</ha-card>`;
   }
 
+  // What the last check decided for an integration or a device, and why it waits (4.21.0): a line under its row
+  _wdWhy(data, key) {
+    var d = (data.decisions || []).find((x) => `${x.kind === 'device' ? 'device' : 'entry'}:${x.id}` === key);
+    if (!d) return '';
+    var until = d.until ? new Date(d.until).toLocaleTimeString(this._hass?.language, { hour: '2-digit', minute: '2-digit' }) : '';
+    var icon = { waiting: 'mdi:timer-sand', held: 'mdi:hand-back-left-outline', acted: 'mdi:check' }[d.decision] || 'mdi:information-outline';
+    var tone = d.reason.endsWith('failed') || d.reason === 'gave_up' ? ' warn-text' : '';
+    return `<div class="s wdwhy${tone}"><ha-icon icon="${icon}"></ha-icon>${shEsc(this._t(`wd_why_${d.reason}`, { until }))}</div>`;
+  }
+
   // The devices power cycled through their smart plug: room, plug, delays, status, count; set up in Configure
   _powerCycles(data) {
     var cycles = data.power_cycles || [];
@@ -1840,7 +1851,7 @@ export class SystemHubPanel extends HTMLElement {
         var plug = c.switch_state === 'off' ? 'plug_off' : c.switch_state === 'unavailable' || c.switch_state === null ? 'plug_unavailable' : '';
         return `<div class="item ${tone}"><ha-icon icon="mdi:power-plug-outline"></ha-icon>
           <div class="who"><div class="n">${shEsc(c.device_name || this._t('unknown_device'))}${c.area ? ` <span class="muted">${shEsc(c.area)}</span>` : ''}</div>
-            <div class="s">${shEsc(sub.join(' · '))}</div>${plug ? `<div class="s warn-text">${shEsc(this._t(plug))}</div>` : ''}</div>
+            <div class="s">${shEsc(sub.join(' · '))}</div>${plug ? `<div class="s warn-text">${shEsc(this._t(plug))}</div>` : ''}${c.unavailable ? this._wdWhy(data, `device:${c.device_id}`) : ''}</div>
           <span class="pill ${tone}">${shEsc(status)}</span>
           ${c.device_id ? `<a class="icon-btn" href="/config/devices/device/${shEsc(c.device_id)}" title="${shEsc(this._t('open_device'))}" aria-label="${shEsc(this._t('open_device'))}"><ha-icon icon="mdi:devices"></ha-icon></a>` : ''}</div>`;
       })

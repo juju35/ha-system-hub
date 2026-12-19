@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.21.0 - 2026-12-19
+
+### Features
+- **Reliability → Sentinel** says, under each unavailable integration and each unavailable device of a power cycle rule, what the last check decided and why: waits (Home Assistant just started, its grace period, before the next attempt, the last attempt settling, fewer devices down than the rule needs, with the time it ends), held (pause switch, maintenance mode, given up, plug not on) or what it did.
+- New `system_hub_outage` event, for automations: `started` once an integration (or a device of a power cycle rule) is still unavailable after its grace period, `ended` with its `duration` when it is back. Not sent during the grace period after a start.
+
 ## 4.20.0 - 2026-12-19
 
 ### Features

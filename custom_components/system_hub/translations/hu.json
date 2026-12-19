@@ -4069,7 +4069,21 @@
         "lc_back": "visszatért ×{n}",
         "lc_hidden_none": "Nincs rejtett elem",
         "lc_rule_hint": "A forrás helyettesítő karaktereket is elfogad: automation.test_*",
-        "lc_notify_note": "Beállítások → Értesítések jelez, ha egy találat megjelenik, visszatér vagy eltűnik."
+        "lc_notify_note": "Beállítások → Értesítések jelez, ha egy találat megjelenik, visszatér vagy eltűnik.",
+        "wd_why_starting": "Vár: a Home Assistant épp most indult ({until}-ig)",
+        "wd_why_grace": "Kivárja a türelmi idejét ({until}-ig)",
+        "wd_why_paused": "Visszatartva: a szünet kapcsoló be van kapcsolva",
+        "wd_why_maintenance": "Visszatartva: karbantartási mód",
+        "wd_why_backoff": "Vár a következő próbálkozás előtt ({until})",
+        "wd_why_after_gave_up": "Az utolsó próbálkozás még hat ({until}-ig)",
+        "wd_why_gave_up": "Visszatartva: feladva, amíg helyre nem áll",
+        "wd_why_reloaded": "Újratöltve a legutóbbi ellenőrzéskor",
+        "wd_why_reload_failed": "A legutóbbi ellenőrzés újratöltése sikertelen",
+        "wd_why_plug_not_on": "Visszatartva: a konnektora nincs bekapcsolva",
+        "wd_why_threshold": "Vár: kevesebb eszköz esett ki, mint amennyit a szabály kér",
+        "wd_why_not_ready": "Vár: nem áll készen az áramtalanításra",
+        "wd_why_power_cycled": "Áramtalanítva a legutóbbi ellenőrzéskor",
+        "wd_why_power_cycle_failed": "A legutóbbi ellenőrzés áramtalanítása sikertelen"
       }
     },
     "battery_type": {

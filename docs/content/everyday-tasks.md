@@ -31,6 +31,11 @@ Sentinel works on its own: when every entity of an integration has been unavaila
 > [!EXAMPLE]
 > Your weather integration loses its connection at 03:00 and all its entities become unavailable. At 03:15, Sentinel reloads it and the weather is back — you never noticed. If it fails 3 times, you get a notification in the morning.
 
+Under each integration still unavailable, **Reliability → Sentinel** says why it was not reloaded yet: *Waits for its grace period (until 03:15)*, *Waits before the next attempt*, *Held: the pause switch is on*, *Held: given up until it recovers*…
+
+> [!TIP]
+> To hear about an outage on your phone, trigger an automation on the `system_hub_outage` event: `state` is `started` when an integration is still down past its grace period, `ended` when it is back (with `duration`). The README has a ready-made example.
+
 1. Open **Settings → Sentinel ⚙** to change the grace period, ignore an integration or add a **Pause entity** (for a planned outage).
 2. For a device that only comes back once unplugged (router, hub, camera): **Add a power cycle**, pick the device and the smart plug that powers it (use **Edit a power cycle** later to adjust a shared gateway's **Minimum unavailable devices**). Rules sharing the same plug share a retry delay so another rule won't cut power again too soon.
 

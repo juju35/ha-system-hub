@@ -4069,7 +4069,21 @@
         "lc_back": "vratilo se ×{n}",
         "lc_hidden_none": "Ništa nije skriveno",
         "lc_rule_hint": "Izvor prihvata džokere: automation.test_*",
-        "lc_notify_note": "Podešavanja → Obaveštenja šalje upozorenje kada se nalaz pojavi, vrati ili nestane."
+        "lc_notify_note": "Podešavanja → Obaveštenja šalje upozorenje kada se nalaz pojavi, vrati ili nestane.",
+        "wd_why_starting": "Čeka: Home Assistant je upravo pokrenut (do {until})",
+        "wd_why_grace": "Čeka svoj period počeka (do {until})",
+        "wd_why_paused": "Zadržano: prekidač pauze je uključen",
+        "wd_why_maintenance": "Zadržano: režim održavanja",
+        "wd_why_backoff": "Čeka pre sledećeg pokušaja ({until})",
+        "wd_why_after_gave_up": "Poslednji pokušaj još deluje (do {until})",
+        "wd_why_gave_up": "Zadržano: odustato dok se ne oporavi",
+        "wd_why_reloaded": "Ponovo učitano pri poslednjoj proveri",
+        "wd_why_reload_failed": "Ponovno učitavanje pri poslednjoj proveri nije uspelo",
+        "wd_why_plug_not_on": "Zadržano: njegova utičnica nije uključena",
+        "wd_why_threshold": "Čeka: manje uređaja palo nego što pravilo traži",
+        "wd_why_not_ready": "Čeka: nije spremno za isključenje napajanja",
+        "wd_why_power_cycled": "Napajanje isključeno i uključeno pri poslednjoj proveri",
+        "wd_why_power_cycle_failed": "Isključenje napajanja pri poslednjoj proveri nije uspelo"
       }
     },
     "battery_type": {

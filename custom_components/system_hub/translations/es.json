@@ -4069,7 +4069,21 @@
         "lc_back": "vuelve ×{n}",
         "lc_hidden_none": "Nada oculto",
         "lc_rule_hint": "Un origen admite comodines: automation.test_*",
-        "lc_notify_note": "Ajustes → Notificaciones avisa cuando un hallazgo aparece, vuelve o desaparece."
+        "lc_notify_note": "Ajustes → Notificaciones avisa cuando un hallazgo aparece, vuelve o desaparece.",
+        "wd_why_starting": "Espera: Home Assistant acaba de arrancar (hasta {until})",
+        "wd_why_grace": "Espera su periodo de gracia (hasta {until})",
+        "wd_why_paused": "Retenido: el interruptor de pausa está activado",
+        "wd_why_maintenance": "Retenido: modo mantenimiento",
+        "wd_why_backoff": "Espera antes del próximo intento ({until})",
+        "wd_why_after_gave_up": "Último intento surtiendo efecto (hasta {until})",
+        "wd_why_gave_up": "Retenido: abandonado hasta que se recupere",
+        "wd_why_reloaded": "Recargada en la última comprobación",
+        "wd_why_reload_failed": "La recarga de la última comprobación falló",
+        "wd_why_plug_not_on": "Retenido: su enchufe no está encendido",
+        "wd_why_threshold": "Espera: menos dispositivos caídos de los que pide la regla",
+        "wd_why_not_ready": "Espera: no está listo para el corte",
+        "wd_why_power_cycled": "Corte hecho en la última comprobación",
+        "wd_why_power_cycle_failed": "El corte de la última comprobación falló"
       }
     },
     "battery_type": {

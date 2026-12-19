@@ -1,6 +1,6 @@
 # System Hub roadmap
 
-Updated 2026-12-19 against [v4.18.1](https://github.com/juju35/ha-system-hub/releases/tag/v4.18.1), with 4.19.0 and 4.20.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+Updated 2026-12-19 against [v4.20.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.20.0), with 4.21.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
 
 This file holds the detail. The high-level view, alongside the other `ha-*` projects, is on the [site roadmap](https://juju35.github.io/homeassistant-projects/roadmap/#maintenance) (`src/data/roadmap.yaml` of [homeassistant-projects](https://github.com/juju35/homeassistant-projects)): update it there when a theme of the backlog is added, ships or is dropped.
 
@@ -146,7 +146,7 @@ Start with the gateway relationships already available in House and the measurem
 - [ ] **Physical redundancy.** Require evidence from the underlying network before identifying a relay as a single point of failure. Dependency paths alone cannot establish failover.
 - [ ] **Usage coverage.** Review items without observed consumers against dynamic references, YAML and incomplete inventories before classifying anything as unused.
 - [x] **Outage diagnosis (4.16.0).** Reliability → Outages: incidents of the last 7 days from the recorder, first device, group size, shared upstream, repeats, timeline, the integration's log at the time, Sentinel actions and why a power cycle rule waits. House dialog: a device's last 7 days and the devices that went offline with it.
-- [ ] **Sentinel decisions.** Record why each check acted or held back (integration reloads included), not only the power cycle rules still waiting; an event `system_hub_outage` for automations (with Health events).
+- [x] **Sentinel decisions (4.21.0).** Each check records what it did or why it waits or holds back, for every unavailable integration and power cycle device, shown under its row with the time a wait ends. `system_hub_outage` (`started` past the grace period, `ended` with its duration) for automations.
 - [ ] **Automation and script diagnostics.** Combine traces, logbook events and state history into one timeline. Explain missed triggers, failed conditions, invalid targets and stopped runs. Offer a condition preview with no service calls.
 - [x] **Configuration coverage (4.17.0).** Regression cases for split device references, device event triggers, mismatched action domains (`target`, `data`, direct `entity_id`, more domains), unknown card conditions, invalid icons, missing dashboard views and themes. Each literal finding reports its configuration path. Unknown trigger and condition types in automations never load: Reliability → Configuration lists them.
 - [x] **Template review (4.18.0).** On demand (Cleanup → Scan): restricted functions, undefined variables and functions, absent attributes (already), numeric comparisons against text states and impossible conditions (new). The Review list explains why an uncertain result may be right. No template is executed.

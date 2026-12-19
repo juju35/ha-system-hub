@@ -4069,7 +4069,21 @@
         "lc_back": "terug ×{n}",
         "lc_hidden_none": "Niets verborgen",
         "lc_rule_hint": "Een bron accepteert jokers: automation.test_*",
-        "lc_notify_note": "Instellingen → Meldingen waarschuwt wanneer een bevinding verschijnt, terugkomt of verdwijnt."
+        "lc_notify_note": "Instellingen → Meldingen waarschuwt wanneer een bevinding verschijnt, terugkomt of verdwijnt.",
+        "wd_why_starting": "Wacht: Home Assistant is net gestart (tot {until})",
+        "wd_why_grace": "Wacht zijn respijtperiode af (tot {until})",
+        "wd_why_paused": "Tegengehouden: de pauzeschakelaar staat aan",
+        "wd_why_maintenance": "Tegengehouden: onderhoudsmodus",
+        "wd_why_backoff": "Wacht vóór de volgende poging ({until})",
+        "wd_why_after_gave_up": "Laatste poging werkt nog door (tot {until})",
+        "wd_why_gave_up": "Tegengehouden: opgegeven tot het terug is",
+        "wd_why_reloaded": "Herladen bij de laatste controle",
+        "wd_why_reload_failed": "Herladen bij de laatste controle mislukt",
+        "wd_why_plug_not_on": "Tegengehouden: de stekker staat niet aan",
+        "wd_why_threshold": "Wacht: minder apparaten uit dan de regel vraagt",
+        "wd_why_not_ready": "Wacht: niet klaar voor uit en aan",
+        "wd_why_power_cycled": "Uit en aan gezet bij de laatste controle",
+        "wd_why_power_cycle_failed": "Uit en aan bij de laatste controle mislukt"
       }
     },
     "battery_type": {

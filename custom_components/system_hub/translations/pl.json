@@ -4069,7 +4069,21 @@
         "lc_back": "wrócił ×{n}",
         "lc_hidden_none": "Nic nie ukryto",
         "lc_rule_hint": "Źródło przyjmuje symbole wieloznaczne: automation.test_*",
-        "lc_notify_note": "Ustawienia → Powiadomienia ostrzega, gdy wynik się pojawia, wraca lub znika."
+        "lc_notify_note": "Ustawienia → Powiadomienia ostrzega, gdy wynik się pojawia, wraca lub znika.",
+        "wd_why_starting": "Czeka: Home Assistant właśnie wystartował (do {until})",
+        "wd_why_grace": "Czeka na swój okres karencji (do {until})",
+        "wd_why_paused": "Wstrzymane: włącznik pauzy jest włączony",
+        "wd_why_maintenance": "Wstrzymane: tryb konserwacji",
+        "wd_why_backoff": "Czeka przed kolejną próbą ({until})",
+        "wd_why_after_gave_up": "Ostatnia próba jeszcze działa (do {until})",
+        "wd_why_gave_up": "Wstrzymane: porzucone do odzyskania",
+        "wd_why_reloaded": "Przeładowano przy ostatnim sprawdzeniu",
+        "wd_why_reload_failed": "Przeładowanie przy ostatnim sprawdzeniu nie powiodło się",
+        "wd_why_plug_not_on": "Wstrzymane: jego gniazdko nie jest włączone",
+        "wd_why_threshold": "Czeka: mniej urządzeń niedostępnych, niż wymaga reguła",
+        "wd_why_not_ready": "Czeka: niegotowe do restartu zasilania",
+        "wd_why_power_cycled": "Zasilanie zrestartowane przy ostatnim sprawdzeniu",
+        "wd_why_power_cycle_failed": "Restart zasilania przy ostatnim sprawdzeniu nie powiódł się"
       }
     },
     "battery_type": {

@@ -4069,7 +4069,21 @@
         "lc_back": "revenue ×{n}",
         "lc_hidden_none": "Rien de masqué",
         "lc_rule_hint": "Une source accepte les jokers : automation.test_*",
-        "lc_notify_note": "Paramètres → Notifications envoie une alerte quand une alerte apparaît, revient ou disparaît."
+        "lc_notify_note": "Paramètres → Notifications envoie une alerte quand une alerte apparaît, revient ou disparaît.",
+        "wd_why_starting": "Attend : Home Assistant vient de démarrer (jusqu'à {until})",
+        "wd_why_grace": "Attend son délai de grâce (jusqu'à {until})",
+        "wd_why_paused": "Retenu : l'interrupteur de pause est activé",
+        "wd_why_maintenance": "Retenu : mode maintenance",
+        "wd_why_backoff": "Attend avant le prochain essai ({until})",
+        "wd_why_after_gave_up": "Dernier essai en cours d'effet (jusqu'à {until})",
+        "wd_why_gave_up": "Retenu : abandon jusqu'au retour",
+        "wd_why_reloaded": "Rechargée au dernier contrôle",
+        "wd_why_reload_failed": "Le rechargement du dernier contrôle a échoué",
+        "wd_why_plug_not_on": "Retenu : sa prise n'est pas allumée",
+        "wd_why_threshold": "Attend : moins d'appareils hors ligne que la règle n'en demande",
+        "wd_why_not_ready": "Attend : pas prêt pour la coupure",
+        "wd_why_power_cycled": "Coupure faite au dernier contrôle",
+        "wd_why_power_cycle_failed": "La coupure du dernier contrôle a échoué"
       }
     },
     "battery_type": {

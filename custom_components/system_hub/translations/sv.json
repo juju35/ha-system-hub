@@ -4069,7 +4069,21 @@
         "lc_back": "tillbaka ×{n}",
         "lc_hidden_none": "Inget dolt",
         "lc_rule_hint": "En källa tar jokertecken: automation.test_*",
-        "lc_notify_note": "Inställningar → Aviseringar varnar när ett fynd dyker upp, kommer tillbaka eller försvinner."
+        "lc_notify_note": "Inställningar → Aviseringar varnar när ett fynd dyker upp, kommer tillbaka eller försvinner.",
+        "wd_why_starting": "Väntar: Home Assistant har just startat (till {until})",
+        "wd_why_grace": "Väntar ut sin respittid (till {until})",
+        "wd_why_paused": "Hålls tillbaka: pausbrytaren är på",
+        "wd_why_maintenance": "Hålls tillbaka: underhållsläge",
+        "wd_why_backoff": "Väntar före nästa försök ({until})",
+        "wd_why_after_gave_up": "Senaste försöket verkar fortfarande (till {until})",
+        "wd_why_gave_up": "Hålls tillbaka: uppgivet tills den återhämtar sig",
+        "wd_why_reloaded": "Omladdad vid senaste kontrollen",
+        "wd_why_reload_failed": "Omladdningen vid senaste kontrollen misslyckades",
+        "wd_why_plug_not_on": "Hålls tillbaka: dess uttag är inte på",
+        "wd_why_threshold": "Väntar: färre enheter nere än regeln kräver",
+        "wd_why_not_ready": "Väntar: inte redo att slå av och på",
+        "wd_why_power_cycled": "Avslagen och påslagen vid senaste kontrollen",
+        "wd_why_power_cycle_failed": "Av och på vid senaste kontrollen misslyckades"
       }
     },
     "battery_type": {

@@ -1504,3 +1504,40 @@ async def test_reset_action(hass: HomeAssistant, freezer: FrozenDateTimeFactory)
         with pytest.raises(ServiceValidationError) as err:
             await hass.services.async_call(DOMAIN, "watchdog_reset", {"entry_id": entry_id}, blocking=True)
         assert err.value.translation_key == "watchdog_unknown_entry"
+
+
+async def test_decisions_and_outage_events(hass: HomeAssistant, freezer: FrozenDateTimeFactory):
+    """4.21.0: what each check decided and why, for the Sentinel tab; system_hub_outage when down, then back."""
+    dead = add_integration(hass, "dead", [STATE_UNAVAILABLE])
+    entry = await _setup(hass, **{CONF_MAX_RELOADS: 1})
+    watchdog = entry.runtime_data.watchdog
+    outages = async_capture_events(hass, f"{DOMAIN}_outage")
+    key = f"entry:{dead.entry_id}"
+    with patch.object(hass.config_entries, "async_reload", AsyncMock(return_value=True)):
+        await _check(hass)
+        decision = watchdog.decisions[key]
+        assert (decision["decision"], decision["reason"]) == ("waiting", "grace")
+        assert decision["until"] is not None
+        assert outages == []  # not confirmed yet
+        freezer.tick(timedelta(minutes=15))
+        await _check(hass)
+        assert watchdog.decisions[key]["reason"] == "reloaded"
+        assert [e.data["state"] for e in outages] == ["started"]
+        assert outages[0].data["entry_id"] == dead.entry_id
+        assert outages[0].data["kind"] == "integration"
+        await _check(hass)
+        assert (watchdog.decisions[key]["decision"], watchdog.decisions[key]["reason"]) == ("waiting", "after_gave_up")
+        freezer.tick(timedelta(minutes=16))
+        await _check(hass)
+        assert (watchdog.decisions[key]["decision"], watchdog.decisions[key]["reason"]) == ("held", "gave_up")
+    from custom_components.system_hub.panel import _watchdog  # noqa: PLC0415
+
+    assert _watchdog(hass, watchdog)["decisions"][0]["reason"] == "gave_up"
+    # Back: told once, with how long it lasted; no decision left for it
+    hass.states.async_set(
+        next(iter(er.async_entries_for_config_entry(er.async_get(hass), dead.entry_id))).entity_id, "on"
+    )
+    await _check(hass)
+    assert [e.data["state"] for e in outages] == ["started", "ended"]
+    assert outages[1].data["duration"] >= 31 * 60
+    assert key not in watchdog.decisions

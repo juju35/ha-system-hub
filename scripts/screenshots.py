@@ -2607,6 +2607,33 @@ def mock_state():
                     "gave_up": False,
                 },
             ],
+            # What the last check decided and why (4.21.0): a line under each row
+            "decisions": [
+                {
+                    "kind": "integration",
+                    "id": "e1",
+                    "title": "Living room plugs",
+                    "decision": "waiting",
+                    "reason": "backoff",
+                    "until": "2026-11-10T09:20:00+01:00",
+                },
+                {
+                    "kind": "integration",
+                    "id": "e2",
+                    "title": "Office printer",
+                    "decision": "held",
+                    "reason": "gave_up",
+                    "until": None,
+                },
+                {
+                    "kind": "device",
+                    "id": "d2",
+                    "title": "Zigbee hub",
+                    "decision": "waiting",
+                    "reason": "threshold",
+                    "until": None,
+                },
+            ],
             "history": [
                 {"kind": "reloaded", "at": "2026-11-10T08:50:00+01:00", "domain": "tuya", "title": "Living room plugs"},
                 {"kind": "gave_up", "at": "2026-11-09T19:30:00+01:00", "domain": "ipp", "title": "Office printer"},
