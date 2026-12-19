@@ -418,6 +418,31 @@ export var SH_STATUS_METHODS = {
     return running.map((r) => [this._t('st_run_debug', { name: this._integrationName(r.domain) }), [this._t('dbg_until', { time: this._dbgClock(r.ends) }), this._t('dbg_lines', { n: r.lines })].join(' · ')]);
   },
 
+  // A suggestion, as the mockup: the device that writes the most when it fills a quarter of the database's states or more,
+  // to leave out of the recorder from the Database tab's advised configuration; Ignore hides it in this browser
+  _stSuggestion() {
+    var db = this._db?.data;
+    var top = db?.top?.[0];
+    if (!this._tabs().includes('database') || !top || !db.total_day) return null;
+    var share = Math.round((top.count * 100) / db.total_day);
+    var key = `${top.device_id || top.entity_id || top.name}`;
+    var hidden = '';
+    try {
+      hidden = localStorage.getItem('system_hub.status.suggestion') || '';
+    } catch {
+      hidden = this._stSugHidden || '';
+    }
+    if (share < 25 || hidden === key || (top.entities || []).every((e) => e.excluded)) return null;
+    return { key, name: top.name, share };
+  },
+
+  // What can be done from the list itself, as the mockup: the Sentinel's one integration given up tried again
+  _stAction(tab) {
+    if (tab !== 'watchdog') return '';
+    var gaveUp = (this._state.watchdog?.unavailable || []).filter((u) => u.gave_up);
+    return gaveUp.length === 1 ? this._button(`watchdog_reset:${gaveUp[0].entry_id}`, 'mdi:restart', this._t('try_again'), { primary: true }) : '';
+  },
+
   // The score as a ring in its tone, with the number in the middle
   _stRing(score, tone) {
     var c = 2 * Math.PI * 42;
@@ -457,7 +482,7 @@ export var SH_STATUS_METHODS = {
           .map(
             ([tab, [tone, value, details]]) => `<div class="item ${tone}"><ha-icon icon="${SH_MODULE_ICONS[tab]}"></ha-icon>
           <div class="who"><div class="n">${shEsc(value)}</div>${details ? `<div class="s">${shEsc(details.split(' · ').slice(0, 3).join(' · '))}</div>` : ''}</div>
-          <span class="muted stwhere">${shEsc(this._tabName(tab))}</span>${gains[tab] > 0 ? `<span class="stgain" title="${shEsc(this._t('st_gain_hint'))}">${shEsc(this._t('st_gain', { n: gains[tab] }))}</span>` : ''}<button class="act primary" data-action="st_open" data-tab="${tab}">${shEsc(this._t('st_view'))}</button></div>`,
+          <span class="muted stwhere">${shEsc(this._tabName(tab))}</span>${gains[tab] > 0 ? `<span class="stgain" title="${shEsc(this._t('st_gain_hint'))}">${shEsc(this._t('st_gain', { n: gains[tab] }))}</span>` : ''}${this._stAction(tab)}<button class="act${this._stAction(tab) ? ' quiet' : ' primary'}" data-action="st_open" data-tab="${tab}">${shEsc(this._t('st_view'))}</button></div>`,
           )
           .join('')}</ha-card>`
       : '';
@@ -467,8 +492,14 @@ export var SH_STATUS_METHODS = {
       ? `<div class="sttl">${last.map(([at, text, tone]) => `<div class="sttlitem ${tone}"><b>${shEsc(this._mtClock(new Date(at).toISOString()))}</b> ${shEsc(text)}</div>`).join('')}</div>`
       : `<div class="muted">${shEsc(this._t('st_tl_none'))}</div>`;
     var running = this._stRunning();
+    var sug = this._stSuggestion();
+    var suggestion = sug
+      ? `<ha-card class="list stsug"><div class="lhead"><span class="lname">${shEsc(this._t('st_suggestion'))}</span></div>
+        <div class="strunrow"><b>${shEsc(this._t('st_sug_title', { name: sug.name }))}</b></div><div class="muted">${shEsc(this._t('st_sug_share', { n: sug.share }))}</div>
+        <div class="actions"><button class="act primary" data-action="st_open" data-tab="database">${shEsc(this._t('db_adv_title'))}</button>${this._button('st_sug_hide', 'mdi:eye-off-outline', this._t('sc_ignore'), { quiet: true, data: { key: sug.key } })}</div></ha-card>`
+      : '';
     var side = `<aside class="stside"><ha-card class="list stlast"><div class="lhead"><span class="lname">${shEsc(this._t('st_last24'))}</span><span class="grow"></span><span class="muted">${shEsc(this._t('st_last24_hint'))}</span></div>${timeline}</ha-card>
-      ${running.length ? `<ha-card class="list strun"><div class="lhead"><span class="lname">${shEsc(this._t('st_running'))}</span></div>${running.map(([name, sub]) => `<div class="strunrow"><b>${shEsc(name)}</b> · ${shEsc(sub)}</div>`).join('')}</ha-card>` : ''}</aside>`;
+      ${running.length ? `<ha-card class="list strun"><div class="lhead"><span class="lname">${shEsc(this._t('st_running'))}</span></div>${running.map(([name, sub]) => `<div class="strunrow"><b>${shEsc(name)}</b> · ${shEsc(sub)}</div>`).join('')}</ha-card>` : ''}${suggestion}</aside>`;
     // One card per group shown, in the order of the tabs: its score as a bar in its worst tone, then a line per area
     var line = ([tab, [tone, value, details]]) => `<button class="stline ${tone}" data-action="st_open" data-tab="${tab}" aria-label="${shEsc(`${this._tabName(tab)}: ${value}`)}">
         <span class="stldot"></span><span class="sttxt"><span class="stname">${shEsc(this._tabName(tab))}</span><span class="stval">${shEsc(value)}</span>${details ? `<span class="stdet">${shEsc(details)}</span>` : ''}</span></button>`;

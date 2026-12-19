@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.35.0 - 2026-12-19
+
+### Features
+- **Status → Suggestion**, as the mockup: the device that writes a quarter of the database's states or more, to leave out of the recorder — **Advised configuration** opens the Database tab, **Ignore** hides it in this browser.
+- **Status → To handle first**: an integration the Sentinel gave up on gets **Try again** on its row, beside **View**.
+
 ## 4.34.0 - 2026-12-19
 
 ### Features
