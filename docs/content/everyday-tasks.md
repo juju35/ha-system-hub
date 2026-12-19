@@ -52,7 +52,7 @@ Under each integration still unavailable, **Reliability → Sentinel** says why 
 
 1. Open **Reliability → Outages**: every device that went offline over the last 7 days, those that did so together in one incident, the newest first.
 2. Pick an incident: the first device to drop, how many followed and the device most of them route through, a timeline, the integration's errors in the log at that moment, and what the Sentinel did — or why it is still waiting.
-3. **Show in House** opens the first device's dialog: its last 7 days and the devices that went offline with it.
+3. **Show in House** opens the first device's sheet: its last 7 days and the devices that went offline with it.
 
 > [!EXAMPLE]
 > Seven Zigbee devices dropped at 08:37, the hallway plug first. It is the 4th time this week, every time the same plug first, and zha logged *MAC_NO_ACK* just before: the plug is the one to check or replace, not the six devices behind it.
@@ -211,7 +211,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 1. Open **Devices → House**: the floors, the rooms and their devices. A dashed mark with a cross is unreachable, a dashed grey one unreachable but ignored (its integration ignored in the Cleanup or Sentinel settings), a dot is a low battery, a double ring is a hub.
 2. Pick a floor to zoom in, or **List** to see only what needs a look.
-3. Pick a device: a dialog says what is wrong, lists its entities with their state, how it connects, what uses it and, for a hub, **Potential impact** with **Show branch** to isolate that gateway and its descendants across rooms.
+3. Pick a device: its sheet, beside the plan, says what is wrong, lists its entities with their state, how it connects, what uses it and, for a hub, **Potential impact** with **Show branch** to isolate that gateway and its descendants across rooms.
    **Troubleshoot** checks that device alone: **Ping** for Matter and Z-Wave, otherwise **Refresh**. **Interview again**, **Re-interview** or **Reload the integration** go deeper, asked for first; a reload that would also restart other devices is not offered. The last outcomes stay under the buttons.
 4. The devices with no area fit on one line under the plan: **Put away** lists them, each with the room to put it in.
 5. Open **Inventory** to browse the sortable full-house table (devices, channels, YAML entities and server IP), customize Display or Printout columns, toggle IP/MAC blur, export CSV or print A4 PDF, and attach notes, photos, files, links, or AI-found manuals to any device.
@@ -229,7 +229,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 ![House tab](shot:panel-house|760)
 
-![A device's dialog](shot:panel-house-device|560)
+![A device's sheet](shot:panel-house-device|560)
 
 ## Find the automations that fail
 

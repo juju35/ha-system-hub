@@ -3330,9 +3330,14 @@ test('house: the plan by floor and room, a floor zoomed, the list of what to wat
   p._hsOnly = null;
   assert.doesNotMatch(html, /role="dialog"/);
   p._hsPick = 'a';
+  // The device picked opens its sheet in the column beside the plan, a dialog on a narrow screen
+  assert.match(p._content(), /<aside class="shsside"><ha-card class="hsdlg hsside" role="region"/);
+  assert.doesNotMatch(p._content(), /ha-backdrop/);
+  p._narrow = true;
   html = p._content();
-  // The device picked opens a dialog: what is wrong in words, its entities with their state
+  // What is wrong in words, its entities with their state
   assert.match(html, /<div class="ha-backdrop" data-action="hs_close"><\/div><div class="hsdlg" role="dialog"/);
+  assert.doesNotMatch(html, /shsside/);
   assert.match(html, /hsprobbox info[\s\S]*?Hub[\s\S]*?Works\. 1 device connects through it\./);
   assert.match(html, /data-more="sensor\.hall_power"><span class="grow">Power<\/span><span class="hsval">12 W</);
   assert.match(html, /How it connects[\s\S]*?Coordinator[\s\S]*?Used by · 1[\s\S]*?Leave[\s\S]*?through its area/);
