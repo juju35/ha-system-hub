@@ -212,6 +212,20 @@
    "w": 1100,
    "h": 1000,
    "title": "Réglages du module · A ou B"
+  },
+  "PropRedondance.dc.html": {
+   "x": 0,
+   "y": 14200,
+   "w": 1100,
+   "h": 1100,
+   "title": "Redondance physique · A ou B"
+  },
+  "PropUsage.dc.html": {
+   "x": 1180,
+   "y": 14200,
+   "w": 1100,
+   "h": 990,
+   "title": "Couverture d'usage · A ou B"
   }
  },
  "order": [
@@ -243,7 +257,9 @@
   "ReglagesPrises.dc.html",
   "Yaml.dc.html",
   "PropConteneurs.dc.html",
-  "PropReglages.dc.html"
+  "PropReglages.dc.html",
+  "PropRedondance.dc.html",
+  "PropUsage.dc.html"
  ],
  "notes": {
   "row0": {
@@ -299,6 +315,13 @@
    "x": 0,
    "y": 11592,
    "text": "Propositions · les deux points restants",
+   "kind": "title1",
+   "maxW": 5800
+  },
+  "row8": {
+   "x": 0,
+   "y": 13960,
+   "text": "Roadmap · priorité 1",
    "kind": "title1",
    "maxW": 5800
   }
