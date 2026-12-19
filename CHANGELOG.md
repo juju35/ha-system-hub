@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.15.1 - 2026-12-19
+
+### Fixes
+- **Cleanup**: a YAML dashboard edited on disk is read again at the next scan, so what still uses an orphan follows it without waiting for Home Assistant to reload that dashboard.
+
 ## 4.15.0 - 2026-12-19
 
 ### Features

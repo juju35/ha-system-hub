@@ -638,6 +638,37 @@ async def test_dashboards_read_again_only_when_saved(hass: HomeAssistant, hass_s
         assert used_by() == []
 
 
+async def test_yaml_dashboard_edited_on_disk_is_read_at_next_scan(hass: HomeAssistant):
+    """A YAML dashboard sends no event when its file changes: the next scan reads it again."""
+    import os  # noqa: PLC0415
+    import time  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+
+    acme = _integration(hass, "acme")
+    used = _entity(hass, "acme", "old_lamp", STATE_UNAVAILABLE, acme, attributes=RESTORED)
+    board = Path(hass.config.config_dir) / "wall.yaml"
+    board.write_text(f"views:\n  - cards:\n      - type: tile\n        entity: {used}\n")
+    config = {"dashboards": {"wall-board": {"mode": "yaml", "filename": "wall.yaml", "title": "Wall"}}}
+    assert await async_setup_component(hass, "lovelace", {"lovelace": config})
+
+    def used_by() -> list[str]:
+        return [r["name"] for r in hass.states.get(ORPHANS).attributes["entities"][0]["used_by"]]
+
+    await _setup(hass)
+    await _scan(hass)
+    await hass.async_block_till_done()
+    await _scan(hass)
+    assert used_by() == ["Wall · YAML"]
+
+    board.write_text("views: []\n")
+    later = time.time() + 60
+    os.utime(board, (later, later))
+    await _scan(hass)
+    await hass.async_block_till_done()
+    await _scan(hass)
+    assert used_by() == []
+
+
 async def test_options_show_ignored_devices_by_name(hass: HomeAssistant):
     """An ignored device ID is shown with its device's name in the options; an entity ID as it is."""
     old, _, _ = _orphan_device(hass, "delta")
