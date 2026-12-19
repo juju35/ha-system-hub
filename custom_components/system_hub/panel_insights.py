@@ -41,6 +41,7 @@ from .orphans.leftovers import KINDS as LEFTOVER_KINDS
 from .orphans.leftovers import async_leftovers, async_remove_leftovers
 from .orphans.repair import RepairError, async_apply, async_preview, async_undo
 from .orphans.services import NO_RELOAD_KEY
+from .orphans.usage import async_mark, async_usage
 from .silent.firmware import firmware_state
 
 CORE_UPDATE_IDS = ("update.home_assistant_core_update",)
@@ -319,6 +320,39 @@ async def ws_leftovers(hass: HomeAssistant, connection: websocket_api.ActiveConn
         return
     result = await async_leftovers(hass, entry.runtime_data.ignored_leftovers(), msg["force"])
     connection.send_result(msg["id"], result)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/usage", vol.Optional("force", default=False): bool})
+@websocket_api.async_response
+async def ws_usage(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The helpers, scripts, scenes and groups nothing is seen to use, each with its verdict and its reasons."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    connection.send_result(msg["id"], await async_usage(hass, msg["force"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/usage_mark",
+        vol.Required("entity_id"): str,
+        vol.Optional("checked", default=True): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_usage_mark(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """An item marked as checked (it counts as unused until its reasons change), or no longer."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    if not await async_mark(hass, msg["entity_id"], msg["checked"]):
+        connection.send_error(msg["id"], "not_found", "Not in the list")
+        return
+    connection.send_result(msg["id"], await async_usage(hass))
 
 
 @websocket_api.require_admin
@@ -816,6 +850,8 @@ async def ws_startup_ack(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 
 COMMANDS = (
+    ws_usage,
+    ws_usage_mark,
     ws_notifications,
     ws_notifications_save,
     ws_startup_ack,

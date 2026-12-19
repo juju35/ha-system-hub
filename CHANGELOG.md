@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.40.0 - 2026-12-19
+
+### Features
+- **Cleanup → Without observed use**: the helpers, scripts, scenes and groups nothing is seen to use. *Unused* only when every source was read in full; *To check* when a template names it, an automation targets its area, a YAML file names it, a source could not be read in full or it is less than a week old; *Used indirectly* when only Energy or an integration's settings name it. A filter per reason, **Where we looked** per item, **Mark as checked** until its reasons change. Read only.
+
 ## 4.37.0 - 2026-12-19
 
 ### Features

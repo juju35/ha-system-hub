@@ -1001,6 +1001,16 @@ A finding seen for the first time in the last day is marked **new**, one that ca
 
 Every removal asks first and checks the item again; files are only ever deleted under `www/` and `blueprints/`. **Ignore** leaves an item out (`ignored_leftovers` in the Cleanup settings). Read when the view is shown (5000 files of `www/` at most), kept 5 minutes; the count shows on the Status tab as something to know.
 
+**Without observed use**: the fourth view lists the helpers, scripts, scenes and groups nothing is seen to use, read from the same sources as Dependencies (automations and scripts loaded, scenes, groups, helper sources, UI and YAML dashboards), plus the YAML files of the configuration and the settings of Energy and of the integrations. An item with a direct consumer is left out; the others get a verdict:
+
+| Verdict | When |
+|---|---|
+| Unused | every source was read in full and nothing hints at a use |
+| To check | a template names it (*Template*), an automation or a script targets its area (*Area target*), a YAML file names it (*YAML*, a package not loaded or a customization), a source could not be read in full (*Incomplete inventory*: a dashboard in error, actions not readable, the YAML scan limit) or it was created less than 7 days ago (*Recent*) |
+| Used indirectly | only the Energy settings or the settings of an integration name it |
+
+Filter by reason; open a row for **Where we looked**: each source, complete or not, and what it says of this item, with **Open** (its editor) and, for an item to check, **Mark as checked**: it counts as unused until its reasons change (kept in `.storage/system_hub.usage_checked`). Read only: nothing is removed from this view. Read when the view is shown, kept 5 minutes.
+
 | View | Light | Dark |
 |---|---|---|
 | Broken references | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-refs.png" alt="Cleanup tab, broken references" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-refs-dark.png" alt="Cleanup tab, broken references, dark theme" width="400"> |

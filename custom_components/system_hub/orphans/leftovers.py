@@ -78,7 +78,12 @@ def _card_folder(url: str) -> str | None:
 
 def _yaml_text(config_dir: Path) -> str:
     """The YAML files of the configuration, read for the names they hold (bounded)."""
-    parts: list[str] = []
+    return "\n".join(_yaml_text_by_file(config_dir, secrets=True).values())
+
+
+def _yaml_text_by_file(config_dir: Path, *, secrets: bool = False) -> dict[str, str]:
+    """The same, by file (its path from the configuration folder); the secrets only when asked."""
+    parts: dict[str, str] = {}
     total = 0
     count = 0
     stack = [config_dir]
@@ -93,10 +98,11 @@ def _yaml_text(config_dir: Path) -> str:
                 if count >= MAX_YAML or total + child.stat().st_size > MAX_YAML_BYTES:
                     raise OSError("YAML scan limit reached")
                 text = child.read_text(encoding="utf-8", errors="replace")
-                parts.append(text)
+                if secrets or child.name != "secrets.yaml":
+                    parts[str(child.relative_to(config_dir))] = text
                 total += len(text)
                 count += 1
-    return "\n".join(parts)
+    return parts
 
 
 def _storage_text(config_dir: Path) -> str:

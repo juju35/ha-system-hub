@@ -205,7 +205,8 @@ Then it commits every hour when something changed. With an AI Task entity, the c
    **Fix**, on a gone entity or action, replaces or removes it for you: pick what takes its place, read the diff, tick **Also in the other places using it** if you want, then **Replace**. A copy is kept, nothing is written if the item changed meanwhile, and **Undo** takes it back.
    **Hide** silences a finding for 1, 7 or 30 days or until it changes, ignores it for good, or excludes it with a rule (a label, a type, a source like `automation.test_*`). **Hidden** lists what is hidden and why, with **Show**, and the rules.
 5. Switch to **Leftovers**: dashboard resources whose file is gone or loaded twice (with Repairs confirmation for duplicate pairs), files of `www/` nothing names, blueprints, custom integrations and labels, areas and floors nothing uses. Tick the files and **Delete the selection**, or **Remove** / **Ignore** each item: System Hub asks before anything goes.
-6. In **Reliability → Automations**, **Not run for 60 days** lists the automations that may no longer be useful: **Turn off** or **Ignore** them.
+6. Switch to **Without observed use**: helpers, scripts, scenes and groups nothing is seen to use. *Unused* only when every source was read in full; *To check* says why (a template, an area target, a YAML file, a source not read in full, a recent item). Open a row for **Where we looked**, then **Open** it to remove it from its editor, or **Mark as checked**.
+7. In **Reliability → Automations**, **Not run for 60 days** lists the automations that may no longer be useful: **Turn off** or **Ignore** them.
 
 ## See the house and what depends on a device
 
