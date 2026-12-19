@@ -575,7 +575,7 @@ export var SH_INSIGHTS_METHODS = {
     if (loaded) cards.push(this._scList('mdi:file-alert-outline', this._t('ch_not_loaded_title'), String(c.automations.length + c.scripts.length), loaded));
     if (integrations) cards.push(this._scList('mdi:puzzle-outline', this._t('ch_integrations_title'), String(c.integrations.length), integrations, shEsc(this._t('ch_note'))));
     var none = cards.length ? '' : `<ha-card class="list">${this._inRow('mdi:check-circle-outline', '', shEsc(this._t('ch_none')))}</ha-card>`;
-    return `<div class="tiles">${tiles.join('')}</div><div class="actions">${this._message('ch')}</div>${cards.join('')}${none}`;
+    return `<div class="tiles">${tiles.join('')}</div><div class="actions">${this._message('ch')}</div>${cards.join('')}${none}${this._ahCard()}`;
   },
 
   // ── Orphaned statistics (Database tab) ──

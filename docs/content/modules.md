@@ -37,7 +37,7 @@ The setup ticks every module that can run on your installation. You can keep the
 | **Sentinel** | Reloads integrations whose entities are all unavailable; power cycles hung devices (with a per-rule threshold for shared gateways) | on |
 | **Outages** | The devices that went offline over the last 7 days, grouped when they did so together: the first one, the shared gateway, the log of the integration at the time and what the Sentinel did or why it waits | always |
 | **Automations** | Automations that haven't run for 60 days; why one didn't run, a dry run of what it would do now, a check of what is written so that it silently does nothing; the automations whose runs fail and the entities they use that stay unavailable, with two sensors and, if you want, a repair for each | on |
-| **Configuration** | Automations and scripts Home Assistant could not load, with the error; integrations to sign in again, retrying, failed or not loaded | always |
+| **Configuration** | Automations and scripts Home Assistant could not load, with the error; integrations to sign in again, retrying, failed or not loaded; the voice assistants' engines and recent failures, with a sentence tester that runs nothing | always |
 
 ## Maintenance
 

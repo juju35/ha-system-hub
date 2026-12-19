@@ -207,6 +207,14 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 > [!TIP]
 > **State storms** lists, live, the entities that change state far too often (60 times a minute by default): a power sensor set to report every second, a template that keeps changing. Slow them down at their source, or exclude them with the advised configuration.
 
+## Check the voice assistants
+
+1. Open **Reliability → Configuration** and scroll to **Voice assistants**: each pipeline with its engines, a missing one flagged, and how many of its last runs failed.
+2. Type a sentence in **Test a sentence**, then **Test**: the intent Assist would pick and the entities it would aim at. Nothing is carried out.
+
+> [!EXAMPLE]
+> *Turn on the kitchen light* shows `HassTurnOn · name kitchen light` and `light.kitchen`: the light stays as it is.
+
 ## Clean up leftover entities and old files
 
 1. Open **Devices → Cleanup**: the entities their integration no longer provides, with what still uses them. Select the **Unavailable** or **Unknown** tile to inspect read-only diagnostics without touching the orphan count.

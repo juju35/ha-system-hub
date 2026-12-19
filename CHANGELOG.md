@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.45.0 - 2026-12-19
+
+### Features
+- **Reliability → Configuration → Voice assistants**: each Assist pipeline with its speech-to-text, conversation and text-to-speech engines (missing ones flagged), its language and the failures of its last 10 runs. **Test a sentence** shows the intent and the entities Assist would aim at, without carrying it out.
+
 ## 4.44.0 - 2026-12-19
 
 ### Features

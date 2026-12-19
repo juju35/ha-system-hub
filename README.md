@@ -52,7 +52,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
   - **Logs**: the log grouped by integration, only frequent errors counted as a problem
   - **Sentinel**: reloads the integrations whose entities are all unavailable, and power cycles hung devices through their smart plug
   - **Automations**: automations that haven't run for a while, failed automations read from their traces, and the entities they use that stay unavailable
-  - **Configuration**: the automations and scripts Home Assistant could not load, with their error, and the integrations to sign in again, retrying, failed or not loaded
+  - **Configuration**: the automations and scripts Home Assistant could not load, with their error, and the integrations to sign in again, retrying, failed or not loaded, and the health of the voice assistants with a sentence tester that runs nothing
 - **Maintenance** group
   - **Updates**: every update in one place — Core, Supervisor, OS, add-ons, firmware and Marketplace repositories — with **Update all**, a server-side Marketplace check, the **breaking changes** of a Home Assistant release that concern your integrations, and the **extension health** of repositories and add-ons
   - **Backups**: last and next backup, each location, the last 30 days, **Back up now**
@@ -655,6 +655,8 @@ A tab of the Reliability group, nothing to turn on: what Home Assistant could no
 | Not loaded | set up but not loaded once Home Assistant runs: its code is missing or failed to load | **Open** |
 
 An automation or script not loaded, a sign-in expired, a failed or not loaded integration need action on the Status tab; the others are to watch. Disabled integrations and ignored discoveries are left out. The Sentinel still reloads the integrations whose entities are all unavailable.
+
+**Voice assistants**, below, when Assist is set up: each pipeline (the preferred one marked) with its speech-to-text, conversation and text-to-speech engines — **missing** when the entity is gone or unavailable — its language, and how many of its last 10 runs ended in an error (from Home Assistant's own pipeline debug). **Test a sentence** says what Assist would understand — the intent, its slots and the entities aimed at — through Home Assistant's sentence debug, **without carrying it out**. Read only.
 
 ### Updates
 

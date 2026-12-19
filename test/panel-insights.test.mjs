@@ -1026,3 +1026,33 @@ test('security, access review: the riskiest first, a revocation shows what it st
   assert.deepEqual(sent.find((m) => m.type === 'system_hub/access_known'), { type: 'system_hub/access_known', user_id: 'u1', ip: '1.1.1.1' });
   assert.match(p._acCard(), /Nothing new opens the house/);
 });
+
+test('configuration, voice assistants: a missing engine, failed runs, a sentence tested without being carried out', async () => {
+  const p = panel({ modules: ['configuration'], tabs: ['configuration'] }, 'configuration', []);
+  p._render = () => {};
+  p._hass.config = { ...(p._hass.config || {}), components: ['assist_pipeline', 'conversation'] };
+  p._hass.states = { ...(p._hass.states || {}), 'tts.piper': { state: 'unavailable', attributes: { friendly_name: 'Piper' } }, 'stt.whisper': { state: 'unknown', attributes: { friendly_name: 'Whisper' } } };
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'assist_pipeline/pipeline/list') return { pipelines: [{ id: 'p1', name: 'Home', language: 'en', stt_engine: 'stt.whisper', conversation_engine: 'conversation.home_assistant', tts_engine: 'tts.piper' }], preferred_pipeline: 'p1' };
+    if (msg.type === 'assist_pipeline/pipeline_debug/list') return { pipeline_runs: [{ pipeline_run_id: 'r1' }, { pipeline_run_id: 'r2' }] };
+    if (msg.type === 'assist_pipeline/pipeline_debug/get') return { events: msg.pipeline_run_id === 'r1' ? [{ type: 'error' }] : [{ type: 'run-end' }] };
+    if (msg.type === 'conversation/agent/homeassistant/debug') return { results: [{ intent: { name: 'HassTurnOn' }, slots: { name: { value: 'kitchen', text: 'kitchen' } }, targets: { 'light.kitchen': { matched: true } } }] };
+    return {};
+  };
+  await p._ahLoad(true);
+  let html = p._ahCard();
+  assert.match(html, /Voice assistants/);
+  assert.match(html, /Home[\s\S]*?preferred/);
+  assert.match(html, /Text-to-speech Piper \(missing\)/);
+  assert.match(html, /1 of the last 2 runs failed/);
+  assert.match(html, /Engine missing/);
+  p._draft.ah_sentence = 'turn on the kitchen';
+  await p._ahClick({ dataset: {} }, 'ah_try');
+  assert.deepEqual(sent.at(-1), { type: 'conversation/agent/homeassistant/debug', sentences: ['turn on the kitchen'], language: p._hass.language });
+  html = p._ahCard();
+  assert.match(html, /HassTurnOn · name kitchen/);
+  assert.match(html, /light\.kitchen/);
+  assert.ok(!sent.some((m) => m.type === 'conversation/process'));
+});

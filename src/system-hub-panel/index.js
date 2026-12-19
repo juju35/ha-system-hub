@@ -12,6 +12,7 @@ import "./security.js";
 import "./access-review.js";
 import "./purge.js";
 import "./insights.js";
+import "./assist-health.js";
 import "./energy-quality.js";
 import "./recorder-stats.js";
 import "./house.js";
