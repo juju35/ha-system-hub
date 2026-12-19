@@ -3364,9 +3364,9 @@ SHOTS = [
         {"file": f"panel-settings-notifications{suffix}", "theme": theme, "tab": "settings", "view": "notifications"}
         for theme, suffix in (("light", ""), ("dark", "-dark"))
     ),
-    # The Settings tab's YAML view: every option as one document, its secrets hidden
+    # The YAML tab: every option as one document, its secrets hidden
     *(
-        {"file": f"panel-settings-yaml{suffix}", "theme": theme, "tab": "settings", "view": "yaml"}
+        {"file": f"panel-yaml{suffix}", "theme": theme, "tab": "yaml"}
         for theme, suffix in (("light", ""), ("dark", "-dark"))
     ),
     # The weekly report's section of the Settings tab, with its notification preview

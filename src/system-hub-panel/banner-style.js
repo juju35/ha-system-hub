@@ -27,6 +27,11 @@ export var SH_BANNER_STYLE = `
               background:color-mix(in srgb, var(--tone) 18%, rgba(255,255,255,.78)); color:color-mix(in srgb, var(--tone) 45%, #0d2a45); }
     .shpill::before { content:""; flex:none; width:7px; height:7px; border-radius:50%; background:var(--tone); }
     .night .shpill { background:color-mix(in srgb, var(--tone) 30%, rgba(8,18,38,.55)); color:color-mix(in srgb, var(--tone) 35%, #fff); }
+    .shyaml { flex:none; display:inline-flex; align-items:center; padding:1px 8px; border-radius:12px; font:500 11px/16px inherit; cursor:pointer; white-space:nowrap;
+              color:var(--sh-sub); background:rgba(255,255,255,.7); border:1px solid color-mix(in srgb, var(--sh-sub) 30%, transparent); }
+    .shyaml:hover { color:inherit; border-color:var(--primary-color); }
+    .night .shyaml { background:rgba(255,255,255,.1); }
+    @container (max-width:560px) { .shyaml { display:none; } }
     .shsub { font-size:13px; line-height:18px; color:var(--sh-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .idle { --tone:#8a96a6; }
     @container (max-width:560px) { .shscene { width:40%; right:34px; } .shhead { right:calc(40% + 34px); } .shtrow { flex-wrap:wrap; row-gap:2px; } .shpill { max-width:100%; } }
@@ -462,10 +467,15 @@ export var SH_BANNER_METHODS = {
     } else if (tab === 'settings') {
       // As its mockup: the modules turned on out of all of them as the pill, how to order them as the subtitle
       tone = 'idle';
-      var all = Object.keys(SH_MODULE_ICONS).filter((t) => t !== 'status' && t !== 'settings');
+      var all = Object.keys(SH_MODULE_ICONS).filter((t) => t !== 'status' && t !== 'settings' && t !== 'yaml');
       var on = all.filter((t) => t === 'system' || (this._state.modules || []).includes(t));
       pill = `${on.length} / ${all.length} · ${this._t('modules_tabs')}`;
       sub = this._t('set_sub');
+    } else if (tab === 'yaml') {
+      // The YAML tab: whether the document is as saved, checked or edited, in the settings' room
+      tone = 'idle';
+      pill = this._ymPill();
+      sub = this._t('ym_sub');
     } else {
       var area = this._stArea(tab);
       if (area) [tone, pill, sub] = area;
@@ -483,7 +493,9 @@ export var SH_BANNER_METHODS = {
       if (tab === 'purge') extra = { count: this._pgSummary?.()?.old || 0 };
       if (tab === 'backups') extra = { failing: Boolean(this._bkSummary?.()?.failing?.length) };
     }
-    var [day, dark, floor] = SH_WALLS[tab] || SH_WALLS.status;
+    // The YAML tab in the settings' room
+    var room = tab === 'yaml' ? 'settings' : tab;
+    var [day, dark, floor] = SH_WALLS[room] || SH_WALLS.status;
     var hex = SH_TONE_HEX[tone] || SH_TONE_HEX.good;
     // The Status tab: its wall takes a little of the overall tone
     var wall = night ? dark : day;
@@ -492,13 +504,15 @@ export var SH_BANNER_METHODS = {
     if (over.pill !== undefined) pill = over.pill;
     if (over.sub !== undefined) sub = over.sub;
     var buttons = over.buttons ?? `<button class="shzoom" data-action="reload" title="${shEsc(this._t('refresh'))}" aria-label="${shEsc(this._t('refresh'))}"><ha-icon icon="mdi:refresh"></ha-icon></button>`;
-    var scene = `${shDecor(SH_DECOR[tab] || 'A', night)}<g transform="translate(160 0)">${shScene(tab, tone, night, extra)}</g>`;
+    var scene = `${shDecor(SH_DECOR[room] || 'A', night)}<g transform="translate(160 0)">${shScene(room, tone, night, extra)}</g>`;
     return `<div class="shbanner ${tone}${night ? ' night' : ''}" style="--sh-wall:${wall}">
       <svg class="shscene" viewBox="0 0 360 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">${scene}</svg>
       <div class="shground g-${floor}"></div>
       <div class="shzooms">${buttons}</div>
       <div class="shhead"><span class="shbadge" aria-hidden="true"><ha-icon icon="${SH_MODULE_ICONS[tab] || SH_MODULE_ICONS.status}"></ha-icon></span>
-        <div class="shtitles"><div class="shtrow"><span class="shtitle">${shEsc(title)}</span>${pill ? `<span class="shpill">${shEsc(pill)}</span>` : ''}</div>
+        <div class="shtitles"><div class="shtrow"><span class="shtitle">${shEsc(title)}</span>${pill ? `<span class="shpill">${shEsc(pill)}</span>` : ''}${
+           tab === 'yaml' || !this._state?.loaded ? '' : `<button class="shyaml" data-action="go_yaml" title="${shEsc(this._t('ym_pill_hint'))}">${shEsc(this._t('ym_pill'))}</button>`
+         }</div>
           ${sub || dots ? `<span class="shsub">${shEsc(sub)}${dots ? `<span class="shdots">${dots}</span>` : ''}</span>` : ''}</div></div></div>`;
   },
 };

@@ -4349,7 +4349,11 @@
         "ym_err_bad_value": "Значение, которое YAML не может сохранить",
         "ym_err_unknown_value": "Неизвестное значение: {detail}",
         "ym_err_git_sync_needs_repository": "Сначала настройте репозиторий в параметрах Версий",
-        "ym_err_too_large": "Слишком длинный (более {detail} символов)"
+        "ym_err_too_large": "Слишком длинный (более {detail} символов)",
+        "ym_sub": "Все параметры System Hub, проверяются перед применением",
+        "ym_pill": "YAML · синхронизировано",
+        "ym_pill_hint": "Настройки — один YAML-документ: открыть вкладку YAML",
+        "ym_pill_edited": "Изменено строк: {n}"
       }
     },
     "battery_type": {

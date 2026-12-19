@@ -40,6 +40,7 @@ export var SH_MODULE_ICONS = {
   outages: 'mdi:flash-alert-outline',
   orphans: 'mdi:ghost-outline',
   settings: 'mdi:cog-outline',
+  yaml: 'mdi:code-braces',
 };
 // The modules (their names when the translations are not loaded yet; the panel shows tab_<module>)
 export var SH_MODULE_NAMES = {

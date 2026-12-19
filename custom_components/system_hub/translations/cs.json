@@ -4349,7 +4349,11 @@
         "ym_err_bad_value": "Hodnota, kterou YAML neumí uložit",
         "ym_err_unknown_value": "Neznámá hodnota: {detail}",
         "ym_err_git_sync_needs_repository": "Nejprve nastavte repozitář v nastavení Verzí",
-        "ym_err_too_large": "Příliš dlouhé (více než {detail} znaků)"
+        "ym_err_too_large": "Příliš dlouhé (více než {detail} znaků)",
+        "ym_sub": "Všechny možnosti System Hub, ověřené před použitím",
+        "ym_pill": "YAML · synchronizováno",
+        "ym_pill_hint": "Nastavení jsou jeden dokument YAML: otevřít kartu YAML",
+        "ym_pill_edited": "Upravené řádky: {n}"
       }
     },
     "battery_type": {

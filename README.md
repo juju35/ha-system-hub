@@ -152,7 +152,7 @@ Each module has its own device (**System Hub Sentinel**, **System Hub Updates**�
 
 ### Settings tab
 
-Six sub-tabs:
+Five sub-tabs:
 
 - **Modules**: a switch per module, a handle ═ (or ↑ ↓) to order the groups and the tabs — the first one opens by default — then **Save** or **Discard**. The **⚙** on a module opens its settings in place (Home Assistant's own forms, with the same checks as the integration's options), with its further steps: power cycles, battery types, the Git repository…
 - **Notifications**: where each module turned on sends its notifications (Security, Containers, Sentinel, Batteries, Versioning, the weekly report) — its notify actions and the persistent notification, or off — each with its **⚙** in place; a maintenance pauses them all but for refused logins from the Internet
@@ -160,13 +160,21 @@ Six sub-tabs:
 - **Plugs**: the smart plugs you switch off on purpose and the devices on each — see [Devices powered by a plug](#devices-powered-by-a-plug)
 - **Weekly report**: the [weekly report](#weekly-report)'s settings, each part with what it says now, and the notification as it would read, then **Send a preview** and **Save**
 - **Display**: **Hide the top bar** (for everyone or for non-admins only), the **Shortcuts** next to the restart buttons (File editor, Marketplace and Settings by default; also Integrations, Logs and Developer tools) and the **Buttons** shown (Reload configuration, Restart, Reboot the host)
-- **YAML**: every option of System Hub as one YAML document, to edit at once. Secret values (passwords, tokens, keys) read `<hidden>` and keep the value saved when left as they are. **Check** reads it without saving: a key System Hub doesn't know, a value of another kind than the one saved, a module or a tab that doesn't exist, each with its path — or, when it is valid, what it changes, path by path. **Apply** saves it and System Hub reloads (nothing else restarts). **Export** downloads it as `system_hub.yaml`; **Import** puts a file in the editor and checks it, nothing is applied before you do. Administrators only.
 
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-settings.png" alt="Settings tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-settings-dark.png" alt="Settings tab, dark theme" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-settings-notifications.png" alt="Settings tab, Notifications" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-settings-notifications-dark.png" alt="Settings tab, Notifications, dark theme" width="400"> |
-| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-settings-yaml.png" alt="Settings tab, YAML" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-settings-yaml-dark.png" alt="Settings tab, YAML, dark theme" width="400"> |
+
+### YAML tab
+
+A tab after **Settings**: every option of System Hub as one YAML document, to edit at once. Every other tab's header carries a **YAML · in sync** pill that opens it — the settings and the document are the same, saved in one place.
+
+Secret values (passwords, tokens, keys) read `<hidden>` and keep the value saved when left as they are. **Check** reads it without saving: a key System Hub doesn't know, a value of another kind than the one saved, a module or a tab that doesn't exist, each with its path — or, when it is valid, what it changes, path by path. **Apply** saves it and System Hub reloads (nothing else restarts). **Export** downloads it as `system_hub.yaml`; **Import** puts a file in the editor and checks it, nothing is applied before you do. Administrators only.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-yaml.png" alt="YAML tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-yaml-dark.png" alt="YAML tab, dark theme" width="400"> |
 
 <details>
 <summary>Each module's settings</summary>

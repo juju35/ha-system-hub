@@ -4349,7 +4349,11 @@
         "ym_err_bad_value": "En værdi, YAML ikke kan gemme",
         "ym_err_unknown_value": "Ukendt værdi: {detail}",
         "ym_err_git_sync_needs_repository": "Opsæt først repositoriet i indstillingerne for Versionering",
-        "ym_err_too_large": "For langt (over {detail} tegn)"
+        "ym_err_too_large": "For langt (over {detail} tegn)",
+        "ym_sub": "Alle System Hub-indstillinger, tjekket før de anvendes",
+        "ym_pill": "YAML · synkroniseret",
+        "ym_pill_hint": "Indstillingerne er ét YAML-dokument: åbn fanen YAML",
+        "ym_pill_edited": "{n} linjer redigeret"
       }
     },
     "battery_type": {

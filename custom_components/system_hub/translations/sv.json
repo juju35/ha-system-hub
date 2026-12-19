@@ -4349,7 +4349,11 @@
         "ym_err_bad_value": "Ett värde som YAML inte kan spara",
         "ym_err_unknown_value": "Okänt värde: {detail}",
         "ym_err_git_sync_needs_repository": "Konfigurera först förrådet i Versionshanteringens inställningar",
-        "ym_err_too_large": "För långt (över {detail} tecken)"
+        "ym_err_too_large": "För långt (över {detail} tecken)",
+        "ym_sub": "Alla alternativ i System Hub, kontrollerade innan de tillämpas",
+        "ym_pill": "YAML · synkroniserat",
+        "ym_pill_hint": "Inställningarna är ett YAML-dokument: öppna fliken YAML",
+        "ym_pill_edited": "{n} rader redigerade"
       }
     },
     "battery_type": {

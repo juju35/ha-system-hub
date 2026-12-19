@@ -4349,7 +4349,11 @@
         "ym_err_bad_value": "Olyan érték, amelyet a YAML nem tud menteni",
         "ym_err_unknown_value": "Ismeretlen érték: {detail}",
         "ym_err_git_sync_needs_repository": "Előbb állítsa be a tárolót a Verziókezelés beállításaiban",
-        "ym_err_too_large": "Túl hosszú (több mint {detail} karakter)"
+        "ym_err_too_large": "Túl hosszú (több mint {detail} karakter)",
+        "ym_sub": "A System Hub összes beállítása, alkalmazás előtt ellenőrizve",
+        "ym_pill": "YAML · szinkronban",
+        "ym_pill_hint": "A beállítások egy YAML-dokumentumot alkotnak: a YAML lap megnyitása",
+        "ym_pill_edited": "{n} sor szerkesztve"
       }
     },
     "battery_type": {

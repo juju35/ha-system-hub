@@ -4349,7 +4349,11 @@
         "ym_err_bad_value": "Um valor que o YAML não consegue salvar",
         "ym_err_unknown_value": "Valor desconhecido: {detail}",
         "ym_err_git_sync_needs_repository": "Configure primeiro o repositório nas configurações do Versionamento",
-        "ym_err_too_large": "Longo demais (mais de {detail} caracteres)"
+        "ym_err_too_large": "Longo demais (mais de {detail} caracteres)",
+        "ym_sub": "Todas as opções do System Hub, verificadas antes de serem aplicadas",
+        "ym_pill": "YAML · sincronizado",
+        "ym_pill_hint": "As configurações são um único documento YAML: abrir a aba YAML",
+        "ym_pill_edited": "{n} linhas editadas"
       }
     },
     "battery_type": {

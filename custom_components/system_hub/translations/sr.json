@@ -4349,7 +4349,11 @@
         "ym_err_bad_value": "Вредност коју YAML не може да сачува",
         "ym_err_unknown_value": "Непозната вредност: {detail}",
         "ym_err_git_sync_needs_repository": "Прво подесите репозиторијум у подешавањима Верзионисања",
-        "ym_err_too_large": "Предугачко (преко {detail} знакова)"
+        "ym_err_too_large": "Предугачко (преко {detail} знакова)",
+        "ym_sub": "Све опције System Hub-а, проверене пре примене",
+        "ym_pill": "YAML · усклађено",
+        "ym_pill_hint": "Подешавања су један YAML документ: отворите картицу YAML",
+        "ym_pill_edited": "Измењених редова: {n}"
       }
     },
     "battery_type": {

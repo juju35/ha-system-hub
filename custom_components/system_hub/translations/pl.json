@@ -4349,7 +4349,11 @@
         "ym_err_bad_value": "Wartość, której YAML nie może zapisać",
         "ym_err_unknown_value": "Nieznana wartość: {detail}",
         "ym_err_git_sync_needs_repository": "Najpierw skonfiguruj repozytorium w ustawieniach Wersjonowania",
-        "ym_err_too_large": "Za długi (ponad {detail} znaków)"
+        "ym_err_too_large": "Za długi (ponad {detail} znaków)",
+        "ym_sub": "Wszystkie opcje System Hub, sprawdzane przed zastosowaniem",
+        "ym_pill": "YAML · zsynchronizowany",
+        "ym_pill_hint": "Ustawienia to jeden dokument YAML: otwórz kartę YAML",
+        "ym_pill_edited": "Edytowane wiersze: {n}"
       }
     },
     "battery_type": {

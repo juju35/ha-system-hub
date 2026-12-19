@@ -4349,7 +4349,11 @@
         "ym_err_bad_value": "Een waarde die YAML niet kan opslaan",
         "ym_err_unknown_value": "Onbekende waarde: {detail}",
         "ym_err_git_sync_needs_repository": "Stel eerst de repository in bij de instellingen van Versiebeheer",
-        "ym_err_too_large": "Te lang (meer dan {detail} tekens)"
+        "ym_err_too_large": "Te lang (meer dan {detail} tekens)",
+        "ym_sub": "Alle opties van System Hub, gecontroleerd voordat ze worden toegepast",
+        "ym_pill": "YAML · gesynchroniseerd",
+        "ym_pill_hint": "De instellingen zijn één YAML-document: open het tabblad YAML",
+        "ym_pill_edited": "{n} regels bewerkt"
       }
     },
     "battery_type": {

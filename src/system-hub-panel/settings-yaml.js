@@ -1,4 +1,4 @@
-// Settings → YAML (4.34.0): all of System Hub's options as one YAML document, its secrets hidden. Check reads it
+// The YAML tab (4.34.0): all of System Hub's options as one YAML document, its secrets hidden. Check reads it
 // without saving (what is wrong, path by path, or what it changes); Apply saves it and System Hub reloads, as with the
 // other settings. Export downloads it as system_hub.yaml, Import puts a file in the editor to check before applying.
 // system_hub/options_yaml reads it, system_hub/options_yaml_apply checks it (dry_run) or applies it.
@@ -20,7 +20,7 @@ export var SH_YAML_METHODS = {
     } catch (err) {
       this._ym = { saved: null, error: shErr(err) };
     }
-    if (this._tab === 'settings') this._render();
+    if (this._tab === 'yaml') this._render();
   },
 
   // Checked (dry run) or applied: the answer kept to show what is wrong or what changes
@@ -78,6 +78,25 @@ export var SH_YAML_METHODS = {
     this._ymSend(false);
   },
 
+  // The YAML tab's pill: as saved, edited (how many lines), checked valid or not
+  _ymPill() {
+    var ym = this._ym;
+    if (!ym || ym.saved == null) return '';
+    var text = this._draft.yaml_text ?? ym.saved;
+    var check = ym.check && ym.check.text === text ? ym.check : null;
+    if (check && !check.valid) return this._t('ym_invalid');
+    var n = this._ymLines(ym.saved, text);
+    return n ? this._t('ym_pill_edited', { n }) : this._t('ym_saved');
+  },
+
+  _ymLines(a, b) {
+    var x = a.split('\n');
+    var y = b.split('\n');
+    var n = 0;
+    for (var i = 0; i < Math.max(x.length, y.length); i++) if (x[i] !== y[i]) n += 1;
+    return n;
+  },
+
   _ymError(e) {
     var what = SH_YAML_ERRORS.includes(e.code) ? this._t(`ym_err_${e.code}`, { detail: e.detail }) : e.code;
     return this._scRow('mdi:alert-circle-outline', e.path ? `<code>${shEsc(e.path)}</code>` : shEsc(this._t('ym_document')), shEsc(what), 'bad');
@@ -97,14 +116,7 @@ export var SH_YAML_METHODS = {
     var edited = text !== ym.saved;
     // The last check holds for the text it read; edited since, it is to do again
     var check = ym.check && ym.check.text === text ? ym.check : null;
-    var lines = (a, b) => {
-      var x = a.split('\n');
-      var y = b.split('\n');
-      var n = 0;
-      for (var i = 0; i < Math.max(x.length, y.length); i++) if (x[i] !== y[i]) n += 1;
-      return n;
-    };
-    var changedLines = edited ? lines(ym.saved, text) : 0;
+    var changedLines = edited ? this._ymLines(ym.saved, text) : 0;
     var state = !check ? ['mdi:help-circle-outline', this._t(edited ? 'ym_to_check' : 'ym_saved'), edited ? '' : 'good'] : check.valid ? ['mdi:check-circle-outline', this._t('ym_valid'), 'good'] : ['mdi:alert-circle-outline', this._t('ym_invalid'), 'bad'];
     var tiles = `<div class="tiles">${this._tile(state[0], shEsc(state[1]), this._t(check ? 'ym_checked' : 'ym_not_checked'), state[2])}${this._tile('mdi:file-document-edit-outline', `<b>${changedLines}</b>`, this._t('ym_lines_changed'), changedLines ? 'warn' : '')}</div>`;
     var canApply = Boolean(check?.valid && check.changes.length);

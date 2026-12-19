@@ -4349,7 +4349,11 @@
         "ym_err_bad_value": "Un valor que YAML no puede guardar",
         "ym_err_unknown_value": "Valor desconocido: {detail}",
         "ym_err_git_sync_needs_repository": "Configure primero el repositorio en los ajustes de Versiones",
-        "ym_err_too_large": "Demasiado largo (más de {detail} caracteres)"
+        "ym_err_too_large": "Demasiado largo (más de {detail} caracteres)",
+        "ym_sub": "Todas las opciones de System Hub, comprobadas antes de aplicarse",
+        "ym_pill": "YAML · sincronizado",
+        "ym_pill_hint": "Los ajustes son un único documento YAML: abrir la pestaña YAML",
+        "ym_pill_edited": "{n} líneas editadas"
       }
     },
     "battery_type": {

@@ -4349,7 +4349,11 @@
         "ym_err_bad_value": "Vērtība, ko YAML nevar saglabāt",
         "ym_err_unknown_value": "Nezināma vērtība: {detail}",
         "ym_err_git_sync_needs_repository": "Vispirms iestatiet repozitoriju Versiju iestatījumos",
-        "ym_err_too_large": "Pārāk garš (vairāk nekā {detail} rakstzīmes)"
+        "ym_err_too_large": "Pārāk garš (vairāk nekā {detail} rakstzīmes)",
+        "ym_sub": "Visas System Hub opcijas, pārbaudītas pirms lietošanas",
+        "ym_pill": "YAML · sinhronizēts",
+        "ym_pill_hint": "Iestatījumi ir viens YAML dokuments: atvērt cilni YAML",
+        "ym_pill_edited": "Rediģētas rindas: {n}"
       }
     },
     "battery_type": {

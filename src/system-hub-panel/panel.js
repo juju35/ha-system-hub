@@ -742,7 +742,7 @@ export class SystemHubPanel extends HTMLElement {
   // Drawn again, unless a settings form is open: left as it is, what is being typed included
   _idleRender() {
     // The YAML being edited too: drawn again only on what is done there
-    if (this._tab === 'settings' && (this._cfg?.flow || this._drag || this._setView === 'yaml')) return;
+    if ((this._tab === 'settings' && (this._cfg?.flow || this._drag)) || this._tab === 'yaml') return;
     this._render();
   }
 
@@ -754,7 +754,7 @@ export class SystemHubPanel extends HTMLElement {
     var shown = shGroupTabs([...(this._state.tabs || []), ...(this._state.configuration ? ['configuration'] : []), ...(this._state.house ? ['house'] : []), ...(this._state.outages ? ['outages'] : [])]).filter((t) => ['status', 'system', 'configuration', 'house', 'outages'].includes(t) || modules.includes(t));
     // A module whose sections are sub-tabs: its sub-tabs in its place; Host health right after Resources, with the
     // Supervisor only
-    return [...shown.flatMap((t) => SH_SUBTABS[t] || (t === 'system' && this._state.host ? ['system', 'system_host'] : [t])), 'settings'];
+    return [...shown.flatMap((t) => SH_SUBTABS[t] || (t === 'system' && this._state.host ? ['system', 'system_host'] : [t])), 'settings', 'yaml'];
   }
 
   // The tabs under the toolbar: Status, the groups with a tab shown, Settings
@@ -769,6 +769,7 @@ export class SystemHubPanel extends HTMLElement {
 
   _tabName(tab) {
     if (tab === 'settings') return this._t('settings');
+    if (tab === 'yaml') return 'YAML';
     var key = `tab_${tab}`;
     var name = this._t(key);
     return name !== key ? name : SH_MODULE_NAMES[tab] || tab;
@@ -894,6 +895,7 @@ export class SystemHubPanel extends HTMLElement {
         maintenance: "mdi:update",
         devices: "mdi:devices",
         settings: "mdi:cog",
+        yaml: "mdi:code-braces",
       },
       badge: ".tbadge",
       name: ".topbar .shtitle",
@@ -1213,6 +1215,7 @@ export class SystemHubPanel extends HTMLElement {
       orphans: () => (this._rfView === 'refs' ? this._references() : this._rfView === 'leftovers' ? this._leftovers() : this._orphans()),
       startup: () => this._startup(),
       settings: () => this._settings(),
+      yaml: () => this._ymView(),
     }[this._tab];
     return stale + this._mtBand() + (html ? html() : '');
   }
@@ -3892,9 +3895,7 @@ export class SystemHubPanel extends HTMLElement {
           ? this._rpSettings()
           : view === 'display'
             ? `<ha-card class="block cfg"><div class="cfggrid">${this._settingsDisplay()}</div></ha-card>`
-            : view === 'yaml'
-              ? this._ymView()
-              : this._settingsModules(modules);
+            : this._settingsModules(modules);
     return `${body}
       ${
         changed || this._busy.save
@@ -4003,6 +4004,7 @@ export class SystemHubPanel extends HTMLElement {
     if (action === 'reload') return this._load();
     if (action === 'page_reload') return location.reload();
     if (action === 'go_settings') return this._goTab('settings');
+    if (action === 'go_yaml') return this._goTab('yaml');
     if (action === 'cancel' || action === 'confirm_install') {
       this._haCheck = null;
       this._confirm = action === 'confirm_install' ? 'install' : null;

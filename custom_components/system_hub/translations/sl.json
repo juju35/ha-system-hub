@@ -4349,7 +4349,11 @@
         "ym_err_bad_value": "Vrednost, ki je YAML ne more shraniti",
         "ym_err_unknown_value": "Neznana vrednost: {detail}",
         "ym_err_git_sync_needs_repository": "Najprej nastavite repozitorij v nastavitvah Različic",
-        "ym_err_too_large": "Predolgo (več kot {detail} znakov)"
+        "ym_err_too_large": "Predolgo (več kot {detail} znakov)",
+        "ym_sub": "Vse možnosti System Hub, preverjene pred uveljavitvijo",
+        "ym_pill": "YAML · usklajeno",
+        "ym_pill_hint": "Nastavitve so en dokument YAML: odpri zavihek YAML",
+        "ym_pill_edited": "Urejenih vrstic: {n}"
       }
     },
     "battery_type": {

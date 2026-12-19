@@ -4349,7 +4349,11 @@
         "ym_err_bad_value": "O valoare pe care YAML nu o poate salva",
         "ym_err_unknown_value": "Valoare necunoscută: {detail}",
         "ym_err_git_sync_needs_repository": "Configurați întâi depozitul în setările Versionării",
-        "ym_err_too_large": "Prea lung (peste {detail} caractere)"
+        "ym_err_too_large": "Prea lung (peste {detail} caractere)",
+        "ym_sub": "Toate opțiunile System Hub, verificate înainte de aplicare",
+        "ym_pill": "YAML · sincronizat",
+        "ym_pill_hint": "Setările sunt un singur document YAML: deschideți fila YAML",
+        "ym_pill_edited": "{n} rânduri editate"
       }
     },
     "battery_type": {

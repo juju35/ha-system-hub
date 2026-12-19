@@ -4349,7 +4349,11 @@
         "ym_err_bad_value": "Стойност, която YAML не може да запише",
         "ym_err_unknown_value": "Непозната стойност: {detail}",
         "ym_err_git_sync_needs_repository": "Първо настройте хранилището в настройките на Версиите",
-        "ym_err_too_large": "Твърде дълго (над {detail} знака)"
+        "ym_err_too_large": "Твърде дълго (над {detail} знака)",
+        "ym_sub": "Всички опции на System Hub, проверени преди прилагане",
+        "ym_pill": "YAML · синхронизирано",
+        "ym_pill_hint": "Настройките са един YAML документ: отворете раздела YAML",
+        "ym_pill_edited": "Редактирани редове: {n}"
       }
     },
     "battery_type": {

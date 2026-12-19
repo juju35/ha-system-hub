@@ -1,4 +1,4 @@
-"""Settings → YAML: all of System Hub's options as one YAML document, checked before they are applied.
+"""The YAML tab: all of System Hub's options as one YAML document, checked before they are applied.
 
 system_hub/options_yaml reads them; system_hub/options_yaml_apply checks a document (dry_run) or applies it. Secret
 values (passwords, tokens, keys) are never sent: they read HIDDEN, and a HIDDEN value left as it is keeps the value

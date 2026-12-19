@@ -31,7 +31,6 @@ export var SH_SETTINGS_VIEWS = {
   plugs: 'mdi:power-socket-eu',
   report: 'mdi:email-fast-outline',
   display: 'mdi:monitor-dashboard',
-  yaml: 'mdi:code-braces',
 };
 
 // Home Assistant loads <ha-form> with its config pages: loaded here through them when no page has needed it yet
@@ -231,7 +230,6 @@ export var SH_SETTINGS_METHODS = {
     if (key === 'notifications') return this._t('set_notifications');
     if (key === 'display') return this._t('settings_display');
     if (key === 'plugs') return this._t('pw_title');
-    if (key === 'yaml') return 'YAML';
     return this._l(`component.${SH_DOMAIN}.options.step.report.title`) || key;
   },
 
