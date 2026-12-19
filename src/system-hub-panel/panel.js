@@ -1081,7 +1081,7 @@ export class SystemHubPanel extends HTMLElement {
       }
     }
     // Sections side by side, as the mockups lay them out: the cards after the first ones go in two columns
-    var span = { watchdog: [1, 3], backups: [0, 2] }[this._tab];
+    var span = { backups: [0, 2] }[this._tab];
     if (span) {
       var cards = [...main.querySelectorAll(':scope > ha-card:not(.shtop), :scope > .sctwo')];
       var rest = cards.slice(...span);
@@ -1847,10 +1847,13 @@ export class SystemHubPanel extends HTMLElement {
     return `<div class="tiles">${tiles.join('')}</div>
       <div class="actions">${this._button('watchdog_check', 'mdi:shield-search', this._entityName('button', 'watchdog_check'), { busy: data.running || this._busy.watchdog_check })}
       ${data.paused ? `<span class="pill warn">${shEsc(this._t('paused'))}</span>` : ''}${this._message('watchdog_check')}${this._message('watchdog_reset')}${this._configure()}</div>
-      <ha-card class="list">${rows || `<div class="empty good"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${shEsc(this._t('all_available'))}</div>`}</ha-card>
-      ${this._powerCycles(data)}
-      <ha-card class="list"><div class="lhead"><ha-icon icon="mdi:history"></ha-icon><span class="lname">${shEsc(this._t('history'))}</span></div>
-      ${history || `<div class="empty">${shEsc(this._t('no_history'))}</div>`}</ha-card>`;
+      ${this._split(
+        `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:puzzle-remove-outline"></ha-icon><span class="lname">${shEsc(this._entityName('sensor', 'watchdog_unavailable'))}</span><span class="muted">${unavailable.length}</span></div>
+      ${rows || `<div class="empty good"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${shEsc(this._t('all_available'))}</div>`}</ha-card>
+      ${this._powerCycles(data)}`,
+        `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:history"></ha-icon><span class="lname">${shEsc(this._t('history'))}</span></div>
+      ${history || `<div class="empty">${shEsc(this._t('no_history'))}</div>`}</ha-card>`,
+      )}`;
   }
 
   // What the last check decided for an integration or a device, and why it waits (4.21.0): a line under its row
@@ -2067,8 +2070,9 @@ export class SystemHubPanel extends HTMLElement {
           ${frequent}<span class="pill ${tone}">${shEsc(counts)}</span>${debugBtn}${reload}${head.ignore || ''}</div>${entries}</ha-card>`;
       })
       .join('');
-    return `<div class="tiles">${tiles.join('')}</div>${actions}${this._dbgCard()}
-      ${cards || `<ha-card class="list"><div class="empty good"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${shEsc(this._t('lg_none'))}</div></ha-card>`}`;
+    // As the mockup: the log by integration, the debug sessions in the column beside it
+    var main = cards || `<ha-card class="list"><div class="empty good"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${shEsc(this._t('lg_none'))}</div></ha-card>`;
+    return `<div class="tiles">${tiles.join('')}</div>${actions}${this._split(main, this._dbgCard())}`;
   }
 
   // A message left out: saved in the module's settings at once, gone from the list
@@ -4247,7 +4251,10 @@ export class SystemHubPanel extends HTMLElement {
   // the Automations card
   _automations() {
     var data = this._state.automations || {};
-    if (!data.available) return `${this._aiSection()}${this._auInsights()}`;
+    if (!data.available) {
+      var [tools, audit] = this._auInsights();
+      return this._split(`${this._aiSection()}${audit}`, tools);
+    }
     var failures = data.failures || [];
     var linked = data.linked || [];
     var tiles = [
@@ -4265,13 +4272,18 @@ export class SystemHubPanel extends HTMLElement {
         ${this._button(all ? 'auto_clear_all_ok' : 'auto_clear_ok', 'mdi:notification-clear-all', this._t(all ? 'auto_clear_all' : 'auto_clear'), { primary: true, data: { entity }, danger: true })}
         ${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
     }
+    // As the mockup: the lists, why it didn't run and the dry run in the column beside them
+    var insights = this._auInsights();
     return `<div class="tiles">${tiles.join('')}</div>${confirm}
       <div class="actions"><span title="${shEsc(this._t('auto_rebuild_title'))}">${this._button('auto_rebuild', 'mdi:refresh', this._t('auto_rebuild'))}</span>
       ${failures.length ? this._button('auto_clear_all', 'mdi:notification-clear-all', this._t('auto_clear_all'), { quiet: true, busy: this._busy.auto_clear_all }) : ''}
       ${this._message('auto')}${this._configure()}</div>
-      ${this._autoSection('failed', 'mdi:robot-confused-outline', this._t('auto_failed'), failures, (f) => this._autoFailure(f))}
+      ${this._split(
+        `${this._autoSection('failed', 'mdi:robot-confused-outline', this._t('auto_failed'), failures, (f) => this._autoFailure(f))}
       ${this._autoSection('linked', 'mdi:link-variant-off', this._t('auto_linked'), linked, (e) => this._autoLinked(e))}
-      ${this._aiSection()}${this._auInsights()}`;
+      ${this._aiSection()}${insights[1]}`,
+        insights[0],
+      )}`;
   }
 
   // A list that folds from its title, cut to SH_AUTO_MAX items with "Show more"

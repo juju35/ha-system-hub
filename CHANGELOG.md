@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.31.0 - 2026-12-19
+
+### Features
+- **Panel redesign, Reliability**: two columns, as the mockups. **Logs**: the log by integration, the debug sessions beside it. **Sentinel**: the unavailable integrations (under their own title) and the power cycles, the recent reloads beside them. **Automations**: the failed automations, the unavailable linked entities, the ones not run for a while and the code audit, **Why didn't it run?** and **Dry run** beside them. Outages and Configuration keep one column.
+
 ## 4.30.0 - 2026-12-19
 
 ### Features
