@@ -139,10 +139,18 @@ async def test_websocket_commands(hass: HomeAssistant, hass_ws_client):
     reply = await client.receive_json()
     assert [s["id"] for s in reply["result"]["steps"]] == ["matter_ping", "matter_interview"]
     await client.send_json(
-        {"id": 2, "type": "system_hub/troubleshoot_record", "device_id": matter.id, "step": "matter_interview", "result": "started"}
+        {
+            "id": 2,
+            "type": "system_hub/troubleshoot_record",
+            "device_id": matter.id,
+            "step": "matter_interview",
+            "result": "started",
+        }
     )
     assert (await client.receive_json())["result"]["result"] == "started"
-    await client.send_json({"id": 3, "type": "system_hub/troubleshoot_run", "device_id": matter.id, "step": "matter_ping"})
+    await client.send_json(
+        {"id": 3, "type": "system_hub/troubleshoot_run", "device_id": matter.id, "step": "matter_ping"}
+    )
     assert (await client.receive_json())["error"]["code"] == "not_offered"
     await client.send_json({"id": 4, "type": "system_hub/troubleshoot", "device_id": "nope"})
     assert (await client.receive_json())["error"]["code"] == "not_found"

@@ -163,7 +163,14 @@ async def async_plan(hass: HomeAssistant, device_id: str) -> dict[str, Any]:
 
 def _outcome(step: str, before: int, after: int, total: int) -> dict[str, Any]:
     result = "still_down" if after else "recovered" if before else "ok"
-    return {"at": dt_util.utcnow().isoformat(), "step": step, "result": result, "before": before, "after": after, "total": total}
+    return {
+        "at": dt_util.utcnow().isoformat(),
+        "step": step,
+        "result": result,
+        "before": before,
+        "after": after,
+        "total": total,
+    }
 
 
 def _failed(step: str, error: str) -> dict[str, Any]:
@@ -209,7 +216,13 @@ async def async_record(
     if result not in RESULTS:
         raise TroubleshootError("bad_result")
     down, total = _down(hass, device_id)
-    outcome: dict[str, Any] = {"at": dt_util.utcnow().isoformat(), "step": step_id, "result": result, "after": down, "total": total}
+    outcome: dict[str, Any] = {
+        "at": dt_util.utcnow().isoformat(),
+        "step": step_id,
+        "result": result,
+        "after": down,
+        "total": total,
+    }
     if error:
         outcome["error"] = error[:200]
     await _journal(hass).add(device_id, outcome)
