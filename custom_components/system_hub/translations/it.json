@@ -4093,7 +4093,24 @@
         "au_missed_unexplained": "Nessuna esecuzione tracciata: un'opzione dell'attivazione, o le tracce tengono solo le ultime",
         "au_invalid_no_entity": "Passo {n} · {action}: il suo obiettivo non raggiunge alcuna entità",
         "au_invalid_no_action": "Passo {n} · {action}: nessuna integrazione la offre",
-        "au_missed_n": "{n} cambi dell'attivazione non hanno avviato nulla"
+        "au_missed_n": "{n} cambi dell'attivazione non hanno avviato nulla",
+        "sl_h_title": "Salute della rete",
+        "sl_h_ok": "Niente da segnalare",
+        "sl_h_weak_links": "Collegamenti deboli · {n}",
+        "sl_h_weak_devices": "Dispositivi con segnale debole · {n}",
+        "sl_h_busy_routers": "Genitori carichi · {n}",
+        "sl_h_unlinked": "Dispositivi che nessun router nomina · {n}",
+        "sl_h_dead": "Nodi morti · {n}",
+        "sl_h_slow": "Nodi lenti · {n}",
+        "sl_h_many_hops": "Percorsi lunghi · {n}",
+        "sl_h_unreachable": "Irraggiungibili · {n}",
+        "sl_h_na_z2m_routes": "La mappa di Zigbee2MQTT è letta senza i percorsi: i collegamenti sono le sue tabelle dei vicini.",
+        "sl_h_na_zwave_stats": "Z-Wave JS non ha dato statistiche dei nodi: segnale e tempi di andata e ritorno sconosciuti.",
+        "sl_h_na_matter_signal": "Matter non dà un segnale per collegamento: si controlla solo la raggiungibilità.",
+        "sl_h_na_thread": "Le reti Thread non si possono leggere senza l'integrazione Thread.",
+        "sl_h_thread": "Reti Thread",
+        "sl_h_thread_row": "Canale {channel} · PAN {pan}",
+        "sl_h_thread_preferred": "Preferita"
       }
     },
     "battery_type": {

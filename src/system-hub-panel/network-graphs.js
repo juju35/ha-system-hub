@@ -47,6 +47,8 @@ export function shZhaGraph(list) {
         n.observedIds = [byId.get(found.parent).device_id, n.device_id];
       }
       n.parent = found?.parent || coordinator?.id || null;
+      // No neighbour table names it: hung from the coordinator by default (4.23.0, Network health)
+      if (!found) n.unlinked = true;
       if (n.lqi === null && found) n.lqi = found.lqi;
     }
   }
@@ -749,4 +751,48 @@ export function shTipPlace(node, tip, box, others = [], gap = 12, edge = 8) {
   }
   if (!best) best = { at: sides.reduce((a, b) => (b.room - b.need > a.room - a.need ? b : a)).at[0] };
   return { x: Math.round(clamp(best.at.x, edge, Math.max(edge, box.w - tip.w - edge))), y: Math.round(clamp(best.at.y, edge, Math.max(edge, box.h - tip.h - edge))) };
+}
+
+// Network health (4.23.0): what a network view's graph says is worth a look, by kind of finding, the worst first in
+// each; and what the provider can't tell (a note, no finding). Thresholds: an LQI under 50 or an RSSI under −80 dBm is
+// weak, a round trip of 500 ms slow, a parent with 20 end devices busy, a route of 3 repeaters or more long.
+export var SH_HEALTH = { lqi: 50, rssi: -80, rtt: 500, children: 20, repeaters: 3 };
+
+export function shNetHealth(map) {
+  var nodes = map?.nodes || [];
+  var byId = new Map(nodes.map((n) => [n.id, n]));
+  var name = (n) => n?.name || n?.id || '?';
+  var found = [];
+  var notes = [];
+  var add = (code, tone, items) => {
+    if (items.length) found.push({ code, tone, n: items.length, items: items.slice(0, 6) });
+  };
+  var devices = nodes.filter((n) => n.role !== 'coordinator' && n.role !== 'hub' && !n.scanner);
+  var num = (v) => v !== null && v !== undefined;
+  if (map?.source === 'zha' || map?.source === 'z2m') {
+    var links = (map.links || []).filter((l) => num(l.lqi) && l.lqi < SH_HEALTH.lqi).sort((x, y) => x.lqi - y.lqi);
+    add('weak_links', 'warn', links.map((l) => `${name(byId.get(l.a))} ↔ ${name(byId.get(l.b))} · LQI ${l.lqi}`));
+    var weak = devices.filter((n) => n.role === 'end' && num(n.lqi) && n.lqi < SH_HEALTH.lqi).sort((x, y) => x.lqi - y.lqi);
+    add('weak_devices', 'warn', weak.map((n) => `${name(n)} · LQI ${n.lqi}`));
+    var children = new Map();
+    for (var n of devices) if (n.role === 'end' && n.parent) children.set(n.parent, (children.get(n.parent) || 0) + 1);
+    var busy = [...children].filter(([, c]) => c >= SH_HEALTH.children).sort((x, y) => y[1] - x[1]);
+    add('busy_routers', 'info', busy.map(([id, c]) => `${name(byId.get(id))} · ${c}`));
+    add('unlinked', 'warn', devices.filter((x) => x.unlinked && x.available).map(name));
+    if (map.source === 'z2m') notes.push('na_z2m_routes');
+  } else if (map?.source === 'zwave') {
+    add('dead', 'bad', devices.filter((x) => x.zwave?.status === 'dead').map(name));
+    var low = devices.filter((x) => num(x.rssi) && x.rssi < SH_HEALTH.rssi).sort((a, b) => a.rssi - b.rssi);
+    add('weak_devices', 'warn', low.map((x) => `${name(x)} · ${x.rssi} dBm`));
+    var slow = devices.filter((x) => num(x.zwave?.rtt) && x.zwave.rtt >= SH_HEALTH.rtt).sort((a, b) => b.zwave.rtt - a.zwave.rtt);
+    add('slow', 'warn', slow.map((x) => `${name(x)} · ${x.zwave.rtt} ms`));
+    var far = devices.filter((x) => (x.observedPath?.length || 0) - 2 >= SH_HEALTH.repeaters).sort((a, b) => b.observedPath.length - a.observedPath.length);
+    add('many_hops', 'info', far.map((x) => `${name(x)} · ${x.observedPath.length - 2}`));
+    if (devices.length && !devices.some((x) => num(x.rssi) || num(x.zwave?.rtt))) notes.push('na_zwave_stats');
+  } else if (map?.source === 'matter') {
+    add('unreachable', 'bad', devices.filter((x) => !x.available).map(name));
+    notes.push('na_matter_signal');
+    if (map.thread === null && nodes.some((x) => x.hub === 'thread')) notes.push('na_thread');
+  }
+  return { found, notes };
 }

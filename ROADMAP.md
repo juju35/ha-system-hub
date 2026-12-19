@@ -1,6 +1,6 @@
 # System Hub roadmap
 
-Updated 2026-12-19 against [v4.21.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.21.0), with 4.22.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+Updated 2026-12-19 against [v4.22.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.22.0), with 4.23.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
 
 This file holds the detail. The high-level view, alongside the other `ha-*` projects, is on the [site roadmap](https://juju35.github.io/homeassistant-projects/roadmap/#maintenance) (`src/data/roadmap.yaml` of [homeassistant-projects](https://github.com/juju35/homeassistant-projects)): update it there when a theme of the backlog is added, ships or is dropped.
 
@@ -155,11 +155,11 @@ Start with the gateway relationships already available in House and the measurem
 
 ### Priority 2 · Device, network and data health
 
-- [ ] **Network detail.** Extend Silent devices with Zigbee routing and weak links, Z-Wave node health, Matter reachability, Thread network inventory and ESPHome logs. Identify unavailable diagnostics when a provider lacks support.
+- [x] **Network detail (4.23.0).** Network health under each map: Zigbee weak links, weak end devices, busy parents and unlinked devices; Z-Wave dead, weak, slow and far nodes; Matter reachability and the Thread network inventory; what a provider can't tell. ESPHome logs moved to Temporary diagnostics (a time-limited log session).
 - [ ] **Targeted troubleshooting.** Offer a device connectivity check and, where supported, a confirmed re-interview or reconfiguration. Record the outcome and avoid network-wide actions for one failing device.
 - [ ] **Energy quality.** Validate sources, solar forecast references, units and statistic metadata. Highlight gaps, anomalous jumps, persistent loads and energy use by area or device. Preview the impact of changing an Energy source.
 - [ ] **Recorder maintenance.** Show storage use per statistic. Preview unit changes and historical corrections with the affected time range and an export. Preserve imported data and active Energy dependencies during cleanup.
-- [ ] **Temporary diagnostics.** Start a time-limited debug session for one integration, restore the original log level automatically and export a redacted report. Add a scoped MQTT listener and a preview before clearing retained messages.
+- [ ] **Temporary diagnostics.** Start a time-limited debug session for one integration (ESPHome device logs included), restore the original log level automatically and export a redacted report. Add a scoped MQTT listener and a preview before clearing retained messages.
 - [ ] **Access review.** Combine session activity, reauthentication requests, new devices, exposed entities and voice or cloud access in an administrator-only audit. Show the effect of revoking access before confirmation.
 - [ ] **Assist health.** Check pipeline dependencies, preferred engines, recent failures and sentence matching without invoking device actions.
 

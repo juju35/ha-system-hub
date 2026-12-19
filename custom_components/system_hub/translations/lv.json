@@ -4093,7 +4093,24 @@
         "au_missed_unexplained": "Nav izsekotas izpildes: trigera iestatījums, vai pēdas glabā tikai pēdējās",
         "au_invalid_no_entity": "Solis {n} · {action}: tā mērķis nesasniedz nevienu entītiju",
         "au_invalid_no_action": "Solis {n} · {action}: neviena integrācija to nepiedāvā",
-        "au_missed_n": "Trigera izmaiņas bez palaišanas: {n}"
+        "au_missed_n": "Trigera izmaiņas bez palaišanas: {n}",
+        "sl_h_title": "Tīkla veselība",
+        "sl_h_ok": "Nav ko ziņot",
+        "sl_h_weak_links": "Vāji savienojumi · {n}",
+        "sl_h_weak_devices": "Ierīces ar vāju signālu · {n}",
+        "sl_h_busy_routers": "Noslogoti vecāki · {n}",
+        "sl_h_unlinked": "Ierīces, ko nenosauc neviens maršrutētājs · {n}",
+        "sl_h_dead": "Miruši mezgli · {n}",
+        "sl_h_slow": "Lēni mezgli · {n}",
+        "sl_h_many_hops": "Gari maršruti · {n}",
+        "sl_h_unreachable": "Nesasniedzami · {n}",
+        "sl_h_na_z2m_routes": "Zigbee2MQTT karte tiek nolasīta bez maršrutiem: savienojumi ir tā kaimiņu tabulas.",
+        "sl_h_na_zwave_stats": "Z-Wave JS nedeva mezglu statistiku: signāls un atbildes laiki nav zināmi.",
+        "sl_h_na_matter_signal": "Matter nedod signālu katram savienojumam: tiek pārbaudīta tikai sasniedzamība.",
+        "sl_h_na_thread": "Thread tīklus nevar nolasīt bez Thread integrācijas.",
+        "sl_h_thread": "Thread tīkli",
+        "sl_h_thread_row": "Kanāls {channel} · PAN {pan}",
+        "sl_h_thread_preferred": "Vēlamais"
       }
     },
     "battery_type": {

@@ -121,7 +121,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 ## Find silent Zigbee, Z-Wave or Bluetooth devices
 
 1. Open **Devices → Silent devices**: the devices not heard from for 24 h, then the weak signals.
-2. Switch to **Zigbee network**, **Z-Wave network**, **Matter network** or **Bluetooth network**: silent devices show in red on their last link.
+2. Switch to **Zigbee network**, **Z-Wave network**, **Matter network** or **Bluetooth network**: silent devices show in red on their last link. **Network health**, under the map, lists the weak links, busy routers, dead or slow Z-Wave nodes, unreachable Matter devices and your Thread networks.
 3. **Ignore** a device you know is off, so it no longer counts.
 
 > [!TIP]

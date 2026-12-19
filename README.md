@@ -803,6 +803,16 @@ The devices of ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth n
 
 **Network maps**: the Zigbee (ZHA or Zigbee2MQTT), Z-Wave, Matter and Bluetooth networks drawn as an interactive graph — search, zoom, details on hover, silent devices in red on their last link — with a tree by router (for Bluetooth, **Who hears whom**: the RSSI each scanner hears every device at). A network is read when its view is shown, never stored.
 
+**Network health**, under each map, sums up what the map says is worth a look, the worst first:
+
+| Network | Findings |
+|---|---|
+| Zigbee | weak links (LQI under 50, both ends named), end devices with a weak signal, busy parents (20 end devices or more), devices no router's table names |
+| Z-Wave | dead nodes, weak signal (RSSI under −80 dBm), slow nodes (round trip of 500 ms or more), long routes (3 repeaters or more) |
+| Matter | unreachable nodes, and the **Thread networks** Home Assistant knows (name, channel, PAN ID, preferred) |
+
+What an integration can't tell is said under the card: Zigbee2MQTT's map is read without its routes, Matter gives no signal per link, no node statistics from Z-Wave JS, no Thread network without the Thread integration.
+
 | Network | Light | Dark |
 |---|---|---|
 | Zigbee | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-zigbee.png" alt="Zigbee network map and tree" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-silent-zigbee-dark.png" alt="Zigbee network map and tree, dark theme" width="400"> |

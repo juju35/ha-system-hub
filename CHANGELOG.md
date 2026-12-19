@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.23.0 - 2026-12-19
+
+### Features
+- **Silent devices → network views**: a **Network health** card under each map. Zigbee: weak links (LQI under 50), end devices with a weak signal, busy parents (20 end devices or more), devices no router names. Z-Wave: dead nodes, weak signal (under −80 dBm), slow round trips (500 ms or more), long routes (3 repeaters or more). Matter: unreachable nodes and the Thread networks Home Assistant knows (channel, PAN ID, preferred). What an integration can't tell is said (Zigbee2MQTT routes, Matter link signal, Z-Wave statistics, Thread without its integration).
+
 ## 4.22.0 - 2026-12-19
 
 ### Features

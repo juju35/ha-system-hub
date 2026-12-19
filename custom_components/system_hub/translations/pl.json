@@ -4093,7 +4093,24 @@
         "au_missed_unexplained": "Brak śladu wykonania: opcja wyzwalacza lub ślady trzymają tylko ostatnie wykonania",
         "au_invalid_no_entity": "Krok {n} · {action}: jego cel nie obejmuje żadnej encji",
         "au_invalid_no_action": "Krok {n} · {action}: żadna integracja jej nie oferuje",
-        "au_missed_n": "{n} zmian wyzwalacza nic nie uruchomiło"
+        "au_missed_n": "{n} zmian wyzwalacza nic nie uruchomiło",
+        "sl_h_title": "Kondycja sieci",
+        "sl_h_ok": "Nic do zgłoszenia",
+        "sl_h_weak_links": "Słabe połączenia · {n}",
+        "sl_h_weak_devices": "Urządzenia ze słabym sygnałem · {n}",
+        "sl_h_busy_routers": "Obciążeni rodzice · {n}",
+        "sl_h_unlinked": "Urządzenia, których nie wymienia żaden router · {n}",
+        "sl_h_dead": "Martwe węzły · {n}",
+        "sl_h_slow": "Wolne węzły · {n}",
+        "sl_h_many_hops": "Długie trasy · {n}",
+        "sl_h_unreachable": "Nieosiągalne · {n}",
+        "sl_h_na_z2m_routes": "Mapa Zigbee2MQTT jest czytana bez tras: połączenia to jego tablice sąsiadów.",
+        "sl_h_na_zwave_stats": "Z-Wave JS nie podał statystyk węzłów: sygnał i czasy odpowiedzi nieznane.",
+        "sl_h_na_matter_signal": "Matter nie podaje sygnału na połączenie: sprawdzana jest tylko osiągalność.",
+        "sl_h_na_thread": "Sieci Thread nie da się odczytać bez integracji Thread.",
+        "sl_h_thread": "Sieci Thread",
+        "sl_h_thread_row": "Kanał {channel} · PAN {pan}",
+        "sl_h_thread_preferred": "Preferowana"
       }
     },
     "battery_type": {
