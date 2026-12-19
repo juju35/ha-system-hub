@@ -97,7 +97,11 @@ export var SH_HOUSE_METHODS = {
           <div class="hsrooms">${f.areas.map((a) => this._hsRoom(a, false)).join('') || `<span class="muted">${shEsc(this._t('hs_floor_empty'))}</span>`}</div></div>`;
       })
       .join('');
-    var house = d.floors.length ? `<div class="hsroof" aria-hidden="true"></div><div class="hshouse">${floors}</div>` : '';
+    // The roof, as the mockup: tiled, its ridge outlined, a chimney and a round window under the ridge
+    var roof = `<div class="hsroof" aria-hidden="true"><span class="hschim"></span><svg viewBox="0 0 640 96" preserveAspectRatio="none">
+      <path d="M0 96 L320 8 L640 96 Z" class="hsrfill"/><path d="M70 76 L570 76 M140 57 L500 57 M210 38 L430 38" class="hsrtile"/>
+      <path d="M0 96 L320 8 L640 96" class="hsredge"/></svg><svg class="hsrwin" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12"/><path d="M15 4 V26 M4 15 H26"/></svg></div>`;
+    var house = d.floors.length ? `${roof}<div class="hshouse">${floors}</div>` : '';
     var loose = d.loose.length ? `<div class="hsout"><button class="hsfname" data-action="hs_zoom" data-id="_loose"><b>${shEsc(this._t(d.floors.length ? 'hs_outside' : 'hs_rooms'))}</b></button><div class="hsrooms">${d.loose.map((a) => this._hsRoom(a, false)).join('')}</div></div>` : '';
     var nowhere = d.no_area.filter((dev) => this._hsMatch(dev, null));
     // The devices with no area: one line — how many, those with a problem in words, Put away (the list, where each
@@ -153,14 +157,17 @@ export var SH_HOUSE_METHODS = {
     return `${bar}${body || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('hs_nothing_to_watch')))}<div class="scnote">${shEsc(this._t('hs_list_note'))}</div>`;
   },
 
-  // The device picked, in a dialog: what is wrong in words, its entities with their state, how it connects, what
-  // uses it and, for a hub, what depends on it
-  _hsDialog() {
+  // The device picked: what is wrong in words, its entities with their state, how it connects, what uses it and, for
+  // a hub, what depends on it. As the mockup, in the column beside the plan (side); in a dialog on a narrow screen
+  _hsDialog(side) {
     if (!this._hsPick) return '';
     this._inLoad(`hs_dev:${this._hsPick}`, { type: 'system_hub/house_device', device_id: this._hsPick }, 60000, false, 'house');
     var cur = this._in?.[`hs_dev:${this._hsPick}`];
     var d = cur?.data;
-    var frame = (body) => `<div class="ha-backdrop" data-action="hs_close"></div><div class="hsdlg" role="dialog" aria-modal="true" aria-labelledby="hs-title">${body}</div>`;
+    var frame = (body) =>
+      side
+        ? `<ha-card class="hsdlg hsside" role="region" aria-labelledby="hs-title">${body}</ha-card>`
+        : `<div class="ha-backdrop" data-action="hs_close"></div><div class="hsdlg" role="dialog" aria-modal="true" aria-labelledby="hs-title">${body}</div>`;
     var close = `<button class="hsx" data-action="hs_close" aria-label="${shEsc(this._t('hs_close'))}"><ha-icon icon="mdi:close"></ha-icon></button>`;
     if (!d) return frame(`<div class="hsdhead"><span class="grow" id="hs-title"></span>${close}</div><div class="scnote">${cur?.error ? shEsc(this._t('failed', { error: cur.error })) : this._spinner(this._t('loading'))}</div>`);
     var tone = SH_HOUSE_TONES[d.status];
@@ -940,7 +947,7 @@ export var SH_HOUSE_METHODS = {
       : '';
     var main = exploring ? this._hsDependencies() : view === 'connections' ? this._hsConnections(d) : view === 'inventory' ? this._hsInventory(d) : view === 'list' ? this._hsList(d) : this._hsPlan(d);
     return `<div class="tiles">${tiles.join('')}</div><div class="actions hstools"><div class="hssegs" role="group">${seg}</div>${search}</div>${chips}${this._message('hs')}
-      <ha-card class="list hsmain">${main}${view === 'plan' ? this._hsLegend() : ''}</ha-card>${this._hsDialog()}${this._invSubDialog()}`;
+      ${this._split(`<ha-card class="list hsmain">${main}${view === 'plan' ? this._hsLegend() : ''}</ha-card>`, this._narrow ? '' : this._hsDialog(true))}${this._narrow ? this._hsDialog() : ''}${this._invSubDialog()}`;
   },
 
   _hsLegend() {

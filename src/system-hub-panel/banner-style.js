@@ -154,7 +154,17 @@ export var SH_BANNER_STYLE = `
     .hsent:hover { background:color-mix(in srgb, var(--secondary-text-color) 10%, transparent); } .hsent .hsval { color:var(--secondary-text-color); font-variant-numeric:tabular-nums; }
     .hsent.bad .hsval { color:var(--tone-bad); font-weight:500; }
     @media (max-width: 600px) { .hsdlg { width:calc(100vw - 16px); max-height:calc(100vh - 16px); } }
-    .hsroof { height:46px; margin:0 6px; background:#c96f56; clip-path:polygon(0 100%, 50% 0, 100% 100%); }
+    /* The device's sheet in the column beside the plan, as the mockup: a card, not a dialog */
+    .hsdlg.hsside { position:static; z-index:auto; transform:none; width:auto; max-height:none; border-radius:var(--ha-card-border-radius, 12px);
+                    box-shadow:var(--ha-card-box-shadow, none); }
+    .hsroof { position:relative; height:72px; margin:0 -10px; }
+    .hsroof > svg:first-of-type { position:absolute; inset:0; width:100%; height:100%; display:block; }
+    .hsrfill { fill:#d9785a; } .hsrtile { stroke:#e99a7f; stroke-width:3; vector-effect:non-scaling-stroke; fill:none; }
+    .hsredge { fill:none; stroke:#b45c40; stroke-width:6; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+    .hschim { position:absolute; left:70%; top:8px; width:26px; height:44px; background:#b9886a; }
+    .hschim::before { content:""; position:absolute; left:-4px; right:-4px; top:-6px; height:8px; border-radius:2px; background:#8f6249; }
+    .hsrwin { position:absolute; left:50%; top:34px; width:26px; height:26px; transform:translateX(-50%); }
+    .hsrwin circle { fill:#fffaf3; stroke:#b45c40; stroke-width:2.5; } .hsrwin path { stroke:#b45c40; stroke-width:2; }
     .hshouse { border:6px solid #c98d5f; border-top-width:0; background:color-mix(in srgb, #c98d5f 14%, var(--card-background-color)); }
     .hsfloor { display:grid; grid-template-columns:120px minmax(0, 1fr); border-top:6px solid #c98d5f; }
     .hsfname { font:inherit; text-align:left; border:0; background:none; color:var(--primary-text-color); cursor:pointer; padding:12px; display:flex; flex-direction:column; justify-content:center; gap:2px; }

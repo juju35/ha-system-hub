@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.33.0 - 2026-12-19
+
+### Features
+- **Panel redesign, Devices → House**, as the mockup: the device picked opens its sheet in the column beside the plan instead of a dialog, with everything the dialog showed (a dialog stays on a narrow screen); the roof is tiled, its ridge outlined, with a chimney and a round window. Silent devices, Batteries and Cleanup keep their layout.
+
 ## 4.32.0 - 2026-12-19
 
 ### Features
