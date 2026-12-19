@@ -4069,7 +4069,21 @@
         "lc_back": "ritornato ×{n}",
         "lc_hidden_none": "Niente di nascosto",
         "lc_rule_hint": "Un'origine accetta i caratteri jolly: automation.test_*",
-        "lc_notify_note": "Impostazioni → Notifiche avvisa quando un rilievo compare, ritorna o scompare."
+        "lc_notify_note": "Impostazioni → Notifiche avvisa quando un rilievo compare, ritorna o scompare.",
+        "wd_why_starting": "Attende: Home Assistant è appena partito (fino alle {until})",
+        "wd_why_grace": "Attende il suo periodo di tolleranza (fino alle {until})",
+        "wd_why_paused": "Trattenuto: l'interruttore di pausa è acceso",
+        "wd_why_maintenance": "Trattenuto: modalità manutenzione",
+        "wd_why_backoff": "Attende prima del prossimo tentativo ({until})",
+        "wd_why_after_gave_up": "Ultimo tentativo in corso (fino alle {until})",
+        "wd_why_gave_up": "Trattenuto: rinuncia finché non torna",
+        "wd_why_reloaded": "Ricaricata all'ultimo controllo",
+        "wd_why_reload_failed": "La ricarica dell'ultimo controllo è fallita",
+        "wd_why_plug_not_on": "Trattenuto: la sua presa non è accesa",
+        "wd_why_threshold": "Attende: meno dispositivi spenti di quanti ne chiede la regola",
+        "wd_why_not_ready": "Attende: non pronto per il riavvio",
+        "wd_why_power_cycled": "Riavviato all'ultimo controllo",
+        "wd_why_power_cycle_failed": "Il riavvio dell'ultimo controllo è fallito"
       }
     },
     "battery_type": {

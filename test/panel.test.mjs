@@ -155,6 +155,28 @@ test('watchdog tab: try again on each unavailable integration', () => {
   assert.match(html, /Check now/);
 });
 
+test('watchdog tab (4.21.0): why each integration and device waits, under its row', () => {
+  const html = panel(
+    {
+      loaded: true,
+      modules: ['watchdog'],
+      tabs: ['watchdog'],
+      watchdog: {
+        unavailable: [{ entry_id: 'abc', title: 'Hue', domain: 'hue', gave_up: false, since: null }],
+        power_cycles: [{ device_id: 'd1', device_name: 'Hub', switch: 'switch.p', delay: 10, off_time: 10, unavailable: true, count: 0 }],
+        decisions: [
+          { kind: 'integration', id: 'abc', decision: 'waiting', reason: 'grace', until: '2026-12-19T12:05:00Z' },
+          { kind: 'device', id: 'd1', decision: 'held', reason: 'gave_up', until: null },
+        ],
+        history: [],
+      },
+    },
+    'watchdog',
+  )._content();
+  assert.match(html, /mdi:timer-sand[^<]*<\/ha-icon>Waits for its grace period \(until \d/);
+  assert.match(html, /wdwhy warn-text"><ha-icon icon="mdi:hand-back-left-outline"><\/ha-icon>Held: given up until it recovers/);
+});
+
 test('marketplace tab: update all asks first', () => {
   const p = panel({ loaded: true, modules: ['marketplace'], tabs: ['marketplace'], marketplace: { state: 'idle', updates: 1, pending: ['juju35/ha-parcel'] } }, 'marketplace');
   assert.match(p._content(), /data-action="confirm_install"/);

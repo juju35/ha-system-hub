@@ -4069,7 +4069,21 @@
         "lc_back": "atgriezies ×{n}",
         "lc_hidden_none": "Nekas nav paslēpts",
         "lc_rule_hint": "Avots pieņem aizstājējzīmes: automation.test_*",
-        "lc_notify_note": "Iestatījumi → Paziņojumi brīdina, kad atradums parādās, atgriežas vai pazūd."
+        "lc_notify_note": "Iestatījumi → Paziņojumi brīdina, kad atradums parādās, atgriežas vai pazūd.",
+        "wd_why_starting": "Gaida: Home Assistant tikko startēja (līdz {until})",
+        "wd_why_grace": "Gaida savu nogaidīšanas laiku (līdz {until})",
+        "wd_why_paused": "Aizturēts: pauzes slēdzis ir ieslēgts",
+        "wd_why_maintenance": "Aizturēts: apkopes režīms",
+        "wd_why_backoff": "Gaida pirms nākamā mēģinājuma ({until})",
+        "wd_why_after_gave_up": "Pēdējais mēģinājums vēl iedarbojas (līdz {until})",
+        "wd_why_gave_up": "Aizturēts: atmests, līdz tas atjaunojas",
+        "wd_why_reloaded": "Pārlādēts pēdējās pārbaudes laikā",
+        "wd_why_reload_failed": "Pārlāde pēdējās pārbaudes laikā neizdevās",
+        "wd_why_plug_not_on": "Aizturēts: tā kontaktligzda nav ieslēgta",
+        "wd_why_threshold": "Gaida: nepieejamo ierīču ir mazāk, nekā prasa kārtula",
+        "wd_why_not_ready": "Gaida: nav gatavs barošanas restartam",
+        "wd_why_power_cycled": "Barošana restartēta pēdējās pārbaudes laikā",
+        "wd_why_power_cycle_failed": "Barošanas restarts pēdējās pārbaudes laikā neizdevās"
       }
     },
     "battery_type": {

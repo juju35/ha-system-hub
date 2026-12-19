@@ -4069,7 +4069,21 @@
         "lc_back": "zurück ×{n}",
         "lc_hidden_none": "Nichts ausgeblendet",
         "lc_rule_hint": "Eine Quelle erlaubt Platzhalter: automation.test_*",
-        "lc_notify_note": "Einstellungen → Benachrichtigungen meldet, wenn ein Befund erscheint, zurückkehrt oder verschwindet."
+        "lc_notify_note": "Einstellungen → Benachrichtigungen meldet, wenn ein Befund erscheint, zurückkehrt oder verschwindet.",
+        "wd_why_starting": "Wartet: Home Assistant ist gerade gestartet (bis {until})",
+        "wd_why_grace": "Wartet seine Karenzzeit ab (bis {until})",
+        "wd_why_paused": "Angehalten: der Pause-Schalter ist an",
+        "wd_why_maintenance": "Angehalten: Wartungsmodus",
+        "wd_why_backoff": "Wartet vor dem nächsten Versuch ({until})",
+        "wd_why_after_gave_up": "Letzter Versuch wirkt noch (bis {until})",
+        "wd_why_gave_up": "Angehalten: aufgegeben, bis es zurück ist",
+        "wd_why_reloaded": "Bei der letzten Prüfung neu geladen",
+        "wd_why_reload_failed": "Das Neuladen bei der letzten Prüfung schlug fehl",
+        "wd_why_plug_not_on": "Angehalten: seine Steckdose ist nicht an",
+        "wd_why_threshold": "Wartet: weniger Geräte ausgefallen, als die Regel verlangt",
+        "wd_why_not_ready": "Wartet: nicht bereit für das Aus- und Einschalten",
+        "wd_why_power_cycled": "Bei der letzten Prüfung aus- und eingeschaltet",
+        "wd_why_power_cycle_failed": "Das Aus- und Einschalten bei der letzten Prüfung schlug fehl"
       }
     },
     "battery_type": {

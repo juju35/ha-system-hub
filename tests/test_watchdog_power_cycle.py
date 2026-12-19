@@ -367,6 +367,7 @@ async def test_gateway_threshold(hass, freezer, plug):
     freezer.tick(timedelta(minutes=10))
     await _check(hass)
     assert not plug
+    assert entry.runtime_data.watchdog.decisions[f"device:{target}"]["reason"] == "threshold"
     peers.extend(_peer(hass, box, str(i)) for i in range(4, 8))
     freezer.tick(timedelta(minutes=9))
     await _check(hass)

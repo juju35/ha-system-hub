@@ -4069,7 +4069,21 @@
         "lc_back": "revenită ×{n}",
         "lc_hidden_none": "Nimic ascuns",
         "lc_rule_hint": "O sursă acceptă metacaractere: automation.test_*",
-        "lc_notify_note": "Setări → Notificări trimite o alertă când o constatare apare, revine sau dispare."
+        "lc_notify_note": "Setări → Notificări trimite o alertă când o constatare apare, revine sau dispare.",
+        "wd_why_starting": "Așteaptă: Home Assistant tocmai a pornit (până la {until})",
+        "wd_why_grace": "Își așteaptă perioada de grație (până la {until})",
+        "wd_why_paused": "Reținut: comutatorul de pauză este pornit",
+        "wd_why_maintenance": "Reținut: modul întreținere",
+        "wd_why_backoff": "Așteaptă înainte de următoarea încercare ({until})",
+        "wd_why_after_gave_up": "Ultima încercare încă își face efectul (până la {until})",
+        "wd_why_gave_up": "Reținut: abandonat până își revine",
+        "wd_why_reloaded": "Reîncărcată la ultima verificare",
+        "wd_why_reload_failed": "Reîncărcarea de la ultima verificare a eșuat",
+        "wd_why_plug_not_on": "Reținut: priza sa nu este pornită",
+        "wd_why_threshold": "Așteaptă: mai puține dispozitive căzute decât cere regula",
+        "wd_why_not_ready": "Așteaptă: nu este gata de repornire",
+        "wd_why_power_cycled": "Repornit la ultima verificare",
+        "wd_why_power_cycle_failed": "Repornirea de la ultima verificare a eșuat"
       }
     },
     "battery_type": {

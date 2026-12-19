@@ -457,6 +457,7 @@ def _watchdog(hass: HomeAssistant, watchdog: Any) -> dict[str, Any]:
         "unavailable": [watchdog.as_dict(u) for u in watchdog.unavailable],
         "history": list(watchdog.history),
         "power_cycles": _power_cycles(hass, watchdog),
+        "decisions": list(getattr(watchdog, "decisions", {}).values()),
         # The integrations whose entities are all on devices powered off on purpose: not reloaded
         "unpowered": list(watchdog.unpowered),
     }

@@ -4069,7 +4069,21 @@
         "lc_back": "tilbage ×{n}",
         "lc_hidden_none": "Intet skjult",
         "lc_rule_hint": "En kilde accepterer jokertegn: automation.test_*",
-        "lc_notify_note": "Indstillinger → Notifikationer sender en advarsel, når et fund dukker op, kommer tilbage eller forsvinder."
+        "lc_notify_note": "Indstillinger → Notifikationer sender en advarsel, når et fund dukker op, kommer tilbage eller forsvinder.",
+        "wd_why_starting": "Venter: Home Assistant er lige startet (til {until})",
+        "wd_why_grace": "Venter på sin respitperiode (til {until})",
+        "wd_why_paused": "Holdt tilbage: pausekontakten er tændt",
+        "wd_why_maintenance": "Holdt tilbage: vedligeholdelsestilstand",
+        "wd_why_backoff": "Venter før næste forsøg ({until})",
+        "wd_why_after_gave_up": "Sidste forsøg virker stadig (til {until})",
+        "wd_why_gave_up": "Holdt tilbage: opgivet, til den er tilbage",
+        "wd_why_reloaded": "Genindlæst ved sidste tjek",
+        "wd_why_reload_failed": "Genindlæsningen ved sidste tjek mislykkedes",
+        "wd_why_plug_not_on": "Holdt tilbage: dens stik er ikke tændt",
+        "wd_why_threshold": "Venter: færre enheder nede, end reglen kræver",
+        "wd_why_not_ready": "Venter: ikke klar til at slukke og tænde",
+        "wd_why_power_cycled": "Slukket og tændt ved sidste tjek",
+        "wd_why_power_cycle_failed": "Sluk og tænd ved sidste tjek mislykkedes"
       }
     },
     "battery_type": {

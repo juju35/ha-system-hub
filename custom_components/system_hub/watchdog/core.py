@@ -54,7 +54,15 @@ from homeassistant.util import dt as dt_util
 
 from .. import alerts, maintenance
 from ..const import DOMAIN
-from .const import EVENT_POWER_CYCLED, EVENT_RELOADED, HISTORY_SIZE, MAX_MAX_RELOADS, STORAGE_KEY, STORAGE_VERSION
+from .const import (
+    EVENT_OUTAGE,
+    EVENT_POWER_CYCLED,
+    EVENT_RELOADED,
+    HISTORY_SIZE,
+    MAX_MAX_RELOADS,
+    STORAGE_KEY,
+    STORAGE_VERSION,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -235,6 +243,11 @@ class IntegrationWatchdog:
         self._listeners: list[CALLBACK_TYPE] = []
         # Set when the watchdog's entry is unloaded: a check still running stops reloading.
         self._stopped = False
+        # What the last check decided for each integration and device it watches, and why (4.21.0):
+        # {"entry:<id>" | "device:<id>": {kind, id, title, decision, reason, until, at}}
+        self.decisions: dict[str, dict[str, Any]] = {}
+        # The outages told by the system_hub_outage event, still going on: key → (title, domain, since)
+        self._outages: dict[str, dict[str, Any]] = shared.setdefault("outages", {})
 
     @property
     def paused(self) -> bool:
@@ -532,6 +545,39 @@ class IntegrationWatchdog:
                 return True
         return False
 
+    def _decide(
+        self, key: str, kind: str, item_id: str, title: str, decision: str, reason: str, until: datetime | None = None
+    ) -> None:
+        """What a check did for an item, or why it waits: shown by the Sentinel tab (waiting, held, acted)."""
+        self.decisions[key] = {
+            "kind": kind,
+            "id": item_id,
+            "title": title,
+            "decision": decision,
+            "reason": reason,
+            "until": until.isoformat() if until else None,
+            "at": dt_util.utcnow().isoformat(),
+        }
+
+    @callback
+    def _tell_outages(self, current: dict[str, dict[str, Any]]) -> None:
+        """system_hub_outage, once when an integration or a device of a power cycle rule is confirmed down (its
+        grace period over) and once when it is back: for automations. Not during the start's grace period."""
+        now = dt_util.utcnow()
+        for key, item in current.items():
+            if key not in self._outages:
+                self._outages[key] = item
+                self.hass.bus.async_fire(EVENT_OUTAGE, {"state": "started", **item})
+        for key in [k for k in self._outages if k not in current]:
+            item = self._outages.pop(key)
+            since = dt_util.parse_datetime(item["since"])
+            duration = int((now - since).total_seconds()) if since else None
+            self.hass.bus.async_fire(EVENT_OUTAGE, {"state": "ended", **item, "duration": duration})
+
+    def _confirmed(self, since: datetime, grace: timedelta) -> bool:
+        now = dt_util.utcnow()
+        return self.started_at is not None and now - self.started_at >= self.grace_period and now - since >= grace
+
     async def async_check(self, wait: bool = False) -> None:
         """Find the unavailable integrations and reload those that are due.
 
@@ -573,6 +619,7 @@ class IntegrationWatchdog:
         await self._async_restore_power()
         await self._async_load_helpers()
         self.unavailable = self.async_find_unavailable()
+        self.decisions = {}
         # An integration available again starts over, once it has stayed so for its current
         # delay, counted from the first check that found it back: one that comes back for a
         # moment and falls again keeps its count.
@@ -597,9 +644,12 @@ class IntegrationWatchdog:
             if attempts.count == 0 or now - attempts.recovered_at >= self._delay(attempts, entry.domain):
                 self._forget(entry_id)
         for item in self.unavailable:
+            if maintenance.active(self.hass):
+                self._decide(f"entry:{item.entry_id}", "integration", item.entry_id, item.title, "held", "maintenance")
+                continue
             # Stop as soon as Home Assistant starts stopping, or the watchdog is unloaded or removed; nothing is
             # reloaded during a maintenance.
-            if self.hass.state is not CoreState.running or self._stopped or maintenance.active(self.hass):
+            if self.hass.state is not CoreState.running or self._stopped:
                 break
             try:
                 await self._async_handle(item)
@@ -607,22 +657,66 @@ class IntegrationWatchdog:
                 _LOGGER.exception("Handling %s (%s) failed", item.title, item.domain)
         if not maintenance.active(self.hass):
             await self._async_power_cycles()
+        else:
+            for cycle, device in self.async_find_unavailable_devices():
+                self._decide(
+                    f"device:{cycle.device_id}", "device", cycle.device_id, device.title, "held", "maintenance"
+                )
         self.unavailable = self.async_find_unavailable()
+        outages = {
+            f"entry:{u.entry_id}": {
+                "kind": "integration",
+                "entry_id": u.entry_id,
+                "domain": u.domain,
+                "title": u.title,
+                "since": u.since.isoformat(),
+            }
+            for u in self.unavailable
+            if self._confirmed(u.since, self.grace(u.domain))
+        }
+        outages |= {
+            f"device:{cycle.device_id}": {
+                "kind": "device",
+                "device_id": cycle.device_id,
+                "title": device.title,
+                "since": device.since.isoformat(),
+            }
+            for cycle, device in self.async_find_unavailable_devices()
+            if self._confirmed(device.since, cycle.delay)
+        }
+        # Before the start's grace period nothing is confirmed: the outages told stay as they are
+        if self.started_at is not None and dt_util.utcnow() - self.started_at >= self.grace_period:
+            self._tell_outages(outages)
 
     async def _async_handle(self, item: UnavailableIntegration) -> None:
         now = dt_util.utcnow()
         attempts = self.attempts.setdefault(item.entry_id, Attempts())
         grace = self.grace(item.domain)
+
+        def decide(decision: str, reason: str, until: datetime | None = None) -> None:
+            self._decide(f"entry:{item.entry_id}", "integration", item.entry_id, item.title, decision, reason, until)
+
         # After a start, the global grace period applies to all (the time for Home Assistant to settle).
-        if self.started_at is None or now - item.since < grace or now - self.started_at < self.grace_period:
+        if self.started_at is None or now - self.started_at < self.grace_period:
+            decide("waiting", "starting", self.started_at + self.grace_period if self.started_at else None)
+            return
+        if now - item.since < grace:
+            decide("waiting", "grace", item.since + grace)
             return
         if self.paused:
             _LOGGER.debug("%s (%s) not reloaded: paused by %s", item.title, item.domain, self.pause_entity)
+            decide("held", "paused")
             return
         # The last reload gets its full delay too before giving up.
         if attempts.last is not None and now - attempts.last < self._delay(attempts, item.domain):
+            decide(
+                "waiting",
+                "after_gave_up" if attempts.count >= self.max_reloads else "backoff",
+                attempts.last + self._delay(attempts, item.domain),
+            )
             return
         if attempts.count >= self.max_reloads:
+            decide("held", "gave_up")
             if not attempts.gave_up:
                 attempts.gave_up = True
                 _LOGGER.warning(
@@ -701,6 +795,14 @@ class IntegrationWatchdog:
         self._shared["reloads"] += 1
         self._shared["last_reload"] = Reload(item.entry_id, item.domain, item.title, success, attempts.last)
         self._record("reloaded" if success else "reload_failed", item, attempts.count, attempts.last)
+        self._decide(
+            f"entry:{item.entry_id}",
+            "integration",
+            item.entry_id,
+            item.title,
+            "acted",
+            "reloaded" if success else "reload_failed",
+        )
         self.hass.bus.async_fire(
             EVENT_RELOADED,
             {
@@ -860,6 +962,15 @@ class IntegrationWatchdog:
                 del self.switch_until[switch]
         for cycle, item in unavailable:
             if cycle.switch in self.switch_until:
+                self._decide(
+                    f"device:{cycle.device_id}",
+                    "device",
+                    cycle.device_id,
+                    item.title,
+                    "waiting",
+                    "backoff",
+                    self.switch_until[cycle.switch],
+                )
                 continue
             if self.hass.state is not CoreState.running or self._stopped:
                 break
@@ -870,22 +981,36 @@ class IntegrationWatchdog:
 
     async def _async_handle_device(self, cycle: PowerCycle, item: UnavailableDevice) -> None:
         now = dt_util.utcnow()
-        if self.started_at is None or now - item.since < cycle.delay or now - self.started_at < self.grace_period:
+
+        def decide(decision: str, reason: str, until: datetime | None = None) -> None:
+            self._decide(f"device:{cycle.device_id}", "device", cycle.device_id, item.title, decision, reason, until)
+
+        if self.started_at is None or now - self.started_at < self.grace_period:
+            decide("waiting", "starting", self.started_at + self.grace_period if self.started_at else None)
+            return
+        if now - item.since < cycle.delay:
+            decide("waiting", "grace", item.since + cycle.delay)
             return
         if self.paused:
             _LOGGER.debug("%s not power cycled: paused by %s", item.title, self.pause_entity)
+            decide("held", "paused")
             return
         # Off (on purpose: the device is unavailable because it isn't powered) or unavailable: left alone.
         if not self.hass.states.is_state(cycle.switch, STATE_ON):
             _LOGGER.debug("%s not power cycled: %s is not on", item.title, cycle.switch)
+            decide("held", "plug_not_on")
             return
-        if not self._ready_to_cycle(cycle, self.cycle_outage(cycle)):
+        affected_now = self.cycle_outage(cycle)
+        if not self._ready_to_cycle(cycle, affected_now):
+            decide("waiting", "threshold" if len(affected_now) < cycle.min_devices else "not_ready")
             return
         attempts = self.cycle_attempts.setdefault(cycle.device_id, Attempts())
         if attempts.last is not None and now - attempts.last < self._cycle_delay(attempts, cycle):
+            decide("waiting", "backoff", attempts.last + self._cycle_delay(attempts, cycle))
             return
         switch_name = self._switch_name(cycle.switch)
         if attempts.count >= self.max_reloads:
+            decide("held", "gave_up")
             if not attempts.gave_up:
                 attempts.gave_up = True
                 _LOGGER.warning(
@@ -912,6 +1037,7 @@ class IntegrationWatchdog:
         attempts.last = dt_util.utcnow()
         self.switch_until[cycle.switch] = attempts.last + self._cycle_delay(attempts, cycle)
         kind = "power_cycled" if success else "power_cycle_failed"
+        decide("acted", kind)
         self._record(
             kind,
             item,
