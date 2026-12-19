@@ -226,6 +226,48 @@
    "w": 1100,
    "h": 990,
    "title": "Couverture d'usage · A ou B"
+  },
+  "PropEnergie.dc.html": {
+   "x": 0,
+   "y": 15700,
+   "w": 1100,
+   "h": 951,
+   "title": "Qualité de l'énergie · A ou B"
+  },
+  "PropRecorder.dc.html": {
+   "x": 1180,
+   "y": 15700,
+   "w": 1100,
+   "h": 691,
+   "title": "Maintenance du recorder · A ou B"
+  },
+  "PropDiag.dc.html": {
+   "x": 2360,
+   "y": 15700,
+   "w": 1100,
+   "h": 749,
+   "title": "Diagnostics temporaires · A ou B"
+  },
+  "PropAcces.dc.html": {
+   "x": 3540,
+   "y": 15700,
+   "w": 1100,
+   "h": 595,
+   "title": "Revue des accès · A ou B"
+  },
+  "PropAssist.dc.html": {
+   "x": 4720,
+   "y": 15700,
+   "w": 1100,
+   "h": 581,
+   "title": "Santé d'Assist · A ou B"
+  },
+  "PropInventaire.dc.html": {
+   "x": 0,
+   "y": 17140,
+   "w": 1100,
+   "h": 894,
+   "title": "Revue de l'inventaire · A ou B"
   }
  },
  "order": [
@@ -259,7 +301,13 @@
   "PropConteneurs.dc.html",
   "PropReglages.dc.html",
   "PropRedondance.dc.html",
-  "PropUsage.dc.html"
+  "PropUsage.dc.html",
+  "PropEnergie.dc.html",
+  "PropRecorder.dc.html",
+  "PropDiag.dc.html",
+  "PropAcces.dc.html",
+  "PropAssist.dc.html",
+  "PropInventaire.dc.html"
  ],
  "notes": {
   "row0": {
@@ -322,6 +370,20 @@
    "x": 0,
    "y": 13960,
    "text": "Roadmap · priorité 1",
+   "kind": "title1",
+   "maxW": 5800
+  },
+  "row9": {
+   "x": 0,
+   "y": 15460,
+   "text": "Roadmap · priorité 2",
+   "kind": "title1",
+   "maxW": 5800
+  },
+  "row10": {
+   "x": 0,
+   "y": 16900,
+   "text": "Roadmap · priorité 3",
    "kind": "title1",
    "maxW": 5800
   }
