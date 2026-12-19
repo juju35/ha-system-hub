@@ -3825,3 +3825,38 @@ test('Dependency search and detail stay fast on a large installation', () => {
   // Generous bounds for a slow runner: one render each, per keystroke for the search.
   assert.ok(search < 500 && detail < 1000 && preview < 1000);
 });
+
+test('Outages: incidents, an unfolded one with its log and the Sentinel, and the House history', () => {
+  const p = panel({ loaded: true, outages: true, house: true, modules: ['watchdog', 'logs'] }, 'outages');
+  p._render = () => {};
+  assert.ok(p._tabs().includes('outages'));
+  const at = (m) => new Date(Date.UTC(2026, 11, 19, 8, m)).toISOString();
+  const dev = (id, name, down, up = null) => ({ id, name, area: null, integration: 'zha', entry_id: 'z', down, up });
+  const shared = {
+    id: 'a', kind: 'shared', start: at(0), end: null, ongoing: true, spread: 20, first: 'd1', repeats: 3, first_times: 3, plug: null,
+    devices: [dev('d1', 'Kitchen plug <1>', at(0)), dev('d2', 'Hall bulb', at(0))],
+    upstream: { id: 'c', name: 'Coordinator', count: 2, behind: 9 },
+    integration: { domain: 'zha', title: 'Zigbee', count: 2, total: 31 },
+    logs: [{ level: 'ERROR', count: 3, message: 'MAC_NO_ACK', first: at(0), last: at(1) }],
+    sentinel: { on: true, actions: [], rules: [{ device_id: 'd1', name: 'Kitchen plug', delay: 900, threshold: 4, offline: 2, due: at(15), paused: false }] },
+  };
+  const tv = { ...shared, id: 'b', kind: 'powered_off', ongoing: false, end: at(30), devices: [dev('t', 'TV', at(0), at(30))], plug: { switch: 'switch.tv', name: 'TV plug' }, logs: [], sentinel: { on: true, actions: [], rules: [] }, first_times: 1 };
+  p._in = { ou: { at: Date.now(), data: { available: true, days: 7, window: 60, read: at(10), total: 2, incidents: [shared, tv] } } };
+  let html = p._outages();
+  assert.match(html, /2 devices went offline together/);
+  assert.match(html, /TV · TV plug off on purpose/);
+  assert.doesNotMatch(html, /oudetail/);
+  p._ouClick({ dataset: { id: 'a' } }, 'ou_pick');
+  html = p._outages();
+  assert.match(html, /Kitchen plug &#60;1&#62;/);
+  assert.match(html, /2 of 2 route through it/);
+  assert.match(html, /3 × error/);
+  assert.match(html, /waits: 2 offline, 4 needed for a shared gateway/);
+  p._in.ou.data = { available: false, days: 7, window: 60, incidents: [], total: 0 };
+  assert.match(p._outages(), /recorder/);
+  p._in['ou_dev:d1'] = { at: Date.now(), data: { available: true, days: 7, since: at(0), now: at(10), spells: [{ down: at(1), up: at(2) }], disconnects: 1, availability: 99.9, last_reading: at(9), first_times: 2, incident: 'a', peers: [{ id: 'd2', name: 'Hall bulb', after: 20 }], peers_total: 1 } };
+  const history = p._ouHistory('d1');
+  assert.match(history, /Hall bulb · \+20 s/);
+  assert.match(history, /It went offline first 2 times/);
+  assert.match(history, /data-action="ou_open" data-id="a"/);
+});

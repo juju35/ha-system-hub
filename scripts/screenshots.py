@@ -1789,6 +1789,204 @@ def maintenance_state(state):
     return {**state, "maintenance": {"active": True, "started": NOW, "until": until, "reason": "Zigbee migration"}}
 
 
+def mock_outages():
+    """What system_hub/outages answers: an outage of seven Zigbee devices behind the hallway plug, still going on, and
+    three older incidents (the Hue bridge reloaded, a TV plug off on purpose, one sensor alone)."""
+    now = datetime.fromisoformat(NOW)
+
+    def at(minutes):
+        return (now - timedelta(minutes=minutes)).isoformat()
+
+    def dev(i, name, down, up=None, area="Hallway"):
+        return {
+            "id": f"o{i}",
+            "name": name,
+            "area": area,
+            "integration": "zha",
+            "entry_id": "zha",
+            "down": down,
+            "up": up,
+        }
+
+    shared = [
+        dev(1, "Hallway plug", at(23)),
+        dev(2, "Fridge sensor", (now - timedelta(minutes=23) + timedelta(seconds=8)).isoformat(), area="Kitchen"),
+        dev(3, "Hallway bulb", (now - timedelta(minutes=23) + timedelta(seconds=14)).isoformat()),
+        dev(4, "Pantry light", (now - timedelta(minutes=23) + timedelta(seconds=19)).isoformat(), area="Kitchen"),
+        dev(5, "Front door contact", (now - timedelta(minutes=23) + timedelta(seconds=31)).isoformat()),
+        dev(6, "Stairs motion", (now - timedelta(minutes=23) + timedelta(seconds=40)).isoformat()),
+        dev(7, "Coat rack lamp", (now - timedelta(minutes=23) + timedelta(seconds=48)).isoformat()),
+    ]
+    none = {"on": True, "actions": [], "rules": []}
+    return {
+        "available": True,
+        "days": 7,
+        "window": 60,
+        "read": NOW,
+        "total": 4,
+        "incidents": [
+            {
+                "id": "1-o1",
+                "kind": "shared",
+                "start": at(23),
+                "end": None,
+                "ongoing": True,
+                "spread": 48,
+                "first": "o1",
+                "devices": shared,
+                "repeats": 4,
+                "first_times": 4,
+                "plug": None,
+                "upstream": {"id": "o1", "name": "Hallway plug", "count": 5, "behind": 9},
+                "integration": {"domain": "zha", "title": "Zigbee", "count": 7, "total": 31},
+                "logs": [
+                    {
+                        "level": "ERROR",
+                        "count": 3,
+                        "message": "Failed to deliver message: MAC_NO_ACK",
+                        "first": (now - timedelta(minutes=23) - timedelta(seconds=7)).isoformat(),
+                        "last": at(21),
+                    }
+                ],
+                "sentinel": {
+                    "on": True,
+                    "actions": [],
+                    "rules": [
+                        {
+                            "device_id": "o1",
+                            "name": "Hallway plug",
+                            "switch": "switch.hallway_plug_supply",
+                            "delay": 1800,
+                            "threshold": 4,
+                            "offline": 7,
+                            "due": at(-7),
+                            "paused": False,
+                        }
+                    ],
+                },
+            },
+            {
+                "id": "2-h1",
+                "kind": "shared",
+                "start": at(12 * 60),
+                "end": at(12 * 60 - 4),
+                "ongoing": False,
+                "spread": 3,
+                "first": "h1",
+                "devices": [
+                    {
+                        "id": f"h{i}",
+                        "name": name,
+                        "area": "Living room",
+                        "integration": "hue",
+                        "entry_id": "hue",
+                        "down": at(12 * 60),
+                        "up": at(12 * 60 - 4),
+                    }
+                    for i, name in ((1, "Living room lamp"), (2, "Sofa strip"), (3, "Reading light"))
+                ],
+                "repeats": 1,
+                "first_times": 1,
+                "plug": None,
+                "upstream": {"id": "hb", "name": "Hue bridge", "count": 3, "behind": 12},
+                "integration": {"domain": "hue", "title": "Hue", "count": 3, "total": 12},
+                "logs": [],
+                "sentinel": {
+                    "on": True,
+                    "actions": [{"kind": "reloaded", "at": at(12 * 60 - 3), "title": "Hue", "attempt": 1}],
+                    "rules": [],
+                },
+            },
+            {
+                "id": "3-t1",
+                "kind": "powered_off",
+                "start": at(14 * 60),
+                "end": at(2 * 60),
+                "ongoing": False,
+                "spread": 0,
+                "first": "t1",
+                "devices": [
+                    {
+                        "id": "t1",
+                        "name": "Living room TV",
+                        "area": "Living room",
+                        "integration": "braviatv",
+                        "entry_id": "tv",
+                        "down": at(14 * 60),
+                        "up": at(2 * 60),
+                    }
+                ],
+                "repeats": 3,
+                "first_times": 3,
+                "plug": {"switch": "switch.tv_plug", "name": "TV plug"},
+                "upstream": None,
+                "integration": {"domain": "braviatv", "title": "Bravia", "count": 1, "total": 1},
+                "logs": [],
+                "sentinel": none,
+            },
+            {
+                "id": "4-g1",
+                "kind": "single",
+                "start": at(3 * 24 * 60),
+                "end": at(3 * 24 * 60 - 38),
+                "ongoing": False,
+                "spread": 0,
+                "first": "g1",
+                "devices": [
+                    {
+                        "id": "g1",
+                        "name": "Garage motion sensor",
+                        "area": "Garage",
+                        "integration": "zha",
+                        "entry_id": "zha",
+                        "down": at(3 * 24 * 60),
+                        "up": at(3 * 24 * 60 - 38),
+                    }
+                ],
+                "repeats": 1,
+                "first_times": 1,
+                "plug": None,
+                "upstream": None,
+                "integration": {"domain": "zha", "title": "Zigbee", "count": 1, "total": 31},
+                "logs": [],
+                "sentinel": none,
+            },
+        ],
+    }
+
+
+def mock_device_history():
+    """What system_hub/device_history answers for the hallway plug: four disconnects this week, the last one today."""
+    now = datetime.fromisoformat(NOW)
+
+    def at(hours):
+        return (now - timedelta(hours=hours)).isoformat()
+
+    return {
+        "available": True,
+        "days": 7,
+        "since": at(7 * 24),
+        "now": NOW,
+        "spells": [
+            {"down": at(6 * 24 + 3), "up": at(6 * 24 + 2.6)},
+            {"down": at(3 * 24 + 15), "up": at(3 * 24 + 13.8)},
+            {"down": at(24 + 9), "up": at(24 + 8.3)},
+            {"down": at(9.5), "up": at(9.1)},
+        ],
+        "disconnects": 4,
+        "availability": 98.6,
+        "last_reading": at(0.02),
+        "first_times": 4,
+        "incident": "1-o1",
+        "peers": [
+            {"id": "o2", "name": "Fridge sensor", "after": 8},
+            {"id": "o3", "name": "Hallway bulb", "after": 14},
+            {"id": "o4", "name": "Pantry light", "after": 19},
+        ],
+        "peers_total": 6,
+    }
+
+
 def mock_house():
     """What system_hub/house and system_hub/house_device answer: two floors, a garden, two devices to put away."""
     n = iter(range(1000))
@@ -2155,6 +2353,10 @@ def mock_state():
         "house": True,
         "house_info": mock_house()[0],
         "house_device": mock_house()[1],
+        # Reliability → Outages and a device's History: what system_hub/outages and system_hub/device_history answer
+        "outages": True,
+        "outages_info": mock_outages(),
+        "device_history": mock_device_history(),
         # The Database tab: what system_hub/database answers
         "database_info": mock_database(),
         # Its Advised configuration: what system_hub/database_advice answers
@@ -2659,6 +2861,10 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                   ? state.house_info
                   : msg.type === "system_hub/house_device"
                   ? state.house_device
+                  : msg.type === "system_hub/outages"
+                  ? state.outages_info
+                  : msg.type === "system_hub/device_history"
+                  ? state.device_history
                   : msg.type === "system_hub/purge_browse"
                   ? {
                       path: msg.path || "",
@@ -2739,6 +2945,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
             } } };
         }
     }
+    // The Outages tab with the outage still going on unfolded
+    if (tab === "outages") el._ouPick = state.outages_info.incidents[0].id;
     // The Cleanup tab on its broken references
     if (view && tab === "orphans") el._rfView = view;
     // The Bluetooth view with who hears whom unfolded under the map
@@ -2888,6 +3096,8 @@ SHOTS = [
         for phone in ("", "-phone")
         for theme, suffix in (("light", ""), ("dark", "-dark"))
     ),
+    {"file": "panel-outages", "theme": "light", "tab": "outages"},
+    {"file": "panel-outages-dark", "theme": "dark", "tab": "outages"},
     {"file": "panel-house", "theme": "light", "tab": "house"},
     {"file": "panel-house-dark", "theme": "dark", "tab": "house"},
     {"file": "panel-house-device", "theme": "light", "tab": "house", "view": "device"},

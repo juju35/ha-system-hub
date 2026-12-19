@@ -762,7 +762,7 @@ export class SystemHubPanel extends HTMLElement {
     if (!this._state) return [];
     if (!this._state.loaded) return ['system', 'settings'];
     var modules = this._state.modules || [];
-    var shown = shGroupTabs([...(this._state.tabs || []), ...(this._state.configuration ? ['configuration'] : []), ...(this._state.house ? ['house'] : [])]).filter((t) => ['status', 'system', 'configuration', 'house'].includes(t) || modules.includes(t));
+    var shown = shGroupTabs([...(this._state.tabs || []), ...(this._state.configuration ? ['configuration'] : []), ...(this._state.house ? ['house'] : []), ...(this._state.outages ? ['outages'] : [])]).filter((t) => ['status', 'system', 'configuration', 'house', 'outages'].includes(t) || modules.includes(t));
     // A module whose sections are sub-tabs: its sub-tabs in its place; Host health right after Resources, with the
     // Supervisor only
     return [...shown.flatMap((t) => SH_SUBTABS[t] || (t === 'system' && this._state.host ? ['system', 'system_host'] : [t])), 'settings'];
@@ -1196,6 +1196,7 @@ export class SystemHubPanel extends HTMLElement {
       system_host: () => this._hostHealth(),
       configuration: () => this._configHealth(),
       house: () => this._house(),
+      outages: () => this._outages(),
       security: () => this._security('security'),
       security_accounts: () => this._security('security_accounts'),
       security_system: () => this._security('security_system'),
@@ -3883,6 +3884,7 @@ export class SystemHubPanel extends HTMLElement {
     if ((action.startsWith('cfg_') || action.startsWith('open_settings') || action === 'set_view') && this._cfgClick(button)) return;
     if (action.startsWith('pk_') || action === 'pg_remove') return this._pkClick(button, action);
     if (action.startsWith('pw_') && this._pwClick(button, action) !== false) return;
+    if (action.startsWith('ou_') && this._ouClick(button, action) !== false) return;
     if (action.startsWith('sc_')) {
       var handled = this._scClick(button, action);
       if (handled !== false) return handled;

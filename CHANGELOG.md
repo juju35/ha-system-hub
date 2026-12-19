@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.16.0 - 2026-12-19
+
+### Features
+- **Reliability → Outages** (always there): the devices that went offline over the last 7 days, read from the recorder, those that did so within 60 s of one another grouped into one incident. Each incident shows the first device, the group's size, the upstream device most of them route through, how often the same device went first, a timeline, the integration's warnings and errors in the log at the time, and what the Sentinel did or, for a power cycle rule still waiting, why (delay not reached, too few devices for a shared gateway, paused). The minutes after a start are left out; a device on a plug switched off on purpose is **Powered off**. Nothing is restarted from the tab.
+- **House**: a device's dialog shows its last 7 days — disconnects, availability, last reading, a bar per day — and the devices that went offline with it last time, with **Open the outage**.
+
 ## 4.15.1 - 2026-12-19
 
 ### Fixes

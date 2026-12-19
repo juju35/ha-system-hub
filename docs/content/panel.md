@@ -33,13 +33,13 @@ Before works or a migration, click **Maintenance mode** on the Status tab, give 
 
 **System**, **Security**, **Reliability**, **Maintenance** and **Devices**, with their modules as sub-tabs. A group's tab carries a badge when one of its modules needs a look. The tab is in the address bar, so you can bookmark it.
 
-Three tabs are always there, with nothing to turn on: **System → Host health** when the Supervisor runs, **Reliability → Configuration** and **Devices → House**.
+Four tabs are always there, with nothing to turn on: **System → Host health** when the Supervisor runs, **Reliability → Outages**, **Reliability → Configuration** and **Devices → House**.
 
 ## Devices → House: the home at a glance
 
 The plan draws the floors, the rooms and a mark for each device: a dashed mark with a cross is unreachable, a dot is a low battery, a double ring is a hub, a dashed grey mark is unreachable but ignored in System Hub's settings. Pick a floor to zoom in, or **List** to see only what needs a look. The devices with no room fit on one line under the plan, with **Put away**.
 
-Pick a device: a dialog says what is wrong in words, lists its entities with their state, how it connects, what uses it and, for a hub, **Potential impact** with **Show branch** to isolate that gateway and its descendants across rooms (**Show all** returns).
+Pick a device: a dialog says what is wrong in words, lists its entities with their state, how it connects, its **Last 7 days** (disconnects, a bar per day, the devices that went offline with it), what uses it and, for a hub, **Potential impact** with **Show branch** to isolate that gateway and its descendants across rooms (**Show all** returns).
 
 Switch to **Connections** to explore gateways, Matter transports, Thread neighbors, UniFi / Omada access points and switch ports, and active Freebox LAN clients on a room map or list, with an outage window and a direct link to Sentinel. Switch to **Dependencies** to search any entity, device, area, automation or integration, trace **Sources** and **Used by** (including dependencies declared by custom Python integrations), preview an **Entity ID change** or **Disablement or removal**, or **Compare** shared sources and alternative paths.
 

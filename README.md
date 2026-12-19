@@ -257,6 +257,7 @@ The sidebar entry carries a badge with the number of points to check, in the Sta
 | Security · Outbound | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-security-outbound.png" alt="Security · Outbound tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-security-outbound-dark.png" alt="Security · Outbound tab, dark theme" width="400"> |
 | Logs | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-logs.png" alt="Logs tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-logs-dark.png" alt="Logs tab, dark theme" width="400"> |
 | Sentinel | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-watchdog.png" alt="Sentinel tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-watchdog-dark.png" alt="Sentinel tab, dark theme" width="400"> |
+| Outages | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-outages.png" alt="Outages tab, an outage of seven devices unfolded" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-outages-dark.png" alt="Outages tab, an outage of seven devices unfolded, dark theme" width="400"> |
 | Automations | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-automations.png" alt="Automations tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-automations-dark.png" alt="Automations tab, dark theme" width="400"> |
 | Updates | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-marketplace.png" alt="Updates tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-marketplace-dark.png" alt="Updates tab, dark theme" width="400"> |
 | Backups | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-backups.png" alt="Backups tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-backups-dark.png" alt="Backups tab, dark theme" width="400"> |
@@ -503,6 +504,21 @@ actions:
         reloaded {{ trigger.event.data.title }} ({{ trigger.event.data.domain }}),
         attempt {{ trigger.event.data.attempt }}/{{ trigger.event.data.max_reloads }}
 ```
+
+### Outages
+
+**Reliability → Outages** (always there, nothing to turn on) lists the devices that went offline over the last 7 days, read from the recorder when the tab opens (kept 5 minutes, **Refresh** reads again). A device is offline while every one of its recorded, enabled entities is unavailable; it is back as soon as one answers. Devices that went offline within 60 s of one another (each within 60 s of the previous one) make one incident. The 5 minutes after Home Assistant started are left out (its integrations loading), and a device on a plug of **Settings → Plugs** that was off at the time is listed as **Powered off**, not as an outage.
+
+Pick an incident to unfold it:
+
+- **First affected**, **Group** (how many devices, out of the integration's), how long the group took to go down, the **Shared upstream** device most of them route through (the registry's gateways) and **Repeated**: how many incidents of the week began with the same device.
+- A **Timeline** of each device offline, with the moments the integration logged warnings or errors and the Sentinel acted.
+- **In the logs at the time**: the integration's warnings and errors from 2 minutes before to 5 minutes after (Home Assistant's System Log, kept since it started).
+- **Sentinel**: what it did (reloaded, power cycled, gave up) and, for a power cycle rule on one of the devices still waiting, why — the delay not reached yet (and when), too few devices offline for a shared gateway, or the Sentinel paused.
+
+A shared outage is a pattern, not a proven cause: nothing is restarted or switched from this tab. Without the recorder, the tab says so. Up to 50 incidents are shown, the newest first.
+
+In **House**, a device's dialog shows its **Last 7 days**: disconnects, availability, its last reading, a bar per day, the devices that went offline with it last time (with how many seconds later) and **Open the outage**.
 
 ### Automations
 
