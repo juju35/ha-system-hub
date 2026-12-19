@@ -3264,7 +3264,7 @@
         "sc_unused": "Nefolosit",
         "sc_revoke": "Revocă",
         "sc_revoke_confirm": "Revocați tokenul „{name}”? Ce îl folosește nu se mai poate conecta.",
-        "sc_tokens_note": "Aici sunt doar tokenurile de lungă durată; sesiunile aplicațiilor și browserelor sunt mai jos.",
+        "sc_tokens_note": "Aici sunt doar tokenurile de lungă durată; sesiunile aplicațiilor și browserelor sunt sub conturi.",
         "sc_exposure": "Expunere",
         "sc_https_ok": "URL extern prin HTTPS",
         "sc_https_no": "URL extern fără HTTPS",

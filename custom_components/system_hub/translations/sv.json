@@ -3264,7 +3264,7 @@
         "sc_unused": "Oanvänd",
         "sc_revoke": "Återkalla",
         "sc_revoke_confirm": "Återkalla token ”{name}”? Det som använder den kan inte längre ansluta.",
-        "sc_tokens_note": "Här listas bara långlivade token; sessioner för appar och webbläsare finns nedan.",
+        "sc_tokens_note": "Här listas bara långlivade token; sessioner för appar och webbläsare finns under kontona.",
         "sc_exposure": "Exponering",
         "sc_https_ok": "Extern URL med HTTPS",
         "sc_https_no": "Extern URL utan HTTPS",

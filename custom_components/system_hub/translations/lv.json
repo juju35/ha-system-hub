@@ -3264,7 +3264,7 @@
         "sc_unused": "Neizmantots",
         "sc_revoke": "Atsaukt",
         "sc_revoke_confirm": "Atsaukt marķieri “{name}”? Tas, kas to izmanto, vairs nevarēs pieslēgties.",
-        "sc_tokens_note": "Šeit ir tikai ilgtermiņa marķieri; lietotņu un pārlūku sesijas ir zemāk.",
+        "sc_tokens_note": "Šeit ir tikai ilgtermiņa marķieri; lietotņu un pārlūku sesijas ir zem kontiem.",
         "sc_exposure": "Pieejamība",
         "sc_https_ok": "Ārējais URL ar HTTPS",
         "sc_https_no": "Ārējais URL bez HTTPS",

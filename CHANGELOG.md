@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.36.1 - 2026-12-19
+
+### Fixes
+- **Security → Accounts**: the long-lived tokens' note said the sessions were below; with the tokens now in the column beside the accounts, it says they are under the accounts.
+
 ## 4.36.0 - 2026-12-19
 
 ### Features

@@ -3264,7 +3264,7 @@
         "sc_unused": "Nepoužívaný",
         "sc_revoke": "Odvolat",
         "sc_revoke_confirm": "Odvolat token „{name}“? To, co ho používá, se už nebude moci připojit.",
-        "sc_tokens_note": "Zde jsou jen dlouhodobé tokeny; relace aplikací a prohlížečů jsou níže.",
+        "sc_tokens_note": "Zde jsou jen dlouhodobé tokeny; relace aplikací a prohlížečů jsou pod účty.",
         "sc_exposure": "Vystavení",
         "sc_https_ok": "Externí URL přes HTTPS",
         "sc_https_no": "Externí URL bez HTTPS",

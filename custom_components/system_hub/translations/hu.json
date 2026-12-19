@@ -3264,7 +3264,7 @@
         "sc_unused": "Használatlan",
         "sc_revoke": "Visszavonás",
         "sc_revoke_confirm": "Visszavonja a(z) „{name}” tokent? Ami használja, többé nem tud csatlakozni.",
-        "sc_tokens_note": "Itt csak a hosszú élettartamú tokenek szerepelnek; az alkalmazások és böngészők munkamenetei lentebb vannak.",
+        "sc_tokens_note": "Itt csak a hosszú élettartamú tokenek szerepelnek; az alkalmazások és böngészők munkamenetei a fiókok alatt vannak.",
         "sc_exposure": "Elérhetőség",
         "sc_https_ok": "Külső URL HTTPS-sel",
         "sc_https_no": "Külső URL HTTPS nélkül",

@@ -3264,7 +3264,7 @@
         "sc_unused": "Nieużywany",
         "sc_revoke": "Unieważnij",
         "sc_revoke_confirm": "Unieważnić token „{name}”? To, co go używa, nie będzie mogło się połączyć.",
-        "sc_tokens_note": "Tutaj są tylko tokeny długoterminowe; sesje aplikacji i przeglądarek są niżej.",
+        "sc_tokens_note": "Tutaj są tylko tokeny długoterminowe; sesje aplikacji i przeglądarek są pod kontami.",
         "sc_exposure": "Ekspozycja",
         "sc_https_ok": "Zewnętrzny URL przez HTTPS",
         "sc_https_no": "Zewnętrzny URL bez HTTPS",

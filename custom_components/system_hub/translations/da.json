@@ -3264,7 +3264,7 @@
         "sc_unused": "Ubrugt",
         "sc_revoke": "Tilbagekald",
         "sc_revoke_confirm": "Tilbagekald tokenet \"{name}\"? Det, der bruger det, kan ikke længere forbinde.",
-        "sc_tokens_note": "Her vises kun langtidstokens; sessioner for apps og browsere står nedenfor.",
+        "sc_tokens_note": "Her vises kun langtidstokens; sessioner for apps og browsere står under kontiene.",
         "sc_exposure": "Eksponering",
         "sc_https_ok": "Ekstern URL med HTTPS",
         "sc_https_no": "Ekstern URL uden HTTPS",
