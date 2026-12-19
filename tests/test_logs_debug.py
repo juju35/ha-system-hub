@@ -81,6 +81,31 @@ async def test_session_puts_the_levels_back(hass: HomeAssistant, freezer: Frozen
     assert "ready" in debug.async_report(hass, "demo")["text"]
 
 
+async def test_a_level_pinned_by_the_logger_integration(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch):
+    """A name set in logger: logs: ignores setLevel; the session still turns it to DEBUG and puts it back."""
+
+    class Pinned(logging.Logger):
+        def setLevel(self, level):  # noqa: N802 - the logging API
+            return None
+
+        def orig_setLevel(self, level):  # noqa: N802 - as the logger integration names it
+            logging.Logger.setLevel(self, level)
+
+    pinned = Pinned("pinned_lib")
+    logging.Logger.setLevel(pinned, logging.WARNING)
+    monkeypatch.setitem(logging.Logger.manager.loggerDict, "pinned_lib", pinned)
+    integration = SimpleNamespace(pkg_path="pinned_lib", loggers=[])
+
+    async def fake(_hass, _domain):
+        return integration
+
+    monkeypatch.setattr(debug, "async_get_integration", fake)
+    await debug.async_start(hass, "pinned", 5)
+    assert pinned.level == logging.DEBUG
+    debug.async_stop(hass, "pinned")
+    assert pinned.level == logging.WARNING
+
+
 async def test_refusals(hass: HomeAssistant):
     with pytest.raises(debug.DebugError, match="bad_duration"):
         await debug.async_start(hass, "demo", 0)
@@ -101,7 +126,7 @@ async def test_websocket_and_unload(hass: HomeAssistant, hass_ws_client):
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     sun = logging.getLogger("homeassistant.components.sun")
-    sun.setLevel(logging.WARNING)
+    logging.Logger.setLevel(sun, logging.WARNING)
     client = await hass_ws_client(hass)
     await client.send_json({"id": 1, "type": "system_hub/debug_start", "domain": "sun", "minutes": 5})
     reply = await client.receive_json()

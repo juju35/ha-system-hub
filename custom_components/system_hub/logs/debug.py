@@ -67,6 +67,11 @@ class _Collector(logging.Handler):
             self.handleError(record)
 
 
+def _set_level(logger: logging.Logger, level: int) -> None:
+    """Sets a level even where the logger integration pins it: its loggers ignore setLevel for a configured name."""
+    getattr(logger, "orig_setLevel", logger.setLevel)(level)
+
+
 def roots(names: list[str]) -> list[str]:
     """The loggers to attach to: a child of another one in the list already reaches it."""
     out: list[str] = []
@@ -96,7 +101,7 @@ class Session:
         for name in self.loggers:
             logger = logging.getLogger(name)
             self.levels[name] = logger.level
-            logger.setLevel(logging.DEBUG)
+            _set_level(logger, logging.DEBUG)
             logger.addHandler(self._handler)
 
         @callback
@@ -117,7 +122,7 @@ class Session:
         for name, level in self.levels.items():
             logger = logging.getLogger(name)
             logger.removeHandler(self._handler)
-            logger.setLevel(level)
+            _set_level(logger, level)
         self.ended = dt_util.utcnow()
         self.reason = reason
 
