@@ -261,6 +261,13 @@
    "w": 1100,
    "h": 581,
    "title": "Santé d'Assist · A ou B"
+  },
+  "PropInventaire.dc.html": {
+   "x": 0,
+   "y": 17140,
+   "w": 1100,
+   "h": 894,
+   "title": "Revue de l'inventaire · A ou B"
   }
  },
  "order": [
@@ -299,7 +306,8 @@
   "PropRecorder.dc.html",
   "PropDiag.dc.html",
   "PropAcces.dc.html",
-  "PropAssist.dc.html"
+  "PropAssist.dc.html",
+  "PropInventaire.dc.html"
  ],
  "notes": {
   "row0": {
@@ -369,6 +377,13 @@
    "x": 0,
    "y": 15460,
    "text": "Roadmap · priorité 2",
+   "kind": "title1",
+   "maxW": 5800
+  },
+  "row10": {
+   "x": 0,
+   "y": 16900,
+   "text": "Roadmap · priorité 3",
    "kind": "title1",
    "maxW": 5800
   }
