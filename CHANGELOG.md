@@ -5,6 +5,9 @@
 ### Features
 - **Reliability → Logs → Debug sessions**: debug logging for one integration for a set time (5 minutes to 2 hours), from the card or **Debug** on its row. Its own loggers and the libraries its manifest names go to DEBUG; when the time is up, on **Stop** or when System Hub unloads, every level is put back as it was found. **Download** gives the session's lines (at most 20,000) with IP and MAC addresses, e-mails, tokens, passwords, long keys and the integration's configuration values redacted. The last 5 sessions stay downloadable until a restart.
 
+### Fixes
+- **House → Troubleshoot** read a device's config entries through `DeviceEntry.config_entries`, deprecated in newer Home Assistant releases (a warning, failing from 2027.10): it now reads `config_entry_id` where it exists.
+
 ## 4.26.0 - 2026-12-19
 
 ### Features

@@ -100,6 +100,8 @@ async def test_websocket_and_unload(hass: HomeAssistant, hass_ws_client):
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
+    sun = logging.getLogger("homeassistant.components.sun")
+    sun.setLevel(logging.WARNING)
     client = await hass_ws_client(hass)
     await client.send_json({"id": 1, "type": "system_hub/debug_start", "domain": "sun", "minutes": 5})
     reply = await client.receive_json()
@@ -114,7 +116,7 @@ async def test_websocket_and_unload(hass: HomeAssistant, hass_ws_client):
     assert level == logging.DEBUG
     # System Hub unloaded: the session ends, the level comes back
     assert await hass.config_entries.async_unload(entry.entry_id)
-    assert logging.getLogger("homeassistant.components.sun").level != logging.DEBUG
+    assert sun.level == logging.WARNING
     assert debug.sessions(hass).done[0].reason == "unloaded"
 
 
