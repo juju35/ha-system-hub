@@ -4630,7 +4630,15 @@
         "iv_confirm_blueprint": "Odebrat plán „{name}“? Nepoužívá ho žádná automatizace ani skript; jeho soubor se smaže.",
         "iv_removed": "„{name}“ odebráno.",
         "iv_err_in_use": "„{name}“ se teď používá: nic nebylo odebráno.",
-        "iv_src_automation": "automatizace a skripty"
+        "iv_src_automation": "automatizace a skripty",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Znovu nakonfigurovat",
+        "ts_confirm_zha_reconfigure": "Znovu nakonfigurovat {name}? Vazby a hlášení se nastaví znovu; zařízení na baterii odpoví až po probuzení.",
+        "ts_zha_unbound": "nesvázáno: {clusters}",
+        "ts_zha_no_basic": "žádný cluster Basic ke čtení",
+        "ts_step_reach": "Spojit",
+        "ts_res_reach_ok": "odpovědělo na {address} za {ms} ms",
+        "ts_res_reach_none": "žádná odpověď na {address}"
       }
     },
     "battery_type": {

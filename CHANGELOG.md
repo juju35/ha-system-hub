@@ -38,6 +38,15 @@
 
 ### Features
 - **Cleanup → Without observed use**: the helpers, scripts, scenes and groups nothing is seen to use. *Unused* only when every source was read in full; *To check* when a template names it, an automation targets its area, a YAML file names it, a source could not be read in full or it is less than a week old; *Used indirectly* when only Energy or an integration's settings name it. A filter per reason, **Where we looked** per item, **Mark as checked** until its reasons change. Read only.
+## 4.46.0 - 2026-12-19
+
+### Features
+- **House → a device → Troubleshoot → Reach**: for a device with no ping of its own but an address on the local network (its integration's host when it holds that device alone, or its configuration URL), a connection opened to the device itself says whether it answers and how fast. Never a cloud host, never a hub's.
+
+## 4.38.0 - 2026-12-19
+
+### Features
+- **House → a device → Troubleshoot**, Zigbee (ZHA): **Ping** reads the device's Basic cluster from the device itself rather than ZHA's cache; **Reconfigure** (asked for first) sets its bindings and reporting up again, waits for ZHA to finish and names the clusters that refused their binding.
 
 ## 4.37.0 - 2026-12-19
 

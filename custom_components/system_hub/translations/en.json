@@ -4630,7 +4630,15 @@
         "iv_confirm_blueprint": "Remove the blueprint “{name}”? No automation or script uses it; its file is deleted.",
         "iv_removed": "“{name}” removed.",
         "iv_err_in_use": "“{name}” is in use now: nothing was removed.",
-        "iv_src_automation": "the automations and scripts"
+        "iv_src_automation": "the automations and scripts",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Reconfigure",
+        "ts_confirm_zha_reconfigure": "Reconfigure {name}? Its bindings and reporting are set up again; a battery device only answers once it wakes up.",
+        "ts_zha_unbound": "not bound: {clusters}",
+        "ts_zha_no_basic": "no Basic cluster to read",
+        "ts_step_reach": "Reach",
+        "ts_res_reach_ok": "answered at {address} in {ms} ms",
+        "ts_res_reach_none": "no answer at {address}"
       }
     },
     "battery_type": {

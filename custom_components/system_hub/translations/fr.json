@@ -4630,7 +4630,15 @@
         "iv_confirm_blueprint": "Supprimer le blueprint « {name} » ? Aucune automatisation ni aucun script ne l'utilise ; son fichier est supprimé.",
         "iv_removed": "« {name} » supprimé.",
         "iv_err_in_use": "« {name} » est utilisé maintenant : rien n'a été supprimé.",
-        "iv_src_automation": "les automatisations et les scripts"
+        "iv_src_automation": "les automatisations et les scripts",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Reconfigurer",
+        "ts_confirm_zha_reconfigure": "Reconfigurer {name} ? Ses liaisons et ses rapports sont refaits ; un appareil sur pile ne répond qu'à son réveil.",
+        "ts_zha_unbound": "non lié : {clusters}",
+        "ts_zha_no_basic": "pas de cluster Basic à lire",
+        "ts_step_reach": "Joindre",
+        "ts_res_reach_ok": "a répondu à {address} en {ms} ms",
+        "ts_res_reach_none": "pas de réponse à {address}"
       }
     },
     "battery_type": {

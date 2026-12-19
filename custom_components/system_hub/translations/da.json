@@ -4630,7 +4630,15 @@
         "iv_confirm_blueprint": "Fjern blueprintet “{name}”? Ingen automatisering eller script bruger det; dets fil slettes.",
         "iv_removed": "“{name}” fjernet.",
         "iv_err_in_use": "“{name}” bruges nu: intet blev fjernet.",
-        "iv_src_automation": "automatiseringerne og scripts"
+        "iv_src_automation": "automatiseringerne og scripts",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Genkonfigurer",
+        "ts_confirm_zha_reconfigure": "Genkonfigurer {name}? Bindinger og rapportering sættes op igen; en batterienhed svarer først, når den vågner.",
+        "ts_zha_unbound": "ikke bundet: {clusters}",
+        "ts_zha_no_basic": "ingen Basic-klynge at læse",
+        "ts_step_reach": "Kontakt",
+        "ts_res_reach_ok": "svarede på {address} på {ms} ms",
+        "ts_res_reach_none": "intet svar på {address}"
       }
     },
     "battery_type": {

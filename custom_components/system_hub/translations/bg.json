@@ -4630,7 +4630,15 @@
         "iv_confirm_blueprint": "Да се премахне ли чертежът „{name}“? Никоя автоматизация или скрипт не го използва; файлът му се изтрива.",
         "iv_removed": "„{name}“ е премахнат.",
         "iv_err_in_use": "„{name}“ вече се използва: нищо не е премахнато.",
-        "iv_src_automation": "автоматизациите и скриптовете"
+        "iv_src_automation": "автоматизациите и скриптовете",
+        "ts_step_zha_read": "Пинг",
+        "ts_step_zha_reconfigure": "Преконфигуриране",
+        "ts_confirm_zha_reconfigure": "Да се преконфигурира ли {name}? Връзките и отчитането се настройват отново; устройство на батерия отговаря едва когато се събуди.",
+        "ts_zha_unbound": "несвързани: {clusters}",
+        "ts_zha_no_basic": "няма Basic клъстер за четене",
+        "ts_step_reach": "Достигни",
+        "ts_res_reach_ok": "отговори на {address} за {ms} ms",
+        "ts_res_reach_none": "няма отговор на {address}"
       }
     },
     "battery_type": {

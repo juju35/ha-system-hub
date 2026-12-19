@@ -4114,6 +4114,58 @@ test('network health (4.23.0): weak links, busy parents, dead, slow and far node
   assert.match(html, /Network health[\s\S]*Nothing to report[\s\S]*Thread networks[\s\S]*MyHome[\s\S]*Channel 15 · PAN ABCD[\s\S]*Preferred/);
 });
 
+test('house troubleshoot, Zigbee: a read of the Basic cluster, a reconfiguration waited for to its end', async () => {
+  const p = panel({ loaded: true, house: true, tabs: ['house'] }, 'house');
+  p._busy = {};
+  p._render = () => {};
+  p._inLoad = async () => {};
+  const ieee = '00:11:22:33:44:55:66:77';
+  p._in = {
+    'ts:z1': {
+      at: Date.now(),
+      data: {
+        steps: [
+          { id: 'zha_read', kind: 'check', zha: { ieee } },
+          { id: 'zha_reconfigure', kind: 'deep', subscribe: { type: 'zha/devices/reconfigure', ieee } },
+        ],
+        reload_shared: 0,
+        history: [],
+      },
+    },
+  };
+  const html = p._tsSection({ id: 'z1', name: 'Plug' });
+  assert.match(html, /data-step="zha_read"[^>]*>[\s\S]*?Ping/);
+  assert.match(html, /data-step="zha_reconfigure"[^>]*>[\s\S]*?Reconfigure/);
+  const sent = [];
+  let value = '3';
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'zha/devices/clusters') return [{ id: 6, type: 'in', endpoint_id: 1 }, { id: 0, type: 'in', endpoint_id: 11 }];
+    if (msg.type === 'zha/devices/clusters/attributes/value') return value;
+    return {};
+  };
+  await p._tsRun('z1', 'zha_read');
+  assert.deepEqual(sent[1], { type: 'zha/devices/clusters/attributes/value', ieee, endpoint_id: 11, cluster_id: 0, cluster_type: 'in', attribute: 0 });
+  assert.equal(sent[2].result, 'ok');
+  value = 'None';
+  await p._tsRun('z1', 'zha_read');
+  assert.equal(sent.at(-1).result, 'no_answer');
+  // The reconfiguration: one bind refused, then done
+  p._hass.connection = {
+    subscribeMessage: async (cb, msg) => {
+      assert.deepEqual(JSON.parse(JSON.stringify(msg)), { type: 'zha/devices/reconfigure', ieee });
+      cb({ type: 'zha_channel_bind', zha_channel_msg_data: { cluster_name: 'on_off', success: true } });
+      cb({ type: 'zha_channel_bind', zha_channel_msg_data: { cluster_name: 'electrical_measurement', success: false } });
+      cb({ type: 'zha_channel_configure_reporting', zha_channel_msg_data: {} });
+      cb({ type: 'zha_channel_cfg_done' });
+      return () => {};
+    },
+  };
+  await p._tsRun('z1', 'zha_reconfigure');
+  assert.equal(sent.at(-1).result, 'failed');
+  assert.equal(sent.at(-1).error, 'not bound: electrical_measurement');
+});
+
 test('house troubleshoot: steps, a deeper step asked for first, outcomes, a reload not offered', async () => {
   const p = panel({ loaded: true, house: true, tabs: ['house'] }, 'house');
   p._busy = {};
@@ -4275,4 +4327,37 @@ test('status tab: a suggestion for the device that writes the most, and the one 
   p._db.data.top[0].count = 4000;
   html = p._content();
   assert.doesNotMatch(html, /stsug/);
+});
+
+test('house troubleshoot, reach: the device itself on the local network, answered or not', async () => {
+  const p = panel({ loaded: true, house: true, tabs: ['house'] }, 'house');
+  p._busy = {};
+  p._render = () => {};
+  const at = new Date().toISOString();
+  p._in = {
+    'ts:d2': {
+      at: Date.now(),
+      data: {
+        steps: [{ id: 'reach', kind: 'check', address: '192.168.1.40:80' }, { id: 'refresh', kind: 'check' }],
+        reload_shared: 0,
+        down: 0,
+        total: 2,
+        history: [
+          { at, step: 'reach', result: 'no_answer', address: '192.168.1.40:80', after: 2, total: 2 },
+          { at, step: 'reach', result: 'ok', address: '192.168.1.40:80', ms: 14, after: 0, total: 2 },
+        ],
+      },
+    },
+  };
+  const html = p._tsSection({ id: 'd2', name: 'Plug' });
+  assert.match(html, /data-step="reach"[\s\S]*?Reach/);
+  assert.match(html, /no answer at 192\.168\.1\.40:80 · 2 of 2 entities still unavailable/);
+  assert.match(html, /answered at 192\.168\.1\.40:80 in 14 ms/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    return msg.type === 'system_hub/troubleshoot' ? p._in['ts:d2'].data : {};
+  };
+  await p._tsClick({ dataset: { device: 'd2', step: 'reach' } }, 'ts_run');
+  assert.deepEqual(sent[0], { type: 'system_hub/troubleshoot_run', device_id: 'd2', step: 'reach' });
 });

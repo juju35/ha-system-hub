@@ -4630,7 +4630,15 @@
         "iv_confirm_blueprint": "Eltávolítja a(z) „{name}” tervrajzot? Egyetlen automatizmus vagy szkript sem használja; a fájlja törlődik.",
         "iv_removed": "„{name}” eltávolítva.",
         "iv_err_in_use": "„{name}” most használatban van: semmi sem lett eltávolítva.",
-        "iv_src_automation": "az automatizmusok és szkriptek"
+        "iv_src_automation": "az automatizmusok és szkriptek",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Újrakonfigurálás",
+        "ts_confirm_zha_reconfigure": "Újrakonfigurálja: {name}? A kötések és a jelentések újra beállítódnak; egy elemes eszköz csak ébredéskor válaszol.",
+        "ts_zha_unbound": "nincs kötve: {clusters}",
+        "ts_zha_no_basic": "nincs olvasható Basic klaszter",
+        "ts_step_reach": "Elérés",
+        "ts_res_reach_ok": "válaszolt itt: {address}, {ms} ms alatt",
+        "ts_res_reach_none": "nincs válasz itt: {address}"
       }
     },
     "battery_type": {

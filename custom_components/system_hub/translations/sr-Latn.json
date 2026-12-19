@@ -4630,7 +4630,15 @@
         "iv_confirm_blueprint": "Ukloniti nacrt „{name}”? Nijedna automatizacija ni skripta ga ne koristi; njegova datoteka se briše.",
         "iv_removed": "„{name}” uklonjeno.",
         "iv_err_in_use": "„{name}” se sada koristi: ništa nije uklonjeno.",
-        "iv_src_automation": "automatizacije i skripte"
+        "iv_src_automation": "automatizacije i skripte",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Ponovo konfiguriši",
+        "ts_confirm_zha_reconfigure": "Ponovo konfigurisati {name}? Veze i izveštavanje se postavljaju iznova; uređaj na baterije odgovara tek kad se probudi.",
+        "ts_zha_unbound": "nije povezano: {clusters}",
+        "ts_zha_no_basic": "nema Basic klastera za čitanje",
+        "ts_step_reach": "Dosegni",
+        "ts_res_reach_ok": "odgovorio na {address} za {ms} ms",
+        "ts_res_reach_none": "nema odgovora na {address}"
       }
     },
     "battery_type": {

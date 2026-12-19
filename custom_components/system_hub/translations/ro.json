@@ -4630,7 +4630,15 @@
         "iv_confirm_blueprint": "Elimini blueprintul „{name}”? Nicio automatizare sau script nu îl folosește; fișierul său e șters.",
         "iv_removed": "„{name}” eliminat.",
         "iv_err_in_use": "„{name}” e folosit acum: nimic nu a fost eliminat.",
-        "iv_src_automation": "automatizările și scripturile"
+        "iv_src_automation": "automatizările și scripturile",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Reconfigurează",
+        "ts_confirm_zha_reconfigure": "Reconfigurați {name}? Legăturile și raportarea se refac; un dispozitiv pe baterie răspunde doar când se trezește.",
+        "ts_zha_unbound": "nelegat: {clusters}",
+        "ts_zha_no_basic": "niciun cluster Basic de citit",
+        "ts_step_reach": "Contactează",
+        "ts_res_reach_ok": "a răspuns la {address} în {ms} ms",
+        "ts_res_reach_none": "niciun răspuns la {address}"
       }
     },
     "battery_type": {

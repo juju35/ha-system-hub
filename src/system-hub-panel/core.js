@@ -15,6 +15,7 @@
  */
 export var SYSTEM_HUB_PANEL_VERSION = '4.45.0';
 export var SYSTEM_HUB_PANEL_VERSION = '4.48.0';
+export var SYSTEM_HUB_PANEL_VERSION = '4.46.0';
 export var SH_DOMAIN = 'system_hub';
 export var SH_REFRESH_MS = 10000;
 // A state that could not be read (Home Assistant restarting, connection lost): read again after

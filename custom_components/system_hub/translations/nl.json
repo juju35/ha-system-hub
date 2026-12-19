@@ -4630,7 +4630,15 @@
         "iv_confirm_blueprint": "De blueprint “{name}” verwijderen? Geen automatisering of script gebruikt hem; zijn bestand wordt verwijderd.",
         "iv_removed": "“{name}” verwijderd.",
         "iv_err_in_use": "“{name}” wordt nu gebruikt: er is niets verwijderd.",
-        "iv_src_automation": "de automatiseringen en scripts"
+        "iv_src_automation": "de automatiseringen en scripts",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Opnieuw configureren",
+        "ts_confirm_zha_reconfigure": "{name} opnieuw configureren? Koppelingen en rapportages worden opnieuw ingesteld; een apparaat op batterij antwoordt pas als het ontwaakt.",
+        "ts_zha_unbound": "niet gekoppeld: {clusters}",
+        "ts_zha_no_basic": "geen Basic-cluster om te lezen",
+        "ts_step_reach": "Bereiken",
+        "ts_res_reach_ok": "antwoordde op {address} in {ms} ms",
+        "ts_res_reach_none": "geen antwoord op {address}"
       }
     },
     "battery_type": {

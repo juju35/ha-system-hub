@@ -4630,7 +4630,15 @@
         "iv_confirm_blueprint": "Ta bort blueprinten ”{name}”? Ingen automation eller skript använder den; dess fil raderas.",
         "iv_removed": "”{name}” borttagen.",
         "iv_err_in_use": "”{name}” används nu: inget togs bort.",
-        "iv_src_automation": "automationerna och skripten"
+        "iv_src_automation": "automationerna och skripten",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Konfigurera om",
+        "ts_confirm_zha_reconfigure": "Konfigurera om {name}? Bindningar och rapportering ställs in igen; en batterienhet svarar först när den vaknar.",
+        "ts_zha_unbound": "inte bunden: {clusters}",
+        "ts_zha_no_basic": "inget Basic-kluster att läsa",
+        "ts_step_reach": "Nå",
+        "ts_res_reach_ok": "svarade på {address} på {ms} ms",
+        "ts_res_reach_none": "inget svar på {address}"
       }
     },
     "battery_type": {
