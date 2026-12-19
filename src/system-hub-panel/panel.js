@@ -1106,7 +1106,10 @@ export class SystemHubPanel extends HTMLElement {
     var netSvg = main.querySelector('svg.nsvg');
     if (netSvg) this._slFixZoom(netSvg);
     if (this._tab === 'house') this._hsMountMap(main, mapPosition);
-    if (this._tab === 'settings') this._cfgMount(main);
+    if (this._tab === 'settings') {
+      this._cfgMount(main);
+      this._pwMount(main);
+    }
     // Rows and tiles that open the entity's dialog: reached and opened from the keyboard too
     main.querySelectorAll('[data-more]:not(button):not(a)').forEach((el) => {
       el.tabIndex = 0;
@@ -1789,6 +1792,14 @@ export class SystemHubPanel extends HTMLElement {
         ${this._button(`watchdog_reset:${u.entry_id}`, 'mdi:restart', this._t('try_again'), { quiet: true })}</div>`,
       )
       .join('');
+    // Integrations whose entities are all on a plug switched off on purpose: grey, not reloaded (Settings → Plugs)
+    rows += (data.unpowered || [])
+      .map(
+        (u) => `<div class="item"><ha-icon icon="mdi:power-socket-eu"></ha-icon>
+        <div class="who"><div class="n">${shEsc(u.title)}</div><div class="s">${shEsc(u.domain)} · ${shEsc(this._t('pw_not_reloaded', { plug: (u.plugs || []).join(', ') }))}</div></div>
+        <span class="pill"><ha-icon icon="mdi:power-plug-off-outline"></ha-icon>${shEsc(this._t('pw_powered_off'))}</span></div>`,
+      )
+      .join('');
     var history = (data.history || [])
       .slice(0, 50)
       .map((h) => {
@@ -2064,12 +2075,15 @@ export class SystemHubPanel extends HTMLElement {
     var all = data.devices || [];
     var quiet = all.filter((d) => d.silent);
     var weak = all.filter((d) => !d.silent && d.signal?.weak);
+    // Powered off on purpose (their plug off, Settings → Plugs): listed last, never silent
+    var unpowered = all.filter((d) => d.powered_off);
     var kinds = data.integrations || [];
     var filter = kinds.includes(this._slFilter) ? this._slFilter : null;
     var list = filter ? all.filter((d) => d.integration === filter) : all;
     var tiles = [
       this._tile('mdi:access-point-off', `<b>${quiet.length}</b>`, this._t('sl_silent'), quiet.length ? 'warn' : 'good'),
       this._tile('mdi:wifi-strength-1-alert', `<b>${weak.length}</b>`, this._t('sl_weak'), weak.length ? 'info' : 'good'),
+      ...((this._state.powered?.plugs || []).length ? [this._tile('mdi:power-socket-eu', `<b>${unpowered.length}</b>`, this._t('pw_powered_off'), '')] : []),
       this._tile('mdi:access-point', `<b>${data.tracked ?? 0}</b>`, this._t('sl_tracked'), ''),
       this._tile('mdi:eye-off-outline', `<b>${data.ignored ?? 0}</b>`, this._t('sl_ignored'), ''),
     ];
@@ -2078,6 +2092,7 @@ export class SystemHubPanel extends HTMLElement {
     var filters = kinds.length > 1 ? `<div class="btabs" role="group">${seg('', this._t('sl_all'))}${kinds.map((k) => seg(k, shIntegration(k))).join('')}</div>` : '';
     var rows = list
       .map((d) => {
+        if (d.powered_off) return this._slPoweredRow(d);
         var tone = d.silent ? 'warn' : 'info';
         var signal = d.signal ? `${d.signal.kind === 'lqi' ? 'LQI' : 'RSSI'} ${d.signal.value}${d.signal.kind === 'rssi' ? ' dBm' : ''}` : '';
         var power = d.battery ? (d.level === null || d.level === undefined ? this._t('sl_battery_unknown') : this._t('sl_battery', { n: d.level })) : this._t('sl_mains');
@@ -2094,6 +2109,16 @@ export class SystemHubPanel extends HTMLElement {
       <div class="actions">${views}<span class="grow"></span>${filters}${this._message('sl')}${this._configure()}</div>
       <ha-card class="list"><div class="lhead"><ha-icon icon="mdi:access-point-off"></ha-icon><span class="lname">${shEsc(this._tabName('silent'))} · ${list.length}</span></div>
       ${rows || `<div class="empty good"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${shEsc(this._t('sl_none'))}</div>`}<span class="msg slhint">${shEsc(hint)}</span></ha-card>`;
+  }
+
+  // A device on a plug switched off on purpose: grey, its plug and since when, no Ignore (it is not silent)
+  _slPoweredRow(d) {
+    var plug = d.powered_off;
+    var since = plug.since ? this._t('pw_off_since', { plug: plug.name, when: this._rel(plug.since) }) : this._t('pw_off_with', { plug: plug.name });
+    return `<div class="item"><ha-icon icon="mdi:power-socket-eu"></ha-icon>
+      <div class="who"><div class="n">${shEsc(d.name)}</div><div class="s">${shEsc([d.area, shIntegration(d.integration), since].filter(Boolean).join(' · '))}</div></div>
+      <span class="pill"><ha-icon icon="mdi:power-plug-off-outline"></ha-icon>${shEsc(this._t('pw_powered_off'))}</span>
+      <a class="icon-btn" href="/config/devices/device/${encodeURIComponent(d.device_id)}" title="${shEsc(this._t('open_device'))}" aria-label="${shEsc(`${this._t('open_device')} · ${d.name}`)}"><ha-icon icon="mdi:open-in-new"></ha-icon></a></div>`;
   }
 
   // A device left out of the module: saved in its settings at once, gone from the list
@@ -3757,7 +3782,9 @@ export class SystemHubPanel extends HTMLElement {
     var body =
       view === 'notifications'
         ? this._ntSettings()
-        : view === 'report'
+        : view === 'plugs'
+          ? this._pwSettings()
+          : view === 'report'
           ? this._rpSettings()
           : view === 'display'
             ? `<ha-card class="block cfg"><div class="cfggrid">${this._settingsDisplay()}</div></ha-card>`
@@ -3855,6 +3882,7 @@ export class SystemHubPanel extends HTMLElement {
     if (action.startsWith('hs_') && this._hsClick(button, action) !== false) return;
     if ((action.startsWith('cfg_') || action.startsWith('open_settings') || action === 'set_view') && this._cfgClick(button)) return;
     if (action.startsWith('pk_') || action === 'pg_remove') return this._pkClick(button, action);
+    if (action.startsWith('pw_') && this._pwClick(button, action) !== false) return;
     if (action.startsWith('sc_')) {
       var handled = this._scClick(button, action);
       if (handled !== false) return handled;

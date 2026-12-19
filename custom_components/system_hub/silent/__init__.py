@@ -113,9 +113,14 @@ def _last_heard(states: list[State]) -> tuple[datetime, bool]:
     return max(s.last_changed for s in states), True
 
 
-def silent_state(hass: HomeAssistant, options: Any) -> dict[str, Any]:
-    """The silent devices and the weak signals (silent first, the longest silent first), and the counts."""
+def silent_state(hass: HomeAssistant, options: Any, powered: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
+    """The silent devices and the weak signals (silent first, the longest silent first), and the counts.
+
+    `powered`: the devices powered off on purpose (their plug off, see powered.py), by device id. They are not silent:
+    listed after the others with their plug, counted apart.
+    """
     chosen = settings(options)
+    powered = powered or {}
     integrations = set(chosen[CONF_INTEGRATIONS])
     ignored = set(chosen[CONF_IGNORED_DEVICES])
     entities = er.async_get(hass)
@@ -141,6 +146,7 @@ def silent_state(hass: HomeAssistant, options: Any) -> dict[str, Any]:
     rows = []
     tracked = 0
     ignored_count = 0
+    powered_count = 0
     seen_integrations: set[str] = set()
     for device_id, items in by_device.items():
         device = devices.async_get(device_id)
@@ -157,6 +163,25 @@ def silent_state(hass: HomeAssistant, options: Any) -> dict[str, Any]:
         integration = chosen_items[0].platform if chosen_items else "bluetooth"
         seen_integrations.add(integration)
         last, unavailable = _last_heard(states)
+        if (plug := powered.get(device_id)) is not None:
+            powered_count += 1
+            area = areas.async_get_area(device.area_id) if device.area_id else None
+            rows.append(
+                {
+                    "device_id": device_id,
+                    "name": device.name_by_user or device.name or device_id,
+                    "area": area.name if area else None,
+                    "integration": integration,
+                    "last_heard": last.isoformat(),
+                    "unavailable": unavailable,
+                    "silent": False,
+                    "battery": False,
+                    "level": None,
+                    "signal": None,
+                    "powered_off": plug,
+                }
+            )
+            continue
         on_battery, level = _battery(hass, items)
         hours = chosen[CONF_BATTERY_HOURS] if on_battery else chosen[CONF_MAINS_HOURS]
         silent = unavailable or now - last > timedelta(hours=hours)
@@ -188,11 +213,13 @@ def silent_state(hass: HomeAssistant, options: Any) -> dict[str, Any]:
                 "signal": signal,
             }
         )
-    rows.sort(key=lambda r: (not r["silent"], r["last_heard"]))
+    # The silent first (the longest first), the weak signals, then the devices powered off on purpose
+    rows.sort(key=lambda r: (not r["silent"], "powered_off" in r, r["last_heard"]))
     return {
         "devices": rows,
         "tracked": tracked,
         "ignored": ignored_count,
+        "powered_off": powered_count,
         "integrations": sorted(seen_integrations),
         # Bluetooth followed: the list's verdict is the network map's too (a device absent for Home Assistant but heard
         # within the hours set is not silent there either)

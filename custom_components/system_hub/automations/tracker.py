@@ -8,7 +8,8 @@ count of the entities it uses wins); a success of the same trigger clears it.
 Unavailable linked entities: the entities the automations, scripts and scenes use (references.py) are watched; one
 that stays `unavailable` for the minutes set is listed, with what uses it. `unknown` doesn't count (often normal). The
 map is built again when the automations are reloaded, when one is added or renamed, every 20 minutes (a script
-changed has no event), and on demand.
+changed has no event), and on demand. The entities of a device powered by a plug switched off on purpose (powered.py)
+are left out while it is off; switched on again, they count their minutes from the end of the plug's grace period.
 
 Both stay in memory: a restart starts from an empty list. Every change is told to the listeners (the sensors), raises
 or clears the Repairs issues when they are turned on, and fires an event once per change (shown in the logbook).
@@ -63,9 +64,18 @@ def _local(when: datetime) -> str:
 class AutomationTracker:
     """Failed automations (`failures`, by automation and trigger) and unavailable linked entities (`linked`)."""
 
-    def __init__(self, hass: HomeAssistant, settings: Settings) -> None:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        settings: Settings,
+        powered: Callable[[], dict[str, dict[str, Any]]] | None = None,
+        plugs: list[dict[str, Any]] | None = None,
+    ) -> None:
         self.hass = hass
         self.settings = settings
+        # The devices powered off on purpose now (their plug off), and the plugs (powered.py)
+        self._powered = powered or dict
+        self._plugs = {p["switch"]: p for p in plugs or []}
         self.failures: dict[str, dict[str, Any]] = {}
         self.linked: dict[str, dict[str, Any]] = {}
         self._streaks: dict[str, int] = {}
@@ -126,6 +136,8 @@ class AutomationTracker:
         self._unsubs.append(self.hass.bus.async_listen("automation_triggered", self._triggered))
         if watched := entities(self.settings.conditional):
             self._unsubs.append(async_track_state_change_event(self.hass, watched, self._condition_changed))
+        if self._plugs:
+            self._unsubs.append(async_track_state_change_event(self.hass, list(self._plugs), self._plug_changed))
         self._unsubs.append(self.hass.bus.async_listen("automation_reloaded", self._rebuild_soon))
         self._unsubs.append(self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._registry_updated))
         self._unsubs.append(async_track_time_interval(self.hass, self._rebuild_soon, REBUILD_EVERY))
@@ -369,7 +381,8 @@ class AutomationTracker:
         if not self.started:
             return
         states = self._condition_states()
-        devices = excluded_devices(self.hass, self.settings.excluded_devices)
+        # The devices excluded in the settings, and those powered off on purpose now
+        devices = excluded_devices(self.hass, self.settings.excluded_devices) | set(self._powered())
         sources = self._sources(states, devices)
         used = {entity_id for found in sources.values() for entity_id in found}
         ignored = {e for e in used if self._left_out(e, devices) or self._held(e, states, grace=False)}
@@ -407,6 +420,24 @@ class AutomationTracker:
                 changed |= self._schedule(entity_id, since)
         if changed:
             self._changed()
+
+    @callback
+    def _plug_changed(self, event: Event) -> None:
+        """A plug switched off: its devices' entities leave the map now. Switched on: they come back once its grace
+        period is over, counting their minutes from then."""
+        old, new = event.data.get("old_state"), event.data.get("new_state")
+        if getattr(old, "state", None) == getattr(new, "state", None):
+            return
+        plug = self._plugs.get(event.data.get("entity_id", ""))
+        if getattr(new, "state", None) == "on" and plug and plug.get("grace"):
+
+            @callback
+            def _over(_now: datetime) -> None:
+                self._task(self.async_rebuild(resumed_at=dt_util.utcnow()))
+
+            self._unsubs.append(async_call_later(self.hass, timedelta(minutes=plug["grace"], seconds=1), _over))
+            return
+        self._task(self.async_rebuild(resumed_at=dt_util.utcnow() if getattr(new, "state", None) == "on" else None))
 
     @callback
     def _toggled(self, event: Event) -> None:

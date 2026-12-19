@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Any
 
 import voluptuous as vol
@@ -82,6 +83,7 @@ from .orphans.const import CONF_IGNORED_LEFTOVERS, CONF_IGNORED_REFERENCES
 from .orphans.scanner import OrphanScanner
 from .orphans.services import NO_RELOAD_KEY, async_setup_orphans_services
 from .panel import async_register_panel, async_remove_panel
+from .powered import powered_off, powered_settings
 from .purge import ATTR_DRY_RUN, CONF_DIRECTORIES, SERVICE_PURGE
 from .purge import settings as purge_settings
 from .purge.purger import FilePurger
@@ -634,7 +636,13 @@ async def _async_setup_rest(
     data.backup_options = module_options(entry, MODULE_BACKUPS) if MODULE_BACKUPS in modules else None
     data.automations_options = module_options(entry, MODULE_AUTOMATIONS) if MODULE_AUTOMATIONS in modules else None
     if data.automations_options is not None:
-        data.automations = AutomationTracker(hass, AutomationSettings(lambda: data.automations_options or {}))
+        plugs = powered_settings(entry.options)
+        data.automations = AutomationTracker(
+            hass,
+            AutomationSettings(lambda: data.automations_options or {}),
+            partial(powered_off, hass, plugs),
+            plugs,
+        )
         await data.automations.async_start()
         entry.async_on_unload(data.automations.async_stop)
     else:

@@ -355,12 +355,12 @@ test('settings: the weekly report section, edited then saved, and its preview', 
   assert.deepEqual(plain(calls.filter((c) => c.toast).map((c) => c.toast)), ['Report sent', 'Saved']);
 });
 
-test('settings: four sub-tabs, as the mockups; Notifications lists where each module sends its notifications', async () => {
+test('settings: five sub-tabs, as the mockups; Notifications lists where each module sends its notifications', async () => {
   const calls = [];
   const p = panel({ modules: ['security', 'batteries'], tabs: [] }, 'settings', calls);
   p._render = () => {};
   const tabs = p._subtabs();
-  assert.deepEqual([...tabs.matchAll(/data-view="(\w+)"/g)].map((m) => m[1]), ['modules', 'notifications', 'report', 'display']);
+  assert.deepEqual([...tabs.matchAll(/data-view="(\w+)"/g)].map((m) => m[1]), ['modules', 'notifications', 'plugs', 'report', 'display']);
   assert.match(tabs, /data-view="modules" aria-selected="true"/);
   // Modules first, without Display (its own sub-tab now)
   assert.match(p._settings(), /Modules and tabs/);
@@ -387,6 +387,74 @@ test('settings: four sub-tabs, as the mockups; Notifications lists where each mo
   assert.match(html, /data-action="set_view" data-view="report"/);
   p._setView = 'display';
   assert.match(p._settings(), /data-action="hide_header"/);
+});
+
+test('settings → plugs (#262): each plug, its status and devices; edited and saved as a whole list', async () => {
+  const calls = [];
+  const plugs = [
+    { switch: 'switch.tv_plug', name: 'TV plug', area: 'Living room', status: 'off', powered_off: true, when_unavailable: true, grace: 5, devices: [{ id: 'tv', name: 'Living room TV' }, { id: 'gone', name: null, missing: true }] },
+    { switch: 'switch.office_pc', name: 'Office PC plug', area: null, status: 'starting', powered_off: true, when_unavailable: false, grace: 10, devices: [{ id: 'pc', name: 'Gaming PC agent' }] },
+  ];
+  const p = panel({ modules: ['watchdog'], tabs: [], powered: { plugs, off: 3 }, watchdog: { power_cycles: [{ switch: 'switch.office_pc' }] } }, 'settings', calls);
+  p._render = () => {};
+  p._setView = 'plugs';
+  let html = p._settings();
+  assert.match(html, /Powered by a plug · 2/);
+  assert.match(html, /TV plug <span class="pill ">Off<\/span>[\s\S]*?switch\.tv_plug · Living room[\s\S]*?Living room TV[\s\S]*?ntchip pwmissing/);
+  assert.match(html, /Office PC plug <span class="pill info">Just switched on<\/span>/);
+  assert.doesNotMatch(html, /pwform/);
+  // Edited: its form, the power cycle note, Remove; saved with the whole list
+  await p._pwClick({ dataset: { index: '1' } }, 'pw_edit');
+  html = p._settings();
+  assert.match(html, /class="cfgform pwform"/);
+  assert.match(html, /also power cycles a device in the Sentinel/);
+  assert.match(html, /data-action="pw_remove"/);
+  p._pw.data = { ...p._pw.data, grace: 3 };
+  p._answers = { 'system_hub/powered_save': { plugs: [], off: 0 } };
+  await p._pwClick({ dataset: {} }, 'pw_save');
+  const saved = calls.find((c) => c.type === 'system_hub/powered_save');
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.plugs)), [
+    { switch: 'switch.tv_plug', devices: ['tv', 'gone'], when_unavailable: true, grace: 5 },
+    { switch: 'switch.office_pc', devices: ['pc'], when_unavailable: false, grace: 3 },
+  ]);
+  assert.equal(p._pw.edit, null);
+  // A refusal in its words
+  p._state.powered = { plugs, off: 3 };
+  await p._pwClick({ dataset: {} }, 'pw_add');
+  p._pw.data = { switch: 'switch.tv_plug', devices: ['tv'] };
+  p._hass.callWS = async () => {
+    throw { code: 'device_twice', message: 'On two plugs' };
+  };
+  await p._pwClick({ dataset: {} }, 'pw_save');
+  assert.match(p._settings(), /A device can be on one plug only/);
+});
+
+test('powered off on purpose (#262): grey in Silent devices and in the Sentinel, never silent', () => {
+  const p = panel(
+    {
+      modules: ['silent', 'watchdog'],
+      tabs: ['silent', 'watchdog'],
+      powered: { plugs: [{ switch: 'switch.strip' }], off: 1 },
+      silent: {
+        tracked: 3,
+        ignored: 0,
+        integrations: ['zha'],
+        devices: [
+          { device_id: 'c', name: 'Cellar sensor', integration: 'zha', silent: true, last_heard: new Date(Date.now() - 3 * 864e5).toISOString(), battery: true, level: 60 },
+          { device_id: 'l', name: 'Floor lamp', area: 'Living room', integration: 'zha', silent: false, last_heard: new Date().toISOString(), powered_off: { switch: 'switch.strip', name: 'Living room strip', status: 'off', since: new Date(Date.now() - 36e5).toISOString() } },
+        ],
+      },
+      watchdog: { unavailable: [], history: [], power_cycles: [], unpowered: [{ entry_id: 'e', domain: 'braviatv', title: 'Bravia', plugs: ['TV plug'] }] },
+    },
+    'silent',
+  );
+  const silent = p._silentList();
+  assert.match(silent, /<b>1<\/b>[\s\S]*?Silent/);
+  assert.match(silent, /<b>1<\/b>[\s\S]*?Powered off/);
+  assert.match(silent, /Floor lamp<\/div><div class="s">Living room · ZHA · Living room strip off · [^<]+<\/div>[\s\S]*?Powered off/);
+  assert.doesNotMatch(silent, /data-action="sl_ignore" data-device="l"/);
+  const sentinel = p._watchdog();
+  assert.match(sentinel, /Bravia<\/div><div class="s">braviatv · TV plug off on purpose: not reloaded/);
 });
 
 test('settings: alert channels, each switched and saved at once', async () => {

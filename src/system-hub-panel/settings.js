@@ -23,10 +23,12 @@ export var SH_SETTINGS_STEPS = {
   orphans: ['orphans'],
 };
 export var SH_SETTINGS_ICONS = { system: 'mdi:chip' };
-// The Settings tab's views, as sub-tabs (as its mockup): the modules, where notifications go, the weekly report, display
+// The Settings tab's views, as sub-tabs (as its mockup): the modules, where notifications go, the devices powered by a
+// plug, the weekly report, display
 export var SH_SETTINGS_VIEWS = {
   modules: 'mdi:puzzle-outline',
   notifications: 'mdi:bell-outline',
+  plugs: 'mdi:power-socket-eu',
   report: 'mdi:email-fast-outline',
   display: 'mdi:monitor-dashboard',
 };
@@ -227,6 +229,7 @@ export var SH_SETTINGS_METHODS = {
     if (key === 'modules') return this._t('modules');
     if (key === 'notifications') return this._t('set_notifications');
     if (key === 'display') return this._t('settings_display');
+    if (key === 'plugs') return this._t('pw_title');
     return this._l(`component.${SH_DOMAIN}.options.step.report.title`) || key;
   },
 
@@ -474,6 +477,7 @@ export var SH_SETTINGS_METHODS = {
         Object.assign(cfg, { module: null, step: null, error: null, haForm: null });
       }
       this._setView = button.dataset.view;
+      if (this._pw) Object.assign(this._pw, { edit: null, data: null, form: null, error: null });
       this._render();
       return true;
     }
