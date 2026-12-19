@@ -141,8 +141,9 @@ async def _manager_candidates(
     cutoff: datetime,
     required_addons: dict[str, str],
 ) -> tuple[list[dict[str, Any]], bool]:
-    """Read recent backups from Home Assistant's BackupManager as a fallback (e.g. cloud-only)."""
-    manager = hass.data.get("backup_manager")
+    """Read recent backups from Home Assistant's BackupManager as a fallback (cloud, Synology DSM, any agent)."""
+    # The backup integration keeps its manager under its domain (DATA_MANAGER = HassKey("backup")).
+    manager = hass.data.get("backup")
     if manager is None or not hasattr(manager, "async_get_backups"):
         return [], False
     try:

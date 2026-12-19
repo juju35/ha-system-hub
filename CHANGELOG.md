@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.18.1 - 2026-12-19
+
+### Fixes
+- **Host health**: the Supervisor's "No recent full backup" is cleared again when a recent backup is kept only by a Home Assistant backup location the Supervisor does not see (Synology DSM, Home Assistant Cloud, any other backup agent): System Hub looked for Home Assistant's backup manager under the wrong key, so those backups were never checked and coverage stayed **None** (#271).
+
 ## 4.18.0 - 2026-12-19
 
 ### Features
