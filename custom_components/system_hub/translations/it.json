@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Attende: meno dispositivi spenti di quanti ne chiede la regola",
         "wd_why_not_ready": "Attende: non pronto per il riavvio",
         "wd_why_power_cycled": "Riavviato all'ultimo controllo",
-        "wd_why_power_cycle_failed": "Il riavvio dell'ultimo controllo è fallito"
+        "wd_why_power_cycle_failed": "Il riavvio dell'ultimo controllo è fallito",
+        "au_timeline": "Cronologia",
+        "au_tl_turned_off": "Disattivata",
+        "au_tl_turned_on": "Attivata",
+        "au_tl_missed": "{entity} → {to}: non ha avviato nulla",
+        "au_missed_off": "L'automazione era disattivata",
+        "au_missed_running": "Un'esecuzione era in corso (modalità single)",
+        "au_missed_unexplained": "Nessuna esecuzione tracciata: un'opzione dell'attivazione, o le tracce tengono solo le ultime",
+        "au_invalid_no_entity": "Passo {n} · {action}: il suo obiettivo non raggiunge alcuna entità",
+        "au_invalid_no_action": "Passo {n} · {action}: nessuna integrazione la offre",
+        "au_missed_n": "{n} cambi dell'attivazione non hanno avviato nulla"
       }
     },
     "battery_type": {

@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Čeká: méně nedostupných zařízení, než pravidlo vyžaduje",
         "wd_why_not_ready": "Čeká: není připraveno na restart napájení",
         "wd_why_power_cycled": "Napájení restartováno při poslední kontrole",
-        "wd_why_power_cycle_failed": "Restart napájení při poslední kontrole selhal"
+        "wd_why_power_cycle_failed": "Restart napájení při poslední kontrole selhal",
+        "au_timeline": "Časová osa",
+        "au_tl_turned_off": "Vypnuta",
+        "au_tl_turned_on": "Zapnuta",
+        "au_tl_missed": "{entity} → {to}: nic se nespustilo",
+        "au_missed_off": "Automatizace byla vypnutá",
+        "au_missed_running": "Probíhal běh (režim single)",
+        "au_missed_unexplained": "Žádný sledovaný běh: volba spouštěče, nebo stopy uchovávají jen poslední",
+        "au_invalid_no_entity": "Krok {n} · {action}: jeho cíl nedosahuje žádné entity",
+        "au_invalid_no_action": "Krok {n} · {action}: žádná integrace ji nenabízí",
+        "au_missed_n": "Změny spouštěče bez spuštění: {n}"
       }
     },
     "battery_type": {

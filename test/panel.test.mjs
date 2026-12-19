@@ -3205,6 +3205,13 @@ test('automations: why it did not run, a dry run step by step, the audit of what
         triggered: [],
         mode: 'single',
         traced: true,
+        missed: 1,
+        invalid_targets: [{ index: 0, action: 'light.turn_on', reason: 'no_entity' }],
+        timeline: [
+          { at: new Date().toISOString(), kind: 'missed', entity_id: 'binary_sensor.motion', from: 'off', to: 'on', reason: 'off' },
+          { at: new Date().toISOString(), kind: 'turned_off' },
+          { at: new Date().toISOString(), kind: 'run', ending: 'failed_conditions', trigger: 'state of binary_sensor.motion' },
+        ],
       },
     },
     au_dry: {
@@ -3226,6 +3233,10 @@ test('automations: why it did not run, a dry run step by step, the audit of what
   assert.match(html, /Why didn&#39;t it run\?/);
   assert.match(html, /Stopped by a condition[\s\S]*?condition #1 on sun\.sun: read below_horizon, wanted above_horizon[\s\S]*?×4/);
   assert.match(html, /href="\/config\/automation\/trace\/hall"/);
+  // 4.22.0: what reaches nothing, then the timeline
+  assert.match(html, /Step 1 · light\.turn_on: its target reaches no entity/);
+  assert.match(html, /1 trigger changes started nothing/);
+  assert.match(html, /Timeline[\s\S]*?binary_sensor\.motion → on: started nothing[\s\S]*?The automation was off[\s\S]*?Turned off[\s\S]*?Stopped by a condition[\s\S]*?state of binary_sensor\.motion/);
   assert.match(html, /Step 1 · <code>light\.turn_off<\/code>[\s\S]*?7 entities[\s\S]*?4 would change/);
   assert.match(html, /Step 2 · delay[\s\S]*?not walked/);
   assert.match(html, /« Home closed »/);

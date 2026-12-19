@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Attend : moins d'appareils hors ligne que la règle n'en demande",
         "wd_why_not_ready": "Attend : pas prêt pour la coupure",
         "wd_why_power_cycled": "Coupure faite au dernier contrôle",
-        "wd_why_power_cycle_failed": "La coupure du dernier contrôle a échoué"
+        "wd_why_power_cycle_failed": "La coupure du dernier contrôle a échoué",
+        "au_timeline": "Chronologie",
+        "au_tl_turned_off": "Désactivée",
+        "au_tl_turned_on": "Activée",
+        "au_tl_missed": "{entity} → {to} : rien n'a démarré",
+        "au_missed_off": "L'automatisation était désactivée",
+        "au_missed_running": "Une exécution était en cours (mode single)",
+        "au_missed_unexplained": "Aucune exécution tracée : une option du déclencheur, ou les traces ne gardent que les dernières exécutions",
+        "au_invalid_no_entity": "Étape {n} · {action} : sa cible n'atteint aucune entité",
+        "au_invalid_no_action": "Étape {n} · {action} : aucune intégration ne la propose",
+        "au_missed_n": "{n} changements du déclencheur n'ont rien démarré"
       }
     },
     "battery_type": {

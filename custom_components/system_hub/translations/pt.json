@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Aguarda: menos dispositivos em baixo do que a regra pede",
         "wd_why_not_ready": "Aguarda: não está pronto para o corte",
         "wd_why_power_cycled": "Corte feito na última verificação",
-        "wd_why_power_cycle_failed": "O corte da última verificação falhou"
+        "wd_why_power_cycle_failed": "O corte da última verificação falhou",
+        "au_timeline": "Cronologia",
+        "au_tl_turned_off": "Desligada",
+        "au_tl_turned_on": "Ligada",
+        "au_tl_missed": "{entity} → {to}: nada arrancou",
+        "au_missed_off": "A automatização estava desligada",
+        "au_missed_running": "Uma execução estava a decorrer (modo single)",
+        "au_missed_unexplained": "Nenhuma execução registada: uma opção do acionador, ou os rastos só guardam as últimas",
+        "au_invalid_no_entity": "Passo {n} · {action}: o seu alvo não alcança nenhuma entidade",
+        "au_invalid_no_action": "Passo {n} · {action}: nenhuma integração a oferece",
+        "au_missed_n": "{n} mudanças do acionador não arrancaram nada"
       }
     },
     "battery_type": {

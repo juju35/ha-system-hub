@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Venter: færre enheder nede, end reglen kræver",
         "wd_why_not_ready": "Venter: ikke klar til at slukke og tænde",
         "wd_why_power_cycled": "Slukket og tændt ved sidste tjek",
-        "wd_why_power_cycle_failed": "Sluk og tænd ved sidste tjek mislykkedes"
+        "wd_why_power_cycle_failed": "Sluk og tænd ved sidste tjek mislykkedes",
+        "au_timeline": "Tidslinje",
+        "au_tl_turned_off": "Slået fra",
+        "au_tl_turned_on": "Slået til",
+        "au_tl_missed": "{entity} → {to}: startede intet",
+        "au_missed_off": "Automatiseringen var slået fra",
+        "au_missed_running": "En kørsel var i gang (tilstand single)",
+        "au_missed_unexplained": "Ingen kørsel sporet: en indstilling i udløseren, eller sporene gemmer kun de seneste",
+        "au_invalid_no_entity": "Trin {n} · {action}: målet når ingen entitet",
+        "au_invalid_no_action": "Trin {n} · {action}: ingen integration tilbyder den",
+        "au_missed_n": "{n} ændringer af udløseren startede intet"
       }
     },
     "battery_type": {

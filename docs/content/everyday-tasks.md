@@ -228,7 +228,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 ## Find out why an automation did not run
 
-1. Open **Reliability → Automations**, then **Why didn't it run?**: pick the automation and the period, **Explain**.
+1. Open **Reliability → Automations**, then **Why didn't it run?**: pick the automation and the period, **Explain**. The **Timeline** shows its runs, when it was turned off or on, and each change of its trigger entity that started nothing, with why (*The automation was off*, *A run was going on*).
 2. It counts the runs by how they ended and names the condition that stopped them, with what it read.
 3. **Dry run** shows what an automation or a script would do right now, without running anything.
 4. **Code audit** lists what is written in a way that silently does nothing; **Edit** opens it.

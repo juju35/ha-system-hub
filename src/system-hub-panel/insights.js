@@ -457,8 +457,22 @@ export var SH_INSIGHTS_METHODS = {
             : '';
         rows.push(this._inRow(icon, shEsc(this._t(`au_end_${ending}`) === `au_end_${ending}` ? ending : this._t(`au_end_${ending}`)), shEsc(detail), tone === 'good' ? 'good' : tone, this._inPill(this._t('au_n_times', { n: count }), tone)));
       }
+      // 4.22.0: the actions that reach nothing, then the timeline (runs, off / on, trigger changes that started nothing)
+      for (var bad of w.invalid_targets || []) rows.push(this._inRow('mdi:target', shEsc(this._t(`au_invalid_${bad.reason}`, { n: bad.index + 1, action: bad.action })), '', 'bad'));
+      if (w.missed) rows.push(this._inRow('mdi:bell-off-outline', shEsc(this._t('au_missed_n', { n: w.missed })), '', 'warn'));
+      var line = (r) => {
+        var when = this._rel(r.at);
+        if (r.kind === 'run') {
+          var [icon, tone] = endings[r.ending] || ['mdi:help-circle-outline', ''];
+          var label = this._t(`au_end_${r.ending}`) === `au_end_${r.ending}` ? r.ending : this._t(`au_end_${r.ending}`);
+          return this._inRow(icon, shEsc(label), shEsc([r.trigger, r.error].filter(Boolean).join(' · ')), tone === 'good' ? '' : tone, `<span class="side muted">${shEsc(when)}</span>`);
+        }
+        if (r.kind === 'missed') return this._inRow('mdi:bell-off-outline', shEsc(this._t('au_tl_missed', { entity: r.entity_id, to: r.to })), shEsc(this._t(`au_missed_${r.reason}`)), 'warn', `<span class="side muted">${shEsc(when)}</span>`);
+        return this._inRow('mdi:power', shEsc(this._t(`au_tl_${r.kind}`)), '', r.kind === 'turned_off' ? 'warn' : '', `<span class="side muted">${shEsc(when)}</span>`);
+      };
+      var timeline = (w.timeline || []).length ? `<div class="hstitle">${shEsc(this._t('au_timeline'))}</div>${w.timeline.map(line).join('')}` : '';
       var trace = w.item_id ? this._inLink(`/config/automation/trace/${encodeURIComponent(w.item_id)}`, 'mdi:timeline-text-outline', this._t('au_traces')) : '';
-      whyRows = `${rows.join('')}${trace ? `<div class="actions">${trace}</div>` : ''}`;
+      whyRows = `${rows.join('')}${timeline}${trace ? `<div class="actions">${trace}</div>` : ''}`;
     }
     var whyCard = this._scList(
       'mdi:help-circle-outline',
