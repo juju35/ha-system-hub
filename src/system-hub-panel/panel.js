@@ -741,7 +741,8 @@ export class SystemHubPanel extends HTMLElement {
 
   // Drawn again, unless a settings form is open: left as it is, what is being typed included
   _idleRender() {
-    if (this._tab === 'settings' && (this._cfg?.flow || this._drag)) return;
+    // The YAML being edited too: drawn again only on what is done there
+    if (this._tab === 'settings' && (this._cfg?.flow || this._drag || this._setView === 'yaml')) return;
     this._render();
   }
 
@@ -3891,7 +3892,9 @@ export class SystemHubPanel extends HTMLElement {
           ? this._rpSettings()
           : view === 'display'
             ? `<ha-card class="block cfg"><div class="cfggrid">${this._settingsDisplay()}</div></ha-card>`
-            : this._settingsModules(modules);
+            : view === 'yaml'
+              ? this._ymView()
+              : this._settingsModules(modules);
     return `${body}
       ${
         changed || this._busy.save
@@ -3992,6 +3995,7 @@ export class SystemHubPanel extends HTMLElement {
     if (action.startsWith('lc_') && this._lcClick(button, action) !== false) return;
     if (action.startsWith('ts_') && this._tsClick(button, action) !== false) return;
     if (action.startsWith('dbg_') && this._dbgClick(button, action) !== false) return;
+    if (action.startsWith('ym_') && this._ymClick(action) !== false) return;
     if (action.startsWith('sc_')) {
       var handled = this._scClick(button, action);
       if (handled !== false) return handled;

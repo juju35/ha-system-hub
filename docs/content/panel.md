@@ -58,6 +58,11 @@ Switch to **Inventory** for a sortable, searchable hardware table across the hou
 
 ## Settings: one place for everything
 
-Five sub-tabs. **Modules**: turn modules on or off, drag them to order the tabs (the first opens by default), and open any module's settings with its **⚙**. **Notifications**: where each module sends its notifications, each with its **⚙**, then the **Alert channels**: each kind of alert on or off as a persistent notification and on your phone. **Plugs**: the smart plugs you switch off on purpose and the devices on each. **Weekly report**: the report's settings with a preview of its notification. **Display**: hide the top bar, pick the shortcuts and the restart buttons.
+Six sub-tabs. **Modules**: turn modules on or off, drag them to order the tabs (the first opens by default), and open any module's settings with its **⚙**. **Notifications**: where each module sends its notifications, each with its **⚙**, then the **Alert channels**: each kind of alert on or off as a persistent notification and on your phone. **Plugs**: the smart plugs you switch off on purpose and the devices on each. **Weekly report**: the report's settings with a preview of its notification. **Display**: hide the top bar, pick the shortcuts and the restart buttons. **YAML**: every option as one document to edit at once — **Check** shows what is wrong or what it changes, **Apply** saves it; secrets read `<hidden>` and stay as saved.
+
+> [!EXAMPLE]
+> You want the Sentinel to wait longer and the battery threshold higher: open **Settings → YAML**, change `grace_minutes` and `threshold`, **Check** lists the two changes, **Apply** saves them and System Hub reloads.
 
 ![Settings tab](shot:panel-settings|760)
+
+![Settings, YAML](shot:panel-settings-yaml|760)

@@ -1,0 +1,95 @@
+"""Settings → YAML: the options as one document, secrets hidden, checked before they are applied."""
+
+from __future__ import annotations
+
+import yaml
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.system_hub import options_yaml
+from custom_components.system_hub.const import CONF_MODULES, DOMAIN
+
+TABS = ("status", "system", "logs", "watchdog", "git_sync")
+OPTIONS = {
+    CONF_MODULES: ["logs", "watchdog"],
+    "watchdog": {"grace_minutes": 15, "notify": ["notify.phone"], "pause_entity": None},
+    "git_sync": {"repo_path": "", "github_token": "ghp_secret", "author_name": "Me"},
+}
+
+
+def test_dump_hides_the_secrets_and_keeps_the_rest():
+    text = options_yaml.dump(OPTIONS)
+    assert "ghp_secret" not in text
+    doc = yaml.safe_load(text)
+    assert doc["git_sync"]["github_token"] == options_yaml.HIDDEN
+    assert doc["watchdog"]["grace_minutes"] == 15
+    # A hidden value left as it is comes back as saved
+    new, errors = options_yaml.check(text, OPTIONS, TABS)
+    assert errors == []
+    assert new == OPTIONS
+    assert options_yaml.changes(OPTIONS, new) == []
+
+
+def test_changes_path_by_path():
+    doc = yaml.safe_load(options_yaml.dump(OPTIONS))
+    doc["watchdog"]["grace_minutes"] = 20
+    doc["git_sync"]["github_token"] = "ghp_new"
+    new, errors = options_yaml.check(yaml.safe_dump(doc), OPTIONS, TABS)
+    assert errors == []
+    assert new["git_sync"]["github_token"] == "ghp_new"
+    assert options_yaml.changes(OPTIONS, new) == [
+        {"path": "git_sync.github_token", "old": options_yaml.HIDDEN, "new": options_yaml.HIDDEN},
+        {"path": "watchdog.grace_minutes", "old": 15, "new": 20},
+    ]
+
+
+def test_refusals():
+    def codes(text):
+        new, errors = options_yaml.check(text, OPTIONS, TABS)
+        assert new is None
+        return [(e["path"], e["code"]) for e in errors]
+
+    assert codes("modules: [logs\n") == [("", "syntax")]
+    assert codes("- a\n- b\n") == [("", "not_a_map")]
+    assert codes("nonsense: 1\n") == [("nonsense", "unknown_key")]
+    assert codes("watchdog:\n  grace_minutes: soon\n") == [("watchdog.grace_minutes", "bad_type")]
+    assert codes("modules: [logs, teleport]\n") == [("modules", "unknown_value")]
+    assert codes("tabs: [status, nowhere]\n") == [("tabs", "unknown_value")]
+    assert codes("hide_header: sometimes\n") == [("hide_header", "unknown_value")]
+    # Versioning turned on here needs its repository, set in its own settings first
+    assert codes("modules: [logs, git_sync]\ngit_sync:\n  repo_path: ''\n") == [
+        ("modules", "git_sync_needs_repository")
+    ]
+    # A value saved as none takes any kind
+    new, errors = options_yaml.check("watchdog:\n  pause_entity: input_boolean.works\n", OPTIONS, TABS)
+    assert errors == []
+    assert new["watchdog"]["pause_entity"] == "input_boolean.works"
+
+
+async def test_websocket(hass: HomeAssistant, hass_ws_client):
+    entry = MockConfigEntry(domain=DOMAIN, title="System Hub", options={CONF_MODULES: [], "logs": {"threshold": 10}})
+    entry.add_to_hass(hass)
+    options_yaml.async_register(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "system_hub/options_yaml"})
+    text = (await client.receive_json())["result"]["yaml"]
+    assert "threshold: 10" in text
+    changed = text.replace("threshold: 10", "threshold: 12")
+    # Checked first: nothing saved
+    await client.send_json({"id": 2, "type": "system_hub/options_yaml_apply", "yaml": changed})
+    reply = (await client.receive_json())["result"]
+    assert reply == {
+        "valid": True,
+        "errors": [],
+        "changes": [{"path": "logs.threshold", "old": 10, "new": 12}],
+        "applied": False,
+    }
+    assert entry.options["logs"]["threshold"] == 10
+    await client.send_json({"id": 3, "type": "system_hub/options_yaml_apply", "yaml": changed, "dry_run": False})
+    assert (await client.receive_json())["result"]["applied"] is True
+    assert entry.options["logs"]["threshold"] == 12
+    await client.send_json({"id": 4, "type": "system_hub/options_yaml_apply", "yaml": "logs: [1]\n", "dry_run": False})
+    reply = (await client.receive_json())["result"]
+    assert reply["valid"] is False
+    assert reply["errors"][0]["code"] == "bad_type"
+    assert entry.options["logs"]["threshold"] == 12

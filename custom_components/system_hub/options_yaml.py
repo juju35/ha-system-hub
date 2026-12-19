@@ -1,0 +1,220 @@
+"""Settings → YAML: all of System Hub's options as one YAML document, checked before they are applied.
+
+system_hub/options_yaml reads them; system_hub/options_yaml_apply checks a document (dry_run) or applies it. Secret
+values (passwords, tokens, keys) are never sent: they read HIDDEN, and a HIDDEN value left as it is keeps the value
+saved. A key System Hub doesn't know, a value of another type than the one saved, a module or a tab that doesn't
+exist is refused, with the path of the line. Applying saves the options and System Hub reloads, as with Settings.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Final
+
+import voluptuous as vol
+import yaml
+from homeassistant.components import websocket_api
+from homeassistant.core import HomeAssistant
+
+from .const import (
+    BUTTONS,
+    CONF_BUTTONS,
+    CONF_HIDE_HEADER,
+    CONF_MODULES,
+    CONF_SHORTCUTS,
+    CONF_TABS,
+    DOMAIN,
+    HIDE_HEADER_CHOICES,
+    MODULE_GIT_SYNC,
+    MODULES,
+    SHORTCUTS,
+)
+
+HIDDEN: Final = "<hidden>"
+# The keys whose value is a secret, wherever they are
+SECRET_KEYS: Final = frozenset(
+    {"password", "token", "access_token", "refresh_token", "github_token", "api_key", "secret", "private_key"}
+)
+# The keys of the top level, besides the modules' own settings
+TOP_KEYS: Final = frozenset({CONF_MODULES, CONF_TABS, CONF_HIDE_HEADER, CONF_SHORTCUTS, CONF_BUTTONS})
+MAX_SIZE: Final = 200_000
+
+
+def _entry(hass: HomeAssistant) -> Any | None:
+    return next(iter(hass.config_entries.async_entries(DOMAIN)), None)
+
+
+def mask(value: Any, key: str | None = None) -> Any:
+    """The options with every secret value replaced by HIDDEN."""
+    if key in SECRET_KEYS and value not in (None, ""):
+        return HIDDEN
+    if isinstance(value, dict):
+        return {k: mask(v, k) for k, v in value.items()}
+    if isinstance(value, list):
+        return [mask(v) for v in value]
+    return value
+
+
+def unmask(value: Any, saved: Any, key: str | None = None) -> Any:
+    """The document with each HIDDEN value left as it is put back as it is saved."""
+    if value == HIDDEN and key in SECRET_KEYS:
+        return saved
+    if isinstance(value, dict):
+        old = saved if isinstance(saved, dict) else {}
+        return {k: unmask(v, old.get(k), k) for k, v in value.items()}
+    return value
+
+
+def dump(options: dict[str, Any]) -> str:
+    return yaml.safe_dump(mask(dict(options)), allow_unicode=True, sort_keys=False, default_flow_style=False)
+
+
+def _kind(value: Any) -> str:
+    if value is None:
+        return "none"
+    if isinstance(value, bool):
+        return "bool"
+    if isinstance(value, (int, float)):
+        return "number"
+    if isinstance(value, str):
+        return "text"
+    if isinstance(value, list):
+        return "list"
+    if isinstance(value, dict):
+        return "map"
+    return "other"
+
+
+def _types(new: Any, old: Any, path: str, errors: list[dict[str, str]]) -> None:
+    """A value of another kind than the one saved is refused (none fits any); maps are checked key by key."""
+    a, b = _kind(new), _kind(old)
+    if a == "other":
+        errors.append({"path": path, "code": "bad_value", "detail": ""})
+        return
+    if "none" in (a, b) or a == b:
+        if a == b == "map":
+            for key, value in new.items():
+                if not isinstance(key, str):
+                    errors.append({"path": f"{path}.{key}", "code": "bad_key", "detail": ""})
+                elif key in old:
+                    _types(value, old[key], f"{path}.{key}", errors)
+        return
+    errors.append({"path": path, "code": "bad_type", "detail": b})
+
+
+def _choices(doc: dict[str, Any], key: str, allowed: tuple[str, ...], errors: list[dict[str, str]]) -> None:
+    value = doc.get(key)
+    if value is None:
+        return
+    if not isinstance(value, list):
+        errors.append({"path": key, "code": "bad_type", "detail": "list"})
+        return
+    errors.extend({"path": key, "code": "unknown_value", "detail": str(v)} for v in value if v not in allowed)
+
+
+Errors = list[dict[str, str]]
+
+
+def check(text: str, options: dict[str, Any], tabs: tuple[str, ...]) -> tuple[dict[str, Any] | None, Errors]:
+    """The options a document gives (secrets put back), or None and what is wrong in it."""
+    if len(text) > MAX_SIZE:
+        return None, [{"path": "", "code": "too_large", "detail": str(MAX_SIZE)}]
+    try:
+        doc = yaml.safe_load(text) if text.strip() else {}
+    except yaml.YAMLError as err:
+        mark = getattr(err, "problem_mark", None)
+        line = str(mark.line + 1) if mark is not None else ""
+        return None, [{"path": "", "code": "syntax", "detail": line}]
+    if not isinstance(doc, dict):
+        return None, [{"path": "", "code": "not_a_map", "detail": ""}]
+    errors: list[dict[str, str]] = []
+    known = TOP_KEYS | set(MODULES) | set(options)
+    errors.extend(
+        {"path": str(key), "code": "unknown_key", "detail": ""}
+        for key in doc
+        if not isinstance(key, str) or key not in known
+    )
+    _types({k: v for k, v in doc.items() if k in known}, dict(options), "", errors)
+    _choices(doc, CONF_MODULES, MODULES, errors)
+    _choices(doc, CONF_TABS, tabs, errors)
+    _choices(doc, CONF_SHORTCUTS, SHORTCUTS, errors)
+    _choices(doc, CONF_BUTTONS, BUTTONS, errors)
+    if CONF_HIDE_HEADER in doc and doc[CONF_HIDE_HEADER] not in HIDE_HEADER_CHOICES:
+        errors.append({"path": CONF_HIDE_HEADER, "code": "unknown_value", "detail": str(doc[CONF_HIDE_HEADER])})
+    new = unmask(doc, dict(options))
+    git = new.get(MODULE_GIT_SYNC)
+    turned_on = MODULE_GIT_SYNC in (new.get(CONF_MODULES) or []) and MODULE_GIT_SYNC not in (
+        options.get(CONF_MODULES) or []
+    )
+    if turned_on and not (isinstance(git, dict) and git.get("repo_path")):
+        errors.append({"path": CONF_MODULES, "code": "git_sync_needs_repository", "detail": ""})
+    for error in errors:
+        error["path"] = error["path"].lstrip(".")
+    return (None, errors) if errors else (new, [])
+
+
+def _flat(value: Any, path: str = "") -> dict[str, Any]:
+    if isinstance(value, dict) and value:
+        out: dict[str, Any] = {}
+        for key, item in value.items():
+            out.update(_flat(item, f"{path}.{key}" if path else str(key)))
+        return out
+    return {path: value}
+
+
+def changes(old: dict[str, Any], new: dict[str, Any]) -> list[dict[str, Any]]:
+    """What a document changes, path by path (secrets as HIDDEN)."""
+    a, b = _flat(old), _flat(new)
+    shown_a, shown_b = _flat(mask(old)), _flat(mask(new))
+    paths = sorted(p for p in set(a) | set(b) if a.get(p) != b.get(p))
+    return [{"path": p, "old": shown_a.get(p), "new": shown_b.get(p)} for p in paths]
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/options_yaml"})
+@websocket_api.async_response
+async def ws_options_yaml(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """All of System Hub's options as YAML, its secrets hidden."""
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "System Hub is not set up")
+        return
+    connection.send_result(msg["id"], {"yaml": dump(entry.options), "hidden": HIDDEN})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/options_yaml_apply",
+        vol.Required("yaml"): str,
+        vol.Optional("dry_run", default=True): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_options_yaml_apply(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """A document checked: what is wrong in it, or what it changes; applied (the entry reloads) unless dry_run."""
+    from .panel import TABS  # noqa: PLC0415 - avoids a circular import
+
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "System Hub is not set up")
+        return
+    new, errors = check(msg["yaml"], dict(entry.options), TABS)
+    if new is None:
+        connection.send_result(msg["id"], {"valid": False, "errors": errors, "changes": [], "applied": False})
+        return
+    diff = changes(dict(entry.options), new)
+    applied = False
+    if diff and not msg["dry_run"]:
+        hass.config_entries.async_update_entry(entry, options=new)
+        applied = True
+    connection.send_result(msg["id"], {"valid": True, "errors": [], "changes": diff, "applied": applied})
+
+
+COMMANDS: Final = (ws_options_yaml, ws_options_yaml_apply)
+
+
+def async_register(hass: HomeAssistant) -> None:
+    for command in COMMANDS:
+        websocket_api.async_register_command(hass, command)

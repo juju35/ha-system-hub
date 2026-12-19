@@ -20,7 +20,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
-from . import automations, config_health, house_docs, panel_insights
+from . import automations, config_health, house_docs, options_yaml, panel_insights
 from . import host as host_module
 from . import maintenance as maintenance_module
 from .backup_source import selected_backup
@@ -188,6 +188,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_security_ignore_clear)
         websocket_api.async_register_command(hass, ws_security_outbound)
         panel_insights.async_register(hass)
+        options_yaml.async_register(hass)
         house_docs.async_register_views(hass)
         data["version"] = await hass.async_add_executor_job(_version)
         frontend.add_extra_js_url(hass, f"{STATIC_URL}/{ICONS_MODULE}?v={data['version']}")

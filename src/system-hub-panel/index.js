@@ -16,6 +16,7 @@ import "./house-inventory.js";
 import "./recorder-advice.js";
 import "./register.js";
 import "./settings.js";
+import "./settings-yaml.js";
 import "./plugs.js";
 import "./watch.js";
 import "./outages.js";

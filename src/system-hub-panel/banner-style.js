@@ -329,6 +329,10 @@ export var SH_BANNER_STYLE = `
     .shzoom:hover { background:rgba(255,255,255,.75); }
     .night .shzoom { color:#fff; background:rgba(255,255,255,.12); box-shadow:inset 0 0 0 1px rgba(255,255,255,.2); }
     ha-card.block > h2 { font-size:12px; font-weight:500; letter-spacing:.05em; text-transform:uppercase; color:var(--secondary-text-color); }
+    /* Settings → YAML: the document in a monospace editor */
+    .ymtext { width:100%; min-height:520px; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid var(--divider-color, rgba(127,127,127,.25));
+              background:var(--sh-sec); color:var(--primary-text-color); font:13px/1.55 var(--code-font-family, ui-monospace, monospace); tab-size:2; resize:vertical; white-space:pre; }
+    .ymtext:focus { outline:2px solid var(--primary-color); outline-offset:-1px; }
     /* Settings, as its mockup: a card per group, two by two, its modules as filled rows */
     ha-card.block.cfg { background:none; box-shadow:none; border:0; padding:0; }
     .cfggrid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:start; margin-top:10px; }

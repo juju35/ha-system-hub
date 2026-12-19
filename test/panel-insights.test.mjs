@@ -439,12 +439,12 @@ test('settings: the weekly report section, edited then saved, and its preview', 
   assert.deepEqual(plain(calls.filter((c) => c.toast).map((c) => c.toast)), ['Report sent', 'Saved']);
 });
 
-test('settings: five sub-tabs, as the mockups; Notifications lists where each module sends its notifications', async () => {
+test('settings: six sub-tabs, as the mockups; Notifications lists where each module sends its notifications', async () => {
   const calls = [];
   const p = panel({ modules: ['security', 'batteries'], tabs: [] }, 'settings', calls);
   p._render = () => {};
   const tabs = p._subtabs();
-  assert.deepEqual([...tabs.matchAll(/data-view="(\w+)"/g)].map((m) => m[1]), ['modules', 'notifications', 'plugs', 'report', 'display']);
+  assert.deepEqual([...tabs.matchAll(/data-view="(\w+)"/g)].map((m) => m[1]), ['modules', 'notifications', 'plugs', 'report', 'display', 'yaml']);
   assert.match(tabs, /data-view="modules" aria-selected="true"/);
   // Modules first, without Display (its own sub-tab now)
   assert.match(p._settings(), /Modules and tabs/);
@@ -770,4 +770,36 @@ test('#236: a good VM backup removes the native failed-attempt cap only with a s
   assert.equal(p._bkSummary().failed, false);
   p._state.backups.selected.failed = true;
   assert.equal(p._bkSummary().tone, 'bad');
+});
+
+test('settings → YAML: the document read, checked before it is applied, what is wrong path by path', async () => {
+  const calls = [];
+  const p = panel({ modules: ['logs'], tabs: [] }, 'settings', calls);
+  p._render = () => {};
+  p._setView = 'yaml';
+  p._answers = { 'system_hub/options_yaml': { yaml: 'logs:\n  threshold: 10\n', hidden: '<hidden>' } };
+  p._settings();
+  await tick();
+  let html = p._settings();
+  assert.match(html, /<textarea class="ymtext" data-draft="yaml_text"[^>]*>logs:\n {2}threshold: 10\n<\/textarea>/);
+  assert.match(html, /As saved/);
+  // Apply stays off until a check finds changes
+  assert.match(html, /data-action="ym_ask"[^>]*disabled/);
+  p._draft.yaml_text = 'logs:\n  threshold: 12\n';
+  p._answers['system_hub/options_yaml_apply'] = { valid: true, errors: [], changes: [{ path: 'logs.threshold', old: 10, new: 12 }], applied: false };
+  await p._ymClick('ym_check');
+  assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/options_yaml_apply', yaml: 'logs:\n  threshold: 12\n', dry_run: true });
+  html = p._settings();
+  assert.match(html, /<code>logs\.threshold<\/code>[\s\S]*?10 → <b>12<\/b>/);
+  assert.doesNotMatch(html, /data-action="ym_ask"[^>]*disabled/);
+  assert.match(html, /<b>1<\/b><\/div><div class="s">lines changed, not applied/);
+  // Edited again: the check no longer holds
+  p._draft.yaml_text = 'logs: [1]\n';
+  assert.match(p._settings(), /Check the document to see what it changes/);
+  p._answers['system_hub/options_yaml_apply'] = { valid: false, errors: [{ path: 'logs', code: 'bad_type', detail: 'map' }], changes: [], applied: false };
+  await p._ymClick('ym_check');
+  assert.match(p._settings(), /<code>logs<\/code>[\s\S]*?Another kind of value than the one saved \(map\)/);
+  // Discard: back to the text saved
+  p._ymClick('ym_revert');
+  assert.equal(p._draft.yaml_text, 'logs:\n  threshold: 10\n');
 });

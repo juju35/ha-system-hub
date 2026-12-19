@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.34.0 - 2026-12-19
+
+### Features
+- **Settings → YAML**: every option of System Hub as one YAML document, to edit at once. Secret values (passwords, tokens, keys) read `<hidden>` and keep the value saved when left as they are. **Check** reads it without saving: a key System Hub doesn't know, a value of another kind than the one saved, a module or a tab that doesn't exist, each with its path — or what it changes, path by path. **Apply** saves it and System Hub reloads. **Export** downloads it as `system_hub.yaml`, **Import** puts a file in the editor and checks it. Administrators only.
+
 ## 4.33.0 - 2026-12-19
 
 ### Features
