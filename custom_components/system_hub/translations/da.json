@@ -3489,7 +3489,6 @@
         "su_slower_short": "langsommere: {names}",
         "su_unknown": "Varighed ukendt",
         "fc_title": "Diskprognose",
-        "fc_disks": "Diske",
         "fc_full": "Fuld om cirka {n} dage ({date})",
         "fc_full_short": "Disk fuld om cirka {n} dage",
         "fc_stable": "Vokser ikke",

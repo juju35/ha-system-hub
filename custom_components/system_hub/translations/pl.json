@@ -3489,7 +3489,6 @@
         "su_slower_short": "wolniejsze: {names}",
         "su_unknown": "Czas nieznany",
         "fc_title": "Prognoza dysku",
-        "fc_disks": "Dyski",
         "fc_full": "Pełny za około {n} dni ({date})",
         "fc_full_short": "Dysk pełny za około {n} dni",
         "fc_stable": "Nie rośnie",

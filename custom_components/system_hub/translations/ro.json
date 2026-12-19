@@ -3489,7 +3489,6 @@
         "su_slower_short": "mai lente: {names}",
         "su_unknown": "Durată necunoscută",
         "fc_title": "Prognoza discului",
-        "fc_disks": "Discuri",
         "fc_full": "Plin în aproximativ {n} zile ({date})",
         "fc_full_short": "Disc plin în aproximativ {n} zile",
         "fc_stable": "Nu crește",

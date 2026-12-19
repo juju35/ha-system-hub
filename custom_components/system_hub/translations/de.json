@@ -3489,7 +3489,6 @@
         "su_slower_short": "langsamer: {names}",
         "su_unknown": "Dauer unbekannt",
         "fc_title": "Speicherprognose",
-        "fc_disks": "Speicher",
         "fc_full": "Voll in etwa {n} Tagen ({date})",
         "fc_full_short": "Speicher voll in etwa {n} Tagen",
         "fc_stable": "Wächst nicht",

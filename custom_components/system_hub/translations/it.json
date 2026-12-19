@@ -3489,7 +3489,6 @@
         "su_slower_short": "più lente: {names}",
         "su_unknown": "Durata sconosciuta",
         "fc_title": "Previsione disco",
-        "fc_disks": "Dischi",
         "fc_full": "Pieno tra circa {n} giorni ({date})",
         "fc_full_short": "Disco pieno tra circa {n} giorni",
         "fc_stable": "Non cresce",

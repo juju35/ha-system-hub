@@ -316,7 +316,7 @@ Buttons: **Reload configuration**, **Restart Home Assistant** (refused while the
 
 It reads the System Monitor sensors: see [System Monitor](#system-monitor) for the sensors to enable.
 
-**Disk forecast**, under the charts:
+**Disk forecast**, in the column beside the charts:
 
 - **Disks**: a straight line through the last 30 days of each disk's use (Home Assistant's long-term statistics of the System Monitor sensor), its pace in points a week and the day it would be full. Full within 30 days is to watch on the Status tab, within 7 days a problem. A forecast needs 7 days of statistics.
 - **What grows the most**: the size of the local backups (`/backup`), media (`/media`), share (`/share`), the database, the logs and the Purge module's folders, measured once a night (and 10 minutes after a start when today is not measured yet), with their growth a week. Only what is on the configuration's disk is measured: a network share mounted under `/media` or `/share` is never walked. Kept 35 days; a folder with more than 200,000 files is counted in part.

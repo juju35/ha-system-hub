@@ -424,7 +424,8 @@ export var SH_INSIGHTS_METHODS = {
       host.operating_system ? this._inRow('mdi:harddisk', shEsc(host.operating_system), shEsc([host.chassis, host.deployment].filter(Boolean).join(' · ')), '', '') : '',
     ].join('');
     var hostCard = this._scList('mdi:chip', this._t('hh_host'), '', vitals);
-    return `<div class="tiles">${tiles.join('')}</div>${actions}${supervisor}${hostCard}${this._haDialog()}`;
+    // As the mockup: what the Supervisor reports, the host's vitals in the column beside it
+    return `<div class="tiles">${tiles.join('')}</div>${actions}${this._split(supervisor, hostCard)}${this._haDialog()}`;
   },
 
   // ── Automations: why, dry run, audit ──
@@ -663,9 +664,10 @@ export var SH_INSIGHTS_METHODS = {
         ? `<ha-card class="note suack"><ha-icon icon="mdi:check-circle-outline"></ha-icon><span class="grow">${shEsc(this._t('su_acked', { names: names(s.acknowledged) }))}</span></ha-card>`
         : '';
     var rule = this._t('su_rule', { seconds: (s.slower_seconds ?? 1).toLocaleString(this._hass?.language), percent: s.slower_percent ?? 30 });
-    return `<div class="tiles">${tiles.join('')}</div>${slower}
-      <ha-card class="list"><div class="lhead"><ha-icon icon="mdi:chart-bar"></ha-icon><span class="lname">${shEsc(this._t('su_runs'))}</span><span class="muted">${s.runs.length}</span></div><div class="subars">${bars}</div></ha-card>
+    // As the mockup: the last starts and the integrations, what was slower than usual in the column beside them
+    var main = `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:chart-bar"></ha-icon><span class="lname">${shEsc(this._t('su_runs'))}</span><span class="muted">${s.runs.length}</span></div><div class="subars">${bars}</div></ha-card>
       ${this._scList('mdi:puzzle-outline', this._t('su_integrations'), String(s.integrations.length), rows || this._inRow('mdi:information-outline', '', shEsc(this._t('su_no_timings'))), shEsc(`${this._t('su_note')} ${rule}`))}`;
+    return `<div class="tiles">${tiles.join('')}</div>${this._split(main, slower)}`;
   },
 
   // An integration's name from the translations Home Assistant has loaded, else its domain
@@ -674,6 +676,7 @@ export var SH_INSIGHTS_METHODS = {
   },
 
   // ── Disk forecast (System tab, Resources) ──
+  // Two cards for the column beside the System tab's charts: the disks under the forecast's title, what grows the most
   _forecast() {
     this._inLoad('fc', { type: 'system_hub/forecast' }, 600000, false, 'system');
     var d = this._inData('fc');
@@ -699,9 +702,9 @@ export var SH_INSIGHTS_METHODS = {
         );
       })
       .join('');
-    return `<h2 class="stsec">${shEsc(this._t('fc_title'))}</h2><div class="sctwo">${
-      d.disks.length ? this._scList('mdi:harddisk', this._t('fc_disks'), String(d.disks.length), disks, shEsc(this._t('fc_note'))) : ''
-    }${d.folders.length ? this._scList('mdi:folder-arrow-up-outline', this._t('fc_grows'), d.measured ? this._t('fc_measured', { when: shDay(d.measured).toLocaleDateString(this._hass?.language) }) : '', folders) : ''}</div>`;
+    return `${d.disks.length ? this._scList('mdi:harddisk', this._t('fc_title'), String(d.disks.length), disks, shEsc(this._t('fc_note'))) : ''}${
+      d.folders.length ? this._scList('mdi:folder-arrow-up-outline', this._t('fc_grows'), d.measured ? this._t('fc_measured', { when: shDay(d.measured).toLocaleDateString(this._hass?.language) }) : '', folders) : ''
+    }`;
   },
 
   // The disk use of the last 30 days, a line in the tone of its forecast

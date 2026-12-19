@@ -3489,7 +3489,6 @@
         "su_slower_short": "långsammare: {names}",
         "su_unknown": "Okänd varaktighet",
         "fc_title": "Diskprognos",
-        "fc_disks": "Diskar",
         "fc_full": "Full om ungefär {n} dagar ({date})",
         "fc_full_short": "Disken full om ungefär {n} dagar",
         "fc_stable": "Växer inte",

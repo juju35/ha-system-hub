@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.29.0 - 2026-12-19
+
+### Features
+- **Panel redesign, System**: two columns, as the mockups. **Resources**: the rings and tiles with the buttons under them, then the charts and the disks, the disk forecast and what grows the most beside them. **Host health**: what the Supervisor reports, the host's vitals beside it. **Containers & process**: the containers, the processes beside them. **Database**: the devices, the advised configuration and the tables, the orphaned statistics and the state storms beside them. **Startup**: the last starts and the integrations, what was slower than usual beside them. One column on a narrow screen.
+- The tab's buttons sit to the right of its card; a tile's value reads in the large size, with or without a unit.
+
 ## 4.28.0 - 2026-12-19
 
 ### Features
