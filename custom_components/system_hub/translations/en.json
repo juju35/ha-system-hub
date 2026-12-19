@@ -4353,7 +4353,10 @@
         "ym_sub": "Every option of System Hub, checked before it is applied",
         "ym_pill": "YAML · in sync",
         "ym_pill_hint": "The settings are one YAML document: open the YAML tab",
-        "ym_pill_edited": "{n} lines edited"
+        "ym_pill_edited": "{n} lines edited",
+        "st_suggestion": "Suggestion",
+        "st_sug_title": "Leave {name} out of the recorder?",
+        "st_sug_share": "{n} % of the states written in the last 24 hours."
       }
     },
     "battery_type": {

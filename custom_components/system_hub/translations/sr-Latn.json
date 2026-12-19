@@ -4353,7 +4353,10 @@
         "ym_sub": "Sve opcije System Hub-a, proverene pre primene",
         "ym_pill": "YAML · usklađeno",
         "ym_pill_hint": "Podešavanja su jedan YAML dokument: otvorite karticu YAML",
-        "ym_pill_edited": "Izmenjenih redova: {n}"
+        "ym_pill_edited": "Izmenjenih redova: {n}",
+        "st_suggestion": "Predlog",
+        "st_sug_title": "Isključiti {name} iz recorder-a?",
+        "st_sug_share": "{n} % stanja zapisanih u poslednja 24 sata."
       }
     },
     "battery_type": {

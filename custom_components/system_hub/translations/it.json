@@ -4353,7 +4353,10 @@
         "ym_sub": "Tutte le opzioni di System Hub, verificate prima di essere applicate",
         "ym_pill": "YAML · sincronizzato",
         "ym_pill_hint": "Le impostazioni sono un unico documento YAML: apri la scheda YAML",
-        "ym_pill_edited": "{n} righe modificate"
+        "ym_pill_edited": "{n} righe modificate",
+        "st_suggestion": "Suggerimento",
+        "st_sug_title": "Escludere {name} dal recorder?",
+        "st_sug_share": "{n} % degli stati scritti nelle ultime 24 ore."
       }
     },
     "battery_type": {

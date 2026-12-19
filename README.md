@@ -231,7 +231,7 @@ actions:
 
 ### Status tab
 
-The **Status** tab scores the health out of 100: 100, minus 15 per area needing action, 5 per area to watch and 1 per area with something to know. Its score card shows the score as a ring, the points to check and their counts; then come the areas to handle first, each with **View**. Beside them, **Last 24 hours** lists what System Hub did (the Sentinel's reloads and plug cycles, the automatic backup, the night's purge) and **In progress** what runs now (debug sessions). Under them, one card per group, like the tabs: its score as a bar and a line per area.
+The **Status** tab scores the health out of 100: 100, minus 15 per area needing action, 5 per area to watch and 1 per area with something to know. Its score card shows the score as a ring, the points to check and their counts; then come the areas to handle first, each with **View**. Beside them, **Last 24 hours** lists what System Hub did (the Sentinel's reloads and plug cycles, the automatic backup, the night's purge) and **In progress** what runs now (debug sessions); **Suggestion** proposes to leave the device that writes a quarter of the database's states or more out of the recorder (**Advised configuration** opens the Database tab, **Ignore** hides it in this browser). An integration the Sentinel gave up on has **Try again** on its row. Under them, one card per group, like the tabs: its score as a bar and a line per area.
 
 | Cap | The score is 60 at most while |
 |---|---|

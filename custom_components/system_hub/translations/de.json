@@ -4353,7 +4353,10 @@
         "ym_sub": "Alle Optionen von System Hub, vor dem Übernehmen geprüft",
         "ym_pill": "YAML · synchron",
         "ym_pill_hint": "Die Einstellungen sind ein YAML-Dokument: YAML-Tab öffnen",
-        "ym_pill_edited": "{n} Zeilen bearbeitet"
+        "ym_pill_edited": "{n} Zeilen bearbeitet",
+        "st_suggestion": "Vorschlag",
+        "st_sug_title": "{name} aus dem Recorder ausschließen?",
+        "st_sug_share": "{n} % der in den letzten 24 Stunden geschriebenen Zustände."
       }
     },
     "battery_type": {

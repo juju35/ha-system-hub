@@ -4353,7 +4353,10 @@
         "ym_sub": "Alle opties van System Hub, gecontroleerd voordat ze worden toegepast",
         "ym_pill": "YAML · gesynchroniseerd",
         "ym_pill_hint": "De instellingen zijn één YAML-document: open het tabblad YAML",
-        "ym_pill_edited": "{n} regels bewerkt"
+        "ym_pill_edited": "{n} regels bewerkt",
+        "st_suggestion": "Suggestie",
+        "st_sug_title": "{name} uitsluiten van de recorder?",
+        "st_sug_share": "{n} % van de toestanden die de afgelopen 24 uur zijn geschreven."
       }
     },
     "battery_type": {

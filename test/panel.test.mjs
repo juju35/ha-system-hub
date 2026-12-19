@@ -4180,3 +4180,23 @@ test('logs debug sessions: start, a session running with its end, one ended, a r
   await p._dbgClick({ dataset: { domain: 'zha' } }, 'dbg_stop');
   assert.equal(sent[1].type, 'system_hub/debug_stop');
 });
+
+test('status tab: a suggestion for the device that writes the most, and the one given-up integration tried again', () => {
+  const state = {
+    loaded: true,
+    modules: ['database', 'watchdog'],
+    tabs: ['status', 'database', 'watchdog'],
+    database: { max_size: 2000 },
+    watchdog: { unavailable: [{ title: 'Printer', entry_id: 'e2', gave_up: true }], max_reloads: 5 },
+  };
+  const p = panel(state, 'status');
+  p._db = { data: { size: 1000, keep_days: 10, total_day: 41250, top: [{ device_id: 'd1', name: 'Linky', count: 23040, entities: [{ entity_id: 'sensor.papp', excluded: false }] }] } };
+  let html = p._content();
+  assert.match(html, /<ha-card class="list stsug">[\s\S]*?Leave Linky out of the recorder\?[\s\S]*?56 % of the states written[\s\S]*?data-action="st_open" data-tab="database">Advised configuration/);
+  // The Sentinel's row: Try again first, View after it
+  assert.match(html, /data-action="watchdog_reset:e2"[\s\S]*?Try again[\s\S]*?data-action="st_open" data-tab="watchdog"/);
+  // Under a quarter of the states: no suggestion
+  p._db.data.top[0].count = 4000;
+  html = p._content();
+  assert.doesNotMatch(html, /stsug/);
+});

@@ -4005,6 +4005,14 @@ export class SystemHubPanel extends HTMLElement {
     if (action === 'page_reload') return location.reload();
     if (action === 'go_settings') return this._goTab('settings');
     if (action === 'go_yaml') return this._goTab('yaml');
+    if (action === 'st_sug_hide') {
+      try {
+        localStorage.setItem('system_hub.status.suggestion', button.dataset.key);
+      } catch {
+        this._stSugHidden = button.dataset.key;
+      }
+      return this._render();
+    }
     if (action === 'cancel' || action === 'confirm_install') {
       this._haCheck = null;
       this._confirm = action === 'confirm_install' ? 'install' : null;
