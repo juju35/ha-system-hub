@@ -1011,6 +1011,20 @@ Every removal asks first and checks the item again; files are only ever deleted 
 
 Filter by reason; open a row for **Where we looked**: each source, complete or not, and what it says of this item, with **Open** (its editor) and, for an item to check, **Mark as checked**: it counts as unused until its reasons change (kept in `.storage/system_hub.usage_checked`). Read only: nothing is removed from this view. Read when the view is shown, kept 5 minutes.
 
+**Inventory**: the fifth view reviews what the house's own inventory keeps for nothing, each item with where its id was looked for — the targets of the loaded automations and scripts (Home Assistant's own reading), every YAML file of the configuration and the dashboards stored by Home Assistant. On top, **Usages**: the labels, blueprints and integrations with how many entities, devices, areas, automations or scripts use each, the empty ones first (a row filters the list).
+
+| Item | Listed when | Verdict and action |
+|---|---|---|
+| Floor | it holds no area | *Unused* when nothing names it: **Remove…** |
+| Area | it holds no device and no entity | *Unused* when nothing names it: **Remove…** |
+| Label | it is on no entity, device or area | *Unused* when nothing names it: **Remove…** |
+| Blueprint | no automation or script uses it (Home Assistant's own count) | *Unused* when no YAML file names its path either: **Remove…**, through Home Assistant's own command, which refuses one in use |
+| Customization | `customize:` names an entity that no longer exists | *Obsolete*, with the file that holds it: fix it there |
+| Integration | it has no device and no entity | *To check* (it may offer actions alone): a link to its page |
+| Area without sensor | it holds devices but no temperature, humidity or motion sensor | information only |
+
+*Unused* only when the automations, the YAML files and the dashboards were all read in full; a target or a name found in one of them makes the item *To check*, with where. **Remove…** says what goes and asks first; the removal scans again and refuses an item no longer unused. Nothing else is changed from this view. Read when the view is shown, kept 5 minutes.
+
 | View | Light | Dark |
 |---|---|---|
 | Broken references | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-refs.png" alt="Cleanup tab, broken references" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-refs-dark.png" alt="Cleanup tab, broken references, dark theme" width="400"> |

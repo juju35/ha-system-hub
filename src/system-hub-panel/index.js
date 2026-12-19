@@ -12,6 +12,7 @@ import "./security.js";
 import "./purge.js";
 import "./insights.js";
 import "./usage.js";
+import "./inventory.js";
 import "./house.js";
 import "./house-inventory.js";
 import "./recorder-advice.js";

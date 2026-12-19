@@ -913,3 +913,63 @@ test('cleanup, without observed use: verdicts on complete sources, a filter per 
   p._in.uu.data = { ...data, incomplete: ['dashboard'] };
   assert.match(p._content(), /Not read in full: dashboards/);
 });
+
+test('cleanup, inventory: usages first, evidence per item, a removal confirmed then checked again', async () => {
+  const calls = [];
+  const p = panel({ modules: ['orphans'], tabs: ['orphans'], orphans: { broken: 0, leftovers: 0 } }, 'orphans', calls);
+  p._render = () => {};
+  p._rfView = 'inventory';
+  const item = (kind, id, name, verdict, detail = {}, refs = []) => ({ kind, id, name, verdict, detail, refs });
+  const data = {
+    items: [
+      item('floor', 'attic', 'Attic', 'unused'),
+      item('label', 'test', 'Test', 'unused'),
+      item('blueprint', 'automation/homeassistant/motion_light.yaml', 'motion light', 'unused', { domain: 'automation', path: 'homeassistant/motion_light.yaml' }),
+      item('area', 'cellar', 'Cellar', 'review', {}, ['.storage/lovelace']),
+      item('customize', 'sensor.old_temp', 'sensor.old_temp', 'obsolete', {}, ['customize.yaml']),
+      item('integration', 'e1', 'Music', 'review', { domain: 'spotify', actions: true }),
+      item('sensors', 'office', 'Office', 'info', { missing: ['temperature', 'motion'], devices: 3 }),
+    ],
+    usages: { label: [{ name: 'Test', uses: 0 }, { name: 'Winter', uses: 3 }], blueprint: [{ name: 'homeassistant/motion_light.yaml', uses: 0 }], integration: [{ name: 'Music', uses: 0 }, { name: 'Weather', uses: 22 }] },
+    totals: { unused: 3, review: 2, obsolete: 1, info: 1 },
+    incomplete: [],
+    counts: { yaml: 12, dashboard: 3 },
+    checked: Date.now() / 1000,
+  };
+  p._in = { iv: { data, at: Date.now() } };
+  let html = p._content();
+  assert.match(html, /data-view="inventory"[^>]*aria-pressed="true"[^>]*>Inventory/);
+  assert.match(html, /Usages[\s\S]*?Labels[\s\S]*?Test 0 · Winter 3[\s\S]*?1 empty/);
+  assert.match(html, /Floor · Attic[\s\S]*?Looked for in 12 YAML files and 3 dashboards · no reference/);
+  assert.match(html, /Area · Cellar[\s\S]*?Named in \.storage\/lovelace/);
+  assert.match(html, /Its entity no longer exists · in customize\.yaml/);
+  assert.match(html, /it offers actions, which may be in use[\s\S]*?\/config\/integrations\/integration\/spotify/);
+  assert.match(html, /3 devices, no sensor for: temperature, motion/);
+  assert.doesNotMatch(html, /data-action="iv_ask" data-key="area:cellar"/);
+  await p._ivClick({ dataset: { kind: 'label' } }, 'iv_kind');
+  html = p._content();
+  assert.doesNotMatch(html, /Floor · Attic/);
+  await p._ivClick({ dataset: { kind: 'label' } }, 'iv_kind');
+  await p._ivClick({ dataset: { key: 'floor:attic' } }, 'iv_ask');
+  assert.match(p._content(), /Remove the floor “Attic”\? It holds no area and nothing names it/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'blueprint/delete') return null;
+    return { ...data, items: data.items.slice(1) };
+  };
+  await p._ivClick({ dataset: { key: 'floor:attic' } }, 'iv_remove');
+  assert.deepEqual(sent[0], { type: 'system_hub/inventory_remove', kind: 'floor', id: 'attic' });
+  assert.match(p._content(), /“Attic” removed/);
+  await p._ivClick({ dataset: { key: 'blueprint:automation/homeassistant/motion_light.yaml' } }, 'iv_remove');
+  assert.deepEqual(sent.slice(1), [
+    { type: 'blueprint/delete', domain: 'automation', path: 'homeassistant/motion_light.yaml' },
+    { type: 'system_hub/inventory', force: true },
+  ]);
+  p._hass.callWS = async () => {
+    throw { code: 'in_use', message: 'in_use' };
+  };
+  p._in.iv.data = data;
+  await p._ivClick({ dataset: { key: 'label:test' } }, 'iv_remove');
+  assert.match(p._content(), /“Test” is in use now: nothing was removed/);
+});

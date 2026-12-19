@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.47.0 - 2026-12-19
+
+### Features
+- **Cleanup → Inventory**: empty floors and areas, labels on nothing, blueprints no automation or script uses, customizations of an entity gone, integrations without a device or an entity and areas without sensor — each with where its id was looked for (the YAML files and the stored dashboards). **Usages** on top: the labels, blueprints and integrations with how much each is used, the empty ones first. **Remove…** only for a floor, an area, a label or a blueprint nothing names, confirmed, checked again before removing.
+
 ## 4.40.0 - 2026-12-19
 
 ### Features

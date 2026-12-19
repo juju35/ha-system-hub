@@ -206,7 +206,12 @@ Then it commits every hour when something changed. With an AI Task entity, the c
    **Hide** silences a finding for 1, 7 or 30 days or until it changes, ignores it for good, or excludes it with a rule (a label, a type, a source like `automation.test_*`). **Hidden** lists what is hidden and why, with **Show**, and the rules.
 5. Switch to **Leftovers**: dashboard resources whose file is gone or loaded twice (with Repairs confirmation for duplicate pairs), files of `www/` nothing names, blueprints, custom integrations and labels, areas and floors nothing uses. Tick the files and **Delete the selection**, or **Remove** / **Ignore** each item: System Hub asks before anything goes.
 6. Switch to **Without observed use**: helpers, scripts, scenes and groups nothing is seen to use. *Unused* only when every source was read in full; *To check* says why (a template, an area target, a YAML file, a source not read in full, a recent item). Open a row for **Where we looked**, then **Open** it to remove it from its editor, or **Mark as checked**.
-7. In **Reliability → Automations**, **Not run for 60 days** lists the automations that may no longer be useful: **Turn off** or **Ignore** them.
+7. Switch to **Inventory**: empty floors and areas, labels on nothing, unused blueprints, customizations of an entity gone, integrations without a device or an entity, and areas without sensor. **Usages** on top shows the empty labels, blueprints and integrations at a glance. **Remove…** appears only for an item nothing names, and asks first.
+
+> [!EXAMPLE]
+> A floor *Attic* created for a test holds no area: *Looked for in 12 YAML files and 3 dashboards · no reference*. **Remove…**, then **Remove**: it is gone, and so is its row.
+
+8. In **Reliability → Automations**, **Not run for 60 days** lists the automations that may no longer be useful: **Turn off** or **Ignore** them.
 
 ## See the house and what depends on a device
 

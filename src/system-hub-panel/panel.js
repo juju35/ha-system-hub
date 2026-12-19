@@ -1212,7 +1212,7 @@ export class SystemHubPanel extends HTMLElement {
       batteries: () => this._batteries(),
       git_sync: () => this._gitSync(),
       automations: () => this._automations(),
-      orphans: () => (this._rfView === 'refs' ? this._references() : this._rfView === 'leftovers' ? this._leftovers() : this._rfView === 'usage' ? this._uuView() : this._orphans()),
+      orphans: () => (this._rfView === 'refs' ? this._references() : this._rfView === 'leftovers' ? this._leftovers() : this._rfView === 'usage' ? this._uuView() : this._rfView === 'inventory' ? this._ivView() : this._orphans()),
       startup: () => this._startup(),
       settings: () => this._settings(),
       yaml: () => this._ymView(),
@@ -4010,6 +4010,7 @@ export class SystemHubPanel extends HTMLElement {
     if (!button || button.disabled) return;
     var action = button.dataset.action;
     if (action.startsWith('uu_') && this._uuClick(button, action) !== false) return;
+    if (action.startsWith('iv_') && this._ivClick(button, action) !== false) return;
     if (/^(mt|rf|ai|fw|rp|su|os|hh|ch|au)_/.test(action) && this._inClick(button, action) !== false) return;
     if (action.startsWith('hs_') && this._hsClick(button, action) !== false) return;
     if ((action.startsWith('cfg_') || action.startsWith('open_settings') || action === 'set_view') && this._cfgClick(button)) return;

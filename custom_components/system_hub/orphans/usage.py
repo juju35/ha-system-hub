@@ -22,6 +22,7 @@ import hashlib
 import json
 import re
 import time
+from collections.abc import Awaitable, Callable
 from datetime import timedelta
 from pathlib import Path
 from typing import Any, Final
@@ -186,13 +187,20 @@ async def _scan(hass: HomeAssistant) -> dict[str, Any]:
     return {"items": items, "incomplete": sorted(incomplete), "counts": counts, "checked": time.time()}
 
 
+async def async_cached(
+    hass: HomeAssistant, key: str, scan: Callable[[HomeAssistant], Awaitable[dict[str, Any]]], force: bool
+) -> dict[str, Any]:
+    """A scan kept CACHE_SECONDS under hass.data[key], run again when forced or stale."""
+    cache = hass.data.get(key)
+    if force or cache is None or cache[0] < time.monotonic():
+        cache = (time.monotonic() + CACHE_SECONDS, await scan(hass))
+        hass.data[key] = cache
+    return cache[1]
+
+
 async def async_usage(hass: HomeAssistant, force: bool = False) -> dict[str, Any]:
     """What nothing is seen to use, with the verdicts and the sources read."""
-    cache = hass.data.get(CACHE_KEY)
-    if force or cache is None or cache[0] < time.monotonic():
-        cache = (time.monotonic() + CACHE_SECONDS, await _scan(hass))
-        hass.data[CACHE_KEY] = cache
-    found = cache[1]
+    found = await async_cached(hass, CACHE_KEY, _scan, force)
     marks = await _checked(hass).load()
     items = []
     for found_item in found["items"]:

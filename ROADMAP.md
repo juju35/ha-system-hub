@@ -171,7 +171,7 @@ Start with the gateway relationships already available in House and the measurem
 
 ### Priority 3 · Maintenance workflows
 
-- [ ] **Inventory review.** Flag empty floors and areas, unused labels, missing area sensors, obsolete customizations, unused blueprints and integrations. Show evidence of use before suggesting removal.
+- [x] **Inventory review (4.47.0).** Cleanup → Inventory: empty floors and areas, labels on nothing, unused blueprints, customizations of entities gone, integrations without a device or an entity, areas without sensor, each with where it was looked for; the usages of labels, blueprints and integrations on top. Removal only for an unused floor, area, label or blueprint, confirmed and checked again.
 - [ ] **Helpers and groups.** Inspect source chains, invalid members, sampling windows, thresholds and schedules. Preview membership changes and validate replacement sources.
 - [ ] **Dashboards and resources.** Map resources and icons to their consumers, flag unusable local icons and review publicly served files. Provide a per-view or per-card repair preview and restore point.
 - [ ] **Backups and updates.** Add a retention preview by location, protect the last known good copy, review blueprint updates and show compatibility warnings before a batch update.
