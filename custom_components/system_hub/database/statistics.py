@@ -106,20 +106,27 @@ def _reason(hass: HomeAssistant, registry: er.EntityRegistry, statistic_id: str)
     return None
 
 
-async def async_orphaned_statistics(hass: HomeAssistant) -> dict[str, Any]:
-    """The recorder statistics kept for nothing, the biggest first."""
+async def _recorder_rows(hass: HomeAssistant) -> tuple[list, dict, set | None, Any] | None:
+    """The statistics with their rows, the bytes per row, the Energy ids and the entity registry, or None when the
+    recorder is absent or migrating."""
     if RECORDER_DOMAIN not in hass.config.components:
-        return {"statistics": [], "rows": 0, "size": None}
+        return None
     from homeassistant.components.recorder import get_instance  # noqa: PLC0415
 
     instance = get_instance(hass)
     if getattr(instance, "migration_in_progress", False) is True:
-        return {"statistics": [], "rows": 0, "size": None}
+        return None
     stats = await instance.async_add_executor_job(_read, instance)
     tables = await instance.async_add_executor_job(_tables, instance)
-    per = _bytes_per_row(tables["tables"])
-    energy = await _energy_ids(hass)
-    registry = er.async_get(hass)
+    return stats, _bytes_per_row(tables["tables"]), await _energy_ids(hass), er.async_get(hass)
+
+
+async def async_orphaned_statistics(hass: HomeAssistant) -> dict[str, Any]:
+    """The recorder statistics kept for nothing, the biggest first."""
+    read = await _recorder_rows(hass)
+    if read is None:
+        return {"statistics": [], "rows": 0, "size": None}
+    stats, per, energy, registry = read
     found = []
     for stat in stats:
         reason = _reason(hass, registry, stat["statistic_id"])
@@ -150,18 +157,10 @@ async def async_orphaned_statistics(hass: HomeAssistant) -> dict[str, Any]:
 async def async_all_statistics(hass: HomeAssistant, limit: int = 200) -> dict[str, Any]:
     """Every recorder statistic with its rows and its space, the heaviest first (Database → Statistics, 4.42.0): those
     the Energy settings name are protected, those orphaned say why."""
-    if RECORDER_DOMAIN not in hass.config.components:
+    read = await _recorder_rows(hass)
+    if read is None:
         return {"statistics": [], "count": 0, "rows": 0, "size": None, "energy": []}
-    from homeassistant.components.recorder import get_instance  # noqa: PLC0415
-
-    instance = get_instance(hass)
-    if getattr(instance, "migration_in_progress", False) is True:
-        return {"statistics": [], "count": 0, "rows": 0, "size": None, "energy": []}
-    stats = await instance.async_add_executor_job(_read, instance)
-    tables = await instance.async_add_executor_job(_tables, instance)
-    per = _bytes_per_row(tables["tables"])
-    energy = await _energy_ids(hass)
-    registry = er.async_get(hass)
+    stats, per, energy, registry = read
     found = []
     for stat in stats:
         size = round(stat["rows"] * per.get(LONG, 0) + stat["short_rows"] * per.get(SHORT, 0)) if per else None
