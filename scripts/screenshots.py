@@ -2436,6 +2436,20 @@ def mock_state():
         # Settings → YAML: what system_hub/options_yaml answers
         "options_yaml": {
             "hidden": "<hidden>",
+            # The same, as data: the settings cards beside the tabs
+            "options": {
+                "watchdog": {
+                    "grace_period": 300,
+                    "max_reloads": 5,
+                    "pause_entity": "input_boolean.works",
+                    "notify_services": ["notify.mobile_app_phone"],
+                },
+                "logs": {"error_threshold": 10, "ignored_messages": ["recorder.core · Setup of platform"]},
+                "containers": {"scan_interval": 60, "notify_services": ["notify.mobile_app_phone"]},
+                "database": {"max_size": 2000},
+                "backups": {"max_age": 3},
+                "startup": {"slower_seconds": 1, "slower_percent": 30},
+            },
             "yaml": (
                 "modules:\n- containers\n- database\n- security\n- logs\n- watchdog\n- marketplace\n- backups\n"
                 "- purge\n- batteries\n- orphans\nwatchdog:\n  grace_minutes: 15\n  max_reloads: 5\n"

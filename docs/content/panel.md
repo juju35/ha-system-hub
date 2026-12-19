@@ -56,6 +56,10 @@ Switch to **Inventory** for a sortable, searchable hardware table across the hou
 
 ![Compare dependencies in House](shot:panel-house-comparison|760)
 
+## Each module's settings, beside its tab
+
+The Sentinel, Logs, Containers, Database, Startup and Backups tabs show what their module is set to in the column on the right. **Edit** opens its settings, **YAML** the YAML tab.
+
 ## Settings: one place for everything
 
 Five sub-tabs. **Modules**: turn modules on or off, drag them to order the tabs (the first opens by default), and open any module's settings with its **⚙**. **Notifications**: where each module sends its notifications, each with its **⚙**, then the **Alert channels**: each kind of alert on or off as a persistent notification and on your phone. **Plugs**: the smart plugs you switch off on purpose and the devices on each. **Weekly report**: the report's settings with a preview of its notification. **Display**: hide the top bar, pick the shortcuts and the restart buttons.

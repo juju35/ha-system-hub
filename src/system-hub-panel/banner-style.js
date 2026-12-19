@@ -276,6 +276,16 @@ export var SH_BANNER_STYLE = `
     .sttlitem::before { content:""; position:absolute; left:-18px; top:4px; width:10px; height:10px; border-radius:50%; background:var(--tone); }
     .sttlitem b { font-weight:500; font-variant-numeric:tabular-nums; }
     .stside .lname { white-space:nowrap; }
+    /* A module's settings beside its tab, read only */
+    .msrow { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-top:1px solid var(--divider-color, rgba(127,127,127,.15)); font-size:13px; }
+    .msrow:first-of-type { border-top:0; } .msrow b { font-weight:500; text-align:right; overflow-wrap:anywhere; }
+    .mscard .actions { margin-top:6px; }
+    /* Containers: the Supervisor's plugins in one row, a chip each with its version and memory */
+    .ctchips { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; width:100%; }
+    .ctchip { padding:7px 10px; border-radius:9px; background:color-mix(in srgb, var(--secondary-text-color) 9%, transparent); min-width:0; }
+    .ctchip.warn { background:color-mix(in srgb, var(--tone-warn) 16%, transparent); color:var(--tone-text); }
+    .ctchip .n { font-size:13px; font-weight:500; } .ctchip .s { font-size:11.5px; color:var(--secondary-text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .item.ctgroup { flex-wrap:wrap; }
     .strunrow { font-size:13px; line-height:1.5; }
     .strunrow b { font-weight:500; }
     .stgroups { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; align-items:start; margin-top:16px; }

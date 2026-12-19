@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.36.0 - 2026-12-19
+
+### Features
+- **Containers**: the Supervisor's plugins share one row, a chip each with its version and memory (its image in the title), tinted when it has an update; a plugin down leaves the row for its own line at the top.
+- **Module settings** in the column beside the Sentinel, Logs, Containers, Database, Startup and Backups tabs: what the module is set to, read only, under the names of its settings form; **Edit** opens that form, **YAML** the YAML tab.
+
 ## 4.35.0 - 2026-12-19
 
 ### Features

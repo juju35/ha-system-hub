@@ -4356,7 +4356,12 @@
         "ym_pill_edited": "{n} regels bewerkt",
         "st_suggestion": "Suggestie",
         "st_sug_title": "{name} uitsluiten van de recorder?",
-        "st_sug_share": "{n} % van de toestanden die de afgelopen 24 uur zijn geschreven."
+        "st_sug_share": "{n} % van de toestanden die de afgelopen 24 uur zijn geschreven.",
+        "ct_plugins": "Supervisor-plug-ins · {n}",
+        "ct_n_updates": "Updates: {n}",
+        "ms_title": "Module-instellingen",
+        "ms_edit": "Bewerken",
+        "ms_n_items": "{n} items"
       }
     },
     "battery_type": {

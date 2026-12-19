@@ -668,7 +668,7 @@ export var SH_INSIGHTS_METHODS = {
     // As the mockup: the last starts and the integrations, what was slower than usual in the column beside them
     var main = `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:chart-bar"></ha-icon><span class="lname">${shEsc(this._t('su_runs'))}</span><span class="muted">${s.runs.length}</span></div><div class="subars">${bars}</div></ha-card>
       ${this._scList('mdi:puzzle-outline', this._t('su_integrations'), String(s.integrations.length), rows || this._inRow('mdi:information-outline', '', shEsc(this._t('su_no_timings'))), shEsc(`${this._t('su_note')} ${rule}`))}`;
-    return `<div class="tiles">${tiles.join('')}</div>${this._split(main, slower)}`;
+    return `<div class="tiles">${tiles.join('')}</div>${this._split(main, `${slower}${this._msCard('startup')}`)}`;
   },
 
   // An integration's name from the translations Home Assistant has loaded, else its domain

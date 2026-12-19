@@ -4356,7 +4356,12 @@
         "ym_pill_edited": "Izmenjenih redova: {n}",
         "st_suggestion": "Predlog",
         "st_sug_title": "Isključiti {name} iz recorder-a?",
-        "st_sug_share": "{n} % stanja zapisanih u poslednja 24 sata."
+        "st_sug_share": "{n} % stanja zapisanih u poslednja 24 sata.",
+        "ct_plugins": "Dodaci Supervisor-a · {n}",
+        "ct_n_updates": "Ažuriranja: {n}",
+        "ms_title": "Podešavanja modula",
+        "ms_edit": "Izmeni",
+        "ms_n_items": "Stavki: {n}"
       }
     },
     "battery_type": {

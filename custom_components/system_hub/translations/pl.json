@@ -4356,7 +4356,12 @@
         "ym_pill_edited": "Edytowane wiersze: {n}",
         "st_suggestion": "Sugestia",
         "st_sug_title": "Wykluczyć {name} z recordera?",
-        "st_sug_share": "{n} % stanów zapisanych w ciągu ostatnich 24 godzin."
+        "st_sug_share": "{n} % stanów zapisanych w ciągu ostatnich 24 godzin.",
+        "ct_plugins": "Wtyczki Supervisora · {n}",
+        "ct_n_updates": "Aktualizacje: {n}",
+        "ms_title": "Ustawienia modułu",
+        "ms_edit": "Edytuj",
+        "ms_n_items": "Elementy: {n}"
       }
     },
     "battery_type": {

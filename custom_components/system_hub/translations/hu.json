@@ -4356,7 +4356,12 @@
         "ym_pill_edited": "{n} sor szerkesztve",
         "st_suggestion": "Javaslat",
         "st_sug_title": "Kizárja a(z) {name} eszközt a recorderből?",
-        "st_sug_share": "Az elmúlt 24 órában írt állapotok {n} %-a."
+        "st_sug_share": "Az elmúlt 24 órában írt állapotok {n} %-a.",
+        "ct_plugins": "Supervisor bővítmények · {n}",
+        "ct_n_updates": "Frissítések: {n}",
+        "ms_title": "Modulbeállítások",
+        "ms_edit": "Szerkesztés",
+        "ms_n_items": "{n} elem"
       }
     },
     "battery_type": {

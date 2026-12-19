@@ -166,6 +166,10 @@ Five sub-tabs:
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-settings.png" alt="Settings tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-settings-dark.png" alt="Settings tab, dark theme" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-settings-notifications.png" alt="Settings tab, Notifications" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-settings-notifications-dark.png" alt="Settings tab, Notifications, dark theme" width="400"> |
 
+### Module settings beside a tab
+
+The Sentinel, Logs, Containers, Database, Startup and Backups tabs show their module's settings in the column beside them, read only, under the names their settings form gives them. **Edit** opens that form in Settings, **YAML** the YAML tab.
+
 ### YAML tab
 
 A tab after **Settings**: every option of System Hub as one YAML document, to edit at once. Every other tab's header carries a **YAML · in sync** pill that opens it — the settings and the document are the same, saved in one place.
@@ -333,7 +337,7 @@ It reads the System Monitor sensors: see [System Monitor](#system-monitor) for t
 
 ### Containers
 
-Home Assistant's own containers, read from the Supervisor: **Core**, the **Supervisor**, its **plugins** (audio, cli, dns, multicast, observer) and every **add-on**. For each: state and since when, version and update, CPU, memory, network and disk, with the last 24 hours of CPU and memory. The tab also lists the processes System Monitor watches. **Monitoring only**: nothing is ever started, stopped or restarted.
+Home Assistant's own containers, read from the Supervisor: **Core**, the **Supervisor**, its **plugins** (audio, cli, dns, multicast, observer) and every **add-on**. For each: state and since when, version and update, CPU, memory, network and disk, with the last 24 hours of CPU and memory. The plugins share one row, a chip each with its version and memory (its image in the title); one down leaves the row for its own line at the top. The tab also lists the processes System Monitor watches. **Monitoring only**: nothing is ever started, stopped or restarted.
 
 A container **should run** when it is Core, the Supervisor, a plugin, or an add-on set to start at boot; it is **down** when it should run and doesn't. Going down creates a persistent notification, coming back dismisses it. Nothing is notified while Home Assistant starts.
 

@@ -4356,7 +4356,12 @@
         "ym_pill_edited": "{n} rader redigerade",
         "st_suggestion": "Förslag",
         "st_sug_title": "Utesluta {name} från recordern?",
-        "st_sug_share": "{n} % av tillstånden som skrivits de senaste 24 timmarna."
+        "st_sug_share": "{n} % av tillstånden som skrivits de senaste 24 timmarna.",
+        "ct_plugins": "Supervisor-tillägg · {n}",
+        "ct_n_updates": "Uppdateringar: {n}",
+        "ms_title": "Modulinställningar",
+        "ms_edit": "Redigera",
+        "ms_n_items": "{n} objekt"
       }
     },
     "battery_type": {

@@ -1,1 +1,307 @@
-{"v": 3, "createdOnFiles": {"v": 1, "at": "2026-12-19T17:05:00Z"}, "title": "System Hub — refonte du look", "launch": {"view": "canvas"}, "pages": [], "boards": {"Main.dc.html": {"x": 0, "y": 0, "w": 1100, "h": 1396, "title": "État"}, "Systeme.dc.html": {"x": 0, "y": 1816, "w": 1100, "h": 1254, "title": "Ressources"}, "Hote.dc.html": {"x": 1180, "y": 1816, "w": 1100, "h": 702, "title": "Hôte"}, "Conteneurs.dc.html": {"x": 2360, "y": 1816, "w": 1100, "h": 942, "title": "Conteneurs et processus"}, "BaseDeDonnees.dc.html": {"x": 3540, "y": 1816, "w": 1100, "h": 1418, "title": "Base de données"}, "Demarrage.dc.html": {"x": 4720, "y": 1816, "w": 1100, "h": 1012, "title": "Démarrage"}, "Connexions.dc.html": {"x": 0, "y": 3654, "w": 1100, "h": 955, "title": "Connexions"}, "Comptes.dc.html": {"x": 1180, "y": 3654, "w": 1100, "h": 940, "title": "Comptes"}, "SecuSysteme.dc.html": {"x": 2360, "y": 3654, "w": 1100, "h": 739, "title": "Modules et config"}, "Sortant.dc.html": {"x": 3540, "y": 3654, "w": 1100, "h": 890, "title": "Sortant"}, "Logs.dc.html": {"x": 0, "y": 5029, "w": 1100, "h": 996, "title": "Journaux"}, "Sentinelle.dc.html": {"x": 1180, "y": 5029, "w": 1100, "h": 864, "title": "Sentinelle"}, "Pannes.dc.html": {"x": 2360, "y": 5029, "w": 1100, "h": 1155, "title": "Pannes"}, "Automatisations.dc.html": {"x": 3540, "y": 5029, "w": 1100, "h": 1311, "title": "Automatisations"}, "Configuration.dc.html": {"x": 4720, "y": 5029, "w": 1100, "h": 1085, "title": "Configuration"}, "MisesAJour.dc.html": {"x": 0, "y": 6760, "w": 1100, "h": 1286, "title": "Mises à jour"}, "Sauvegardes.dc.html": {"x": 1180, "y": 6760, "w": 1100, "h": 910, "title": "Sauvegardes"}, "Purge.dc.html": {"x": 2360, "y": 6760, "w": 1100, "h": 572, "title": "Purge"}, "Versions.dc.html": {"x": 3540, "y": 6760, "w": 1100, "h": 725, "title": "Versions"}, "Muets.dc.html": {"x": 0, "y": 8466, "w": 1100, "h": 871, "title": "Appareils muets"}, "Batteries.dc.html": {"x": 1180, "y": 8466, "w": 1100, "h": 779, "title": "Batteries"}, "Nettoyage.dc.html": {"x": 2360, "y": 8466, "w": 1100, "h": 1223, "title": "Nettoyage"}, "Maison.dc.html": {"x": 3540, "y": 8466, "w": 1100, "h": 1289, "title": "Maison"}, "Reglages.dc.html": {"x": 0, "y": 10175, "w": 1100, "h": 1357, "title": "Réglages · Modules"}, "ReglagesNotif.dc.html": {"x": 1180, "y": 10175, "w": 1100, "h": 1345, "title": "Réglages · Notifications"}, "ReglagesPrises.dc.html": {"x": 2360, "y": 10175, "w": 1100, "h": 641, "title": "Réglages · Prises, rapport, affichage"}, "Yaml.dc.html": {"x": 3540, "y": 10175, "w": 1100, "h": 1056, "title": "YAML"}}, "order": ["Main.dc.html", "Systeme.dc.html", "Hote.dc.html", "Conteneurs.dc.html", "BaseDeDonnees.dc.html", "Demarrage.dc.html", "Connexions.dc.html", "Comptes.dc.html", "SecuSysteme.dc.html", "Sortant.dc.html", "Logs.dc.html", "Sentinelle.dc.html", "Pannes.dc.html", "Automatisations.dc.html", "Configuration.dc.html", "MisesAJour.dc.html", "Sauvegardes.dc.html", "Purge.dc.html", "Versions.dc.html", "Muets.dc.html", "Batteries.dc.html", "Nettoyage.dc.html", "Maison.dc.html", "Reglages.dc.html", "ReglagesNotif.dc.html", "ReglagesPrises.dc.html", "Yaml.dc.html"], "notes": {"row0": {"x": 0, "y": -300, "text": "État", "kind": "title1", "maxW": 5800}, "row1": {"x": 0, "y": 1516, "text": "Système", "kind": "title1", "maxW": 5800}, "row2": {"x": 0, "y": 3354, "text": "Sécurité", "kind": "title1", "maxW": 5800}, "row3": {"x": 0, "y": 4729, "text": "Fiabilité", "kind": "title1", "maxW": 5800}, "row4": {"x": 0, "y": 6460, "text": "Maintenance", "kind": "title1", "maxW": 5800}, "row5": {"x": 0, "y": 8166, "text": "Appareils", "kind": "title1", "maxW": 5800}, "row6": {"x": 0, "y": 9875, "text": "Réglages et YAML", "kind": "title1", "maxW": 5800}}, "designSystems": []}
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-19T17:05:00Z"
+ },
+ "title": "System Hub — refonte du look",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1100,
+   "h": 1396,
+   "title": "État"
+  },
+  "Systeme.dc.html": {
+   "x": 0,
+   "y": 1816,
+   "w": 1100,
+   "h": 1254,
+   "title": "Ressources"
+  },
+  "Hote.dc.html": {
+   "x": 1180,
+   "y": 1816,
+   "w": 1100,
+   "h": 702,
+   "title": "Hôte"
+  },
+  "Conteneurs.dc.html": {
+   "x": 2360,
+   "y": 1816,
+   "w": 1100,
+   "h": 942,
+   "title": "Conteneurs et processus"
+  },
+  "BaseDeDonnees.dc.html": {
+   "x": 3540,
+   "y": 1816,
+   "w": 1100,
+   "h": 1418,
+   "title": "Base de données"
+  },
+  "Demarrage.dc.html": {
+   "x": 4720,
+   "y": 1816,
+   "w": 1100,
+   "h": 1012,
+   "title": "Démarrage"
+  },
+  "Connexions.dc.html": {
+   "x": 0,
+   "y": 3654,
+   "w": 1100,
+   "h": 955,
+   "title": "Connexions"
+  },
+  "Comptes.dc.html": {
+   "x": 1180,
+   "y": 3654,
+   "w": 1100,
+   "h": 940,
+   "title": "Comptes"
+  },
+  "SecuSysteme.dc.html": {
+   "x": 2360,
+   "y": 3654,
+   "w": 1100,
+   "h": 739,
+   "title": "Modules et config"
+  },
+  "Sortant.dc.html": {
+   "x": 3540,
+   "y": 3654,
+   "w": 1100,
+   "h": 890,
+   "title": "Sortant"
+  },
+  "Logs.dc.html": {
+   "x": 0,
+   "y": 5029,
+   "w": 1100,
+   "h": 996,
+   "title": "Journaux"
+  },
+  "Sentinelle.dc.html": {
+   "x": 1180,
+   "y": 5029,
+   "w": 1100,
+   "h": 864,
+   "title": "Sentinelle"
+  },
+  "Pannes.dc.html": {
+   "x": 2360,
+   "y": 5029,
+   "w": 1100,
+   "h": 1155,
+   "title": "Pannes"
+  },
+  "Automatisations.dc.html": {
+   "x": 3540,
+   "y": 5029,
+   "w": 1100,
+   "h": 1311,
+   "title": "Automatisations"
+  },
+  "Configuration.dc.html": {
+   "x": 4720,
+   "y": 5029,
+   "w": 1100,
+   "h": 1085,
+   "title": "Configuration"
+  },
+  "MisesAJour.dc.html": {
+   "x": 0,
+   "y": 6760,
+   "w": 1100,
+   "h": 1286,
+   "title": "Mises à jour"
+  },
+  "Sauvegardes.dc.html": {
+   "x": 1180,
+   "y": 6760,
+   "w": 1100,
+   "h": 910,
+   "title": "Sauvegardes"
+  },
+  "Purge.dc.html": {
+   "x": 2360,
+   "y": 6760,
+   "w": 1100,
+   "h": 572,
+   "title": "Purge"
+  },
+  "Versions.dc.html": {
+   "x": 3540,
+   "y": 6760,
+   "w": 1100,
+   "h": 725,
+   "title": "Versions"
+  },
+  "Muets.dc.html": {
+   "x": 0,
+   "y": 8466,
+   "w": 1100,
+   "h": 871,
+   "title": "Appareils muets"
+  },
+  "Batteries.dc.html": {
+   "x": 1180,
+   "y": 8466,
+   "w": 1100,
+   "h": 779,
+   "title": "Batteries"
+  },
+  "Nettoyage.dc.html": {
+   "x": 2360,
+   "y": 8466,
+   "w": 1100,
+   "h": 1223,
+   "title": "Nettoyage"
+  },
+  "Maison.dc.html": {
+   "x": 3540,
+   "y": 8466,
+   "w": 1100,
+   "h": 1289,
+   "title": "Maison"
+  },
+  "Reglages.dc.html": {
+   "x": 0,
+   "y": 10175,
+   "w": 1100,
+   "h": 1357,
+   "title": "Réglages · Modules"
+  },
+  "ReglagesNotif.dc.html": {
+   "x": 1180,
+   "y": 10175,
+   "w": 1100,
+   "h": 1345,
+   "title": "Réglages · Notifications"
+  },
+  "ReglagesPrises.dc.html": {
+   "x": 2360,
+   "y": 10175,
+   "w": 1100,
+   "h": 641,
+   "title": "Réglages · Prises, rapport, affichage"
+  },
+  "Yaml.dc.html": {
+   "x": 3540,
+   "y": 10175,
+   "w": 1100,
+   "h": 1056,
+   "title": "YAML"
+  },
+  "PropConteneurs.dc.html": {
+   "x": 0,
+   "y": 11832,
+   "w": 1100,
+   "h": 1800,
+   "title": "Conteneurs du Supervisor · A ou B"
+  },
+  "PropReglages.dc.html": {
+   "x": 1180,
+   "y": 11832,
+   "w": 1100,
+   "h": 1000,
+   "title": "Réglages du module · A ou B"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Systeme.dc.html",
+  "Hote.dc.html",
+  "Conteneurs.dc.html",
+  "BaseDeDonnees.dc.html",
+  "Demarrage.dc.html",
+  "Connexions.dc.html",
+  "Comptes.dc.html",
+  "SecuSysteme.dc.html",
+  "Sortant.dc.html",
+  "Logs.dc.html",
+  "Sentinelle.dc.html",
+  "Pannes.dc.html",
+  "Automatisations.dc.html",
+  "Configuration.dc.html",
+  "MisesAJour.dc.html",
+  "Sauvegardes.dc.html",
+  "Purge.dc.html",
+  "Versions.dc.html",
+  "Muets.dc.html",
+  "Batteries.dc.html",
+  "Nettoyage.dc.html",
+  "Maison.dc.html",
+  "Reglages.dc.html",
+  "ReglagesNotif.dc.html",
+  "ReglagesPrises.dc.html",
+  "Yaml.dc.html",
+  "PropConteneurs.dc.html",
+  "PropReglages.dc.html"
+ ],
+ "notes": {
+  "row0": {
+   "x": 0,
+   "y": -300,
+   "text": "État",
+   "kind": "title1",
+   "maxW": 5800
+  },
+  "row1": {
+   "x": 0,
+   "y": 1516,
+   "text": "Système",
+   "kind": "title1",
+   "maxW": 5800
+  },
+  "row2": {
+   "x": 0,
+   "y": 3354,
+   "text": "Sécurité",
+   "kind": "title1",
+   "maxW": 5800
+  },
+  "row3": {
+   "x": 0,
+   "y": 4729,
+   "text": "Fiabilité",
+   "kind": "title1",
+   "maxW": 5800
+  },
+  "row4": {
+   "x": 0,
+   "y": 6460,
+   "text": "Maintenance",
+   "kind": "title1",
+   "maxW": 5800
+  },
+  "row5": {
+   "x": 0,
+   "y": 8166,
+   "text": "Appareils",
+   "kind": "title1",
+   "maxW": 5800
+  },
+  "row6": {
+   "x": 0,
+   "y": 9875,
+   "text": "Réglages et YAML",
+   "kind": "title1",
+   "maxW": 5800
+  },
+  "row7": {
+   "x": 0,
+   "y": 11592,
+   "text": "Propositions · les deux points restants",
+   "kind": "title1",
+   "maxW": 5800
+  }
+ },
+ "designSystems": []
+}

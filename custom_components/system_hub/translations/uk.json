@@ -4356,7 +4356,12 @@
         "ym_pill_edited": "Змінено рядків: {n}",
         "st_suggestion": "Пропозиція",
         "st_sug_title": "Виключити {name} з recorder?",
-        "st_sug_share": "{n} % станів, записаних за останні 24 години."
+        "st_sug_share": "{n} % станів, записаних за останні 24 години.",
+        "ct_plugins": "Плагіни Supervisor · {n}",
+        "ct_n_updates": "Оновлення: {n}",
+        "ms_title": "Налаштування модуля",
+        "ms_edit": "Змінити",
+        "ms_n_items": "Елементів: {n}"
       }
     },
     "battery_type": {

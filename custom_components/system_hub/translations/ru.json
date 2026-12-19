@@ -4356,7 +4356,12 @@
         "ym_pill_edited": "Изменено строк: {n}",
         "st_suggestion": "Предложение",
         "st_sug_title": "Исключить {name} из recorder?",
-        "st_sug_share": "{n} % состояний, записанных за последние 24 часа."
+        "st_sug_share": "{n} % состояний, записанных за последние 24 часа.",
+        "ct_plugins": "Плагины Supervisor · {n}",
+        "ct_n_updates": "Обновления: {n}",
+        "ms_title": "Настройки модуля",
+        "ms_edit": "Изменить",
+        "ms_n_items": "Элементов: {n}"
       }
     },
     "battery_type": {

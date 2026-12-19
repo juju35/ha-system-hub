@@ -4356,7 +4356,12 @@
         "ym_pill_edited": "{n} rânduri editate",
         "st_suggestion": "Sugestie",
         "st_sug_title": "Excludeți {name} din recorder?",
-        "st_sug_share": "{n} % din stările scrise în ultimele 24 de ore."
+        "st_sug_share": "{n} % din stările scrise în ultimele 24 de ore.",
+        "ct_plugins": "Pluginuri Supervisor · {n}",
+        "ct_n_updates": "Actualizări: {n}",
+        "ms_title": "Setările modulului",
+        "ms_edit": "Editează",
+        "ms_n_items": "{n} elemente"
       }
     },
     "battery_type": {

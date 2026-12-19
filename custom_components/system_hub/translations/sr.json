@@ -4356,7 +4356,12 @@
         "ym_pill_edited": "Измењених редова: {n}",
         "st_suggestion": "Предлог",
         "st_sug_title": "Искључити {name} из recorder-а?",
-        "st_sug_share": "{n} % стања записаних у последња 24 сата."
+        "st_sug_share": "{n} % стања записаних у последња 24 сата.",
+        "ct_plugins": "Додаци Supervisor-а · {n}",
+        "ct_n_updates": "Ажурирања: {n}",
+        "ms_title": "Подешавања модула",
+        "ms_edit": "Измени",
+        "ms_n_items": "Ставки: {n}"
       }
     },
     "battery_type": {

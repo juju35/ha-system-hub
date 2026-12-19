@@ -4356,7 +4356,12 @@
         "ym_pill_edited": "{n} Zeilen bearbeitet",
         "st_suggestion": "Vorschlag",
         "st_sug_title": "{name} aus dem Recorder ausschließen?",
-        "st_sug_share": "{n} % der in den letzten 24 Stunden geschriebenen Zustände."
+        "st_sug_share": "{n} % der in den letzten 24 Stunden geschriebenen Zustände.",
+        "ct_plugins": "Supervisor-Plugins · {n}",
+        "ct_n_updates": "Updates: {n}",
+        "ms_title": "Moduleinstellungen",
+        "ms_edit": "Bearbeiten",
+        "ms_n_items": "{n} Einträge"
       }
     },
     "battery_type": {
