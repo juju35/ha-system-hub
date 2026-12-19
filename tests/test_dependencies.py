@@ -1,5 +1,6 @@
 """Read-only House dependency graph."""
 
+import inspect
 import json
 import time
 import zlib
@@ -15,6 +16,8 @@ from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.system_hub import DOMAIN, dependencies
+
+SUBENTRIES = "subentries_data" in inspect.signature(MockConfigEntry.__init__).parameters
 
 
 async def test_dependency_links(hass):
@@ -391,24 +394,6 @@ async def test_more_ui_helpers_and_template_references(hass):
             "outdoor_temp_sensor": "sensor.out",
         },
     )
-    bayes = MockConfigEntry(
-        domain="bayesian",
-        options={"name": "Home"},
-        subentries_data=[
-            {
-                "data": {"platform": "state", "entity_id": "binary_sensor.door", "to_state": "on"},
-                "subentry_type": "observation",
-                "title": "Door",
-                "unique_id": None,
-            },
-            {
-                "data": {"platform": "template", "value_template": "{{ states('sensor.watts') | float > 5 }}"},
-                "subentry_type": "observation",
-                "title": "Power",
-                "unique_id": None,
-            },
-        ],
-    )
     template = MockConfigEntry(
         domain="template",
         options={
@@ -418,7 +403,7 @@ async def test_more_ui_helpers_and_template_references(hass):
         },
     )
     outputs = {}
-    for entry, domain in ((thermostat, "climate"), (mold, "sensor"), (bayes, "binary_sensor"), (template, "sensor")):
+    for entry, domain in ((thermostat, "climate"), (mold, "sensor"), (template, "sensor")):
         entry.add_to_hass(hass)
         outputs[entry.domain] = (
             er.async_get(hass).async_get_or_create(domain, entry.domain, entry.entry_id, config_entry=entry).entity_id
@@ -430,8 +415,6 @@ async def test_more_ui_helpers_and_template_references(hass):
     assert ("entity:sensor.room", out["generic_thermostat"], "direct") in links
     for source in ("sensor.room", "sensor.hum", "sensor.out"):
         assert ("entity:" + source, out["mold_indicator"], "direct") in links
-    assert ("entity:binary_sensor.door", out["bayesian"], "direct") in links
-    assert ("entity:sensor.watts", out["bayesian"], "possible") in links
     assert ("entity:sensor.room", out["template"], "possible") in links
     # Never rendered: an unknown ID in a template is no missing entity, and the name is no template.
     assert "entity:sensor.nowhere" not in graph["nodes"]
@@ -439,23 +422,32 @@ async def test_more_ui_helpers_and_template_references(hass):
     assert {graph["nodes"][key]["kind"] for key in out.values()} == {"helper"}
 
 
-async def test_broken_bayesian_observation(hass):
+@pytest.mark.skipif(not SUBENTRIES, reason="config subentries: Home Assistant 2025.3+")
+async def test_bayesian_observations(hass):
     from custom_components.system_hub.orphans.broken import Checker, _helpers  # noqa: PLC0415
 
     hass.states.async_set("binary_sensor.door", "off")
-    MockConfigEntry(
+    hass.states.async_set("sensor.watts", "3")
+    observations = [
+        {"platform": "state", "entity_id": "binary_sensor.door", "to_state": "on"},
+        {"platform": "state", "entity_id": "binary_sensor.old_window", "to_state": "on"},
+        {"platform": "template", "value_template": "{{ states('sensor.watts') | float > 5 }}"},
+    ]
+    entry = MockConfigEntry(
         domain="bayesian",
         title="Home",
+        options={"name": "Home"},
         subentries_data=[
-            {
-                "data": {"platform": "state", "entity_id": eid, "to_state": "on"},
-                "subentry_type": "observation",
-                "title": eid,
-                "unique_id": None,
-            }
-            for eid in ("binary_sensor.door", "binary_sensor.old_window")
+            {"data": data, "subentry_type": "observation", "title": str(i), "unique_id": None}
+            for i, data in enumerate(observations)
         ],
-    ).add_to_hass(hass)
+    )
+    entry.add_to_hass(hass)
+    output = er.async_get(hass).async_get_or_create("binary_sensor", "bayesian", "home", config_entry=entry)
+    links = set((await dependencies.async_dependencies(hass))["links"])
+    consumer = "entity:" + output.entity_id
+    assert ("entity:binary_sensor.door", consumer, "direct") in links
+    assert ("entity:sensor.watts", consumer, "possible") in links
     items = _helpers(hass, Checker(hass))
     assert [(i["name"], [r["id"] for r in i["refs"]]) for i in items] == [("Home", ["binary_sensor.old_window"])]
     assert items[0]["edit"] == "/config/integrations/integration/bayesian"
