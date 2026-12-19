@@ -303,14 +303,12 @@ async def test_backup_cross_check_levels(hass: HomeAssistant) -> None:
         failed_addons=[],
         failed_folders=[],
     )
-    hass.data["backup_manager"] = SimpleNamespace(
-        async_get_backups=AsyncMock(return_value=({"cloud_1": cloud_backup}, {}))
-    )
+    hass.data["backup"] = SimpleNamespace(async_get_backups=AsyncMock(return_value=({"cloud_1": cloud_backup}, {})))
     try:
         with patch.object(host, "_client", return_value=client):
             data = await host.async_refresh(hass)
     finally:
-        hass.data.pop("backup_manager", None)
+        hass.data.pop("backup", None)
     assert data["backup_check"]["status"] == "covered"
     assert data["backup_check"]["backup_name"] == "Cloud nightly"
     assert host.summary(data)["tone"] == "good"
