@@ -157,10 +157,12 @@
       "database": {
         "title": "Database",
         "data": {
-          "max_size": "Grootte die een waarschuwing geeft"
+          "max_size": "Grootte die een waarschuwing geeft",
+          "storm_rate": "Statusstorm vanaf"
         },
         "data_description": {
-          "max_size": "Boven deze grootte toont het tabblad Status een waarschuwing (alleen SQLite)."
+          "max_size": "Boven deze grootte toont het tabblad Status een waarschuwing (alleen SQLite).",
+          "storm_rate": "Statuswijzigingen per minuut, gemiddeld over 5 minuten, vanaf waar een entiteit als storm in het tabblad Database verschijnt. 0 schakelt de detectie uit."
         }
       },
       "security": {
@@ -259,11 +261,13 @@
         "title": "Updates",
         "data": {
           "scan_interval": "Controle-interval",
-          "backup_before_install": "Back-up maken vóór het installeren van updates"
+          "backup_before_install": "Back-up maken vóór het installeren van updates",
+          "stale_days": "Verouderd na"
         },
         "data_description": {
           "scan_interval": "Uren tussen twee automatische controles. 0 zet de automatische controle uit: gebruik de knop of de actie.",
-          "backup_before_install": "Vóór Alles bijwerken (of de actie zonder backup) de automatische back-up van Home Assistant maken, met de instellingen onder Instellingen > Systeem > Back-ups; mislukt die, dan wordt niets geïnstalleerd."
+          "backup_before_install": "Vóór Alles bijwerken (of de actie zonder backup) de automatische back-up van Home Assistant maken, met de instellingen onder Instellingen > Systeem > Back-ups; mislukt die, dan wordt niets geïnstalleerd.",
+          "stale_days": "Dagen zonder commit waarna een repository als verouderd verschijnt in Gezondheid van extensies. 0: nooit."
         }
       },
       "backups": {
@@ -397,7 +401,8 @@
           "stale_hours": "Verouderd na",
           "include_unknown": "Onbekende entiteiten opnemen",
           "ignored_integrations": "Genegeerde integraties",
-          "ignored_entities": "Genegeerde entiteiten"
+          "ignored_entities": "Genegeerde entiteiten",
+          "recycle_days": "Prullenbak"
         },
         "data_description": {
           "scan_interval": "Minuten tussen twee scans. Het entiteitenregister wordt ook enkele seconden na elke wijziging gescand.",
@@ -405,7 +410,8 @@
           "stale_hours": "Uren dat een entiteit die nog door haar integratie wordt geleverd niet beschikbaar (of onbekend) moet zijn geweest om te worden getoond. 0 toont alleen de entiteiten die niet meer worden geleverd.",
           "include_unknown": "Toon ook de entiteiten die even lang onbekend zijn. Knoppen, scènes en gebeurtenissen, die van nature onbekend zijn, worden nooit getoond.",
           "ignored_integrations": "Integraties waarvan de entiteiten nooit worden getoond. Typ een domein om er een toe te voegen die niet in de lijst staat.",
-          "ignored_entities": "Entiteiten (entiteit-ID's) en apparaten (apparaat-ID's) die nooit worden getoond. De kaart voegt ze hier toe met de knop Negeren."
+          "ignored_entities": "Entiteiten (entiteit-ID's) en apparaten (apparaat-ID's) die nooit worden getoond. De kaart voegt ze hier toe met de knop Negeren.",
+          "recycle_days": "Dagen dat verwijderde entiteiten en apparaten in de prullenbak van Opschonen blijven om ze met hun instellingen te herstellen. 0 schakelt de prullenbak uit."
         }
       },
       "system": {
@@ -4204,7 +4210,65 @@
         "hs_ai_done": "{found} gevonden, {images} foto's ({missing} ontbrekend)",
         "hs_ai_empty": "Niets gevonden ({missing} gecontroleerd)",
         "hs_ai_quota": "AI-quotum bereikt ({found} gevonden)",
-        "hs_ai_cancelled": "Geannuleerd ({found} gevonden)"
+        "hs_ai_cancelled": "Geannuleerd ({found} gevonden)",
+        "rb_title": "Prullenbak",
+        "rb_hint": "Verwijderd door Opschonen, {days} dagen bewaard om ze met hun instellingen te herstellen. Geschiedenis en statistieken worden niet bewaard.",
+        "rb_none": "Onlangs niets verwijderd.",
+        "rb_restore": "Herstellen",
+        "rb_delete": "Definitief verwijderen",
+        "rb_empty": "Prullenbak legen",
+        "rb_empty_confirm": "De {n} items in de prullenbak definitief verwijderen? Ze kunnen niet meer worden hersteld.",
+        "rb_device": "Apparaat · {n} entiteiten",
+        "rb_removed": "verwijderd {when}",
+        "rb_until": "bewaard tot {date}",
+        "rb_restored": "Hersteld: {n}",
+        "rb_fail_not_in_bin": "Niet meer in de prullenbak",
+        "rb_fail_already_registered": "Al opnieuw geregistreerd",
+        "rb_fail_no_config_entry": "De integratie is niet meer ingesteld",
+        "rb_fail_error": "Kon niet worden hersteld",
+        "ex_title": "Verwachte updates",
+        "ex_hint": "Entiteiten die minstens om de paar minuten moeten rapporteren: een die op haar laatste waarde blijft hangen is te laat, ook als haar apparaat nog antwoordt.",
+        "ex_none": "Nog geen entiteit gevolgd: voeg de sensoren toe die regelmatig moeten rapporteren.",
+        "ex_add": "Toevoegen",
+        "ex_remove": "Niet meer volgen",
+        "ex_late": "Te late updates",
+        "ex_every": "elke {n} min",
+        "ex_last": "gerapporteerd {when}",
+        "ex_never": "nooit gerapporteerd",
+        "ex_status_ok": "Op tijd",
+        "ex_status_late": "Te laat",
+        "ex_status_unavailable": "Niet beschikbaar",
+        "ex_status_missing": "Ontbreekt",
+        "ex_status_restored": "Hersteld bij start",
+        "ex_status_powered_off": "Uitgeschakeld",
+        "ex_status_maintenance": "Onderhoud",
+        "ex_f_entity_id": "Entiteit",
+        "ex_f_minutes": "Rapporteert minstens elke",
+        "ex_unknown": "Kies een bestaande entiteit.",
+        "sm_title": "Statusstormen",
+        "sm_hint": "Entiteiten die de laatste {m} minuten gemiddeld minstens {n} keer per minuut van status veranderden. Niets wordt automatisch uitgesloten: zie de aanbevolen recorderconfiguratie hieronder.",
+        "sm_none": "Geen storm: elke entiteit verandert in haar gewone tempo.",
+        "sm_warming": "Tellen: tot nu toe {n} van {m} minuten.",
+        "sm_rate": "{n} / min",
+        "sm_since": "sinds {when}",
+        "eh_title": "Gezondheid van extensies",
+        "eh_hint": "Gelezen uit wat de Marketplace en de Supervisor al weten, er wordt niets gewijzigd. Verouderd: geen commit in {n} dagen.",
+        "eh_none": "Elke extensie lijkt onderhouden.",
+        "eh_check": "Markeren als gecontroleerd",
+        "eh_uncheck": "Opnieuw tonen",
+        "eh_checked": "Gecontroleerd: {n}",
+        "eh_open": "Openen",
+        "eh_addon": "Add-on",
+        "eh_last_commit": "laatste commit {when}",
+        "eh_f_archived": "Gearchiveerd",
+        "eh_f_removed": "Uit de store verwijderd",
+        "eh_f_security": "Verwijderd om veiligheidsredenen",
+        "eh_f_stale": "Verouderd",
+        "eh_f_branch": "Geïnstalleerd vanaf een branch",
+        "eh_f_needs_ha": "Vereist een nieuwere Home Assistant",
+        "eh_f_deprecated": "Verouderd verklaard",
+        "eh_f_not_offered": "Niet meer aangeboden",
+        "eh_f_store_gone": "Store-repository verdwenen"
       }
     },
     "battery_type": {

@@ -33,6 +33,9 @@ subtitle: The words of this guide and of the panel, in plain language.
 | **Connections** | The House view showing gateway links, Thread neighbors, Matter transports and UniFi, Omada or Freebox client links. | Seeing which switches and access points carry your Wi-Fi devices |
 | **Outage** | Devices that went offline within a minute of one another, shown as one incident in **Reliability → Outages**. | Seven Zigbee devices dropping behind the same plug |
 | **Dependencies** | The House view tracing **Sources**, **Used by**, **Compare** paths and rename or removal previews. | Checking which automations and dashboards use a sensor before renaming it |
+| **Recycle bin** | Where Cleanup keeps what it removed, 30 days by default, to restore it. | `sensor.old_thermostat` back with its area |
+| **Expected update** | A sensor that must report at least every few minutes; late once it stops. | The freezer every 30 min |
+| **State storm** | An entity that changes state far faster than usual. | A power sensor at 240 changes a minute |
 | **Leftover** | Something nothing uses any more: a file of `www/`, a card folder no resource loads, a blueprint, a custom integration, a label or an area. Listed by Cleanup, removed or ignored. | an old `floorplan.png` no dashboard shows |
 | **Dry run** | What an automation or a script would do right now, read without running anything: its conditions tested, each step with the entities it reaches. | *4 would change* on a `light.turn_off` |
 | **Breaking change** | A change of a Home Assistant release that may need you to adapt your configuration. | An option removed from the MQTT YAML |

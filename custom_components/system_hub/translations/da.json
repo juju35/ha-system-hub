@@ -157,10 +157,12 @@
       "database": {
         "title": "Database",
         "data": {
-          "max_size": "Størrelse der giver en advarsel"
+          "max_size": "Størrelse der giver en advarsel",
+          "storm_rate": "Tilstandsstorm fra"
         },
         "data_description": {
-          "max_size": "Over denne størrelse viser fanen Status en advarsel (kun SQLite)."
+          "max_size": "Over denne størrelse viser fanen Status en advarsel (kun SQLite).",
+          "storm_rate": "Tilstandsskift pr. minut i gennemsnit over 5 minutter, hvorfra en entitet vises som en storm på fanen Database. 0 slår registreringen fra."
         }
       },
       "security": {
@@ -259,11 +261,13 @@
         "title": "Opdateringer",
         "data": {
           "scan_interval": "Kontrolinterval",
-          "backup_before_install": "Tag backup før installation af opdateringer"
+          "backup_before_install": "Tag backup før installation af opdateringer",
+          "stale_days": "Forladt efter"
         },
         "data_description": {
           "scan_interval": "Timer mellem to automatiske kontroller. 0 slår den automatiske kontrol fra: brug knappen eller handlingen.",
-          "backup_before_install": "Før Opdater alle (eller handlingen uden backup) oprettes Home Assistants automatiske backup med indstillingerne i Indstillinger > System > Backups; mislykkes den, installeres intet."
+          "backup_before_install": "Før Opdater alle (eller handlingen uden backup) oprettes Home Assistants automatiske backup med indstillingerne i Indstillinger > System > Backups; mislykkes den, installeres intet.",
+          "stale_days": "Dage uden commit, hvorefter et arkiv vises som forladt i Udvidelsernes tilstand. 0: aldrig."
         }
       },
       "backups": {
@@ -397,7 +401,8 @@
           "stale_hours": "Forældet efter",
           "include_unknown": "Medtag ukendte entiteter",
           "ignored_integrations": "Ignorerede integrationer",
-          "ignored_entities": "Ignorerede entiteter"
+          "ignored_entities": "Ignorerede entiteter",
+          "recycle_days": "Papirkurv"
         },
         "data_description": {
           "scan_interval": "Minutter mellem to scanninger. Entitetsregistret scannes også et par sekunder efter hver ændring.",
@@ -405,7 +410,8 @@
           "stale_hours": "Timer, en entitet, der stadig leveres af sin integration, skal have været utilgængelig (eller ukendt) for at blive vist. 0 viser kun de entiteter, der ikke længere leveres.",
           "include_unknown": "Vis også de entiteter, der har været ukendte lige så længe. Knapper, scener og hændelser, der er ukendte af natur, vises aldrig.",
           "ignored_integrations": "Integrationer, hvis entiteter aldrig vises. Skriv et domæne for at tilføje en, der ikke er på listen.",
-          "ignored_entities": "Entiteter (entitets-id'er) og enheder (enheds-id'er), der aldrig vises. Kortet tilføjer dem her med sin Ignorer-knap."
+          "ignored_entities": "Entiteter (entitets-id'er) og enheder (enheds-id'er), der aldrig vises. Kortet tilføjer dem her med sin Ignorer-knap.",
+          "recycle_days": "Dage, fjernede entiteter og enheder bliver i Oprydnings papirkurv, så de kan gendannes med deres indstillinger. 0 slår papirkurven fra."
         }
       },
       "system": {
@@ -4204,7 +4210,65 @@
         "hs_ai_done": "{found} fundet, {images} fotos ({missing} mangler)",
         "hs_ai_empty": "Intet fundet ({missing} tjekket)",
         "hs_ai_quota": "AI-kvote nået ({found} fundet)",
-        "hs_ai_cancelled": "Annulleret ({found} fundet)"
+        "hs_ai_cancelled": "Annulleret ({found} fundet)",
+        "rb_title": "Papirkurv",
+        "rb_hint": "Fjernet af Oprydning, gemt i {days} dage så de kan gendannes med deres indstillinger. Hverken historik eller statistik gemmes.",
+        "rb_none": "Intet fjernet for nylig.",
+        "rb_restore": "Gendan",
+        "rb_delete": "Slet permanent",
+        "rb_empty": "Tøm papirkurven",
+        "rb_empty_confirm": "Slet de {n} elementer i papirkurven permanent? De kan ikke længere gendannes.",
+        "rb_device": "Enhed · {n} entiteter",
+        "rb_removed": "fjernet {when}",
+        "rb_until": "gemt til {date}",
+        "rb_restored": "Gendannet: {n}",
+        "rb_fail_not_in_bin": "Ikke længere i papirkurven",
+        "rb_fail_already_registered": "Allerede registreret igen",
+        "rb_fail_no_config_entry": "Dens integration er ikke længere sat op",
+        "rb_fail_error": "Kunne ikke gendannes",
+        "ex_title": "Forventede opdateringer",
+        "ex_hint": "Entiteter, der skal rapportere mindst hvert par minutter: en, der sidder fast på sin sidste værdi, er forsinket, selv om enheden stadig svarer.",
+        "ex_none": "Ingen entitet følges endnu: tilføj de sensorer, der skal rapportere regelmæssigt.",
+        "ex_add": "Tilføj",
+        "ex_remove": "Følg ikke længere",
+        "ex_late": "Forsinkede opdateringer",
+        "ex_every": "hvert {n}. min",
+        "ex_last": "rapporteret {when}",
+        "ex_never": "aldrig rapporteret",
+        "ex_status_ok": "Til tiden",
+        "ex_status_late": "Forsinket",
+        "ex_status_unavailable": "Utilgængelig",
+        "ex_status_missing": "Mangler",
+        "ex_status_restored": "Gendannet ved start",
+        "ex_status_powered_off": "Slukket",
+        "ex_status_maintenance": "Vedligeholdelse",
+        "ex_f_entity_id": "Entitet",
+        "ex_f_minutes": "Rapporterer mindst hvert",
+        "ex_unknown": "Vælg en entitet, der findes.",
+        "sm_title": "Tilstandsstorme",
+        "sm_hint": "Entiteter, der i gennemsnit har skiftet tilstand mindst {n} gange i minuttet de sidste {m} minutter. Intet udelukkes automatisk: se den anbefalede recorder-konfiguration nedenfor.",
+        "sm_none": "Ingen storm: hver entitet skifter i sit sædvanlige tempo.",
+        "sm_warming": "Tæller: {n} af {m} minutter indtil videre.",
+        "sm_rate": "{n} / min",
+        "sm_since": "siden {when}",
+        "eh_title": "Udvidelsernes tilstand",
+        "eh_hint": "Læst ud fra det, Marketplace og Supervisor allerede ved, intet ændres. Forladt: intet commit i {n} dage.",
+        "eh_none": "Alle udvidelser ser ud til at blive vedligeholdt.",
+        "eh_check": "Markér som tjekket",
+        "eh_uncheck": "Vis igen",
+        "eh_checked": "Tjekket: {n}",
+        "eh_open": "Åbn",
+        "eh_addon": "Tilføjelse",
+        "eh_last_commit": "seneste commit {when}",
+        "eh_f_archived": "Arkiveret",
+        "eh_f_removed": "Fjernet fra butikken",
+        "eh_f_security": "Fjernet af sikkerhedshensyn",
+        "eh_f_stale": "Forladt",
+        "eh_f_branch": "Installeret fra en gren",
+        "eh_f_needs_ha": "Kræver en nyere Home Assistant",
+        "eh_f_deprecated": "Udfaset",
+        "eh_f_not_offered": "Tilbydes ikke længere",
+        "eh_f_store_gone": "Butiksarkiv forsvundet"
       }
     },
     "battery_type": {

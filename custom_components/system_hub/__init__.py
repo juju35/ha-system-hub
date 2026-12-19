@@ -67,7 +67,9 @@ from .const import (
 from .containers import async_setup_containers
 from .containers.const import SERVICE_REFRESH
 from .containers.monitor import ContainerMonitor
+from .database import settings as database_settings
 from .database.monitor import DatabaseMonitor
+from .database.storms import CONF_STORM_RATE, StormWatcher
 from .forecast import DiskForecast
 from .forecast import async_remove as async_remove_forecast
 from .git_sync import async_remove_git_sync, async_setup_git_sync, configured, further_repositories
@@ -160,6 +162,8 @@ class SystemHubData:
     orphans: OrphanScanner | None = None
     security: SecurityWatcher | None = None
     database: DatabaseMonitor | None = None
+    # The state storms, with the Database module on
+    storms: StormWatcher | None = None
     purge: FilePurger | None = None
     startup: StartupTracker | None = None
     # Always set up: the disk forecast of the System tab, the weekly report's schedule
@@ -623,6 +627,9 @@ async def _async_setup_rest(
         data.database = DatabaseMonitor(hass)
         await data.database.async_start()
         entry.async_on_unload(data.database.async_stop)
+        data.storms = StormWatcher(hass, database_settings(module_options(entry, MODULE_DATABASE))[CONF_STORM_RATE])
+        data.storms.async_start()
+        entry.async_on_unload(data.storms.async_stop)
     if MODULE_PURGE in modules:
         data.purge = FilePurger(hass, module_options(entry, MODULE_PURGE))
         await data.purge.async_start()

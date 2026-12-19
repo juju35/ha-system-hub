@@ -157,10 +157,12 @@
       "database": {
         "title": "Baza podataka",
         "data": {
-          "max_size": "Veličina za upozorenje"
+          "max_size": "Veličina za upozorenje",
+          "storm_rate": "Oluja stanja od"
         },
         "data_description": {
-          "max_size": "Iznad ove veličine kartica Status prikazuje upozorenje (samo SQLite)."
+          "max_size": "Iznad ove veličine kartica Status prikazuje upozorenje (samo SQLite).",
+          "storm_rate": "Promene stanja u minutu, u proseku za 5 minuta, od kojih se entitet prikazuje kao oluja na kartici Baza podataka. 0 isključuje otkrivanje."
         }
       },
       "security": {
@@ -259,11 +261,13 @@
         "title": "Ažuriranja",
         "data": {
           "scan_interval": "Interval provere",
-          "backup_before_install": "Rezervna kopija pre instaliranja ažuriranja"
+          "backup_before_install": "Rezervna kopija pre instaliranja ažuriranja",
+          "stale_days": "Zapušteno nakon"
         },
         "data_description": {
           "scan_interval": "Broj sati između dve automatske provere. 0 isključuje automatsku proveru: koristite dugme ili akciju.",
-          "backup_before_install": "Pre Ažuriraj sve (ili akcije bez backup) pravi se automatska rezervna kopija Home Assistant-a, sa podešavanjima iz Podešavanja > Sistem > Rezervne kopije; ako ne uspe, ništa se ne instalira."
+          "backup_before_install": "Pre Ažuriraj sve (ili akcije bez backup) pravi se automatska rezervna kopija Home Assistant-a, sa podešavanjima iz Podešavanja > Sistem > Rezervne kopije; ako ne uspe, ništa se ne instalira.",
+          "stale_days": "Dani bez commit-a nakon kojih se repozitorijum prikazuje kao zapušten u Stanju proširenja. 0: nikad."
         }
       },
       "backups": {
@@ -397,7 +401,8 @@
           "stale_hours": "Zastareo nakon",
           "include_unknown": "Uključi nepoznate entitete",
           "ignored_integrations": "Ignorisane integracije",
-          "ignored_entities": "Ignorisani entiteti"
+          "ignored_entities": "Ignorisani entiteti",
+          "recycle_days": "Korpa"
         },
         "data_description": {
           "scan_interval": "Minuti između dva skeniranja. Registar entiteta se skenira i nekoliko sekundi nakon svake izmene.",
@@ -405,7 +410,8 @@
           "stale_hours": "Broj sati tokom kojih entitet koji njegova integracija još obezbeđuje mora biti nedostupan (ili nepoznat) da bi bio prikazan. 0 prikazuje samo entitete koji se više ne obezbeđuju.",
           "include_unknown": "Prikaži i entitete koji su toliko dugo nepoznati. Dugmad, scene i događaji, nepoznati po prirodi, nikada se ne prikazuju.",
           "ignored_integrations": "Integracije čiji se entiteti nikada ne prikazuju. Unesite domen da biste dodali neku koja nije na listi.",
-          "ignored_entities": "Entiteti (ID entiteta) i uređaji (ID uređaja) koji se nikad ne prikazuju. Kartica ih ovde dodaje svojim dugmetom Ignoriši."
+          "ignored_entities": "Entiteti (ID entiteta) i uređaji (ID uređaja) koji se nikad ne prikazuju. Kartica ih ovde dodaje svojim dugmetom Ignoriši.",
+          "recycle_days": "Dani tokom kojih uklonjeni entiteti i uređaji ostaju u korpi čišćenja, za vraćanje sa podešavanjima. 0 isključuje korpu."
         }
       },
       "system": {
@@ -4204,7 +4210,65 @@
         "hs_ai_done": "Pronađeno {found}, {images} fotografija ({missing} nedostaje)",
         "hs_ai_empty": "Ništa nije pronađeno ({missing} provereno)",
         "hs_ai_quota": "Dostignuta AI kvota ({found} pronađeno)",
-        "hs_ai_cancelled": "Otkazano ({found} pronađeno)"
+        "hs_ai_cancelled": "Otkazano ({found} pronađeno)",
+        "rb_title": "Korpa",
+        "rb_hint": "Uklonjeno čišćenjem, čuva se {days} dana za vraćanje sa podešavanjima. Istorija i statistika se ne čuvaju.",
+        "rb_none": "Nedavno ništa nije uklonjeno.",
+        "rb_restore": "Vrati",
+        "rb_delete": "Trajno obriši",
+        "rb_empty": "Isprazni korpu",
+        "rb_empty_confirm": "Trajno obrisati {n} stavki iz korpe? Više se neće moći vratiti.",
+        "rb_device": "Uređaj · {n} entiteta",
+        "rb_removed": "uklonjeno {when}",
+        "rb_until": "čuva se do {date}",
+        "rb_restored": "Vraćeno: {n}",
+        "rb_fail_not_in_bin": "Više nije u korpi",
+        "rb_fail_already_registered": "Već ponovo registrovano",
+        "rb_fail_no_config_entry": "Njegova integracija više nije podešena",
+        "rb_fail_error": "Nije moglo biti vraćeno",
+        "ex_title": "Očekivana ažuriranja",
+        "ex_hint": "Entiteti koji moraju da se jave bar na svakih nekoliko minuta: onaj zaglavljen na poslednjoj vrednosti kasni čak i dok mu uređaj još odgovara.",
+        "ex_none": "Još nijedan entitet se ne prati: dodajte senzore koji moraju redovno da se javljaju.",
+        "ex_add": "Dodaj",
+        "ex_remove": "Prestani da pratiš",
+        "ex_late": "Zakasnela ažuriranja",
+        "ex_every": "svakih {n} min",
+        "ex_last": "javio se {when}",
+        "ex_never": "nikad se nije javio",
+        "ex_status_ok": "Na vreme",
+        "ex_status_late": "Kasni",
+        "ex_status_unavailable": "Nedostupno",
+        "ex_status_missing": "Nedostaje",
+        "ex_status_restored": "Vraćeno pri pokretanju",
+        "ex_status_powered_off": "Isključeno",
+        "ex_status_maintenance": "Održavanje",
+        "ex_f_entity_id": "Entitet",
+        "ex_f_minutes": "Javlja se bar na svakih",
+        "ex_unknown": "Izaberite entitet koji postoji.",
+        "sm_title": "Oluje stanja",
+        "sm_hint": "Entiteti koji su u poslednjih {m} minuta u proseku menjali stanje bar {n} puta u minutu. Ništa se ne isključuje automatski: pogledajte preporučenu konfiguraciju recorder-a ispod.",
+        "sm_none": "Nema oluje: svaki entitet se menja uobičajenim tempom.",
+        "sm_warming": "Brojanje: zasad {n} od {m} minuta.",
+        "sm_rate": "{n} / min",
+        "sm_since": "od {when}",
+        "eh_title": "Stanje proširenja",
+        "eh_hint": "Pročitano iz onoga što Marketplace i Supervisor već znaju, ništa se ne menja. Zapušteno: nema commit-a {n} dana.",
+        "eh_none": "Svako proširenje izgleda održavano.",
+        "eh_check": "Označi kao provereno",
+        "eh_uncheck": "Prikaži ponovo",
+        "eh_checked": "Provereno: {n}",
+        "eh_open": "Otvori",
+        "eh_addon": "Dodatak",
+        "eh_last_commit": "poslednji commit {when}",
+        "eh_f_archived": "Arhivirano",
+        "eh_f_removed": "Uklonjeno iz prodavnice",
+        "eh_f_security": "Uklonjeno zbog bezbednosti",
+        "eh_f_stale": "Zapušteno",
+        "eh_f_branch": "Instalirano iz grane",
+        "eh_f_needs_ha": "Zahteva noviji Home Assistant",
+        "eh_f_deprecated": "Zastarelo",
+        "eh_f_not_offered": "Više se ne nudi",
+        "eh_f_store_gone": "Repozitorijum prodavnice nestao"
       }
     },
     "battery_type": {

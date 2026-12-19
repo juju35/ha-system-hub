@@ -157,10 +157,12 @@
       "database": {
         "title": "Podatkovna baza",
         "data": {
-          "max_size": "Velikost za opozorilo"
+          "max_size": "Velikost za opozorilo",
+          "storm_rate": "Nevihta stanj od"
         },
         "data_description": {
-          "max_size": "Nad to velikostjo zavihek Stanje pokaže opozorilo (samo SQLite)."
+          "max_size": "Nad to velikostjo zavihek Stanje pokaže opozorilo (samo SQLite).",
+          "storm_rate": "Spremembe stanja na minuto, v povprečju 5 minut, od katerih se entiteta prikaže kot nevihta na zavihku Podatkovna zbirka. 0 izklopi zaznavanje."
         }
       },
       "security": {
@@ -259,11 +261,13 @@
         "title": "Posodobitve",
         "data": {
           "scan_interval": "Interval preverjanja",
-          "backup_before_install": "Varnostna kopija pred namestitvijo posodobitev"
+          "backup_before_install": "Varnostna kopija pred namestitvijo posodobitev",
+          "stale_days": "Zapuščeno po"
         },
         "data_description": {
           "scan_interval": "Število ur med dvema samodejnima preverjanjema. 0 izklopi samodejno preverjanje: uporabite gumb ali dejanje.",
-          "backup_before_install": "Pred Posodobi vse (ali dejanjem brez backup) se ustvari samodejna varnostna kopija Home Assistant z nastavitvami v Nastavitve > Sistem > Varnostne kopije; če ne uspe, se nič ne namesti."
+          "backup_before_install": "Pred Posodobi vse (ali dejanjem brez backup) se ustvari samodejna varnostna kopija Home Assistant z nastavitvami v Nastavitve > Sistem > Varnostne kopije; če ne uspe, se nič ne namesti.",
+          "stale_days": "Dnevi brez commita, po katerih se repozitorij prikaže kot zapuščen v Stanju razširitev. 0: nikoli."
         }
       },
       "backups": {
@@ -397,7 +401,8 @@
           "stale_hours": "Zastarela po",
           "include_unknown": "Vključi neznane entitete",
           "ignored_integrations": "Prezrte integracije",
-          "ignored_entities": "Prezrte entitete"
+          "ignored_entities": "Prezrte entitete",
+          "recycle_days": "Koš"
         },
         "data_description": {
           "scan_interval": "Minute med dvema pregledoma. Register entitet se pregleda tudi nekaj sekund po vsaki spremembi.",
@@ -405,7 +410,8 @@
           "stale_hours": "Ure, ko mora biti entiteta, ki jo njena integracija še zagotavlja, nedosegljiva (ali neznana), da je prikazana. 0 prikaže samo entitete, ki niso več zagotovljene.",
           "include_unknown": "Prikaži tudi entitete, ki so enako dolgo neznane. Gumbi, scene in dogodki, ki so po naravi neznani, niso nikoli prikazani.",
           "ignored_integrations": "Integracije, katerih entitete niso nikoli prikazane. Vnesite domeno, da dodate integracijo, ki je ni na seznamu.",
-          "ignored_entities": "Entitete (ID-ji entitet) in naprave (ID-ji naprav), ki niso nikoli prikazane. Kartica jih sem doda z gumbom Prezri."
+          "ignored_entities": "Entitete (ID-ji entitet) in naprave (ID-ji naprav), ki niso nikoli prikazane. Kartica jih sem doda z gumbom Prezri.",
+          "recycle_days": "Dnevi, ko odstranjene entitete in naprave ostanejo v košu Čiščenja za obnovitev z nastavitvami. 0 izklopi koš."
         }
       },
       "system": {
@@ -4204,7 +4210,65 @@
         "hs_ai_done": "Najdenih {found}, {images} fotografij ({missing} manjka)",
         "hs_ai_empty": "Nič ni najdeno ({missing} preverjenih)",
         "hs_ai_quota": "Dosežena kvota AI ({found} najdenih)",
-        "hs_ai_cancelled": "Preklicano ({found} najdenih)"
+        "hs_ai_cancelled": "Preklicano ({found} najdenih)",
+        "rb_title": "Koš",
+        "rb_hint": "Odstranjeno s Čiščenjem, shranjeno {days} dni za obnovitev z nastavitvami. Zgodovina in statistika se ne shranjujeta.",
+        "rb_none": "Nedavno ni bilo nič odstranjeno.",
+        "rb_restore": "Obnovi",
+        "rb_delete": "Trajno izbriši",
+        "rb_empty": "Izprazni koš",
+        "rb_empty_confirm": "Trajno izbrisati {n} elementov iz koša? Ne bo jih več mogoče obnoviti.",
+        "rb_device": "Naprava · {n} entitet",
+        "rb_removed": "odstranjeno {when}",
+        "rb_until": "shranjeno do {date}",
+        "rb_restored": "Obnovljeno: {n}",
+        "rb_fail_not_in_bin": "Ni več v košu",
+        "rb_fail_already_registered": "Že znova registrirano",
+        "rb_fail_no_config_entry": "Njegova integracija ni več nastavljena",
+        "rb_fail_error": "Ni bilo mogoče obnoviti",
+        "ex_title": "Pričakovane posodobitve",
+        "ex_hint": "Entitete, ki se morajo javiti vsaj vsakih nekaj minut: obtičala na zadnji vrednosti zamuja, tudi če njena naprava še odgovarja.",
+        "ex_none": "Nobena entiteta se še ne spremlja: dodajte senzorje, ki se morajo redno javljati.",
+        "ex_add": "Dodaj",
+        "ex_remove": "Ne spremljaj več",
+        "ex_late": "Zamujene posodobitve",
+        "ex_every": "vsakih {n} min",
+        "ex_last": "javljeno {when}",
+        "ex_never": "nikoli javljeno",
+        "ex_status_ok": "Pravočasno",
+        "ex_status_late": "Zamuja",
+        "ex_status_unavailable": "Ni na voljo",
+        "ex_status_missing": "Manjka",
+        "ex_status_restored": "Obnovljeno ob zagonu",
+        "ex_status_powered_off": "Izklopljeno",
+        "ex_status_maintenance": "Vzdrževanje",
+        "ex_f_entity_id": "Entiteta",
+        "ex_f_minutes": "Javi se vsaj vsakih",
+        "ex_unknown": "Izberite obstoječo entiteto.",
+        "sm_title": "Nevihte stanj",
+        "sm_hint": "Entitete, ki so v zadnjih {m} minutah v povprečju spremenile stanje vsaj {n}-krat na minuto. Nič se ne izključi samodejno: glejte priporočeno nastavitev recorderja spodaj.",
+        "sm_none": "Ni nevihte: vsaka entiteta se spreminja v običajnem tempu.",
+        "sm_warming": "Štetje: zaenkrat {n} od {m} minut.",
+        "sm_rate": "{n} / min",
+        "sm_since": "od {when}",
+        "eh_title": "Stanje razširitev",
+        "eh_hint": "Prebrano iz tega, kar Marketplace in Supervisor že vesta, nič se ne spremeni. Zapuščeno: brez commita {n} dni.",
+        "eh_none": "Vsaka razširitev je videti vzdrževana.",
+        "eh_check": "Označi kot preverjeno",
+        "eh_uncheck": "Znova prikaži",
+        "eh_checked": "Preverjeno: {n}",
+        "eh_open": "Odpri",
+        "eh_addon": "Dodatek",
+        "eh_last_commit": "zadnji commit {when}",
+        "eh_f_archived": "Arhivirano",
+        "eh_f_removed": "Odstranjeno iz trgovine",
+        "eh_f_security": "Odstranjeno zaradi varnosti",
+        "eh_f_stale": "Zapuščeno",
+        "eh_f_branch": "Nameščeno iz veje",
+        "eh_f_needs_ha": "Zahteva novejši Home Assistant",
+        "eh_f_deprecated": "Opuščeno",
+        "eh_f_not_offered": "Ni več na voljo",
+        "eh_f_store_gone": "Repozitorij trgovine je izginil"
       }
     },
     "battery_type": {

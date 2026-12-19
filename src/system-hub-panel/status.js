@@ -125,23 +125,28 @@ export var SH_STATUS_METHODS = {
       if (!market && !others.length) return null;
       var repos = market?.list || [];
       var count = repos.length + others.length;
+      // Extension health, once the Updates tab read it: an archived, removed or deprecated extension is worth a look
+      var severe = this._wtState?.health?.severe || 0;
       return [
-        market?.state === 'error' ? 'bad' : count ? 'warn' : 'good',
-        count ? n('st_available', count) : this._t('up_to_date'),
-        join([...others, ...repos.map((u) => `${u.title} ${u.latest}`)]),
+        market?.state === 'error' ? 'bad' : count || severe ? 'warn' : 'good',
+        count ? n('st_available', count) : severe ? `${this._t('eh_title')} · ${severe}` : this._t('up_to_date'),
+        join([...others, ...repos.map((u) => `${u.title} ${u.latest}`), count && severe ? `${this._t('eh_title')} · ${severe}` : '']),
       ];
     }
     if (tab === 'database') {
       var db = this._db?.data;
       if (!s.database || !db) return null;
       var dbTone = this._dbTone(db.size);
+      // State storms caught live: worth a look
+      var storms = s.database.storms?.total || 0;
       return [
-        dbTone === 'bad' ? 'warn' : dbTone || 'good',
+        dbTone === 'bad' || storms ? 'warn' : dbTone || 'good',
         typeof db.size === 'number' ? shBytes(db.size) : this._t('db_days', { n: db.keep_days }),
         join([
           dbTone === 'bad' ? this._t('db_over', { n: s.database.max_size }) : '',
           this._t('db_days', { n: db.keep_days }),
           this._t('db_n_states', { n: (db.total_day ?? 0).toLocaleString(this._hass?.language) }),
+          storms ? `${this._t('sm_title')} · ${storms}` : '',
           db.top?.[0] ? `${db.top[0].name} ×${db.top[0].count}` : '',
         ]),
       ];
@@ -195,10 +200,17 @@ export var SH_STATUS_METHODS = {
       if (!sl) return null;
       var quiet = (sl.devices || []).filter((d) => d.silent);
       var weak = (sl.devices || []).filter((d) => !d.silent && d.signal?.weak);
+      // Expected updates late: as a silent device, worth a look
+      var late = sl.expected?.late || 0;
       return [
-        quiet.length ? 'warn' : weak.length ? 'info' : 'good',
-        quiet.length ? n('sl_n_silent', quiet.length) : weak.length ? n('sl_n_weak', weak.length) : this._t('sl_all_heard'),
-        join([...quiet.map((d) => d.name), weak.length && quiet.length ? n('sl_n_weak', weak.length) : '', quiet.length ? '' : this._t('sl_followed', { n: sl.tracked ?? 0 })]),
+        quiet.length || late ? 'warn' : weak.length ? 'info' : 'good',
+        quiet.length ? n('sl_n_silent', quiet.length) : late ? `${this._t('ex_late')} · ${late}` : weak.length ? n('sl_n_weak', weak.length) : this._t('sl_all_heard'),
+        join([
+          ...quiet.map((d) => d.name),
+          quiet.length && late ? `${this._t('ex_late')} · ${late}` : '',
+          weak.length && (quiet.length || late) ? n('sl_n_weak', weak.length) : '',
+          quiet.length ? '' : this._t('sl_followed', { n: sl.tracked ?? 0 }),
+        ]),
       ];
     }
     if (tab === 'backups') {

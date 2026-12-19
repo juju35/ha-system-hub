@@ -157,10 +157,12 @@
       "database": {
         "title": "Adatbázis",
         "data": {
-          "max_size": "Figyelmeztetési méret"
+          "max_size": "Figyelmeztetési méret",
+          "storm_rate": "Állapotvihar ettől"
         },
         "data_description": {
-          "max_size": "E méret felett az Állapot lap figyelmeztetést mutat (csak SQLite)."
+          "max_size": "E méret felett az Állapot lap figyelmeztetést mutat (csak SQLite).",
+          "storm_rate": "Percenkénti állapotváltozás 5 perc átlagában, amelytől egy entitás viharként jelenik meg az Adatbázis lapon. 0 kikapcsolja az észlelést."
         }
       },
       "security": {
@@ -259,11 +261,13 @@
         "title": "Frissítések",
         "data": {
           "scan_interval": "Ellenőrzési időköz",
-          "backup_before_install": "Biztonsági mentés a frissítések telepítése előtt"
+          "backup_before_install": "Biztonsági mentés a frissítések telepítése előtt",
+          "stale_days": "Elhagyott ennyi után"
         },
         "data_description": {
           "scan_interval": "Két automatikus ellenőrzés között eltelt órák száma. A 0 kikapcsolja az automatikus ellenőrzést: használja a gombot vagy a műveletet.",
-          "backup_before_install": "Az Összes frissítése (vagy a backup nélküli művelet) előtt elkészül a Home Assistant automatikus biztonsági mentése a Beállítások > Rendszer > Biztonsági mentések beállításaival; ha nem sikerül, semmi sem települ."
+          "backup_before_install": "Az Összes frissítése (vagy a backup nélküli művelet) előtt elkészül a Home Assistant automatikus biztonsági mentése a Beállítások > Rendszer > Biztonsági mentések beállításaival; ha nem sikerül, semmi sem települ.",
+          "stale_days": "Commit nélküli napok, amelyek után egy tároló elhagyottként jelenik meg a Bővítmények állapotában. 0: soha."
         }
       },
       "backups": {
@@ -397,7 +401,8 @@
           "stale_hours": "Elavult ennyi idő után",
           "include_unknown": "Ismeretlen entitások is",
           "ignored_integrations": "Figyelmen kívül hagyott integrációk",
-          "ignored_entities": "Figyelmen kívül hagyott entitások"
+          "ignored_entities": "Figyelmen kívül hagyott entitások",
+          "recycle_days": "Lomtár"
         },
         "data_description": {
           "scan_interval": "Két vizsgálat között eltelt percek. Az entitásnyilvántartás minden változás után néhány másodperccel is vizsgálatra kerül.",
@@ -405,7 +410,8 @@
           "stale_hours": "Ennyi órán át kell nem elérhetőnek (vagy ismeretlennek) lennie egy integrációja által még biztosított entitásnak ahhoz, hogy listázva legyen. 0 esetén csak a már nem biztosított entitások jelennek meg.",
           "include_unknown": "Az ugyanennyi ideje ismeretlen entitások listázása is. A gombok, jelenetek és események, amelyek természetüknél fogva ismeretlenek, soha nem jelennek meg.",
           "ignored_integrations": "Integrációk, amelyek entitásai soha nem jelennek meg. Írjon be egy domaint, hogy hozzáadjon egy olyat, amely nincs a listában.",
-          "ignored_entities": "Soha nem listázott entitások (entitásazonosítók) és eszközök (eszközazonosítók). A kártya Mellőzés gombjával ide veszi fel őket."
+          "ignored_entities": "Soha nem listázott entitások (entitásazonosítók) és eszközök (eszközazonosítók). A kártya Mellőzés gombjával ide veszi fel őket.",
+          "recycle_days": "Ennyi napig maradnak az eltávolított entitások és eszközök a Takarítás lomtárában, hogy beállításaikkal együtt visszaállíthatók legyenek. 0 kikapcsolja a lomtárat."
         }
       },
       "system": {
@@ -4204,7 +4210,65 @@
         "hs_ai_done": "{found} találat, {images} fotó ({missing} hiányzik)",
         "hs_ai_empty": "Nincs találat ({missing} ellenőrizve)",
         "hs_ai_quota": "AI kvóta elérve ({found} találat)",
-        "hs_ai_cancelled": "Megszakítva ({found} találat)"
+        "hs_ai_cancelled": "Megszakítva ({found} találat)",
+        "rb_title": "Lomtár",
+        "rb_hint": "A Takarítás eltávolította őket, {days} napig megőrzi a beállításaikkal együtt a visszaállításhoz. Az előzmények és a statisztikák nem maradnak meg.",
+        "rb_none": "Mostanában semmi sem lett eltávolítva.",
+        "rb_restore": "Visszaállítás",
+        "rb_delete": "Végleges törlés",
+        "rb_empty": "Lomtár ürítése",
+        "rb_empty_confirm": "Véglegesen törli a lomtár {n} elemét? Többé nem állíthatók vissza.",
+        "rb_device": "Eszköz · {n} entitás",
+        "rb_removed": "eltávolítva: {when}",
+        "rb_until": "megőrizve eddig: {date}",
+        "rb_restored": "Visszaállítva: {n}",
+        "rb_fail_not_in_bin": "Már nincs a lomtárban",
+        "rb_fail_already_registered": "Már újra regisztrálva",
+        "rb_fail_no_config_entry": "Az integrációja már nincs beállítva",
+        "rb_fail_error": "Nem sikerült visszaállítani",
+        "ex_title": "Várt frissítések",
+        "ex_hint": "Entitások, amelyeknek legalább néhány percenként jelentkezniük kell: az utolsó értékén beragadt késik, még ha az eszköze válaszol is.",
+        "ex_none": "Még nincs követett entitás: adja hozzá a rendszeresen jelentkező érzékelőket.",
+        "ex_add": "Hozzáadás",
+        "ex_remove": "Követés leállítása",
+        "ex_late": "Késő frissítések",
+        "ex_every": "{n} percenként",
+        "ex_last": "jelentkezett: {when}",
+        "ex_never": "soha nem jelentkezett",
+        "ex_status_ok": "Időben",
+        "ex_status_late": "Késik",
+        "ex_status_unavailable": "Nem elérhető",
+        "ex_status_missing": "Hiányzik",
+        "ex_status_restored": "Induláskor visszaállítva",
+        "ex_status_powered_off": "Kikapcsolva",
+        "ex_status_maintenance": "Karbantartás",
+        "ex_f_entity_id": "Entitás",
+        "ex_f_minutes": "Legalább ennyi időnként jelentkezik",
+        "ex_unknown": "Válasszon létező entitást.",
+        "sm_title": "Állapotviharok",
+        "sm_hint": "Entitások, amelyek az elmúlt {m} percben átlagosan legalább percenként {n} alkalommal változtattak állapotot. Semmi sincs automatikusan kizárva: lásd lent a javasolt recorder-beállítást.",
+        "sm_none": "Nincs vihar: minden entitás a szokásos ütemben változik.",
+        "sm_warming": "Számlálás: eddig {n} / {m} perc.",
+        "sm_rate": "{n} / perc",
+        "sm_since": "{when} óta",
+        "eh_title": "Bővítmények állapota",
+        "eh_hint": "Abból olvasva, amit a Marketplace és a Supervisor már tud, semmi sem változik. Elhagyott: {n} napja nincs commit.",
+        "eh_none": "Minden bővítmény karbantartottnak tűnik.",
+        "eh_check": "Megjelölés ellenőrzöttként",
+        "eh_uncheck": "Újra megjelenítés",
+        "eh_checked": "Ellenőrizve: {n}",
+        "eh_open": "Megnyitás",
+        "eh_addon": "Kiegészítő",
+        "eh_last_commit": "utolsó commit: {when}",
+        "eh_f_archived": "Archivált",
+        "eh_f_removed": "Eltávolítva az áruházból",
+        "eh_f_security": "Biztonsági okból eltávolítva",
+        "eh_f_stale": "Elhagyott",
+        "eh_f_branch": "Ágból telepítve",
+        "eh_f_needs_ha": "Újabb Home Assistant szükséges",
+        "eh_f_deprecated": "Elavult",
+        "eh_f_not_offered": "Már nem érhető el",
+        "eh_f_store_gone": "Az áruház tárolója eltűnt"
       }
     },
     "battery_type": {

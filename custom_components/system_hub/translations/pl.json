@@ -157,10 +157,12 @@
       "database": {
         "title": "Baza danych",
         "data": {
-          "max_size": "Rozmiar wywołujący ostrzeżenie"
+          "max_size": "Rozmiar wywołujący ostrzeżenie",
+          "storm_rate": "Burza stanów od"
         },
         "data_description": {
-          "max_size": "Powyżej tego rozmiaru karta Status pokazuje ostrzeżenie (tylko SQLite)."
+          "max_size": "Powyżej tego rozmiaru karta Status pokazuje ostrzeżenie (tylko SQLite).",
+          "storm_rate": "Zmiany stanu na minutę, średnio z 5 minut, od których encja pojawia się jako burza na karcie Baza danych. 0 wyłącza wykrywanie."
         }
       },
       "security": {
@@ -259,11 +261,13 @@
         "title": "Aktualizacje",
         "data": {
           "scan_interval": "Częstotliwość sprawdzania",
-          "backup_before_install": "Kopia zapasowa przed instalacją aktualizacji"
+          "backup_before_install": "Kopia zapasowa przed instalacją aktualizacji",
+          "stale_days": "Porzucone po"
         },
         "data_description": {
           "scan_interval": "Liczba godzin między dwoma automatycznymi sprawdzeniami. 0 wyłącza automatyczne sprawdzanie: użyj przycisku lub akcji.",
-          "backup_before_install": "Przed Aktualizuj wszystko (lub akcją bez backup) utwórz automatyczną kopię zapasową Home Assistant, z jej ustawieniami w Ustawienia > System > Kopie zapasowe; jeśli się nie powiedzie, nic nie zostanie zainstalowane."
+          "backup_before_install": "Przed Aktualizuj wszystko (lub akcją bez backup) utwórz automatyczną kopię zapasową Home Assistant, z jej ustawieniami w Ustawienia > System > Kopie zapasowe; jeśli się nie powiedzie, nic nie zostanie zainstalowane.",
+          "stale_days": "Dni bez commitu, po których repozytorium pojawia się jako porzucone w Kondycji rozszerzeń. 0: nigdy."
         }
       },
       "backups": {
@@ -397,7 +401,8 @@
           "stale_hours": "Nieaktualna po",
           "include_unknown": "Uwzględniaj nieznane encje",
           "ignored_integrations": "Ignorowane integracje",
-          "ignored_entities": "Ignorowane encje"
+          "ignored_entities": "Ignorowane encje",
+          "recycle_days": "Kosz"
         },
         "data_description": {
           "scan_interval": "Minuty między dwoma skanowaniami. Rejestr encji jest też skanowany kilka sekund po każdej zmianie.",
@@ -405,7 +410,8 @@
           "stale_hours": "Liczba godzin, przez które encja nadal dostarczana przez swoją integrację musi być niedostępna (lub nieznana), aby została wyświetlona. 0 wyświetla tylko encje, które nie są już dostarczane.",
           "include_unknown": "Wyświetlaj też encje nieznane przez ten sam czas. Przyciski, sceny i zdarzenia, z natury nieznane, nigdy nie są wyświetlane.",
           "ignored_integrations": "Integracje, których encje nigdy nie są wyświetlane. Wpisz domenę, aby dodać integrację, której nie ma na liście.",
-          "ignored_entities": "Encje (ID encji) i urządzenia (ID urządzeń), które nigdy nie są wyświetlane. Karta dodaje je tutaj przyciskiem Ignoruj."
+          "ignored_entities": "Encje (ID encji) i urządzenia (ID urządzeń), które nigdy nie są wyświetlane. Karta dodaje je tutaj przyciskiem Ignoruj.",
+          "recycle_days": "Dni, przez które usunięte encje i urządzenia pozostają w koszu Porządków, by przywrócić je z ustawieniami. 0 wyłącza kosz."
         }
       },
       "system": {
@@ -4204,7 +4210,65 @@
         "hs_ai_done": "Znaleziono {found}, {images} zdjęć ({missing} brakuje)",
         "hs_ai_empty": "Nic nie znaleziono ({missing} sprawdzono)",
         "hs_ai_quota": "Osiągnięto limit AI ({found} znaleziono)",
-        "hs_ai_cancelled": "Anulowano ({found} znaleziono)"
+        "hs_ai_cancelled": "Anulowano ({found} znaleziono)",
+        "rb_title": "Kosz",
+        "rb_hint": "Usunięte przez Porządki, przechowywane {days} dni, aby przywrócić je z ustawieniami. Historia i statystyki nie są przechowywane.",
+        "rb_none": "Ostatnio nic nie usunięto.",
+        "rb_restore": "Przywróć",
+        "rb_delete": "Usuń na stałe",
+        "rb_empty": "Opróżnij kosz",
+        "rb_empty_confirm": "Usunąć na stałe {n} elementów z kosza? Nie będzie można ich przywrócić.",
+        "rb_device": "Urządzenie · {n} encji",
+        "rb_removed": "usunięto {when}",
+        "rb_until": "przechowywane do {date}",
+        "rb_restored": "Przywrócono: {n}",
+        "rb_fail_not_in_bin": "Nie ma już w koszu",
+        "rb_fail_already_registered": "Już ponownie zarejestrowane",
+        "rb_fail_no_config_entry": "Jego integracja nie jest już skonfigurowana",
+        "rb_fail_error": "Nie udało się przywrócić",
+        "ex_title": "Oczekiwane aktualizacje",
+        "ex_hint": "Encje, które muszą się zgłaszać co najmniej co kilka minut: zawieszona na ostatniej wartości jest spóźniona, nawet gdy jej urządzenie nadal odpowiada.",
+        "ex_none": "Brak śledzonych encji: dodaj czujniki, które muszą się regularnie zgłaszać.",
+        "ex_add": "Dodaj",
+        "ex_remove": "Przestań śledzić",
+        "ex_late": "Spóźnione aktualizacje",
+        "ex_every": "co {n} min",
+        "ex_last": "zgłoszono {when}",
+        "ex_never": "nigdy nie zgłoszono",
+        "ex_status_ok": "Na czas",
+        "ex_status_late": "Spóźnione",
+        "ex_status_unavailable": "Niedostępne",
+        "ex_status_missing": "Brak",
+        "ex_status_restored": "Przywrócone przy starcie",
+        "ex_status_powered_off": "Wyłączone",
+        "ex_status_maintenance": "Konserwacja",
+        "ex_f_entity_id": "Encja",
+        "ex_f_minutes": "Zgłasza się co najmniej co",
+        "ex_unknown": "Wybierz istniejącą encję.",
+        "sm_title": "Burze stanów",
+        "sm_hint": "Encje, które w ostatnich {m} minutach zmieniały stan średnio co najmniej {n} razy na minutę. Nic nie jest wykluczane automatycznie: zobacz zalecaną konfigurację recordera poniżej.",
+        "sm_none": "Brak burz: każda encja zmienia się w zwykłym tempie.",
+        "sm_warming": "Liczenie: na razie {n} z {m} minut.",
+        "sm_rate": "{n} / min",
+        "sm_since": "od {when}",
+        "eh_title": "Kondycja rozszerzeń",
+        "eh_hint": "Odczytane z tego, co Marketplace i Supervisor już wiedzą, nic nie jest zmieniane. Porzucone: brak commitu od {n} dni.",
+        "eh_none": "Każde rozszerzenie wygląda na utrzymywane.",
+        "eh_check": "Oznacz jako sprawdzone",
+        "eh_uncheck": "Pokaż ponownie",
+        "eh_checked": "Sprawdzone: {n}",
+        "eh_open": "Otwórz",
+        "eh_addon": "Dodatek",
+        "eh_last_commit": "ostatni commit {when}",
+        "eh_f_archived": "Zarchiwizowane",
+        "eh_f_removed": "Usunięte ze sklepu",
+        "eh_f_security": "Usunięte ze względów bezpieczeństwa",
+        "eh_f_stale": "Porzucone",
+        "eh_f_branch": "Zainstalowane z gałęzi",
+        "eh_f_needs_ha": "Wymaga nowszego Home Assistant",
+        "eh_f_deprecated": "Przestarzałe",
+        "eh_f_not_offered": "Nie jest już oferowane",
+        "eh_f_store_gone": "Repozytorium sklepu zniknęło"
       }
     },
     "battery_type": {

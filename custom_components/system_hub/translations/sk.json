@@ -157,10 +157,12 @@
       "database": {
         "title": "Databáza",
         "data": {
-          "max_size": "Veľkosť pre upozornenie"
+          "max_size": "Veľkosť pre upozornenie",
+          "storm_rate": "Búrka stavov od"
         },
         "data_description": {
-          "max_size": "Nad touto veľkosťou karta Stav zobrazí upozornenie (len SQLite)."
+          "max_size": "Nad touto veľkosťou karta Stav zobrazí upozornenie (len SQLite).",
+          "storm_rate": "Zmeny stavu za minútu v priemere za 5 minút, od ktorých sa entita zobrazí ako búrka na karte Databáza. 0 vypne zisťovanie."
         }
       },
       "security": {
@@ -259,11 +261,13 @@
         "title": "Aktualizácie",
         "data": {
           "scan_interval": "Interval kontroly",
-          "backup_before_install": "Zálohovať pred inštaláciou aktualizácií"
+          "backup_before_install": "Zálohovať pred inštaláciou aktualizácií",
+          "stale_days": "Opustené po"
         },
         "data_description": {
           "scan_interval": "Počet hodín medzi dvoma automatickými kontrolami. 0 vypne automatickú kontrolu: použite tlačidlo alebo akciu.",
-          "backup_before_install": "Pred Aktualizovať všetko (alebo akciou bez backup) sa vytvorí automatická záloha Home Assistant s nastaveniami z Nastavenia > Systém > Zálohy; ak zlyhá, nič sa nenainštaluje."
+          "backup_before_install": "Pred Aktualizovať všetko (alebo akciou bez backup) sa vytvorí automatická záloha Home Assistant s nastaveniami z Nastavenia > Systém > Zálohy; ak zlyhá, nič sa nenainštaluje.",
+          "stale_days": "Dni bez commitu, po ktorých sa repozitár zobrazí ako opustený v Stave rozšírení. 0: nikdy."
         }
       },
       "backups": {
@@ -397,7 +401,8 @@
           "stale_hours": "Zastaraná po",
           "include_unknown": "Zahrnúť neznáme entity",
           "ignored_integrations": "Ignorované integrácie",
-          "ignored_entities": "Ignorované entity"
+          "ignored_entities": "Ignorované entity",
+          "recycle_days": "Kôš"
         },
         "data_description": {
           "scan_interval": "Minúty medzi dvoma skenovaniami. Register entít sa skenuje aj niekoľko sekúnd po každej zmene.",
@@ -405,7 +410,8 @@
           "stale_hours": "Počet hodín, počas ktorých musí byť entita stále poskytovaná svojou integráciou nedostupná (alebo neznáma), aby bola zobrazená. 0 zobrazí len entity, ktoré sa už neposkytujú.",
           "include_unknown": "Zobraziť aj entity, ktoré sú rovnako dlho neznáme. Tlačidlá, scény a udalosti, ktoré sú zo svojej podstaty neznáme, sa nikdy nezobrazujú.",
           "ignored_integrations": "Integrácie, ktorých entity sa nikdy nezobrazujú. Zadajte doménu a pridajte integráciu, ktorá nie je v zozname.",
-          "ignored_entities": "Entity (ID entít) a zariadenia (ID zariadení), ktoré sa nikdy nezobrazujú. Karta ich sem pridáva tlačidlom Ignorovať."
+          "ignored_entities": "Entity (ID entít) a zariadenia (ID zariadení), ktoré sa nikdy nezobrazujú. Karta ich sem pridáva tlačidlom Ignorovať.",
+          "recycle_days": "Počet dní, počas ktorých odstránené entity a zariadenia zostávajú v koši Čistenia na obnovenie s nastaveniami. 0 kôš vypne."
         }
       },
       "system": {
@@ -4204,7 +4210,65 @@
         "hs_ai_done": "Nájdených {found}, {images} fotiek ({missing} chýba)",
         "hs_ai_empty": "Nič nenájdené ({missing} skontrolovaných)",
         "hs_ai_quota": "Kvóta AI dosiahnutá ({found} nájdených)",
-        "hs_ai_cancelled": "Zrušené ({found} nájdených)"
+        "hs_ai_cancelled": "Zrušené ({found} nájdených)",
+        "rb_title": "Kôš",
+        "rb_hint": "Odstránené Čistením, uchované {days} dní na obnovenie s nastaveniami. História ani štatistiky sa neuchovávajú.",
+        "rb_none": "Nedávno sa nič neodstránilo.",
+        "rb_restore": "Obnoviť",
+        "rb_delete": "Odstrániť natrvalo",
+        "rb_empty": "Vyprázdniť kôš",
+        "rb_empty_confirm": "Natrvalo odstrániť {n} položiek z koša? Už ich nebude možné obnoviť.",
+        "rb_device": "Zariadenie · {n} entít",
+        "rb_removed": "odstránené {when}",
+        "rb_until": "uchované do {date}",
+        "rb_restored": "Obnovené: {n}",
+        "rb_fail_not_in_bin": "Už nie je v koši",
+        "rb_fail_already_registered": "Už znova zaregistrované",
+        "rb_fail_no_config_entry": "Jeho integrácia už nie je nastavená",
+        "rb_fail_error": "Nepodarilo sa obnoviť",
+        "ex_title": "Očakávané aktualizácie",
+        "ex_hint": "Entity, ktoré sa musia hlásiť aspoň každých pár minút: zaseknutá na poslednej hodnote mešká, aj keď jej zariadenie stále odpovedá.",
+        "ex_none": "Zatiaľ sa nesleduje žiadna entita: pridajte senzory, ktoré sa musia pravidelne hlásiť.",
+        "ex_add": "Pridať",
+        "ex_remove": "Prestať sledovať",
+        "ex_late": "Oneskorené aktualizácie",
+        "ex_every": "každých {n} min",
+        "ex_last": "hlásené {when}",
+        "ex_never": "nikdy nehlásené",
+        "ex_status_ok": "Načas",
+        "ex_status_late": "Mešká",
+        "ex_status_unavailable": "Nedostupné",
+        "ex_status_missing": "Chýba",
+        "ex_status_restored": "Obnovené pri štarte",
+        "ex_status_powered_off": "Vypnuté",
+        "ex_status_maintenance": "Údržba",
+        "ex_f_entity_id": "Entita",
+        "ex_f_minutes": "Hlási sa aspoň každých",
+        "ex_unknown": "Vyberte existujúcu entitu.",
+        "sm_title": "Búrky stavov",
+        "sm_hint": "Entity, ktoré za posledných {m} minút menili stav v priemere aspoň {n}-krát za minútu. Nič sa nevylučuje automaticky: pozrite odporúčanú konfiguráciu recordera nižšie.",
+        "sm_none": "Žiadna búrka: každá entita sa mení zvyčajným tempom.",
+        "sm_warming": "Počítanie: zatiaľ {n} z {m} minút.",
+        "sm_rate": "{n} / min",
+        "sm_since": "od {when}",
+        "eh_title": "Stav rozšírení",
+        "eh_hint": "Prečítané z toho, čo Marketplace a Supervisor už vedia, nič sa nemení. Opustené: žiadny commit {n} dní.",
+        "eh_none": "Každé rozšírenie vyzerá udržiavané.",
+        "eh_check": "Označiť ako skontrolované",
+        "eh_uncheck": "Zobraziť znova",
+        "eh_checked": "Skontrolované: {n}",
+        "eh_open": "Otvoriť",
+        "eh_addon": "Doplnok",
+        "eh_last_commit": "posledný commit {when}",
+        "eh_f_archived": "Archivované",
+        "eh_f_removed": "Odstránené z obchodu",
+        "eh_f_security": "Odstránené z bezpečnostných dôvodov",
+        "eh_f_stale": "Opustené",
+        "eh_f_branch": "Nainštalované z vetvy",
+        "eh_f_needs_ha": "Vyžaduje novší Home Assistant",
+        "eh_f_deprecated": "Zastarané",
+        "eh_f_not_offered": "Už sa neponúka",
+        "eh_f_store_gone": "Repozitár obchodu zmizol"
       }
     },
     "battery_type": {

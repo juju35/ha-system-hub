@@ -37,6 +37,7 @@ from .const import (
 )
 from .issues import sync_checks, sync_resources
 from .leftovers import CACHE_KEY as LEFTOVER_CACHE
+from .recycle import CONF_RECYCLE_DAYS, DEFAULT_RECYCLE_DAYS, RecycleBin
 from .scanner import OrphanScanner
 
 _LOGGER = logging.getLogger(__name__)
@@ -44,6 +45,8 @@ _LOGGER = logging.getLogger(__name__)
 
 # How often the Cleanup findings are read again to follow them (new, back, cleared)
 FOLLOW_EVERY = timedelta(hours=1)
+# How often the recycle bin drops the items past their date
+EXPIRE_EVERY = timedelta(hours=1)
 
 
 async def async_setup_orphans(hass: HomeAssistant, entry: ConfigEntry, options: dict[str, Any]) -> OrphanScanner:
@@ -60,6 +63,15 @@ async def async_setup_orphans(hass: HomeAssistant, entry: ConfigEntry, options: 
         options.get(CONF_IGNORED_ENTITIES, []),
         tracker,
     )
+    recycle = RecycleBin(hass, int(options.get(CONF_RECYCLE_DAYS, DEFAULT_RECYCLE_DAYS)))
+    await recycle.async_load()
+    scanner.bin = recycle
+
+    @callback
+    def _expire(_now: datetime) -> None:
+        recycle.async_expire()
+
+    entry.async_on_unload(async_track_time_interval(hass, _expire, EXPIRE_EVERY))
     # Set up with Home Assistant already running (added, options changed): no grace period.
     if hass.state is CoreState.running:
         scanner.started_at = dt_util.utcnow() - grace

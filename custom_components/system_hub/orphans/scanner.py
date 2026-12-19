@@ -141,6 +141,8 @@ class OrphanScanner:
         self._dashboard_key: tuple[frozenset[str], int | None] | None = None
         self._dashboard_refs: dict[str, list[dict[str, Any]]] = {}
         self._listeners: list[Callable[[], None]] = []
+        # Cleanup's recycle bin: what a removal takes out is copied there first (set by async_setup_orphans)
+        self.bin: Any = None
 
     @callback
     def async_add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
@@ -380,9 +382,10 @@ class OrphanScanner:
             if not self._device_orphaned(device):
                 skipped.append(device_id)
                 continue
-            dropped.extend(
-                e.entity_id for e in er.async_entries_for_device(entities, device_id, include_disabled_entities=True)
-            )
+            on_device = er.async_entries_for_device(entities, device_id, include_disabled_entities=True)
+            dropped.extend(e.entity_id for e in on_device)
+            if self.bin is not None:
+                self.bin.async_keep_device(device, on_device)
             registry.async_remove_device(device_id)
             removed.append(device_id)
         # The registry event can detach entities owned by another entry instead of deleting them.
@@ -433,6 +436,8 @@ class OrphanScanner:
             if reason is None or reason in DIAGNOSTIC_REASONS:
                 skipped.append(entity_id)
                 continue
+            if self.bin is not None:
+                self.bin.async_keep_entities([entry])
             # Home Assistant drops the restored placeholder state with the registry entry.
             registry.async_remove(entity_id)
             removed.append(entity_id)

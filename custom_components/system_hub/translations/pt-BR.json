@@ -157,10 +157,12 @@
       "database": {
         "title": "Banco de dados",
         "data": {
-          "max_size": "Tamanho que gera um aviso"
+          "max_size": "Tamanho que gera um aviso",
+          "storm_rate": "Tempestade de estados a partir de"
         },
         "data_description": {
-          "max_size": "Acima deste tamanho a aba Status mostra um aviso (só SQLite)."
+          "max_size": "Acima deste tamanho a aba Status mostra um aviso (só SQLite).",
+          "storm_rate": "Mudanças de estado por minuto, em média em 5 minutos, a partir das quais uma entidade aparece como tempestade no aba Base de dados. 0 desativa a detecção."
         }
       },
       "security": {
@@ -259,11 +261,13 @@
         "title": "Atualizações",
         "data": {
           "scan_interval": "Intervalo de verificação",
-          "backup_before_install": "Fazer cópia de segurança antes de instalar atualizações"
+          "backup_before_install": "Fazer cópia de segurança antes de instalar atualizações",
+          "stale_days": "Abandonado após"
         },
         "data_description": {
           "scan_interval": "Horas entre duas verificações automáticas. 0 desativa a verificação automática: utilize o botão ou a ação.",
-          "backup_before_install": "Antes de Atualizar tudo (ou da ação sem backup), criar a cópia de segurança automática do Home Assistant, com as definições em Definições > Sistema > Cópias de segurança; se falhar, nada é instalado."
+          "backup_before_install": "Antes de Atualizar tudo (ou da ação sem backup), criar a cópia de segurança automática do Home Assistant, com as definições em Definições > Sistema > Cópias de segurança; se falhar, nada é instalado.",
+          "stale_days": "Dias sem commit após os quais um repositório aparece como abandonado em Saúde das extensões. 0: nunca."
         }
       },
       "backups": {
@@ -397,7 +401,8 @@
           "stale_hours": "Obsoleta após",
           "include_unknown": "Incluir entidades desconhecidas",
           "ignored_integrations": "Integrações ignoradas",
-          "ignored_entities": "Entidades ignoradas"
+          "ignored_entities": "Entidades ignoradas",
+          "recycle_days": "Lixeira"
         },
         "data_description": {
           "scan_interval": "Minutos entre duas análises. O registo de entidades também é analisado alguns segundos depois de cada alteração.",
@@ -405,7 +410,8 @@
           "stale_hours": "Horas durante as quais uma entidade ainda fornecida pela sua integração tem de ter estado indisponível (ou desconhecida) para ser listada. 0 lista apenas as entidades que já não são fornecidas.",
           "include_unknown": "Listar também as entidades desconhecidas durante esse tempo. Botões, cenas e eventos, desconhecidos por natureza, nunca são listados.",
           "ignored_integrations": "Integrações cujas entidades nunca são listadas. Escreva um domínio para adicionar uma que não esteja na lista.",
-          "ignored_entities": "Entidades (ID de entidade) e dispositivos (ID de dispositivo) nunca listados. O cartão os adiciona aqui com o botão Ignorar."
+          "ignored_entities": "Entidades (ID de entidade) e dispositivos (ID de dispositivo) nunca listados. O cartão os adiciona aqui com o botão Ignorar.",
+          "recycle_days": "Dias em que as entidades e dispositivos removidos ficam na lixeira da Limpeza, para os restaurar com as suas configurações. 0 desativa a lixeira."
         }
       },
       "system": {
@@ -4204,7 +4210,65 @@
         "hs_ai_done": "{found} encontrados, {images} fotos ({missing} faltando)",
         "hs_ai_empty": "Nada encontrado ({missing} verificados)",
         "hs_ai_quota": "Cota de IA atingida ({found} encontrados)",
-        "hs_ai_cancelled": "Cancelado ({found} encontrados)"
+        "hs_ai_cancelled": "Cancelado ({found} encontrados)",
+        "rb_title": "Lixeira",
+        "rb_hint": "Removidos pela Limpeza, guardados {days} dias para os restaurar com as suas configurações. Nem o histórico nem as estatísticas são guardados.",
+        "rb_none": "Nada removido recentemente.",
+        "rb_restore": "Restaurar",
+        "rb_delete": "Eliminar definitivamente",
+        "rb_empty": "Esvaziar a lixeira",
+        "rb_empty_confirm": "Eliminar definitivamente os {n} itens da lixeira? Não poderão mais ser restaurados.",
+        "rb_device": "Dispositivo · {n} entidades",
+        "rb_removed": "removido {when}",
+        "rb_until": "guardado até {date}",
+        "rb_restored": "Restaurados: {n}",
+        "rb_fail_not_in_bin": "Não está mais na lixeira",
+        "rb_fail_already_registered": "Já registrado novamente",
+        "rb_fail_no_config_entry": "A sua integração não está mais configurada",
+        "rb_fail_error": "Não foi possível restaurar",
+        "ex_title": "Atualizações esperadas",
+        "ex_hint": "Entidades que devem reportar pelo menos a cada poucos minutos: uma presa no último valor está atrasada mesmo que o dispositivo ainda responda.",
+        "ex_none": "Ainda nenhuma entidade seguida: adicione os sensores que devem reportar regularmente.",
+        "ex_add": "Adicionar",
+        "ex_remove": "Deixar de seguir",
+        "ex_late": "Atualizações atrasadas",
+        "ex_every": "a cada {n} min",
+        "ex_last": "reportado {when}",
+        "ex_never": "nunca reportado",
+        "ex_status_ok": "A tempo",
+        "ex_status_late": "Atrasado",
+        "ex_status_unavailable": "Indisponível",
+        "ex_status_missing": "Em falta",
+        "ex_status_restored": "Restaurado no arranque",
+        "ex_status_powered_off": "Desligado",
+        "ex_status_maintenance": "Manutenção",
+        "ex_f_entity_id": "Entidade",
+        "ex_f_minutes": "Reporta pelo menos a cada",
+        "ex_unknown": "Escolha uma entidade que exista.",
+        "sm_title": "Tempestades de estados",
+        "sm_hint": "Entidades que mudaram de estado pelo menos {n} vezes por minuto em média nos últimos {m} minutos. Nada é excluído automaticamente: veja a configuração do recorder aconselhada abaixo.",
+        "sm_none": "Nenhuma tempestade: cada entidade muda ao seu ritmo habitual.",
+        "sm_warming": "Contando: {n} de {m} minutos até agora.",
+        "sm_rate": "{n} / min",
+        "sm_since": "desde {when}",
+        "eh_title": "Saúde das extensões",
+        "eh_hint": "Lido a partir do que o Marketplace e o Supervisor já sabem, nada é alterado. Abandonado: nenhum commit há {n} dias.",
+        "eh_none": "Todas as extensões parecem mantidas.",
+        "eh_check": "Marcar como verificada",
+        "eh_uncheck": "Mostrar novamente",
+        "eh_checked": "Verificadas: {n}",
+        "eh_open": "Abrir",
+        "eh_addon": "Suplemento",
+        "eh_last_commit": "último commit {when}",
+        "eh_f_archived": "Arquivado",
+        "eh_f_removed": "Removido da loja",
+        "eh_f_security": "Removido por segurança",
+        "eh_f_stale": "Abandonado",
+        "eh_f_branch": "Instalado a partir de um ramo",
+        "eh_f_needs_ha": "Requer um Home Assistant mais recente",
+        "eh_f_deprecated": "Descontinuado",
+        "eh_f_not_offered": "Não é mais oferecido",
+        "eh_f_store_gone": "Repositório da loja desapareceu"
       }
     },
     "battery_type": {

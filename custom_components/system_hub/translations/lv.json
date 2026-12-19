@@ -157,10 +157,12 @@
       "database": {
         "title": "Datubāze",
         "data": {
-          "max_size": "Izmērs brīdinājumam"
+          "max_size": "Izmērs brīdinājumam",
+          "storm_rate": "Stāvokļu vētra no"
         },
         "data_description": {
-          "max_size": "Virs šī izmēra cilne Statuss rāda brīdinājumu (tikai SQLite)."
+          "max_size": "Virs šī izmēra cilne Statuss rāda brīdinājumu (tikai SQLite).",
+          "storm_rate": "Stāvokļa izmaiņas minūtē, vidēji 5 minūtēs, no kurām vienība tiek rādīta kā vētra cilnē Datubāze. 0 izslēdz noteikšanu."
         }
       },
       "security": {
@@ -259,11 +261,13 @@
         "title": "Atjauninājumi",
         "data": {
           "scan_interval": "Pārbaudes intervāls",
-          "backup_before_install": "Rezerves kopija pirms atjauninājumu instalēšanas"
+          "backup_before_install": "Rezerves kopija pirms atjauninājumu instalēšanas",
+          "stale_days": "Pamests pēc"
         },
         "data_description": {
           "scan_interval": "Stundas starp divām automātiskām pārbaudēm. 0 izslēdz automātisko pārbaudi: izmantojiet pogu vai darbību.",
-          "backup_before_install": "Pirms «Atjaunināt visu» (vai darbības bez backup) tiek izveidota Home Assistant automātiskā rezerves kopija ar iestatījumiem sadaļā Iestatījumi > Sistēma > Rezerves kopijas; ja tā neizdodas, nekas netiek instalēts."
+          "backup_before_install": "Pirms «Atjaunināt visu» (vai darbības bez backup) tiek izveidota Home Assistant automātiskā rezerves kopija ar iestatījumiem sadaļā Iestatījumi > Sistēma > Rezerves kopijas; ja tā neizdodas, nekas netiek instalēts.",
+          "stale_days": "Dienas bez commit, pēc kurām repozitorijs tiek rādīts kā pamests Paplašinājumu stāvoklī. 0: nekad."
         }
       },
       "backups": {
@@ -397,7 +401,8 @@
           "stale_hours": "Novecojusi pēc",
           "include_unknown": "Iekļaut nezināmas vienības",
           "ignored_integrations": "Ignorētās integrācijas",
-          "ignored_entities": "Ignorētās vienības"
+          "ignored_entities": "Ignorētās vienības",
+          "recycle_days": "Atkritne"
         },
         "data_description": {
           "scan_interval": "Minūtes starp divām skenēšanām. Vienību reģistrs tiek skenēts arī dažas sekundes pēc katras izmaiņas.",
@@ -405,7 +410,8 @@
           "stale_hours": "Stundas, cik ilgi vienībai, ko tās integrācija joprojām nodrošina, jābūt nepieejamai (vai nezināmai), lai tā tiktu parādīta. 0 parāda tikai vienības, kas vairs netiek nodrošinātas.",
           "include_unknown": "Rādīt arī vienības, kas tikpat ilgi ir nezināmas. Pogas, ainas un notikumi, kas pēc būtības ir nezināmi, nekad netiek rādīti.",
           "ignored_integrations": "Integrācijas, kuru vienības nekad netiek rādītas. Ievadiet domēnu, lai pievienotu integrāciju, kuras nav sarakstā.",
-          "ignored_entities": "Vienības (vienību ID) un ierīces (ierīču ID), kas nekad netiek uzskaitītas. Kartīte tās šeit pievieno ar pogu Ignorēt."
+          "ignored_entities": "Vienības (vienību ID) un ierīces (ierīču ID), kas nekad netiek uzskaitītas. Kartīte tās šeit pievieno ar pogu Ignorēt.",
+          "recycle_days": "Dienas, cik ilgi noņemtās vienības un ierīces paliek Tīrīšanas atkritnē, lai tās atjaunotu ar iestatījumiem. 0 izslēdz atkritni."
         }
       },
       "system": {
@@ -4204,7 +4210,65 @@
         "hs_ai_done": "Atrasti {found}, {images} foto ({missing} trūkst)",
         "hs_ai_empty": "Nekas netika atrasts ({missing} pārbaudīti)",
         "hs_ai_quota": "Sasniegta AI kvota ({found} atrasti)",
-        "hs_ai_cancelled": "Atcelts ({found} atrasti)"
+        "hs_ai_cancelled": "Atcelts ({found} atrasti)",
+        "rb_title": "Atkritne",
+        "rb_hint": "Noņemti ar Tīrīšanu, glabāti {days} dienas, lai atjaunotu ar iestatījumiem. Vēsture un statistika netiek glabāta.",
+        "rb_none": "Nesen nekas nav noņemts.",
+        "rb_restore": "Atjaunot",
+        "rb_delete": "Dzēst neatgriezeniski",
+        "rb_empty": "Iztukšot atkritni",
+        "rb_empty_confirm": "Neatgriezeniski dzēst {n} atkritnes vienumus? Tos vairs nevarēs atjaunot.",
+        "rb_device": "Ierīce · {n} vienības",
+        "rb_removed": "noņemts {when}",
+        "rb_until": "glabāts līdz {date}",
+        "rb_restored": "Atjaunoti: {n}",
+        "rb_fail_not_in_bin": "Vairs nav atkritnē",
+        "rb_fail_already_registered": "Jau atkal reģistrēts",
+        "rb_fail_no_config_entry": "Tā integrācija vairs nav iestatīta",
+        "rb_fail_error": "Neizdevās atjaunot",
+        "ex_title": "Gaidītie atjauninājumi",
+        "ex_hint": "Vienības, kurām jāziņo vismaz ik pēc dažām minūtēm: iestrēgusi pie pēdējās vērtības kavējas, pat ja tās ierīce vēl atbild.",
+        "ex_none": "Vēl netiek sekots nevienai vienībai: pievienojiet sensorus, kuriem regulāri jāziņo.",
+        "ex_add": "Pievienot",
+        "ex_remove": "Pārtraukt sekot",
+        "ex_late": "Kavētie atjauninājumi",
+        "ex_every": "ik pēc {n} min",
+        "ex_last": "ziņoja {when}",
+        "ex_never": "nekad nav ziņojis",
+        "ex_status_ok": "Laikā",
+        "ex_status_late": "Kavējas",
+        "ex_status_unavailable": "Nav pieejams",
+        "ex_status_missing": "Trūkst",
+        "ex_status_restored": "Atjaunots startā",
+        "ex_status_powered_off": "Izslēgts",
+        "ex_status_maintenance": "Apkope",
+        "ex_f_entity_id": "Vienība",
+        "ex_f_minutes": "Ziņo vismaz ik pēc",
+        "ex_unknown": "Izvēlieties esošu vienību.",
+        "sm_title": "Stāvokļu vētras",
+        "sm_hint": "Vienības, kas pēdējās {m} minūtēs vidēji mainīja stāvokli vismaz {n} reizes minūtē. Nekas netiek izslēgts automātiski: skatiet ieteikto recorder konfigurāciju zemāk.",
+        "sm_none": "Vētru nav: katra vienība mainās ierastajā tempā.",
+        "sm_warming": "Skaitīšana: pagaidām {n} no {m} minūtēm.",
+        "sm_rate": "{n} / min",
+        "sm_since": "kopš {when}",
+        "eh_title": "Paplašinājumu stāvoklis",
+        "eh_hint": "Nolasīts no tā, ko Marketplace un Supervisor jau zina, nekas netiek mainīts. Pamests: nav commit {n} dienas.",
+        "eh_none": "Visi paplašinājumi šķiet uzturēti.",
+        "eh_check": "Atzīmēt kā pārbaudītu",
+        "eh_uncheck": "Rādīt vēlreiz",
+        "eh_checked": "Pārbaudīti: {n}",
+        "eh_open": "Atvērt",
+        "eh_addon": "Papildinājums",
+        "eh_last_commit": "pēdējais commit {when}",
+        "eh_f_archived": "Arhivēts",
+        "eh_f_removed": "Noņemts no veikala",
+        "eh_f_security": "Noņemts drošības dēļ",
+        "eh_f_stale": "Pamests",
+        "eh_f_branch": "Instalēts no zara",
+        "eh_f_needs_ha": "Nepieciešams jaunāks Home Assistant",
+        "eh_f_deprecated": "Novecojis",
+        "eh_f_not_offered": "Vairs netiek piedāvāts",
+        "eh_f_store_gone": "Veikala repozitorijs pazudis"
       }
     },
     "battery_type": {

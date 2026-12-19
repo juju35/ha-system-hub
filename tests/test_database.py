@@ -57,7 +57,9 @@ async def test_top_writers(recorder_mock, hass: HomeAssistant, hass_ws_client) -
     await client.send_json({"id": 3, "type": "system_hub/database", "force": True})
     assert (await client.receive_json())["result"]["top"][0]["count"] == 6
     await client.send_json({"id": 4, "type": "system_hub/state"})
-    assert (await client.receive_json())["result"]["database"] == {"max_size": 2.0}
+    database = (await client.receive_json())["result"]["database"]
+    assert {k: database[k] for k in ("max_size", "storm_rate")} == {"max_size": 2.0, "storm_rate": 60}
+    assert database["storms"]["storms"] == []
 
 
 async def test_by_device(recorder_mock, hass: HomeAssistant, hass_ws_client) -> None:
@@ -105,7 +107,7 @@ def test_size(tmp_path) -> None:
     assert _size(f"sqlite:///{db}") == 120
     assert _size("sqlite://") is None
     assert _size("postgresql://ha@db/ha") is None
-    assert settings(None) == {"max_size": 2.0}
+    assert settings(None) == {"max_size": 2.0, "storm_rate": 60}
 
 
 async def test_settings_step(recorder_mock, hass: HomeAssistant) -> None:
@@ -114,7 +116,7 @@ async def test_settings_step(recorder_mock, hass: HomeAssistant) -> None:
     assert "database" in result["menu_options"]
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "database"})
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"max_size": 5})
-    assert entry.options["database"] == {"max_size": 5.0}
+    assert entry.options["database"] == {"max_size": 5.0, "storm_rate": 60}
 
 
 async def test_size_sensor(recorder_mock, hass: HomeAssistant) -> None:

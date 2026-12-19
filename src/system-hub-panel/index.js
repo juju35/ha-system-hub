@@ -17,6 +17,7 @@ import "./recorder-advice.js";
 import "./register.js";
 import "./settings.js";
 import "./plugs.js";
+import "./watch.js";
 import "./outages.js";
 import "./repair.js";
 import "./lifecycle.js";

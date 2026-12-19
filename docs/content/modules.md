@@ -20,7 +20,7 @@ The setup ticks every module that can run on your installation. You can keep the
 | **Resources** | CPU, RAM, disks and their wear, temperature, network; when the disk will be full; restart and reboot buttons | always |
 | **Host health** | What the Supervisor says is wrong (unhealthy, unsupported, its issues and the fixes it suggests, applied with a click; `no_current_backup` is cross-checked against actual backup contents and confirms encryption and destination before creating a full backup), a reboot pending, disk wear, the clock, under-voltage | with the Supervisor |
 | **Containers** | Core, Supervisor and add-ons: state, version, CPU, memory (monitoring only) | with the Supervisor |
-| **Database** | Size and growth of the database, who writes the most, orphaned statistics, a recorder configuration to copy | on |
+| **Database** | Size and growth of the database, who writes the most, orphaned statistics, a recorder configuration to copy, state storms caught live | on |
 | **Startup** | How long Home Assistant takes to start, and which integration slows it down | on |
 
 ## Security
@@ -43,7 +43,7 @@ The setup ticks every module that can run on your installation. You can keep the
 
 | Module | What it does for you | Default |
 |---|---|---|
-| **Updates** | Every update in one place, with **Update all**, and the breaking changes of a release that concern you | HA 2026.11+ |
+| **Updates** | Every update in one place, with **Update all**, the breaking changes of a release that concern you, and the health of your extensions | HA 2026.11+ |
 | **Backups** | Last and next backup (from Home Assistant or Proxmox VE), each location, **Back up now** | on |
 | **Purge** | Deletes old files every night (`mcp_backups` by default) | off |
 | **Versioning** | Commits and pushes the configuration to Git, with AI commit messages | off |
@@ -52,9 +52,9 @@ The setup ticks every module that can run on your installation. You can keep the
 
 | Module | What it does for you | Default |
 |---|---|---|
-| **Silent devices** | Zigbee, Z-Wave, Matter, ESPHome, Bluetooth devices not heard from, with network maps and their firmware | with a radio integration |
+| **Silent devices** | Zigbee, Z-Wave, Matter, ESPHome, Bluetooth devices not heard from, with network maps and their firmware, and the sensors late on their expected updates | with a radio integration |
 | **Batteries** | Low batteries notified twice a day (optionally limited to selected labels), replacement forecast, spares to buy | on |
-| **Cleanup** | Entities and devices left behind, removed or ignored in bulk; read-only diagnostics for unavailable and unknown entities; automations and dashboards pointing at something gone, with **Configuration checks**; leftovers (files of `www/`, card folders, blueprints, custom integrations, labels and areas nothing uses) | on |
+| **Cleanup** | Entities and devices left behind, removed or ignored in bulk, with a recycle bin to restore them; read-only diagnostics for unavailable and unknown entities; automations and dashboards pointing at something gone, with **Configuration checks**; leftovers (files of `www/`, card folders, blueprints, custom integrations, labels and areas nothing uses) | on |
 | **House** | The home floor by floor, each device by its state (leaving out what System Hub is told to ignore); **Inventory** (sortable device table, custom display/print columns, privacy blur, CSV and PDF print export, per-device notes, photos, files, links and optional AI manual lookup); **Connections** (gateway map and list, Thread neighbors, UniFi/Omada and Freebox links); **Dependencies** (**Sources**, **Used by**, **Compare**, rename and removal previews, declared integration links) | always |
 
 > [!TIP]

@@ -342,6 +342,20 @@
         "name": "max_size",
         "required": true,
         "default": 2.0
+      },
+      {
+        "selector": {
+          "number": {
+            "min": 0.0,
+            "max": 6000.0,
+            "step": 1.0,
+            "mode": "box",
+            "unit_of_measurement": "/min"
+          }
+        },
+        "name": "storm_rate",
+        "required": true,
+        "default": 60
       }
     ],
     "errors": {},
@@ -726,6 +740,20 @@
         "name": "backup_before_install",
         "required": true,
         "default": false
+      },
+      {
+        "selector": {
+          "number": {
+            "min": 0.0,
+            "max": 3650.0,
+            "step": 1.0,
+            "mode": "box",
+            "unit_of_measurement": "d"
+          }
+        },
+        "name": "stale_days",
+        "required": true,
+        "default": 365
       }
     ],
     "errors": {},
@@ -1733,6 +1761,20 @@
         "name": "include_unknown",
         "required": true,
         "default": true
+      },
+      {
+        "selector": {
+          "number": {
+            "min": 0.0,
+            "max": 365.0,
+            "step": 1.0,
+            "mode": "box",
+            "unit_of_measurement": "d"
+          }
+        },
+        "name": "recycle_days",
+        "required": true,
+        "default": 30
       },
       {
         "selector": {

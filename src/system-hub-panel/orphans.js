@@ -220,7 +220,8 @@ export var SH_ORPHANS_METHODS = {
       <ha-card class="list"><div class="lhead"><ha-icon icon="${readOnly ? SH_ORPH_ICONS[f.reason] : 'mdi:ghost-outline'}"></ha-icon><span class="lname">${shEsc(title)}</span>
         <span class="muted">${matches.length === entities.length ? entities.length : `${matches.length} / ${entities.length}`}</span></div>
         ${entities.length ? filters : ''}${readOnly ? '' : bar + confirm}${rows || empty}${more}</ha-card>
-      ${readOnly ? '' : this._orphDevices(devices, o)}`;
+      ${readOnly ? '' : this._orphDevices(devices, o)}
+      ${readOnly ? '' : this._rbSection()}`;
   },
 
   // Checkboxes, filters by reason, selection and the confirmed actions; false: not an Orphans control
@@ -285,6 +286,8 @@ export var SH_ORPHANS_METHODS = {
         text = this._orphN('orph_removed', (res.removed || entities).length);
         if (res.skipped?.length) text += ` · ${this._t('orph_kept', { n: res.skipped.length })}`;
         o.sel.clear();
+        // The recycle bin kept them: read it again
+        if (this._wtState) this._wtState.bin = null;
       } else if (act === 'ignore') {
         await this._hass.callService(SH_DOMAIN, 'orphans_ignore', { entities });
         text = this._orphN('orph_ignored', entities.length);
@@ -295,6 +298,7 @@ export var SH_ORPHANS_METHODS = {
         text = this._t('orph_devices_removed', { n: (dres.removed || []).length });
         if (dres.skipped?.length) text += ` · ${this._t('orph_kept', { n: dres.skipped.length })}`;
         o.dsel.clear();
+        if (this._wtState) this._wtState.bin = null;
       } else if (act === 'ignore_devices') {
         await this._hass.callService(SH_DOMAIN, 'orphans_ignore', { devices });
         text = this._t('orph_devices_ignored', { n: devices.length });

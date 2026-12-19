@@ -58,7 +58,7 @@ async def test_options_flow_changes_interval(hass, fake_marketplace):
     result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_SCAN_INTERVAL: 6})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert entry.options["marketplace"] == {CONF_SCAN_INTERVAL: 6, CONF_BACKUP_BEFORE_INSTALL: False}
+    assert entry.options["marketplace"] == {CONF_SCAN_INTERVAL: 6, CONF_BACKUP_BEFORE_INSTALL: False, "stale_days": 365}
     assert entry.state is ConfigEntryState.LOADED
 
 

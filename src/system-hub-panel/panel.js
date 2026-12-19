@@ -1135,6 +1135,7 @@ export class SystemHubPanel extends HTMLElement {
         newInv.scrollTop = invPosition.top;
       }
     }
+    if (this._tab === 'silent') this._wtMount(main);
     if (this._tab === 'settings') {
       this._cfgMount(main);
       this._pwMount(main);
@@ -1955,7 +1956,8 @@ export class SystemHubPanel extends HTMLElement {
       ${this._messages.marketplace_check_updates || this._messages.marketplace_install_updates ? `<div class="actions">${this._message('marketplace_check_updates')}${this._message('marketplace_install_updates')}</div>` : ''}
       ${cards ? `<div class="mkgrid">${cards}</div>` : ''}
       ${notInstalled && !installing ? `<ha-card class="list">${notInstalled}</ha-card>` : ''}
-      ${failed && !running ? `<ha-card class="list">${failed}</ha-card>` : ''}`;
+      ${failed && !running ? `<ha-card class="list">${failed}</ha-card>` : ''}
+      ${this._ehSection()}`;
   }
 
   // Home Assistant's log (system_log/list): the warnings and errors kept since it started, read every minute at most
@@ -2127,7 +2129,8 @@ export class SystemHubPanel extends HTMLElement {
       ...((this._state.powered?.plugs || []).length ? [this._tile('mdi:power-socket-eu', `<b>${unpowered.length}</b>`, this._t('pw_powered_off'), '')] : []),
       this._tile('mdi:access-point', `<b>${data.tracked ?? 0}</b>`, this._t('sl_tracked'), ''),
       this._tile('mdi:eye-off-outline', `<b>${data.ignored ?? 0}</b>`, this._t('sl_ignored'), ''),
-    ];
+      this._exTile(),
+    ].filter(Boolean);
     var seg = (kind, label) =>
       `<button class="btab${(kind || null) === filter ? ' on' : ''}" data-action="sl_filter" data-kind="${shEsc(kind || '')}" aria-pressed="${(kind || null) === filter}">${shEsc(label)}</button>`;
     var filters = kinds.length > 1 ? `<div class="btabs" role="group">${seg('', this._t('sl_all'))}${kinds.map((k) => seg(k, shIntegration(k))).join('')}</div>` : '';
@@ -2149,7 +2152,8 @@ export class SystemHubPanel extends HTMLElement {
     return `<div class="tiles">${tiles.join('')}</div>
       <div class="actions">${views}<span class="grow"></span>${filters}${this._message('sl')}${this._configure()}</div>
       <ha-card class="list"><div class="lhead"><ha-icon icon="mdi:access-point-off"></ha-icon><span class="lname">${shEsc(this._tabName('silent'))} · ${list.length}</span></div>
-      ${rows || `<div class="empty good"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${shEsc(this._t('sl_none'))}</div>`}<span class="msg slhint">${shEsc(hint)}</span></ha-card>`;
+      ${rows || `<div class="empty good"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${shEsc(this._t('sl_none'))}</div>`}<span class="msg slhint">${shEsc(hint)}</span></ha-card>
+      ${this._exSection()}`;
   }
 
   // A device on a plug switched off on purpose: grey, its plug and since when, no Ignore (it is not silent)
@@ -3140,6 +3144,7 @@ export class SystemHubPanel extends HTMLElement {
     return `<div class="tiles">${tiles.join('')}</div>${actions}
       <ha-card class="list"><div class="lhead"><ha-icon icon="mdi:chart-bar"></ha-icon><span class="lname">${shEsc(this._t('db_top'))}</span>
         <span class="muted">${shEsc(this._t('db_counted', { when: this._rel(new Date(data.counted_at * 1000).toISOString()) }))}</span></div>${rows}${picked}</ha-card>
+      ${this._stSection()}
       ${this._osCard()}
       ${this._dbAdvice()}
       ${this._dbTables(data)}`;
@@ -3987,6 +3992,7 @@ export class SystemHubPanel extends HTMLElement {
     if ((action.startsWith('cfg_') || action.startsWith('open_settings') || action === 'set_view') && this._cfgClick(button)) return;
     if (action.startsWith('pk_') || action === 'pg_remove') return this._pkClick(button, action);
     if (action.startsWith('pw_') && this._pwClick(button, action) !== false) return;
+    if (/^(rb|ex|eh)_/.test(action) && this._wtClick(button, action) !== false) return;
     if (action.startsWith('ou_') && this._ouClick(button, action) !== false) return;
     if (action.startsWith('fx_') && this._fxClick(button, action) !== false) return;
     if (action.startsWith('lc_') && this._lcClick(button, action) !== false) return;
