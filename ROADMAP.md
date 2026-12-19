@@ -1,6 +1,8 @@
 # System Hub roadmap
 
-Updated 2026-12-19 against [v4.13.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.13.0), with 4.14.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+Updated 2026-12-19 against [v4.15.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.15.0), with 4.15.1 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+
+This file holds the detail. The high-level view, alongside the other `ha-*` projects, is on the [site roadmap](https://juju35.github.io/homeassistant-projects/roadmap/#maintenance) (`src/data/roadmap.yaml` of [homeassistant-projects](https://github.com/juju35/homeassistant-projects)): update it there when a theme of the backlog is added, ships or is dropped.
 
 ## Product scope
 
@@ -75,11 +77,23 @@ The preview is read-only. Counts cover detected references only. Entity ID chang
 
 - [x] Cross-check the Supervisor missing-backup issue against actual backup contents in Host health and the Status score. Confirm encryption and destination before a full backup.
 
-### Dependency coverage · v4.14.0
+### [Dependency coverage · v4.14.0](https://github.com/juju35/ha-system-hub/pull/264)
 
 - [x] **YAML dashboards.** Read them read-only wherever stored dashboards are read: Dependencies, device usage, orphan usage, broken references and configuration checks. Mark them `· YAML`, link to the view, and flag a YAML error as incomplete; a missing file is skipped.
 - [x] **More helpers.** Generic thermostats and hygrostats, mold indicators and Bayesian observations become direct sources. Entity IDs in template helpers and Bayesian template observations become possible references, never rendered, kept only for existing entities.
 - [x] **Scale.** Synthetic installation of 400 devices, 4,000 entities and 2,000 dashboard cards (6,460 nodes, 14,800 links): snapshot built in 30–60 ms, 1.6 MB of JSON, 124 KB deflated. Panel on a comparable graph: search 13 ms, detail 8–12 ms, removal preview 1 ms. Regression tests keep these within generous bounds.
+
+### [Bluetooth silence · v4.14.1](https://github.com/juju35/ha-system-hub/pull/263)
+
+- [x] A Bluetooth device is silent only when Home Assistant no longer counts it present and nothing was heard from it within **Silent after**.
+
+### [Switched plugs · v4.15.0](https://github.com/juju35/ha-system-hub/pull/265)
+
+- [x] **Settings → Plugs** lists the devices each plug powers ([#262](https://github.com/juju35/ha-system-hub/issues/262)). While a plug is off (or unavailable) and for its grace period, its devices are powered off: no Sentinel reload or power cycle, never silent, left out of Automations.
+
+### YAML dashboards on disk · v4.15.1
+
+- [x] The orphan scan re-reads dashboards at each scan when a YAML one exists, so a file edited on disk counts without waiting for Home Assistant to reload it. Home Assistant reads the file again only when it changed; references are recomputed only when the content differs.
 
 ## Follow-up validation
 
@@ -115,7 +129,7 @@ Start with the gateway relationships already available in House and the measurem
 #### Dependencies and repairs
 
 - [x] Extend coverage to YAML dashboards and additional template helpers. Measure search latency and snapshot size on a large installation (4.14.0).
-- [ ] **Change notification for YAML dashboards.** A YAML file edited on disk is picked up when Home Assistant reloads that dashboard; the orphan scan re-reads dashboards only on that event. Decide whether a periodic re-read is worth its cost.
+- [x] **Change notification for YAML dashboards (4.15.1).** Re-read at each orphan scan when a YAML dashboard exists.
 - [x] **Shared dependencies · 4.11.0.** Compare two or more items across searches and filters. Find sources common to all selections, trace simple paths and test whether a path bypasses a selected intermediate. Exclude possible matches and room membership.
 - [ ] **Physical redundancy.** Require evidence from the underlying network before identifying a relay as a single point of failure. Dependency paths alone cannot establish failover.
 - [ ] **Usage coverage.** Review items without observed consumers against dynamic references, YAML and incomplete inventories before classifying anything as unused.

@@ -126,14 +126,17 @@ class OrphanScanner:
         self.last_scan: datetime | None = None
         self.removed = 0
         # What still uses each orphan ({entity_id: [automation, script, scene, group or dashboard]}), found at each
-        # scan. The dashboards are read once, then again only when one is saved (`lovelace_updated`); the orphans they
-        # use are looked for again only when the list or the dashboards changed.
+        # scan. The dashboards are read once, then again when one is saved (`lovelace_updated`) and, when a YAML one
+        # exists, at each scan (a file edited on disk sends no event; Home Assistant re-reads it only if it changed).
+        # The orphans they use are looked for again only when the list or the dashboards' content changed.
         self.references: dict[str, list[dict[str, Any]]] = {}
         # The automations and scripts still using each orphan device ({device_id: [...]}), found at each scan.
         self.device_references: dict[str, list[dict[str, Any]]] = {}
         self._dashboards: list[dict[str, Any]] = []
         self._dashboards_version = 0
         self._dashboards_read: int | None = None
+        # Bumped only when what was read differs: the cache of dashboard references keys on it.
+        self._dashboards_content = 0
         self._reading = False
         self._dashboard_key: tuple[frozenset[str], int | None] | None = None
         self._dashboard_refs: dict[str, list[dict[str, Any]]] = {}
@@ -223,12 +226,14 @@ class OrphanScanner:
         self._notify()
         if self._dashboards_read is None:
             self._read_dashboards()
+        elif any(d.get("mode") == "yaml" for d in self._dashboards):
+            self.async_dashboards_changed()
         return True
 
     def _references(self) -> dict[str, list[dict[str, Any]]]:
         """What uses each orphan; the dashboards' part is cached until the list or a dashboard changes."""
         ids = [o.entity_id for o in self.orphans]
-        key = (frozenset(ids), self._dashboards_read)
+        key = (frozenset(ids), self._dashboards_content)
         if key != self._dashboard_key:
             self._dashboard_key = key
             self._dashboard_refs = find_dashboard_references(ids, self._dashboards)
@@ -251,7 +256,10 @@ class OrphanScanner:
         try:
             while self._dashboards_read != self._dashboards_version:
                 version = self._dashboards_version
-                self._dashboards = await async_dashboards(self.hass)
+                dashboards = await async_dashboards(self.hass)
+                if dashboards != self._dashboards:
+                    self._dashboards = dashboards
+                    self._dashboards_content += 1
                 self._dashboards_read = version
         finally:
             self._reading = False
