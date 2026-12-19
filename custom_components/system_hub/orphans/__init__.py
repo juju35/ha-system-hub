@@ -6,6 +6,7 @@ over; what still uses each orphan (automations, scripts, scenes, groups, dashboa
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -19,6 +20,7 @@ from homeassistant.util import dt as dt_util
 
 from ..unavailable import UnavailableTracker
 from .broken import CACHE_KEY as CHECK_CACHE
+from .broken import async_broken_references
 from .const import (
     CONF_GRACE_PERIOD,
     CONF_IGNORED_ENTITIES,
@@ -36,6 +38,12 @@ from .const import (
 from .issues import sync_checks, sync_resources
 from .leftovers import CACHE_KEY as LEFTOVER_CACHE
 from .scanner import OrphanScanner
+
+_LOGGER = logging.getLogger(__name__)
+
+
+# How often the Cleanup findings are read again to follow them (new, back, cleared)
+FOLLOW_EVERY = timedelta(hours=1)
 
 
 async def async_setup_orphans(hass: HomeAssistant, entry: ConfigEntry, options: dict[str, Any]) -> OrphanScanner:
@@ -114,4 +122,16 @@ async def async_setup_orphans(hass: HomeAssistant, entry: ConfigEntry, options: 
             entry.async_on_unload(async_call_later(hass, grace, delayed))
 
     entry.async_on_unload(async_at_started(hass, first_scan))
+
+    async def _follow(_now: datetime) -> None:
+        # The broken references and checks read again every hour: findings that appear, come back or clear alert
+        # without waiting for the tab (4.20.0). Not while starting, nor within the grace period.
+        if not scanner.ready or getattr(entry, "runtime_data", None) is None:
+            return
+        try:
+            await async_broken_references(hass, entry.runtime_data.ignored_references(), force=True)
+        except Exception:  # noqa: BLE001 - the next hour tries again
+            _LOGGER.debug("Could not read the broken references", exc_info=True)
+
+    entry.async_on_unload(async_track_time_interval(hass, _follow, FOLLOW_EVERY))
     return scanner

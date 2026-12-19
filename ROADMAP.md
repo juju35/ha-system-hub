@@ -1,6 +1,6 @@
 # System Hub roadmap
 
-Updated 2026-12-19 against [v4.18.1](https://github.com/juju35/ha-system-hub/releases/tag/v4.18.1), with 4.19.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+Updated 2026-12-19 against [v4.18.1](https://github.com/juju35/ha-system-hub/releases/tag/v4.18.1), with 4.19.0 and 4.20.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
 
 This file holds the detail. The high-level view, alongside the other `ha-*` projects, is on the [site roadmap](https://juju35.github.io/homeassistant-projects/roadmap/#maintenance) (`src/data/roadmap.yaml` of [homeassistant-projects](https://github.com/juju35/homeassistant-projects)): update it there when a theme of the backlog is added, ships or is dropped.
 
@@ -151,7 +151,7 @@ Start with the gateway relationships already available in House and the measurem
 - [x] **Configuration coverage (4.17.0).** Regression cases for split device references, device event triggers, mismatched action domains (`target`, `data`, direct `entity_id`, more domains), unknown card conditions, invalid icons, missing dashboard views and themes. Each literal finding reports its configuration path. Unknown trigger and condition types in automations never load: Reliability → Configuration lists them.
 - [x] **Template review (4.18.0).** On demand (Cleanup → Scan): restricted functions, undefined variables and functions, absent attributes (already), numeric comparisons against text states and impossible conditions (new). The Review list explains why an uncertain result may be right. No template is executed.
 - [x] **Guided repairs (4.19.0).** Cleanup → Broken references → Fix: replace or remove a gone entity or action with a diff preview, optionally everywhere it is used, in automations.yaml, scripts.yaml, scenes.yaml and storage dashboards. Backup in `.storage`, original rechecked before writing, reload and rescan after, Undo. YAML dashboards, packages, helpers, groups and templates link to their editor.
-- [ ] **Issue lifecycle.** Add timed snoozing, exclusions by label or rule, an explanation of the matching exclusion, and notifications when a finding appears, returns or clears.
+- [x] **Issue lifecycle (4.20.0).** Cleanup → Hide: snooze for 1, 7 or 30 days or until the finding changes, ignore, or exclude by label, type or source (wildcards). Hidden view with why and Show, and the rules with what each hides. Findings followed hourly (new, back ×n) with alerts when one appears, returns or clears (Settings → Notifications, `system_hub_alert`).
 
 ### Priority 2 · Device, network and data health
 

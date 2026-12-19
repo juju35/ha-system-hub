@@ -2376,7 +2376,13 @@
     "report_containers_none": "Alla containrar körs",
     "report_sentinel": "{n} integrationer otillgängliga: {names}",
     "report_sentinel_none": "Alla integrationer är tillgängliga",
-    "report_firmware": "Firmwareuppdateringar för enheter: {n}"
+    "report_firmware": "Firmwareuppdateringar för enheter: {n}",
+    "cleanup_appeared_title": "Nya Städning-fynd",
+    "cleanup_appeared": "{n} nya: {names}",
+    "cleanup_returned_title": "Städning-fynd tillbaka",
+    "cleanup_returned": "{n} tillbaka: {names}",
+    "cleanup_cleared_title": "Städning-fynd lösta",
+    "cleanup_cleared": "{n} lösta: {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Fältet innehåller bara den: ersätt den i stället",
         "fx_why_bad_replacement": "Ersättningen måste finnas och vara av samma slag",
         "fx_why_write_failed": "Kunde inte skrivas eller laddas om",
-        "fx_why_unknown_repair": "Den här reparationen kan inte längre ångras"
+        "fx_why_unknown_repair": "Den här reparationen kan inte längre ångras",
+        "na_cleanup_appeared": "Ett Städning-fynd dyker upp",
+        "na_cleanup_returned": "Ett Städning-fynd kommer tillbaka",
+        "na_cleanup_cleared": "Ett Städning-fynd försvinner",
+        "lc_hide": "Dölj",
+        "lc_day": "I 1 dag",
+        "lc_days": "I {n} dagar",
+        "lc_until_change": "Tills det ändras",
+        "lc_ignore": "Ignorera för gott",
+        "lc_rule": "Uteslut med en regel",
+        "lc_shown": "Visade",
+        "lc_hidden": "Dolda",
+        "lc_reason_ignored": "Ignorerad",
+        "lc_reason_snoozed": "Tystad till {when}",
+        "lc_reason_until_change": "Tystad tills det ändras",
+        "lc_reason_rule": "Utesluten av regeln {rule}",
+        "lc_show": "Visa",
+        "lc_rules": "Uteslutningsregler",
+        "lc_rules_none": "Inga regler än: Dölj → Uteslut med en regel lägger till en",
+        "lc_rule_label": "Etikett",
+        "lc_rule_check": "Typ",
+        "lc_rule_source": "Källa",
+        "lc_rule_remove": "Ta bort regeln",
+        "lc_rule_hides": "Döljer {n}",
+        "lc_new": "ny",
+        "lc_back": "tillbaka ×{n}",
+        "lc_hidden_none": "Inget dolt",
+        "lc_rule_hint": "En källa tar jokertecken: automation.test_*",
+        "lc_notify_note": "Inställningar → Aviseringar varnar när ett fynd dyker upp, kommer tillbaka eller försvinner."
       }
     },
     "battery_type": {

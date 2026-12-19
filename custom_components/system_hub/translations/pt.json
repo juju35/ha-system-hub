@@ -2376,7 +2376,13 @@
     "report_containers_none": "Todos os contentores estão a funcionar",
     "report_sentinel": "{n} integrações indisponíveis: {names}",
     "report_sentinel_none": "Todas as integrações estão disponíveis",
-    "report_firmware": "Atualizações de firmware de dispositivos: {n}"
+    "report_firmware": "Atualizações de firmware de dispositivos: {n}",
+    "cleanup_appeared_title": "Novos achados da Limpeza",
+    "cleanup_appeared": "{n} novos: {names}",
+    "cleanup_returned_title": "Achados da Limpeza de volta",
+    "cleanup_returned": "{n} de volta: {names}",
+    "cleanup_cleared_title": "Achados da Limpeza resolvidos",
+    "cleanup_cleared": "{n} resolvidos: {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "O campo só contém isto: substitua-o",
         "fx_why_bad_replacement": "A substituição tem de existir e ser do mesmo tipo",
         "fx_why_write_failed": "Não foi possível escrever ou recarregar",
-        "fx_why_unknown_repair": "Esta reparação já não pode ser anulada"
+        "fx_why_unknown_repair": "Esta reparação já não pode ser anulada",
+        "na_cleanup_appeared": "Surge um achado da Limpeza",
+        "na_cleanup_returned": "Volta um achado da Limpeza",
+        "na_cleanup_cleared": "Desaparece um achado da Limpeza",
+        "lc_hide": "Ocultar",
+        "lc_day": "Durante 1 dia",
+        "lc_days": "Durante {n} dias",
+        "lc_until_change": "Até mudar",
+        "lc_ignore": "Ignorar de vez",
+        "lc_rule": "Excluir com uma regra",
+        "lc_shown": "Mostrados",
+        "lc_hidden": "Ocultos",
+        "lc_reason_ignored": "Ignorado",
+        "lc_reason_snoozed": "Silenciado até {when}",
+        "lc_reason_until_change": "Silenciado até mudar",
+        "lc_reason_rule": "Excluído pela regra {rule}",
+        "lc_show": "Mostrar",
+        "lc_rules": "Regras de exclusão",
+        "lc_rules_none": "Ainda sem regras: Ocultar → Excluir com uma regra adiciona uma",
+        "lc_rule_label": "Etiqueta",
+        "lc_rule_check": "Tipo",
+        "lc_rule_source": "Origem",
+        "lc_rule_remove": "Remover a regra",
+        "lc_rule_hides": "Oculta {n}",
+        "lc_new": "novo",
+        "lc_back": "voltou ×{n}",
+        "lc_hidden_none": "Nada oculto",
+        "lc_rule_hint": "Uma origem aceita curingas: automation.test_*",
+        "lc_notify_note": "Definições → Notificações avisa quando um achado surge, volta ou desaparece."
       }
     },
     "battery_type": {

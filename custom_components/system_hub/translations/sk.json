@@ -2376,7 +2376,13 @@
     "report_containers_none": "Všetky kontajnery bežia",
     "report_sentinel": "Nedostupné integrácie ({n}): {names}",
     "report_sentinel_none": "Všetky integrácie sú dostupné",
-    "report_firmware": "Aktualizácie firmvéru zariadení: {n}"
+    "report_firmware": "Aktualizácie firmvéru zariadení: {n}",
+    "cleanup_appeared_title": "Nové nálezy Upratovania",
+    "cleanup_appeared": "Nové ({n}): {names}",
+    "cleanup_returned_title": "Vrátené nálezy Upratovania",
+    "cleanup_returned": "Vrátené ({n}): {names}",
+    "cleanup_cleared_title": "Vyriešené nálezy Upratovania",
+    "cleanup_cleared": "Vyriešené ({n}): {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Pole obsahuje len to: radšej ho nahraďte",
         "fx_why_bad_replacement": "Náhrada musí existovať a byť rovnakého druhu",
         "fx_why_write_failed": "Nepodarilo sa zapísať ani znova načítať",
-        "fx_why_unknown_repair": "Túto opravu už nemožno vrátiť"
+        "fx_why_unknown_repair": "Túto opravu už nemožno vrátiť",
+        "na_cleanup_appeared": "Objaví sa nález Upratovania",
+        "na_cleanup_returned": "Vráti sa nález Upratovania",
+        "na_cleanup_cleared": "Zmizne nález Upratovania",
+        "lc_hide": "Skryť",
+        "lc_day": "Na 1 deň",
+        "lc_days": "Na {n} dní",
+        "lc_until_change": "Kým sa nezmení",
+        "lc_ignore": "Ignorovať natrvalo",
+        "lc_rule": "Vylúčiť pravidlom",
+        "lc_shown": "Zobrazené",
+        "lc_hidden": "Skryté",
+        "lc_reason_ignored": "Ignorované",
+        "lc_reason_snoozed": "Stlmené do {when}",
+        "lc_reason_until_change": "Stlmené, kým sa nezmení",
+        "lc_reason_rule": "Vylúčené pravidlom {rule}",
+        "lc_show": "Zobraziť",
+        "lc_rules": "Pravidlá vylúčenia",
+        "lc_rules_none": "Zatiaľ žiadne pravidlo: Skryť → Vylúčiť pravidlom pridá jedno",
+        "lc_rule_label": "Štítok",
+        "lc_rule_check": "Typ",
+        "lc_rule_source": "Zdroj",
+        "lc_rule_remove": "Odstrániť pravidlo",
+        "lc_rule_hides": "Skrýva {n}",
+        "lc_new": "nové",
+        "lc_back": "vrátené ×{n}",
+        "lc_hidden_none": "Nič nie je skryté",
+        "lc_rule_hint": "Zdroj prijíma zástupné znaky: automation.test_*",
+        "lc_notify_note": "Nastavenia → Upozornenia upozorní, keď sa nález objaví, vráti alebo zmizne."
       }
     },
     "battery_type": {

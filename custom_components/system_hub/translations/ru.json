@@ -2376,7 +2376,13 @@
     "report_containers_none": "Все контейнеры работают",
     "report_sentinel": "Недоступные интеграции ({n}): {names}",
     "report_sentinel_none": "Все интеграции доступны",
-    "report_firmware": "Обновления прошивок устройств: {n}"
+    "report_firmware": "Обновления прошивок устройств: {n}",
+    "cleanup_appeared_title": "Новые находки Очистки",
+    "cleanup_appeared": "Новых: {n} — {names}",
+    "cleanup_returned_title": "Находки Очистки вернулись",
+    "cleanup_returned": "Вернулось: {n} — {names}",
+    "cleanup_cleared_title": "Находки Очистки исправлены",
+    "cleanup_cleared": "Исправлено: {n} — {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Поле содержит только это: замените вместо удаления",
         "fx_why_bad_replacement": "Замена должна существовать и быть того же типа",
         "fx_why_write_failed": "Не удалось записать или перезагрузить",
-        "fx_why_unknown_repair": "Это исправление больше нельзя отменить"
+        "fx_why_unknown_repair": "Это исправление больше нельзя отменить",
+        "na_cleanup_appeared": "Появляется находка Очистки",
+        "na_cleanup_returned": "Возвращается находка Очистки",
+        "na_cleanup_cleared": "Исчезает находка Очистки",
+        "lc_hide": "Скрыть",
+        "lc_day": "На 1 день",
+        "lc_days": "На {n} дн.",
+        "lc_until_change": "Пока не изменится",
+        "lc_ignore": "Игнорировать навсегда",
+        "lc_rule": "Исключить правилом",
+        "lc_shown": "Показаны",
+        "lc_hidden": "Скрыты",
+        "lc_reason_ignored": "Игнорируется",
+        "lc_reason_snoozed": "Без уведомлений до {when}",
+        "lc_reason_until_change": "Без уведомлений, пока не изменится",
+        "lc_reason_rule": "Исключено правилом {rule}",
+        "lc_show": "Показать",
+        "lc_rules": "Правила исключения",
+        "lc_rules_none": "Правил пока нет: Скрыть → Исключить правилом добавляет правило",
+        "lc_rule_label": "Метка",
+        "lc_rule_check": "Тип",
+        "lc_rule_source": "Источник",
+        "lc_rule_remove": "Удалить правило",
+        "lc_rule_hides": "Скрывает {n}",
+        "lc_new": "новое",
+        "lc_back": "вернулось ×{n}",
+        "lc_hidden_none": "Ничего не скрыто",
+        "lc_rule_hint": "Источник допускает подстановочные знаки: automation.test_*",
+        "lc_notify_note": "Настройки → Уведомления предупреждает, когда находка появляется, возвращается или исчезает."
       }
     },
     "battery_type": {

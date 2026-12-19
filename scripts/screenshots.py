@@ -1470,7 +1470,50 @@ def mock_references():
         "count": 5,
         "counts": {"automation": 2, "script": 1, "scene": 0, "dashboard": 1},
         "checked": datetime.fromisoformat(NOW).timestamp() - 240,
-        "ignored": 0,
+        "ignored": 1,
+        # Hidden on purpose: snoozed, excluded by a rule, ignored (the Hidden view)
+        "hidden": [
+            {
+                "kind": "ref",
+                "key": "automation.holiday_lights|light.garden_string",
+                "fp": "a",
+                "name": "Holiday lights",
+                "what": "entity",
+                "id": "light.garden_string",
+                "reason": "snoozed",
+                "until": datetime.fromisoformat(NOW).timestamp() + 7 * 86400,
+            },
+            {
+                "kind": "ref",
+                "key": "automation.test_sensor|sensor.test_probe",
+                "fp": "b",
+                "name": "Test sensor",
+                "what": "entity",
+                "id": "sensor.test_probe",
+                "reason": "rule",
+                "rule": {"type": "label", "value": "Testing"},
+            },
+            {
+                "kind": "check",
+                "key": "automation.welcome_home|attribute|light.hall",
+                "fp": "c",
+                "name": "Welcome home",
+                "what": "attribute",
+                "id": "light.hall",
+                "reason": "ignored",
+            },
+            {
+                "kind": "check",
+                "key": "automation.night_mode|attribute|cover.blinds",
+                "fp": "d",
+                "name": "Night mode",
+                "what": "attribute",
+                "id": "cover.blinds",
+                "reason": "snoozed",
+                "until": None,
+            },
+        ],
+        "rules": [{"type": "label", "value": "Testing"}, {"type": "source", "value": "automation.kids_*"}],
     }
 
 
@@ -2990,7 +3033,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
     // The Outages tab with the outage still going on unfolded
     if (tab === "outages") el._ouPick = state.outages_info.incidents[0].id;
     // The Cleanup tab on its broken references; the Fix dialog of the first one open
-    if (view && tab === "orphans") el._rfView = view === "fix" ? "refs" : view;
+    if (view && tab === "orphans") el._rfView = view === "fix" || view === "hidden" ? "refs" : view;
+    if (view === "hidden") el._lcView = "hidden";
     if (view === "fix") {
         el._fx = { kind: "automation", item: "automation.living_room_at_sunset", type: "entity", old: "light.living_room_old",
                    new: "light.living_room_ceiling", mode: "replace", everywhere: false, preview: state.repair_preview };
@@ -3113,6 +3157,8 @@ SHOTS = [
     {"file": "panel-silent-firmware-dark", "theme": "dark", "tab": "silent", "view": "firmware"},
     {"file": "panel-orphans-refs", "theme": "light", "tab": "orphans", "view": "refs"},
     {"file": "panel-orphans-refs-dark", "theme": "dark", "tab": "orphans", "view": "refs"},
+    {"file": "panel-orphans-hidden", "theme": "light", "tab": "orphans", "view": "hidden"},
+    {"file": "panel-orphans-hidden-dark", "theme": "dark", "tab": "orphans", "view": "hidden"},
     {"file": "panel-orphans-fix", "theme": "light", "tab": "orphans", "view": "fix"},
     {"file": "panel-orphans-fix-dark", "theme": "dark", "tab": "orphans", "view": "fix"},
     {"file": "panel-maintenance", "theme": "light", "tab": "status", "maintenance": True, "scored": True},

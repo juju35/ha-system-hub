@@ -2376,7 +2376,13 @@
     "report_containers_none": "Alle containers draaien",
     "report_sentinel": "{n} integraties niet beschikbaar: {names}",
     "report_sentinel_none": "Alle integraties zijn beschikbaar",
-    "report_firmware": "Firmware-updates van apparaten: {n}"
+    "report_firmware": "Firmware-updates van apparaten: {n}",
+    "cleanup_appeared_title": "Nieuwe Opruimen-bevindingen",
+    "cleanup_appeared": "{n} nieuw: {names}",
+    "cleanup_returned_title": "Opruimen-bevindingen terug",
+    "cleanup_returned": "{n} terug: {names}",
+    "cleanup_cleared_title": "Opruimen-bevindingen opgelost",
+    "cleanup_cleared": "{n} opgelost: {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Het veld bevat alleen dit: vervang het",
         "fx_why_bad_replacement": "De vervanging moet bestaan en van dezelfde soort zijn",
         "fx_why_write_failed": "Kon niet worden geschreven of herladen",
-        "fx_why_unknown_repair": "Deze reparatie kan niet meer ongedaan worden gemaakt"
+        "fx_why_unknown_repair": "Deze reparatie kan niet meer ongedaan worden gemaakt",
+        "na_cleanup_appeared": "Een Opruimen-bevinding verschijnt",
+        "na_cleanup_returned": "Een Opruimen-bevinding komt terug",
+        "na_cleanup_cleared": "Een Opruimen-bevinding verdwijnt",
+        "lc_hide": "Verbergen",
+        "lc_day": "1 dag",
+        "lc_days": "{n} dagen",
+        "lc_until_change": "Tot het verandert",
+        "lc_ignore": "Voorgoed negeren",
+        "lc_rule": "Uitsluiten met een regel",
+        "lc_shown": "Getoond",
+        "lc_hidden": "Verborgen",
+        "lc_reason_ignored": "Genegeerd",
+        "lc_reason_snoozed": "Gedempt tot {when}",
+        "lc_reason_until_change": "Gedempt tot het verandert",
+        "lc_reason_rule": "Uitgesloten door de regel {rule}",
+        "lc_show": "Tonen",
+        "lc_rules": "Uitsluitingsregels",
+        "lc_rules_none": "Nog geen regel: Verbergen → Uitsluiten met een regel voegt er een toe",
+        "lc_rule_label": "Label",
+        "lc_rule_check": "Soort",
+        "lc_rule_source": "Bron",
+        "lc_rule_remove": "Regel verwijderen",
+        "lc_rule_hides": "Verbergt {n}",
+        "lc_new": "nieuw",
+        "lc_back": "terug ×{n}",
+        "lc_hidden_none": "Niets verborgen",
+        "lc_rule_hint": "Een bron accepteert jokers: automation.test_*",
+        "lc_notify_note": "Instellingen → Meldingen waarschuwt wanneer een bevinding verschijnt, terugkomt of verdwijnt."
       }
     },
     "battery_type": {

@@ -240,6 +240,54 @@ test('cleanup: Fix previews the replacement as a diff, writes it with the previe
   assert.match(p._fxBand(), /data-action="fx_undo" data-repair="r1"/);
 });
 
+test('cleanup: Hide snoozes, ignores or excludes a finding; the Hidden view says why, with Show and the rules', async () => {
+  const calls = [];
+  const p = panel({ modules: ['orphans'], orphans: { broken: 1 } }, 'orphans', calls);
+  const until = Date.now() / 1000 + 7 * 86400;
+  p._answers = {
+    'system_hub/references': {
+      items: [{ kind: 'automation', id: 'automation.evening', name: 'Evening', edit: '/e', labels: ['Testing'], last_triggered: null,
+        refs: [{ type: 'entity', id: 'light.old', suggestion: null, key: 'automation.evening|light.old', fp: 'f1', state: { new: false, times: 3 } }] }],
+      checks: [], count: 1, counts: { automation: 1 }, checked: Date.now() / 1000, ignored: 1,
+      hidden: [
+        { kind: 'ref', key: 'automation.a|light.x', fp: 'f2', name: 'A', what: 'entity', id: 'light.x', reason: 'snoozed', until },
+        { kind: 'ref', key: 'automation.b|light.y', fp: 'f3', name: 'B', what: 'entity', id: 'light.y', reason: 'rule', rule: { type: 'source', value: 'automation.b*' } },
+        { kind: 'check', key: 's|attribute|x', fp: 'f4', name: 's', what: 'attribute', id: 'x', reason: 'ignored' },
+      ],
+      rules: [{ type: 'source', value: 'automation.b*' }],
+    },
+  };
+  p._rfView = 'refs';
+  p._render = () => {};
+  p._load = async () => {};
+  p._references();
+  await tick();
+  let html = p._content();
+  assert.match(html, /Shown · 1/);
+  assert.match(html, /Hidden · 3/);
+  assert.match(html, /back ×3/);
+  p._lcClick({ dataset: { key: 'automation.evening|light.old' } }, 'lc_menu');
+  html = p._content();
+  assert.match(html, /data-action="lc_snooze" data-key="automation.evening\|light.old" data-fp="f1" data-days="7"/);
+  assert.match(html, /data-action="lc_snooze"[^>]*data-days=""[^>]*>Until it changes/);
+  assert.match(html, /Label · Testing/);
+  assert.match(html, /Source · automation.evening/);
+  await p._lcClick({ dataset: { key: 'automation.evening|light.old', fp: 'f1', days: '' } }, 'lc_snooze');
+  assert.deepEqual(plain(calls.find((c) => c.type === 'system_hub/references_snooze')), { type: 'system_hub/references_snooze', key: 'automation.evening|light.old', fp: 'f1', days: null });
+  await p._lcClick({ dataset: { key: 'k', type: 'label', value: 'Testing' } }, 'lc_rule');
+  assert.deepEqual(plain(calls.find((c) => c.type === 'system_hub/references_rule').rule), { type: 'label', value: 'Testing' });
+  p._lcClick({ dataset: { view: 'hidden' } }, 'lc_view');
+  html = p._content();
+  assert.match(html, /Snoozed until/);
+  assert.match(html, /Excluded by the rule Source · automation.b\*/);
+  assert.match(html, /Ignored/);
+  assert.match(html, /Hides 1/);
+  // Show: a snooze woken, an ignore taken back; a rule is removed from the rules
+  assert.equal((html.match(/data-action="lc_show"/g) || []).length, 2);
+  await p._lcClick({ dataset: { key: 's|attribute|x', reason: 'ignored' } }, 'lc_show');
+  assert.deepEqual(plain(calls.at(-2)), { type: 'system_hub/references_ignore', key: 's|attribute|x', ignore: false });
+});
+
 test('system tab: the disk forecast, and the Status tab warns before the disk is full', async () => {
   const fc = {
     disks: [{ entity_id: 'sensor.disk', name: 'Disk /', percent: 62, history: [55, 58, 60, 62], per_week: 2.6, days: 20, full: '2026-12-25', tone: 'warn' }],

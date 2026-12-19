@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.20.0 - 2026-12-19
+
+### Features
+- **Cleanup → Broken references → Hide**: a finding snoozed for 1, 7 or 30 days or until it changes, ignored for good, or excluded with a rule — one of its item's labels, its type, or its source (wildcards allowed, `automation.test_*`). **Hidden** lists what is hidden and why, with **Show**, and the exclusion rules with how many findings each hides.
+- Findings are followed from scan to scan (and every hour): **new** and **back ×n** in the list, and an alert when one appears, comes back or clears — a persistent notification as **Settings → Notifications** chooses (appears and comes back on, clears off by default), and `system_hub_alert` events (`cleanup_appeared`, `cleanup_returned`, `cleanup_cleared`).
+
+### Fixes
+- Saving the Cleanup module's settings no longer forgets the broken references and leftovers ignored from the tab.
+
 ## 4.19.0 - 2026-12-19
 
 ### Features

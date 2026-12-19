@@ -2376,7 +2376,13 @@
     "report_containers_none": "Toate containerele rulează",
     "report_sentinel": "{n} integrări indisponibile: {names}",
     "report_sentinel_none": "Toate integrările sunt disponibile",
-    "report_firmware": "Actualizări de firmware ale dispozitivelor: {n}"
+    "report_firmware": "Actualizări de firmware ale dispozitivelor: {n}",
+    "cleanup_appeared_title": "Constatări noi ale Curățeniei",
+    "cleanup_appeared": "{n} noi: {names}",
+    "cleanup_returned_title": "Constatări ale Curățeniei revenite",
+    "cleanup_returned": "{n} revenite: {names}",
+    "cleanup_cleared_title": "Constatări ale Curățeniei rezolvate",
+    "cleanup_cleared": "{n} rezolvate: {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Câmpul conține doar asta: înlocuiți-l",
         "fx_why_bad_replacement": "Înlocuitorul trebuie să existe și să fie de același tip",
         "fx_why_write_failed": "Nu s-a putut scrie sau reîncărca",
-        "fx_why_unknown_repair": "Această reparație nu mai poate fi anulată"
+        "fx_why_unknown_repair": "Această reparație nu mai poate fi anulată",
+        "na_cleanup_appeared": "Apare o constatare a Curățeniei",
+        "na_cleanup_returned": "Revine o constatare a Curățeniei",
+        "na_cleanup_cleared": "Dispare o constatare a Curățeniei",
+        "lc_hide": "Ascunde",
+        "lc_day": "Pentru 1 zi",
+        "lc_days": "Pentru {n} zile",
+        "lc_until_change": "Până se schimbă",
+        "lc_ignore": "Ignoră definitiv",
+        "lc_rule": "Exclude printr-o regulă",
+        "lc_shown": "Afișate",
+        "lc_hidden": "Ascunse",
+        "lc_reason_ignored": "Ignorată",
+        "lc_reason_snoozed": "Amuțită până pe {when}",
+        "lc_reason_until_change": "Amuțită până se schimbă",
+        "lc_reason_rule": "Exclusă de regula {rule}",
+        "lc_show": "Afișează",
+        "lc_rules": "Reguli de excludere",
+        "lc_rules_none": "Nicio regulă încă: Ascunde → Exclude printr-o regulă adaugă una",
+        "lc_rule_label": "Etichetă",
+        "lc_rule_check": "Tip",
+        "lc_rule_source": "Sursă",
+        "lc_rule_remove": "Elimină regula",
+        "lc_rule_hides": "Ascunde {n}",
+        "lc_new": "nouă",
+        "lc_back": "revenită ×{n}",
+        "lc_hidden_none": "Nimic ascuns",
+        "lc_rule_hint": "O sursă acceptă metacaractere: automation.test_*",
+        "lc_notify_note": "Setări → Notificări trimite o alertă când o constatare apare, revine sau dispare."
       }
     },
     "battery_type": {

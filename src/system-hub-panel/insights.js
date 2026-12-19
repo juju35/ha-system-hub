@@ -192,8 +192,9 @@ export var SH_INSIGHTS_METHODS = {
             var hint = ref.suggestion ? this._t(ref.type === 'action' || ref.type === 'notify' ? 'rf_suggest_action' : 'rf_suggest', { id: ref.suggestion }) : '';
             var known = ref.type === 'trigger_id' && ref.known?.length ? this._t('rf_trigger_ids', { ids: ref.known.join(', ') }) : '';
             var sub = [this._t(words), hint, known].filter(Boolean).join(' · ');
-            var ignore = this._button('rf_ignore', 'mdi:eye-off-outline', this._t('sc_ignore'), { quiet: true, data: { key }, busy: this._busy[`rf_ignore:${key}`] });
-            return this._inRow(icon, `<code>${shEsc(ref.id)}</code>`, shEsc(sub), 'warn', this._fxButton(item, ref) + ignore);
+            var row = { ...ref, key: ref.key || key };
+            return this._inRow(icon, `<code>${shEsc(ref.id)}</code>`, shEsc(sub), 'warn', this._lcPills(ref) + this._fxButton(item, ref) + this._lcHide(row)) +
+              this._lcMenuRow({ key: row.key, fp: ref.fp || '', source: item.id, what: ref.type, labels: item.labels });
           })
           .join('');
         var sub = [this._t(`rf_kind1_${item.kind}`), item.domain ? item.domain : '', item.last_triggered ? this._t('rf_ran', { when: this._rel(item.last_triggered) }) : ''].filter(Boolean).join(' · ');
@@ -217,14 +218,20 @@ export var SH_INSIGHTS_METHODS = {
         var key = `${row.source}|${row.code}|${row.id}`;
         var hint = row.suggestion ? this._t(row.code === 'action' || row.code === 'notify' ? 'rf_suggest_action' : 'rf_suggest', { id: row.suggestion }) : '';
         var label = this._t(labels[row.code] || types[row.code]?.[1] || `rf_check_${row.code}`);
-        var end = this._inLink(row.edit, 'mdi:pencil-outline', this._t('rf_edit'));
-        if (level !== 'incomplete') end += this._button('rf_ignore', 'mdi:eye-off-outline', this._t('sc_ignore'), { quiet: true, data: { key }, busy: this._busy[`rf_ignore:${key}`] });
+        var end = this._lcPills(row) + this._inLink(row.edit, 'mdi:pencil-outline', this._t('rf_edit'));
+        var ctx = { key: row.key || key, fp: row.fp || '', source: row.source, what: row.code, labels: row.labels };
+        if (level !== 'incomplete') end += this._lcHide(ctx);
         var where = row.path ? ` · <code>${shEsc(row.path)}</code>` : '';
-        return this._inRow('mdi:clipboard-check-outline', shEsc(row.source), shEsc([label, row.id, hint].filter(Boolean).join(' · ')) + where, level === 'confirmed' ? 'bad' : 'warn', end);
+        return this._inRow('mdi:clipboard-check-outline', shEsc(row.source), shEsc([label, row.id, hint].filter(Boolean).join(' · ')) + where, level === 'confirmed' ? 'bad' : 'warn', end) +
+          (level !== 'incomplete' ? this._lcMenuRow(ctx) : '');
       }).join('');
       return this._scList('mdi:clipboard-text-search-outline', `${this._t('rf_check_checks')} · ${this._t(`rf_check_${level}`)}`, String(group.length), rows, level === 'review' ? shEsc(this._t('rf_review_note')) : '');
     }).join('');
-    return `<div class="tiles">${tiles.join('')}</div>${actions}${filter}${this._message('rf')}${this._fxBand()}${list}${checksHtml}${this._fxDialog()}`;
+    var hidden = d.hidden || [];
+    var shownCount = d.count + checks.filter((row) => row.confidence !== 'incomplete').length;
+    var views = this._lcViews(shownCount, hidden.length);
+    if (this._lcView === 'hidden') return `<div class="tiles">${tiles.join('')}</div>${actions}${views}${this._message('rf')}${this._lcHidden(d)}`;
+    return `<div class="tiles">${tiles.join('')}</div>${actions}${views}${filter}${this._message('rf')}${this._fxBand()}${list}${checksHtml}${this._fxDialog()}`;
   },
 
   // ── Leftovers (Cleanup tab) ──

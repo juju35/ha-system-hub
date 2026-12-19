@@ -2376,7 +2376,13 @@
     "report_containers_none": "Tutti i container sono in funzione",
     "report_sentinel": "{n} integrazioni non disponibili: {names}",
     "report_sentinel_none": "Tutte le integrazioni sono disponibili",
-    "report_firmware": "Aggiornamenti firmware dei dispositivi: {n}"
+    "report_firmware": "Aggiornamenti firmware dei dispositivi: {n}",
+    "cleanup_appeared_title": "Nuovi rilievi di Pulizia",
+    "cleanup_appeared": "{n} nuovi: {names}",
+    "cleanup_returned_title": "Rilievi di Pulizia ritornati",
+    "cleanup_returned": "{n} ritornati: {names}",
+    "cleanup_cleared_title": "Rilievi di Pulizia risolti",
+    "cleanup_cleared": "{n} risolti: {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Il campo contiene solo questo: sostituiscilo",
         "fx_why_bad_replacement": "La sostituzione deve esistere ed essere dello stesso tipo",
         "fx_why_write_failed": "Impossibile scrivere o ricaricare",
-        "fx_why_unknown_repair": "Questa riparazione non può più essere annullata"
+        "fx_why_unknown_repair": "Questa riparazione non può più essere annullata",
+        "na_cleanup_appeared": "Compare un rilievo di Pulizia",
+        "na_cleanup_returned": "Ritorna un rilievo di Pulizia",
+        "na_cleanup_cleared": "Scompare un rilievo di Pulizia",
+        "lc_hide": "Nascondi",
+        "lc_day": "Per 1 giorno",
+        "lc_days": "Per {n} giorni",
+        "lc_until_change": "Finché non cambia",
+        "lc_ignore": "Ignora per sempre",
+        "lc_rule": "Escludi con una regola",
+        "lc_shown": "Mostrati",
+        "lc_hidden": "Nascosti",
+        "lc_reason_ignored": "Ignorato",
+        "lc_reason_snoozed": "Silenziato fino al {when}",
+        "lc_reason_until_change": "Silenziato finché non cambia",
+        "lc_reason_rule": "Escluso dalla regola {rule}",
+        "lc_show": "Mostra",
+        "lc_rules": "Regole di esclusione",
+        "lc_rules_none": "Ancora nessuna regola: Nascondi → Escludi con una regola ne aggiunge una",
+        "lc_rule_label": "Etichetta",
+        "lc_rule_check": "Tipo",
+        "lc_rule_source": "Origine",
+        "lc_rule_remove": "Rimuovi la regola",
+        "lc_rule_hides": "Ne nasconde {n}",
+        "lc_new": "nuovo",
+        "lc_back": "ritornato ×{n}",
+        "lc_hidden_none": "Niente di nascosto",
+        "lc_rule_hint": "Un'origine accetta i caratteri jolly: automation.test_*",
+        "lc_notify_note": "Impostazioni → Notifiche avvisa quando un rilievo compare, ritorna o scompare."
       }
     },
     "battery_type": {

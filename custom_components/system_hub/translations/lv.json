@@ -2376,7 +2376,13 @@
     "report_containers_none": "Visi konteineri darbojas",
     "report_sentinel": "Nepieejamās integrācijas ({n}): {names}",
     "report_sentinel_none": "Visas integrācijas ir pieejamas",
-    "report_firmware": "Ierīču programmaparatūras atjauninājumi: {n}"
+    "report_firmware": "Ierīču programmaparatūras atjauninājumi: {n}",
+    "cleanup_appeared_title": "Jauni Tīrīšanas atradumi",
+    "cleanup_appeared": "Jauni ({n}): {names}",
+    "cleanup_returned_title": "Tīrīšanas atradumi atgriezušies",
+    "cleanup_returned": "Atgriezušies ({n}): {names}",
+    "cleanup_cleared_title": "Tīrīšanas atradumi atrisināti",
+    "cleanup_cleared": "Atrisināti ({n}): {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Lauks satur tikai to: labāk aizstājiet",
         "fx_why_bad_replacement": "Aizstājējam jāpastāv un jābūt tāda paša veida",
         "fx_why_write_failed": "Neizdevās ierakstīt vai pārlādēt",
-        "fx_why_unknown_repair": "Šo labojumu vairs nevar atsaukt"
+        "fx_why_unknown_repair": "Šo labojumu vairs nevar atsaukt",
+        "na_cleanup_appeared": "Parādās Tīrīšanas atradums",
+        "na_cleanup_returned": "Atgriežas Tīrīšanas atradums",
+        "na_cleanup_cleared": "Pazūd Tīrīšanas atradums",
+        "lc_hide": "Paslēpt",
+        "lc_day": "Uz 1 dienu",
+        "lc_days": "Uz {n} dienām",
+        "lc_until_change": "Līdz tas mainās",
+        "lc_ignore": "Ignorēt pavisam",
+        "lc_rule": "Izslēgt ar kārtulu",
+        "lc_shown": "Redzamie",
+        "lc_hidden": "Paslēptie",
+        "lc_reason_ignored": "Ignorēts",
+        "lc_reason_snoozed": "Apklusināts līdz {when}",
+        "lc_reason_until_change": "Apklusināts, līdz tas mainās",
+        "lc_reason_rule": "Izslēgts ar kārtulu {rule}",
+        "lc_show": "Rādīt",
+        "lc_rules": "Izslēgšanas kārtulas",
+        "lc_rules_none": "Vēl nav kārtulu: Paslēpt → Izslēgt ar kārtulu pievieno vienu",
+        "lc_rule_label": "Etiķete",
+        "lc_rule_check": "Veids",
+        "lc_rule_source": "Avots",
+        "lc_rule_remove": "Noņemt kārtulu",
+        "lc_rule_hides": "Paslēpj {n}",
+        "lc_new": "jauns",
+        "lc_back": "atgriezies ×{n}",
+        "lc_hidden_none": "Nekas nav paslēpts",
+        "lc_rule_hint": "Avots pieņem aizstājējzīmes: automation.test_*",
+        "lc_notify_note": "Iestatījumi → Paziņojumi brīdina, kad atradums parādās, atgriežas vai pazūd."
       }
     },
     "battery_type": {
