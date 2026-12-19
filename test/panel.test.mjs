@@ -2917,6 +2917,22 @@ test('silent devices networks: Bluetooth from System Hub, each device under the 
   p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'sl_pick', node: 'CC:00:00:00:00:02' } } : null) } });
   html = p._content();
   assert.match(html, /ndetail[\s\S]*?Device · heard [^·]+ · via living-room-proxy \(-58 dBm\) · connected/);
+
+  // Bluetooth followed by the list (#261): its verdict on the map too — the shed door, absent for Home Assistant but
+  // heard 3 hours ago, is not silent there; the old tag, silent in the list, is
+  const listed = { loaded: true, modules: ['silent'], tabs: ['silent'], silent: { tracked: 4, ignored: 0, integrations: ['bluetooth'], bluetooth: true, devices: [{ device_id: 'b4', name: 'Old tag', silent: true, last_heard: ago(3000), signal: null }] } };
+  const q = panel(listed, 'silent');
+  q._hass.config = { components: ['bluetooth'] };
+  q._hass.callWS = async (msg) => (msg.type === 'config/device_registry/list' ? reg : msg.type === 'system_hub/silent_bluetooth' ? data : listed);
+  q._render = () => {};
+  q._content();
+  await new Promise((resolve) => setImmediate(resolve));
+  q._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'sl_view', view: 'bluetooth' } } : null) } });
+  q._content();
+  await new Promise((resolve) => setImmediate(resolve));
+  html = q._content();
+  assert.doesNotMatch(html, /class="nn end silent" data-action="sl_pick" data-node="CC:00:00:00:00:03"/);
+  assert.match(html, /class="nn end silent" data-action="sl_pick" data-node="CC:00:00:00:00:04"/);
 });
 
 test('cleanup, broken references: every type in its words, filtered by family, helpers and groups counted', () => {
