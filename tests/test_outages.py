@@ -50,9 +50,10 @@ def test_group_chains_by_window_and_skips_startups():
 
 def _device(hass, entry, name, via=None, entities=1):
     devices = dr.async_get(hass)
-    device = devices.async_get_or_create(
-        config_entry_id=entry.entry_id, identifiers={("demo", name)}, name=name, via_device=via
-    )
+    device = devices.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("demo", name)}, name=name)
+    if via is not None:
+        # via_device_id: the via_device parameter is deprecated in newer releases
+        device = devices.async_update_device(device.id, via_device_id=via.id)
     registry = er.async_get(hass)
     ids = [
         registry.async_get_or_create("sensor", "demo", f"{name}-{i}", device_id=device.id, config_entry=entry).entity_id
@@ -67,8 +68,8 @@ async def test_incidents_from_the_recorder(recorder_mock, hass: HomeAssistant, f
     entry = MockConfigEntry(domain="demo", title="Zigbee")
     entry.add_to_hass(hass)
     hub, _ = _device(hass, entry, "Coordinator")
-    router, router_ids = _device(hass, entry, "Kitchen plug", via=("demo", "Coordinator"), entities=2)
-    _, bulb_ids = _device(hass, entry, "Hall bulb", via=("demo", "Kitchen plug"))
+    router, router_ids = _device(hass, entry, "Kitchen plug", via=hub, entities=2)
+    _, bulb_ids = _device(hass, entry, "Hall bulb", via=router)
     alone, alone_ids = _device(hass, entry, "Garage sensor")
     for entity_id in [*router_ids, *bulb_ids, *alone_ids]:
         hass.states.async_set(entity_id, "1")
