@@ -53,6 +53,11 @@ async def _setup(hass: HomeAssistant, modules: list[str], **options) -> MockConf
     return entry
 
 
+def _bare(refs: list[dict]) -> list[dict]:
+    """The references without what the Cleanup tab adds for snoozing and following (key, fingerprint, state)."""
+    return [{k: v for k, v in r.items() if k not in ("key", "fp", "state")} for r in refs]
+
+
 async def _ws(hass: HomeAssistant, hass_ws_client, msg: dict) -> dict:
     client = await hass_ws_client(hass)
     await client.send_json_auto_id(msg)
@@ -164,7 +169,9 @@ async def test_broken_references(hass: HomeAssistant, hass_ws_client) -> None:
     item = result["items"][0]
     assert item["name"] == "Evening"
     assert item["edit"] == "/config/automation/edit/evening"
-    assert item["refs"] == [{"type": "entity", "id": "light.salon_celing_old", "suggestion": "light.salon_ceiling"}]
+    assert _bare(item["refs"]) == [
+        {"type": "entity", "id": "light.salon_celing_old", "suggestion": "light.salon_ceiling"}
+    ]
 
     key = "automation.evening|light.salon_celing_old"
     response = await _ws(hass, hass_ws_client, {"type": "system_hub/references_ignore", "key": key})
@@ -236,9 +243,9 @@ async def test_broken_references_of_every_kind(hass: HomeAssistant, hass_ws_clie
     assert refs[("action", "light.turn_onn")]["suggestion"] == "light.turn_on"
     assert refs[("notify", "notify.mobile_app_pixel_6")]["suggestion"] == "notify.mobile_app_pixel_9"
     assert refs[("trigger_id", "night")]["known"] == ["1", "evening"]
-    assert by_kind["helper"]["refs"] == [{"type": "source", "id": "sensor.gone_plug", "suggestion": None}]
+    assert _bare(by_kind["helper"]["refs"]) == [{"type": "source", "id": "sensor.gone_plug", "suggestion": None}]
     assert by_kind["helper"]["edit"] == "/config/integrations/integration/min_max"
-    assert by_kind["group"]["refs"] == [{"type": "member", "id": "light.old_lamp", "suggestion": None}]
+    assert _bare(by_kind["group"]["refs"]) == [{"type": "member", "id": "light.old_lamp", "suggestion": None}]
     assert result["counts"]["helper"] == 1
     assert result["counts"]["group"] == 1
     assert result["types"] == {

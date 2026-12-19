@@ -2376,7 +2376,13 @@
     "report_containers_none": "Tous les containers tournent",
     "report_sentinel": "{n} intégrations indisponibles : {names}",
     "report_sentinel_none": "Toutes les intégrations sont disponibles",
-    "report_firmware": "Mises à jour de firmware des appareils : {n}"
+    "report_firmware": "Mises à jour de firmware des appareils : {n}",
+    "cleanup_appeared_title": "Nouvelles alertes du Nettoyage",
+    "cleanup_appeared": "{n} nouvelle(s) : {names}",
+    "cleanup_returned_title": "Alertes du Nettoyage revenues",
+    "cleanup_returned": "{n} revenue(s) : {names}",
+    "cleanup_cleared_title": "Alertes du Nettoyage disparues",
+    "cleanup_cleared": "{n} disparue(s) : {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Le champ ne contient que lui : remplacez-le plutôt",
         "fx_why_bad_replacement": "Le remplacement doit exister et être du même type",
         "fx_why_write_failed": "Écriture ou rechargement impossible",
-        "fx_why_unknown_repair": "Cette réparation ne peut plus être annulée"
+        "fx_why_unknown_repair": "Cette réparation ne peut plus être annulée",
+        "na_cleanup_appeared": "Une alerte du Nettoyage apparaît",
+        "na_cleanup_returned": "Une alerte du Nettoyage revient",
+        "na_cleanup_cleared": "Une alerte du Nettoyage disparaît",
+        "lc_hide": "Masquer",
+        "lc_day": "Pendant 1 jour",
+        "lc_days": "Pendant {n} jours",
+        "lc_until_change": "Jusqu'à ce qu'elle change",
+        "lc_ignore": "Ignorer définitivement",
+        "lc_rule": "Exclure par une règle",
+        "lc_shown": "Affichées",
+        "lc_hidden": "Masquées",
+        "lc_reason_ignored": "Ignorée",
+        "lc_reason_snoozed": "En sourdine jusqu'au {when}",
+        "lc_reason_until_change": "En sourdine jusqu'à ce qu'elle change",
+        "lc_reason_rule": "Exclue par la règle {rule}",
+        "lc_show": "Afficher",
+        "lc_rules": "Règles d'exclusion",
+        "lc_rules_none": "Aucune règle : Masquer → Exclure par une règle en ajoute une",
+        "lc_rule_label": "Label",
+        "lc_rule_check": "Type",
+        "lc_rule_source": "Source",
+        "lc_rule_remove": "Supprimer la règle",
+        "lc_rule_hides": "En masque {n}",
+        "lc_new": "nouvelle",
+        "lc_back": "revenue ×{n}",
+        "lc_hidden_none": "Rien de masqué",
+        "lc_rule_hint": "Une source accepte les jokers : automation.test_*",
+        "lc_notify_note": "Paramètres → Notifications envoie une alerte quand une alerte apparaît, revient ou disparaît."
       }
     },
     "battery_type": {

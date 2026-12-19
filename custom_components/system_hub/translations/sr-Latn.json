@@ -2376,7 +2376,13 @@
     "report_containers_none": "Svi kontejneri rade",
     "report_sentinel": "Nedostupne integracije ({n}): {names}",
     "report_sentinel_none": "Sve integracije su dostupne",
-    "report_firmware": "Ažuriranja firmvera uređaja: {n}"
+    "report_firmware": "Ažuriranja firmvera uređaja: {n}",
+    "cleanup_appeared_title": "Novi nalazi Čišćenja",
+    "cleanup_appeared": "Novih {n}: {names}",
+    "cleanup_returned_title": "Nalazi Čišćenja su se vratili",
+    "cleanup_returned": "Vratilo se {n}: {names}",
+    "cleanup_cleared_title": "Nalazi Čišćenja rešeni",
+    "cleanup_cleared": "Rešeno {n}: {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Polje sadrži samo to: zamenite ga",
         "fx_why_bad_replacement": "Zamena mora postojati i biti iste vrste",
         "fx_why_write_failed": "Nije moguće upisati ili ponovo učitati",
-        "fx_why_unknown_repair": "Ova popravka se više ne može opozvati"
+        "fx_why_unknown_repair": "Ova popravka se više ne može opozvati",
+        "na_cleanup_appeared": "Pojavljuje se nalaz Čišćenja",
+        "na_cleanup_returned": "Vraća se nalaz Čišćenja",
+        "na_cleanup_cleared": "Nestaje nalaz Čišćenja",
+        "lc_hide": "Sakrij",
+        "lc_day": "Na 1 dan",
+        "lc_days": "Na {n} dana",
+        "lc_until_change": "Dok se ne promeni",
+        "lc_ignore": "Zanemari zauvek",
+        "lc_rule": "Isključi pravilom",
+        "lc_shown": "Prikazani",
+        "lc_hidden": "Skriveni",
+        "lc_reason_ignored": "Zanemaren",
+        "lc_reason_snoozed": "Utišan do {when}",
+        "lc_reason_until_change": "Utišan dok se ne promeni",
+        "lc_reason_rule": "Isključen pravilom {rule}",
+        "lc_show": "Prikaži",
+        "lc_rules": "Pravila isključenja",
+        "lc_rules_none": "Još nema pravila: Sakrij → Isključi pravilom dodaje jedno",
+        "lc_rule_label": "Oznaka",
+        "lc_rule_check": "Vrsta",
+        "lc_rule_source": "Izvor",
+        "lc_rule_remove": "Ukloni pravilo",
+        "lc_rule_hides": "Skriva {n}",
+        "lc_new": "novo",
+        "lc_back": "vratilo se ×{n}",
+        "lc_hidden_none": "Ništa nije skriveno",
+        "lc_rule_hint": "Izvor prihvata džokere: automation.test_*",
+        "lc_notify_note": "Podešavanja → Obaveštenja šalje upozorenje kada se nalaz pojavi, vrati ili nestane."
       }
     },
     "battery_type": {

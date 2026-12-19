@@ -3887,6 +3887,7 @@ export class SystemHubPanel extends HTMLElement {
     if (action.startsWith('pw_') && this._pwClick(button, action) !== false) return;
     if (action.startsWith('ou_') && this._ouClick(button, action) !== false) return;
     if (action.startsWith('fx_') && this._fxClick(button, action) !== false) return;
+    if (action.startsWith('lc_') && this._lcClick(button, action) !== false) return;
     if (action.startsWith('sc_')) {
       var handled = this._scClick(button, action);
       if (handled !== false) return handled;

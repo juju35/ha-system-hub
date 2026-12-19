@@ -2376,7 +2376,13 @@
     "report_containers_none": "Όλα τα κοντέινερ λειτουργούν",
     "report_sentinel": "Μη διαθέσιμες ενσωματώσεις ({n}): {names}",
     "report_sentinel_none": "Όλες οι ενσωματώσεις είναι διαθέσιμες",
-    "report_firmware": "Ενημερώσεις υλικολογισμικού συσκευών: {n}"
+    "report_firmware": "Ενημερώσεις υλικολογισμικού συσκευών: {n}",
+    "cleanup_appeared_title": "Νέα ευρήματα Καθαρισμού",
+    "cleanup_appeared": "Νέα ({n}): {names}",
+    "cleanup_returned_title": "Ευρήματα Καθαρισμού επέστρεψαν",
+    "cleanup_returned": "Επέστρεψαν ({n}): {names}",
+    "cleanup_cleared_title": "Ευρήματα Καθαρισμού λύθηκαν",
+    "cleanup_cleared": "Λύθηκαν ({n}): {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Το πεδίο περιέχει μόνο αυτό: αντικαταστήστε το",
         "fx_why_bad_replacement": "Η αντικατάσταση πρέπει να υπάρχει και να είναι του ίδιου είδους",
         "fx_why_write_failed": "Δεν ήταν δυνατή η εγγραφή ή η επαναφόρτωση",
-        "fx_why_unknown_repair": "Αυτή η επιδιόρθωση δεν μπορεί πλέον να αναιρεθεί"
+        "fx_why_unknown_repair": "Αυτή η επιδιόρθωση δεν μπορεί πλέον να αναιρεθεί",
+        "na_cleanup_appeared": "Εμφανίζεται εύρημα Καθαρισμού",
+        "na_cleanup_returned": "Επιστρέφει εύρημα Καθαρισμού",
+        "na_cleanup_cleared": "Εξαφανίζεται εύρημα Καθαρισμού",
+        "lc_hide": "Απόκρυψη",
+        "lc_day": "Για 1 ημέρα",
+        "lc_days": "Για {n} ημέρες",
+        "lc_until_change": "Μέχρι να αλλάξει",
+        "lc_ignore": "Οριστική παράβλεψη",
+        "lc_rule": "Εξαίρεση με κανόνα",
+        "lc_shown": "Εμφανιζόμενα",
+        "lc_hidden": "Κρυμμένα",
+        "lc_reason_ignored": "Παραβλέπεται",
+        "lc_reason_snoozed": "Σε σίγαση έως {when}",
+        "lc_reason_until_change": "Σε σίγαση μέχρι να αλλάξει",
+        "lc_reason_rule": "Εξαιρέθηκε από τον κανόνα {rule}",
+        "lc_show": "Εμφάνιση",
+        "lc_rules": "Κανόνες εξαίρεσης",
+        "lc_rules_none": "Κανένας κανόνας ακόμα: Απόκρυψη → Εξαίρεση με κανόνα προσθέτει έναν",
+        "lc_rule_label": "Ετικέτα",
+        "lc_rule_check": "Είδος",
+        "lc_rule_source": "Πηγή",
+        "lc_rule_remove": "Αφαίρεση κανόνα",
+        "lc_rule_hides": "Κρύβει {n}",
+        "lc_new": "νέο",
+        "lc_back": "επέστρεψε ×{n}",
+        "lc_hidden_none": "Τίποτα κρυμμένο",
+        "lc_rule_hint": "Η πηγή δέχεται μπαλαντέρ: automation.test_*",
+        "lc_notify_note": "Ρυθμίσεις → Ειδοποιήσεις στέλνει ειδοποίηση όταν ένα εύρημα εμφανίζεται, επιστρέφει ή εξαφανίζεται."
       }
     },
     "battery_type": {

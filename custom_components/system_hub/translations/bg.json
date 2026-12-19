@@ -2376,7 +2376,13 @@
     "report_containers_none": "Всички контейнери работят",
     "report_sentinel": "Недостъпни интеграции ({n}): {names}",
     "report_sentinel_none": "Всички интеграции са достъпни",
-    "report_firmware": "Актуализации на фърмуера на устройства: {n}"
+    "report_firmware": "Актуализации на фърмуера на устройства: {n}",
+    "cleanup_appeared_title": "Нови находки от Почистване",
+    "cleanup_appeared": "Нови {n}: {names}",
+    "cleanup_returned_title": "Върнали се находки от Почистване",
+    "cleanup_returned": "Върнали се {n}: {names}",
+    "cleanup_cleared_title": "Решени находки от Почистване",
+    "cleanup_cleared": "Решени {n}: {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Полето съдържа само него: заменете го",
         "fx_why_bad_replacement": "Заместителят трябва да съществува и да е от същия вид",
         "fx_why_write_failed": "Не може да се запише или презареди",
-        "fx_why_unknown_repair": "Тази поправка вече не може да се отмени"
+        "fx_why_unknown_repair": "Тази поправка вече не може да се отмени",
+        "na_cleanup_appeared": "Появява се находка от Почистване",
+        "na_cleanup_returned": "Връща се находка от Почистване",
+        "na_cleanup_cleared": "Изчезва находка от Почистване",
+        "lc_hide": "Скрий",
+        "lc_day": "За 1 ден",
+        "lc_days": "За {n} дни",
+        "lc_until_change": "Докато се промени",
+        "lc_ignore": "Игнорирай завинаги",
+        "lc_rule": "Изключи с правило",
+        "lc_shown": "Показани",
+        "lc_hidden": "Скрити",
+        "lc_reason_ignored": "Игнорирана",
+        "lc_reason_snoozed": "Заглушена до {when}",
+        "lc_reason_until_change": "Заглушена, докато се промени",
+        "lc_reason_rule": "Изключена от правилото {rule}",
+        "lc_show": "Покажи",
+        "lc_rules": "Правила за изключване",
+        "lc_rules_none": "Още няма правила: Скрий → Изключи с правило добавя едно",
+        "lc_rule_label": "Етикет",
+        "lc_rule_check": "Вид",
+        "lc_rule_source": "Източник",
+        "lc_rule_remove": "Премахни правилото",
+        "lc_rule_hides": "Скрива {n}",
+        "lc_new": "нова",
+        "lc_back": "върната ×{n}",
+        "lc_hidden_none": "Нищо не е скрито",
+        "lc_rule_hint": "Източникът приема заместващи знаци: automation.test_*",
+        "lc_notify_note": "Настройки → Известия изпраща предупреждение, когато находка се появи, върне или изчезне."
       }
     },
     "battery_type": {

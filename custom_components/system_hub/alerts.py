@@ -12,7 +12,7 @@ from typing import Any, Final
 
 from homeassistant.core import HomeAssistant, callback
 
-from .const import DOMAIN, MODULE_BATTERIES, MODULE_CONTAINERS, MODULE_SECURITY, MODULE_WATCHDOG
+from .const import DOMAIN, MODULE_BATTERIES, MODULE_CONTAINERS, MODULE_ORPHANS, MODULE_SECURITY, MODULE_WATCHDOG
 
 CONF_NOTIFICATIONS: Final = "notifications"
 EVENT_ALERT: Final = f"{DOMAIN}_alert"
@@ -29,7 +29,13 @@ ALERTS: Final[dict[str, tuple[str, str, tuple[str, ...]]]] = {
     "containers_down": (MODULE_CONTAINERS, "error", (PERSISTENT, MOBILE)),
     "containers_back": (MODULE_CONTAINERS, "info", (MOBILE,)),
     "security_refused": (MODULE_SECURITY, "error", (PERSISTENT, MOBILE)),
+    # Cleanup findings (4.20.0): a persistent notification, and the event for an automation to forward
+    "cleanup_appeared": (MODULE_ORPHANS, "warning", (PERSISTENT,)),
+    "cleanup_returned": (MODULE_ORPHANS, "warning", (PERSISTENT,)),
+    "cleanup_cleared": (MODULE_ORPHANS, "info", (PERSISTENT,)),
 }
+# Off until chosen: a finding cleared is good news, not worth a notification by default
+DEFAULT_OFF: Final = frozenset({"cleanup_cleared"})
 
 # The Sentinel's notifications by kind of alert: a recovery, an attempt that failed, giving up
 WATCHDOG_ALERTS: Final = {
@@ -48,7 +54,7 @@ def settings(raw: Any) -> dict[str, dict[str, bool]]:
     chosen: dict[str, dict[str, bool]] = {}
     for kind, (_module, _severity, channels) in ALERTS.items():
         saved = raw.get(kind) if isinstance(raw.get(kind), dict) else {}
-        chosen[kind] = {channel: bool(saved.get(channel, True)) for channel in channels}
+        chosen[kind] = {channel: bool(saved.get(channel, kind not in DEFAULT_OFF)) for channel in channels}
     return chosen
 
 
@@ -60,7 +66,7 @@ def _options(hass: HomeAssistant) -> dict[str, Any]:
 
 def wants(hass: HomeAssistant, kind: str, channel: str) -> bool:
     """Whether this kind of alert goes to this channel now (read at each alert: a change needs no reload)."""
-    return settings(_options(hass).get(CONF_NOTIFICATIONS)).get(kind, {}).get(channel, True)
+    return settings(_options(hass).get(CONF_NOTIFICATIONS)).get(kind, {}).get(channel, kind not in DEFAULT_OFF)
 
 
 @callback

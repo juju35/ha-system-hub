@@ -3,6 +3,7 @@ firmware and maintenance mode (3.21.0). Administrators only, like the rest of th
 
 from __future__ import annotations
 
+import time
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -31,6 +32,7 @@ from .const import (
     MODULE_WATCHDOG,
 )
 from .marketplace.breaking import async_breaking_changes
+from .orphans import lifecycle
 from .orphans.broken import async_broken_references
 from .orphans.const import CONF_IGNORED_LEFTOVERS, CONF_IGNORED_REFERENCES
 from .orphans.leftovers import KINDS as LEFTOVER_KINDS
@@ -154,6 +156,74 @@ def ws_references_ignore(hass: HomeAssistant, connection: websocket_api.ActiveCo
         return
     ignored_refs = _toggle(hass, entry, MODULE_ORPHANS, CONF_IGNORED_REFERENCES, msg["key"], msg["ignore"])
     connection.send_result(msg["id"], {"ignored": ignored_refs})
+
+
+def _save_orphans(hass: HomeAssistant, entry: ConfigEntry, key: str, value: Any) -> None:
+    """One setting of the Cleanup module saved without a reload."""
+    current = dict(entry.options.get(MODULE_ORPHANS) or {})
+    options = {**entry.options, MODULE_ORPHANS: {**current, key: value}}
+    hass.data.setdefault(DOMAIN, {})[NO_RELOAD_KEY] = options
+    hass.config_entries.async_update_entry(entry, options=options)
+    entry.runtime_data.orphans_options = options[MODULE_ORPHANS]
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/references_snooze",
+        vol.Required("key"): str,
+        vol.Optional("fp"): str,
+        # Days, or None: until the finding changes; snooze false wakes it up
+        vol.Optional("days"): vol.Any(None, vol.All(int, vol.Range(min=1, max=365))),
+        vol.Optional("snooze", default=True): bool,
+    }
+)
+@callback
+def ws_references_snooze(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """A Cleanup finding hidden for some days or until it changes, or shown again."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    now = time.time()
+    current = {
+        k: v
+        for k, v in lifecycle.snoozed(entry.options.get(MODULE_ORPHANS) or {}).items()
+        if v.get("until") is None or v["until"] > now
+    }
+    if msg["snooze"]:
+        days = msg.get("days")
+        current[msg["key"]] = {"until": now + days * 86400 if days else None, "print": msg.get("fp")}
+    else:
+        current.pop(msg["key"], None)
+    _save_orphans(hass, entry, lifecycle.CONF_SNOOZED, current)
+    connection.send_result(msg["id"], {"snoozed": current})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/references_rule",
+        vol.Required("rule"): {
+            vol.Required("type"): vol.In(lifecycle.RULE_TYPES),
+            vol.Required("value"): vol.All(str, vol.Length(min=1, max=200)),
+        },
+        vol.Optional("add", default=True): bool,
+    }
+)
+@callback
+def ws_references_rule(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """An exclusion rule of the Cleanup findings added, or removed."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    rule = {"type": msg["rule"]["type"], "value": msg["rule"]["value"].strip()}
+    current = [r for r in lifecycle.rules(entry.options.get(MODULE_ORPHANS) or {}) if r != rule]
+    if msg["add"] and rule["value"]:
+        current.append(rule)
+    _save_orphans(hass, entry, lifecycle.CONF_RULES, current)
+    connection.send_result(msg["id"], {"rules": current})
 
 
 _REPAIR_REF = {
@@ -642,6 +712,8 @@ COMMANDS = (
     ws_breaking_changes,
     ws_references,
     ws_references_ignore,
+    ws_references_snooze,
+    ws_references_rule,
     ws_repair_preview,
     ws_repair_apply,
     ws_repair_undo,

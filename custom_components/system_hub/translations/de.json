@@ -2376,7 +2376,13 @@
     "report_containers_none": "Alle Container laufen",
     "report_sentinel": "{n} Integrationen nicht verfügbar: {names}",
     "report_sentinel_none": "Alle Integrationen sind verfügbar",
-    "report_firmware": "Firmware-Updates von Geräten: {n}"
+    "report_firmware": "Firmware-Updates von Geräten: {n}",
+    "cleanup_appeared_title": "Neue Aufräumen-Befunde",
+    "cleanup_appeared": "{n} neu: {names}",
+    "cleanup_returned_title": "Aufräumen-Befunde zurück",
+    "cleanup_returned": "{n} zurück: {names}",
+    "cleanup_cleared_title": "Aufräumen-Befunde behoben",
+    "cleanup_cleared": "{n} behoben: {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Das Feld enthält nur dies: stattdessen ersetzen",
         "fx_why_bad_replacement": "Der Ersatz muss existieren und von derselben Art sein",
         "fx_why_write_failed": "Konnte nicht geschrieben oder neu geladen werden",
-        "fx_why_unknown_repair": "Diese Reparatur kann nicht mehr rückgängig gemacht werden"
+        "fx_why_unknown_repair": "Diese Reparatur kann nicht mehr rückgängig gemacht werden",
+        "na_cleanup_appeared": "Ein Aufräumen-Befund erscheint",
+        "na_cleanup_returned": "Ein Aufräumen-Befund kehrt zurück",
+        "na_cleanup_cleared": "Ein Aufräumen-Befund verschwindet",
+        "lc_hide": "Ausblenden",
+        "lc_day": "Für 1 Tag",
+        "lc_days": "Für {n} Tage",
+        "lc_until_change": "Bis er sich ändert",
+        "lc_ignore": "Dauerhaft ignorieren",
+        "lc_rule": "Mit einer Regel ausschließen",
+        "lc_shown": "Angezeigt",
+        "lc_hidden": "Ausgeblendet",
+        "lc_reason_ignored": "Ignoriert",
+        "lc_reason_snoozed": "Stumm bis {when}",
+        "lc_reason_until_change": "Stumm, bis er sich ändert",
+        "lc_reason_rule": "Ausgeschlossen durch die Regel {rule}",
+        "lc_show": "Anzeigen",
+        "lc_rules": "Ausschlussregeln",
+        "lc_rules_none": "Noch keine Regel: Ausblenden → Mit einer Regel ausschließen fügt eine hinzu",
+        "lc_rule_label": "Label",
+        "lc_rule_check": "Art",
+        "lc_rule_source": "Quelle",
+        "lc_rule_remove": "Regel entfernen",
+        "lc_rule_hides": "Blendet {n} aus",
+        "lc_new": "neu",
+        "lc_back": "zurück ×{n}",
+        "lc_hidden_none": "Nichts ausgeblendet",
+        "lc_rule_hint": "Eine Quelle erlaubt Platzhalter: automation.test_*",
+        "lc_notify_note": "Einstellungen → Benachrichtigungen meldet, wenn ein Befund erscheint, zurückkehrt oder verschwindet."
       }
     },
     "battery_type": {

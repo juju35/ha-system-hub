@@ -782,6 +782,8 @@ class SystemHubOptionsFlow(OptionsFlow):
     async def async_step_orphans(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Scan interval, grace period after a start, stale entities, integrations and entities ignored."""
         if user_input is not None:
-            return self._save(**{MODULE_ORPHANS: orphans_flow.settings_options(user_input)})
+            # The lists the Cleanup tab keeps (ignored, snoozed, exclusion rules) stay
+            kept = self._module(MODULE_ORPHANS)
+            return self._save(**{MODULE_ORPHANS: {**kept, **orphans_flow.settings_options(user_input)}})
         schema = await orphans_flow.settings_schema(self.hass, self._module(MODULE_ORPHANS))
         return self.async_show_form(step_id="orphans", data_schema=schema)

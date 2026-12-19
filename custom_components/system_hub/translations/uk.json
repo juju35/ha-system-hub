@@ -2376,7 +2376,13 @@
     "report_containers_none": "Усі контейнери працюють",
     "report_sentinel": "Недоступні інтеграції ({n}): {names}",
     "report_sentinel_none": "Усі інтеграції доступні",
-    "report_firmware": "Оновлення прошивок пристроїв: {n}"
+    "report_firmware": "Оновлення прошивок пристроїв: {n}",
+    "cleanup_appeared_title": "Нові знахідки Очищення",
+    "cleanup_appeared": "Нових: {n} — {names}",
+    "cleanup_returned_title": "Знахідки Очищення повернулися",
+    "cleanup_returned": "Повернулося: {n} — {names}",
+    "cleanup_cleared_title": "Знахідки Очищення виправлено",
+    "cleanup_cleared": "Виправлено: {n} — {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Поле містить лише це: замініть замість видалення",
         "fx_why_bad_replacement": "Заміна має існувати й бути того самого типу",
         "fx_why_write_failed": "Не вдалося записати або перезавантажити",
-        "fx_why_unknown_repair": "Це виправлення більше не можна скасувати"
+        "fx_why_unknown_repair": "Це виправлення більше не можна скасувати",
+        "na_cleanup_appeared": "З'являється знахідка Очищення",
+        "na_cleanup_returned": "Повертається знахідка Очищення",
+        "na_cleanup_cleared": "Зникає знахідка Очищення",
+        "lc_hide": "Сховати",
+        "lc_day": "На 1 день",
+        "lc_days": "На {n} дн.",
+        "lc_until_change": "Доки не зміниться",
+        "lc_ignore": "Ігнорувати назавжди",
+        "lc_rule": "Виключити правилом",
+        "lc_shown": "Показані",
+        "lc_hidden": "Сховані",
+        "lc_reason_ignored": "Ігнорується",
+        "lc_reason_snoozed": "Без сповіщень до {when}",
+        "lc_reason_until_change": "Без сповіщень, доки не зміниться",
+        "lc_reason_rule": "Виключено правилом {rule}",
+        "lc_show": "Показати",
+        "lc_rules": "Правила виключення",
+        "lc_rules_none": "Правил ще немає: Сховати → Виключити правилом додає правило",
+        "lc_rule_label": "Мітка",
+        "lc_rule_check": "Тип",
+        "lc_rule_source": "Джерело",
+        "lc_rule_remove": "Видалити правило",
+        "lc_rule_hides": "Ховає {n}",
+        "lc_new": "нове",
+        "lc_back": "повернулося ×{n}",
+        "lc_hidden_none": "Нічого не сховано",
+        "lc_rule_hint": "Джерело приймає шаблони: automation.test_*",
+        "lc_notify_note": "Налаштування → Сповіщення попереджає, коли знахідка з'являється, повертається або зникає."
       }
     },
     "battery_type": {

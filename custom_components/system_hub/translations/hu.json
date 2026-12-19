@@ -2376,7 +2376,13 @@
     "report_containers_none": "Minden konténer fut",
     "report_sentinel": "Elérhetetlen integrációk ({n}): {names}",
     "report_sentinel_none": "Minden integráció elérhető",
-    "report_firmware": "Eszközök firmware-frissítései: {n}"
+    "report_firmware": "Eszközök firmware-frissítései: {n}",
+    "cleanup_appeared_title": "Új Takarítás-találatok",
+    "cleanup_appeared": "{n} új: {names}",
+    "cleanup_returned_title": "Visszatért Takarítás-találatok",
+    "cleanup_returned": "{n} visszatért: {names}",
+    "cleanup_cleared_title": "Megoldott Takarítás-találatok",
+    "cleanup_cleared": "{n} megoldva: {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "A mező csak ezt tartalmazza: inkább cserélje",
         "fx_why_bad_replacement": "A helyettesítőnek léteznie kell és azonos fajtájúnak kell lennie",
         "fx_why_write_failed": "Nem sikerült írni vagy újratölteni",
-        "fx_why_unknown_repair": "Ez a javítás már nem vonható vissza"
+        "fx_why_unknown_repair": "Ez a javítás már nem vonható vissza",
+        "na_cleanup_appeared": "Megjelenik egy Takarítás-találat",
+        "na_cleanup_returned": "Visszatér egy Takarítás-találat",
+        "na_cleanup_cleared": "Eltűnik egy Takarítás-találat",
+        "lc_hide": "Elrejtés",
+        "lc_day": "1 napra",
+        "lc_days": "{n} napra",
+        "lc_until_change": "Amíg meg nem változik",
+        "lc_ignore": "Végleges figyelmen kívül hagyás",
+        "lc_rule": "Kizárás szabállyal",
+        "lc_shown": "Látható",
+        "lc_hidden": "Rejtett",
+        "lc_reason_ignored": "Figyelmen kívül hagyva",
+        "lc_reason_snoozed": "Némítva eddig: {when}",
+        "lc_reason_until_change": "Némítva, amíg meg nem változik",
+        "lc_reason_rule": "Kizárva a(z) {rule} szabállyal",
+        "lc_show": "Mutatás",
+        "lc_rules": "Kizárási szabályok",
+        "lc_rules_none": "Még nincs szabály: Elrejtés → Kizárás szabállyal ad hozzá egyet",
+        "lc_rule_label": "Címke",
+        "lc_rule_check": "Típus",
+        "lc_rule_source": "Forrás",
+        "lc_rule_remove": "Szabály törlése",
+        "lc_rule_hides": "{n} elrejtve",
+        "lc_new": "új",
+        "lc_back": "visszatért ×{n}",
+        "lc_hidden_none": "Nincs rejtett elem",
+        "lc_rule_hint": "A forrás helyettesítő karaktereket is elfogad: automation.test_*",
+        "lc_notify_note": "Beállítások → Értesítések jelez, ha egy találat megjelenik, visszatér vagy eltűnik."
       }
     },
     "battery_type": {
