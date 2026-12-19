@@ -4088,3 +4088,44 @@ test('house troubleshoot: steps, a deeper step asked for first, outcomes, a relo
   p._in['ts:d1'].data = { steps: [{ id: 'refresh', kind: 'check' }], reload_shared: 3, history: [] };
   assert.match(p._tsSection(d), /also restart 3 other devices/);
 });
+
+test('logs debug sessions: start, a session running with its end, one ended, a refusal in words', async () => {
+  const p = panel({ loaded: true, modules: ['logs'], tabs: ['logs'], logs: { error_threshold: 10, ignored_messages: [] } }, 'logs');
+  p._busy = {};
+  p._messages = {};
+  p._draft = {};
+  p._render = () => {};
+  p._hass.config = { components: ['zha', 'esphome', 'sensor.esphome'] };
+  p._integrationName = (d) => ({ zha: 'Zigbee Home Automation', esphome: 'ESPHome' })[d] || d;
+  const ends = new Date(Date.now() + 600000).toISOString();
+  p._in = {
+    dbg: {
+      at: Date.now(),
+      data: {
+        max_minutes: 120,
+        running: [{ domain: 'zha', loggers: ['bellows', 'homeassistant.components.zha'], started: ends, ends, ended: null, reason: null, lines: 42, dropped: false, restored: {} }],
+        done: [{ domain: 'esphome', loggers: ['aioesphomeapi'], started: ends, ends, ended: ends, reason: 'time_up', lines: 20000, dropped: true, restored: {} }],
+      },
+    },
+  };
+  const html = p._dbgCard();
+  assert.match(html, /Debug sessions/);
+  assert.match(html, /<option value="zha" disabled>Zigbee Home Automation/);
+  assert.doesNotMatch(html, /sensor\.esphome/);
+  assert.match(html, /until .* · 42 lines/);
+  assert.match(html, /ended at .*, time up · 20000 lines · the oldest dropped/);
+  assert.match(html, /data-action="dbg_stop" data-domain="zha"/);
+  assert.match(html, /data-action="dbg_report" data-domain="esphome"/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'system_hub/debug_start') throw { code: 'running' };
+    return p._in.dbg.data;
+  };
+  p._draft.dbg_minutes = '30';
+  await p._dbgClick({ dataset: { domain: 'zha' } }, 'dbg_start');
+  assert.deepEqual(sent[0], { type: 'system_hub/debug_start', domain: 'zha', minutes: 30 });
+  assert.match(p._dbgCard(), /A session already runs for this integration/);
+  await p._dbgClick({ dataset: { domain: 'zha' } }, 'dbg_stop');
+  assert.equal(sent[1].type, 'system_hub/debug_stop');
+});

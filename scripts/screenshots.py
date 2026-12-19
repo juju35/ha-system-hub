@@ -2461,6 +2461,36 @@ def mock_state():
         },
         # The Logs tab: what system_log/list answers
         "system_log": mock_system_log(),
+        # Its Debug sessions: what system_hub/debug_sessions answers, ZHA in debug, an ESPHome session ended
+        "debug_sessions": {
+            "max_minutes": 120,
+            "running": [
+                {
+                    "domain": "zha",
+                    "loggers": ["bellows", "homeassistant.components.zha", "zigpy"],
+                    "started": "2026-12-19T09:40:00+00:00",
+                    "ends": "2026-12-19T09:55:00+00:00",
+                    "ended": None,
+                    "reason": None,
+                    "lines": 1842,
+                    "dropped": False,
+                    "restored": {},
+                }
+            ],
+            "done": [
+                {
+                    "domain": "esphome",
+                    "loggers": ["aioesphomeapi", "homeassistant.components.esphome"],
+                    "started": "2026-12-19T08:10:00+00:00",
+                    "ends": "2026-12-19T08:40:00+00:00",
+                    "ended": "2026-12-19T08:40:00+00:00",
+                    "reason": "time_up",
+                    "lines": 6310,
+                    "dropped": False,
+                    "restored": {"aioesphomeapi": "NOTSET", "homeassistant.components.esphome": "NOTSET"},
+                }
+            ],
+        },
         # The Silent devices tab: two silent devices, two weak signals
         "silent": mock_silent(),
         # Its Zigbee network: a ZHA device in the registry offers the view, zha/devices gives the mesh;
@@ -2938,7 +2968,7 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
         // The illustrated headers draw their night picture in Home Assistant's dark mode
         themes: { darkMode: dark },
         // ZHA loaded: the Silent devices tab's Zigbee view reads its mesh from zha/devices
-        config: { components: ["zha", "matter", "zwave_js", "bluetooth"] },
+        config: { components: ["zha", "matter", "zwave_js", "bluetooth", "esphome"] },
         connection: {
             subscribeMessage: async (cb, msg) => {
                 if (msg.type === "zwave_js/subscribe_node_statistics") setTimeout(() => cb(state.zwave_stats[msg.device_id] || {}), 0);
@@ -3005,6 +3035,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                     }
                   : msg.type === "system_log/list"
                   ? state.system_log
+                  : msg.type === "system_hub/debug_sessions"
+                  ? state.debug_sessions
                   : msg.type === "config/device_registry/list"
                   ? state.device_registry
                   : msg.type === "zha/devices"

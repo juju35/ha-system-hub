@@ -47,3 +47,13 @@ def all_devices(devices: dr.DeviceRegistry) -> list[dr.DeviceEntry]:
     if items and isinstance(items[0], str):
         items = [devices.async_get(device_id) for device_id in items]
     return [d for d in items if isinstance(d, dr.DeviceEntry)]
+
+
+def device_entry_ids(device: Any) -> list[str]:
+    """The config entries of a device: one since devices belong to a single entry, all of them before.
+
+    `DeviceEntry.config_entries` logs a deprecation warning where `config_entry_id` exists (it fails from 2027.10).
+    """
+    if hasattr(device, "config_entry_id"):
+        return [device.config_entry_id] if device.config_entry_id else []
+    return list(device.config_entries)

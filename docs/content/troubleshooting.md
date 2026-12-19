@@ -52,6 +52,16 @@ Ignored in System Hub, it is drawn dashed grey and not counted: its integration 
 
 No floor is set up yet: add floors in **Settings → Areas, labels & zones** and put each area on its floor, and the plan draws the house.
 
+## An integration misbehaves and its maintainer asks for a debug log
+
+Open **Reliability → Logs**, pick the integration under **Debug sessions** (or **Debug** on its row) and a duration, and reproduce the problem. When the time is up, or on **Stop**, its log levels go back to what they were. **Download** gives the session's lines with addresses, e-mails, tokens and the integration's configuration values replaced: attach that file to the issue.
+
+> [!EXAMPLE]
+> Your Zigbee plug drops every evening. Start a 60-minute session for Zigbee Home Automation at 19:30, wait for the drop, then **Download**: the report holds ZHA's and its radio library's debug lines, with no IP or network key in it.
+
+> [!NOTE]
+> A restart of Home Assistant ends a session: the levels come back from your configuration, and its lines are not kept.
+
 ## Something looks wrong
 
 Download the diagnostics (**Settings → Devices & services → System Hub → ⋮ → Download diagnostics**, secrets redacted) and [open an issue](https://github.com/juju35/ha-system-hub/issues) with it.

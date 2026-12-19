@@ -19,6 +19,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
+from .registry_compat import device_entry_ids
 
 STORAGE_KEY: Final = f"{DOMAIN}.troubleshoot"
 STORAGE_VERSION: Final = 1
@@ -61,7 +62,7 @@ def _down(hass: HomeAssistant, device_id: str) -> tuple[int, int]:
 def _domains(hass: HomeAssistant, device: dr.DeviceEntry) -> dict[str, str]:
     """The integrations the device comes from, each with its config entry."""
     out: dict[str, str] = {}
-    for entry_id in device.config_entries:
+    for entry_id in device_entry_ids(device):
         entry = hass.config_entries.async_get_entry(entry_id)
         if entry is not None:
             out.setdefault(entry.domain, entry_id)
