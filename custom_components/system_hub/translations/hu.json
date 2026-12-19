@@ -4093,7 +4093,24 @@
         "au_missed_unexplained": "Nincs nyomon követett futás: az indító egy beállítása, vagy a nyomok csak a legutóbbiakat őrzik",
         "au_invalid_no_entity": "{n}. lépés · {action}: a célja egy entitást sem ér el",
         "au_invalid_no_action": "{n}. lépés · {action}: egyik integráció sem kínálja",
-        "au_missed_n": "{n} indítóváltozás nem indított semmit"
+        "au_missed_n": "{n} indítóváltozás nem indított semmit",
+        "sl_h_title": "Hálózat állapota",
+        "sl_h_ok": "Nincs jelentenivaló",
+        "sl_h_weak_links": "Gyenge kapcsolatok · {n}",
+        "sl_h_weak_devices": "Gyenge jelű eszközök · {n}",
+        "sl_h_busy_routers": "Terhelt szülők · {n}",
+        "sl_h_unlinked": "Eszközök, amelyeket egy router sem nevez meg · {n}",
+        "sl_h_dead": "Halott csomópontok · {n}",
+        "sl_h_slow": "Lassú csomópontok · {n}",
+        "sl_h_many_hops": "Hosszú útvonalak · {n}",
+        "sl_h_unreachable": "Elérhetetlen · {n}",
+        "sl_h_na_z2m_routes": "A Zigbee2MQTT térképe útvonalak nélkül olvasva: a kapcsolatok a szomszédtáblái.",
+        "sl_h_na_zwave_stats": "A Z-Wave JS nem adott csomópont-statisztikát: jel és válaszidő ismeretlen.",
+        "sl_h_na_matter_signal": "A Matter nem ad jelet kapcsolatonként: csak az elérhetőség ellenőrzött.",
+        "sl_h_na_thread": "A Thread hálózatok a Thread integráció nélkül nem olvashatók.",
+        "sl_h_thread": "Thread hálózatok",
+        "sl_h_thread_row": "Csatorna {channel} · PAN {pan}",
+        "sl_h_thread_preferred": "Előnyben részesített"
       }
     },
     "battery_type": {

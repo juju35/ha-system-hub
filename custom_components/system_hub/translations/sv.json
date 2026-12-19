@@ -4093,7 +4093,24 @@
         "au_missed_unexplained": "Ingen körning spårad: ett alternativ i utlösaren, eller spåren sparar bara de senaste",
         "au_invalid_no_entity": "Steg {n} · {action}: målet når ingen entitet",
         "au_invalid_no_action": "Steg {n} · {action}: ingen integration erbjuder den",
-        "au_missed_n": "{n} ändringar av utlösaren startade inget"
+        "au_missed_n": "{n} ändringar av utlösaren startade inget",
+        "sl_h_title": "Nätverkets hälsa",
+        "sl_h_ok": "Inget att rapportera",
+        "sl_h_weak_links": "Svaga länkar · {n}",
+        "sl_h_weak_devices": "Enheter med svag signal · {n}",
+        "sl_h_busy_routers": "Belastade föräldrar · {n}",
+        "sl_h_unlinked": "Enheter som ingen router nämner · {n}",
+        "sl_h_dead": "Döda noder · {n}",
+        "sl_h_slow": "Långsamma noder · {n}",
+        "sl_h_many_hops": "Långa rutter · {n}",
+        "sl_h_unreachable": "Onåbara · {n}",
+        "sl_h_na_z2m_routes": "Zigbee2MQTT:s karta läses utan rutter: länkarna är dess granntabeller.",
+        "sl_h_na_zwave_stats": "Z-Wave JS gav ingen nodstatistik: signal och svarstider okända.",
+        "sl_h_na_matter_signal": "Matter ger ingen signal per länk: bara nåbarheten kontrolleras.",
+        "sl_h_na_thread": "Thread-näten kan inte läsas utan Thread-integrationen.",
+        "sl_h_thread": "Thread-nät",
+        "sl_h_thread_row": "Kanal {channel} · PAN {pan}",
+        "sl_h_thread_preferred": "Föredraget"
       }
     },
     "battery_type": {

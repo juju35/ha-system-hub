@@ -4093,7 +4093,24 @@
         "au_missed_unexplained": "Žádný sledovaný běh: volba spouštěče, nebo stopy uchovávají jen poslední",
         "au_invalid_no_entity": "Krok {n} · {action}: jeho cíl nedosahuje žádné entity",
         "au_invalid_no_action": "Krok {n} · {action}: žádná integrace ji nenabízí",
-        "au_missed_n": "Změny spouštěče bez spuštění: {n}"
+        "au_missed_n": "Změny spouštěče bez spuštění: {n}",
+        "sl_h_title": "Stav sítě",
+        "sl_h_ok": "Nic k hlášení",
+        "sl_h_weak_links": "Slabá spojení · {n}",
+        "sl_h_weak_devices": "Zařízení se slabým signálem · {n}",
+        "sl_h_busy_routers": "Vytížení rodiče · {n}",
+        "sl_h_unlinked": "Zařízení, která nejmenuje žádný router · {n}",
+        "sl_h_dead": "Mrtvé uzly · {n}",
+        "sl_h_slow": "Pomalé uzly · {n}",
+        "sl_h_many_hops": "Dlouhé trasy · {n}",
+        "sl_h_unreachable": "Nedostupné · {n}",
+        "sl_h_na_z2m_routes": "Mapa Zigbee2MQTT se čte bez tras: spojení jsou jeho tabulky sousedů.",
+        "sl_h_na_zwave_stats": "Z-Wave JS nedal statistiky uzlů: signál a doby odezvy neznámé.",
+        "sl_h_na_matter_signal": "Matter nedává signál na spojení: kontroluje se jen dostupnost.",
+        "sl_h_na_thread": "Sítě Thread nelze přečíst bez integrace Thread.",
+        "sl_h_thread": "Sítě Thread",
+        "sl_h_thread_row": "Kanál {channel} · PAN {pan}",
+        "sl_h_thread_preferred": "Preferovaná"
       }
     },
     "battery_type": {

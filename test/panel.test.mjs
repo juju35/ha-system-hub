@@ -31,8 +31,8 @@ const context = {
   clearTimeout() {},
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace };`, context);
-const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace } = context.panel;
+vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth };`, context);
+const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth } = context.panel;
 
 // The strings as Home Assistant's localize returns them from the integration's English translations
 function localize(key, vars = {}) {
@@ -3892,4 +3892,42 @@ test('Outages: incidents, an unfolded one with its log and the Sentinel, and the
   assert.match(history, /Hall bulb · \+20 s/);
   assert.match(history, /It went offline first 2 times/);
   assert.match(history, /data-action="ou_open" data-id="a"/);
+});
+
+test('network health (4.23.0): weak links, busy parents, dead, slow and far nodes, unreachable, what is not told', () => {
+  const zha = shNetHealth({
+    source: 'zha',
+    nodes: [
+      { id: 'c', name: 'Coordinator', role: 'coordinator' },
+      { id: 'r', name: 'Plug', role: 'router', parent: 'c', available: true },
+      { id: 'e1', name: 'Door', role: 'end', parent: 'r', lqi: 30, available: true },
+      { id: 'e2', name: 'Window', role: 'end', parent: 'c', lqi: 200, available: true, unlinked: true },
+      ...Array.from({ length: 20 }, (_, i) => ({ id: `x${i}`, name: `Bulb ${i}`, role: 'end', parent: 'r', lqi: 120, available: true })),
+    ],
+    links: [{ a: 'r', b: 'e1', lqi: 30 }, { a: 'c', b: 'r', lqi: 210 }],
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(zha.found.map((f) => f.code))), ['weak_links', 'weak_devices', 'busy_routers', 'unlinked']);
+  assert.equal(zha.found[0].items[0], 'Plug ↔ Door · LQI 30');
+  assert.equal(zha.found[2].items[0], 'Plug · 21');
+  assert.deepEqual(JSON.parse(JSON.stringify(shNetHealth({ source: 'z2m', nodes: [], links: [] }).notes)), ['na_z2m_routes']);
+  const zw = shNetHealth({
+    source: 'zwave',
+    nodes: [
+      { id: 'c', role: 'coordinator', name: 'Stick' },
+      { id: 'a', role: 'end', name: 'Lock', rssi: -88, zwave: { status: 'alive', rtt: 700 }, observedPath: ['Stick', 'R1', 'R2', 'R3', 'Lock'] },
+      { id: 'b', role: 'end', name: 'Siren', zwave: { status: 'dead' } },
+    ],
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(zw.found.map((f) => f.code))), ['dead', 'weak_devices', 'slow', 'many_hops']);
+  assert.equal(zw.found[3].items[0], 'Lock · 3');
+  const matter = shNetHealth({ source: 'matter', thread: null, nodes: [{ id: 'h', role: 'hub', hub: 'thread' }, { id: 'p', role: 'end', name: 'Plug', available: false }] });
+  assert.deepEqual(JSON.parse(JSON.stringify(matter.found.map((f) => f.code))), ['unreachable']);
+  assert.deepEqual(JSON.parse(JSON.stringify(matter.notes)), ['na_matter_signal', 'na_thread']);
+  // In the view: the card, the Thread networks
+  const p = new SystemHubPanel();
+  p._hass = { language: 'en', localize };
+  p._localize = localize;
+  p._state = { loaded: true };
+  const html = p._slHealth({ source: 'matter', nodes: [{ id: 'p', role: 'end', name: 'Plug', available: true }], thread: [{ network_name: 'MyHome', channel: 15, pan_id: 'ABCD', preferred: true }] });
+  assert.match(html, /Network health[\s\S]*Nothing to report[\s\S]*Thread networks[\s\S]*MyHome[\s\S]*Channel 15 · PAN ABCD[\s\S]*Preferred/);
 });

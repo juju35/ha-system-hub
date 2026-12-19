@@ -4093,7 +4093,24 @@
         "au_missed_unexplained": "Ni sledenega izvajanja: možnost sprožilca, ali sledi hranijo le zadnja",
         "au_invalid_no_entity": "Korak {n} · {action}: njegov cilj ne doseže nobene entitete",
         "au_invalid_no_action": "Korak {n} · {action}: nobena integracija je ne ponuja",
-        "au_missed_n": "Spremembe sprožilca brez zagona: {n}"
+        "au_missed_n": "Spremembe sprožilca brez zagona: {n}",
+        "sl_h_title": "Zdravje omrežja",
+        "sl_h_ok": "Ničesar za poročati",
+        "sl_h_weak_links": "Šibke povezave · {n}",
+        "sl_h_weak_devices": "Naprave s šibkim signalom · {n}",
+        "sl_h_busy_routers": "Obremenjeni starši · {n}",
+        "sl_h_unlinked": "Naprave, ki jih ne navaja noben usmerjevalnik · {n}",
+        "sl_h_dead": "Mrtva vozlišča · {n}",
+        "sl_h_slow": "Počasna vozlišča · {n}",
+        "sl_h_many_hops": "Dolge poti · {n}",
+        "sl_h_unreachable": "Nedosegljivo · {n}",
+        "sl_h_na_z2m_routes": "Zemljevid Zigbee2MQTT se bere brez poti: povezave so njegove tabele sosedov.",
+        "sl_h_na_zwave_stats": "Z-Wave JS ni dal statistike vozlišč: signal in odzivni časi neznani.",
+        "sl_h_na_matter_signal": "Matter ne daje signala na povezavo: preverja se le dosegljivost.",
+        "sl_h_na_thread": "Omrežij Thread ni mogoče prebrati brez integracije Thread.",
+        "sl_h_thread": "Omrežja Thread",
+        "sl_h_thread_row": "Kanal {channel} · PAN {pan}",
+        "sl_h_thread_preferred": "Prednostno"
       }
     },
     "battery_type": {

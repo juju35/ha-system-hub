@@ -4093,7 +4093,24 @@
         "au_missed_unexplained": "Nicio execuție urmărită: o opțiune a declanșatorului, sau urmele păstrează doar ultimele",
         "au_invalid_no_entity": "Pasul {n} · {action}: ținta sa nu atinge nicio entitate",
         "au_invalid_no_action": "Pasul {n} · {action}: nicio integrare nu o oferă",
-        "au_missed_n": "{n} schimbări ale declanșatorului nu au pornit nimic"
+        "au_missed_n": "{n} schimbări ale declanșatorului nu au pornit nimic",
+        "sl_h_title": "Sănătatea rețelei",
+        "sl_h_ok": "Nimic de semnalat",
+        "sl_h_weak_links": "Legături slabe · {n}",
+        "sl_h_weak_devices": "Dispozitive cu semnal slab · {n}",
+        "sl_h_busy_routers": "Părinți încărcați · {n}",
+        "sl_h_unlinked": "Dispozitive pe care niciun router nu le numește · {n}",
+        "sl_h_dead": "Noduri moarte · {n}",
+        "sl_h_slow": "Noduri lente · {n}",
+        "sl_h_many_hops": "Rute lungi · {n}",
+        "sl_h_unreachable": "Inaccesibile · {n}",
+        "sl_h_na_z2m_routes": "Harta Zigbee2MQTT este citită fără rute: legăturile sunt tabelele sale de vecini.",
+        "sl_h_na_zwave_stats": "Z-Wave JS nu a dat statistici ale nodurilor: semnal și timpi dus-întors necunoscuți.",
+        "sl_h_na_matter_signal": "Matter nu dă semnal pe legătură: se verifică doar accesibilitatea.",
+        "sl_h_na_thread": "Rețelele Thread nu pot fi citite fără integrarea Thread.",
+        "sl_h_thread": "Rețele Thread",
+        "sl_h_thread_row": "Canal {channel} · PAN {pan}",
+        "sl_h_thread_preferred": "Preferată"
       }
     },
     "battery_type": {

@@ -4093,7 +4093,24 @@
         "au_missed_unexplained": "Ingen kørsel sporet: en indstilling i udløseren, eller sporene gemmer kun de seneste",
         "au_invalid_no_entity": "Trin {n} · {action}: målet når ingen entitet",
         "au_invalid_no_action": "Trin {n} · {action}: ingen integration tilbyder den",
-        "au_missed_n": "{n} ændringer af udløseren startede intet"
+        "au_missed_n": "{n} ændringer af udløseren startede intet",
+        "sl_h_title": "Netværkets sundhed",
+        "sl_h_ok": "Intet at melde",
+        "sl_h_weak_links": "Svage forbindelser · {n}",
+        "sl_h_weak_devices": "Enheder med svagt signal · {n}",
+        "sl_h_busy_routers": "Travle forældre · {n}",
+        "sl_h_unlinked": "Enheder ingen router nævner · {n}",
+        "sl_h_dead": "Døde noder · {n}",
+        "sl_h_slow": "Langsomme noder · {n}",
+        "sl_h_many_hops": "Lange ruter · {n}",
+        "sl_h_unreachable": "Ikke tilgængelige · {n}",
+        "sl_h_na_z2m_routes": "Zigbee2MQTT's kort læses uden ruter: forbindelserne er dets nabotabeller.",
+        "sl_h_na_zwave_stats": "Z-Wave JS gav ingen nodestatistik: signal og svartider ukendte.",
+        "sl_h_na_matter_signal": "Matter giver intet signal pr. forbindelse: kun tilgængelighed tjekkes.",
+        "sl_h_na_thread": "Thread-netværkene kan ikke læses uden Thread-integrationen.",
+        "sl_h_thread": "Thread-netværk",
+        "sl_h_thread_row": "Kanal {channel} · PAN {pan}",
+        "sl_h_thread_preferred": "Foretrukket"
       }
     },
     "battery_type": {

@@ -1,6 +1,6 @@
 // ── End of the folded top bar ──
 import { SH_AUTO_MAX, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shProject, shTabBase } from "./core.js";
-import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shMatterLinks, shNetBox, shNetForce, shNetTree, shSignal, shSpark, shTipPlace, shTone, shZ2mGraph, shZhaGraph, shZuiNetworks, shZwaveGraph, shZwKey } from "./network-graphs.js";
+import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shMatterLinks, shNetBox, shNetForce, shNetHealth, shNetTree, shSignal, shSpark, shTipPlace, shTone, shZ2mGraph, shZhaGraph, shZuiNetworks, shZwaveGraph, shZwKey } from "./network-graphs.js";
 import { SH_BUTTONS, SH_DEFAULT_SHORTCUTS, SH_HIDE_BAR_KEY, SH_SHORTCUTS } from "./diff-dialog.js";
 import { SH_BUCKETS, SH_COLORS, SH_ORPHANS_STYLE, SH_THRESHOLDS, SH_VIRTUAL_IF, shArea, shBuckets, shDiskPct, shDisks, shIface, shMount, shNiceMax, shPoints, shProcess, shRate, shRound } from "./monitor-helpers.js";
 import { systemHubPanelFold } from "./fold.js";
@@ -2391,7 +2391,11 @@ export class SystemHubPanel extends HTMLElement {
       // Older servers only expose diagnostics for individual nodes.
     }
     var diags = await Promise.all(tops.map((d) => this._hass.callWS({ type: 'matter/node_diagnostics', device_id: d.id }).catch(() => null)));
-    return { ...shMatterGraph(registry, tops.map((d, i) => [d.id, diags[i]])), topology };
+    // The Thread networks Home Assistant knows (4.23.0): null without the Thread integration
+    var thread = (this._hass.config?.components || []).includes('thread')
+      ? await this._hass.callWS({ type: 'thread/list_datasets' }).then((r) => r?.datasets || [], () => null)
+      : null;
+    return { ...shMatterGraph(registry, tops.map((d, i) => [d.id, diags[i]])), topology, thread };
   }
 
   // The Bluetooth scanners and who hears each Bluetooth device of the registry, read by System Hub on demand
@@ -2493,7 +2497,25 @@ export class SystemHubPanel extends HTMLElement {
         <ha-icon icon="mdi:chevron-${treeOpen ? 'up' : 'down'}"></ha-icon>${shEsc(this._t(net === 'bluetooth' ? 'sl_net_grid' : 'sl_net_tree'))}</button>
       ${treeOpen ? (net === 'bluetooth' ? this._slBtGrid(nodes, sel, shown) : `<div class="nrows">${this._slTree(nodes, sel, shown)}</div>`) : ''}</ha-card>`;
     return `<div class="actions"><div class="nbar">${counts}</div></div>${hint}
-      ${this._slMapSvg(net, map, nodes, sel, shown, query)}${this._slDetail(sel && byId.get(sel), byId)}${tree}`;
+      ${this._slMapSvg(net, map, nodes, sel, shown, query)}${this._slDetail(sel && byId.get(sel), byId)}${this._slHealth(map)}${tree}`;
+  }
+
+  // Network health (4.23.0): weak links and devices, busy routers, dead, slow or far nodes, unreachable ones, the
+  // Thread networks; and what this network's integration can't tell
+  _slHealth(map) {
+    if (!map?.nodes || map.source === 'bluetooth') return '';
+    var { found, notes } = shNetHealth(map);
+    var icons = { weak_links: 'mdi:link-variant-off', weak_devices: 'mdi:wifi-strength-1-alert', busy_routers: 'mdi:router-network', unlinked: 'mdi:help-network-outline', dead: 'mdi:skull-outline', slow: 'mdi:timer-sand', many_hops: 'mdi:transit-connection-variant', unreachable: 'mdi:lan-disconnect' };
+    var rows = found.map((f) => this._inRow(icons[f.code] || 'mdi:alert-outline', shEsc(this._t(`sl_h_${f.code}`, { n: f.n })), shEsc(f.items.join(' · ') + (f.n > f.items.length ? ' …' : '')), f.tone)).join('');
+    if (!rows) rows = this._inRow('mdi:check-circle-outline', shEsc(this._t('sl_h_ok')), '', 'good');
+    var thread = '';
+    if (Array.isArray(map.thread) && map.thread.length) {
+      thread = `<div class="hstitle">${shEsc(this._t('sl_h_thread'))}</div>${map.thread
+        .map((t) => this._inRow('mdi:hexagon-multiple-outline', shEsc(t.network_name || t.dataset_id), shEsc(this._t('sl_h_thread_row', { channel: t.channel ?? '?', pan: t.pan_id ?? '?' })), '', t.preferred ? this._inPill(this._t('sl_h_thread_preferred'), 'info') : ''))
+        .join('')}`;
+    }
+    var note = notes.map((k) => `<div class="scnote">${shEsc(this._t(`sl_h_${k}`))}</div>`).join('');
+    return `<ha-card class="list nhealth"><div class="lhead"><ha-icon icon="mdi:heart-pulse"></ha-icon><span class="lname">${shEsc(this._t('sl_h_title'))}</span></div>${rows}${thread}${note}</ha-card>`;
   }
 
   // The name of a node: a network's (Thread and its name, Wi-Fi, Ethernet) or the device's

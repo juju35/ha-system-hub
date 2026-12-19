@@ -4093,7 +4093,24 @@
         "au_missed_unexplained": "Aucune exécution tracée : une option du déclencheur, ou les traces ne gardent que les dernières exécutions",
         "au_invalid_no_entity": "Étape {n} · {action} : sa cible n'atteint aucune entité",
         "au_invalid_no_action": "Étape {n} · {action} : aucune intégration ne la propose",
-        "au_missed_n": "{n} changements du déclencheur n'ont rien démarré"
+        "au_missed_n": "{n} changements du déclencheur n'ont rien démarré",
+        "sl_h_title": "Santé du réseau",
+        "sl_h_ok": "Rien à signaler",
+        "sl_h_weak_links": "Liens faibles · {n}",
+        "sl_h_weak_devices": "Appareils au signal faible · {n}",
+        "sl_h_busy_routers": "Parents chargés · {n}",
+        "sl_h_unlinked": "Appareils qu'aucun routeur ne nomme · {n}",
+        "sl_h_dead": "Nœuds morts · {n}",
+        "sl_h_slow": "Nœuds lents · {n}",
+        "sl_h_many_hops": "Routes longues · {n}",
+        "sl_h_unreachable": "Injoignables · {n}",
+        "sl_h_na_z2m_routes": "La carte de Zigbee2MQTT est lue sans ses routes : les liens sont ses tables de voisinage.",
+        "sl_h_na_zwave_stats": "Z-Wave JS n'a donné aucune statistique de nœud : signal et allers-retours inconnus.",
+        "sl_h_na_matter_signal": "Matter ne donne pas de signal par lien : seule l'accessibilité est vérifiée.",
+        "sl_h_na_thread": "Les réseaux Thread ne peuvent pas être lus sans l'intégration Thread.",
+        "sl_h_thread": "Réseaux Thread",
+        "sl_h_thread_row": "Canal {channel} · PAN {pan}",
+        "sl_h_thread_preferred": "Préféré"
       }
     },
     "battery_type": {

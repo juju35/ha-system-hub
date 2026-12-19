@@ -4093,7 +4093,24 @@
         "au_missed_unexplained": "Geen uitvoering getraceerd: een optie van de trigger, of de traces houden alleen de laatste bij",
         "au_invalid_no_entity": "Stap {n} · {action}: het doel bereikt geen entiteit",
         "au_invalid_no_action": "Stap {n} · {action}: geen integratie biedt die aan",
-        "au_missed_n": "{n} wijzigingen van de trigger startten niets"
+        "au_missed_n": "{n} wijzigingen van de trigger startten niets",
+        "sl_h_title": "Netwerkgezondheid",
+        "sl_h_ok": "Niets te melden",
+        "sl_h_weak_links": "Zwakke verbindingen · {n}",
+        "sl_h_weak_devices": "Apparaten met zwak signaal · {n}",
+        "sl_h_busy_routers": "Drukke ouders · {n}",
+        "sl_h_unlinked": "Apparaten die geen router noemt · {n}",
+        "sl_h_dead": "Dode nodes · {n}",
+        "sl_h_slow": "Trage nodes · {n}",
+        "sl_h_many_hops": "Lange routes · {n}",
+        "sl_h_unreachable": "Onbereikbaar · {n}",
+        "sl_h_na_z2m_routes": "De kaart van Zigbee2MQTT wordt zonder routes gelezen: de verbindingen zijn zijn buurtabellen.",
+        "sl_h_na_zwave_stats": "Z-Wave JS gaf geen nodestatistieken: signaal en reistijden onbekend.",
+        "sl_h_na_matter_signal": "Matter geeft geen signaal per verbinding: alleen bereikbaarheid wordt gecontroleerd.",
+        "sl_h_na_thread": "De Thread-netwerken zijn niet te lezen zonder de Thread-integratie.",
+        "sl_h_thread": "Thread-netwerken",
+        "sl_h_thread_row": "Kanaal {channel} · PAN {pan}",
+        "sl_h_thread_preferred": "Voorkeur"
       }
     },
     "battery_type": {

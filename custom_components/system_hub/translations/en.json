@@ -4093,7 +4093,24 @@
         "au_missed_unexplained": "No run traced: an option of the trigger, or the traces keep only the last runs",
         "au_invalid_no_entity": "Step {n} · {action}: its target reaches no entity",
         "au_invalid_no_action": "Step {n} · {action}: no integration offers it",
-        "au_missed_n": "{n} trigger changes started nothing"
+        "au_missed_n": "{n} trigger changes started nothing",
+        "sl_h_title": "Network health",
+        "sl_h_ok": "Nothing to report",
+        "sl_h_weak_links": "Weak links · {n}",
+        "sl_h_weak_devices": "Devices with a weak signal · {n}",
+        "sl_h_busy_routers": "Busy parents · {n}",
+        "sl_h_unlinked": "Devices no router names · {n}",
+        "sl_h_dead": "Dead nodes · {n}",
+        "sl_h_slow": "Slow nodes · {n}",
+        "sl_h_many_hops": "Long routes · {n}",
+        "sl_h_unreachable": "Unreachable · {n}",
+        "sl_h_na_z2m_routes": "Zigbee2MQTT's map is read without its routes: the links are its neighbour tables.",
+        "sl_h_na_zwave_stats": "Z-Wave JS gave no node statistics: signal and round trips can't be told.",
+        "sl_h_na_matter_signal": "Matter gives no signal per link: only reachability is checked.",
+        "sl_h_na_thread": "The Thread networks can't be read without the Thread integration.",
+        "sl_h_thread": "Thread networks",
+        "sl_h_thread_row": "Channel {channel} · PAN {pan}",
+        "sl_h_thread_preferred": "Preferred"
       }
     },
     "battery_type": {

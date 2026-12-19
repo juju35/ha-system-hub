@@ -4093,7 +4093,24 @@
         "au_missed_unexplained": "Kein Lauf aufgezeichnet: eine Option des Auslösers, oder die Traces behalten nur die letzten Läufe",
         "au_invalid_no_entity": "Schritt {n} · {action}: sein Ziel erreicht keine Entität",
         "au_invalid_no_action": "Schritt {n} · {action}: keine Integration bietet sie an",
-        "au_missed_n": "{n} Änderungen des Auslösers haben nichts gestartet"
+        "au_missed_n": "{n} Änderungen des Auslösers haben nichts gestartet",
+        "sl_h_title": "Netzwerkzustand",
+        "sl_h_ok": "Nichts zu melden",
+        "sl_h_weak_links": "Schwache Verbindungen · {n}",
+        "sl_h_weak_devices": "Geräte mit schwachem Signal · {n}",
+        "sl_h_busy_routers": "Ausgelastete Eltern · {n}",
+        "sl_h_unlinked": "Geräte, die kein Router nennt · {n}",
+        "sl_h_dead": "Tote Knoten · {n}",
+        "sl_h_slow": "Langsame Knoten · {n}",
+        "sl_h_many_hops": "Lange Routen · {n}",
+        "sl_h_unreachable": "Nicht erreichbar · {n}",
+        "sl_h_na_z2m_routes": "Die Karte von Zigbee2MQTT wird ohne Routen gelesen: die Verbindungen sind seine Nachbartabellen.",
+        "sl_h_na_zwave_stats": "Z-Wave JS lieferte keine Knotenstatistik: Signal und Laufzeiten unbekannt.",
+        "sl_h_na_matter_signal": "Matter liefert kein Signal pro Verbindung: nur die Erreichbarkeit wird geprüft.",
+        "sl_h_na_thread": "Die Thread-Netzwerke sind ohne die Thread-Integration nicht lesbar.",
+        "sl_h_thread": "Thread-Netzwerke",
+        "sl_h_thread_row": "Kanal {channel} · PAN {pan}",
+        "sl_h_thread_preferred": "Bevorzugt"
       }
     },
     "battery_type": {

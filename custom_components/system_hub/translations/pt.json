@@ -4093,7 +4093,24 @@
         "au_missed_unexplained": "Nenhuma execução registada: uma opção do acionador, ou os rastos só guardam as últimas",
         "au_invalid_no_entity": "Passo {n} · {action}: o seu alvo não alcança nenhuma entidade",
         "au_invalid_no_action": "Passo {n} · {action}: nenhuma integração a oferece",
-        "au_missed_n": "{n} mudanças do acionador não arrancaram nada"
+        "au_missed_n": "{n} mudanças do acionador não arrancaram nada",
+        "sl_h_title": "Saúde da rede",
+        "sl_h_ok": "Nada a assinalar",
+        "sl_h_weak_links": "Ligações fracas · {n}",
+        "sl_h_weak_devices": "Dispositivos com sinal fraco · {n}",
+        "sl_h_busy_routers": "Pais sobrecarregados · {n}",
+        "sl_h_unlinked": "Dispositivos que nenhum router nomeia · {n}",
+        "sl_h_dead": "Nós mortos · {n}",
+        "sl_h_slow": "Nós lentos · {n}",
+        "sl_h_many_hops": "Rotas longas · {n}",
+        "sl_h_unreachable": "Inalcançáveis · {n}",
+        "sl_h_na_z2m_routes": "O mapa do Zigbee2MQTT é lido sem as rotas: as ligações são as suas tabelas de vizinhos.",
+        "sl_h_na_zwave_stats": "O Z-Wave JS não deu estatísticas dos nós: sinal e tempos de ida e volta desconhecidos.",
+        "sl_h_na_matter_signal": "O Matter não dá sinal por ligação: só a acessibilidade é verificada.",
+        "sl_h_na_thread": "As redes Thread não podem ser lidas sem a integração Thread.",
+        "sl_h_thread": "Redes Thread",
+        "sl_h_thread_row": "Canal {channel} · PAN {pan}",
+        "sl_h_thread_preferred": "Preferida"
       }
     },
     "battery_type": {

@@ -4093,7 +4093,24 @@
         "au_missed_unexplained": "Нема праћеног извршавања: опција окидача или трагови чувају само последња",
         "au_invalid_no_entity": "Корак {n} · {action}: његов циљ не достиже ниједан ентитет",
         "au_invalid_no_action": "Корак {n} · {action}: ниједна интеграција га не нуди",
-        "au_missed_n": "{n} промена окидача није ништа покренуло"
+        "au_missed_n": "{n} промена окидача није ништа покренуло",
+        "sl_h_title": "Здравље мреже",
+        "sl_h_ok": "Ништа за пријаву",
+        "sl_h_weak_links": "Слаби линкови · {n}",
+        "sl_h_weak_devices": "Уређаји са слабим сигналом · {n}",
+        "sl_h_busy_routers": "Оптерећени родитељи · {n}",
+        "sl_h_unlinked": "Уређаји које ниједан рутер не наводи · {n}",
+        "sl_h_dead": "Мртви чворови · {n}",
+        "sl_h_slow": "Спори чворови · {n}",
+        "sl_h_many_hops": "Дуге руте · {n}",
+        "sl_h_unreachable": "Недоступни · {n}",
+        "sl_h_na_z2m_routes": "Мапа Zigbee2MQTT се чита без рута: линкови су његове табеле суседа.",
+        "sl_h_na_zwave_stats": "Z-Wave JS није дао статистику чворова: сигнал и време одзива непознати.",
+        "sl_h_na_matter_signal": "Matter не даје сигнал по линку: проверава се само доступност.",
+        "sl_h_na_thread": "Thread мреже се не могу прочитати без Thread интеграције.",
+        "sl_h_thread": "Thread мреже",
+        "sl_h_thread_row": "Канал {channel} · PAN {pan}",
+        "sl_h_thread_preferred": "Пожељна"
       }
     },
     "battery_type": {
