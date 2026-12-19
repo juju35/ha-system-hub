@@ -17,6 +17,11 @@
 - **Cleanup → Without observed use**: the helpers, scripts, scenes and groups nothing is seen to use. *Unused* only when every source was read in full; *To check* when a template names it, an automation targets its area, a YAML file names it, a source could not be read in full or it is less than a week old; *Used indirectly* when only Energy or an integration's settings name it. A filter per reason, **Where we looked** per item, **Mark as checked** until its reasons change. Read only.
 - **Cleanup → Inventory**: empty floors and areas, labels on nothing, blueprints no automation or script uses, customizations of an entity gone, integrations without a device or an entity and areas without sensor — each with where its id was looked for (the YAML files and the stored dashboards). **Usages** on top: the labels, blueprints and integrations with how much each is used, the empty ones first. **Remove…** only for a floor, an area, a label or a blueprint nothing names, confirmed, checked again before removing.
 
+### Fixes
+- **House → documents**: a manual, a picture or a page is only downloaded from an Internet address, checked again when connecting (a name answering a local address the second time is refused), and shared addresses (Tailscale, CGNAT) are refused too.
+- **Batteries → export**: a name that a spreadsheet would read as a formula (starting with `=`, `+`, `-` or `@`) is written as text.
+- **Versioning**: a remote that is not a remote name is refused before git is called.
+
 ## 4.37.0 - 2026-12-19
 
 ### Features
