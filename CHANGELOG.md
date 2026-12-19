@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.32.0 - 2026-12-19
+
+### Features
+- **Panel redesign, Maintenance**, as the mockups. **Updates**: what is available and what is up to date as two tiles (the detail by kind in their tooltip), the update cards keeping their own height. **Backups**: the backups, the locations and the last 30 days in the column beside them. Purge and Versioning keep one column.
+
 ## 4.31.0 - 2026-12-19
 
 ### Features

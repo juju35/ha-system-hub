@@ -419,8 +419,9 @@ test('updates tab: Home Assistant, the add-ons and the devices before the Market
   assert.match(html, /Core · update\.core/);
   assert.match(html, /Add-on · update\.mosquitto/);
   assert.match(html, /Device · update\.lamp/);
-  // Short on one line, the detail in its tooltip
-  assert.match(html, /title="Available: 3 \(3 outside the Marketplace, 0 Marketplace\)\nUp to date: Home Assistant 1, add-ons 10, devices and services 23">Available: 3 · Up to date: 34</);
+  // As tiles, the detail by kind in their tooltip
+  assert.match(html, /<ha-card class="tile warn" title="Available: 3 \(3 outside the Marketplace, 0 Marketplace\)\nUp to date: Home Assistant 1, add-ons 10, devices and services 23">[\s\S]*?<b>3<\/b><\/div><div class="s">Available</);
+  assert.match(html, /<b>34<\/b><\/div><div class="s">Up to date</);
   assert.match(html, /Restarts Home Assistant/);
   // The backup chosen in the Updates settings, switched here
   assert.match(html, /data-action="upd_backup" aria-pressed="true"/);

@@ -213,7 +213,7 @@ export class SystemHubPanel extends HTMLElement {
     .mkgh { display:flex; align-items:flex-start; gap:4px; --mdc-icon-size:14px; }
     .mkgh > ha-icon { flex:none; margin-top:1px; }
     .mkgh > span { min-width:0; }
-    .mkgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; }
+    .mkgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; align-items:start; }
     .mkcard { padding:14px; display:flex; flex-direction:column; gap:10px; cursor:pointer; }
     .mktop { display:flex; align-items:center; gap:12px; min-width:0; }
     .mktop .who { flex:1; min-width:0; }
@@ -1078,22 +1078,6 @@ export class SystemHubPanel extends HTMLElement {
         // The same cog as the other ha-* panels' top bars
         settings.querySelector('ha-icon')?.setAttribute('icon', 'mdi:cog');
         corner.querySelector('.shzooms')?.append(settings);
-      }
-    }
-    // Sections side by side, as the mockups lay them out: the cards after the first ones go in two columns
-    var span = { backups: [0, 2] }[this._tab];
-    if (span) {
-      var cards = [...main.querySelectorAll(':scope > ha-card:not(.shtop), :scope > .sctwo')];
-      var rest = cards.slice(...span);
-      if (rest.length > 1) {
-        var cols = document.createElement('div');
-        cols.className = 'shcols';
-        rest[0].before(cols);
-        for (var c of rest) {
-          if (c.matches('.sctwo')) cols.append(...c.children);
-          else cols.append(c);
-          if (c.matches('.sctwo')) c.remove();
-        }
       }
     }
     // The Updates tab: each heading and its tiles (and the Marketplace's status) in one card, as the other sections
@@ -2994,10 +2978,11 @@ export class SystemHubPanel extends HTMLElement {
       .join('');
     const selected = this._state.backups?.selected;
     const sourceInfo = selected ? `<ha-card class="note">${selected.source === 'both' ? 'Home Assistant · ' + shEsc(selected.ha ? this._rel(selected.ha) : this._t('never')) + '<br>' : ''}Proxmox VE · ${shEsc(selected.vm)} · ${shEsc(selected.pve ? this._rel(selected.pve) : this._t('never'))}</ha-card>` : '';
-    return `<div class="tiles">${tiles.join('')}</div>${sourceInfo}${actions}
-      ${agents ? `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:server-network"></ha-icon><span class="lname">${shEsc(this._t('bk_locations'))}</span></div>${agents}</ha-card>` : ''}
-      <ha-card class="block"><h2>${shEsc(this._t('bk_days'))}</h2><div class="bkdays" role="img" aria-label="${shEsc(this._t('bk_days'))}">${days}</div></ha-card>
-      <ha-card class="list"><div class="lhead"><ha-icon icon="mdi:archive-outline"></ha-icon><span class="lname">${shEsc(this._t('bk_list'))}</span><span class="muted">${bk.backups.length}</span></div>${list || `<div class="item"><div class="who"><div class="s">${shEsc(this._t('bk_none'))}</div></div></div>`}</ha-card>`;
+    // As the mockup: the backups, the locations and the last 30 days in the column beside them
+    var side = `${agents ? `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:server-network"></ha-icon><span class="lname">${shEsc(this._t('bk_locations'))}</span></div>${agents}</ha-card>` : ''}
+      <ha-card class="block"><h2>${shEsc(this._t('bk_days'))}</h2><div class="bkdays" role="img" aria-label="${shEsc(this._t('bk_days'))}">${days}</div></ha-card>`;
+    var main = `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:archive-outline"></ha-icon><span class="lname">${shEsc(this._t('bk_list'))}</span><span class="muted">${bk.backups.length}</span></div>${list || `<div class="item"><div class="who"><div class="s">${shEsc(this._t('bk_none'))}</div></div></div>`}</ha-card>`;
+    return `<div class="tiles">${tiles.join('')}</div>${actions}${sourceInfo}${this._split(main, side)}`;
   }
 
   // The recorder's database (system_hub/database): read every 5 minutes at most; the server counts the states once an
@@ -3294,7 +3279,6 @@ export class SystemHubPanel extends HTMLElement {
     var repos = (this._state.marketplace?.list || []).length;
     // Short on one line; the detail by kind in its tooltip
     var total = available.length + repos;
-    var summary = [total ? this._t('upd_available', { n: total }) : '', this._t('upd_uptodate_short', { n: (ok.system ?? 0) + (ok.addon ?? 0) + (ok.device ?? 0) })].filter(Boolean);
     var detail = [
       total ? this._t('upd_available_detail', { n: total, system: available.length, marketplace: repos }) : '',
       this._t('upd_uptodate', { system: ok.system ?? 0, addons: ok.addon ?? 0, devices: ok.device ?? 0 }),
@@ -3324,7 +3308,10 @@ export class SystemHubPanel extends HTMLElement {
           ${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`
         : '';
     var now = this._updRunNow();
-    var head = `<div class="actions"><span class="s grow" title="${shEsc(detail.join('\n'))}">${shEsc(summary.join(' · '))}</span>${toggle}${all}</div>${confirm}${now ? this._instProgress(now) : ''}${this._message('upd')}`;
+    // As the mockup: what is available and what is up to date as tiles (the detail by kind in their title), the buttons under them
+    var upToDate = (ok.system ?? 0) + (ok.addon ?? 0) + (ok.device ?? 0);
+    var tiles = `<div class="tiles">${this._tile('mdi:package-down', `<b>${total}</b>`, this._t('pc_available'), total ? 'warn' : 'good', { title: detail.join('\n') })}${this._tile('mdi:check-circle-outline', `<b>${upToDate}</b>`, this._t('up_to_date'), 'good', { title: detail.join('\n') })}</div>`;
+    var head = `${tiles}<div class="actions">${toggle}${all}</div>${confirm}${now ? this._instProgress(now) : ''}${this._message('upd')}`;
     // One grid, in the order of the server (Core, Supervisor, OS, add-ons, devices); each card says what it is
     return `${head}${available.length ? `<h2 class="stsec">${shEsc(this._t('upd_heading'))}</h2><div class="mkgrid">${available.map((u) => this._mkCard(u, backup)).join('')}</div>` : ''}`;
   }
