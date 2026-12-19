@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timedelta
+from functools import partial
 from typing import Any
 
 from homeassistant.components import persistent_notification
@@ -17,6 +18,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from ..const import DOMAIN
+from ..powered import powered_off, powered_settings
 from .const import (
     CONF_DELAY,
     CONF_DEVICE,
@@ -65,6 +67,8 @@ async def async_setup_watchdog(hass: HomeAssistant, entry: ConfigEntry, options:
         options.get(CONF_PAUSE_ENTITY),
         {domain: timedelta(minutes=int(m)) for domain, m in options.get(CONF_GRACE_OVERRIDES, {}).items()},
         power_cycles(options.get(CONF_POWER_CYCLES, [])),
+        # The devices on a plug switched off on purpose, read at each check
+        partial(powered_off, hass, powered_settings(entry.options)),
     )
     await watchdog.async_load()
     entry.async_on_unload(watchdog.async_stop)

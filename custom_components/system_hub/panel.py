@@ -67,6 +67,18 @@ from .orphans import panel as orphans_panel
 from .orphans.broken import cached_count as references_count
 from .orphans.leftovers import cached_count as leftovers_count
 from .orphans.services import NO_RELOAD_KEY
+from .powered import (
+    CONF_DEVICES,
+    CONF_GRACE,
+    CONF_POWERED,
+    CONF_SWITCH,
+    CONF_WHEN_UNAVAILABLE,
+    MAX_GRACE,
+    PLUG_DOMAINS,
+    plug_status,
+    powered_off,
+    powered_settings,
+)
 from .purge import CONF_DIRECTORIES
 from .purge import flow as purge_flow
 from .purge import settings as purge_settings
@@ -137,6 +149,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_backup_source)
         websocket_api.async_register_command(hass, orphans_panel.ws_orphans)
         websocket_api.async_register_command(hass, ws_silent_ignore)
+        websocket_api.async_register_command(hass, ws_powered_save)
         websocket_api.async_register_command(hass, ws_silent_bluetooth)
         websocket_api.async_register_command(hass, ws_logs_ignore)
         websocket_api.async_register_command(hass, ws_database)
@@ -444,7 +457,49 @@ def _watchdog(hass: HomeAssistant, watchdog: Any) -> dict[str, Any]:
         "unavailable": [watchdog.as_dict(u) for u in watchdog.unavailable],
         "history": list(watchdog.history),
         "power_cycles": _power_cycles(hass, watchdog),
+        # The integrations whose entities are all on devices powered off on purpose: not reloaded
+        "unpowered": list(watchdog.unpowered),
     }
+
+
+def _powered(hass: HomeAssistant, plugs: list[dict[str, Any]]) -> dict[str, Any]:
+    """Settings → Plugs: each plug with its status and the devices on it, and how many devices are powered off."""
+    devices = dr.async_get(hass)
+    areas = ar.async_get(hass)
+    rows = []
+    off = 0
+    for plug in plugs:
+        status, since = plug_status(hass, plug)
+        state = hass.states.get(plug[CONF_SWITCH])
+        entity = er.async_get(hass).async_get(plug[CONF_SWITCH])
+        device = devices.async_get(entity.device_id) if entity and entity.device_id else None
+        area = areas.async_get_area(device.area_id) if device and device.area_id else None
+        expected = status in ("off", "starting") or (status == "unavailable" and plug[CONF_WHEN_UNAVAILABLE])
+        on_it = []
+        for device_id in plug[CONF_DEVICES]:
+            powered = devices.async_get(device_id)
+            on_it.append(
+                {
+                    "id": device_id,
+                    "name": (powered.name_by_user or powered.name) if powered else None,
+                    "missing": powered is None,
+                }
+            )
+        off += len(on_it) if expected else 0
+        rows.append(
+            {
+                CONF_SWITCH: plug[CONF_SWITCH],
+                "name": state.name if state else plug[CONF_SWITCH],
+                "area": area.name if area else None,
+                "status": status,
+                "powered_off": expected,
+                "since": since.isoformat() if since else None,
+                CONF_WHEN_UNAVAILABLE: plug[CONF_WHEN_UNAVAILABLE],
+                CONF_GRACE: plug[CONF_GRACE],
+                CONF_DEVICES: on_it,
+            }
+        )
+    return {"plugs": rows, "off": off}
 
 
 def _marketplace_repositories(hass: HomeAssistant) -> dict[str, Any]:
@@ -609,6 +664,9 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         # Devices → House: read on demand (system_hub/house); always there
         "house": True,
     }
+    # Settings → Plugs: the devices powered by a plug, and those powered off now
+    plugs = powered_settings(entry.options)
+    result["powered"] = _powered(hass, plugs)
     if data.startup is not None:
         result["startup"] = data.startup.state()
     if data.containers is not None:
@@ -643,7 +701,7 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         # The panel reads the log itself (system_log/list); the state carries the settings
         result["logs"] = logs_settings(entry.options.get(MODULE_LOGS))
     if MODULE_SILENT in result["modules"]:
-        result["silent"] = silent_state(hass, entry.options.get(MODULE_SILENT))
+        result["silent"] = silent_state(hass, entry.options.get(MODULE_SILENT), powered_off(hass, plugs))
     if MODULE_AUTOMATIONS in result["modules"]:
         options = entry.options.get(MODULE_AUTOMATIONS)
         result["automations"] = automations.state(
@@ -709,6 +767,61 @@ async def ws_update_settings(
             "buttons": buttons(options),
         },
     )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/powered_save",
+        vol.Required("plugs"): [
+            {
+                vol.Required(CONF_SWITCH): str,
+                vol.Required(CONF_DEVICES): [str],
+                vol.Optional(CONF_WHEN_UNAVAILABLE, default=True): bool,
+                vol.Optional(CONF_GRACE, default=5): vol.All(int, vol.Range(min=0, max=MAX_GRACE)),
+            }
+        ],
+    }
+)
+@callback
+def ws_powered_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Settings → Plugs: the plugs and the devices on each, saved; System Hub reloads with them."""
+    entry = _entry(hass) or next(iter(hass.config_entries.async_entries(DOMAIN)), None)
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "System Hub is not set up")
+        return
+    entities = er.async_get(hass)
+    seen: set[str] = set()
+    plugs = []
+    for item in msg["plugs"]:
+        switch = item[CONF_SWITCH]
+        if not switch.startswith(tuple(f"{d}." for d in PLUG_DOMAINS)) or (
+            hass.states.get(switch) is None and entities.async_get(switch) is None
+        ):
+            connection.send_error(msg["id"], "invalid_plug", f"Not a plug: {switch}")
+            return
+        devices = list(dict.fromkeys(item[CONF_DEVICES]))
+        if not devices:
+            connection.send_error(msg["id"], "no_devices", f"No device on {switch}")
+            return
+        if twice := seen.intersection(devices):
+            connection.send_error(msg["id"], "device_twice", f"On two plugs: {', '.join(sorted(twice))}")
+            return
+        # Its own device stays available while the plug is off: never a device it powers
+        if (plug := entities.async_get(switch)) is not None and plug.device_id in devices:
+            connection.send_error(msg["id"], "plug_on_device", f"{switch} cannot power its own device")
+            return
+        seen.update(devices)
+        plugs.append(
+            {
+                CONF_SWITCH: switch,
+                CONF_DEVICES: devices,
+                CONF_WHEN_UNAVAILABLE: item[CONF_WHEN_UNAVAILABLE],
+                CONF_GRACE: item[CONF_GRACE],
+            }
+        )
+    hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_POWERED: plugs})
+    connection.send_result(msg["id"], _powered(hass, powered_settings({CONF_POWERED: plugs})))
 
 
 @websocket_api.require_admin

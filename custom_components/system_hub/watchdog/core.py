@@ -18,6 +18,10 @@ entities have been unavailable for its own delay, the plug is switched off, then
 seconds, with the same rules (no cycle during the start, pause entity, doubling delay, limit, notifications).
 A plug that is off (on purpose) or unavailable is left alone, and a plug switched off by the watchdog is always
 switched on again, after a restart of Home Assistant too.
+
+The devices powered by a plug switched off on purpose (see powered.py) are expected to be unavailable: their entities
+are left out of the integrations' check (an integration whose entities are all on such devices is listed apart, as
+powered off, and never reloaded) and they are not power cycled.
 """
 
 from __future__ import annotations
@@ -181,9 +185,14 @@ class IntegrationWatchdog:
         pause_entity: str | None = None,
         grace_overrides: dict[str, timedelta] | None = None,
         power_cycles: Iterable[PowerCycle] = (),
+        powered: Callable[[], dict[str, dict[str, Any]]] | None = None,
     ) -> None:
         self.hass = hass
         self.power_cycles: list[PowerCycle] = list(power_cycles)
+        # The devices powered off on purpose now (their plug off), by device id: read at each check
+        self._powered = powered or dict
+        # The integrations whose unavailable entities are all on such devices, at the last check: not reloaded
+        self.unpowered: list[dict[str, Any]] = []
         # While this entity is on, nothing is reloaded (the checks still list the unavailable integrations).
         self.pause_entity = pause_entity
         self.ignored: frozenset[str] = frozenset(ignored) | {DOMAIN}
@@ -461,6 +470,8 @@ class IntegrationWatchdog:
         """Watched, not ignored, not helper config entries whose entities are all unavailable."""
         registry = er.async_get(self.hass)
         found: list[UnavailableIntegration] = []
+        powered = self._powered()
+        unpowered: list[dict[str, Any]] = []
         for entry in self.hass.config_entries.async_entries():
             if (
                 entry.domain in self.ignored
@@ -470,16 +481,31 @@ class IntegrationWatchdog:
             ):
                 continue
             states = []
+            plugs: dict[str, str] = {}
             for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
                 if entity.disabled:
                     continue
                 state = self.hass.states.get(entity.entity_id)
                 if state is None:
                     continue
+                # On a device powered off on purpose: expected to be unavailable, left out
+                if entity.device_id and (plug := powered.get(entity.device_id)) is not None:
+                    plugs[plug["switch"]] = plug["name"]
+                    continue
                 # This keeps the entities the integration hasn't created (device off, connection lost at
                 # setup): they hold an "unavailable" placeholder state with `restored: true` and count
                 # as unavailable too.
                 states.append(state)
+            if not states and plugs:
+                unpowered.append(
+                    {
+                        "entry_id": entry.entry_id,
+                        "domain": entry.domain,
+                        "title": entry.title,
+                        "plugs": sorted(plugs.values()),
+                    }
+                )
+                continue
             if not states or any(s.state != STATE_UNAVAILABLE for s in states):
                 continue
             found.append(
@@ -490,6 +516,7 @@ class IntegrationWatchdog:
                     since=max(s.last_changed for s in states),
                 )
             )
+        self.unpowered = sorted(unpowered, key=lambda u: (u["domain"], u["title"]))
         return sorted(found, key=lambda u: (u.domain, u.title))
 
     @callback
@@ -767,7 +794,12 @@ class IntegrationWatchdog:
         """The devices of the power cycles whose enabled entities (with a state) are all unavailable."""
         devices = dr.async_get(self.hass)
         found = []
+        powered = self._powered()
         for cycle in self.power_cycles:
+            # Its plug off on purpose: expected to be unavailable, not power cycled. Just switched on again (its grace
+            # period) still counts as on here: a plug the Sentinel itself switched on must not hold the next cycle
+            if powered.get(cycle.device_id, {}).get("status") in ("off", "unavailable"):
+                continue
             device = devices.async_get(cycle.device_id)
             states = self._device_states(cycle) if device is not None and not device.disabled else []
             if not states or any(s.state != STATE_UNAVAILABLE for s in states):

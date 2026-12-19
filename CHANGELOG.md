@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.15.0 - 2026-12-19
+
+### Features
+- **Settings → Plugs**: declare the smart plugs you switch off on purpose and the devices on each (a plug may power several devices). While a plug is off — or unavailable, by default — and for its grace period after it is switched on (5 min by default), its devices are **powered off**, as expected: the Sentinel neither reloads their integrations nor power cycles them, **Silent devices** lists them in grey after the others with a **Powered off** tile instead of silent, and **Automations** does not list their entities as unavailable; they are followed again once the grace period is over. Until a list is saved, the devices of the Sentinel's power cycles count as on their plug (#262).
+
 ## 4.14.1 - 2026-12-19
 
 ### Fixes

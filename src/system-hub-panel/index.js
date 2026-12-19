@@ -15,6 +15,7 @@ import "./house.js";
 import "./recorder-advice.js";
 import "./register.js";
 import "./settings.js";
+import "./plugs.js";
 import "./status.js";
 import "./illustrated-header.js";
 import "./banner-style.js";

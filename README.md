@@ -152,11 +152,12 @@ Each module has its own device (**System Hub Sentinel**, **System Hub Updates**�
 
 ### Settings tab
 
-Four sub-tabs:
+Five sub-tabs:
 
 - **Modules**: a switch per module, a handle ═ (or ↑ ↓) to order the groups and the tabs — the first one opens by default — then **Save** or **Discard**. The **⚙** on a module opens its settings in place (Home Assistant's own forms, with the same checks as the integration's options), with its further steps: power cycles, battery types, the Git repository…
 - **Notifications**: where each module turned on sends its notifications (Security, Containers, Sentinel, Batteries, Versioning, the weekly report) — its notify actions and the persistent notification, or off — each with its **⚙** in place; a maintenance pauses them all but for refused logins from the Internet
 - **Alert channels** (under Notifications): for each kind of alert of the modules turned on, send it as a **Persistent** notification, to the module's notify actions (**Mobile**), both or neither — saved at once, without a reload. Monitoring, counters and history stay on whatever is chosen. Kinds: battery reminders (scheduled; **Notify now** always answers on both), Sentinel **recovered** (reload or power cycle worked), **attempt failed** and **gave up** (its repair is raised either way), container **down** / **back** (mobile only: coming back just clears the notice), login refused from the Internet. Both channels by default, as before 3.25.0. See [the alert event](#alert-event)
+- **Plugs**: the smart plugs you switch off on purpose and the devices on each — see [Devices powered by a plug](#devices-powered-by-a-plug)
 - **Weekly report**: the [weekly report](#weekly-report)'s settings, each part with what it says now, and the notification as it would read, then **Send a preview** and **Save**
 - **Display**: **Hide the top bar** (for everyone or for non-admins only), the **Shortcuts** next to the restart buttons (File editor, Marketplace and Settings by default; also Integrations, Logs and Developer tools) and the **Buttons** shown (Reload configuration, Restart, Reboot the host)
 
@@ -435,6 +436,19 @@ Reloads the integrations whose entities are all unavailable, and power cycles hu
 **When is an integration reloaded?** When it is loaded or its setup failed, it is not a helper (template, group…), **every** enabled entity is `unavailable` for at least the grace period, and Home Assistant has run for at least the grace period. The check is per integration entry, not per device.
 
 **Limits**: a reload that doesn't help is retried after the grace period, then twice that, and so on up to **Reloads in a row** (15, 15 then 30 minutes with the defaults). Then Sentinel gives up, notifies, and raises a repair in **Settings → Repairs** whose **Try again** starts over. It retries by itself once an entity has been available again for the current delay. The count survives restarts.
+
+#### Devices powered by a plug
+
+A TV, a power strip or a gaming PC behind a smart plug you switch off on purpose goes unavailable as expected. Declare it in **Settings → Plugs → Add a plug**: the plug (a `switch`, an `input_boolean` or a `light`) and the devices on it — a plug may power several devices, a device is on one plug only.
+
+| Field | Default | Description |
+|---|---|---|
+| Smart plug | — | The switch you turn off on purpose (not one of the devices it powers) |
+| Devices on it | — | Each with all its integrations: a TV seen by Bravia, Android TV Remote and DLNA is one device |
+| Also when the plug is unavailable | on | An unreachable plug counts as off |
+| Grace period after switching on | 5 min | Minutes the devices get to come back once the plug is on, 0 to 120 |
+
+While the plug is off (or unavailable), and for its grace period after it is switched on, its devices are **powered off**: the Sentinel neither reloads their integrations (an integration whose entities are all on such devices is listed in grey, *off on purpose: not reloaded*) nor power cycles them, **Silent devices** lists them in grey after the others (a **Powered off** tile counts them) instead of silent, and **Automations** does not list their entities as unavailable — they count their minutes again from the end of the grace period. Saving the list reloads System Hub. Until a list is saved, the devices of the Sentinel's power cycles count as on their plug.
 
 #### Power cycles
 
@@ -752,7 +766,7 @@ Commits and exports never run at the same time. An automatic commit refused (sen
 
 ### Silent devices
 
-The devices of ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth not heard from beyond **Silent after** (24 h by default, on a battery and on mains) or unavailable, then the weak signals (LQI below 50, RSSI below −80 dBm). Each with its room, when it was last heard, its signal and its battery, **Device** and **Ignore**. Settings in **Settings → Silent devices ⚙**.
+The devices of ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth not heard from beyond **Silent after** (24 h by default, on a battery and on mains) or unavailable, then the weak signals (LQI below 50, RSSI below −80 dBm). Each with its room, when it was last heard, its signal and its battery, **Device** and **Ignore**. A device on a plug switched off on purpose (**Settings → Plugs**) is listed in grey, **Powered off**, never silent. Settings in **Settings → Silent devices ⚙**.
 
 **Network maps**: the Zigbee (ZHA or Zigbee2MQTT), Z-Wave, Matter and Bluetooth networks drawn as an interactive graph — search, zoom, details on hover, silent devices in red on their last link — with a tree by router (for Bluetooth, **Who hears whom**: the RSSI each scanner hears every device at). A network is read when its view is shown, never stored.
 

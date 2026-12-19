@@ -58,6 +58,6 @@ Switch to **Connections** to explore gateways, Matter transports, Thread neighbo
 
 ## Settings: one place for everything
 
-Four sub-tabs. **Modules**: turn modules on or off, drag them to order the tabs (the first opens by default), and open any module's settings with its **⚙**. **Notifications**: where each module sends its notifications, each with its **⚙**, then the **Alert channels**: each kind of alert on or off as a persistent notification and on your phone. **Weekly report**: the report's settings with a preview of its notification. **Display**: hide the top bar, pick the shortcuts and the restart buttons.
+Five sub-tabs. **Modules**: turn modules on or off, drag them to order the tabs (the first opens by default), and open any module's settings with its **⚙**. **Notifications**: where each module sends its notifications, each with its **⚙**, then the **Alert channels**: each kind of alert on or off as a persistent notification and on your phone. **Plugs**: the smart plugs you switch off on purpose and the devices on each. **Weekly report**: the report's settings with a preview of its notification. **Display**: hide the top bar, pick the shortcuts and the restart buttons.
 
 ![Settings tab](shot:panel-settings|760)
