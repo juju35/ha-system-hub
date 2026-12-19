@@ -21,6 +21,7 @@ import "./watch.js";
 import "./outages.js";
 import "./repair.js";
 import "./lifecycle.js";
+import "./troubleshoot.js";
 import "./status.js";
 import "./illustrated-header.js";
 import "./banner-style.js";

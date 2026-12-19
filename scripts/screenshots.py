@@ -2433,6 +2433,24 @@ def mock_state():
         "outages": True,
         "outages_info": mock_outages(),
         "device_history": mock_device_history(),
+        # House → a device → Troubleshoot: what system_hub/troubleshoot answers, a Zigbee plug: a refresh, no reload of the
+        # whole network, the last refresh that brought it back
+        "troubleshoot": {
+            "steps": [{"id": "refresh", "kind": "check"}],
+            "reload_shared": 11,
+            "down": 0,
+            "total": 3,
+            "history": [
+                {
+                    "at": "2026-12-19T09:12:00+00:00",
+                    "step": "refresh",
+                    "result": "recovered",
+                    "before": 3,
+                    "after": 0,
+                    "total": 3,
+                }
+            ],
+        },
         # The Database tab: what system_hub/database answers
         "database_info": mock_database(),
         # Its Advised configuration: what system_hub/database_advice answers
@@ -2977,6 +2995,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                   ? state.outages_info
                   : msg.type === "system_hub/device_history"
                   ? state.device_history
+                  : msg.type === "system_hub/troubleshoot"
+                  ? state.troubleshoot
                   : msg.type === "system_hub/purge_browse"
                   ? {
                       path: msg.path || "",

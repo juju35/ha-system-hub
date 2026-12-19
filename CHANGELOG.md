@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.26.0 - 2026-12-19
+
+### Features
+- **Devices → House → a device → Troubleshoot**: a check of that device alone, never its whole network — **Ping** for a Matter device (Matter's own ping) or a Z-Wave one (its Ping button), otherwise **Refresh** (its entities asked for a fresh value). A deeper step, asked for first: **Interview again** (Matter), **Re-interview** (Z-Wave), otherwise **Reload the integration** when its config entry holds this device alone; a reload that would also restart other devices is not offered and says how many. After a check, the device's entities are read again: answered, back or still unavailable. The last ten outcomes per device are kept, the last five shown under the buttons.
+
 ## 4.25.0 - 2026-12-19
 
 ### Features

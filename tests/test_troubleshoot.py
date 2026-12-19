@@ -1,0 +1,156 @@
+"""Targeted troubleshooting: the steps offered per integration, a step run, an outcome kept."""
+
+from __future__ import annotations
+
+from unittest.mock import patch
+
+import pytest
+from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
+
+from custom_components.system_hub import troubleshoot
+
+
+def _device(hass, domain, name, entry=None, unique_ids=("state",)):
+    entry = entry or MockConfigEntry(domain=domain)
+    entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={(domain, name)}, name=name
+    )
+    registry = er.async_get(hass)
+    ids = []
+    for uid in unique_ids:
+        platform_domain = "button" if uid.endswith(".ping") else "sensor"
+        ids.append(
+            registry.async_get_or_create(
+                platform_domain, domain, f"{name}-{uid}", device_id=device.id, config_entry=entry
+            ).entity_id
+        )
+    return entry, device, ids
+
+
+def _ids(steps):
+    return [s["id"] for s in steps]
+
+
+async def test_steps_per_integration(hass: HomeAssistant):
+    _, matter, _ = _device(hass, "matter", "lamp")
+    steps, _ = troubleshoot.async_steps(hass, matter.id)
+    assert _ids(steps) == ["matter_ping", "matter_interview"]
+    assert steps[0]["ws"] == {"type": "matter/ping_node", "device_id": matter.id}
+
+    _, zwave, _ = _device(hass, "zwave_js", "lock", unique_ids=("state", "1.5.ping"))
+    steps, _ = troubleshoot.async_steps(hass, zwave.id)
+    assert _ids(steps) == ["zwave_ping", "zwave_interview"]
+    assert steps[1]["subscribe"]["type"] == "zwave_js/refresh_node_info"
+
+    # One device in its entry: the reload is offered; shared with two more: it is not, and the count says why
+    _, alone, _ = _device(hass, "esphome", "sensor-1")
+    steps, shared = troubleshoot.async_steps(hass, alone.id)
+    assert (_ids(steps), shared) == (["refresh", "reload"], 0)
+    hub, first, _ = _device(hass, "hue", "bulb-1")
+    _device(hass, "hue", "bulb-2", entry=hub)
+    _device(hass, "hue", "bulb-3", entry=hub)
+    steps, shared = troubleshoot.async_steps(hass, first.id)
+    assert (_ids(steps), shared) == (["refresh"], 2)
+
+    with pytest.raises(troubleshoot.TroubleshootError, match="not_found"):
+        troubleshoot.async_steps(hass, "nope")
+
+
+async def test_refresh_reads_the_entities_again(hass: HomeAssistant):
+    _, device, ids = _device(hass, "esphome", "plug", unique_ids=("power", "switch"))
+    hass.states.async_set(ids[0], "unavailable")
+    hass.states.async_set(ids[1], "unavailable")
+
+    def answer(call: ServiceCall) -> None:
+        assert sorted(call.data["entity_id"]) == sorted(ids)
+        for entity_id in ids:
+            hass.states.async_set(entity_id, "on")
+
+    hass.services.async_register("homeassistant", "update_entity", answer)
+    outcome = await troubleshoot.async_run(hass, device.id, "refresh", settle=0)
+    assert (outcome["result"], outcome["before"], outcome["after"], outcome["total"]) == ("recovered", 2, 0, 2)
+
+    plan = await troubleshoot.async_plan(hass, device.id)
+    assert [h["result"] for h in plan["history"]] == ["recovered"]
+    assert plan["down"] == 0
+
+
+async def test_zwave_ping_presses_the_button(hass: HomeAssistant):
+    _, device, ids = _device(hass, "zwave_js", "lock", unique_ids=("state", "1.5.ping"))
+    hass.states.async_set(ids[0], "unavailable")
+    calls = async_mock_service(hass, "button", "press")
+    outcome = await troubleshoot.async_run(hass, device.id, "zwave_ping", settle=0)
+    assert calls[0].data["entity_id"] == ids[1]
+    assert outcome["result"] == "still_down"
+
+
+async def test_reload_and_its_failure_are_kept(hass: HomeAssistant):
+    entry, device, _ = _device(hass, "esphome", "plug")
+    with patch.object(hass.config_entries, "async_reload", return_value=False) as reload:
+        outcome = await troubleshoot.async_run(hass, device.id, "reload", settle=0)
+    reload.assert_called_once_with(entry.entry_id)
+    assert (outcome["result"], outcome["error"]) == ("failed", "reload_failed")
+    with patch.object(hass.config_entries, "async_reload", side_effect=RuntimeError("busy")):
+        outcome = await troubleshoot.async_run(hass, device.id, "reload", settle=0)
+    assert outcome["error"] == "busy"
+    history = (await troubleshoot.async_plan(hass, device.id))["history"]
+    assert [h["error"] for h in history] == ["busy", "reload_failed"]
+
+
+async def test_a_step_not_offered_is_refused(hass: HomeAssistant):
+    hub, first, _ = _device(hass, "hue", "bulb-1")
+    _device(hass, "hue", "bulb-2", entry=hub)
+    with pytest.raises(troubleshoot.TroubleshootError, match="not_offered"):
+        await troubleshoot.async_run(hass, first.id, "reload", settle=0)
+    _, matter, _ = _device(hass, "matter", "lamp")
+    # A Matter step runs through the integration's own command, from the panel: only its outcome comes here
+    with pytest.raises(troubleshoot.TroubleshootError, match="not_offered"):
+        await troubleshoot.async_run(hass, matter.id, "matter_ping", settle=0)
+    with pytest.raises(troubleshoot.TroubleshootError, match="not_offered"):
+        await troubleshoot.async_record(hass, first.id, "refresh", "ok")
+    with pytest.raises(troubleshoot.TroubleshootError, match="bad_result"):
+        await troubleshoot.async_record(hass, matter.id, "matter_ping", "great")
+
+
+async def test_history_keeps_the_last_ten(hass: HomeAssistant):
+    _, matter, _ = _device(hass, "matter", "lamp")
+    for i in range(12):
+        await troubleshoot.async_record(hass, matter.id, "matter_ping", "no_answer" if i % 2 else "ok", error="x" * 300)
+    history = (await troubleshoot.async_plan(hass, matter.id))["history"]
+    assert len(history) == troubleshoot.KEEP
+    assert history[0]["result"] == "no_answer"
+    assert len(history[0]["error"]) == 200
+
+
+async def test_websocket_commands(hass: HomeAssistant, hass_ws_client):
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.system_hub import panel_insights
+
+    assert await async_setup_component(hass, "websocket_api", {})
+    panel_insights.async_register(hass)
+    _, matter, _ = _device(hass, "matter", "lamp")
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "system_hub/troubleshoot", "device_id": matter.id})
+    reply = await client.receive_json()
+    assert [s["id"] for s in reply["result"]["steps"]] == ["matter_ping", "matter_interview"]
+    await client.send_json(
+        {
+            "id": 2,
+            "type": "system_hub/troubleshoot_record",
+            "device_id": matter.id,
+            "step": "matter_interview",
+            "result": "started",
+        }
+    )
+    assert (await client.receive_json())["result"]["result"] == "started"
+    await client.send_json(
+        {"id": 3, "type": "system_hub/troubleshoot_run", "device_id": matter.id, "step": "matter_ping"}
+    )
+    assert (await client.receive_json())["error"]["code"] == "not_offered"
+    await client.send_json({"id": 4, "type": "system_hub/troubleshoot", "device_id": "nope"})
+    assert (await client.receive_json())["error"]["code"] == "not_found"
