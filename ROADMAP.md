@@ -1,6 +1,6 @@
 # System Hub roadmap
 
-Updated 2026-12-17 against [v4.10.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.10.0). Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+Updated 2026-12-19 against [v4.13.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.13.0), with 4.14.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
 
 ## Product scope
 
@@ -63,6 +63,24 @@ The preview is read-only. Counts cover detected references only. Entity ID chang
 - [x] **Preview performance.** Index area targets per snapshot and visit each relevant area once. Verified unchanged counts on synthetic graphs of 1,000 to 6,000 members with overlapping paths and a cycle.
 - [x] **Navigation.** Restore the mode, expanded result count and focused row on Back, including the 60th result.
 
+### [Shared dependencies · v4.11.0](https://github.com/juju35/ha-system-hub/pull/255)
+
+- [x] **Compare.** Find sources common to two or more selections, trace simple paths and test whether a path bypasses a selected intermediate. Possible matches and room membership are excluded.
+
+### [Declared integration dependencies · v4.12.0](https://github.com/juju35/ha-system-hub/pull/257)
+
+- [x] Let custom Python integrations declare entities read in code through `hass.data` or a service, with `blocking`, `degraded` or `fallback` semantics, updated on reconfiguration and cleared on unload.
+
+### [Backup coverage · v4.13.0](https://github.com/juju35/ha-system-hub/pull/260)
+
+- [x] Cross-check the Supervisor missing-backup issue against actual backup contents in Host health and the Status score. Confirm encryption and destination before a full backup.
+
+### Dependency coverage · v4.14.0
+
+- [x] **YAML dashboards.** Read them read-only wherever stored dashboards are read: Dependencies, device usage, orphan usage, broken references and configuration checks. Mark them `· YAML`, link to the view, and flag a YAML error as incomplete; a missing file is skipped.
+- [x] **More helpers.** Generic thermostats and hygrostats, mold indicators and Bayesian observations become direct sources. Entity IDs in template helpers and Bayesian template observations become possible references, never rendered, kept only for existing entities.
+- [x] **Scale.** Synthetic installation of 400 devices, 4,000 entities and 2,000 dashboard cards (6,460 nodes, 14,800 links): snapshot built in 30–60 ms, 1.6 MB of JSON, 124 KB deflated. Panel on a comparable graph: search 13 ms, detail 8–12 ms, removal preview 1 ms. Regression tests keep these within generous bounds.
+
 ## Follow-up validation
 
 - [ ] Verify existing Sentinel rules retain their settings after upgrade. Review thresholds with the owner before changing a live rule. Validate recovery during a naturally occurring outage without deliberately cutting power.
@@ -72,7 +90,7 @@ The preview is read-only. Counts cover detected references only. Entity ID chang
 
 ## Feature backlog
 
-**House → Dependencies → Compare** is in development for 4.11.0. Remaining work has no assigned release version. Extend existing modules and administration actions where possible. Before starting a task, reproduce the missing behavior on a fixture and check whether an existing action already provides it.
+Remaining work has no assigned release version. Extend existing modules and administration actions where possible. Before starting a task, reproduce the missing behavior on a fixture and check whether an existing action already provides it.
 
 ### Priority 1 · Explain failures and prevent unsafe cleanup
 
@@ -96,8 +114,9 @@ Start with the gateway relationships already available in House and the measurem
 
 #### Dependencies and repairs
 
-- [ ] Extend coverage to YAML dashboards and additional template helpers. Measure search latency and snapshot size on a large installation.
-- [x] **Shared dependencies · 4.11.0 branch.** Compare two or more items across searches and filters. Find sources common to all selections, trace simple paths and test whether a path bypasses a selected intermediate. Exclude possible matches and room membership.
+- [x] Extend coverage to YAML dashboards and additional template helpers. Measure search latency and snapshot size on a large installation (4.14.0).
+- [ ] **Change notification for YAML dashboards.** A YAML file edited on disk is picked up when Home Assistant reloads that dashboard; the orphan scan re-reads dashboards only on that event. Decide whether a periodic re-read is worth its cost.
+- [x] **Shared dependencies · 4.11.0.** Compare two or more items across searches and filters. Find sources common to all selections, trace simple paths and test whether a path bypasses a selected intermediate. Exclude possible matches and room membership.
 - [ ] **Physical redundancy.** Require evidence from the underlying network before identifying a relay as a single point of failure. Dependency paths alone cannot establish failover.
 - [ ] **Usage coverage.** Review items without observed consumers against dynamic references, YAML and incomplete inventories before classifying anything as unused.
 - [ ] **Outage diagnosis.** Correlate failure and recovery times with integration errors and gateway availability. Show the first affected device, the group size, repeated disconnects and stale readings. Explain why Sentinel acted or skipped a rule.

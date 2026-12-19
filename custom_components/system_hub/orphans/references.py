@@ -1,11 +1,12 @@
-"""What still uses an orphan entity: automations, scripts, scenes, groups and dashboards (storage mode)."""
+"""What still uses an orphan entity: automations, scripts, scenes, groups and dashboards (storage and YAML)."""
 
 from __future__ import annotations
 
 import logging
 import re
 from collections.abc import Iterable
-from typing import Any
+from pathlib import Path
+from typing import Any, Final
 
 from homeassistant.components.automation import automations_with_device, automations_with_entity
 from homeassistant.components.group import groups_with_entity
@@ -23,6 +24,10 @@ REF_SCRIPT = "script"
 REF_SCENE = "scene"
 REF_GROUP = "group"
 REF_DASHBOARD = "dashboard"
+
+# The modes of homeassistant.components.lovelace (MODE_STORAGE / MODE_YAML), kept here for older versions.
+MODE_STORAGE: Final = "storage"
+MODE_YAML: Final = "yaml"
 
 
 @callback
@@ -45,17 +50,33 @@ def _ref(hass: HomeAssistant, kind: str, entity_id: str) -> dict[str, Any]:
     return {"type": kind, "id": entity_id, "name": _name(hass, entity_id), "path": path}
 
 
+def _yaml_file(hass: HomeAssistant, dashboard: Any) -> str | None:
+    """A YAML dashboard's file, relative to the configuration folder when it lies inside it."""
+    path = getattr(dashboard, "path", None)
+    if not isinstance(path, str) or not path:
+        return None
+    try:
+        return str(Path(path).relative_to(hass.config.config_dir))
+    except (TypeError, ValueError):
+        return Path(path).name
+
+
 async def async_dashboards(hass: HomeAssistant, *, errors: list[str] | None = None) -> list[dict[str, Any]]:
-    """The dashboards in storage mode, each with its config as JSON text. YAML dashboards are not read."""
+    """The dashboards in storage and YAML mode, each with its config as JSON text (read-only).
+
+    A YAML dashboard comes with its file and " · YAML" in its name: it can only be fixed in that file. The text
+    stays on the server (it may hold resolved secrets): callers send identifiers and locations only.
+    """
     lovelace = hass.data.get("lovelace")
     # A dict before Home Assistant 2025.2, then a dataclass.
     dashboards = lovelace.get("dashboards") if isinstance(lovelace, dict) else getattr(lovelace, "dashboards", None)
     found: list[dict[str, Any]] = []
     for url_path, dashboard in list((dashboards or {}).items()):
-        if getattr(dashboard, "mode", None) != "storage":
+        mode = getattr(dashboard, "mode", None)
+        if mode not in (MODE_STORAGE, MODE_YAML):
             continue
         try:
-            # Read from the store once, then from the dashboard's memory.
+            # Read from the store (or the YAML file) once, then from the dashboard's memory until the file changes.
             config = await dashboard.async_load(False)
         except Exception as err:  # noqa: BLE001 - auto-generated dashboards have no stored configuration
             if errors is not None and type(err).__name__ != "ConfigNotFound":
@@ -69,15 +90,19 @@ async def async_dashboards(hass: HomeAssistant, *, errors: list[str] | None = No
                 errors.append(url_path or "lovelace")
             _LOGGER.debug("Dashboard %s could not be read", url_path, exc_info=True)
             continue
-        found.append(
-            {
-                "type": REF_DASHBOARD,
-                "id": url_path or "lovelace",
-                "name": info.get("title") or url_path or "Overview",
-                "path": f"/{url_path or 'lovelace'}",
-                "text": text,
-            }
-        )
+        name = info.get("title") or url_path or "Overview"
+        item = {
+            "type": REF_DASHBOARD,
+            "id": url_path or "lovelace",
+            "name": name,
+            "path": f"/{url_path or 'lovelace'}",
+            "mode": mode,
+            "text": text,
+        }
+        if mode == MODE_YAML:
+            item["name"] = f"{name} · YAML"
+            item["file"] = _yaml_file(hass, dashboard)
+        found.append(item)
     # The default dashboard first, then by name.
     return sorted(found, key=lambda d: (d["id"] != "lovelace", d["name"].casefold()))
 

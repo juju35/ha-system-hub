@@ -1,6 +1,10 @@
 """Read-only House dependency graph."""
 
 import json
+import time
+import zlib
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -319,3 +323,181 @@ async def test_declare_dependencies_service_reconfigure_and_clear(hass):
             {"entry_id": coord_entry.entry_id, "dependencies": ["invalid_entity"]},
             blocking=True,
         )
+
+
+class _Stored:
+    """A storage-mode dashboard."""
+
+    mode = "storage"
+
+    @property
+    def config(self):
+        return {"title": "Stored"}
+
+    async def async_load(self, force):
+        return {"views": [{"cards": [{"entity": "sensor.kitchen"}]}]}
+
+
+async def test_yaml_dashboards_are_read_without_writing(hass, tmp_path):
+    from homeassistant.components.lovelace.dashboard import LovelaceYAML  # noqa: PLC0415
+
+    from custom_components.system_hub.orphans.references import async_dashboards  # noqa: PLC0415
+
+    folder = Path(hass.config.config_dir) / "dashboards"
+    folder.mkdir(exist_ok=True)
+    (folder / "wall.yaml").write_text("views:\n  - path: hall\n    cards:\n      - entity: sensor.hall\n")
+    (folder / "bad.yaml").write_text("views: [\n")
+    boards = {
+        "stored": _Stored(),
+        "wall": LovelaceYAML(hass, "wall", {"filename": "dashboards/wall.yaml", "title": "Wall"}),
+        "bad": LovelaceYAML(hass, "bad", {"filename": "dashboards/bad.yaml", "title": "Bad"}),
+        "gone": LovelaceYAML(hass, "gone", {"filename": "dashboards/gone.yaml", "title": "Gone"}),
+    }
+    hass.data["lovelace"] = SimpleNamespace(dashboards=boards)
+    errors: list[str] = []
+    found = await async_dashboards(hass, errors=errors)
+    assert errors == ["bad"]  # a YAML error leaves the scan incomplete; a missing file is skipped like an empty board
+    by_id = {d["id"]: d for d in found}
+    assert set(by_id) == {"stored", "wall"}
+    assert by_id["stored"]["mode"] == "storage" and "file" not in by_id["stored"]
+    wall = by_id["wall"]
+    assert (wall["name"], wall["mode"], wall["file"], wall["path"]) == (
+        "Wall · YAML",
+        "yaml",
+        "dashboards/wall.yaml",
+        "/wall",
+    )
+    assert "sensor.hall" in wall["text"]
+
+    hass.states.async_set("sensor.hall", "12")
+    graph = await dependencies.async_dependencies(hass)
+    card = "dashboard:wall/views[0].cards[0]"
+    assert ("entity:sensor.hall", card, "direct") in set(graph["links"])
+    assert graph["nodes"][card] == {"kind": "dashboard", "name": "Wall · YAML", "path": "/wall/hall"}
+    assert graph["incomplete_kinds"] == ["dashboard"]
+
+
+async def test_more_ui_helpers_and_template_references(hass):
+    for entity_id in ("sensor.room", "switch.heater", "sensor.out", "sensor.hum", "binary_sensor.door", "sensor.watts"):
+        hass.states.async_set(entity_id, "1")
+    thermostat = MockConfigEntry(
+        domain="generic_thermostat", options={"heater": "switch.heater", "target_sensor": "sensor.room"}
+    )
+    mold = MockConfigEntry(
+        domain="mold_indicator",
+        options={
+            "indoor_temp_sensor": "sensor.room",
+            "indoor_humidity_sensor": "sensor.hum",
+            "outdoor_temp_sensor": "sensor.out",
+        },
+    )
+    bayes = MockConfigEntry(
+        domain="bayesian",
+        options={"name": "Home"},
+        subentries_data=[
+            {
+                "data": {"platform": "state", "entity_id": "binary_sensor.door", "to_state": "on"},
+                "subentry_type": "observation",
+                "title": "Door",
+                "unique_id": None,
+            },
+            {
+                "data": {"platform": "template", "value_template": "{{ states('sensor.watts') | float > 5 }}"},
+                "subentry_type": "observation",
+                "title": "Power",
+                "unique_id": None,
+            },
+        ],
+    )
+    template = MockConfigEntry(
+        domain="template",
+        options={
+            "name": "sensor.room is warm",
+            "template_type": "sensor",
+            "state": "{{ states('sensor.room') }} {{ states('sensor.nowhere') }}",
+        },
+    )
+    outputs = {}
+    for entry, domain in ((thermostat, "climate"), (mold, "sensor"), (bayes, "binary_sensor"), (template, "sensor")):
+        entry.add_to_hass(hass)
+        outputs[entry.domain] = (
+            er.async_get(hass).async_get_or_create(domain, entry.domain, entry.entry_id, config_entry=entry).entity_id
+        )
+    graph = await dependencies.async_dependencies(hass)
+    links = set(graph["links"])
+    out = {domain: "entity:" + entity_id for domain, entity_id in outputs.items()}
+    assert ("entity:switch.heater", out["generic_thermostat"], "direct") in links
+    assert ("entity:sensor.room", out["generic_thermostat"], "direct") in links
+    for source in ("sensor.room", "sensor.hum", "sensor.out"):
+        assert ("entity:" + source, out["mold_indicator"], "direct") in links
+    assert ("entity:binary_sensor.door", out["bayesian"], "direct") in links
+    assert ("entity:sensor.watts", out["bayesian"], "possible") in links
+    assert ("entity:sensor.room", out["template"], "possible") in links
+    # Never rendered: an unknown ID in a template is no missing entity, and the name is no template.
+    assert "entity:sensor.nowhere" not in graph["nodes"]
+    assert not any(b == out["template"] and how != "possible" and a.startswith("entity:") for a, b, how in links)
+    assert {graph["nodes"][key]["kind"] for key in out.values()} == {"helper"}
+
+
+async def test_broken_bayesian_observation(hass):
+    from custom_components.system_hub.orphans.broken import Checker, _helpers  # noqa: PLC0415
+
+    hass.states.async_set("binary_sensor.door", "off")
+    MockConfigEntry(
+        domain="bayesian",
+        title="Home",
+        subentries_data=[
+            {
+                "data": {"platform": "state", "entity_id": eid, "to_state": "on"},
+                "subentry_type": "observation",
+                "title": eid,
+                "unique_id": None,
+            }
+            for eid in ("binary_sensor.door", "binary_sensor.old_window")
+        ],
+    ).add_to_hass(hass)
+    items = _helpers(hass, Checker(hass))
+    assert [(i["name"], [r["id"] for r in i["refs"]]) for i in items] == [("Home", ["binary_sensor.old_window"])]
+    assert items[0]["edit"] == "/config/integrations/integration/bayesian"
+
+
+async def test_dependency_snapshot_scale(hass):
+    """A large synthetic installation: snapshot build time and size, recorded in the roadmap."""
+    entries = [MockConfigEntry(domain=f"demo{i}", title=f"Hub {i}") for i in range(20)]
+    registry, devices = er.async_get(hass), dr.async_get(hass)
+    areas = [ar.async_get(hass).async_create(f"Room {i}") for i in range(40)]
+    entity_ids = []
+    for i in range(400):
+        entry = entries[i % 20]
+        if i < 20:
+            entry.add_to_hass(hass)
+        device = devices.async_get_or_create(
+            config_entry_id=entry.entry_id, identifiers={(entry.domain, str(i))}, name=f"Device {i}"
+        )
+        devices.async_update_device(device.id, area_id=areas[i % 40].id)
+        for j in range(10):
+            item = registry.async_get_or_create(
+                "sensor", entry.domain, f"{i}-{j}", device_id=device.id, config_entry=entry
+            )
+            hass.states.async_set(item.entity_id, "1")
+            entity_ids.append(item.entity_id)
+    cards = [{"entity": entity_ids[k]} for k in range(0, len(entity_ids), 2)]
+    board = {
+        "id": "big",
+        "name": "Big",
+        "text": json.dumps({"views": [{"cards": cards[n : n + 50]} for n in range(0, len(cards), 50)]}),
+    }
+    with patch.object(dependencies, "async_dashboards", return_value=[board]):
+        start = time.perf_counter()
+        graph = await dependencies.async_dependencies(hass)
+        elapsed = time.perf_counter() - start
+    text = json.dumps(graph, separators=(",", ":")).encode()
+    packed = len(zlib.compress(text, 6))  # the WebSocket connection is deflate-compressed when the browser allows
+    print(
+        f"\n{len(graph['nodes'])} nodes, {len(graph['links'])} links: {elapsed * 1000:.0f} ms,"
+        f" {len(text) / 1024:.0f} KiB, {packed / 1024:.0f} KiB compressed"
+    )
+    assert len(graph["nodes"]) > 6000 and len(graph["links"]) > 14000
+    assert elapsed < 5  # generous: a slow CI runner, measured well under one second
+    assert len(text) / len(graph["nodes"]) < 350  # bytes per node, links included: a guard against regressions
+    assert packed < len(text) / 8

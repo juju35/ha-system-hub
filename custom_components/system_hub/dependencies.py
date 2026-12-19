@@ -14,7 +14,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
-from .orphans.broken import HELPER_SOURCES, _entity_ids
+from .orphans.broken import HELPER_SOURCES, _entity_ids, helper_sources, helper_templates
 from .orphans.references import _ref, async_dashboards
 from .registry_compat import all_devices
 
@@ -311,6 +311,7 @@ async def async_dependencies(hass: HomeAssistant) -> dict[str, Any]:
             edges.add((f"area:{area_id}", key, "registered"))
 
     registry = er.async_get(hass)
+    templates: list[tuple[str, list[str]]] = []
     services = {
         f"script.{e.unique_id}": e.entity_id
         for e in registry.entities.values()
@@ -336,9 +337,10 @@ async def async_dependencies(hass: HomeAssistant) -> dict[str, Any]:
         if item:
             if entry:
                 edges.add((f"integration:{entry.entry_id}", key, "registered"))
-                for field in HELPER_SOURCES.get(entry.domain, ()):
-                    for source in _entity_ids(entry.options.get(field, entry.data.get(field))):
+                if entry.domain in HELPER_SOURCES:
+                    for source in helper_sources(entry):
                         edges.add((f"entity:{source}", key, "direct"))
+                    templates.append((key, helper_templates(entry)))
             if item.device_id:
                 edges.add((f"device:{item.device_id}", key, "registered"))
             area_id = item.area_id or device_areas.get(item.device_id)
@@ -363,6 +365,12 @@ async def async_dependencies(hass: HomeAssistant) -> dict[str, Any]:
                         edges.add((f"{prefix}:{source}", key, "direct"))
                 except Exception:  # noqa: BLE001 - preserve other relationships if a component fails
                     errors.add(domain)
+    # Entity IDs written in a template: possible references, kept only for entities that exist (as in cards).
+    for consumer, texts in templates:
+        for text in texts:
+            for match in _ENTITY.findall(text):
+                if f"entity:{match}" in nodes and match != consumer.partition(":")[2]:
+                    edges.add((f"entity:{match}", consumer, "possible"))
     for dashboard in dashboards:
         try:
             _cards(dashboard, nodes, edges)
@@ -383,6 +391,7 @@ async def async_dependencies(hass: HomeAssistant) -> dict[str, Any]:
         else:
             errors.add(category)
     edges.difference_update({(a, b, "service") for a, b, how in edges if how == "direct"})
+    edges.difference_update({(a, b, "possible") for a, b, how in edges if how in {"direct", "service"}})
     best_declared: dict[tuple[str, str], str] = {}
     for a, b, how in edges:
         if how in _DECLARED_PRIORITY:
