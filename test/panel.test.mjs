@@ -3099,12 +3099,8 @@ test('cleanup, leftovers: resources, files picked and removed after asking, the 
           { id: 'floorplan.png', size: 2048, modified: 1700000000, folder: false },
           { id: 'community/old-card', size: 1024, modified: 0, folder: true },
         ],
-        blueprint: [],
         integration: [{ id: 'noversion', name: 'No version', size: 10, broken: true }],
-        label: [],
-        area: [{ kind: 'area', id: 'workshop', name: 'Workshop' }],
-        floor: [],
-        counts: { resource: 1, file: 2, blueprint: 0, integration: 1, label: 0, area: 1, floor: 0 },
+        counts: { resource: 1, file: 2, integration: 1 },
         size: 3072,
         truncated: false,
         checked: Date.now() / 1000,
@@ -3117,7 +3113,8 @@ test('cleanup, leftovers: resources, files picked and removed after asking, the 
   assert.match(html, /<code>\/local\/gone\.js<\/code>[\s\S]*?The file is gone/);
   assert.match(html, /<code>www\/community\/old-card<\/code>[\s\S]*?folder of a card no resource loads/);
   assert.match(html, /Home Assistant refuses to load it/);
-  assert.match(html, /Empty area · no device, no entity/);
+  // The places and blueprints are in Inventory
+  assert.doesNotMatch(html, /Empty area/);
   // The integrations can only be ignored
   assert.doesNotMatch(html, /data-kind="integration"/);
   // Files picked: the bar counts them, then Delete asks first

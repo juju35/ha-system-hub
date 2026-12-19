@@ -7,7 +7,6 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers import label_registry as lr
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -94,14 +93,6 @@ async def test_marketplace_started_elsewhere(hass):
         install.assert_not_awaited()
 
 
-async def test_blueprint_reference_read_failed(hass, tmp_path):
-    blueprint = tmp_path / "blueprints/automation/test/example.yaml"
-    blueprint.parent.mkdir(parents=True)
-    blueprint.write_text("blueprint: {}")
-    with patch("homeassistant.components.automation.automations_with_blueprint", side_effect=RuntimeError):
-        assert leftovers._blueprints(hass, tmp_path) == []
-
-
 async def test_encoded_resource(hass, tmp_path):
     file = tmp_path / "www/my card.js"
     file.parent.mkdir()
@@ -113,18 +104,6 @@ async def test_encoded_resource(hass, tmp_path):
         _, missing = await leftovers._resources(hass, tmp_path)
     files, _ = leftovers._scan_files(tmp_path, "/local/my%20card.js", set())
     assert (missing, files) == ([], [])
-
-
-async def test_battery_label(hass):
-    label = lr.async_get(hass).async_create("Watch")
-    entry = MockConfigEntry(domain="system_hub", options={"batteries": {"included_labels": [label.label_id]}})
-    entry.add_to_hass(hass)
-    with (
-        patch.object(leftovers, "_resources", return_value=([], [])),
-        patch.object(leftovers, "async_dashboards", return_value=[]),
-    ):
-        found = await leftovers.async_leftovers(hass, [], force=True, publish=False)
-    assert label.label_id not in {row["id"] for row in found["label"]}
 
 
 async def test_marketplace_install_started_before_retry(hass):

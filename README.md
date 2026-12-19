@@ -995,11 +995,9 @@ A finding seen for the first time in the last day is marked **new**, one that ca
 |---|---|---|
 | Dashboard resource | its file is gone (`/local/…` under `www/`, `/hacsfiles/…` under `www/community/`), or different URLs load the same local file and resource type | **Remove the resource** (storage mode). Repairs also offers to remove a duplicate after confirming the pair. The first Marketplace URL takes precedence |
 | File of `www/` | no dashboard, resource, theme, automation, script, YAML file, file of `.storage` (a person's picture, a helper made in the UI) nor other text file of `www/` (a page loading its script) names it; a link is removed, never what it points at; an unreferenced card folder counts as one. Incomplete resource or file inventories suspend file cleanup | ticked, **Delete the selection** |
-| Blueprint | no automation or script uses it | **Remove** |
 | Custom integration | installed but nothing sets it up, or refused by Home Assistant (a manifest without a version) | **Ignore** only |
-| Label, area, floor | no entity, device, area or automation carries the label; no device nor entity in the area; no area on the floor | **Remove** |
 
-Every removal asks first and checks the item again; files are only ever deleted under `www/` and `blueprints/`. **Ignore** leaves an item out (`ignored_leftovers` in the Cleanup settings). Read when the view is shown (5000 files of `www/` at most), kept 5 minutes; the count shows on the Status tab as something to know.
+Floors, areas, labels and blueprints nothing uses are reviewed in **Inventory**, with their evidence. Every removal asks first and checks the item again; files are only ever deleted under `www/`. **Ignore** leaves an item out (`ignored_leftovers` in the Cleanup settings). Read when the view is shown (5000 files of `www/` at most), kept 5 minutes; the count shows on the Status tab as something to know.
 
 **Without observed use**: the fourth view lists the helpers, scripts, scenes and groups nothing is seen to use, read from the same sources as Dependencies (automations and scripts loaded, scenes, groups, helper sources, UI and YAML dashboards), plus the YAML files of the configuration and the settings of Energy and of the integrations. An item with a direct consumer is left out; the others get a verdict:
 

@@ -188,3 +188,18 @@ async def test_automation_targets_are_evidence(hass: HomeAssistant):
         result = await _run(hass)
     assert result["incomplete"] == ["automation"]
     assert result["totals"]["unused"] == 0
+
+
+async def test_a_label_the_batteries_module_watches_is_used(hass: HomeAssistant):
+    label = lr.async_get(hass).async_create("Watch")
+    MockConfigEntry(domain="system_hub", options={"batteries": {"included_labels": [label.label_id]}}).add_to_hass(hass)
+    result = await _run(hass)
+    assert ("label", "Watch") not in _by(result)
+    assert {u["name"]: u["uses"] for u in result["usages"]["label"]}["Watch"] == 1
+
+
+async def test_a_blueprint_whose_users_cannot_be_read_is_to_check(hass: HomeAssistant):
+    hass.config.components.add("automation")
+    with patch("homeassistant.components.automation.automations_with_blueprint", side_effect=RuntimeError):
+        result = await _run(hass, blueprints=[("automation", "test/example.yaml")])
+    assert _by(result)[("blueprint", "example")]["verdict"] == "review"

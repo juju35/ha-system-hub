@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.48.0 - 2026-12-19
+
+### Features
+- **Cleanup**: the floors, areas, labels and blueprints nothing uses are reviewed in **Inventory** alone, with their evidence; **Leftovers** keeps the dashboard resources, the files of `www/` and the custom integrations. A label the Batteries module watches counts as used, and a blueprint whose users cannot be read stays to check.
+
 ## 4.47.0 - 2026-12-19
 
 ### Features

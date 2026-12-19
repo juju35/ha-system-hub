@@ -943,7 +943,8 @@ async def test_firmware_zha_and_zigbee2mqtt(hass: HomeAssistant) -> None:
 
 
 async def test_leftovers(hass: HomeAssistant, hass_ws_client, tmp_path: Path) -> None:
-    """Missing and duplicate resources, unused www files and card folders, blueprints, custom integrations, places."""
+    """Missing and duplicate resources, unused www files and card folders, custom integrations; the places and
+    blueprints nothing uses are in Inventory."""
     hass.config.config_dir = str(tmp_path)
     www = tmp_path / "www"
     (www / "community" / "used-card").mkdir(parents=True)
@@ -998,13 +999,17 @@ async def test_leftovers(hass: HomeAssistant, hass_ws_client, tmp_path: Path) ->
     assert set(files) == {"community/old-card", "floorplan.png", "plan/index.html", "link.png"}
     assert files["community/old-card"]["folder"] is True
     assert result["size"] == 1002 + len('<script src="app.js"></script>') + 1
-    assert [b["id"] for b in result["blueprint"]] == ["automation/me/motion.yaml"]
+    assert "blueprint" not in result
     assert {i["id"]: i["broken"] for i in result["integration"]} == {"noversion": True, "old_tuya": False}
-    assert [x["name"] for x in result["label"]] == ["Unused label"]
-    assert [x["name"] for x in result["area"]] == ["Workshop"]
-    assert [x["name"] for x in result["floor"]] == ["Attic"]
+    assert not {"label", "area", "floor"} & set(result)
     state = await _ws(hass, hass_ws_client, {"type": "system_hub/state"})
-    assert state["result"]["orphans"]["leftovers"] == 12
+    assert state["result"]["orphans"]["leftovers"] == 8
+    inventory = (await _ws(hass, hass_ws_client, {"type": "system_hub/inventory", "force": True}))["result"]
+    by = {(i["kind"], i["name"]): i for i in inventory["items"]}
+    assert by[("label", "Unused label")]["verdict"] == "unused"
+    assert ("area", "Workshop") in by
+    assert ("floor", "Attic") in by
+    assert ("blueprint", "motion") in by
 
     # Removed: the files (under www/ only), a resource, the label; a path out of www/ is refused
     response = await _ws(
@@ -1026,8 +1031,15 @@ async def test_leftovers(hass: HomeAssistant, hass_ws_client, tmp_path: Path) ->
         hass, hass_ws_client, {"type": "system_hub/leftovers_remove", "kind": "resource", "ids": [gone]}
     )
     assert response["result"]["removed"] == [gone]
-    label_id = result["label"][0]["id"]
-    await _ws(hass, hass_ws_client, {"type": "system_hub/leftovers_remove", "kind": "label", "ids": [label_id]})
+    label_id = by[("label", "Unused label")]["id"]
+    response = await _ws(
+        hass, hass_ws_client, {"type": "system_hub/leftovers_remove", "kind": "label", "ids": [label_id]}
+    )
+    assert not response["success"]
+    response = await _ws(
+        hass, hass_ws_client, {"type": "system_hub/inventory_remove", "kind": "label", "item_id": label_id}
+    )
+    assert response["success"], response
     assert lr.async_get(hass).async_get_label(label_id) is None
     # Ignored: left out
     response = await _ws(hass, hass_ws_client, {"type": "system_hub/leftovers_ignore", "key": "integration|old_tuya"})

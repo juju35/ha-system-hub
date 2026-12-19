@@ -1,6 +1,7 @@
 """Inventory review (Cleanup tab, 4.47.0): what the house's own inventory holds for nothing, each with its evidence.
 
-- **Floors** without an area, **areas** without a device or an entity, **labels** on nothing (entity, device, area).
+- **Floors** without an area, **areas** without a device or an entity, **labels** on nothing (entity, device, area,
+  the Batteries module). These and the blueprints were listed in Leftovers before 4.48.0.
 - **Customizations** (`homeassistant: customize:`) of an entity that no longer exists.
 - **Blueprints** no automation or script uses (Home Assistant's own count, plus the YAML files read for one not
   loaded).
@@ -29,6 +30,8 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 
+from ..batteries.const import CONF_INCLUDED_LABELS
+from ..const import DOMAIN, MODULE_BATTERIES
 from .leftovers import _yaml_text_by_file
 from .usage import async_cached
 
@@ -193,6 +196,12 @@ async def _scan(hass: HomeAssistant) -> dict[str, Any]:
             )
     # Labels
     label_uses: dict[str, int] = {}
+    # The labels the Batteries module watches are used by it
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        options = entry.options.get(MODULE_BATTERIES)
+        if isinstance(options, dict):
+            for label_id in options.get(CONF_INCLUDED_LABELS, []):
+                label_uses[label_id] = label_uses.get(label_id, 0) + 1
     for holder in (*entity_list, *device_list, *area_list):
         for label_id in getattr(holder, "labels", ()) or ():
             label_uses[label_id] = label_uses.get(label_id, 0) + 1
@@ -212,20 +221,24 @@ async def _scan(hass: HomeAssistant) -> dict[str, Any]:
     loaded = {"automation": "automation" in hass.config.components, "script": "script" in hass.config.components}
     for domain, path in blueprints:
         users: list[str] = []
-        if loaded[domain]:
-            if domain == "automation":
-                from homeassistant.components.automation import automations_with_blueprint  # noqa: PLC0415
+        read = loaded[domain]
+        if read:
+            try:
+                if domain == "automation":
+                    from homeassistant.components.automation import automations_with_blueprint  # noqa: PLC0415
 
-                users = automations_with_blueprint(hass, path)
-            else:
-                from homeassistant.components.script import scripts_with_blueprint  # noqa: PLC0415
+                    users = automations_with_blueprint(hass, path)
+                else:
+                    from homeassistant.components.script import scripts_with_blueprint  # noqa: PLC0415
 
-                users = scripts_with_blueprint(hass, path)
+                    users = scripts_with_blueprint(hass, path)
+            except Exception:  # noqa: BLE001 - an unreadable list of users cannot prove disuse
+                read = False
         refs = [] if users else _evidence(path, yaml, {}, skip="blueprints/")
         usages["blueprint"].append({"name": path, "uses": len(users)})
         if not users:
             name = Path(path).stem.replace("_", " ")
-            sure = loaded[domain] and yaml_complete and not refs
+            sure = read and yaml_complete and not refs
             items.append(
                 _item(
                     "blueprint",
