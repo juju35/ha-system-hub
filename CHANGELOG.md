@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.13.1 - 2026-12-19
+
+### Fixes
+- Silent devices: a Bluetooth device is no longer marked silent as soon as Home Assistant stops counting it present; it also has to be unheard (no advertisement, no entity report) beyond the **Silent after** hours. Sleepy devices that advertise only when used (Shelly BLU buttons and door sensors) and devices also reached over the network (Mammotion mowers) were listed as silent a few minutes after their last advertisement (#261).
+
 ## 4.13.0 - 2026-12-18
 
 ### Features

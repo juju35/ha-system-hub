@@ -7,9 +7,11 @@ It is silent beyond the hours set, one value for the devices on a battery (a bat
 Its signal is its LQI (Zigbee, from 0 to 255, weak below 50) or its RSSI (dBm, weak below −80).
 
 With "bluetooth" chosen (by default too), a device with a Bluetooth connection is followed whatever its integration
-(Xiaomi BLE, SwitchBot, BTHome…): it is silent once Home Assistant's Bluetooth integration no longer counts it present
-(its own delay, set by the device's advertising interval), it was last heard when any scanner last heard it (even an
-advertisement whose content did not change) and, with no signal entity, its RSSI is its last advertisement's.
+(Xiaomi BLE, SwitchBot, BTHome…): it was last heard when any scanner last heard it (even an advertisement whose content
+did not change) or one of its entities last reported, and it is silent once Home Assistant's Bluetooth integration no
+longer counts it present AND it was not heard within the hours set — a sleepy device (a button, a door sensor that
+advertises only when used) or one also reached over the network (a mower) drops out of Home Assistant's presence
+within minutes without being silent. With no signal entity, its RSSI is its last advertisement's.
 Nothing is stored: everything is read from the registries and the states when the panel asks. No entities of its own.
 """
 
@@ -164,7 +166,9 @@ def silent_state(hass: HomeAssistant, options: Any) -> dict[str, Any]:
             present, heard, rssi = presence(bt_macs[device_id])
             if heard is not None:
                 last, unavailable = max(last, heard), False
-            silent = not present
+            # Absent for Home Assistant is not enough: a device that advertises rarely, or that is reached over the
+            # network too, counts as silent only once nothing was heard from it within the hours set
+            silent = not present and (unavailable or now - last > timedelta(hours=hours))
             if signal is None and rssi is not None:
                 signal = {"kind": "rssi", "value": round(rssi), "weak": rssi < WEAK_RSSI}
         if not silent and not (signal and signal["weak"]):

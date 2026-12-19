@@ -775,7 +775,7 @@ The devices of ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth n
 - **Matter** has no neighbour table: each node is shown under its network (Thread, Wi-Fi, Ethernet), a bridge's devices under it
 - **Bluetooth** has no mesh: Home Assistant and its scanners (adapters and proxies), each device under the scanner in use, dotted lines to the others that hear it
 
-Links are coloured by LQI (green ≥ 100, amber 50–99, red < 50) or, on Z-Wave, RSSI (green ≥ −70 dBm, amber −80 to −71, red < −80). A Bluetooth device counts as heard on any advertisement, and silent once Home Assistant no longer counts it present. After a restart, every device counts as heard at the start.
+Links are coloured by LQI (green ≥ 100, amber 50–99, red < 50) or, on Z-Wave, RSSI (green ≥ −70 dBm, amber −80 to −71, red < −80). A Bluetooth device counts as heard on any advertisement (or any report of its entities), and silent once Home Assistant no longer counts it present **and** nothing was heard from it within **Silent after** — a button or a door sensor that advertises only when used, or a device also reached over the network, drops out of Home Assistant's presence within minutes without being silent. After a restart, every device counts as heard at the start.
 
 </details>
 

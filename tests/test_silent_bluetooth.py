@@ -172,8 +172,19 @@ async def test_silent_list_follows_bluetooth_devices(hass: HomeAssistant, scanne
     assert state["tracked"] == 2
     rows = {r["name"]: r for r in state["devices"]}
     assert set(rows) == {"Tag"}
-    assert rows["Tag"]["silent"] and rows["Tag"]["integration"] == "bluetooth"
+    # The tag, no longer present for Home Assistant but heard 10 minutes ago: not silent, listed for its weak signal
+    assert not rows["Tag"]["silent"] and rows["Tag"]["integration"] == "bluetooth"
     assert rows["Tag"]["signal"] == {"kind": "rssi", "value": -88, "weak": True}
+    # Not heard for three days (over the 24 hours set): silent
+    proxy = scanners[1]
+    proxy._heard["CC:00:00:00:00:02"] = (NOW - 3 * 86400, -88)
+    fake = sys.modules["homeassistant.components.bluetooth"]
+    fake.async_last_service_info = lambda hass, address, connectable=True: None
+    freezer.tick(timedelta(days=1))
+    rows = {r["name"]: r for r in silent_state(hass, None)["devices"]}
+    assert rows["Tag"]["silent"]
+    # Still present for Home Assistant: never silent, however long since it was heard
+    assert "Thermometer" not in rows
     # Bluetooth left out of the integrations followed: neither is followed
     assert silent_state(hass, {"integrations": ["zha"]})["tracked"] == 0
 
