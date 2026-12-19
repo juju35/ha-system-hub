@@ -3789,3 +3789,39 @@ test('House dependencies show declared integration modes across links, previews 
   assert.ok(shared.sources.includes('entity:sensor.plain'));
   assert.ok(shared.sources.includes('entity:binary_sensor.auth'));
 });
+
+test('Dependency search and detail stay fast on a large installation', () => {
+  const p = panel({ loaded: true, house: true, modules: [] }, 'house');
+  const nodes = {}, links = [];
+  for (let d = 0; d < 400; d++) {
+    const device = `device:d${d}`;
+    nodes[device] = { kind: 'device', name: `Device ${d}`, path: `/config/devices/device/d${d}` };
+    links.push([`integration:i${d % 20}`, device, 'registered'], [`area:a${d % 40}`, device, 'registered']);
+    for (let e = 0; e < 10; e++) {
+      const entity = `entity:sensor.d${d}_${e}`;
+      nodes[entity] = { kind: 'entity', name: `Device ${d} sensor ${e}`, path: null };
+      links.push([device, entity, 'registered'], [`area:a${d % 40}`, entity, 'registered']);
+      if (e % 2 === 0) {
+        const card = `dashboard:big/views[${d % 40}].cards[${e}]`;
+        nodes[card] = { kind: 'dashboard', name: 'Big', path: `/big/${d % 40}` };
+        links.push([entity, card, 'direct']);
+      }
+    }
+  }
+  for (let i = 0; i < 20; i++) nodes[`integration:i${i}`] = { kind: 'integration', name: `Hub ${i} · demo` };
+  for (let a = 0; a < 40; a++) nodes[`area:a${a}`] = { kind: 'area', name: `Room ${a}` };
+  p._in = { hsDeps: { at: Date.now(), data: { nodes, links, incomplete: false } } };
+  p._render = () => {};
+  const time = (fn) => { const start = performance.now(); const out = fn(); return [performance.now() - start, out]; };
+  time(() => p._hsDependencies());  // warm-up
+  p._draft.hs_dep_q = 'sensor 7';
+  const [search, list] = time(() => p._hsDependencies());
+  assert.match(list, /Device 0 sensor 7/);
+  p._hsTrail = [{ id: 'area:a3' }];
+  const [detail, page] = time(() => p._hsDependencies());
+  assert.match(page, /Room 3/);
+  const [preview] = time(() => p._hsPreview(p._in.hsDeps.data, 'integration:i3', 'loss'));
+  console.log(`${Object.keys(nodes).length} nodes, ${links.length} links: search ${search.toFixed(0)} ms, detail ${detail.toFixed(0)} ms, removal preview ${preview.toFixed(0)} ms`);
+  // Generous bounds for a slow runner: one render each, per keystroke for the search.
+  assert.ok(search < 500 && detail < 1000 && preview < 1000);
+});
