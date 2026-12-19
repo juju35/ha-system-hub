@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.36.2 - 2026-12-19
+
+### Fixes
+- **Settings**: a module's settings that got no answer at all (the connection dropped, a proxy cut it) are tried once more on a new form instead of failing at once; when it fails again the error reads *Request error*, not `{"error":"Request error"}`.
+
 ## 4.36.1 - 2026-12-19
 
 ### Fixes
