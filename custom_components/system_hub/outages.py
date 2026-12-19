@@ -136,6 +136,15 @@ def _iso(ts: float | None) -> str | None:
     return dt_util.utc_from_timestamp(ts).isoformat() if ts is not None else None
 
 
+def _entries(device: Any) -> set[str]:
+    """A device's config entries: its one `config_entry_id` from 2026.10, else `config_entries`."""
+    if device is None:
+        return set()
+    if hasattr(device, "config_entry_id"):
+        return {device.config_entry_id} if device.config_entry_id else set()
+    return set(device.config_entries)
+
+
 def _name(hass: HomeAssistant, entity_id: str) -> str:
     state = hass.states.get(entity_id)
     return state.name if state else entity_id
@@ -245,11 +254,11 @@ def _sentinel(
         device = devices.async_get(cycle.device_id)
         peers = 0
         if device is not None:
-            mine = set(device.config_entries)
+            mine = _entries(device)
             peers = sum(
                 1
                 for other, (_, other_up) in members.items()
-                if other_up is None and (d := devices.async_get(other)) and mine & set(d.config_entries)
+                if other_up is None and (d := devices.async_get(other)) and mine & _entries(d)
             )
         rules.append(
             {
@@ -341,9 +350,10 @@ async def async_snapshot(hass: HomeAssistant, force: bool = False) -> dict[str, 
 def _device_info(hass: HomeAssistant, device_id: str) -> dict[str, Any]:
     device = dr.async_get(hass).async_get(device_id)
     area = ar.async_get(hass).async_get_area(device.area_id) if device and device.area_id else None
-    entry = hass.config_entries.async_get_entry(getattr(device, "primary_config_entry", None) or "") if device else None
-    if device and entry is None and device.config_entries:
-        entry = hass.config_entries.async_get_entry(next(iter(device.config_entries)))
+    entry_id = next(iter(sorted(_entries(device))), None)
+    if device is not None and not hasattr(device, "config_entry_id"):
+        entry_id = getattr(device, "primary_config_entry", None) or entry_id
+    entry = hass.config_entries.async_get_entry(entry_id) if entry_id else None
     return {
         "id": device_id,
         "name": (device.name_by_user or device.name or device_id) if device else device_id,
@@ -401,7 +411,7 @@ def incidents(hass: HomeAssistant, snap: dict[str, Any], window: int = WINDOW) -
                     "domain": entry.domain,
                     "title": entry.title,
                     "count": shared,
-                    "total": sum(1 for d in all_devices(registry) if entry.entry_id in d.config_entries),
+                    "total": sum(1 for d in all_devices(registry) if entry.entry_id in _entries(d)),
                 }
                 if entry
                 else None,
