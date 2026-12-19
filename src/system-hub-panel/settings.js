@@ -406,7 +406,18 @@ export var SH_SETTINGS_METHODS = {
       cfg.menu = menu.menu_options || [];
       cfg.flowId = menu.flow_id;
     }
-    var form = await this._hass.callApi('POST', `config/config_entries/options/flow/${cfg.flowId}`, { next_step_id: step });
+    var form;
+    try {
+      form = await this._hass.callApi('POST', `config/config_entries/options/flow/${cfg.flowId}`, { next_step_id: step });
+    } catch (err) {
+      // No answer at all (the connection dropped, a proxy cut it): the flow may be gone, so one more try on a new one
+      if (err?.status_code || err?.error !== 'Request error') throw err;
+      await this._cfgAbort();
+      var again = await this._hass.callWS({ type: 'system_hub/options_flow' });
+      cfg.menu = again.menu_options || [];
+      cfg.flowId = again.flow_id;
+      form = await this._hass.callApi('POST', `config/config_entries/options/flow/${cfg.flowId}`, { next_step_id: step });
+    }
     this._cfgShow(form);
   },
 
