@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.14.0 - 2026-12-19
+
+### Features
+- Read dashboards written in YAML in **House → Dependencies**, device **Used by** and **Cleanup** (what still uses an orphan, **Broken references**, **Configuration checks**), read-only: their name ends with `· YAML` and their links open the dashboard, since they are fixed in their file. A YAML error marks the dashboards as incomplete.
+- Follow the sources of generic thermostats and hygrostats, mold indicators and Bayesian sensor observations in **Dependencies** and **Broken references**. Entity IDs written in template helpers and Bayesian template observations appear under **Possible references**, never rendered.
+
+### Performance
+- Measure the dependency snapshot and its search on a synthetic installation of 400 devices and 4,000 entities: built in well under a second, about 1.6 MB (125 KB compressed on the WebSocket), search and detail redrawn in tens of milliseconds. Regression tests guard these bounds.
+
 ## 4.13.0 - 2026-12-18
 
 ### Features
