@@ -4004,7 +4004,9 @@
         "ou_open": "Otwórz awarię",
         "rf_check_device_entity": "Encja innego urządzenia",
         "rf_check_event_device": "Usunięte urządzenie w wyzwalaczu zdarzenia",
-        "rf_check_condition": "Nieznany warunek karty"
+        "rf_check_condition": "Nieznany warunek karty",
+        "rf_check_text_compare": "Liczba porównana ze stanem tekstowym",
+        "rf_review_note": "Do sprawdzenia: mogą być poprawne. Atrybut lub stan może istnieć tylko, gdy działa integracja, zmienna może pochodzić z blueprintu lub wywołania skryptu, funkcja z niestandardowej integracji. Żaden szablon nie został wykonany."
       }
     },
     "battery_type": {

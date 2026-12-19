@@ -180,6 +180,33 @@ async def test_configuration_coverage_regressions(hass: HomeAssistant):
     assert not any(r["path"] == "conditions[0]" for r in results)
 
 
+async def test_template_review(hass: HomeAssistant):
+    """A state ordered against a number without a filter, conditions that can never hold together; none is run."""
+    from homeassistant.helpers.template import TemplateEnvironment  # noqa: PLC0415
+
+    from custom_components.system_hub.orphans.template_checks import inspect_template  # noqa: PLC0415
+
+    env = TemplateEnvironment(hass)
+
+    def run(text, variables=(), condition=True):
+        return set(inspect_template(env, text, set(variables), False, condition))
+
+    assert ("text_compare", "sensor.t") in run("{{ states('sensor.t') > 20 }}")
+    assert ("text_compare", "sensor.t") in run("{{ 5 <= states.sensor.t.state }}")
+    assert not any(code == "text_compare" for code, _ in run("{{ states('sensor.t') | float(0) > 20 }}"))
+    assert not any(code == "text_compare" for code, _ in run("{{ states('sensor.t') == '20' }}"))
+    assert ("never", "states('light.a') = 'on' and 'off'") in run(
+        "{{ is_state('light.a', 'on') and states('light.a') == 'off' }}"
+    )
+    assert ("never", "trigger.to_state.state = 'on' and 'off'") in run(
+        "{{ trigger.to_state.state == 'on' and trigger.to_state.state == 'off' }}"
+    )
+    assert ("never", "x = 1 and 3") in run("{{ x == 1 and y == 2 and x == 3 }}", {"x", "y"})
+    # Either may hold, or the same value twice: no finding
+    assert not any(code == "never" for code, _ in run("{{ is_state('light.a', 'on') or is_state('light.a', 'off') }}"))
+    assert not any(code == "never" for code, _ in run("{{ x == 1 and x == 1 }}", {"x"}))
+
+
 async def test_integration_sources(hass: HomeAssistant):
     hass.states.async_set("person.example", "home", {"device_trackers": ["device_tracker.missing"]})
     MockConfigEntry(domain="homekit", options={"filter": {"include_entities": ["light.missing"]}}).add_to_hass(hass)

@@ -4004,7 +4004,9 @@
         "ou_open": "Atvērt pārtraukumu",
         "rf_check_device_entity": "Citas ierīces entītija",
         "rf_check_event_device": "Noņemta ierīce notikuma trigerī",
-        "rf_check_condition": "Nezināms kartītes nosacījums"
+        "rf_check_condition": "Nezināms kartītes nosacījums",
+        "rf_check_text_compare": "Skaitlis salīdzināts ar teksta stāvokli",
+        "rf_review_note": "Pārskatīt: tie var būt pareizi. Atribūts vai stāvoklis var pastāvēt tikai, kamēr darbojas integrācija, mainīgais var nākt no blueprint vai skripta izsaukuma, funkcija no pielāgotas integrācijas. Neviena veidne netika izpildīta."
       }
     },
     "battery_type": {

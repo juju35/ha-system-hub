@@ -4004,7 +4004,9 @@
         "ou_open": "Abrir la caída",
         "rf_check_device_entity": "Entidad de otro dispositivo",
         "rf_check_event_device": "Dispositivo eliminado en un disparador de evento",
-        "rf_check_condition": "Condición de tarjeta desconocida"
+        "rf_check_condition": "Condición de tarjeta desconocida",
+        "rf_check_text_compare": "Número comparado con un estado de texto",
+        "rf_review_note": "Revisar: pueden ser correctos. Un atributo o un estado puede existir solo mientras su integración funciona, una variable puede venir de un blueprint o de una llamada a script, una función de una integración personalizada. No se ejecutó ninguna plantilla."
       }
     },
     "battery_type": {

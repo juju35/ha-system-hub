@@ -4004,7 +4004,9 @@
         "ou_open": "Otvoriť výpadok",
         "rf_check_device_entity": "Entita iného zariadenia",
         "rf_check_event_device": "Odstránené zariadenie v spúšťači udalosti",
-        "rf_check_condition": "Neznáma podmienka karty"
+        "rf_check_condition": "Neznáma podmienka karty",
+        "rf_check_text_compare": "Číslo porovnané s textovým stavom",
+        "rf_review_note": "Na kontrolu: môžu byť správne. Atribút alebo stav môže existovať len počas behu integrácie, premenná môže pochádzať z blueprintu alebo volania skriptu, funkcia z vlastnej integrácie. Žiadna šablóna sa nespustila."
       }
     },
     "battery_type": {

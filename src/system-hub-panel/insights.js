@@ -222,7 +222,7 @@ export var SH_INSIGHTS_METHODS = {
         var where = row.path ? ` · <code>${shEsc(row.path)}</code>` : '';
         return this._inRow('mdi:clipboard-check-outline', shEsc(row.source), shEsc([label, row.id, hint].filter(Boolean).join(' · ')) + where, level === 'confirmed' ? 'bad' : 'warn', end);
       }).join('');
-      return this._scList('mdi:clipboard-text-search-outline', `${this._t('rf_check_checks')} · ${this._t(`rf_check_${level}`)}`, String(group.length), rows);
+      return this._scList('mdi:clipboard-text-search-outline', `${this._t('rf_check_checks')} · ${this._t(`rf_check_${level}`)}`, String(group.length), rows, level === 'review' ? shEsc(this._t('rf_review_note')) : '');
     }).join('');
     return `<div class="tiles">${tiles.join('')}</div>${actions}${filter}${this._message('rf')}${list}${checksHtml}`;
   },
