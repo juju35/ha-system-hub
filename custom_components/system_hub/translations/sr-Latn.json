@@ -4377,7 +4377,10 @@
         "ts_step_zha_reconfigure": "Ponovo konfiguriši",
         "ts_confirm_zha_reconfigure": "Ponovo konfigurisati {name}? Veze i izveštavanje se postavljaju iznova; uređaj na baterije odgovara tek kad se probudi.",
         "ts_zha_unbound": "nije povezano: {clusters}",
-        "ts_zha_no_basic": "nema Basic klastera za čitanje"
+        "ts_zha_no_basic": "nema Basic klastera za čitanje",
+        "ts_step_reach": "Dosegni",
+        "ts_res_reach_ok": "odgovorio na {address} za {ms} ms",
+        "ts_res_reach_none": "nema odgovora na {address}"
       }
     },
     "battery_type": {

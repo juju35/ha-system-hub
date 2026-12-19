@@ -4377,7 +4377,10 @@
         "ts_step_zha_reconfigure": "Преконфигуриране",
         "ts_confirm_zha_reconfigure": "Да се преконфигурира ли {name}? Връзките и отчитането се настройват отново; устройство на батерия отговаря едва когато се събуди.",
         "ts_zha_unbound": "несвързани: {clusters}",
-        "ts_zha_no_basic": "няма Basic клъстер за четене"
+        "ts_zha_no_basic": "няма Basic клъстер за четене",
+        "ts_step_reach": "Достигни",
+        "ts_res_reach_ok": "отговори на {address} за {ms} ms",
+        "ts_res_reach_none": "няма отговор на {address}"
       }
     },
     "battery_type": {

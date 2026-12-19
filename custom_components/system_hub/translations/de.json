@@ -4377,7 +4377,10 @@
         "ts_step_zha_reconfigure": "Neu konfigurieren",
         "ts_confirm_zha_reconfigure": "{name} neu konfigurieren? Bindungen und Berichte werden neu eingerichtet; ein Batteriegerät antwortet erst, wenn es aufwacht.",
         "ts_zha_unbound": "nicht gebunden: {clusters}",
-        "ts_zha_no_basic": "kein Basic-Cluster zum Lesen"
+        "ts_zha_no_basic": "kein Basic-Cluster zum Lesen",
+        "ts_step_reach": "Erreichen",
+        "ts_res_reach_ok": "hat unter {address} in {ms} ms geantwortet",
+        "ts_res_reach_none": "keine Antwort unter {address}"
       }
     },
     "battery_type": {

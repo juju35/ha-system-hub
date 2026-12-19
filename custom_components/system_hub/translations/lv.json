@@ -4377,7 +4377,10 @@
         "ts_step_zha_reconfigure": "Konfigurēt atkārtoti",
         "ts_confirm_zha_reconfigure": "Konfigurēt {name} atkārtoti? Saites un ziņošana tiek iestatītas no jauna; ierīce ar bateriju atbild tikai pamostoties.",
         "ts_zha_unbound": "nav piesaistīts: {clusters}",
-        "ts_zha_no_basic": "nav Basic klastera, ko nolasīt"
+        "ts_zha_no_basic": "nav Basic klastera, ko nolasīt",
+        "ts_step_reach": "Sasniegt",
+        "ts_res_reach_ok": "atbildēja {address} pēc {ms} ms",
+        "ts_res_reach_none": "nav atbildes no {address}"
       }
     },
     "battery_type": {

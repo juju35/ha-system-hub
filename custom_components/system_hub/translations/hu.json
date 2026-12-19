@@ -4377,7 +4377,10 @@
         "ts_step_zha_reconfigure": "Újrakonfigurálás",
         "ts_confirm_zha_reconfigure": "Újrakonfigurálja: {name}? A kötések és a jelentések újra beállítódnak; egy elemes eszköz csak ébredéskor válaszol.",
         "ts_zha_unbound": "nincs kötve: {clusters}",
-        "ts_zha_no_basic": "nincs olvasható Basic klaszter"
+        "ts_zha_no_basic": "nincs olvasható Basic klaszter",
+        "ts_step_reach": "Elérés",
+        "ts_res_reach_ok": "válaszolt itt: {address}, {ms} ms alatt",
+        "ts_res_reach_none": "nincs válasz itt: {address}"
       }
     },
     "battery_type": {

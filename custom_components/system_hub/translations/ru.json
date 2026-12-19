@@ -4377,7 +4377,10 @@
         "ts_step_zha_reconfigure": "Перенастроить",
         "ts_confirm_zha_reconfigure": "Перенастроить {name}? Привязки и отчёты будут заданы заново; устройство на батарейке ответит только после пробуждения.",
         "ts_zha_unbound": "не привязано: {clusters}",
-        "ts_zha_no_basic": "нет кластера Basic для чтения"
+        "ts_zha_no_basic": "нет кластера Basic для чтения",
+        "ts_step_reach": "Связаться",
+        "ts_res_reach_ok": "ответило по {address} за {ms} мс",
+        "ts_res_reach_none": "нет ответа по {address}"
       }
     },
     "battery_type": {

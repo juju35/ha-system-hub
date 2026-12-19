@@ -4377,7 +4377,10 @@
         "ts_step_zha_reconfigure": "Επαναρύθμιση",
         "ts_confirm_zha_reconfigure": "Επαναρύθμιση του {name}; Οι δεσμεύσεις και οι αναφορές ορίζονται ξανά· μια συσκευή με μπαταρία απαντά μόνο όταν ξυπνήσει.",
         "ts_zha_unbound": "χωρίς δέσμευση: {clusters}",
-        "ts_zha_no_basic": "δεν υπάρχει cluster Basic για ανάγνωση"
+        "ts_zha_no_basic": "δεν υπάρχει cluster Basic για ανάγνωση",
+        "ts_step_reach": "Σύνδεση",
+        "ts_res_reach_ok": "απάντησε στο {address} σε {ms} ms",
+        "ts_res_reach_none": "καμία απάντηση στο {address}"
       }
     },
     "battery_type": {

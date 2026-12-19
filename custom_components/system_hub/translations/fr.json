@@ -4377,7 +4377,10 @@
         "ts_step_zha_reconfigure": "Reconfigurer",
         "ts_confirm_zha_reconfigure": "Reconfigurer {name} ? Ses liaisons et ses rapports sont refaits ; un appareil sur pile ne répond qu'à son réveil.",
         "ts_zha_unbound": "non lié : {clusters}",
-        "ts_zha_no_basic": "pas de cluster Basic à lire"
+        "ts_zha_no_basic": "pas de cluster Basic à lire",
+        "ts_step_reach": "Joindre",
+        "ts_res_reach_ok": "a répondu à {address} en {ms} ms",
+        "ts_res_reach_none": "pas de réponse à {address}"
       }
     },
     "battery_type": {

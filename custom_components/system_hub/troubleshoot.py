@@ -2,15 +2,18 @@
 
 A check of the device itself and, where its integration offers one, a deeper step for that device alone: a Matter
 ping and interview, a Z-Wave ping and re-interview, a Zigbee (ZHA) read of the device's Basic cluster and
-reconfiguration, otherwise its entities asked for a fresh value and, when the
-config entry holds this device alone, the entry reloaded. A reload that would also restart other devices is not
-offered: it says how many. Every outcome is kept, the last ten per device.
+reconfiguration, otherwise a connection opened to the device's own address on the local network (4.46.0), its
+entities asked for a fresh value and, when the config entry holds this device alone, the entry reloaded. A reload
+that would also restart other devices is not offered: it says how many. Every outcome is kept, the last ten per device.
 """
 
 from __future__ import annotations
 
 import asyncio
+import ipaddress
+import time
 from typing import Any, Final
+from urllib.parse import urlsplit
 
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant, callback
@@ -28,6 +31,11 @@ KEEP: Final = 10
 KEEP_DEVICES: Final = 200
 # How long a check waits for the device to answer before reading its entities again
 SETTLE: Final = 8.0
+# How long a connection to the device's address may take
+REACH_TIMEOUT: Final = 3.0
+# Where the integrations keep a device's address in their config entry
+HOST_KEYS: Final = ("host", "ip_address", "ip", "address")
+LOCAL_SUFFIXES: Final = (".local", ".lan", ".home", ".home.arpa", ".internal", ".localdomain")
 
 # The outcomes, the same for a step run here and one the panel ran through the integration's own command
 RESULTS: Final = ("ok", "recovered", "still_down", "started", "no_answer", "failed")
@@ -86,6 +94,60 @@ def _zha_ieee(device: dr.DeviceEntry) -> str | None:
     return None
 
 
+def _local(host: str) -> bool:
+    """An address of the local network: a private or link-local IP, a bare name or a local suffix — never a cloud
+    service, which would say nothing about the device."""
+    try:
+        ip = ipaddress.ip_address(host.strip("[]"))
+    except ValueError:
+        name = host.lower().rstrip(".")
+        return bool(name) and ("." not in name or name.endswith(LOCAL_SUFFIXES))
+    return (ip.is_private or ip.is_link_local) and not ip.is_loopback and not ip.is_unspecified
+
+
+def _address(hass: HomeAssistant, device: dr.DeviceEntry, domains: dict[str, str]) -> tuple[str, int] | None:
+    """The device's own address and a port: its config entry's host when the entry holds it alone (else that host is
+    a hub's), otherwise its configuration URL."""
+    if len(domains) == 1:
+        entry_id = next(iter(domains.values()))
+        entry = hass.config_entries.async_get_entry(entry_id)
+        if entry is not None and not _shared(hass, entry_id, device.id):
+            host = next(
+                (str(entry.data[k]) for k in HOST_KEYS if isinstance(entry.data.get(k), str) and entry.data[k]), None
+            )
+            if host and _local(host):
+                port = entry.data.get("port")
+                return host, port if isinstance(port, int) and 0 < port < 65536 else 80
+    url = device.configuration_url or ""
+    if url.startswith(("http://", "https://")):
+        parts = urlsplit(url)
+        try:
+            port = parts.port
+        except ValueError:
+            return None
+        if parts.hostname and _local(parts.hostname):
+            return parts.hostname, port or (443 if parts.scheme == "https" else 80)
+    return None
+
+
+async def _reach(host: str, port: int, timeout: float = REACH_TIMEOUT) -> tuple[bool, int | None]:
+    """Opens a connection to the device itself: accepted or refused, the device answered; nothing within the time,
+    or no route, it did not. With the milliseconds it took."""
+    start = time.monotonic()
+    try:
+        _, writer = await asyncio.wait_for(asyncio.open_connection(host, port), timeout)
+    except ConnectionRefusedError:
+        return True, round((time.monotonic() - start) * 1000)
+    except (TimeoutError, OSError):
+        return False, None
+    writer.close()
+    try:
+        await writer.wait_closed()
+    except OSError:
+        pass
+    return True, round((time.monotonic() - start) * 1000)
+
+
 def _shared(hass: HomeAssistant, entry_id: str, device_id: str) -> int:
     """How many other devices a reload of this config entry would restart."""
     devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry_id)
@@ -124,6 +186,9 @@ def async_steps(hass: HomeAssistant, device_id: str) -> tuple[list[dict[str, Any
             {"id": "zha_reconfigure", "kind": "deep", "subscribe": {"type": "zha/devices/reconfigure", "ieee": ieee}}
         )
         return steps, shared
+    if (address := _address(hass, device, domains)) is not None:
+        # The device itself on the network, for the integrations with no ping of their own
+        steps.append({"id": "reach", "kind": "check", "address": f"{address[0]}:{address[1]}"})
     if _entities(hass, device_id):
         steps.append({"id": "refresh", "kind": "check"})
     if len(domains) == 1:
@@ -205,6 +270,24 @@ async def async_run(hass: HomeAssistant, device_id: str, step_id: str, settle: f
     step = _step(hass, device_id, step_id)
     if _by_integration(step):
         raise TroubleshootError("not_offered")
+    if step_id == "reach":
+        address = _address(hass, _device(hass, device_id), _domains(hass, _device(hass, device_id)))
+        if address is None:
+            raise TroubleshootError("not_offered")
+        answered, ms = await _reach(*address)
+        down, total = _down(hass, device_id)
+        outcome = {
+            "at": dt_util.utcnow().isoformat(),
+            "step": step_id,
+            "result": "ok" if answered else "no_answer",
+            "address": f"{address[0]}:{address[1]}",
+            "after": down,
+            "total": total,
+        }
+        if ms is not None:
+            outcome["ms"] = ms
+        await _journal(hass).add(device_id, outcome)
+        return outcome
     before, _ = _down(hass, device_id)
     try:
         if step_id == "zwave_ping":

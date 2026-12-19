@@ -4377,7 +4377,10 @@
         "ts_step_zha_reconfigure": "Reconfigurează",
         "ts_confirm_zha_reconfigure": "Reconfigurați {name}? Legăturile și raportarea se refac; un dispozitiv pe baterie răspunde doar când se trezește.",
         "ts_zha_unbound": "nelegat: {clusters}",
-        "ts_zha_no_basic": "niciun cluster Basic de citit"
+        "ts_zha_no_basic": "niciun cluster Basic de citit",
+        "ts_step_reach": "Contactează",
+        "ts_res_reach_ok": "a răspuns la {address} în {ms} ms",
+        "ts_res_reach_none": "niciun răspuns la {address}"
       }
     },
     "battery_type": {

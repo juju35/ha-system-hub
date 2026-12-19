@@ -4377,7 +4377,10 @@
         "ts_step_zha_reconfigure": "Znova nastavi",
         "ts_confirm_zha_reconfigure": "Znova nastaviti {name}? Vezave in poročanje se nastavijo na novo; naprava na baterijo odgovori šele, ko se zbudi.",
         "ts_zha_unbound": "ni vezano: {clusters}",
-        "ts_zha_no_basic": "ni gruče Basic za branje"
+        "ts_zha_no_basic": "ni gruče Basic za branje",
+        "ts_step_reach": "Doseži",
+        "ts_res_reach_ok": "odgovorilo na {address} v {ms} ms",
+        "ts_res_reach_none": "ni odgovora na {address}"
       }
     },
     "battery_type": {

@@ -4377,7 +4377,10 @@
         "ts_step_zha_reconfigure": "Riconfigura",
         "ts_confirm_zha_reconfigure": "Riconfigurare {name}? Collegamenti e report vengono rifatti; un dispositivo a batteria risponde solo quando si sveglia.",
         "ts_zha_unbound": "non collegato: {clusters}",
-        "ts_zha_no_basic": "nessun cluster Basic da leggere"
+        "ts_zha_no_basic": "nessun cluster Basic da leggere",
+        "ts_step_reach": "Raggiungi",
+        "ts_res_reach_ok": "ha risposto su {address} in {ms} ms",
+        "ts_res_reach_none": "nessuna risposta su {address}"
       }
     },
     "battery_type": {

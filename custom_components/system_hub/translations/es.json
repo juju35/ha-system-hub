@@ -4377,7 +4377,10 @@
         "ts_step_zha_reconfigure": "Reconfigurar",
         "ts_confirm_zha_reconfigure": "¿Reconfigurar {name}? Se rehacen sus vinculaciones e informes; un dispositivo a pilas solo responde cuando despierta.",
         "ts_zha_unbound": "sin vincular: {clusters}",
-        "ts_zha_no_basic": "no hay clúster Basic que leer"
+        "ts_zha_no_basic": "no hay clúster Basic que leer",
+        "ts_step_reach": "Contactar",
+        "ts_res_reach_ok": "respondió en {address} en {ms} ms",
+        "ts_res_reach_none": "sin respuesta en {address}"
       }
     },
     "battery_type": {

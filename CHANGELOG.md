@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.46.0 - 2026-12-19
+
+### Features
+- **House → a device → Troubleshoot → Reach**: for a device with no ping of its own but an address on the local network (its integration's host when it holds that device alone, or its configuration URL), a connection opened to the device itself says whether it answers and how fast. Never a cloud host, never a hub's.
+
 ## 4.38.0 - 2026-12-19
 
 ### Features

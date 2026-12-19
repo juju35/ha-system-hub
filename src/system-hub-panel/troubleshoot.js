@@ -1,6 +1,6 @@
 // House → a device → Troubleshoot (4.26.0): a check of that device alone and, where its integration offers one, a
 // deeper step, asked for first: a Matter ping and interview, a Z-Wave ping and re-interview, a Zigbee read and
-// reconfiguration (4.38.0), otherwise its entities
+// reconfiguration (4.38.0), otherwise a connection to its own address on the local network (4.46.0), its entities
 // asked for a fresh value and, when its config entry holds it alone, the entry reloaded. Never a step on the whole
 // network. system_hub/troubleshoot lists the steps and the last outcomes; system_hub/troubleshoot_run runs a step
 // here; a Matter or Z-Wave step goes through the integration's own command, its outcome kept by
@@ -13,6 +13,7 @@ var SH_TS_ICONS = {
   zwave_ping: 'mdi:access-point-check',
   zha_read: 'mdi:access-point-check',
   zha_reconfigure: 'mdi:link-variant',
+  reach: 'mdi:lan-connect',
   refresh: 'mdi:refresh',
   matter_interview: 'mdi:clipboard-search-outline',
   zwave_interview: 'mdi:clipboard-search-outline',
@@ -57,6 +58,10 @@ export var SH_TROUBLESHOOT_METHODS = {
   },
 
   _tsText(h) {
+    if (h.step === 'reach' && h.address) {
+      var reached = h.result === 'ok' ? this._t('ts_res_reach_ok', { address: h.address, ms: h.ms ?? '?' }) : this._t('ts_res_reach_none', { address: h.address });
+      return h.after ? `${reached} · ${this._t('ts_res_still_down', { n: h.after, total: h.total })}` : reached;
+    }
     if (h.result === 'failed') return this._t('ts_res_failed', { error: h.error || '' });
     if (h.result === 'still_down') return this._t('ts_res_still_down', { n: h.after, total: h.total });
     if (h.result === 'recovered') return this._t('ts_res_recovered', { n: h.before });

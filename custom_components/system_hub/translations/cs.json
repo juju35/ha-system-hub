@@ -4377,7 +4377,10 @@
         "ts_step_zha_reconfigure": "Znovu nakonfigurovat",
         "ts_confirm_zha_reconfigure": "Znovu nakonfigurovat {name}? Vazby a hlášení se nastaví znovu; zařízení na baterii odpoví až po probuzení.",
         "ts_zha_unbound": "nesvázáno: {clusters}",
-        "ts_zha_no_basic": "žádný cluster Basic ke čtení"
+        "ts_zha_no_basic": "žádný cluster Basic ke čtení",
+        "ts_step_reach": "Spojit",
+        "ts_res_reach_ok": "odpovědělo na {address} za {ms} ms",
+        "ts_res_reach_none": "žádná odpověď na {address}"
       }
     },
     "battery_type": {

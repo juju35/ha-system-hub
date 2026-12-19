@@ -4377,7 +4377,10 @@
         "ts_step_zha_reconfigure": "Znova nakonfigurovať",
         "ts_confirm_zha_reconfigure": "Znova nakonfigurovať {name}? Väzby a hlásenia sa nastavia odznova; zariadenie na batériu odpovie až po prebudení.",
         "ts_zha_unbound": "neviazané: {clusters}",
-        "ts_zha_no_basic": "žiadny klaster Basic na čítanie"
+        "ts_zha_no_basic": "žiadny klaster Basic na čítanie",
+        "ts_step_reach": "Spojiť",
+        "ts_res_reach_ok": "odpovedalo na {address} za {ms} ms",
+        "ts_res_reach_none": "žiadna odpoveď na {address}"
       }
     },
     "battery_type": {

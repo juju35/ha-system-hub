@@ -4285,3 +4285,36 @@ test('status tab: a suggestion for the device that writes the most, and the one 
   html = p._content();
   assert.doesNotMatch(html, /stsug/);
 });
+
+test('house troubleshoot, reach: the device itself on the local network, answered or not', async () => {
+  const p = panel({ loaded: true, house: true, tabs: ['house'] }, 'house');
+  p._busy = {};
+  p._render = () => {};
+  const at = new Date().toISOString();
+  p._in = {
+    'ts:d2': {
+      at: Date.now(),
+      data: {
+        steps: [{ id: 'reach', kind: 'check', address: '192.168.1.40:80' }, { id: 'refresh', kind: 'check' }],
+        reload_shared: 0,
+        down: 0,
+        total: 2,
+        history: [
+          { at, step: 'reach', result: 'no_answer', address: '192.168.1.40:80', after: 2, total: 2 },
+          { at, step: 'reach', result: 'ok', address: '192.168.1.40:80', ms: 14, after: 0, total: 2 },
+        ],
+      },
+    },
+  };
+  const html = p._tsSection({ id: 'd2', name: 'Plug' });
+  assert.match(html, /data-step="reach"[\s\S]*?Reach/);
+  assert.match(html, /no answer at 192\.168\.1\.40:80 · 2 of 2 entities still unavailable/);
+  assert.match(html, /answered at 192\.168\.1\.40:80 in 14 ms/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    return msg.type === 'system_hub/troubleshoot' ? p._in['ts:d2'].data : {};
+  };
+  await p._tsClick({ dataset: { device: 'd2', step: 'reach' } }, 'ts_run');
+  assert.deepEqual(sent[0], { type: 'system_hub/troubleshoot_run', device_id: 'd2', step: 'reach' });
+});
