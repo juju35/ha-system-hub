@@ -2433,6 +2433,17 @@ def mock_state():
         "outages": True,
         "outages_info": mock_outages(),
         "device_history": mock_device_history(),
+        # Settings → YAML: what system_hub/options_yaml answers
+        "options_yaml": {
+            "hidden": "<hidden>",
+            "yaml": (
+                "modules:\n- containers\n- database\n- security\n- logs\n- watchdog\n- marketplace\n- backups\n"
+                "- purge\n- batteries\n- orphans\nwatchdog:\n  grace_minutes: 15\n  max_reloads: 5\n"
+                "  pause_entity: input_boolean.works\n  notify:\n  - notify.mobile_app_phone\nbatteries:\n"
+                "  threshold: 20\nlogs:\n  threshold: 10\ngit_sync:\n  repo_path: /config\n  branch: main\n"
+                "  github_token: <hidden>\n"
+            ),
+        },
         # House → a device → Troubleshoot: what system_hub/troubleshoot answers, a Zigbee plug: a refresh, no reload of the
         # whole network, the last refresh that brought it back
         "troubleshoot": {
@@ -3015,6 +3026,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                   ? state.report_info
                   : msg.type === "system_hub/notifications"
                   ? state.notifications_info
+                  : msg.type === "system_hub/options_yaml"
+                  ? state.options_yaml
                   : msg.type === "system_hub/breaking_changes"
                   ? state.breaking_info
                   : msg.type === "system_hub/house"
@@ -3349,6 +3362,11 @@ SHOTS = [
     # The Settings tab's Notifications view: where each module sends its notifications
     *(
         {"file": f"panel-settings-notifications{suffix}", "theme": theme, "tab": "settings", "view": "notifications"}
+        for theme, suffix in (("light", ""), ("dark", "-dark"))
+    ),
+    # The YAML tab: every option as one document, its secrets hidden
+    *(
+        {"file": f"panel-yaml{suffix}", "theme": theme, "tab": "yaml"}
         for theme, suffix in (("light", ""), ("dark", "-dark"))
     ),
     # The weekly report's section of the Settings tab, with its notification preview

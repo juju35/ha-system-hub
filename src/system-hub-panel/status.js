@@ -331,7 +331,7 @@ export var SH_STATUS_METHODS = {
   // the points the score would win were it good (worked out again, caps included), the areas to handle first by gain.
   _stTone() {
     var areas = this._tabs()
-      .filter((t) => t !== 'status' && t !== 'settings')
+      .filter((t) => t !== 'status' && t !== 'settings' && t !== 'yaml')
       .map((tab) => [tab, this._stArea(tab)])
       .filter(([, a]) => a);
     var counts = { bad: 0, warn: 0, info: 0, good: 0 };

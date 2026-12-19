@@ -61,3 +61,12 @@ Switch to **Inventory** for a sortable, searchable hardware table across the hou
 Five sub-tabs. **Modules**: turn modules on or off, drag them to order the tabs (the first opens by default), and open any module's settings with its **⚙**. **Notifications**: where each module sends its notifications, each with its **⚙**, then the **Alert channels**: each kind of alert on or off as a persistent notification and on your phone. **Plugs**: the smart plugs you switch off on purpose and the devices on each. **Weekly report**: the report's settings with a preview of its notification. **Display**: hide the top bar, pick the shortcuts and the restart buttons.
 
 ![Settings tab](shot:panel-settings|760)
+
+## YAML: every setting in one document
+
+The **YAML** tab, after Settings, holds every option of System Hub as one YAML document — the **YAML · in sync** pill in each tab's header opens it. **Check** shows what is wrong, with the path of the line, or what it changes; **Apply** saves it and System Hub reloads. Secrets read `<hidden>` and stay as saved. **Export** downloads `system_hub.yaml`, **Import** loads a file and checks it.
+
+> [!EXAMPLE]
+> You want the Sentinel to wait longer and the battery threshold higher: open **YAML**, change `grace_minutes` and `threshold`, **Check** lists the two changes, **Apply** saves them and System Hub reloads.
+
+![YAML tab](shot:panel-yaml|760)

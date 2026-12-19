@@ -13,7 +13,7 @@
  *
  * https://github.com/juju35/ha-system-hub
  */
-export var SYSTEM_HUB_PANEL_VERSION = '4.33.0';
+export var SYSTEM_HUB_PANEL_VERSION = '4.34.0';
 export var SH_DOMAIN = 'system_hub';
 export var SH_REFRESH_MS = 10000;
 // A state that could not be read (Home Assistant restarting, connection lost): read again after
@@ -40,6 +40,7 @@ export var SH_MODULE_ICONS = {
   outages: 'mdi:flash-alert-outline',
   orphans: 'mdi:ghost-outline',
   settings: 'mdi:cog-outline',
+  yaml: 'mdi:code-braces',
 };
 // The modules (their names when the translations are not loaded yet; the panel shows tab_<module>)
 export var SH_MODULE_NAMES = {
