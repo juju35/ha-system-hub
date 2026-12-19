@@ -2418,6 +2418,8 @@ export class SystemHubPanel extends HTMLElement {
       return `<ha-card class="note">${failed || wait}</ha-card>`;
     }
     var rows = new Map((this._state.silent?.devices || []).map((d) => [d.device_id, d]));
+    // Bluetooth followed by the list: its verdict for the Bluetooth devices, not Home Assistant's presence alone
+    var btList = net === 'bluetooth' && this._state.silent?.bluetooth === true;
     var reg = new Map((this._slReg?.devices || []).map((d) => [d.id, d]));
     var nodes = map.nodes.map((n) => {
       var row = n.device_id ? rows.get(n.device_id) : null;
@@ -2425,7 +2427,8 @@ export class SystemHubPanel extends HTMLElement {
       var area = row?.area || this._hass?.areas?.[dev?.area_id]?.name || null;
       var maker = [dev?.manufacturer, dev?.model].filter(Boolean).join(' ');
       var note = n.scanner ? this._slScanner(n) : n.connected ? [area, this._t('sl_net_connected')].filter(Boolean).join(' · ') : '';
-      return { ...n, row, area, maker, note, silent: Boolean(row?.silent) || (n.role !== 'hub' && !n.available) };
+      var absent = btList && n.hears && !n.scanner ? false : n.role !== 'hub' && !n.available;
+      return { ...n, row, area, maker, note, silent: Boolean(row?.silent) || absent };
     });
     var byId = new Map(nodes.map((n) => [n.id, n]));
     // Silent only: the silent devices and the nodes they hang from

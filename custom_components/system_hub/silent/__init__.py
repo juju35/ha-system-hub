@@ -194,6 +194,9 @@ def silent_state(hass: HomeAssistant, options: Any) -> dict[str, Any]:
         "tracked": tracked,
         "ignored": ignored_count,
         "integrations": sorted(seen_integrations),
+        # Bluetooth followed: the list's verdict is the network map's too (a device absent for Home Assistant but heard
+        # within the hours set is not silent there either)
+        "bluetooth": bool(bt_macs),
         "battery_hours": chosen[CONF_BATTERY_HOURS],
         "mains_hours": chosen[CONF_MAINS_HOURS],
     }

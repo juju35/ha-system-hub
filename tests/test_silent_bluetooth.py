@@ -169,6 +169,7 @@ async def test_silent_list_follows_bluetooth_devices(hass: HomeAssistant, scanne
     freezer.tick(timedelta(days=2))
     state = silent_state(hass, None)
     assert state["integrations"] == ["bluetooth"]
+    assert state["bluetooth"] is True
     assert state["tracked"] == 2
     rows = {r["name"]: r for r in state["devices"]}
     assert set(rows) == {"Tag"}
