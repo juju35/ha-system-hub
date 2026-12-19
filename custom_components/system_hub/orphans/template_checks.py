@@ -44,6 +44,95 @@ def _literal(value: nodes.Node) -> str | None:
     return value.value if isinstance(value, nodes.Const) and isinstance(value.value, str) else None
 
 
+_ORDER = {"gt", "gteq", "lt", "lteq"}
+
+
+def _state_of(node: nodes.Node) -> str | None:
+    """`states('sensor.x')` or `states.sensor.x.state`, unfiltered: the state as text, by its entity."""
+    if isinstance(node, nodes.Call) and isinstance(node.node, nodes.Name) and node.node.name == "states" and node.args:
+        return _literal(node.args[0])
+    if (
+        isinstance(node, nodes.Getattr)
+        and node.attr == "state"
+        and isinstance(node.node, nodes.Getattr)
+        and isinstance(node.node.node, nodes.Getattr)
+        and isinstance(node.node.node.node, nodes.Name)
+        and node.node.node.node.name == "states"
+    ):
+        return f"{node.node.node.attr}.{node.node.attr}"
+    return None
+
+
+def _number(node: nodes.Node) -> bool:
+    return isinstance(node, nodes.Const) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool)
+
+
+def _text_compares(tree: nodes.Node) -> Iterator[str]:
+    """A state (text) ordered against a number with no float/int filter: Jinja stops on it, the template fails."""
+    for compare in tree.find_all(nodes.Compare):
+        left = compare.expr
+        for op in compare.ops:
+            if op.op in _ORDER:
+                for side, other in ((left, op.expr), (op.expr, left)):
+                    if (entity := _state_of(side)) and _number(other):
+                        yield entity
+            left = op.expr
+
+
+def _show(node: nodes.Node) -> str:
+    """A short reading of an expression for a finding (`states('light.a')`, `trigger.to_state.state | int`)."""
+    if isinstance(node, nodes.Name):
+        return node.name
+    if isinstance(node, nodes.Const):
+        return repr(node.value)
+    if isinstance(node, nodes.Getattr):
+        return f"{_show(node.node)}.{node.attr}"
+    if isinstance(node, nodes.Filter):
+        return f"{_show(node.node)} | {node.name}" if node.node is not None else node.name
+    if isinstance(node, nodes.Call):
+        return f"{_show(node.node)}({', '.join(_show(a) for a in node.args)})"
+    return "…"
+
+
+def _equals(node: nodes.Node) -> tuple[str, str, Any] | None:
+    """`X == 'a'` or `is_state('x', 'a')`: what is tested (as parsed, and as shown) and the one value it must have."""
+    if isinstance(node, nodes.Compare) and len(node.ops) == 1 and node.ops[0].op == "eq":
+        for side, other in ((node.expr, node.ops[0].expr), (node.ops[0].expr, node.expr)):
+            if isinstance(other, nodes.Const) and not isinstance(side, nodes.Const):
+                if entity := _state_of(side):
+                    return f"states({entity!r})", f"states({entity!r})", other.value
+                return repr(side), _show(side), other.value
+    if (
+        isinstance(node, nodes.Call)
+        and isinstance(node.node, nodes.Name)
+        and node.node.name == "is_state"
+        and len(node.args) == 2
+        and (entity := _literal(node.args[0]))
+        and isinstance(node.args[1], nodes.Const)
+        and isinstance(node.args[1].value, str)
+    ):
+        return f"states({entity!r})", f"states({entity!r})", node.args[1].value
+    return None
+
+
+def _terms(node: nodes.Node) -> list[nodes.Node]:
+    return [*_terms(node.left), *_terms(node.right)] if isinstance(node, nodes.And) else [node]
+
+
+def _impossible(tree: nodes.Node) -> Iterator[str]:
+    """`a == 1 and a == 2`, `is_state('x', 'on') and is_state('x', 'off')`: never true, whatever the states."""
+    for node in tree.find_all(nodes.And):
+        seen: dict[str, Any] = {}
+        for term in _terms(node):
+            if (found := _equals(term)) is None:
+                continue
+            key, label, value = found
+            if key in seen and seen[key] != value:
+                yield f"{label} = {seen[key]!r} and {value!r}"
+                break
+            seen.setdefault(key, value)
+
+
 def inspect_template(
     env: Environment, text: str, variables: set[str], limited: bool, condition: bool
 ) -> Iterator[tuple[str, str]]:
@@ -88,6 +177,10 @@ def inspect_template(
             yield "entity", f"{node.node.attr}.{node.attr}"
     for name in sorted(missing):
         yield "variable", name
+    for entity in dict.fromkeys(_text_compares(tree)):
+        yield "text_compare", entity
+    for what in dict.fromkeys(_impossible(tree)):
+        yield "never", what
     # Only a single literal output can be proven false without evaluating user code.
     if condition and len(tree.body) == 1 and isinstance(tree.body[0], nodes.Output):
         expressions = [n for n in tree.body[0].nodes if not isinstance(n, nodes.TemplateData) or n.data.strip()]

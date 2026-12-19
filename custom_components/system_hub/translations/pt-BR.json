@@ -4004,7 +4004,9 @@
         "ou_open": "Abrir a queda",
         "rf_check_device_entity": "Entidade de outro dispositivo",
         "rf_check_event_device": "Dispositivo removido em um gatilho de evento",
-        "rf_check_condition": "Condição de cartão desconhecida"
+        "rf_check_condition": "Condição de cartão desconhecida",
+        "rf_check_text_compare": "Número comparado com um estado de texto",
+        "rf_review_note": "Revisar: podem estar certos. Um atributo ou estado pode existir só enquanto a integração roda, uma variável pode vir de um blueprint ou de uma chamada de script, uma função de uma integração personalizada. Nenhum modelo foi executado."
       }
     },
     "battery_type": {

@@ -4004,7 +4004,9 @@
         "ou_open": "Odpri izpad",
         "rf_check_device_entity": "Entiteta druge naprave",
         "rf_check_event_device": "Odstranjena naprava v sprožilcu dogodka",
-        "rf_check_condition": "Neznan pogoj kartice"
+        "rf_check_condition": "Neznan pogoj kartice",
+        "rf_check_text_compare": "Število primerjano z besedilnim stanjem",
+        "rf_review_note": "Za pregled: lahko so pravilni. Atribut ali stanje lahko obstaja le, ko integracija teče, spremenljivka lahko pride iz blueprinta ali klica skripte, funkcija iz integracije po meri. Nobena predloga ni bila zagnana."
       }
     },
     "battery_type": {

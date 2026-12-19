@@ -4004,7 +4004,9 @@
         "ou_open": "Otvori prekid",
         "rf_check_device_entity": "Entitet drugog uređaja",
         "rf_check_event_device": "Uklonjen uređaj u okidaču događaja",
-        "rf_check_condition": "Nepoznat uslov kartice"
+        "rf_check_condition": "Nepoznat uslov kartice",
+        "rf_check_text_compare": "Broj upoređen sa tekstualnim stanjem",
+        "rf_review_note": "Provera: mogu biti ispravni. Atribut ili stanje može postojati samo dok integracija radi, promenljiva može doći iz blueprint-a ili poziva skripte, funkcija iz prilagođene integracije. Nijedan šablon nije izvršen."
       }
     },
     "battery_type": {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.18.0 - 2026-12-19
+
+### Features
+- **Cleanup → Configuration checks** review templates further, without running them: a state compared with a number without `| float` or `| int` (the template stops with an error), and conditions that can never hold together (`is_state('light.a', 'on') and is_state('light.a', 'off')`, `x == 1 and x == 3`).
+- The **Review** list explains why its findings may still be right (attributes present only while an integration runs, variables from blueprints or script calls, functions of custom integrations).
+
 ## 4.17.0 - 2026-12-19
 
 ### Features

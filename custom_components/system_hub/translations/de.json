@@ -4004,7 +4004,9 @@
         "ou_open": "Ausfall öffnen",
         "rf_check_device_entity": "Entität eines anderen Geräts",
         "rf_check_event_device": "Gerät in einem Ereignis-Auslöser entfernt",
-        "rf_check_condition": "Unbekannte Kartenbedingung"
+        "rf_check_condition": "Unbekannte Kartenbedingung",
+        "rf_check_text_compare": "Zahl mit einem Textzustand verglichen",
+        "rf_review_note": "Prüfen: Diese können stimmen. Ein Attribut oder Zustand existiert evtl. nur, solange die Integration läuft, eine Variable kann aus einem Blueprint oder Skriptaufruf stammen, eine Funktion aus einer benutzerdefinierten Integration. Keine Vorlage wurde ausgeführt."
       }
     },
     "battery_type": {

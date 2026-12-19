@@ -4004,7 +4004,9 @@
         "ou_open": "Ouvrir la panne",
         "rf_check_device_entity": "Entité d'un autre appareil",
         "rf_check_event_device": "Appareil disparu dans un déclencheur d'événement",
-        "rf_check_condition": "Condition de carte inconnue"
+        "rf_check_condition": "Condition de carte inconnue",
+        "rf_check_text_compare": "Nombre comparé à un état texte",
+        "rf_review_note": "À vérifier : ils peuvent être justes. Un attribut ou un état peut n'exister que pendant que son intégration tourne, une variable venir d'un blueprint ou d'un appel de script, une fonction d'une intégration personnalisée. Aucun template n'a été exécuté."
       }
     },
     "battery_type": {

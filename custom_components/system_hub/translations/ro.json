@@ -4004,7 +4004,9 @@
         "ou_open": "Deschide întreruperea",
         "rf_check_device_entity": "Entitate a altui dispozitiv",
         "rf_check_event_device": "Dispozitiv eliminat într-un declanșator de eveniment",
-        "rf_check_condition": "Condiție de card necunoscută"
+        "rf_check_condition": "Condiție de card necunoscută",
+        "rf_check_text_compare": "Număr comparat cu o stare text",
+        "rf_review_note": "De verificat: pot fi corecte. Un atribut sau o stare poate exista doar cât rulează integrarea, o variabilă poate veni dintr-un blueprint sau un apel de script, o funcție dintr-o integrare personalizată. Niciun șablon nu a fost rulat."
       }
     },
     "battery_type": {

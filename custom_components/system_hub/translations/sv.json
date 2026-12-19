@@ -4004,7 +4004,9 @@
         "ou_open": "Öppna avbrottet",
         "rf_check_device_entity": "Entitet från en annan enhet",
         "rf_check_event_device": "Borttagen enhet i en händelseutlösare",
-        "rf_check_condition": "Okänt kortvillkor"
+        "rf_check_condition": "Okänt kortvillkor",
+        "rf_check_text_compare": "Tal jämfört med ett texttillstånd",
+        "rf_review_note": "Granska: de kan vara rätt. Ett attribut eller tillstånd kan finnas bara medan integrationen körs, en variabel kan komma från en blueprint eller ett skriptanrop, en funktion från en anpassad integration. Ingen mall kördes."
       }
     },
     "battery_type": {

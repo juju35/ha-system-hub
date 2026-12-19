@@ -4004,7 +4004,9 @@
         "ou_open": "Apri l'interruzione",
         "rf_check_device_entity": "Entità di un altro dispositivo",
         "rf_check_event_device": "Dispositivo rimosso in un attivatore di evento",
-        "rf_check_condition": "Condizione di scheda sconosciuta"
+        "rf_check_condition": "Condizione di scheda sconosciuta",
+        "rf_check_text_compare": "Numero confrontato con uno stato testuale",
+        "rf_review_note": "Da verificare: possono essere corretti. Un attributo o uno stato può esistere solo mentre la sua integrazione è attiva, una variabile può venire da un blueprint o da una chiamata di script, una funzione da un'integrazione personalizzata. Nessun template è stato eseguito."
       }
     },
     "battery_type": {

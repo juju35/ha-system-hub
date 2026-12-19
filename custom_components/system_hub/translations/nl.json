@@ -4004,7 +4004,9 @@
         "ou_open": "Storing openen",
         "rf_check_device_entity": "Entiteit van een ander apparaat",
         "rf_check_event_device": "Verwijderd apparaat in een gebeurtenistrigger",
-        "rf_check_condition": "Onbekende kaartvoorwaarde"
+        "rf_check_condition": "Onbekende kaartvoorwaarde",
+        "rf_check_text_compare": "Getal vergeleken met een teksttoestand",
+        "rf_review_note": "Controleren: deze kunnen kloppen. Een attribuut of toestand bestaat soms alleen zolang de integratie draait, een variabele kan uit een blueprint of scriptaanroep komen, een functie uit een aangepaste integratie. Er is geen template uitgevoerd."
       }
     },
     "battery_type": {

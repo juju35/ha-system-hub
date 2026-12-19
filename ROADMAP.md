@@ -1,6 +1,6 @@
 # System Hub roadmap
 
-Updated 2026-12-19 against [v4.16.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.16.0), with 4.17.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+Updated 2026-12-19 against [v4.17.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.17.0), with 4.18.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
 
 This file holds the detail. The high-level view, alongside the other `ha-*` projects, is on the [site roadmap](https://juju35.github.io/homeassistant-projects/roadmap/#maintenance) (`src/data/roadmap.yaml` of [homeassistant-projects](https://github.com/juju35/homeassistant-projects)): update it there when a theme of the backlog is added, ships or is dropped.
 
@@ -99,9 +99,13 @@ The preview is read-only. Counts cover detected references only. Entity ID chang
 
 - [x] **Reliability → Outages** and the House dialog's last 7 days, read from the recorder on demand (no storage of System Hub's own). Chosen layout: the incidents tab plus the device history (option A + C of the mockups).
 
-### Configuration coverage · v4.17.0
+### [Configuration coverage · v4.17.0](https://github.com/juju35/ha-system-hub/pull/268)
 
 - [x] Configuration paths on every literal finding; split device references, device event triggers, unknown card conditions and wider action-domain checks, with a regression test of each case.
+
+### Template review · v4.18.0
+
+- [x] Numeric comparisons against text states and impossible conditions found without rendering; the uncertain results explained.
 
 ## Follow-up validation
 
@@ -145,7 +149,7 @@ Start with the gateway relationships already available in House and the measurem
 - [ ] **Sentinel decisions.** Record why each check acted or held back (integration reloads included), not only the power cycle rules still waiting; an event `system_hub_outage` for automations (with Health events).
 - [ ] **Automation and script diagnostics.** Combine traces, logbook events and state history into one timeline. Explain missed triggers, failed conditions, invalid targets and stopped runs. Offer a condition preview with no service calls.
 - [x] **Configuration coverage (4.17.0).** Regression cases for split device references, device event triggers, mismatched action domains (`target`, `data`, direct `entity_id`, more domains), unknown card conditions, invalid icons, missing dashboard views and themes. Each literal finding reports its configuration path. Unknown trigger and condition types in automations never load: Reliability → Configuration lists them.
-- [ ] **Template review.** Offer an on-demand check for restricted functions, numeric comparisons against text states, impossible conditions, undefined variables and stale attributes. Explain uncertain results without executing user templates.
+- [x] **Template review (4.18.0).** On demand (Cleanup → Scan): restricted functions, undefined variables and functions, absent attributes (already), numeric comparisons against text states and impossible conditions (new). The Review list explains why an uncertain result may be right. No template is executed.
 - [ ] **Guided repairs.** Preview reference replacements and removals, show a diff, back up editable storage, recheck the original value and verify the result. Link to the editor for YAML and unsupported formats. Never rewrite a dynamic reference automatically.
 - [ ] **Issue lifecycle.** Add timed snoozing, exclusions by label or rule, an explanation of the matching exclusion, and notifications when a finding appears, returns or clears.
 

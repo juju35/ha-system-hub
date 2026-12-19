@@ -4004,7 +4004,9 @@
         "ou_open": "Åbn udfaldet",
         "rf_check_device_entity": "Entitet fra en anden enhed",
         "rf_check_event_device": "Fjernet enhed i en hændelsesudløser",
-        "rf_check_condition": "Ukendt kortbetingelse"
+        "rf_check_condition": "Ukendt kortbetingelse",
+        "rf_check_text_compare": "Tal sammenlignet med en teksttilstand",
+        "rf_review_note": "Gennemse: de kan være rigtige. En attribut eller tilstand findes måske kun, mens integrationen kører, en variabel kan komme fra en blueprint eller et scriptkald, en funktion fra en brugerdefineret integration. Ingen skabelon blev kørt."
       }
     },
     "battery_type": {

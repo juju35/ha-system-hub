@@ -4004,7 +4004,9 @@
         "ou_open": "Kiesés megnyitása",
         "rf_check_device_entity": "Másik eszköz entitása",
         "rf_check_event_device": "Törölt eszköz egy eseményindítóban",
-        "rf_check_condition": "Ismeretlen kártyafeltétel"
+        "rf_check_condition": "Ismeretlen kártyafeltétel",
+        "rf_check_text_compare": "Szám szöveges állapottal összehasonlítva",
+        "rf_review_note": "Ellenőrizendő: lehetnek helyesek. Egy attribútum vagy állapot lehet, hogy csak az integráció futása alatt létezik, egy változó jöhet blueprintből vagy szkripthívásból, egy függvény egyéni integrációból. Sablon nem futott."
       }
     },
     "battery_type": {

@@ -4004,7 +4004,9 @@
         "ou_open": "Open the outage",
         "rf_check_device_entity": "Entity of another device",
         "rf_check_event_device": "Device gone in an event trigger",
-        "rf_check_condition": "Unknown card condition"
+        "rf_check_condition": "Unknown card condition",
+        "rf_check_text_compare": "Number compared with a text state",
+        "rf_review_note": "Review: these can be right. An attribute or a state may exist only while its integration runs, a variable may come from a blueprint or a script call, a function from a custom integration. No template was run."
       }
     },
     "battery_type": {
