@@ -318,10 +318,7 @@ export var SH_BANNER_STYLE = `
               --mdc-icon-size:16px; color:#33506b; background:rgba(255,255,255,.55); box-shadow:inset 0 0 0 1px rgba(255,255,255,.7); }
     .shzoom:hover { background:rgba(255,255,255,.75); }
     .night .shzoom { color:#fff; background:rgba(255,255,255,.12); box-shadow:inset 0 0 0 1px rgba(255,255,255,.2); }
-    .shcols { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:start; }
-    .shcols > * { min-width:0; margin:0; }
     ha-card.block > h2 { font-size:12px; font-weight:500; letter-spacing:.05em; text-transform:uppercase; color:var(--secondary-text-color); }
-    @media (max-width:900px) { .shcols { grid-template-columns:minmax(0, 1fr); } }
     /* Settings, as its mockup: a card per group, two by two, its modules as filled rows */
     ha-card.block.cfg { background:none; box-shadow:none; border:0; padding:0; }
     .cfggrid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:start; margin-top:10px; }
