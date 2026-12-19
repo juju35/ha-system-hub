@@ -286,6 +286,7 @@ export var SH_BANNER_STYLE = `
     .shsmain, .shsside { display:flex; flex-direction:column; gap:16px; min-width:0; }
     .shsside .list .item { flex-wrap:wrap; row-gap:6px; }
     .shsside .list .item > .who { flex:1 1 60%; }
+    .shsside .list .item > .who > :is(.n, .s) { white-space:normal; overflow-wrap:anywhere; }
     @media (max-width: 1000px) { .stcols, .shsplit { grid-template-columns:minmax(0, 1fr); } }
     @media (max-width: 600px) { .stscore { gap:14px; padding:14px; } .string { width:84px; height:84px; } .ststitle { font-size:17px; } }
     .shdots { display:inline-flex; gap:4px; margin-left:10px; vertical-align:middle; }
