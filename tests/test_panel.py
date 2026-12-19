@@ -280,6 +280,8 @@ async def test_update_settings_picks_the_shortcuts(hass: HomeAssistant, hass_ws_
     assert (await client.receive_json())["result"]["shortcuts"] == []
     await client.send_json_auto_id({"type": "system_hub/update_settings", "shortcuts": ["terminal"]})
     assert (await client.receive_json())["success"] is False
+    # The reload of the change above (it reads system_hub.yaml in the executor) done before the test ends
+    await hass.async_block_till_done()
 
 
 async def test_update_settings_picks_the_buttons(hass: HomeAssistant, hass_ws_client) -> None:
@@ -298,6 +300,8 @@ async def test_update_settings_picks_the_buttons(hass: HomeAssistant, hass_ws_cl
     assert (await client.receive_json())["result"]["buttons"] == []
     await client.send_json_auto_id({"type": "system_hub/update_settings", "buttons": ["shutdown"]})
     assert (await client.receive_json())["success"] is False
+    # The reload of the change above (it reads system_hub.yaml in the executor) done before the test ends
+    await hass.async_block_till_done()
 
 
 async def test_update_settings(hass: HomeAssistant, hass_ws_client) -> None:
