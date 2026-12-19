@@ -2671,6 +2671,10 @@
     "user_issue": {
       "title": "{title}",
       "description": "{description}"
+    },
+    "file_invalid": {
+      "title": "System Hub: {file} je neplatný",
+      "description": "{file} v priečinku konfigurácie sa nedá použiť: aktuálna konfigurácia zostáva rovnaká a panel do súboru nezapisuje, kým nie je opravený:\n\n`{error}`"
     }
   },
   "selector": {
@@ -4361,7 +4365,14 @@
         "ct_n_updates": "Aktualizácie: {n}",
         "ms_title": "Nastavenia modulu",
         "ms_edit": "Upraviť",
-        "ms_n_items": "Položky: {n}"
+        "ms_n_items": "Položky: {n}",
+        "ym_source_file": "V priečinku konfigurácie",
+        "ym_source_invalid": "Nepoužité, aktuálne možnosti zostávajú: {error}",
+        "ym_source_includes": "Zahŕňa {files}",
+        "ym_source_note": "Zmeny, tu alebo v súbore, sa použijú do pár sekúnd; čo uložíte v paneli, sa do neho zapíše späť, komentáre zostanú. Predchádzajúca verzia zostane ako {name}.bak.",
+        "ym_file_secrets": "Tajné hodnoty (heslá, tokeny) nie sú v súbore: zostávajú uložené v System Hub. Napíšte jednu sem alebo cez !secret, ak ju chcete zmeniť.",
+        "ym_err_file": "{detail}",
+        "ym_source": "Konfiguračný súbor"
       }
     },
     "battery_type": {

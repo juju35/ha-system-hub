@@ -5,7 +5,7 @@
 import { SH_DOMAIN, shErr, shEsc } from "./core.js";
 import { SystemHubPanel } from "./panel.js";
 
-var SH_YAML_ERRORS = ['syntax', 'not_a_map', 'unknown_key', 'bad_type', 'bad_key', 'bad_value', 'unknown_value', 'git_sync_needs_repository', 'too_large'];
+var SH_YAML_ERRORS = ['syntax', 'not_a_map', 'unknown_key', 'bad_type', 'bad_key', 'bad_value', 'unknown_value', 'git_sync_needs_repository', 'too_large', 'file'];
 
 export var SH_YAML_METHODS = {
   // The document saved, read once (Revert reads it again); the text being edited in _draft.yaml_text
@@ -16,7 +16,7 @@ export var SH_YAML_METHODS = {
       var answer = await this._hass.callWS({ type: 'system_hub/options_yaml' });
       // Read again after an apply: the text being edited follows it only when it is the one applied
       if (this._draft.yaml_text == null || this._draft.yaml_text === this._ym.saved) this._draft.yaml_text = answer.yaml;
-      this._ym = { saved: answer.yaml, hidden: answer.hidden, check: null, error: null };
+      this._ym = { saved: answer.yaml, hidden: answer.hidden, file: answer.file || null, check: null, error: null };
     } catch (err) {
       this._ym = { saved: null, error: shErr(err) };
     }
@@ -102,6 +102,13 @@ export var SH_YAML_METHODS = {
     return this._scRow('mdi:alert-circle-outline', e.path ? `<code>${shEsc(e.path)}</code>` : shEsc(this._t('ym_document')), shEsc(what), 'bad');
   },
 
+  _ymSource(file) {
+    var rows = this._scRow('mdi:folder-cog-outline', `<code>${shEsc(file.name)}</code>`, shEsc(this._t('ym_source_file')), file.invalid ? 'bad' : 'good');
+    if (file.invalid) rows += this._scRow('mdi:alert-circle-outline', '', shEsc(this._t('ym_source_invalid', { error: file.invalid })), 'bad');
+    if (file.included?.length) rows += this._scRow('mdi:file-link-outline', '', shEsc(this._t('ym_source_includes', { files: file.included.join(', ') })));
+    return this._scList('mdi:sync', this._t('ym_source'), '', rows, shEsc(this._t('ym_source_note', { name: file.name })));
+  },
+
   _ymValue(v) {
     if (v === undefined) return '—';
     return typeof v === 'string' ? v : JSON.stringify(v);
@@ -128,9 +135,11 @@ export var SH_YAML_METHODS = {
       ${this._button('ym_revert', 'mdi:undo', this._t('discard'), { quiet: true, disabled: !edited })}
       ${this._button('ym_check', 'mdi:check-decagram-outline', this._t('ym_check'), { quiet: true })}
       ${this._button('ym_ask', 'mdi:content-save-outline', this._t('ym_apply'), { primary: true, disabled: !canApply })}</div>${confirm}`;
-    var editor = `<ha-card class="list ymcard"><div class="lhead"><span class="lname">${shEsc(this._t('ym_title'))}</span><span class="grow"></span><span class="muted">${shEsc(this._t('ym_hint'))}</span></div>
+    // system_hub.yaml in the configuration folder (4.37.0): the editor shows that file, comments and !secret kept
+    var title = ym.file ? ym.file.name : this._t('ym_title');
+    var editor = `<ha-card class="list ymcard"><div class="lhead"><span class="lname">${shEsc(title)}</span><span class="grow"></span><span class="muted">${shEsc(this._t('ym_hint'))}</span></div>
       <textarea class="ymtext" data-draft="yaml_text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${shEsc(this._t('ym_title'))}">${shEsc(text)}</textarea>
-      <div class="scnote">${shEsc(this._t('ym_secrets', { hidden: ym.hidden || '<hidden>' }))}</div></ha-card>`;
+      <div class="scnote">${shEsc(ym.file ? this._t('ym_file_secrets') : this._t('ym_secrets', { hidden: ym.hidden || '<hidden>' }))}</div></ha-card>`;
     var before = check
       ? check.valid
         ? check.changes.length
@@ -139,6 +148,7 @@ export var SH_YAML_METHODS = {
         : check.errors.map((e) => this._ymError(e)).join('')
       : this._scRow('mdi:information-outline', '', shEsc(this._t('ym_check_first')));
     var side = `${this._scList('mdi:clipboard-check-outline', this._t('ym_before'), check ? String(check.valid ? check.changes.length : check.errors.length) : '', before)}
+      ${ym.file ? this._ymSource(ym.file) : ''}
       ${this._scList('mdi:file-outline', this._t('ym_file'), '', `<div class="actions">${this._button('ym_export', 'mdi:download', this._t('ym_export'), { quiet: true })}${this._button('ym_import', 'mdi:upload', this._t('ym_import'), { quiet: true })}</div>`, shEsc(this._t('ym_file_note')))}`;
     return `${tiles}${actions}${this._split(editor, side)}`;
   },

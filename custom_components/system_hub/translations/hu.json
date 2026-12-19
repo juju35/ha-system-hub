@@ -2671,6 +2671,10 @@
     "user_issue": {
       "title": "{title}",
       "description": "{description}"
+    },
+    "file_invalid": {
+      "title": "System Hub: {file} érvénytelen",
+      "description": "A konfigurációs mappa {file} fájlja nem alkalmazható: a használt konfiguráció változatlan marad, és a panel nem ír a fájlba, amíg nincs javítva:\n\n`{error}`"
     }
   },
   "selector": {
@@ -4361,7 +4365,14 @@
         "ct_n_updates": "Frissítések: {n}",
         "ms_title": "Modulbeállítások",
         "ms_edit": "Szerkesztés",
-        "ms_n_items": "{n} elem"
+        "ms_n_items": "{n} elem",
+        "ym_source_file": "A konfigurációs mappában",
+        "ym_source_invalid": "Nincs alkalmazva, a jelenlegi beállítások maradnak: {error}",
+        "ym_source_includes": "Beemeli: {files}",
+        "ym_source_note": "A módosítások, itt vagy a fájlban, néhány másodpercen belül érvénybe lépnek; amit a panelen ment, visszaíródik a fájlba, a megjegyzések megmaradnak. Az előző változat {name}.bak néven marad meg.",
+        "ym_file_secrets": "A titkos értékek (jelszavak, tokenek) nincsenek a fájlban: a System Hubban maradnak mentve. Írjon itt egyet, vagy !secret-tel, a módosításhoz.",
+        "ym_err_file": "{detail}",
+        "ym_source": "Konfigurációs fájl"
       }
     },
     "battery_type": {

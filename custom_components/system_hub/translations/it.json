@@ -2671,6 +2671,10 @@
     "user_issue": {
       "title": "{title}",
       "description": "{description}"
+    },
+    "file_invalid": {
+      "title": "System Hub: {file} non è valido",
+      "description": "{file}, nella cartella di configurazione, non può essere applicato: la configurazione in uso resta la stessa e il pannello non scrive nel file finché non è corretto:\n\n`{error}`"
     }
   },
   "selector": {
@@ -4361,7 +4365,14 @@
         "ct_n_updates": "Aggiornamenti: {n}",
         "ms_title": "Impostazioni del modulo",
         "ms_edit": "Modifica",
-        "ms_n_items": "{n} elementi"
+        "ms_n_items": "{n} elementi",
+        "ym_source_file": "Nella cartella di configurazione",
+        "ym_source_invalid": "Non applicato, restano le opzioni in uso: {error}",
+        "ym_source_includes": "Include {files}",
+        "ym_source_note": "Le modifiche, qui o nel file, vengono applicate in pochi secondi; ciò che salvi nel pannello viene riscritto nel file, commenti compresi. La versione precedente resta come {name}.bak.",
+        "ym_file_secrets": "I valori segreti (password, token) non sono nel file: restano salvati in System Hub. Scrivine uno qui, o con !secret, per cambiarlo.",
+        "ym_err_file": "{detail}",
+        "ym_source": "File di configurazione"
       }
     },
     "battery_type": {

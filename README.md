@@ -176,6 +176,18 @@ A tab after **Settings**: every option of System Hub as one YAML document, to ed
 
 Secret values (passwords, tokens, keys) read `<hidden>` and keep the value saved when left as they are. **Check** reads it without saving: a key System Hub doesn't know, a value of another kind than the one saved, a module or a tab that doesn't exist, each with its path — or, when it is valid, what it changes, path by path. **Apply** saves it and System Hub reloads (nothing else restarts). **Export** downloads it as `system_hub.yaml`; **Import** puts a file in the editor and checks it, nothing is applied before you do. Administrators only.
 
+### Configuration file `system_hub.yaml`
+
+System Hub keeps its configuration in **`system_hub.yaml`**, in the configuration folder (next to `configuration.yaml`), in sync both ways with the options:
+
+- Created with the options in use when System Hub is set up; deleted, it is created again at the next start.
+- Edited by hand (or in the YAML tab, which then shows this file), it is applied within 5 seconds and System Hub reloads. It may start with `system_hub:`, and takes `!secret` and `!include` like the rest of the configuration.
+- What is saved in the panel (Settings, a module's form, the YAML tab) is written back to it: only what changed is rewritten, so the comments and the layout stay. The previous version of each rewritten file is kept as `<file>.bak`.
+- Secret values (passwords, tokens, keys) are never written to it: they stay in the options. One written in the file, or a `!secret`, is used.
+- An invalid file is not applied: the options in use stay, a repair names the error, and the panel doesn't write to the file until it is fixed.
+
+Kept in the configuration folder, it goes into your Git repository and your backups with the rest of the configuration.
+
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-yaml.png" alt="YAML tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-yaml-dark.png" alt="YAML tab, dark theme" width="400"> |

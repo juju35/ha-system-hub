@@ -95,3 +95,32 @@ async def test_websocket(hass: HomeAssistant, hass_ws_client):
     assert reply["valid"] is False
     assert reply["errors"][0]["code"] == "bad_type"
     assert entry.options["logs"]["threshold"] == 12
+
+
+async def test_websocket_with_the_file(hass: HomeAssistant, hass_ws_client, config_file_dir):
+    from custom_components.system_hub import config_file as cf
+
+    entry = MockConfigEntry(domain=DOMAIN, title="System Hub", options={CONF_MODULES: [], "logs": {"threshold": 10}})
+    entry.add_to_hass(hass)
+    file = cf.ConfigFile(hass, TABS)
+    hass.data.setdefault(DOMAIN, {})["config_file"] = file
+    path = config_file_dir / cf.FILE_NAME
+    path.write_text("# mine\nmodules: []\nlogs:\n  threshold: 10  # kept\n", encoding="utf-8")
+    await file.async_check(dict(entry.options), force=True)
+    options_yaml.async_register(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "system_hub/options_yaml"})
+    result = (await client.receive_json())["result"]
+    assert result["file"]["name"] == cf.FILE_NAME
+    assert result["yaml"].startswith("# mine")
+    changed = result["yaml"].replace("threshold: 10", "threshold: 12")
+    await client.send_json({"id": 2, "type": "system_hub/options_yaml_apply", "yaml": changed, "dry_run": False})
+    reply = (await client.receive_json())["result"]
+    assert reply["changes"] == [{"path": "logs.threshold", "old": 10, "new": 12}]
+    assert path.read_text(encoding="utf-8") == changed
+    assert (config_file_dir / f"{cf.FILE_NAME}.bak").exists()
+    assert entry.options["logs"]["threshold"] == 12
+    await client.send_json({"id": 3, "type": "system_hub/options_yaml_apply", "yaml": "logs: [1]\n", "dry_run": False})
+    reply = (await client.receive_json())["result"]
+    assert reply["valid"] is False
+    assert path.read_text(encoding="utf-8") == changed

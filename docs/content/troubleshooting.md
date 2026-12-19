@@ -62,6 +62,10 @@ Open **Reliability → Logs**, pick the integration under **Debug sessions** (or
 > [!NOTE]
 > A restart of Home Assistant ends a session: the levels come back from your configuration, and its lines are not kept.
 
+## My change in system_hub.yaml is not applied
+
+The file is checked before it is applied. When something in it is wrong, the settings in use stay and **Settings → Repairs** shows *System Hub: system_hub.yaml is invalid* with the error. Fix the line it names and save: the repair goes away and the file is applied within seconds.
+
 ## Something looks wrong
 
 Download the diagnostics (**Settings → Devices & services → System Hub → ⋮ → Download diagnostics**, secrets redacted) and [open an issue](https://github.com/juju35/ha-system-hub/issues) with it.

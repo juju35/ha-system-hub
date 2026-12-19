@@ -2671,6 +2671,10 @@
     "user_issue": {
       "title": "{title}",
       "description": "{description}"
+    },
+    "file_invalid": {
+      "title": "System Hub: {file} is ongeldig",
+      "description": "{file} in de configuratiemap kan niet worden toegepast: de huidige configuratie blijft, en het paneel schrijft niet naar het bestand tot het is hersteld:\n\n`{error}`"
     }
   },
   "selector": {
@@ -4361,7 +4365,14 @@
         "ct_n_updates": "Updates: {n}",
         "ms_title": "Module-instellingen",
         "ms_edit": "Bewerken",
-        "ms_n_items": "{n} items"
+        "ms_n_items": "{n} items",
+        "ym_source_file": "In de configuratiemap",
+        "ym_source_invalid": "Niet toegepast, de huidige opties blijven: {error}",
+        "ym_source_includes": "Neemt {files} op",
+        "ym_source_note": "Wijzigingen, hier of in het bestand, worden binnen enkele seconden toegepast; wat u in het paneel opslaat wordt teruggeschreven, met behoud van opmerkingen. De vorige versie blijft als {name}.bak.",
+        "ym_file_secrets": "Geheime waarden (wachtwoorden, tokens) staan niet in het bestand: ze blijven opgeslagen in System Hub. Schrijf er hier een, of met !secret, om hem te wijzigen.",
+        "ym_err_file": "{detail}",
+        "ym_source": "Configuratiebestand"
       }
     },
     "battery_type": {

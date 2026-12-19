@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.37.0 - 2026-12-19
+
+### Features
+- **Configuration file**: System Hub keeps its configuration in `system_hub.yaml`, in the configuration folder, in sync both ways with the options. Created with the options in use, applied within seconds when edited (`!secret` and `!include` work), written back to when the panel saves, comments and layout kept and the previous version as `.bak`. Secret values are never written to it; an invalid file is left alone, with a repair naming the error. The YAML tab shows and edits that file.
+
 ## 4.36.1 - 2026-12-19
 
 ### Fixes

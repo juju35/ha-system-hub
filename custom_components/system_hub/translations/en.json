@@ -2671,6 +2671,10 @@
     "user_issue": {
       "title": "{title}",
       "description": "{description}"
+    },
+    "file_invalid": {
+      "title": "System Hub: {file} is invalid",
+      "description": "{file} in the configuration folder can't be applied, the configuration in use stays the same, and the panel doesn't write to the file until it is fixed:\n\n`{error}`"
     }
   },
   "selector": {
@@ -4361,7 +4365,14 @@
         "ct_n_updates": "Updates: {n}",
         "ms_title": "Module settings",
         "ms_edit": "Edit",
-        "ms_n_items": "{n} items"
+        "ms_n_items": "{n} items",
+        "ym_source_file": "In the configuration folder",
+        "ym_source_invalid": "Not applied, the options in use are kept: {error}",
+        "ym_source_includes": "Includes {files}",
+        "ym_source_note": "Changes made to it, here or in the file, are applied within seconds; what you save in the panel is written back to it, comments kept. The previous version is kept as {name}.bak.",
+        "ym_file_secrets": "Secret values (passwords, tokens) are not in the file: they stay saved in System Hub. Write one here, or with !secret, to change it.",
+        "ym_err_file": "{detail}",
+        "ym_source": "Configuration file"
       }
     },
     "battery_type": {

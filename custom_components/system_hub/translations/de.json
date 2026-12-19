@@ -2671,6 +2671,10 @@
     "user_issue": {
       "title": "{title}",
       "description": "{description}"
+    },
+    "file_invalid": {
+      "title": "System Hub: {file} ist ungültig",
+      "description": "{file} im Konfigurationsordner kann nicht übernommen werden: die aktuelle Konfiguration bleibt, und das Panel schreibt nicht in die Datei, bis sie korrigiert ist:\n\n`{error}`"
     }
   },
   "selector": {
@@ -4361,7 +4365,14 @@
         "ct_n_updates": "Updates: {n}",
         "ms_title": "Moduleinstellungen",
         "ms_edit": "Bearbeiten",
-        "ms_n_items": "{n} Einträge"
+        "ms_n_items": "{n} Einträge",
+        "ym_source_file": "Im Konfigurationsordner",
+        "ym_source_invalid": "Nicht übernommen, die aktuellen Optionen bleiben: {error}",
+        "ym_source_includes": "Bindet {files} ein",
+        "ym_source_note": "Änderungen daran, hier oder in der Datei, werden in wenigen Sekunden übernommen; was Sie im Panel speichern, wird zurückgeschrieben, Kommentare bleiben. Die vorherige Version bleibt als {name}.bak.",
+        "ym_file_secrets": "Geheime Werte (Passwörter, Tokens) stehen nicht in der Datei: sie bleiben in System Hub gespeichert. Schreiben Sie einen hier oder mit !secret, um ihn zu ändern.",
+        "ym_err_file": "{detail}",
+        "ym_source": "Konfigurationsdatei"
       }
     },
     "battery_type": {

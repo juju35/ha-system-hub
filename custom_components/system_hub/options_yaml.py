@@ -30,6 +30,7 @@ from .const import (
 )
 
 HIDDEN: Final = "<hidden>"
+Errors = list[dict[str, str]]
 # The keys whose value is a secret, wherever they are
 SECRET_KEYS: Final = frozenset(
     {"password", "token", "access_token", "refresh_token", "github_token", "api_key", "secret", "private_key"}
@@ -55,12 +56,24 @@ def mask(value: Any, key: str | None = None) -> Any:
 
 
 def unmask(value: Any, saved: Any, key: str | None = None) -> Any:
-    """The document with each HIDDEN value left as it is put back as it is saved."""
+    """The document with each HIDDEN value left as it is put back as it is saved, and each secret saved that it
+    leaves out (system_hub.yaml never holds them) kept."""
     if value == HIDDEN and key in SECRET_KEYS:
         return saved
     if isinstance(value, dict):
         old = saved if isinstance(saved, dict) else {}
-        return {k: unmask(v, old.get(k), k) for k, v in value.items()}
+        out = {k: unmask(v, old.get(k), k) for k, v in value.items()}
+        out.update({k: v for k, v in old.items() if k in SECRET_KEYS and k not in value and v not in (None, "")})
+        return out
+    return value
+
+
+def strip_secrets(value: Any, key: str | None = None) -> Any:
+    """The options without their secret values: what system_hub.yaml holds."""
+    if isinstance(value, dict):
+        return {k: strip_secrets(v, k) for k, v in value.items() if not (k in SECRET_KEYS and v not in (None, ""))}
+    if isinstance(value, list):
+        return [strip_secrets(v) for v in value]
     return value
 
 
@@ -111,9 +124,6 @@ def _choices(doc: dict[str, Any], key: str, allowed: tuple[str, ...], errors: li
     errors.extend({"path": key, "code": "unknown_value", "detail": str(v)} for v in value if v not in allowed)
 
 
-Errors = list[dict[str, str]]
-
-
 def check(text: str, options: dict[str, Any], tabs: tuple[str, ...]) -> tuple[dict[str, Any] | None, Errors]:
     """The options a document gives (secrets put back), or None and what is wrong in it."""
     if len(text) > MAX_SIZE:
@@ -124,6 +134,13 @@ def check(text: str, options: dict[str, Any], tabs: tuple[str, ...]) -> tuple[di
         mark = getattr(err, "problem_mark", None)
         line = str(mark.line + 1) if mark is not None else ""
         return None, [{"path": "", "code": "syntax", "detail": line}]
+    return validate(doc, options, tabs)
+
+
+def validate(doc: Any, options: dict[str, Any], tabs: tuple[str, ...]) -> tuple[dict[str, Any] | None, Errors]:
+    """The options a document read gives (secrets put back), or None and what is wrong in it."""
+    if isinstance(doc, dict) and list(doc) == [DOMAIN] and isinstance(doc[DOMAIN], dict):
+        doc = doc[DOMAIN]  # As in configuration.yaml: under system_hub:
     if not isinstance(doc, dict):
         return None, [{"path": "", "code": "not_a_map", "detail": ""}]
     errors: list[dict[str, str]] = []
@@ -178,8 +195,18 @@ async def ws_options_yaml(hass: HomeAssistant, connection: websocket_api.ActiveC
     if entry is None:
         connection.send_error(msg["id"], "not_found", "System Hub is not set up")
         return
+    from . import get_config_file  # noqa: PLC0415 - avoids a circular import
+
+    file = get_config_file(hass)
+    info = file.info()
+    text = dump(entry.options)
+    if info is not None:
+        try:
+            text = await file.async_text()
+        except OSError:
+            info = None
     connection.send_result(
-        msg["id"], {"yaml": dump(entry.options), "options": mask(dict(entry.options)), "hidden": HIDDEN}
+        msg["id"], {"yaml": text, "options": mask(dict(entry.options)), "hidden": HIDDEN, "file": info}
     )
 
 
@@ -201,6 +228,23 @@ async def ws_options_yaml_apply(
     entry = _entry(hass)
     if entry is None:
         connection.send_error(msg["id"], "not_found", "System Hub is not set up")
+        return
+    from . import _async_sync_file, get_config_file  # noqa: PLC0415 - avoids a circular import
+
+    file = get_config_file(hass)
+    if file.info() is not None:
+        # system_hub.yaml in use: the text is that file's (comments, !secret, !include), checked as it would be read
+        read = await file.async_check_text(msg["yaml"], dict(entry.options))
+        if read.status != "ok":
+            errors = [{"path": "", "code": "file", "detail": read.error or read.status}]
+            connection.send_result(msg["id"], {"valid": False, "errors": errors, "changes": [], "applied": False})
+            return
+        diff = changes(dict(entry.options), read.options or {})
+        if not msg["dry_run"]:
+            await file.async_save_text(msg["yaml"])
+            await _async_sync_file(hass, entry, force=True)
+        result = {"valid": True, "errors": [], "changes": diff, "applied": bool(diff) and not msg["dry_run"]}
+        connection.send_result(msg["id"], result)
         return
     new, errors = check(msg["yaml"], dict(entry.options), TABS)
     if new is None:
