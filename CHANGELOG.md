@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.39.0 - 2026-12-19
+
+### Features
+- **House → Connections → Single points of failure**: once the Zigbee routes are read (ZHA or Zigbee2MQTT), the relays some devices can't do without, proven by the neighbor tables from a chosen LQI on (80 by default), the most devices first. **If it goes down** shows, read only, who would lose every path, who would switch to another relay, and what can't be told; a router with no usable link, an end device seen through one parent and the Z-Wave and Thread networks are listed as not enough evidence.
+
 ## 4.37.0 - 2026-12-19
 
 ### Features

@@ -31,8 +31,8 @@ const context = {
   clearTimeout() {},
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth };`, context);
-const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth } = context.panel;
+vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth, shRedundancy };`, context);
+const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth, shRedundancy } = context.panel;
 
 // The strings as Home Assistant's localize returns them from the integration's English translations
 function localize(key, vars = {}) {
@@ -3320,6 +3320,58 @@ test('automations: why it did not run, a dry run step by step, the audit of what
   assert.match(html, /Step 2 · delay[\s\S]*?not walked/);
   assert.match(html, /« Home closed »/);
   assert.match(html, /Frost alert[\s\S]*?can never be true[\s\S]*?Never true/);
+});
+
+test('house single points of failure: proven from the neighbour tables, simulated, not enough evidence said', () => {
+  const node = (id, role) => ({ id, device_id: `d-${id}`, name: id, role });
+  const graph = {
+    source: 'zha',
+    nodes: [node('C', 'coordinator'), node('R1', 'router'), node('R2', 'router'), node('R3', 'router'), node('R4', 'router'), node('R5', 'router'), node('E1', 'end'), node('E2', 'end')],
+    links: [
+      { a: 'C', b: 'R1', lqi: 200 },
+      { a: 'C', b: 'R2', lqi: 190 },
+      { a: 'R1', b: 'R3', lqi: 210 },
+      { a: 'R2', b: 'R3', lqi: 41 },
+      { a: 'R1', b: 'R4', lqi: 150 },
+      { a: 'R2', b: 'R4', lqi: 120 },
+      { a: 'R3', b: 'E1', lqi: 230 },
+      { a: 'R1', b: 'E2', lqi: 140 },
+      { a: 'R2', b: 'E2', lqi: 160 },
+      { a: 'C', b: 'R5', lqi: 30 },
+    ],
+  };
+  const result = shRedundancy(graph, 80);
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  assert.deepEqual(plain(result.counts), { points: 1, lost: 1, redundant: 4, insufficient: 2 });
+  const [point] = result.points;
+  assert.equal(point.id, 'R1');
+  assert.deepEqual(plain(point.lost.map((x) => x.id)), ['R3']);
+  assert.deepEqual(plain(point.lost[0].peers), [{ name: 'R1', lqi: 210, weak: false }, { name: 'E1', lqi: 230, weak: false }, { name: 'R2', lqi: 41, weak: true }].sort((a, b) => b.lqi - a.lqi));
+  assert.deepEqual(plain(point.moved.map((x) => [x.id, x.via])), [['R4', 'R2'], ['E2', 'R2']]);
+  assert.deepEqual(plain(result.insufficient.map((x) => [x.id, x.reason]).sort()), [['E1', 'end'], ['R5', 'no_link']]);
+  // A lower threshold: the weak link counts, R3 has a second way, no single point is left
+  assert.equal(shRedundancy(graph, 40).counts.points, 0);
+  // In the panel: the tiles, the relay and, opened, what its loss would do
+  const p = panel({ loaded: true, house: true, tabs: ['house'] }, 'house');
+  p._render = () => {};
+  assert.match(p._hrSection(['Zigbee']), /Read the Zigbee routes above/);
+  p._slMap = { zigbee: graph };
+  let html = p._hrSection(['Zigbee', 'Z-Wave']);
+  assert.match(html, /Single points of failure/);
+  assert.match(html, /<b>1<\/b><\/div><div class="s">proven single points/);
+  assert.match(html, /1 with no other path/);
+  assert.match(html, /E1[\s\S]*?end device seen through one parent/);
+  assert.match(html, /Z-Wave[\s\S]*?no neighbor tables in Home Assistant/);
+  assert.doesNotMatch(html, /hrsim/);
+  p._hrClick({ dataset: { id: 'R1' } }, 'hs_red_open');
+  html = p._hrSection(['Zigbee']);
+  assert.match(html, /If R1 goes down/);
+  assert.match(html, /R2 \(LQI 41 · too weak\)/);
+  assert.match(html, /→ R2 \(LQI 160\)/);
+  assert.match(html, /Read-only simulation/);
+  // The threshold is the one chosen
+  p._draft.hs_net_lqi = '40';
+  assert.match(p._hrSection(['Zigbee']), /No single point of failure/);
 });
 
 test('house: the plan by floor and room, a floor zoomed, the list of what to watch, the device picked', () => {
