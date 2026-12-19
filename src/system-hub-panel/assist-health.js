@@ -1,4 +1,4 @@
-// Reliability → Configuration → Assist (4.45.0): the voice pipelines and what they need, read through Home Assistant's
+// Reliability → Configuration → Assist (5.0.0): the voice pipelines and what they need, read through Home Assistant's
 // own commands, nothing run: each pipeline (assist_pipeline/pipeline/list) with its speech-to-text, conversation and
 // text-to-speech engines present or not, its language, and the failures of its last runs
 // (assist_pipeline/pipeline_debug/list and …/get); then a sentence tester (conversation/agent/homeassistant/debug)

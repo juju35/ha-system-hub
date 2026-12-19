@@ -1,6 +1,6 @@
 """Temporary diagnostics: debug logging for one integration, for a set time, then put back as it was.
 
-Besides an integration (4.27.0), a session can follow an ESPHome device's own logs or an MQTT topic (4.43.0,
+Besides an integration (4.27.0), a session can follow an ESPHome device's own logs or an MQTT topic (5.0.0,
 `sources.py`): same duration, same report, same redaction.
 
 A session turns the integration's loggers (its own package and the libraries its manifest names) to DEBUG, keeps

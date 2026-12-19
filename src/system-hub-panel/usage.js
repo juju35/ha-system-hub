@@ -1,4 +1,4 @@
-// Cleanup → Without observed use (4.40.0): the helpers, scripts, scenes and groups nothing is seen to use, from
+// Cleanup → Without observed use (5.0.0): the helpers, scripts, scenes and groups nothing is seen to use, from
 // system_hub/usage. One list, unused first, then to check, then used indirectly, a filter per reason; a row opens
 // "Where we looked": the sources read (automations and scripts, dashboards, templates, YAML files, Energy and the
 // integrations' settings), complete or not. "Unused" only on complete sources; "Mark as checked" keeps a to-check

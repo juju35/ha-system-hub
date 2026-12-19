@@ -7,7 +7,7 @@
 - Custom integrations installed that nothing sets up (no entry, not loaded), and those Home Assistant refuses to load
   (a manifest without a version).
 
-Floors, areas, labels and blueprints nothing uses are reviewed in Inventory (`inventory.py`, 4.48.0), with their
+Floors, areas, labels and blueprints nothing uses are reviewed in Inventory (`inventory.py`, 5.0.0), with their
 evidence.
 
 Read when the view asks, in an executor for the files, kept a few minutes. Removing asks first in the panel; files are

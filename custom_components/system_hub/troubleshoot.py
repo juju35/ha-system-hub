@@ -2,7 +2,7 @@
 
 A check of the device itself and, where its integration offers one, a deeper step for that device alone: a Matter
 ping and interview, a Z-Wave ping and re-interview, a Zigbee (ZHA) read of the device's Basic cluster and
-reconfiguration, otherwise a connection opened to the device's own address on the local network (4.46.0), its
+reconfiguration, otherwise a connection opened to the device's own address on the local network (5.0.0), its
 entities asked for a fresh value and, when the config entry holds this device alone, the entry reloaded. A reload
 that would also restart other devices is not offered: it says how many. Every outcome is kept, the last ten per device.
 """

@@ -1055,6 +1055,8 @@ test('configuration, voice assistants: a missing engine, failed runs, a sentence
   assert.match(html, /HassTurnOn · name kitchen/);
   assert.match(html, /light\.kitchen/);
   assert.ok(!sent.some((m) => m.type === 'conversation/process'));
+});
+
 test('cleanup, without observed use: verdicts on complete sources, a filter per reason, where we looked, marked as checked', async () => {
   const calls = [];
   const p = panel({ modules: ['orphans'], tabs: ['orphans'], orphans: { broken: 0, leftovers: 0 } }, 'orphans', calls);

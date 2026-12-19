@@ -1,4 +1,4 @@
-// Database → Energy (4.41.0): the quality of what the Energy dashboard reads, read through Home Assistant's own
+// Database → Energy (5.0.0): the quality of what the Energy dashboard reads, read through Home Assistant's own
 // commands, nothing stored: energy/get_prefs and energy/validate for each source's problems, the recorder's hourly
 // statistics of the last 30 days (recorder/statistics_during_period) for its jumps, gaps and resets, the standing load
 // (the lowest grid use between 2 and 5 at night over 7 nights) and the share of each room (the individual devices,

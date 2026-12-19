@@ -1,7 +1,7 @@
 // Logs → Debug sessions (4.27.0): debug logging for one integration for a set time, then put back as it was found,
 // and a redacted report to download. system_hub/debug_sessions lists them; system_hub/debug_start and
 // system_hub/debug_stop start and end one; system_hub/debug_report answers its redacted lines. A session can also follow
-// an ESPHome device's own logs or an MQTT topic (4.43.0, system_hub/debug_source_start), and the retained messages of a
+// an ESPHome device's own logs or an MQTT topic (5.0.0, system_hub/debug_source_start), and the retained messages of a
 // topic are previewed, then cleared (system_hub/mqtt_retained, system_hub/mqtt_retained_clear).
 import { shErr, shEsc } from "./core.js";
 import { SystemHubPanel } from "./panel.js";

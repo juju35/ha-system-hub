@@ -1,4 +1,4 @@
-// Database → Statistics (4.42.0): the space each statistic of the recorder takes (system_hub/statistics_all, the
+// Database → Statistics (5.0.0): the space each statistic of the recorder takes (system_hub/statistics_all, the
 // heaviest first) with what Home Assistant's own check says of it (recorder/validate_statistics): a unit changed, a
 // state class gone. A statistic whose unit changed opens the correction assistant, step by step: the range (its whole
 // history: Home Assistant converts all of it), the preview (rows rewritten, factor), the export (its hourly values as

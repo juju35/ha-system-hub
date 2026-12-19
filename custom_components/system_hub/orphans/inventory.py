@@ -1,7 +1,7 @@
-"""Inventory review (Cleanup tab, 4.47.0): what the house's own inventory holds for nothing, each with its evidence.
+"""Inventory review (Cleanup tab, 5.0.0): what the house's own inventory holds for nothing, each with its evidence.
 
 - **Floors** without an area, **areas** without a device or an entity, **labels** on nothing (entity, device, area,
-  the Batteries module). These and the blueprints were listed in Leftovers before 4.48.0.
+  the Batteries module). These and the blueprints were listed in Leftovers before 5.0.0.
 - **Customizations** (`homeassistant: customize:`) of an entity that no longer exists.
 - **Blueprints** no automation or script uses (Home Assistant's own count, plus the YAML files read for one not
   loaded).

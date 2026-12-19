@@ -1,4 +1,4 @@
-"""More sources for a debug session (Logs → Debug sessions, 4.43.0): an ESPHome device's own logs, an MQTT topic.
+"""More sources for a debug session (Logs → Debug sessions, 5.0.0): an ESPHome device's own logs, an MQTT topic.
 
 - **ESPHome device**: its log lines, asked from the device through the connection Home Assistant already has with it,
   at DEBUG, for the session only (its integration's options, and what Home Assistant shows, stay as they are).

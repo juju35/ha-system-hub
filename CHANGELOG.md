@@ -1,56 +1,21 @@
 # Changelog
 
-## 4.45.0 - 2026-12-19
+## 5.0.0 - 2026-12-20
 
-### Features
-- **Reliability → Configuration → Voice assistants**: each Assist pipeline with its speech-to-text, conversation and text-to-speech engines (missing ones flagged), its language and the failures of its last 10 runs. **Test a sentence** shows the intent and the entities Assist would aim at, without carrying it out.
-
-## 4.44.0 - 2026-12-19
-
-### Features
-- **Security → Accounts → Access review**: the riskiest first — a session or a token used from a public address its account never used (**It's me** keeps it), the entities exposed to Assist and the cloud with the sensitive ones named, a mobile app registered this week, an integration asking to sign in again. **Revoke…** says what it stops (the app signed out, or what uses the token losing its access) before asking.
-
-## 4.43.0 - 2026-12-19
-
-### Features
-- **Logs → Debug sessions**: an ESPHome device's own logs and an MQTT topic (`#` and `+` allowed) as sources, beside an integration — same durations, same end, same redacted report. **Retained messages**: what the broker keeps under a topic, previewed, then cleared on confirmation, only among those previewed.
-
-## 4.42.0 - 2026-12-19
-
-### Features
-- **Database → Statistics**: the space each statistic of the recorder takes, the heaviest first, with what Home Assistant's check says (unit changed) and the ones the Energy settings name (protected). A statistic whose unit changed is corrected step by step: range, preview of the rows rewritten, export as a CSV (required), then apply — converted when the units convert, else renamed.
-
-## 4.41.0 - 2026-12-19
+### Breaking changes
+- **Cleanup → Leftovers** no longer lists the floors, areas, labels and blueprints nothing uses: they are reviewed in **Inventory** alone, with their evidence; **Leftovers** keeps the dashboard resources, the files of `www/` and the custom integrations. A label the Batteries module watches counts as used, and a blueprint whose users cannot be read stays to check.
 
 ### Features
 - **Database → Energy**: the quality of what the Energy dashboard reads. Each source with what Home Assistant's check says, its jumps, gaps and meter resets of the last 30 days; the standing load (the lowest night use) and the share of each room. A source opened: what correcting a jump would do (adjusted in Developer tools → Statistics), its hours as a CSV, and the preview of replacing it with another statistic. Read only.
-## 4.48.0 - 2026-12-19
-
-### Features
-- **Cleanup**: the floors, areas, labels and blueprints nothing uses are reviewed in **Inventory** alone, with their evidence; **Leftovers** keeps the dashboard resources, the files of `www/` and the custom integrations. A label the Batteries module watches counts as used, and a blueprint whose users cannot be read stays to check.
-
-## 4.47.0 - 2026-12-19
-
-### Features
-- **Cleanup → Inventory**: empty floors and areas, labels on nothing, blueprints no automation or script uses, customizations of an entity gone, integrations without a device or an entity and areas without sensor — each with where its id was looked for (the YAML files and the stored dashboards). **Usages** on top: the labels, blueprints and integrations with how much each is used, the empty ones first. **Remove…** only for a floor, an area, a label or a blueprint nothing names, confirmed, checked again before removing.
-
-## 4.40.0 - 2026-12-19
-
-### Features
-- **Cleanup → Without observed use**: the helpers, scripts, scenes and groups nothing is seen to use. *Unused* only when every source was read in full; *To check* when a template names it, an automation targets its area, a YAML file names it, a source could not be read in full or it is less than a week old; *Used indirectly* when only Energy or an integration's settings name it. A filter per reason, **Where we looked** per item, **Mark as checked** until its reasons change. Read only.
-## 4.46.0 - 2026-12-19
-
-### Features
-- **House → a device → Troubleshoot → Reach**: for a device with no ping of its own but an address on the local network (its integration's host when it holds that device alone, or its configuration URL), a connection opened to the device itself says whether it answers and how fast. Never a cloud host, never a hub's.
-
-## 4.38.0 - 2026-12-19
-
-### Features
+- **Database → Statistics**: the space each statistic of the recorder takes, the heaviest first, with what Home Assistant's check says (unit changed) and the ones the Energy settings name (protected). A statistic whose unit changed is corrected step by step: range, preview of the rows rewritten, export as a CSV (required), then apply — converted when the units convert, else renamed.
+- **Logs → Debug sessions**: an ESPHome device's own logs and an MQTT topic (`#` and `+` allowed) as sources, beside an integration — same durations, same end, same redacted report. **Retained messages**: what the broker keeps under a topic, previewed, then cleared on confirmation, only among those previewed.
+- **Security → Accounts → Access review**: the riskiest first — a session or a token used from a public address its account never used (**It's me** keeps it), the entities exposed to Assist and the cloud with the sensitive ones named, a mobile app registered this week, an integration asking to sign in again. **Revoke…** says what it stops (the app signed out, or what uses the token losing its access) before asking.
+- **Reliability → Configuration → Voice assistants**: each Assist pipeline with its speech-to-text, conversation and text-to-speech engines (missing ones flagged), its language and the failures of its last 10 runs. **Test a sentence** shows the intent and the entities Assist would aim at, without carrying it out.
 - **House → a device → Troubleshoot**, Zigbee (ZHA): **Ping** reads the device's Basic cluster from the device itself rather than ZHA's cache; **Reconfigure** (asked for first) sets its bindings and reporting up again, waits for ZHA to finish and names the clusters that refused their binding.
-## 4.39.0 - 2026-12-19
-
-### Features
+- **House → a device → Troubleshoot → Reach**: for a device with no ping of its own but an address on the local network (its integration's host when it holds that device alone, or its configuration URL), a connection opened to the device itself says whether it answers and how fast. Never a cloud host, never a hub's.
 - **House → Connections → Single points of failure**: once the Zigbee routes are read (ZHA or Zigbee2MQTT), the relays some devices can't do without, proven by the neighbor tables from a chosen LQI on (80 by default), the most devices first. **If it goes down** shows, read only, who would lose every path, who would switch to another relay, and what can't be told; a router with no usable link, an end device seen through one parent and the Z-Wave and Thread networks are listed as not enough evidence.
+- **Cleanup → Without observed use**: the helpers, scripts, scenes and groups nothing is seen to use. *Unused* only when every source was read in full; *To check* when a template names it, an automation targets its area, a YAML file names it, a source could not be read in full or it is less than a week old; *Used indirectly* when only Energy or an integration's settings name it. A filter per reason, **Where we looked** per item, **Mark as checked** until its reasons change. Read only.
+- **Cleanup → Inventory**: empty floors and areas, labels on nothing, blueprints no automation or script uses, customizations of an entity gone, integrations without a device or an entity and areas without sensor — each with where its id was looked for (the YAML files and the stored dashboards). **Usages** on top: the labels, blueprints and integrations with how much each is used, the empty ones first. **Remove…** only for a floor, an area, a label or a blueprint nothing names, confirmed, checked again before removing.
 
 ## 4.37.0 - 2026-12-19
 

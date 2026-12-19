@@ -1,4 +1,4 @@
-// House → Connections → Single points of failure (4.39.0): under the map or the list, the Zigbee relays that some
+// House → Connections → Single points of failure (5.0.0): under the map or the list, the Zigbee relays that some
 // devices can't do without, read from the neighbour tables of the routes read (ZHA or Zigbee2MQTT), most devices
 // first; a relay opened shows, read only, what would happen if it went down: who loses every path, who switches to
 // another relay (through which), who can't be told. Not enough evidence is said, never guessed: a link counts only

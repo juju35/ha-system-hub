@@ -1,4 +1,4 @@
-"""Access review (Security → Accounts, 4.44.0): what opens the house to the outside, the riskiest first.
+"""Access review (Security → Accounts, 5.0.0): what opens the house to the outside, the riskiest first.
 
 - **New address**: a session or a long-lived token last used from a public address its account never used before. The
   addresses are kept per account in `.storage/system_hub.access_seen`; the first review takes every address in use as

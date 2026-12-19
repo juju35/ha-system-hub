@@ -1,6 +1,6 @@
 // House → a device → Troubleshoot (4.26.0): a check of that device alone and, where its integration offers one, a
 // deeper step, asked for first: a Matter ping and interview, a Z-Wave ping and re-interview, a Zigbee read and
-// reconfiguration (4.38.0), otherwise a connection to its own address on the local network (4.46.0), its entities
+// reconfiguration (5.0.0), otherwise a connection to its own address on the local network (5.0.0), its entities
 // asked for a fresh value and, when its config entry holds it alone, the entry reloaded. Never a step on the whole
 // network. system_hub/troubleshoot lists the steps and the last outcomes; system_hub/troubleshoot_run runs a step
 // here; a Matter or Z-Wave step goes through the integration's own command, its outcome kept by

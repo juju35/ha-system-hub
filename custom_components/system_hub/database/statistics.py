@@ -155,7 +155,7 @@ async def async_orphaned_statistics(hass: HomeAssistant) -> dict[str, Any]:
 
 
 async def async_all_statistics(hass: HomeAssistant, limit: int = 200) -> dict[str, Any]:
-    """Every recorder statistic with its rows and its space, the heaviest first (Database → Statistics, 4.42.0): those
+    """Every recorder statistic with its rows and its space, the heaviest first (Database → Statistics, 5.0.0): those
     the Energy settings name are protected, those orphaned say why."""
     read = await _recorder_rows(hass)
     if read is None:

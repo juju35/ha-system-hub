@@ -1,4 +1,4 @@
-// Security → Accounts → Access review (4.44.0): what opens the house to the outside, the riskiest first
+// Security → Accounts → Access review (5.0.0): what opens the house to the outside, the riskiest first
 // (system_hub/access_review): a session or a token used from a public address its account never used, what Assist and
 // the cloud may control (the locks, alarms, garage doors and gates named), a phone registered this week, a sign-in an
 // integration asks again. Revoking shows first what it stops (the client signed out, or whatever uses the token losing

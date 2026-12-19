@@ -797,7 +797,7 @@ export function shNetHealth(map) {
   return { found, notes };
 }
 
-// Single points of failure in a Zigbee mesh (4.39.0), from the neighbour tables alone: a link counts only from the
+// Single points of failure in a Zigbee mesh (5.0.0), from the neighbour tables alone: a link counts only from the
 // LQI threshold on; routers (and the coordinator) carry traffic, end devices do not. A relay is a single point when,
 // taken out, a device the coordinator reached no longer reaches it through any counted link. A router with no counted
 // link, and an end device seen through one parent only (it rejoins another router by itself, which no table shows

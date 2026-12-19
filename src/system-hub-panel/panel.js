@@ -3094,8 +3094,8 @@ export class SystemHubPanel extends HTMLElement {
 
   // Database: its size, its retention, the states of the day; the devices that wrote the most, each unfolding to its
   // entities that wrote the most, to purge their history or to leave them out of the recorder; Purge and repack
-  // The Database tab's views: the recorder's database, its statistics (4.42.0), the quality of the Energy dashboard
-  // (4.41.0)
+  // The Database tab's views: the recorder's database, its statistics (5.0.0), the quality of the Energy dashboard
+  // (5.0.0)
   _dbViews(view) {
     var tab = (v, label) => `<button class="btab${v === view ? ' on' : ''}" data-action="db_view" data-view="${v}" aria-pressed="${v === view}">${shEsc(label)}</button>`;
     return `<div class="btabs nviews" role="group">${tab('base', this._t('db_view_base'))}${tab('stats', this._t('rs_view'))}${tab('energy', this._t('eq_view'))}</div>`;

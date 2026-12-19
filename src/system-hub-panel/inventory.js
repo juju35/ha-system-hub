@@ -1,4 +1,4 @@
-// Cleanup → Inventory (4.47.0): what the inventory holds for nothing, from system_hub/inventory. On top, the usages of
+// Cleanup → Inventory (5.0.0): what the inventory holds for nothing, from system_hub/inventory. On top, the usages of
 // the labels, blueprints and integrations, the empty ones first (a row filters the list); then one list, unused first:
 // empty floors and areas, labels on nothing, customizations of an entity gone, unused blueprints, integrations without
 // a device or an entity, areas without sensor. Each row says where its id was looked for; "Remove…" only for an
