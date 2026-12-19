@@ -797,7 +797,7 @@ class IntegrationWatchdog:
         powered = self._powered()
         for cycle in self.power_cycles:
             # Its plug off on purpose: expected to be unavailable, not power cycled. Just switched on again (its grace
-            # period) still counts as on here: the plug the Sentinel itself switched back on must not hold the next cycle
+            # period) still counts as on here: a plug the Sentinel itself switched on must not hold the next cycle
             if powered.get(cycle.device_id, {}).get("status") in ("off", "unavailable"):
                 continue
             device = devices.async_get(cycle.device_id)
