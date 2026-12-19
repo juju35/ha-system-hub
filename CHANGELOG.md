@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.41.0 - 2026-12-19
+
+### Features
+- **Database → Energy**: the quality of what the Energy dashboard reads. Each source with what Home Assistant's check says, its jumps, gaps and meter resets of the last 30 days; the standing load (the lowest night use) and the share of each room. A source opened: what correcting a jump would do (adjusted in Developer tools → Statistics), its hours as a CSV, and the preview of replacing it with another statistic. Read only.
+
 ## 4.37.0 - 2026-12-19
 
 ### Features

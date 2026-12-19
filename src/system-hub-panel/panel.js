@@ -1008,6 +1008,7 @@ export class SystemHubPanel extends HTMLElement {
           localStorage.setItem('system_hub.house.window', String(this._hsSeconds()));
         } catch { /* Keep the selection for this view. */ }
       }
+      if (ev.target.dataset?.draft?.startsWith('eq_')) this._render();
       if (ev.target.dataset?.draft === 'hs_dep_source') delete this._draft.hs_dep_avoid;
       if (['hs_q', 'hs_inv_cat', 'hs_dep_q', 'hs_dep_kind', 'hs_dep_source', 'hs_dep_avoid'].includes(ev.target.dataset?.draft) || ev.target.dataset?.draft?.startsWith('hs_net_')) this._render();
       if (ev.target.dataset?.draft === 'hs_area') this._hsArea(ev.target);
@@ -3093,7 +3094,14 @@ export class SystemHubPanel extends HTMLElement {
 
   // Database: its size, its retention, the states of the day; the devices that wrote the most, each unfolding to its
   // entities that wrote the most, to purge their history or to leave them out of the recorder; Purge and repack
+  // The Database tab's views: the recorder's database, then the quality of the Energy dashboard (4.41.0)
+  _dbViews(view) {
+    var tab = (v, label) => `<button class="btab${v === view ? ' on' : ''}" data-action="db_view" data-view="${v}" aria-pressed="${v === view}">${shEsc(label)}</button>`;
+    return `<div class="btabs nviews" role="group">${tab('base', this._t('db_view_base'))}${tab('energy', this._t('eq_view'))}</div>`;
+  }
+
   _database() {
+    if (this._dbView === 'energy') return this._eqView();
     var data = this._db?.data;
     if (!data) {
       if (this._db?.error) {
@@ -3139,7 +3147,7 @@ export class SystemHubPanel extends HTMLElement {
         ? `<div class="confirm" role="alertdialog">${shEsc(this._t('db_repack_confirm', { n: data.keep_days }))}
           ${this._button('db_repack', 'mdi:database-refresh-outline', this._t('db_repack'))}${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`
         : '';
-    var actions = `<div class="actions">${tone === 'bad' ? `<span class="msg warn-text">${shEsc(this._t('db_over', { n: max }))}</span>` : ''}${this._message('db')}
+    var actions = `<div class="actions">${this._dbViews('base')}${tone === 'bad' ? `<span class="msg warn-text">${shEsc(this._t('db_over', { n: max }))}</span>` : ''}${this._message('db')}
       <span class="grow"></span>
       ${this._button('db_refresh', 'mdi:refresh', this._t('db_recount'), { quiet: true, busy: this._busy.db_refresh })}
       ${this._button('db_repack_confirm', 'mdi:database-refresh-outline', this._t('db_repack'), { quiet: true, busy: this._busy.db_repack })}${this._configure()}</div>${confirm}`;
@@ -4009,6 +4017,7 @@ export class SystemHubPanel extends HTMLElement {
     var button = ev.target.closest?.('[data-action]');
     if (!button || button.disabled) return;
     var action = button.dataset.action;
+    if (action.startsWith('eq_') && this._eqClick(button, action) !== false) return;
     if (/^(mt|rf|ai|fw|rp|su|os|hh|ch|au)_/.test(action) && this._inClick(button, action) !== false) return;
     if (action.startsWith('hs_') && this._hsClick(button, action) !== false) return;
     if ((action.startsWith('cfg_') || action.startsWith('open_settings') || action === 'set_view') && this._cfgClick(button)) return;
@@ -4195,6 +4204,10 @@ export class SystemHubPanel extends HTMLElement {
       return this._render();
     }
     if (action.startsWith('dbadv_')) return this._dbAdvAction(action, button);
+    if (action === 'db_view') {
+      this._dbView = button.dataset.view;
+      return this._render();
+    }
     if (action === 'db_refresh') {
       // The orphaned statistics are counted again with the rest
       this._inLoad?.('os', { type: 'system_hub/statistics' }, 0, true, 'database');

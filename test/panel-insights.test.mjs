@@ -856,3 +856,74 @@ test('containers: the Supervisor plugins in one row of chips, one down on its ow
   assert.match(card, /data-action="ms_edit"[^>]*data-module="containers"/);
   assert.match(card, /data-action="go_yaml"/);
 });
+
+test('database, energy: each source checked, jumps, gaps and resets found, standing load, rooms, a replacement previewed', async () => {
+  const calls = [];
+  const p = panel({ modules: ['database'], tabs: ['database'] }, 'database', calls);
+  p._render = () => {};
+  const hour = 3600000;
+  const now = Date.UTC(2026, 11, 19, 12);
+  const from = now - 30 * 24 * hour;
+  const series = (fn, skip = () => false) => {
+    const rows = [];
+    for (let at = from; at < now; at += hour) if (!skip(at)) rows.push({ start: at, change: fn(at) });
+    return rows;
+  };
+  const night = (at) => [2, 3, 4].includes(new Date(at).getHours());
+  const grid = series((at) => (night(at) ? 0.18 : 0.6));
+  const washer = series((at) => (at === from + 100 * hour ? 4812 : 0.1));
+  const solar = series(() => 0.5, (at) => at >= from + 200 * hour && at < from + 206 * hour);
+  const gas = series((at) => (at === from + 50 * hour ? -12 : 0.2));
+  p._hass.states = { 'sensor.washer': { attributes: { friendly_name: 'Washer energy' } }, 'sensor.washer_v2': { attributes: { state_class: 'total_increasing' } } };
+  p._hass.entities = { 'sensor.washer': { area_id: 'laundry' } };
+  p._hass.areas = { laundry: { name: 'Laundry' } };
+  p._hass.devices = {};
+  p._eq = {
+    at: Date.now(),
+    data: {
+      prefs: {},
+      validation: { energy_sources: [[{ type: 'entity_state_class_measurement_no_last_reset', affected_entities: [['sensor.grid', 'measurement']] }], [], []], device_consumption: [[]] },
+      sources: [
+        { stat: 'sensor.grid', kind: 'grid', role: 'import', index: 0 },
+        { stat: 'sensor.solar', kind: 'solar', role: 'source', index: 1 },
+        { stat: 'sensor.gas', kind: 'gas', role: 'source', index: 2 },
+        { stat: 'sensor.washer', kind: 'device', role: 'device', index: 0 },
+      ],
+      stats: { 'sensor.grid': grid, 'sensor.washer': washer, 'sensor.solar': solar, 'sensor.gas': gas },
+      meta: [
+        { statistic_id: 'sensor.grid', statistics_unit_of_measurement: 'kWh', unit_class: 'energy', has_sum: true },
+        { statistic_id: 'sensor.washer', statistics_unit_of_measurement: 'kWh', unit_class: 'energy', has_sum: true },
+        { statistic_id: 'sensor.washer_v2', statistics_unit_of_measurement: 'kWh', unit_class: 'energy', has_sum: true },
+        { statistic_id: 'sensor.gas', statistics_unit_of_measurement: 'm³', unit_class: 'volume', has_sum: true },
+      ],
+      from,
+      now,
+    },
+  };
+  p._dbView = 'energy';
+  let html = p._content();
+  assert.match(html, /data-action="db_view" data-view="energy"[^>]*aria-pressed="true"/);
+  assert.match(html, /state class measurement without last_reset/);
+  assert.match(html, /Washer energy[\s\S]*?jump of 4[,.]?812 kWh/);
+  assert.match(html, /6 hours missing from/);
+  assert.match(html, /drop of -12 m³/);
+  assert.match(html, /<b>3<\/b><\/div><div class="s">sources with a problem/);
+  assert.match(html, /<b>180 W<\/b>/);
+  assert.match(html, /Laundry/);
+  // Opened: the correction of the jump, the replacement preview
+  p._eqClick({ dataset: { stat: 'sensor.washer' } }, 'eq_open');
+  p._draft['eq_new:sensor.washer'] = 'sensor.washer_v2';
+  p._hass.callWS = async (msg) => {
+    calls.push(msg.type);
+    return { [msg.statistic_ids[0]]: [{ start: msg.statistic_ids[0] === 'sensor.washer' ? Date.UTC(2025, 0, 1) : Date.UTC(2026, 11, 1), change: 1 }] };
+  };
+  p._content();
+  await tick();
+  await tick();
+  html = p._content();
+  assert.match(html, /Correct the jump of/);
+  assert.match(html, /href="\/developer-tools\/statistics"/);
+  assert.match(html, /sensor\.washer_v2[\s\S]*?>compatible</);
+  assert.match(html, /the current one since[\s\S]*?2025[\s\S]*?this one since[\s\S]*?2026/);
+  assert.doesNotMatch(html, /<option value="sensor.gas"/);
+});

@@ -193,6 +193,12 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 3. In **Orphaned statistics**, tick the statistics of entities you removed (or that are no longer measured) and **Remove their statistics** — the ones the Energy dashboard uses are flagged.
 4. Click **Purge and repack** to reclaim the space now.
 
+## Check the Energy dashboard
+
+1. Open **System → Database → Energy**: each source of the Energy dashboard, the problems first — a setting Home Assistant flags, a jump, a gap, a meter reset.
+2. Open a source: **Adjust in Statistics** fixes a jump, **Hours as CSV** keeps its data, **Replace this source** shows whether another statistic would fit before you change it in the Energy settings.
+3. The column beside gives the **standing load** (what the house draws at night) and the share of each room.
+
 > [!TIP]
 > **State storms** lists, live, the entities that change state far too often (60 times a minute by default): a power sensor set to report every second, a template that keeps changing. Slow them down at their source, or exclude them with the advised configuration.
 

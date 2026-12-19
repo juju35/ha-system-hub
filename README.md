@@ -401,6 +401,17 @@ The **Database** tab reads the recorder's database (SQLite, MariaDB / MySQL or P
 
 With MySQL 8, sizes can lag up to a day (`information_schema_stats_expiry`); MariaDB reads them live.
 
+#### Energy
+
+The **Energy** view of the Database tab checks what the Energy dashboard reads, through Home Assistant's own checks and the recorder's hourly statistics of the last 30 days (nothing is stored):
+
+- each source (grid import and export, solar, battery, gas, water, individual devices), the problems first: what Home Assistant's check says (unit, state class, entity gone, not recorded…), a **jump** (an hour over 20 times the usual one), a **gap** (2 hours or more with no statistic, or nothing since) and a **reset** (an hour going down)
+- **Standing load**: the lowest grid import between 2 and 5 at night, median of the last 7 nights, in W and kWh a year
+- **By room**: the individual devices' share, by area, and how much of the grid import they cover
+- a source opened: what correcting a jump would do (the sum adjusted in **Developer tools → Statistics**, linked), its hours as a CSV, and **Replace this source**: pick another statistic to see whether it fits (unit, state class) and where each history starts — the change itself is made in the Energy settings
+
+Read only.
+
 ### Host health
 
 With the Supervisor only (Home Assistant OS, Supervised), a tab beside Resources, nothing to turn on: what the Supervisor's resolution center says is wrong, and the host's vitals.
