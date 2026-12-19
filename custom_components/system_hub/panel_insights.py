@@ -13,7 +13,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 
 from . import alerts as alerts_module
-from . import dependencies, house, outages
+from . import dependencies, house, outages, troubleshoot
 from . import maintenance as maintenance_module
 from . import report as report_module
 from .automations import insights as automation_insights
@@ -461,6 +461,58 @@ async def ws_device_history(
     await _answer(connection, msg, outages.async_device_history(hass, msg["device_id"]))
 
 
+async def _troubleshoot(connection: websocket_api.ActiveConnection, msg: dict[str, Any], call: Awaitable[Any]) -> None:
+    """A troubleshooting command: a refusal sent as its code."""
+    try:
+        result = await call
+    except troubleshoot.TroubleshootError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/troubleshoot", vol.Required("device_id"): str})
+@websocket_api.async_response
+async def ws_troubleshoot(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The checks offered for one device (House dialog) and what came of the last ones."""
+    await _troubleshoot(connection, msg, troubleshoot.async_plan(hass, msg["device_id"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/troubleshoot_run", vol.Required("device_id"): str, vol.Required("step"): str}
+)
+@websocket_api.async_response
+async def ws_troubleshoot_run(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Runs one step on one device, then reads its entities again and keeps the outcome."""
+    await _troubleshoot(connection, msg, troubleshoot.async_run(hass, msg["device_id"], msg["step"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/troubleshoot_record",
+        vol.Required("device_id"): str,
+        vol.Required("step"): str,
+        vol.Required("result"): vol.In(troubleshoot.RESULTS),
+        vol.Optional("error"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_troubleshoot_record(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Keeps the outcome of a step the panel ran through the device's integration."""
+    await _troubleshoot(
+        connection,
+        msg,
+        troubleshoot.async_record(hass, msg["device_id"], msg["step"], msg["result"], msg.get("error")),
+    )
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "system_hub/forecast"})
 @websocket_api.async_response
@@ -729,6 +781,9 @@ COMMANDS = (
     ws_house_device,
     ws_outages,
     ws_device_history,
+    ws_troubleshoot,
+    ws_troubleshoot_run,
+    ws_troubleshoot_record,
     ws_dependencies,
     ws_firmware,
     ws_maintenance,

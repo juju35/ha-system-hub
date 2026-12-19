@@ -4032,3 +4032,59 @@ test('network health (4.23.0): weak links, busy parents, dead, slow and far node
   const html = p._slHealth({ source: 'matter', nodes: [{ id: 'p', role: 'end', name: 'Plug', available: true }], thread: [{ network_name: 'MyHome', channel: 15, pan_id: 'ABCD', preferred: true }] });
   assert.match(html, /Network health[\s\S]*Nothing to report[\s\S]*Thread networks[\s\S]*MyHome[\s\S]*Channel 15 · PAN ABCD[\s\S]*Preferred/);
 });
+
+test('house troubleshoot: steps, a deeper step asked for first, outcomes, a reload not offered', async () => {
+  const p = panel({ loaded: true, house: true, tabs: ['house'] }, 'house');
+  p._busy = {};
+  p._render = () => {};
+  const at = new Date().toISOString();
+  p._in = {
+    'ts:d1': {
+      at: Date.now(),
+      data: {
+        steps: [{ id: 'refresh', kind: 'check' }, { id: 'reload', kind: 'deep' }],
+        reload_shared: 0,
+        down: 1,
+        total: 2,
+        history: [
+          { at, step: 'refresh', result: 'still_down', before: 1, after: 1, total: 2 },
+          { at, step: 'reload', result: 'failed', error: 'busy' },
+          { at, step: 'refresh', result: 'recovered', before: 2, after: 0, total: 2 },
+        ],
+      },
+    },
+  };
+  const d = { id: 'd1', name: 'Plug' };
+  const html = p._tsSection(d);
+  assert.match(html, /Troubleshoot/);
+  assert.match(html, /data-action="ts_run" data-device="d1" data-step="refresh"/);
+  assert.match(html, /1 of 2 entities still unavailable/);
+  assert.match(html, /failed: busy/);
+  assert.match(html, /back: 2 entities available again/);
+  // A deeper step is asked for first, a check runs at once
+  p._tsClick({ dataset: { device: 'd1', step: 'reload' } }, 'ts_run');
+  assert.match(p._tsSection(d), /Reload the integration of Plug\?/);
+  p._tsClick({ dataset: {} }, 'ts_cancel');
+  assert.doesNotMatch(p._tsSection(d), /alertdialog/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(msg.type);
+    return {};
+  };
+  p._inLoad = async () => {};
+  await p._tsClick({ dataset: { device: 'd1', step: 'refresh' } }, 'ts_run');
+  assert.deepEqual(sent, ['system_hub/troubleshoot_run']);
+  // A Matter ping goes through Matter, its outcome kept here
+  p._in['ts:d1'].data.steps = [{ id: 'matter_ping', kind: 'check', ws: { type: 'matter/ping_node', device_id: 'd1' } }];
+  const recorded = [];
+  p._hass.callWS = async (msg) => {
+    if (msg.type === 'matter/ping_node') return { 'fd00::1': false };
+    recorded.push(JSON.parse(JSON.stringify(msg)));
+    return {};
+  };
+  await p._tsRun('d1', 'matter_ping');
+  assert.equal(recorded[0].result, 'no_answer');
+  // Shared with other devices: no reload, the count says why
+  p._in['ts:d1'].data = { steps: [{ id: 'refresh', kind: 'check' }], reload_shared: 3, history: [] };
+  assert.match(p._tsSection(d), /also restart 3 other devices/);
+});
