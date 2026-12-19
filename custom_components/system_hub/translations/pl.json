@@ -2376,7 +2376,13 @@
     "report_containers_none": "Wszystkie kontenery działają",
     "report_sentinel": "Niedostępne integracje ({n}): {names}",
     "report_sentinel_none": "Wszystkie integracje są dostępne",
-    "report_firmware": "Aktualizacje oprogramowania urządzeń: {n}"
+    "report_firmware": "Aktualizacje oprogramowania urządzeń: {n}",
+    "cleanup_appeared_title": "Nowe wyniki Porządków",
+    "cleanup_appeared": "Nowe ({n}): {names}",
+    "cleanup_returned_title": "Wyniki Porządków wróciły",
+    "cleanup_returned": "Wróciły ({n}): {names}",
+    "cleanup_cleared_title": "Wyniki Porządków rozwiązane",
+    "cleanup_cleared": "Rozwiązane ({n}): {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Pole zawiera tylko to: zastąp je",
         "fx_why_bad_replacement": "Zamiennik musi istnieć i być tego samego rodzaju",
         "fx_why_write_failed": "Nie można zapisać ani przeładować",
-        "fx_why_unknown_repair": "Tej naprawy nie można już cofnąć"
+        "fx_why_unknown_repair": "Tej naprawy nie można już cofnąć",
+        "na_cleanup_appeared": "Pojawia się wynik Porządków",
+        "na_cleanup_returned": "Wraca wynik Porządków",
+        "na_cleanup_cleared": "Znika wynik Porządków",
+        "lc_hide": "Ukryj",
+        "lc_day": "Na 1 dzień",
+        "lc_days": "Na {n} dni",
+        "lc_until_change": "Aż się zmieni",
+        "lc_ignore": "Ignoruj na stałe",
+        "lc_rule": "Wyklucz regułą",
+        "lc_shown": "Widoczne",
+        "lc_hidden": "Ukryte",
+        "lc_reason_ignored": "Zignorowany",
+        "lc_reason_snoozed": "Wyciszony do {when}",
+        "lc_reason_until_change": "Wyciszony, aż się zmieni",
+        "lc_reason_rule": "Wykluczony regułą {rule}",
+        "lc_show": "Pokaż",
+        "lc_rules": "Reguły wykluczeń",
+        "lc_rules_none": "Brak reguł: Ukryj → Wyklucz regułą dodaje regułę",
+        "lc_rule_label": "Etykieta",
+        "lc_rule_check": "Rodzaj",
+        "lc_rule_source": "Źródło",
+        "lc_rule_remove": "Usuń regułę",
+        "lc_rule_hides": "Ukrywa {n}",
+        "lc_new": "nowy",
+        "lc_back": "wrócił ×{n}",
+        "lc_hidden_none": "Nic nie ukryto",
+        "lc_rule_hint": "Źródło przyjmuje symbole wieloznaczne: automation.test_*",
+        "lc_notify_note": "Ustawienia → Powiadomienia ostrzega, gdy wynik się pojawia, wraca lub znika."
       }
     },
     "battery_type": {

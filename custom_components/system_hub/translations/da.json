@@ -2376,7 +2376,13 @@
     "report_containers_none": "Alle containere kører",
     "report_sentinel": "{n} integrationer utilgængelige: {names}",
     "report_sentinel_none": "Alle integrationer er tilgængelige",
-    "report_firmware": "Firmwareopdateringer til enheder: {n}"
+    "report_firmware": "Firmwareopdateringer til enheder: {n}",
+    "cleanup_appeared_title": "Nye Oprydning-fund",
+    "cleanup_appeared": "{n} nye: {names}",
+    "cleanup_returned_title": "Oprydning-fund tilbage",
+    "cleanup_returned": "{n} tilbage: {names}",
+    "cleanup_cleared_title": "Oprydning-fund løst",
+    "cleanup_cleared": "{n} løst: {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Feltet indeholder kun den: erstat den i stedet",
         "fx_why_bad_replacement": "Erstatningen skal findes og være af samme slags",
         "fx_why_write_failed": "Kunne ikke skrives eller genindlæses",
-        "fx_why_unknown_repair": "Denne reparation kan ikke længere fortrydes"
+        "fx_why_unknown_repair": "Denne reparation kan ikke længere fortrydes",
+        "na_cleanup_appeared": "Et Oprydning-fund dukker op",
+        "na_cleanup_returned": "Et Oprydning-fund kommer tilbage",
+        "na_cleanup_cleared": "Et Oprydning-fund forsvinder",
+        "lc_hide": "Skjul",
+        "lc_day": "I 1 dag",
+        "lc_days": "I {n} dage",
+        "lc_until_change": "Indtil det ændrer sig",
+        "lc_ignore": "Ignorer for altid",
+        "lc_rule": "Udeluk med en regel",
+        "lc_shown": "Vist",
+        "lc_hidden": "Skjult",
+        "lc_reason_ignored": "Ignoreret",
+        "lc_reason_snoozed": "Lydløs til {when}",
+        "lc_reason_until_change": "Lydløs indtil det ændrer sig",
+        "lc_reason_rule": "Udelukket af reglen {rule}",
+        "lc_show": "Vis",
+        "lc_rules": "Udelukkelsesregler",
+        "lc_rules_none": "Ingen regler endnu: Skjul → Udeluk med en regel tilføjer en",
+        "lc_rule_label": "Etiket",
+        "lc_rule_check": "Type",
+        "lc_rule_source": "Kilde",
+        "lc_rule_remove": "Fjern reglen",
+        "lc_rule_hides": "Skjuler {n}",
+        "lc_new": "ny",
+        "lc_back": "tilbage ×{n}",
+        "lc_hidden_none": "Intet skjult",
+        "lc_rule_hint": "En kilde accepterer jokertegn: automation.test_*",
+        "lc_notify_note": "Indstillinger → Notifikationer sender en advarsel, når et fund dukker op, kommer tilbage eller forsvinder."
       }
     },
     "battery_type": {

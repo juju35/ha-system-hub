@@ -29,12 +29,15 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 
 from .issues import sync_checks
+from .lifecycle import Matcher, async_follow, fingerprint, label_names, rules
 from .references import async_dashboards
 
 _LOGGER = logging.getLogger(__name__)
 
 CACHE_KEY: Final = "system_hub_references"
 CACHE_SECONDS: Final = 300
+# The state of each finding followed (new, times back), from the last scan
+STATE_KEY: Final = "system_hub_cleanup_state"
 # The fields of a dashboard card that hold entity ids
 CARD_FIELDS: Final = ("entity", "entities", "camera_image", "entity_id")
 # Not entities, though written like one in a card or an action
@@ -405,13 +408,72 @@ def _dashboards(dashboards: list[dict[str, Any]], checker: Checker) -> list[dict
     return items
 
 
-def _ignored(item: dict[str, Any], ref: dict[str, Any], ignored: set[str]) -> bool:
-    return f"{item['id']}|{ref['id']}" in ignored
+def _options(hass: HomeAssistant) -> dict[str, Any]:
+    """The Cleanup module's settings (snoozes, exclusion rules), read at each call: a change needs no reload."""
+    from ..const import DOMAIN, MODULE_ORPHANS  # noqa: PLC0415
+
+    entries = hass.config_entries.async_entries(DOMAIN)
+    value = entries[0].options.get(MODULE_ORPHANS) if entries else None
+    return value if isinstance(value, dict) else {}
+
+
+def _sorted_out(
+    hass: HomeAssistant, cache: tuple, ignored: list[str]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """The items with their shown references, the shown checks, and what is hidden (and why)."""
+    matcher = Matcher(hass, ignored, _options(hass))
+    items: list[dict[str, Any]] = []
+    hidden: list[dict[str, Any]] = []
+    for item in cache[1]:
+        refs = []
+        for ref in item["refs"]:
+            key, print_ = f"{item['id']}|{ref['id']}", fingerprint(ref)
+            why = matcher.why(key, item["id"], item["name"], ref["type"], print_)
+            row = {**ref, "key": key, "fp": print_}
+            if why is None:
+                refs.append(row)
+            else:
+                hidden.append(
+                    {
+                        "kind": "ref",
+                        "key": key,
+                        "fp": print_,
+                        "name": item["name"],
+                        "what": ref["type"],
+                        "id": ref["id"],
+                        **why,
+                    }
+                )
+        if refs:
+            items.append({**item, "refs": refs, "labels": label_names(hass, item["id"])})
+    checks = []
+    for row in cache[3]:
+        key, print_ = f"{row['source']}|{row['code']}|{row['id']}", fingerprint(row)
+        why = (
+            None if row["code"] == "incomplete" else matcher.why(key, row["source"], row["source"], row["code"], print_)
+        )
+        if why is None:
+            checks.append({**row, "key": key, "fp": print_, "labels": label_names(hass, row["source"])})
+        else:
+            hidden.append(
+                {
+                    "kind": "check",
+                    "key": key,
+                    "fp": print_,
+                    "name": row["source"],
+                    "what": row["code"],
+                    "id": row["id"],
+                    **why,
+                }
+            )
+    return items, checks, hidden
 
 
 async def async_broken_references(hass: HomeAssistant, ignored: list[str], force: bool = False) -> dict[str, Any]:
-    """The items with a reference to something gone (ignored ones left out), the most recent first."""
+    """The items with a reference to something gone (ignored, snoozed and excluded ones left out), the most recent
+    first, and what is hidden with why."""
     cache = hass.data.get(CACHE_KEY)
+    fresh = False
     if force or cache is None or cache[0] < time.monotonic():
         from .checks import async_checks  # noqa: PLC0415
 
@@ -427,19 +489,23 @@ async def async_broken_references(hass: HomeAssistant, ignored: list[str], force
         )
         cache = (time.monotonic() + CACHE_SECONDS, found, time.time(), checks)
         hass.data[CACHE_KEY] = cache
-    skip = set(ignored)
-    items = []
-    for item in cache[1]:
-        refs = [r for r in item["refs"] if not _ignored(item, r, skip)]
-        if refs:
-            items.append({**item, "refs": refs})
+        fresh = True
+    items, checks, hidden = _sorted_out(hass, cache, ignored)
+    if fresh:
+        # Followed: the broken references and the confirmed checks; what was hidden on purpose is not "cleared"
+        followed = {r["key"]: f"{i['name']} · {r['id']}" for i in items for r in i["refs"]}
+        followed |= {c["key"]: f"{c['source']} · {c['id']}" for c in checks if c["confidence"] == "confirmed"}
+        hass.data[STATE_KEY] = await async_follow(hass, followed, {h["key"] for h in hidden})
+    states = hass.data.get(STATE_KEY) or {}
+    for item in items:
+        item["refs"] = [{**r, **({"state": states[r["key"]]} if r["key"] in states else {})} for r in item["refs"]]
+    checks = [{**c, **({"state": states[c["key"]]} if c["key"] in states else {})} for c in checks]
     items.sort(key=lambda i: str(i.get("last_triggered") or ""), reverse=True)
     counts = {kind: sum(1 for i in items if i["kind"] == kind) for kind in KINDS}
     types: dict[str, int] = {}
     for item in items:
         for ref in item["refs"]:
             types[ref["type"]] = types.get(ref["type"], 0) + 1
-    checks = [row for row in cache[3] if f"{row['source']}|{row['code']}|{row['id']}" not in skip]
     sync_checks(hass, checks)
     return {
         "checks": checks,
@@ -448,14 +514,17 @@ async def async_broken_references(hass: HomeAssistant, ignored: list[str], force
         "counts": counts,
         "types": types,
         "checked": cache[2],
-        "ignored": len(skip),
+        "ignored": sum(1 for h in hidden if h["reason"] == "ignored"),
+        "hidden": hidden,
+        "rules": rules(_options(hass)),
     }
 
 
 def cached_count(hass: HomeAssistant, ignored: list[str]) -> int | None:
-    """The references broken at the last read (None before the first read): for the Status tab."""
+    """The references broken at the last read, those hidden left out (None before the first read): for the Status
+    tab."""
     cache = hass.data.get(CACHE_KEY)
     if cache is None:
         return None
-    skip = set(ignored)
-    return sum(1 for item in cache[1] for r in item["refs"] if not _ignored(item, r, skip))
+    items, _checks, _hidden = _sorted_out(hass, cache, ignored)
+    return sum(len(item["refs"]) for item in items)

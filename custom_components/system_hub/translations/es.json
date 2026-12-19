@@ -2376,7 +2376,13 @@
     "report_containers_none": "Todos los contenedores funcionan",
     "report_sentinel": "{n} integraciones no disponibles: {names}",
     "report_sentinel_none": "Todas las integraciones están disponibles",
-    "report_firmware": "Actualizaciones de firmware de dispositivos: {n}"
+    "report_firmware": "Actualizaciones de firmware de dispositivos: {n}",
+    "cleanup_appeared_title": "Nuevos hallazgos de Limpieza",
+    "cleanup_appeared": "{n} nuevos: {names}",
+    "cleanup_returned_title": "Hallazgos de Limpieza de vuelta",
+    "cleanup_returned": "{n} de vuelta: {names}",
+    "cleanup_cleared_title": "Hallazgos de Limpieza resueltos",
+    "cleanup_cleared": "{n} resueltos: {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "El campo solo contiene esto: reemplácelo",
         "fx_why_bad_replacement": "El reemplazo debe existir y ser del mismo tipo",
         "fx_why_write_failed": "No se pudo escribir ni recargar",
-        "fx_why_unknown_repair": "Esta reparación ya no se puede deshacer"
+        "fx_why_unknown_repair": "Esta reparación ya no se puede deshacer",
+        "na_cleanup_appeared": "Aparece un hallazgo de Limpieza",
+        "na_cleanup_returned": "Vuelve un hallazgo de Limpieza",
+        "na_cleanup_cleared": "Desaparece un hallazgo de Limpieza",
+        "lc_hide": "Ocultar",
+        "lc_day": "Durante 1 día",
+        "lc_days": "Durante {n} días",
+        "lc_until_change": "Hasta que cambie",
+        "lc_ignore": "Ignorar para siempre",
+        "lc_rule": "Excluir con una regla",
+        "lc_shown": "Mostrados",
+        "lc_hidden": "Ocultos",
+        "lc_reason_ignored": "Ignorado",
+        "lc_reason_snoozed": "Silenciado hasta el {when}",
+        "lc_reason_until_change": "Silenciado hasta que cambie",
+        "lc_reason_rule": "Excluido por la regla {rule}",
+        "lc_show": "Mostrar",
+        "lc_rules": "Reglas de exclusión",
+        "lc_rules_none": "Aún no hay reglas: Ocultar → Excluir con una regla añade una",
+        "lc_rule_label": "Etiqueta",
+        "lc_rule_check": "Tipo",
+        "lc_rule_source": "Origen",
+        "lc_rule_remove": "Quitar la regla",
+        "lc_rule_hides": "Oculta {n}",
+        "lc_new": "nuevo",
+        "lc_back": "vuelve ×{n}",
+        "lc_hidden_none": "Nada oculto",
+        "lc_rule_hint": "Un origen admite comodines: automation.test_*",
+        "lc_notify_note": "Ajustes → Notificaciones avisa cuando un hallazgo aparece, vuelve o desaparece."
       }
     },
     "battery_type": {

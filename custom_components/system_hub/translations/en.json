@@ -2376,7 +2376,13 @@
     "report_containers_none": "Every container runs",
     "report_sentinel": "{n} integrations unavailable: {names}",
     "report_sentinel_none": "Every integration is available",
-    "report_firmware": "Device firmware updates: {n}"
+    "report_firmware": "Device firmware updates: {n}",
+    "cleanup_appeared_title": "New Cleanup findings",
+    "cleanup_appeared": "{n} new: {names}",
+    "cleanup_returned_title": "Cleanup findings back",
+    "cleanup_returned": "{n} back: {names}",
+    "cleanup_cleared_title": "Cleanup findings cleared",
+    "cleanup_cleared": "{n} cleared: {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "The field holds only it: replace it instead",
         "fx_why_bad_replacement": "The replacement must exist and be of the same kind",
         "fx_why_write_failed": "Could not be written or reloaded",
-        "fx_why_unknown_repair": "This repair can no longer be undone"
+        "fx_why_unknown_repair": "This repair can no longer be undone",
+        "na_cleanup_appeared": "A Cleanup finding appears",
+        "na_cleanup_returned": "A Cleanup finding comes back",
+        "na_cleanup_cleared": "A Cleanup finding clears",
+        "lc_hide": "Hide",
+        "lc_day": "For 1 day",
+        "lc_days": "For {n} days",
+        "lc_until_change": "Until it changes",
+        "lc_ignore": "Ignore for good",
+        "lc_rule": "Exclude with a rule",
+        "lc_shown": "Shown",
+        "lc_hidden": "Hidden",
+        "lc_reason_ignored": "Ignored",
+        "lc_reason_snoozed": "Snoozed until {when}",
+        "lc_reason_until_change": "Snoozed until it changes",
+        "lc_reason_rule": "Excluded by the rule {rule}",
+        "lc_show": "Show",
+        "lc_rules": "Exclusion rules",
+        "lc_rules_none": "No rule yet: Hide → Exclude with a rule adds one",
+        "lc_rule_label": "Label",
+        "lc_rule_check": "Type",
+        "lc_rule_source": "Source",
+        "lc_rule_remove": "Remove the rule",
+        "lc_rule_hides": "Hides {n}",
+        "lc_new": "new",
+        "lc_back": "back ×{n}",
+        "lc_hidden_none": "Nothing hidden",
+        "lc_rule_hint": "A source takes wildcards: automation.test_*",
+        "lc_notify_note": "Settings → Notifications sends an alert when a finding appears, comes back or clears."
       }
     },
     "battery_type": {

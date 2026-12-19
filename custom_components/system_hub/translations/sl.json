@@ -2376,7 +2376,13 @@
     "report_containers_none": "Vsi vsebniki tečejo",
     "report_sentinel": "Nedosegljive integracije ({n}): {names}",
     "report_sentinel_none": "Vse integracije so dosegljive",
-    "report_firmware": "Posodobitve vdelane programske opreme naprav: {n}"
+    "report_firmware": "Posodobitve vdelane programske opreme naprav: {n}",
+    "cleanup_appeared_title": "Nove ugotovitve Čiščenja",
+    "cleanup_appeared": "Novih {n}: {names}",
+    "cleanup_returned_title": "Ugotovitve Čiščenja vrnjene",
+    "cleanup_returned": "Vrnjenih {n}: {names}",
+    "cleanup_cleared_title": "Ugotovitve Čiščenja rešene",
+    "cleanup_cleared": "Rešenih {n}: {names}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4035,7 +4041,35 @@
         "fx_why_not_removable": "Polje vsebuje le to: raje ga zamenjajte",
         "fx_why_bad_replacement": "Zamenjava mora obstajati in biti iste vrste",
         "fx_why_write_failed": "Ni bilo mogoče zapisati ali ponovno naložiti",
-        "fx_why_unknown_repair": "Tega popravila ni več mogoče razveljaviti"
+        "fx_why_unknown_repair": "Tega popravila ni več mogoče razveljaviti",
+        "na_cleanup_appeared": "Pojavi se ugotovitev Čiščenja",
+        "na_cleanup_returned": "Vrne se ugotovitev Čiščenja",
+        "na_cleanup_cleared": "Izgine ugotovitev Čiščenja",
+        "lc_hide": "Skrij",
+        "lc_day": "Za 1 dan",
+        "lc_days": "Za {n} dni",
+        "lc_until_change": "Dokler se ne spremeni",
+        "lc_ignore": "Prezri za vedno",
+        "lc_rule": "Izključi s pravilom",
+        "lc_shown": "Prikazane",
+        "lc_hidden": "Skrite",
+        "lc_reason_ignored": "Prezrto",
+        "lc_reason_snoozed": "Utišano do {when}",
+        "lc_reason_until_change": "Utišano, dokler se ne spremeni",
+        "lc_reason_rule": "Izključeno s pravilom {rule}",
+        "lc_show": "Prikaži",
+        "lc_rules": "Pravila izključitve",
+        "lc_rules_none": "Še ni pravil: Skrij → Izključi s pravilom doda eno",
+        "lc_rule_label": "Oznaka",
+        "lc_rule_check": "Vrsta",
+        "lc_rule_source": "Vir",
+        "lc_rule_remove": "Odstrani pravilo",
+        "lc_rule_hides": "Skriva {n}",
+        "lc_new": "novo",
+        "lc_back": "vrnjeno ×{n}",
+        "lc_hidden_none": "Nič ni skrito",
+        "lc_rule_hint": "Vir sprejme nadomestne znake: automation.test_*",
+        "lc_notify_note": "Nastavitve → Obvestila opozori, ko se ugotovitev pojavi, vrne ali izgine."
       }
     },
     "battery_type": {
