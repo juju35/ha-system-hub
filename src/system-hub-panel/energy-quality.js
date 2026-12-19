@@ -10,8 +10,10 @@ import { SystemHubPanel } from "./panel.js";
 
 var SH_EQ_DAYS = 30;
 var SH_EQ_HOUR = 3600000;
-// A jump: a change of an hour over 20 times the usual one (the median of the hours that moved), and over 1 unit
+// A jump: a change of an hour over 20 times the usual one (the median of the hours that moved), and over 1 kWh (or
+// 1 unit when the unit is not an energy one)
 var SH_EQ_JUMP = 20;
+var SH_EQ_PER_KWH = { Wh: 1000, kWh: 1, MWh: 0.001, MJ: 3.6, GJ: 0.0036 };
 // A gap: hours with no statistic in a row, from that many on
 var SH_EQ_GAP = 2;
 var SH_EQ_KINDS = { grid: 'mdi:transmission-tower', solar: 'mdi:solar-power-variant', battery: 'mdi:home-battery-outline', gas: 'mdi:fire', water: 'mdi:water', device: 'mdi:power-plug-outline' };
@@ -40,11 +42,12 @@ export function shEqSources(prefs) {
 }
 
 // Jumps, gaps and resets of an hourly series ([{start, change}], start in ms or ISO), hours missing between two read
-export function shEqSeries(rows, from, to) {
+export function shEqSeries(rows, from, to, unit) {
+  var least = SH_EQ_PER_KWH[unit] ?? 1;
   var points = (rows || []).map((r) => ({ at: typeof r.start === 'number' ? r.start : Date.parse(r.start), change: Number(r.change) })).filter((p) => Number.isFinite(p.at)).sort((a, b) => a.at - b.at);
   var moved = points.map((p) => Math.abs(p.change)).filter((v) => v > 0).sort((a, b) => a - b);
   var usual = moved.length ? moved[Math.floor(moved.length / 2)] : 0;
-  var jumps = points.filter((p) => usual > 0 && p.change > SH_EQ_JUMP * usual && p.change > 1).map((p) => ({ at: p.at, change: p.change }));
+  var jumps = points.filter((p) => usual > 0 && p.change > SH_EQ_JUMP * usual && p.change > least).map((p) => ({ at: p.at, change: p.change }));
   var resets = points.filter((p) => p.change < 0).map((p) => ({ at: p.at, change: p.change }));
   var gaps = [];
   var prev = points.length ? points[0].at : null;
@@ -58,15 +61,22 @@ export function shEqSeries(rows, from, to) {
   return { points, jumps, resets, gaps, total, first: points[0]?.at ?? null, from };
 }
 
-// The standing load: for each of the last nights, the lowest hour of grid import between 2 and 5 (local time); the
-// median of the nights, in W (kWh and Wh read)
-export function shEqStanding(series, unit, now) {
+// The standing load: for each of the last nights, the lowest hour of grid import between 2 and 5 (in Home Assistant's
+// time zone, the browser's when unknown); the median of the nights, in W (kWh and Wh read)
+export function shEqStanding(series, unit, now, timeZone) {
+  var parts;
+  try {
+    parts = new Intl.DateTimeFormat('en-CA', { timeZone: timeZone || undefined, year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', hourCycle: 'h23' });
+  } catch (_err) {
+    parts = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', hourCycle: 'h23' });
+  }
   var nights = new Map();
   for (var p of series) {
     if (now - p.at > 7 * 24 * SH_EQ_HOUR) continue;
-    var d = new Date(p.at);
-    if (d.getHours() < 2 || d.getHours() > 4) continue;
-    var key = d.toDateString();
+    var at = Object.fromEntries(parts.formatToParts(new Date(p.at)).map((x) => [x.type, x.value]));
+    var hour = Number(at.hour);
+    if (hour < 2 || hour > 4) continue;
+    var key = `${at.year}-${at.month}-${at.day}`;
     nights.set(key, Math.min(nights.get(key) ?? Infinity, p.change));
   }
   var values = [...nights.values()].filter((v) => Number.isFinite(v) && v >= 0).sort((a, b) => a - b);
@@ -121,7 +131,7 @@ export var SH_ENERGY_METHODS = {
     var d = eq.data;
     var unitOf = new Map((d.meta || []).map((m) => [m.statistic_id, m.statistics_unit_of_measurement || m.display_unit_of_measurement || '']));
     var rows = d.sources.map((s) => {
-      var series = shEqSeries(d.stats?.[s.stat], d.from, d.now);
+      var series = shEqSeries(d.stats?.[s.stat], d.from, d.now, unitOf.get(s.stat));
       var issues = this._eqIssues(d, s);
       var tone = issues.length || series.jumps.length || series.resets.length ? 'bad' : series.gaps.length ? 'warn' : 'good';
       return { ...s, series, issues, tone, unit: unitOf.get(s.stat) || '' };
@@ -150,7 +160,7 @@ export var SH_ENERGY_METHODS = {
     var hours = new Map();
     for (var r of imports) for (var p of r.series.points) hours.set(p.at, (hours.get(p.at) || 0) + p.change);
     var merged = [...hours].map(([at, change]) => ({ at, change }));
-    return shEqStanding(merged, imports[0].unit, now);
+    return shEqStanding(merged, imports[0].unit, now, this._hass?.config?.time_zone);
   },
 
   _eqName(stat) {

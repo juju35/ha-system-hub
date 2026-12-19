@@ -72,7 +72,18 @@ async def test_review(hass: HomeAssistant, hass_ws_client, hass_admin_user) -> N
 
 def test_public():
     assert access._public("8.8.4.4")
-    for ip in ("192.168.1.2", "10.0.0.1", "127.0.0.1", "fe80::1", "nonsense", None):
+    assert access._public("::ffff:8.8.4.4")
+    # Local, and shared (CGNAT, Tailscale)
+    for ip in (
+        "192.168.1.2",
+        "10.0.0.1",
+        "127.0.0.1",
+        "fe80::1",
+        "100.101.1.2",
+        "::ffff:192.168.1.2",
+        "nonsense",
+        None,
+    ):
         assert not access._public(ip)
 
 
@@ -83,3 +94,15 @@ async def test_old_app_not_new(hass: HomeAssistant) -> None:
         object.__setattr__(entry, "created_at", dt_util.utcnow() - timedelta(days=30))
     review = await access.async_review(hass)
     assert not [i for i in review["items"] if i["kind"] == "new_app"]
+
+
+async def test_first_review_kept_without_any_public_address(hass: HomeAssistant, hass_admin_user) -> None:
+    """A house reached from the local network only: the first review is kept, so a later address is new."""
+    laptop = await hass.auth.async_create_refresh_token(hass_admin_user, "http://homeassistant.local:8123/")
+    hass.auth.async_create_access_token(laptop, "192.168.1.20")
+    first = await access.async_review(hass)
+    assert first["first"] is True
+    hass.auth.async_create_access_token(laptop, "8.8.4.4")
+    second = await access.async_review(hass)
+    assert second["first"] is False
+    assert [i["ip"] for i in second["items"] if i["kind"] == "new_ip"] == ["8.8.4.4"]

@@ -196,7 +196,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 ## Fix a statistic whose unit changed
 
 1. Open **System → Database → Statistics**: the heaviest statistics first; one marked *unit changed* has **Preview**.
-2. Follow the four steps: the range, what will be rewritten, **Download the CSV** (required), then **Apply**.
+2. Follow the four steps: the range, what changes (the unit is renamed, the values stay as they are: Home Assistant only reports a change it cannot convert), **Download the CSV** (required), then **Apply**.
 
 ## Check the Energy dashboard
 

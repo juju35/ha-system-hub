@@ -36,11 +36,13 @@ DATA: Final = f"{DOMAIN}_access_seen"
 
 
 def _public(ip: str | None) -> bool:
+    """An address of the Internet: not local, nor a shared one (CGNAT, Tailscale: 100.64.0.0/10)."""
     try:
         address = ipaddress.ip_address(str(ip))
     except ValueError:
         return False
-    return not (address.is_private or address.is_loopback or address.is_link_local)
+    mapped = getattr(address, "ipv4_mapped", None)
+    return (mapped or address).is_global
 
 
 class Seen:
@@ -57,6 +59,12 @@ class Seen:
             self.seeded = stored is not None
             self.data = (stored or {}).get("users", {})
         return self.data
+
+    def seed(self) -> None:
+        """The first review is done: kept even with no address, so the next one compares."""
+        assert self.data is not None
+        self.seeded = True
+        self.store.async_delay_save(lambda: {"users": self.data}, 1)
 
     def add(self, user_id: str, ip: str) -> None:
         assert self.data is not None
@@ -181,6 +189,8 @@ async def async_review(hass: HomeAssistant) -> dict[str, Any]:
                 "domain": flow.get("handler"),
             }
         )
+    if first:
+        seen.seed()
     rank = {"bad": 0, "warn": 1, "info": 2}
     items.sort(key=lambda i: rank[i["level"]])
     return {"items": items, "effects": effects, "checked": time.time(), "first": first}

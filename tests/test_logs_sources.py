@@ -8,7 +8,8 @@ from unittest.mock import patch
 
 import pytest
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.system_hub.logs import debug, sources
 
@@ -25,16 +26,19 @@ async def test_esphome_session(hass: HomeAssistant):
         domain="esphome", title="garage-sensor", data={"host": "garage.local", "password": "s3cr3tpw"}
     )
     entry.add_to_hass(hass)
-    subscribed = {}
+    subscribed = {"levels": []}
 
     def subscribe_logs(callback, log_level):
         subscribed["callback"], subscribed["level"] = callback, log_level
+        subscribed["levels"].append(log_level)
         return lambda: subscribed.setdefault("cancelled", True)
 
-    entry.runtime_data = SimpleNamespace(client=SimpleNamespace(subscribe_logs=subscribe_logs))
-    fake = SimpleNamespace(LogLevel=SimpleNamespace(LOG_LEVEL_DEBUG="debug"))
-    with patch.dict(sys.modules, {"aioesphomeapi": fake}):
-        state = await sources.async_start(hass, "esphome", entry.entry_id, 5)
+    data = SimpleNamespace(client=SimpleNamespace(subscribe_logs=subscribe_logs), available=True)
+    entry.runtime_data = data
+    fake = SimpleNamespace(LogLevel=SimpleNamespace(LOG_LEVEL_DEBUG="debug", LOG_LEVEL_NONE="none"))
+    patcher = patch.dict(sys.modules, {"aioesphomeapi": fake})
+    patcher.start()
+    state = await sources.async_start(hass, "esphome", entry.entry_id, 5)
     assert state["running"][0]["kind"] == "esphome"
     assert state["running"][0]["label"] == "garage-sensor"
     assert subscribed["level"] == "debug"
@@ -45,8 +49,20 @@ async def test_esphome_session(hass: HomeAssistant):
     assert "'temp': 21.5" in report["text"]
     assert "garage.local" not in report["text"]
     assert report["filename"].startswith("system-hub-debug-garage-sensor-")
+    # A reboot drops the subscription: asked for again once the device is back, and said
+    session = debug.sessions(hass).running[f"esphome:{entry.entry_id}"]
+    data.available = False
+    async_fire_time_changed(hass, dt_util.utcnow() + sources.ESPHOME_CHECK)
+    data.available = True
+    async_fire_time_changed(hass, dt_util.utcnow() + 2 * sources.ESPHOME_CHECK)
+    await hass.async_block_till_done()
+    assert any("device reconnected" in line for line in session.lines)
+    assert subscribed["levels"] == ["debug", "debug"]
     debug.async_stop(hass, f"esphome:{entry.entry_id}")
+    patcher.stop()
     assert subscribed["cancelled"]
+    # The connection's level put back: none, as the integration does not subscribe to the logs
+    assert subscribed["levels"][-1] == "none"
     with pytest.raises(debug.DebugError, match="not_found"):
         await sources.async_start(hass, "esphome", "nope", 5)
 
@@ -91,3 +107,7 @@ async def test_mqtt_session_and_retained(hass: HomeAssistant, mqtt_mock):
     mqtt_mock.async_publish.assert_called_once_with("zigbee2mqtt/old_plug", "", 0, True)
     with pytest.raises(debug.DebugError, match="preview_first"):
         await sources.async_clear_retained(hass, "other/#", ["x"])
+    # A preview too old: asked for again
+    hass.data[sources.DATA_RETAINED]["at"] -= sources.RETAINED_VALID * 2
+    with pytest.raises(debug.DebugError, match="preview_first"):
+        await sources.async_clear_retained(hass, "zigbee2mqtt/#", ["zigbee2mqtt/old_plug"])

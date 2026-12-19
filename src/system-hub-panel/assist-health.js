@@ -88,7 +88,10 @@ export var SH_ASSIST_METHODS = {
     this._busy.ah_try = true;
     this._render();
     try {
-      var answer = await this._hass.callWS({ type: 'conversation/agent/homeassistant/debug', sentences: [sentence], language: this._hass.language });
+      // In the language of the preferred pipeline (the one Assist answers with), else the interface's
+      var pipelines = this._ah?.data?.pipelines || [];
+      var pipeline = pipelines.find((p) => p.id === this._ah?.data?.preferred_pipeline) || pipelines[0];
+      var answer = await this._hass.callWS({ type: 'conversation/agent/homeassistant/debug', sentences: [sentence], language: pipeline?.language || this._hass.language });
       var result = (answer?.results || [])[0];
       this._ahTried = result ? { sentence, match: Boolean(result.intent), intent: result.intent?.name, slots: result.slots, targets: result.targets } : { sentence, match: false };
       delete this._messages.ah;

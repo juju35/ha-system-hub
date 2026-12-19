@@ -2,9 +2,9 @@
 // heaviest first) with what Home Assistant's own check says of it (recorder/validate_statistics): a unit changed, a
 // state class gone. A statistic whose unit changed opens the correction assistant, step by step: the range (its whole
 // history: Home Assistant converts all of it), the preview (rows rewritten, factor), the export (its hourly values as
-// a CSV, required before applying) and the apply, through the recorder's own commands — the values converted
-// (recorder/change_statistics_unit) when the units convert, else only the unit renamed
-// (recorder/update_statistics_metadata). A statistic the Energy settings name, or that another source imported, is
+// a CSV, required before applying) and the apply, through the recorder's own command: the unit renamed, with its unit
+// class (recorder/update_statistics_metadata). Home Assistant only reports a unit change it cannot convert (it
+// converts the others by itself), so the values are never converted here. A statistic the Energy settings name, or that another source imported, is
 // never changed here.
 import { shBytes, shErr, shEsc } from "./core.js";
 import { SystemHubPanel } from "./panel.js";
@@ -76,20 +76,18 @@ export var SH_RECORDER_STATS_METHODS = {
     var lang = this._hass?.language;
     var from = issue?.data?.metadata_unit || '';
     var to = issue?.data?.state_unit || '';
-    var convert = (issue?.data?.supported_unit || '') === from;
     var step = fix.step;
     var tabs = SH_RS_STEPS.map((k, i) => `<button class="hsseg${k === step ? ' on' : ''}" data-action="rs_step" data-step="${k}" aria-pressed="${k === step}"${k === 'apply' && !fix.exported ? ' disabled' : ''}>${i + 1} · ${shEsc(this._t(`rs_s_${k}`))}</button>`).join('');
     var date = (ts) => (ts ? new Date(ts * 1000).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
     var body = '';
     if (step === 'range') body = this._inRow('mdi:calendar-range', shEsc(this._t('rs_range')), shEsc(this._t('rs_range_text', { from: date(s.first), to: date(s.last) })), '', this._inPill(this._t('rs_whole'), ''));
     if (step === 'preview') {
-      var what = convert ? this._t('rs_convert', { from, to, long: s.rows.toLocaleString(lang), short: s.short_rows.toLocaleString(lang) }) : this._t('rs_rename', { from, to });
-      body = this._inRow('mdi:swap-horizontal', shEsc(this._t('rs_effect')), shEsc(what), convert ? 'warn' : 'bad', this._inPill(this._t(convert ? 'rs_rewritten' : 'rs_not_converted'), convert ? 'warn' : 'bad'));
+      body = this._inRow('mdi:swap-horizontal', shEsc(this._t('rs_effect')), shEsc(this._t('rs_rename', { from, to })), 'bad', this._inPill(this._t('rs_not_converted'), 'bad'));
       body += this._inRow('mdi:shield-outline', shEsc(this._t('rs_protected_title')), shEsc(this._t('rs_protected_text')), 'info');
     }
     if (step === 'export') body = this._inRow('mdi:download', shEsc(this._t('rs_export')), shEsc(this._t(fix.exported ? 'rs_exported' : 'rs_export_text')), fix.exported ? 'good' : '', this._button('rs_csv', 'mdi:download', this._t('rs_csv'), { quiet: true, busy: this._busy.rs_csv }));
     if (step === 'apply') {
-      body = this._inRow('mdi:alert-outline', shEsc(this._t('rs_apply_title')), shEsc(this._t(convert ? 'rs_apply_convert' : 'rs_apply_rename', { from, to })), 'warn', this._button('rs_apply', 'mdi:check', this._t('rs_apply'), { danger: true, busy: this._busy.rs_apply }));
+      body = this._inRow('mdi:alert-outline', shEsc(this._t('rs_apply_title')), shEsc(this._t('rs_apply_rename', { from, to })), 'warn', this._button('rs_apply', 'mdi:check', this._t('rs_apply'), { danger: true, busy: this._busy.rs_apply }));
     }
     var nav = `<div class="actions"><span class="grow"></span>${this._button('rs_close', 'mdi:close', this._t('cancel'), { quiet: true })}${step !== 'apply' ? this._button('rs_next', 'mdi:arrow-right', this._t('rs_next'), { quiet: true, disabled: step === 'export' && !fix.exported }) : ''}</div>`;
     return `<div class="rswizard"><div class="actions"><div class="hssegs" role="group">${tabs}</div></div>${body}${nav}</div>`;
@@ -133,8 +131,7 @@ export var SH_RECORDER_STATS_METHODS = {
       if (!s || !issue || s.energy) throw new Error(this._t('rs_changed_meanwhile'));
       var from = issue.data?.metadata_unit;
       var to = issue.data?.state_unit;
-      if (issue.data?.supported_unit === from) await this._hass.callWS({ type: 'recorder/change_statistics_unit', statistic_id: id, old_unit_of_measurement: from, new_unit_of_measurement: to });
-      else await this._hass.callWS({ type: 'recorder/update_statistics_metadata', statistic_id: id, unit_of_measurement: to });
+      await this._hass.callWS({ type: 'recorder/update_statistics_metadata', statistic_id: id, unit_class: issue.data?.state_unit_class ?? null, unit_of_measurement: to ?? null });
       await this._hass.callWS({ type: 'recorder/update_statistics_issues' }).catch(() => null);
       this._messages.rs = { tone: 'good', text: this._t('rs_done', { id }) };
       this._rsFix = null;

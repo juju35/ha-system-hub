@@ -31,8 +31,8 @@ const context = {
   setTimeout: () => 0,
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, SH_GROUPS };`, context);
-const { SystemHubPanel, SH_GROUPS } = context.panel;
+vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, SH_GROUPS, shEqSeries, shEqStanding };`, context);
+const { SystemHubPanel, SH_GROUPS, shEqSeries, shEqStanding } = context.panel;
 
 function localize(key, vars = {}) {
   const path = key.replace('component.system_hub.', '').split('.');
@@ -940,7 +940,7 @@ test('database, statistics: the heaviest first, a unit changed corrected step by
       rows: 6300,
       size: 600000,
       orphaned: 1,
-      issues: { 'sensor.papp': [{ type: 'units_changed', data: { statistic_id: 'sensor.papp', state_unit: 'W', metadata_unit: 'kW', supported_unit: 'kW' } }] },
+      issues: { 'sensor.papp': [{ type: 'units_changed', data: { statistic_id: 'sensor.papp', state_unit: 'W', metadata_unit: 'kW', state_unit_class: 'power', supported_unit: 'kW' } }] },
     },
   };
   p._dbView = 'stats';
@@ -955,7 +955,7 @@ test('database, statistics: the heaviest first, a unit changed corrected step by
   // Apply stays off until the export
   assert.match(p._content(), /data-step="apply"[^>]*disabled/);
   p._rsClick({ dataset: {} }, 'rs_next');
-  assert.match(p._content(), /the values of 100 hourly and 2[,.]?000 5-minute rows converted/);
+  assert.match(p._content(), /kW → W can&#39;t be converted: only the unit is renamed/);
   p._rsClick({ dataset: {} }, 'rs_next');
   p._rsClick({ dataset: {} }, 'rs_next');
   assert.equal(p._rsFix.step, 'export');
@@ -973,7 +973,7 @@ test('database, statistics: the heaviest first, a unit changed corrected step by
   await p._rsClick({ dataset: {} }, 'rs_csv');
   assert.equal(p._rsFix.exported, true);
   p._rsClick({ dataset: {} }, 'rs_next');
-  assert.match(p._content(), /convert its history from kW to W/);
+  assert.match(p._content(), /rename its unit from kW to W without converting/);
   const all = p._rs.data;
   p._hass.callWS = async (msg) => {
     sent.push(JSON.parse(JSON.stringify(msg)));
@@ -982,7 +982,8 @@ test('database, statistics: the heaviest first, a unit changed corrected step by
     return null;
   };
   await p._rsClick({ dataset: {} }, 'rs_apply');
-  assert.deepEqual(sent.find((m) => m.type === 'recorder/change_statistics_unit'), { type: 'recorder/change_statistics_unit', statistic_id: 'sensor.papp', old_unit_of_measurement: 'kW', new_unit_of_measurement: 'W' });
+  assert.deepEqual(sent.find((m) => m.type.startsWith('recorder/update_statistics_metadata')), { type: 'recorder/update_statistics_metadata', statistic_id: 'sensor.papp', unit_class: 'power', unit_of_measurement: 'W' });
+  assert.ok(!sent.some((m) => m.type === 'recorder/change_statistics_unit'));
   assert.equal(p._rsFix, null);
 });
 
@@ -1035,7 +1036,7 @@ test('configuration, voice assistants: a missing engine, failed runs, a sentence
   const sent = [];
   p._hass.callWS = async (msg) => {
     sent.push(JSON.parse(JSON.stringify(msg)));
-    if (msg.type === 'assist_pipeline/pipeline/list') return { pipelines: [{ id: 'p1', name: 'Home', language: 'en', stt_engine: 'stt.whisper', conversation_engine: 'conversation.home_assistant', tts_engine: 'tts.piper' }], preferred_pipeline: 'p1' };
+    if (msg.type === 'assist_pipeline/pipeline/list') return { pipelines: [{ id: 'p1', name: 'Home', language: 'fr', stt_engine: 'stt.whisper', conversation_engine: 'conversation.home_assistant', tts_engine: 'tts.piper' }], preferred_pipeline: 'p1' };
     if (msg.type === 'assist_pipeline/pipeline_debug/list') return { pipeline_runs: [{ pipeline_run_id: 'r1' }, { pipeline_run_id: 'r2' }] };
     if (msg.type === 'assist_pipeline/pipeline_debug/get') return { events: msg.pipeline_run_id === 'r1' ? [{ type: 'error' }] : [{ type: 'run-end' }] };
     if (msg.type === 'conversation/agent/homeassistant/debug') return { results: [{ intent: { name: 'HassTurnOn' }, slots: { name: { value: 'kitchen', text: 'kitchen' } }, targets: { 'light.kitchen': { matched: true } } }] };
@@ -1050,7 +1051,7 @@ test('configuration, voice assistants: a missing engine, failed runs, a sentence
   assert.match(html, /Engine missing/);
   p._draft.ah_sentence = 'turn on the kitchen';
   await p._ahClick({ dataset: {} }, 'ah_try');
-  assert.deepEqual(sent.at(-1), { type: 'conversation/agent/homeassistant/debug', sentences: ['turn on the kitchen'], language: p._hass.language });
+  assert.deepEqual(sent.at(-1), { type: 'conversation/agent/homeassistant/debug', sentences: ['turn on the kitchen'], language: 'fr' });
   html = p._ahCard();
   assert.match(html, /HassTurnOn · name kitchen/);
   assert.match(html, /light\.kitchen/);
@@ -1172,4 +1173,21 @@ test('cleanup, inventory: usages first, evidence per item, a removal confirmed t
   p._in.iv.data = data;
   await p._ivClick({ dataset: { key: 'label:test' } }, 'iv_remove');
   assert.match(p._content(), /“Test” is in use now: nothing was removed/);
+});
+
+test('energy: a jump is over 1 kWh in any unit, the night hours are those of Home Assistant\'s time zone', () => {
+  const hour = 3600000;
+  const start = Date.UTC(2026, 11, 1);
+  const rows = Array.from({ length: 48 }, (_, i) => ({ start: start + i * hour, change: 0.1 }));
+  rows[30].change = 2.5;
+  // 2.5 kWh over 20 times the usual hour: a jump; 2.5 Wh is not one
+  assert.equal(shEqSeries(rows, start, start + 48 * hour, 'kWh').jumps.length, 1);
+  assert.equal(shEqSeries(rows, start, start + 48 * hour, 'Wh').jumps.length, 0);
+  const wh = rows.map((r) => ({ ...r, change: r.change * 1000 }));
+  assert.equal(shEqSeries(wh, start, start + 48 * hour, 'Wh').jumps.length, 1);
+  // 01:00 UTC is 02:00 in Paris and 20:00 the day before in New York: only Paris counts it as night
+  const night = [0, 1, 2].map((d) => ({ at: Date.UTC(2026, 11, 2 + d, 1), change: 0.2 }));
+  const now = Date.UTC(2026, 11, 6);
+  assert.equal(shEqStanding(night, 'kWh', now, 'Europe/Paris'), 200);
+  assert.equal(shEqStanding(night, 'kWh', now, 'America/New_York'), null);
 });

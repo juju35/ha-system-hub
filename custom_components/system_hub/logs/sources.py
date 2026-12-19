@@ -1,7 +1,9 @@
 """More sources for a debug session (Logs → Debug sessions, 5.0.0): an ESPHome device's own logs, an MQTT topic.
 
 - **ESPHome device**: its log lines, asked from the device through the connection Home Assistant already has with it,
-  at DEBUG, for the session only (its integration's options, and what Home Assistant shows, stay as they are).
+  at DEBUG, for the session only. The level is the connection's: at the end it is put back to what the ESPHome
+  integration asks for (its "subscribe to logs" option and its logger's level), or turned off. When the device
+  reconnects (a reboot), its logs are asked for again and the session says so.
 - **MQTT topic**: every message of a topic filter (`#` and `+` allowed), with its time, topic and payload (cut at
   MAX_PAYLOAD), at most MAX_MESSAGES kept.
 
@@ -16,10 +18,11 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections import deque
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Final
 
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from ..const import DOMAIN
@@ -31,6 +34,10 @@ MAX_PAYLOAD: Final = 500
 MAX_MESSAGES: Final = 2000
 RETAINED_SECONDS: Final = 2.0
 MAX_RETAINED: Final = 500
+# A preview of the retained messages is good for so long: clearing asks for a new one past it
+RETAINED_VALID: Final = timedelta(minutes=10)
+# How often an ESPHome session checks the device is still connected
+ESPHOME_CHECK: Final = timedelta(seconds=15)
 DATA_RETAINED: Final = f"{DOMAIN}_mqtt_retained"
 
 
@@ -40,6 +47,23 @@ def _stamp() -> str:
 
 def _text(value: Any) -> str:
     return value.decode("utf-8", "backslashreplace") if isinstance(value, bytes) else str(value)
+
+
+def _esphome_level(hass: HomeAssistant, entry: Any) -> Any:
+    """The log level the ESPHome integration asks of a device: its own when "subscribe to logs" is on, else none."""
+    from aioesphomeapi import LogLevel  # noqa: PLC0415 - only with ESPHome
+
+    if not (getattr(entry, "options", None) or {}).get("subscribe_logs"):
+        return LogLevel.LOG_LEVEL_NONE
+    levels = {
+        logging.NOTSET: LogLevel.LOG_LEVEL_VERY_VERBOSE,
+        logging.DEBUG: LogLevel.LOG_LEVEL_VERY_VERBOSE,
+        logging.INFO: LogLevel.LOG_LEVEL_CONFIG,
+        logging.WARNING: LogLevel.LOG_LEVEL_WARN,
+    }
+    return levels.get(
+        logging.getLogger("homeassistant.components.esphome").getEffectiveLevel(), LogLevel.LOG_LEVEL_ERROR
+    )
 
 
 class EsphomeSession(debug.Session):
@@ -53,28 +77,64 @@ class EsphomeSession(debug.Session):
         self.label = title
         self.secrets_domain = "esphome"
         self._cancel: Any = None
+        self._watch: Any = None
+        self._client: Any = None
+        self._hass: HomeAssistant | None = None
+        self._available = True
 
-    def _attach(self, hass: HomeAssistant) -> None:
+    def _on_log(self, msg: Any) -> None:
+        for line in _text(msg.message).splitlines():
+            self.lines.append(f"{_stamp()} {line}")
+
+    def _subscribe(self) -> None:
         from aioesphomeapi import LogLevel  # noqa: PLC0415 - only with ESPHome
 
+        self._cancel = self._client.subscribe_logs(self._on_log, log_level=LogLevel.LOG_LEVEL_DEBUG)
+
+    def _attach(self, hass: HomeAssistant) -> None:
         entry = hass.config_entries.async_get_entry(self.entry_id)
-        client = getattr(getattr(entry, "runtime_data", None), "client", None)
+        data = getattr(entry, "runtime_data", None)
+        client = getattr(data, "client", None)
         if client is None:
             raise debug.DebugError("not_connected")
+        self._hass, self._client = hass, client
+        self._subscribe()
 
-        def _on_log(msg: Any) -> None:
-            for line in _text(msg.message).splitlines():
-                self.lines.append(f"{_stamp()} {line}")
+        @callback
+        def _check(_now: datetime) -> None:
+            # A reconnection drops the subscription: asked for again once the device is back
+            available = bool(getattr(data, "available", True))
+            if available == self._available:
+                return
+            self._available = available
+            if not available:
+                self.lines.append(f"{_stamp()} --- device disconnected")
+                return
+            self.lines.append(f"{_stamp()} --- device reconnected: its logs are followed again")
+            try:
+                if self._cancel is not None:
+                    self._cancel()
+                self._subscribe()
+            except Exception:  # noqa: BLE001 - gone again: the next check tries once more
+                self._available = False
 
-        self._cancel = client.subscribe_logs(_on_log, log_level=LogLevel.LOG_LEVEL_DEBUG)
+        self._watch = async_track_time_interval(hass, _check, ESPHOME_CHECK)
 
     def _detach(self) -> None:
-        if self._cancel is not None:
-            try:
-                self._cancel()
-            except Exception:  # noqa: BLE001 - the device may be gone already
-                _LOGGER.debug("Could not stop the ESPHome logs of %s", self.label, exc_info=True)
-            self._cancel = None
+        if self._watch is not None:
+            self._watch()
+            self._watch = None
+        if self._cancel is None:
+            return
+        try:
+            self._cancel()
+            # The level is the connection's: put back what the ESPHome integration asks for, or none
+            entry = self._hass.config_entries.async_get_entry(self.entry_id) if self._hass else None
+            restore = self._client.subscribe_logs(lambda _msg: None, log_level=_esphome_level(self._hass, entry))
+            restore()
+        except Exception:  # noqa: BLE001 - the device may be gone already
+            _LOGGER.debug("Could not stop the ESPHome logs of %s", self.label, exc_info=True)
+        self._cancel = None
 
 
 class MqttSession(debug.Session):
@@ -189,7 +249,7 @@ async def async_retained(hass: HomeAssistant, topic: str) -> dict[str, Any]:
     finally:
         unsub()
     topics = sorted(found.values(), key=lambda m: m["topic"])
-    hass.data[DATA_RETAINED] = {"filter": topic, "topics": {m["topic"] for m in topics}, "at": datetime.now()}
+    hass.data[DATA_RETAINED] = {"filter": topic, "topics": {m["topic"] for m in topics}, "at": dt_util.utcnow()}
     return {"filter": topic, "messages": topics, "truncated": len(found) >= MAX_RETAINED}
 
 
@@ -198,7 +258,7 @@ async def async_clear_retained(hass: HomeAssistant, topic: str, topics: list[str
     if not _mqtt_ready(hass):
         raise debug.DebugError("not_found")
     last = hass.data.get(DATA_RETAINED)
-    if not last or last["filter"] != topic:
+    if not last or last["filter"] != topic or dt_util.utcnow() - last["at"] > RETAINED_VALID:
         raise debug.DebugError("preview_first")
     from homeassistant.components import mqtt  # noqa: PLC0415
 
