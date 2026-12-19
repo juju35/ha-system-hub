@@ -4356,7 +4356,12 @@
         "ym_pill_edited": "{n} linjer redigeret",
         "st_suggestion": "Forslag",
         "st_sug_title": "Udelad {name} fra recorderen?",
-        "st_sug_share": "{n} % af tilstandene skrevet de seneste 24 timer."
+        "st_sug_share": "{n} % af tilstandene skrevet de seneste 24 timer.",
+        "ct_plugins": "Supervisor-plugins · {n}",
+        "ct_n_updates": "Opdateringer: {n}",
+        "ms_title": "Modulindstillinger",
+        "ms_edit": "Rediger",
+        "ms_n_items": "{n} elementer"
       }
     },
     "battery_type": {

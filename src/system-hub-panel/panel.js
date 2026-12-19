@@ -1759,9 +1759,33 @@ export class SystemHubPanel extends HTMLElement {
     var order = { core: 0, supervisor: 1, plugin: 2, addon: 3 };
     // Core, the Supervisor and the add-ons have their own icon; the others (the plugins), Docker's
     var icons = { core: 'mdi:home-assistant', supervisor: 'mdi:shield-home-outline', addon: 'mdi:puzzle-outline' };
+    // As the mockup: the Supervisor's plugins that are not down in one row, a chip each (its version and memory, its
+    // image and use in the title); one down leaves the group for its own row at the top
+    var plugins = list.filter((c) => c.kind === 'plugin' && !c.down);
+    var grouped = plugins.length > 1 ? new Set(plugins) : new Set();
+    var groupRow = () => {
+      var upd = plugins.filter((c) => c.update_available);
+      var on = plugins.filter((c) => c.state === 'started' || c.state === 'startup').length;
+      var chips = [...plugins]
+        .sort((a, b) => (a.name || a.container).localeCompare(b.name || b.container))
+        .map((c) => {
+          var title = [c.container, c.image, c.memory_usage != null ? `RAM ${shBytes(c.memory_usage)}` : ''].filter(Boolean).join(' · ');
+          var up = c.update_available ? ` <span class="upd">↑ ${shEsc(c.version_latest || '')}</span>` : '';
+          return `<div class="ctchip${c.update_available ? ' warn' : ''}" title="${shEsc(title)}"><div class="n">${shEsc(c.name || c.container)}${up}</div><div class="s mono">${shEsc([c.version, c.memory_usage != null ? shBytes(c.memory_usage) : ''].filter(Boolean).join(' · '))}</div></div>`;
+        })
+        .join('');
+      var pills = `${upd.length ? `<span class="pill warn">${shEsc(this._t('ct_n_updates', { n: upd.length }))}</span>` : ''}<span class="pill ${on === plugins.length ? 'good' : ''}">${on} / ${plugins.length} ${shEsc(this._t('running').toLowerCase())}</span>`;
+      return `<div class="item ctgroup${upd.length ? ' warn' : ''}"><ha-icon icon="mdi:docker"></ha-icon><div class="who grow"><div class="n">${shEsc(this._t('ct_plugins', { n: plugins.length }))}</div></div>${pills}<div class="ctchips">${chips}</div></div>`;
+    };
+    var groupShown = false;
     var rows = [...list]
       .sort((a, b) => (b.down ? 1 : 0) - (a.down ? 1 : 0) || order[a.kind] - order[b.kind] || (a.container || a.name).localeCompare(b.container || b.name))
       .map((c) => {
+        if (grouped.has(c)) {
+          if (groupShown) return '';
+          groupShown = true;
+          return groupRow();
+        }
         var on = c.state === 'started' || c.state === 'startup';
         var tone = c.down ? 'bad' : on ? 'good' : '';
         var cpu = shNum(c.cpu_percent);
@@ -1788,7 +1812,7 @@ export class SystemHubPanel extends HTMLElement {
       ${this._split(
         `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:docker"></ha-icon><span class="lname">${shEsc(this._t('containers'))}</span><span class="muted">${running}/${list.length}</span></div>
       ${rows || `<div class="empty"><ha-icon icon="mdi:docker"></ha-icon>${shEsc(this._t('no_containers'))}</div>`}</ha-card>`,
-        this._processList(),
+        `${this._processList()}${this._msCard('containers')}`,
       )}`;
   }
 
@@ -1840,7 +1864,7 @@ export class SystemHubPanel extends HTMLElement {
       ${rows || `<div class="empty good"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${shEsc(this._t('all_available'))}</div>`}</ha-card>
       ${this._powerCycles(data)}`,
         `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:history"></ha-icon><span class="lname">${shEsc(this._t('history'))}</span></div>
-      ${history || `<div class="empty">${shEsc(this._t('no_history'))}</div>`}</ha-card>`,
+      ${history || `<div class="empty">${shEsc(this._t('no_history'))}</div>`}</ha-card>${this._msCard('watchdog')}`,
       )}`;
   }
 
@@ -2060,7 +2084,7 @@ export class SystemHubPanel extends HTMLElement {
       .join('');
     // As the mockup: the log by integration, the debug sessions in the column beside it
     var main = cards || `<ha-card class="list"><div class="empty good"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${shEsc(this._t('lg_none'))}</div></ha-card>`;
-    return `<div class="tiles">${tiles.join('')}</div>${actions}${this._split(main, this._dbgCard())}`;
+    return `<div class="tiles">${tiles.join('')}</div>${actions}${this._split(main, `${this._dbgCard()}${this._msCard('logs')}`)}`;
   }
 
   // A message left out: saved in the module's settings at once, gone from the list
@@ -2986,7 +3010,7 @@ export class SystemHubPanel extends HTMLElement {
     var side = `${agents ? `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:server-network"></ha-icon><span class="lname">${shEsc(this._t('bk_locations'))}</span></div>${agents}</ha-card>` : ''}
       <ha-card class="block"><h2>${shEsc(this._t('bk_days'))}</h2><div class="bkdays" role="img" aria-label="${shEsc(this._t('bk_days'))}">${days}</div></ha-card>`;
     var main = `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:archive-outline"></ha-icon><span class="lname">${shEsc(this._t('bk_list'))}</span><span class="muted">${bk.backups.length}</span></div>${list || `<div class="item"><div class="who"><div class="s">${shEsc(this._t('bk_none'))}</div></div></div>`}</ha-card>`;
-    return `<div class="tiles">${tiles.join('')}</div>${actions}${sourceInfo}${this._split(main, side)}`;
+    return `<div class="tiles">${tiles.join('')}</div>${actions}${sourceInfo}${this._split(main, `${side}${this._msCard('backups')}`)}`;
   }
 
   // The recorder's database (system_hub/database): read every 5 minutes at most; the server counts the states once an
@@ -3143,7 +3167,7 @@ export class SystemHubPanel extends HTMLElement {
       ${this._dbAdvice()}
       ${this._dbTables(data)}`;
     return `<div class="tiles">${tiles.join('')}</div>${actions}
-      ${this._split(main, `${this._osCard()}${this._stSection()}`.trim())}`;
+      ${this._split(main, `${this._osCard()}${this._stSection()}${this._msCard('database')}`.trim())}`;
   }
 
   // The tables: their rows and their size, the biggest first, each bar its share of the size (of the rows when the
@@ -4005,6 +4029,7 @@ export class SystemHubPanel extends HTMLElement {
     if (action === 'page_reload') return location.reload();
     if (action === 'go_settings') return this._goTab('settings');
     if (action === 'go_yaml') return this._goTab('yaml');
+    if (action === 'ms_edit') return this._cfgClick({ dataset: { action: `open_settings:${button.dataset.module}` } });
     if (action === 'st_sug_hide') {
       try {
         localStorage.setItem('system_hub.status.suggestion', button.dataset.key);

@@ -4356,7 +4356,12 @@
         "ym_pill_edited": "Rediģētas rindas: {n}",
         "st_suggestion": "Ieteikums",
         "st_sug_title": "Izslēgt {name} no recorder?",
-        "st_sug_share": "{n} % no pēdējās 24 stundās ierakstītajiem stāvokļiem."
+        "st_sug_share": "{n} % no pēdējās 24 stundās ierakstītajiem stāvokļiem.",
+        "ct_plugins": "Supervisor spraudņi · {n}",
+        "ct_n_updates": "Atjauninājumi: {n}",
+        "ms_title": "Moduļa iestatījumi",
+        "ms_edit": "Rediģēt",
+        "ms_n_items": "Vienumi: {n}"
       }
     },
     "battery_type": {

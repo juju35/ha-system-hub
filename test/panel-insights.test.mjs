@@ -809,3 +809,32 @@ test('the YAML tab: the document read, checked before it is applied, what is wro
   p._ymClick('ym_revert');
   assert.equal(p._draft.yaml_text, 'logs:\n  threshold: 10\n');
 });
+
+test('containers: the Supervisor plugins in one row of chips, one down on its own row; a module settings card', async () => {
+  const plugin = (name, extra = {}) => ({ name, slug: name.toLowerCase(), container: `hassio_${name.toLowerCase()}`, kind: 'plugin', state: 'started', version: '2026.10.0', version_latest: '2026.10.0', memory_usage: 4194304, ...extra });
+  const state = {
+    modules: ['containers'],
+    containers: { containers: [{ name: 'Core', container: 'homeassistant', kind: 'core', state: 'started' }, plugin('Audio'), plugin('DNS', { update_available: true, version_latest: '2026.11.0' }), plugin('CLI', { state: 'stopped', down: true })] },
+  };
+  const calls = [];
+  const p = panel(state, 'containers', calls);
+  p._render = () => {};
+  p._answers = { 'system_hub/options_yaml': { yaml: '', options: { containers: { scan_interval: 60, internal_thing: 1 } } } };
+  p._content();
+  await tick();
+  const html = p._content();
+  const group = html.match(/<div class="item ctgroup warn">[\s\S]*?<\/div><\/div><\/div>/)[0];
+  assert.match(group, /Supervisor plugins · 2/);
+  assert.match(group, /Updates: 1/);
+  assert.match(group, /<div class="ctchip warn" title="hassio_dns · RAM 4\.00 MiB"><div class="n">DNS <span class="upd">↑ 2026\.11\.0<\/span>/);
+  assert.match(group, /<div class="ctchip" title="hassio_audio[^"]*"><div class="n">Audio<\/div><div class="s mono">2026\.10\.0 · 4\.00 MiB/);
+  // The one down: its own row, not in the group
+  assert.doesNotMatch(group, /CLI/);
+  assert.match(html, /<div class="item bad">[\s\S]*?CLI/);
+  // The module's settings its form names, read only, with Edit and YAML
+  const card = html.match(/<ha-card class="list mscard">[\s\S]*?<\/ha-card>/)[0];
+  assert.match(card, /<b>60<\/b>/);
+  assert.doesNotMatch(card, /internal_thing/);
+  assert.match(card, /data-action="ms_edit"[^>]*data-module="containers"/);
+  assert.match(card, /data-action="go_yaml"/);
+});

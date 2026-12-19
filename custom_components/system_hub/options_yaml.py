@@ -173,12 +173,14 @@ def changes(old: dict[str, Any], new: dict[str, Any]) -> list[dict[str, Any]]:
 @websocket_api.websocket_command({vol.Required("type"): "system_hub/options_yaml"})
 @websocket_api.async_response
 async def ws_options_yaml(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """All of System Hub's options as YAML, its secrets hidden."""
+    """All of System Hub's options as YAML, and as data for the tabs' settings cards; their secrets hidden."""
     entry = _entry(hass)
     if entry is None:
         connection.send_error(msg["id"], "not_found", "System Hub is not set up")
         return
-    connection.send_result(msg["id"], {"yaml": dump(entry.options), "hidden": HIDDEN})
+    connection.send_result(
+        msg["id"], {"yaml": dump(entry.options), "options": mask(dict(entry.options)), "hidden": HIDDEN}
+    )
 
 
 @websocket_api.require_admin

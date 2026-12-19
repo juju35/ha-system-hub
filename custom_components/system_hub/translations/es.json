@@ -4356,7 +4356,12 @@
         "ym_pill_edited": "{n} líneas editadas",
         "st_suggestion": "Sugerencia",
         "st_sug_title": "¿Excluir {name} del recorder?",
-        "st_sug_share": "{n} % de los estados escritos en las últimas 24 horas."
+        "st_sug_share": "{n} % de los estados escritos en las últimas 24 horas.",
+        "ct_plugins": "Complementos del Supervisor · {n}",
+        "ct_n_updates": "Actualizaciones: {n}",
+        "ms_title": "Ajustes del módulo",
+        "ms_edit": "Editar",
+        "ms_n_items": "{n} elementos"
       }
     },
     "battery_type": {

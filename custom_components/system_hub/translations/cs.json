@@ -4356,7 +4356,12 @@
         "ym_pill_edited": "Upravené řádky: {n}",
         "st_suggestion": "Návrh",
         "st_sug_title": "Vyloučit {name} z recorderu?",
-        "st_sug_share": "{n} % stavů zapsaných za posledních 24 hodin."
+        "st_sug_share": "{n} % stavů zapsaných za posledních 24 hodin.",
+        "ct_plugins": "Doplňky Supervisoru · {n}",
+        "ct_n_updates": "Aktualizace: {n}",
+        "ms_title": "Nastavení modulu",
+        "ms_edit": "Upravit",
+        "ms_n_items": "Položky: {n}"
       }
     },
     "battery_type": {

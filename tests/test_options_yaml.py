@@ -72,8 +72,10 @@ async def test_websocket(hass: HomeAssistant, hass_ws_client):
     options_yaml.async_register(hass)
     client = await hass_ws_client(hass)
     await client.send_json({"id": 1, "type": "system_hub/options_yaml"})
-    text = (await client.receive_json())["result"]["yaml"]
+    result = (await client.receive_json())["result"]
+    text = result["yaml"]
     assert "threshold: 10" in text
+    assert result["options"]["logs"] == {"threshold": 10}
     changed = text.replace("threshold: 10", "threshold: 12")
     # Checked first: nothing saved
     await client.send_json({"id": 2, "type": "system_hub/options_yaml_apply", "yaml": changed})

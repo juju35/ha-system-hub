@@ -4356,7 +4356,12 @@
         "ym_pill_edited": "{n} lignes modifiées",
         "st_suggestion": "Suggestion",
         "st_sug_title": "Sortir {name} du recorder ?",
-        "st_sug_share": "{n} % des états écrits ces dernières 24 h."
+        "st_sug_share": "{n} % des états écrits ces dernières 24 h.",
+        "ct_plugins": "Extensions du Supervisor · {n}",
+        "ct_n_updates": "Mises à jour : {n}",
+        "ms_title": "Réglages du module",
+        "ms_edit": "Modifier",
+        "ms_n_items": "{n} éléments"
       }
     },
     "battery_type": {

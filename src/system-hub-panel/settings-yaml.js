@@ -2,7 +2,7 @@
 // without saving (what is wrong, path by path, or what it changes); Apply saves it and System Hub reloads, as with the
 // other settings. Export downloads it as system_hub.yaml, Import puts a file in the editor to check before applying.
 // system_hub/options_yaml reads it, system_hub/options_yaml_apply checks it (dry_run) or applies it.
-import { shErr, shEsc } from "./core.js";
+import { SH_DOMAIN, shErr, shEsc } from "./core.js";
 import { SystemHubPanel } from "./panel.js";
 
 var SH_YAML_ERRORS = ['syntax', 'not_a_map', 'unknown_key', 'bad_type', 'bad_key', 'bad_value', 'unknown_value', 'git_sync_needs_repository', 'too_large'];
@@ -141,6 +141,33 @@ export var SH_YAML_METHODS = {
     var side = `${this._scList('mdi:clipboard-check-outline', this._t('ym_before'), check ? String(check.valid ? check.changes.length : check.errors.length) : '', before)}
       ${this._scList('mdi:file-outline', this._t('ym_file'), '', `<div class="actions">${this._button('ym_export', 'mdi:download', this._t('ym_export'), { quiet: true })}${this._button('ym_import', 'mdi:upload', this._t('ym_import'), { quiet: true })}</div>`, shEsc(this._t('ym_file_note')))}`;
     return `${tiles}${actions}${this._split(editor, side)}`;
+  },
+
+  // A module's settings in the column beside its tab (4.36.0), as the mockup: what is set now, read only, each under
+  // the name its settings form gives it; Edit opens that form, YAML the YAML tab. Read from system_hub/options_yaml
+  // (secrets hidden), again every minute
+  _msCard(module) {
+    this._inLoad('ms_opts', { type: 'system_hub/options_yaml' }, 60000, false, null);
+    var opts = this._in?.ms_opts?.data?.options;
+    if (!opts) return '';
+    var mine = opts[module] && typeof opts[module] === 'object' && !Array.isArray(opts[module]) ? opts[module] : {};
+    var label = (k) => this._l(`component.${SH_DOMAIN}.options.step.${module}.data.${k}`);
+    var value = (v) => {
+      if (v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length)) return '—';
+      if (typeof v === 'boolean') return v ? '✓' : '✗';
+      if (Array.isArray(v)) return v.length > 2 ? this._t('ms_n_items', { n: v.length }) : v.map((x) => (typeof x === 'object' ? '…' : String(x))).join(', ');
+      if (typeof v === 'object') return this._t('ms_n_items', { n: Object.keys(v).length });
+      return String(v);
+    };
+    // The settings its form names, in their saved order; the others (kept by the module itself) are left out
+    var rows = Object.keys(mine)
+      .filter((k) => label(k))
+      .slice(0, 6)
+      .map((k) => `<div class="msrow"><span class="muted">${shEsc(label(k))}</span><b>${shEsc(value(mine[k]))}</b></div>`)
+      .join('');
+    if (!rows) return '';
+    return `<ha-card class="list mscard"><div class="lhead"><span class="lname">${shEsc(this._t('ms_title'))}</span></div>${rows}
+      <div class="actions">${this._button('ms_edit', 'mdi:cog-outline', this._t('ms_edit'), { primary: true, data: { module } })}${this._button('go_yaml', 'mdi:code-braces', 'YAML', { quiet: true })}</div></ha-card>`;
   },
 
   _ymClick(action) {
