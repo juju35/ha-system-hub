@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.42.0 - 2026-12-19
+
+### Features
+- **Database → Statistics**: the space each statistic of the recorder takes, the heaviest first, with what Home Assistant's check says (unit changed) and the ones the Energy settings name (protected). A statistic whose unit changed is corrected step by step: range, preview of the rows rewritten, export as a CSV (required), then apply — converted when the units convert, else renamed.
+
 ## 4.41.0 - 2026-12-19
 
 ### Features

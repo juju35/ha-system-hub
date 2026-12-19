@@ -193,6 +193,11 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 3. In **Orphaned statistics**, tick the statistics of entities you removed (or that are no longer measured) and **Remove their statistics** — the ones the Energy dashboard uses are flagged.
 4. Click **Purge and repack** to reclaim the space now.
 
+## Fix a statistic whose unit changed
+
+1. Open **System → Database → Statistics**: the heaviest statistics first; one marked *unit changed* has **Preview**.
+2. Follow the four steps: the range, what will be rewritten, **Download the CSV** (required), then **Apply**.
+
 ## Check the Energy dashboard
 
 1. Open **System → Database → Energy**: each source of the Energy dashboard, the problems first — a setting Home Assistant flags, a jump, a gap, a meter reset.

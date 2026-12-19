@@ -927,3 +927,61 @@ test('database, energy: each source checked, jumps, gaps and resets found, stand
   assert.match(html, /the current one since[\s\S]*?2025[\s\S]*?this one since[\s\S]*?2026/);
   assert.doesNotMatch(html, /<option value="sensor.gas"/);
 });
+
+test('database, statistics: the heaviest first, a unit changed corrected step by step, export required before applying', async () => {
+  const calls = [];
+  const p = panel({ modules: ['database'], tabs: ['database'] }, 'database', calls);
+  p._render = () => {};
+  const stat = (id, size, extra = {}) => ({ statistic_id: id, unit: 'W', rows: 100, short_rows: 2000, first: 1700000000, last: 1760000000, size, energy: false, reason: null, ...extra });
+  p._rs = {
+    data: {
+      statistics: [stat('sensor.papp', 300000, { unit: 'VA' }), stat('sensor.index', 200000, { energy: true }), stat('sensor.old', 100000, { reason: 'gone' })],
+      count: 3,
+      rows: 6300,
+      size: 600000,
+      orphaned: 1,
+      issues: { 'sensor.papp': [{ type: 'units_changed', data: { statistic_id: 'sensor.papp', state_unit: 'W', metadata_unit: 'kW', supported_unit: 'kW' } }] },
+    },
+  };
+  p._dbView = 'stats';
+  const html = p._content();
+  assert.match(html, /data-view="stats"[^>]*aria-pressed="true"/);
+  assert.match(html, /<b>1<\/b><\/div><div class="s">units changed/);
+  assert.match(html, /sensor\.papp[\s\S]*?unit changed kW → W[\s\S]*?data-action="rs_open" data-id="sensor.papp"/);
+  assert.match(html, /sensor\.index[\s\S]*?>Energy</);
+  assert.match(html, /sensor\.old[\s\S]*?Entity gone/);
+  p._rsClick({ dataset: { id: 'sensor.papp' } }, 'rs_open');
+  assert.match(p._content(), /its whole history/);
+  // Apply stays off until the export
+  assert.match(p._content(), /data-step="apply"[^>]*disabled/);
+  p._rsClick({ dataset: {} }, 'rs_next');
+  assert.match(p._content(), /the values of 100 hourly and 2[,.]?000 5-minute rows converted/);
+  p._rsClick({ dataset: {} }, 'rs_next');
+  p._rsClick({ dataset: {} }, 'rs_next');
+  assert.equal(p._rsFix.step, 'export');
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'recorder/statistics_during_period') return { 'sensor.papp': [{ start: 0, mean: 1 }] };
+    if (msg.type === 'system_hub/statistics_all') return p._rs?.data || {};
+    if (msg.type === 'recorder/validate_statistics') return { 'sensor.papp': [{ type: 'units_changed', data: { state_unit: 'W', metadata_unit: 'kW', supported_unit: 'kW' } }] };
+    return null;
+  };
+  context.document.createElement = () => ({ click() {} });
+  context.URL = { createObjectURL: () => 'blob:', revokeObjectURL() {} };
+  context.Blob = class {};
+  await p._rsClick({ dataset: {} }, 'rs_csv');
+  assert.equal(p._rsFix.exported, true);
+  p._rsClick({ dataset: {} }, 'rs_next');
+  assert.match(p._content(), /convert its history from kW to W/);
+  const all = p._rs.data;
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'system_hub/statistics_all') return all;
+    if (msg.type === 'recorder/validate_statistics') return all.issues;
+    return null;
+  };
+  await p._rsClick({ dataset: {} }, 'rs_apply');
+  assert.deepEqual(sent.find((m) => m.type === 'recorder/change_statistics_unit'), { type: 'recorder/change_statistics_unit', statistic_id: 'sensor.papp', old_unit_of_measurement: 'kW', new_unit_of_measurement: 'W' });
+  assert.equal(p._rsFix, null);
+});

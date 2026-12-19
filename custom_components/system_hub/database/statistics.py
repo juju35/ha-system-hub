@@ -147,6 +147,43 @@ async def async_orphaned_statistics(hass: HomeAssistant) -> dict[str, Any]:
     }
 
 
+async def async_all_statistics(hass: HomeAssistant, limit: int = 200) -> dict[str, Any]:
+    """Every recorder statistic with its rows and its space, the heaviest first (Database → Statistics, 4.42.0): those
+    the Energy settings name are protected, those orphaned say why."""
+    if RECORDER_DOMAIN not in hass.config.components:
+        return {"statistics": [], "count": 0, "rows": 0, "size": None, "energy": []}
+    from homeassistant.components.recorder import get_instance  # noqa: PLC0415
+
+    instance = get_instance(hass)
+    if getattr(instance, "migration_in_progress", False) is True:
+        return {"statistics": [], "count": 0, "rows": 0, "size": None, "energy": []}
+    stats = await instance.async_add_executor_job(_read, instance)
+    tables = await instance.async_add_executor_job(_tables, instance)
+    per = _bytes_per_row(tables["tables"])
+    energy = await _energy_ids(hass)
+    registry = er.async_get(hass)
+    found = []
+    for stat in stats:
+        size = round(stat["rows"] * per.get(LONG, 0) + stat["short_rows"] * per.get(SHORT, 0)) if per else None
+        found.append(
+            {
+                **stat,
+                "size": size,
+                "energy": energy is None or stat["statistic_id"] in energy,
+                "reason": _reason(hass, registry, stat["statistic_id"]),
+            }
+        )
+    found.sort(key=lambda s: -(s["size"] if s["size"] is not None else s["rows"] + s["short_rows"]))
+    sized = [s["size"] for s in found if s["size"] is not None]
+    return {
+        "statistics": found[:limit],
+        "count": len(found),
+        "rows": sum(s["rows"] + s["short_rows"] for s in found),
+        "size": sum(sized) if sized else None,
+        "orphaned": sum(s["reason"] is not None for s in found),
+    }
+
+
 async def async_clear_statistics(hass: HomeAssistant, statistic_ids: list[str]) -> list[str]:
     """Remove the statistics asked for that are still orphaned (checked again first); returns those removed."""
     from homeassistant.components.recorder import get_instance  # noqa: PLC0415

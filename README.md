@@ -401,6 +401,10 @@ The **Database** tab reads the recorder's database (SQLite, MariaDB / MySQL or P
 
 With MySQL 8, sizes can lag up to a day (`information_schema_stats_expiry`); MariaDB reads them live.
 
+#### Statistics
+
+The **Statistics** view of the Database tab lists the recorder's statistics by the space they take (their share of the statistics tables, when the database tells their size; else by rows), the heaviest 50 first, with their hourly and 5-minute rows, their unit, and what Home Assistant's own check says: **unit changed**, **Energy** (named by the Energy settings: never changed here), orphaned (entity gone, no longer measured). A statistic whose unit changed opens a **correction assistant** in four steps: **Range** (its whole history: Home Assistant changes it at once), **Preview** (the rows rewritten and how: converted when the units convert, else only renamed), **Export** (its hourly values as a CSV — required) and **Apply**, through the recorder's own commands, the statistic read again first.
+
 #### Energy
 
 The **Energy** view of the Database tab checks what the Energy dashboard reads, through Home Assistant's own checks and the recorder's hourly statistics of the last 30 days (nothing is stored):

@@ -295,3 +295,9 @@ async def test_orphaned_statistics(recorder_mock, hass: HomeAssistant, hass_ws_c
     await client.send_json({"id": 3, "type": "system_hub/statistics"})
     left = {s["statistic_id"] for s in (await client.receive_json())["result"]["statistics"]}
     assert left == {"sensor.no_class"}
+    # Every statistic, the heaviest first, orphaned ones saying why (Database → Statistics)
+    await client.send_json({"id": 4, "type": "system_hub/statistics_all"})
+    every = (await client.receive_json())["result"]
+    assert [s["statistic_id"] for s in every["statistics"]] == ["sensor.no_class", "sensor.kept"]
+    assert (every["count"], every["rows"], every["orphaned"]) == (2, 3, 1)
+    assert every["statistics"][1]["reason"] is None

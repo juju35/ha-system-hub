@@ -3094,14 +3094,16 @@ export class SystemHubPanel extends HTMLElement {
 
   // Database: its size, its retention, the states of the day; the devices that wrote the most, each unfolding to its
   // entities that wrote the most, to purge their history or to leave them out of the recorder; Purge and repack
-  // The Database tab's views: the recorder's database, then the quality of the Energy dashboard (4.41.0)
+  // The Database tab's views: the recorder's database, its statistics (4.42.0), the quality of the Energy dashboard
+  // (4.41.0)
   _dbViews(view) {
     var tab = (v, label) => `<button class="btab${v === view ? ' on' : ''}" data-action="db_view" data-view="${v}" aria-pressed="${v === view}">${shEsc(label)}</button>`;
-    return `<div class="btabs nviews" role="group">${tab('base', this._t('db_view_base'))}${tab('energy', this._t('eq_view'))}</div>`;
+    return `<div class="btabs nviews" role="group">${tab('base', this._t('db_view_base'))}${tab('stats', this._t('rs_view'))}${tab('energy', this._t('eq_view'))}</div>`;
   }
 
   _database() {
     if (this._dbView === 'energy') return this._eqView();
+    if (this._dbView === 'stats') return this._rsView();
     var data = this._db?.data;
     if (!data) {
       if (this._db?.error) {
@@ -4018,6 +4020,7 @@ export class SystemHubPanel extends HTMLElement {
     if (!button || button.disabled) return;
     var action = button.dataset.action;
     if (action.startsWith('eq_') && this._eqClick(button, action) !== false) return;
+    if (action.startsWith('rs_') && this._rsClick(button, action) !== false) return;
     if (/^(mt|rf|ai|fw|rp|su|os|hh|ch|au)_/.test(action) && this._inClick(button, action) !== false) return;
     if (action.startsWith('hs_') && this._hsClick(button, action) !== false) return;
     if ((action.startsWith('cfg_') || action.startsWith('open_settings') || action === 'set_view') && this._cfgClick(button)) return;

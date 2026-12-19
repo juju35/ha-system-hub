@@ -59,7 +59,7 @@ from .const import (
 from .containers.flow import stoppable_processes
 from .database import database_advice, database_state
 from .database import settings as database_settings
-from .database.statistics import async_clear_statistics, async_orphaned_statistics
+from .database.statistics import async_all_statistics, async_clear_statistics, async_orphaned_statistics
 from .entity import unique_id as entity_unique_id
 from .logs import CONF_IGNORED_MESSAGES
 from .logs import settings as logs_settings
@@ -176,6 +176,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_host)
         websocket_api.async_register_command(hass, ws_host_fix)
         websocket_api.async_register_command(hass, ws_statistics_clear)
+        websocket_api.async_register_command(hass, ws_statistics_all)
         websocket_api.async_register_command(hass, ws_purge)
         websocket_api.async_register_command(hass, ws_purge_browse)
         websocket_api.async_register_command(hass, ws_purge_set_folders)
@@ -1083,6 +1084,21 @@ async def ws_statistics(hass: HomeAssistant, connection: websocket_api.ActiveCon
         return
     try:
         connection.send_result(msg["id"], await async_orphaned_statistics(hass))
+    except Exception as err:  # noqa: BLE001 - shown in the tab
+        connection.send_error(msg["id"], "failed", str(err))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/statistics_all"})
+@websocket_api.async_response
+async def ws_statistics_all(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Every recorder statistic with its rows and its space, the heaviest first (Database → Statistics)."""
+    if _database_entry(hass, connection, msg) is None:
+        return
+    try:
+        connection.send_result(msg["id"], await async_all_statistics(hass))
     except Exception as err:  # noqa: BLE001 - shown in the tab
         connection.send_error(msg["id"], "failed", str(err))
 
