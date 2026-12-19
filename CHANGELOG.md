@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.30.0 - 2026-12-19
+
+### Features
+- **Panel redesign, Security**: two columns, as the mockups. **Logins**: the refused logins and the certificates, the exposure beside them. **Accounts**: the accounts and their sessions, the long-lived tokens beside them. **Add-ons & config**: two tiles first (add-ons not protected, credentials in clear), then the add-ons, the configuration beside them. In the column, a row's text wraps instead of being cut.
+
 ## 4.29.0 - 2026-12-19
 
 ### Features

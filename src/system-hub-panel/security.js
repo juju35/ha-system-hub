@@ -145,6 +145,8 @@ export var SH_SECURITY_METHODS = {
         ex.external_url ? ex.external_url.replace(/^https?:\/\//, '') : this._t('sc_no_external'),
         ex.external_url ? (ex.https ? 'good' : 'warn') : '',
       ),
+      addons: d.addons ? this._tile('mdi:puzzle-outline', shEsc(this._t('sc_n_unprotected', { n: sum.unprotected.length })), this._t('sc_addons'), sum.unprotected.length ? 'bad' : 'good') : '',
+      clear: this._tile('mdi:file-lock-outline', shEsc(this._t('sc_n_in_clear', { n: sum.clear.length })), this._t('sc_config'), sum.clear.length ? 'warn' : 'good'),
       outbound: d.outbound
         ? this._tile(
             'mdi:lan-connect',
@@ -286,13 +288,13 @@ export var SH_SECURITY_METHODS = {
       var shown = keys.map((k) => tile[k]).filter(Boolean);
       return shown.length ? `<div class="tiles">${shown.join('')}</div>` : '';
     };
-    var two = (a, b) => `<div class="sctwo">${a}${b}</div>`;
     var accountsCard = this._scList('mdi:account-group-outline', this._t('sc_accounts'), String((d.users || []).length), users);
     var tokensCard = (d.tokens || []).length ? this._scList('mdi:key-chain-variant', this._t('sc_tokens'), String(d.tokens.length), tokens, shEsc(this._t('sc_tokens_note'))) : '';
-    if (sub === 'security_accounts') return `${tilesOf('mfa', 'tokens')}${actions}${two(accountsCard, tokensCard)}${this._scSessions(d, pill)}`;
-    if (sub === 'security_system') return `${actions}${two(addonsCard, configCard)}`;
+    // As the mockups: the main list, what goes with it in the column beside it
+    if (sub === 'security_accounts') return `${tilesOf('mfa', 'tokens')}${actions}${this._split(`${accountsCard}${this._scSessions(d, pill)}`, tokensCard)}`;
+    if (sub === 'security_system') return `${tilesOf('addons', 'clear')}${actions}${addonsCard ? this._split(addonsCard, configCard) : configCard}`;
     if (sub === 'security_outbound') return `${tilesOf('outbound')}${actions}${this._scOutbound(d.outbound, pill)}`;
-    return `${tilesOf('refused', 'exposure')}${actions}${two(refusedCard, this._scList('mdi:web', this._t('sc_exposure'), '', exposure))}${this._ceCard(d)}`;
+    return `${tilesOf('refused', 'exposure')}${actions}${this._split(`${refusedCard}${this._ceCard(d)}`, this._scList('mdi:web', this._t('sc_exposure'), '', exposure))}`;
   },
 
   // The sessions of each account (apps and browsers signed in): what signed in, from where, when; each signed out

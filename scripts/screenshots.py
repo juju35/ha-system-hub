@@ -648,8 +648,8 @@ def mock_security():
             "hosts": 9,
             "integrations": [
                 {
-                    "domain": "iptv",
-                    "name": "IPTV",
+                    "domain": "tapo_cameras",
+                    "name": "Tapo Cameras",
                     "custom": True,
                     "new": 1,
                     "count": 2862,
@@ -676,7 +676,7 @@ def mock_security():
                             "ignored": False,
                         },
                         {
-                            "host": "image.tmdb.org",
+                            "host": "cloud.example.com",
                             "ports": [443],
                             "count": 540,
                             "first": now - 1728000,
