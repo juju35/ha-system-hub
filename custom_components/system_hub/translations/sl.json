@@ -2671,6 +2671,10 @@
     "user_issue": {
       "title": "{title}",
       "description": "{description}"
+    },
+    "file_invalid": {
+      "title": "System Hub: {file} ni veljaven",
+      "description": "{file} v mapi konfiguracije ni mogoče uveljaviti: trenutna konfiguracija ostane enaka, plošča pa v datoteko ne piše, dokler ni popravljena:\n\n`{error}`"
     }
   },
   "selector": {
@@ -4361,7 +4365,14 @@
         "ct_n_updates": "Posodobitve: {n}",
         "ms_title": "Nastavitve modula",
         "ms_edit": "Uredi",
-        "ms_n_items": "Elementov: {n}"
+        "ms_n_items": "Elementov: {n}",
+        "ym_source_file": "V mapi konfiguracije",
+        "ym_source_invalid": "Ni uporabljeno, trenutne možnosti ostanejo: {error}",
+        "ym_source_includes": "Vključuje {files}",
+        "ym_source_note": "Spremembe, tukaj ali v datoteki, se uveljavijo v nekaj sekundah; kar shranite v plošči, se zapiše nazaj, komentarji ostanejo. Prejšnja različica ostane kot {name}.bak.",
+        "ym_file_secrets": "Skrivne vrednosti (gesla, žetoni) niso v datoteki: ostanejo shranjene v System Hub. Vpišite eno tukaj ali z !secret, da jo spremenite.",
+        "ym_err_file": "{detail}",
+        "ym_source": "Konfiguracijska datoteka"
       }
     },
     "battery_type": {

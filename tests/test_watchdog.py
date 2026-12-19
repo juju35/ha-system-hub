@@ -700,7 +700,12 @@ async def test_no_double_reload_while_the_watchdog_reloads(hass: HomeAssistant, 
             await asyncio.sleep(0)
         assert old.running
         await _change_options(hass, entry, block=False, **{CONF_SCAN_INTERVAL: 10})
-        for _ in range(50):
+        # The setup reads system_hub.yaml in the executor: a few round trips there too
+        for _ in range(200):
+            data = getattr(entry, "runtime_data", None)
+            if data is not None and data.watchdog not in (None, old) and data.watchdog.running:
+                break
+            await hass.async_add_executor_job(lambda: None)
             await asyncio.sleep(0)
         assert entry.runtime_data.watchdog is not old
         # The new instance's first check is waiting for the old one.

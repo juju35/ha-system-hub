@@ -2671,6 +2671,10 @@
     "user_issue": {
       "title": "{title}",
       "description": "{description}"
+    },
+    "file_invalid": {
+      "title": "System Hub: {file} nije ispravan",
+      "description": "{file} u fascikli konfiguracije ne može da se primeni: trenutna konfiguracija ostaje ista, a panel ne upisuje u datoteku dok se ne ispravi:\n\n`{error}`"
     }
   },
   "selector": {
@@ -4361,7 +4365,14 @@
         "ct_n_updates": "Ažuriranja: {n}",
         "ms_title": "Podešavanja modula",
         "ms_edit": "Izmeni",
-        "ms_n_items": "Stavki: {n}"
+        "ms_n_items": "Stavki: {n}",
+        "ym_source_file": "U fascikli konfiguracije",
+        "ym_source_invalid": "Nije primenjeno, trenutne opcije ostaju: {error}",
+        "ym_source_includes": "Uključuje {files}",
+        "ym_source_note": "Izmene, ovde ili u fajlu, primenjuju se za nekoliko sekundi; ono što sačuvate u panelu upisuje se nazad, komentari ostaju. Prethodna verzija ostaje kao {name}.bak.",
+        "ym_file_secrets": "Tajne vrednosti (lozinke, tokeni) nisu u fajlu: ostaju sačuvane u System Hub-u. Upišite jednu ovde, ili sa !secret, da biste je promenili.",
+        "ym_err_file": "{detail}",
+        "ym_source": "Fajl konfiguracije"
       }
     },
     "battery_type": {

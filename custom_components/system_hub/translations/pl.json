@@ -2671,6 +2671,10 @@
     "user_issue": {
       "title": "{title}",
       "description": "{description}"
+    },
+    "file_invalid": {
+      "title": "System Hub: {file} jest nieprawidłowy",
+      "description": "Nie można zastosować {file} z folderu konfiguracji: bieżąca konfiguracja pozostaje bez zmian, a panel nie zapisuje do pliku, dopóki nie zostanie poprawiony:\n\n`{error}`"
     }
   },
   "selector": {
@@ -4361,7 +4365,14 @@
         "ct_n_updates": "Aktualizacje: {n}",
         "ms_title": "Ustawienia modułu",
         "ms_edit": "Edytuj",
-        "ms_n_items": "Elementy: {n}"
+        "ms_n_items": "Elementy: {n}",
+        "ym_source_file": "W folderze konfiguracji",
+        "ym_source_invalid": "Nie zastosowano, obecne opcje zostają: {error}",
+        "ym_source_includes": "Dołącza {files}",
+        "ym_source_note": "Zmiany, tutaj lub w pliku, są stosowane w kilka sekund; to, co zapiszesz w panelu, jest do niego zapisywane z zachowaniem komentarzy. Poprzednia wersja zostaje jako {name}.bak.",
+        "ym_file_secrets": "Wartości tajne (hasła, tokeny) nie są w pliku: pozostają zapisane w System Hub. Wpisz tu jedną lub użyj !secret, aby ją zmienić.",
+        "ym_err_file": "{detail}",
+        "ym_source": "Plik konfiguracji"
       }
     },
     "battery_type": {

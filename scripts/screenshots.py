@@ -2450,12 +2450,15 @@ def mock_state():
                 "backups": {"max_age": 3},
                 "startup": {"slower_seconds": 1, "slower_percent": 30},
             },
+            # system_hub.yaml in the configuration folder: the editor shows that file, its comments kept
+            "file": {"name": "system_hub.yaml", "mtime": 0, "included": [], "invalid": None},
             "yaml": (
+                "# System Hub configuration, kept in sync with the System Hub panel\n"
                 "modules:\n- containers\n- database\n- security\n- logs\n- watchdog\n- marketplace\n- backups\n"
                 "- purge\n- batteries\n- orphans\nwatchdog:\n  grace_minutes: 15\n  max_reloads: 5\n"
                 "  pause_entity: input_boolean.works\n  notify:\n  - notify.mobile_app_phone\nbatteries:\n"
                 "  threshold: 20\nlogs:\n  threshold: 10\ngit_sync:\n  repo_path: /config\n  branch: main\n"
-                "  github_token: <hidden>\n"
+                "  github_token: !secret github_token\n"
             ),
         },
         # House → a device → Troubleshoot: what system_hub/troubleshoot answers, a Zigbee plug: a refresh, no reload of the

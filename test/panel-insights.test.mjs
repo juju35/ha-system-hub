@@ -810,6 +810,24 @@ test('the YAML tab: the document read, checked before it is applied, what is wro
   assert.equal(p._draft.yaml_text, 'logs:\n  threshold: 10\n');
 });
 
+test('the YAML tab with system_hub.yaml: the file shown with its comments, where it is and what it includes', async () => {
+  const p = panel({ modules: ['logs'], tabs: [] }, 'yaml', []);
+  p._render = () => {};
+  const file = { name: 'system_hub.yaml', mtime: 1, included: ['system_hub/logs.yaml'], invalid: null };
+  p._answers = { 'system_hub/options_yaml': { yaml: '# mine\nlogs: !include system_hub/logs.yaml\n', hidden: '<hidden>', file } };
+  p._content();
+  await tick();
+  const html = p._content();
+  assert.match(html, /<span class="lname">system_hub\.yaml<\/span>/);
+  assert.match(html, />[#] mine\nlogs: !include system_hub\/logs\.yaml\n<\/textarea>/);
+  assert.match(html, /<code>system_hub\.yaml<\/code>[\s\S]*?In the configuration folder/);
+  assert.match(html, /Includes system_hub\/logs\.yaml/);
+  assert.match(html, /kept as system_hub\.yaml\.bak/);
+  assert.match(html, /they stay saved in System Hub/);
+  p._ym.file = { ...file, invalid: 'logs: bad_type (map)' };
+  assert.match(p._content(), /Not applied, the options in use are kept: logs: bad_type \(map\)/);
+});
+
 test('containers: the Supervisor plugins in one row of chips, one down on its own row; a module settings card', async () => {
   const plugin = (name, extra = {}) => ({ name, slug: name.toLowerCase(), container: `hassio_${name.toLowerCase()}`, kind: 'plugin', state: 'started', version: '2026.10.0', version_latest: '2026.10.0', memory_usage: 4194304, ...extra });
   const state = {

@@ -28,6 +28,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 
@@ -46,6 +47,7 @@ from .batteries.export import async_export
 from .batteries.monitor import BatteryMonitor
 from .cards import async_register_cards, async_remove_cards
 from .cards_migration import async_migrate_dashboards
+from .config_file import FILE_POLL, ConfigFile
 from .const import (
     CONF_MODULES,
     DOMAIN,
@@ -86,7 +88,7 @@ from .orphans import async_setup_orphans
 from .orphans.const import CONF_IGNORED_LEFTOVERS, CONF_IGNORED_REFERENCES
 from .orphans.scanner import OrphanScanner
 from .orphans.services import NO_RELOAD_KEY, async_setup_orphans_services
-from .panel import async_register_panel, async_remove_panel
+from .panel import TABS, async_register_panel, async_remove_panel
 from .powered import powered_off, powered_settings
 from .purge import ATTR_DRY_RUN, CONF_DIRECTORIES, SERVICE_PURGE
 from .purge import settings as purge_settings
@@ -573,8 +575,49 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
+def get_config_file(hass: HomeAssistant) -> ConfigFile:
+    """system_hub.yaml in the configuration folder (config_file.py), one per run."""
+    store = hass.data.setdefault(DOMAIN, {})
+    if "config_file" not in store:
+        store["config_file"] = ConfigFile(hass, TABS)
+    return store["config_file"]
+
+
+async def _async_sync_file(hass: HomeAssistant, entry: SystemHubConfigEntry, force: bool = False) -> bool:
+    """system_hub.yaml applied when it changed, else what was saved in the panel written into it; created with the
+    options in use when it is missing at setup (force). True when the options were changed from the file."""
+    file = get_config_file(hass)
+    synced = file.synced
+    read = await file.async_check(dict(entry.options), force)
+    if read is not None and read.status == "ok" and read.options != dict(entry.options):
+        if file.edited or synced is None:
+            hass.config_entries.async_update_entry(entry, options=read.options)
+            return True
+        # The file as last written, the options saved in the panel since (the reload that follows a save): written
+        file.synced = synced
+        await file.async_write(dict(entry.options))
+        return False
+    if read is not None and read.status == "missing":
+        if force:
+            await file.async_write(dict(entry.options), create=True)
+        return False
+    if read is None or read.status == "empty":
+        await file.async_write(dict(entry.options))
+    return False
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: SystemHubConfigEntry) -> bool:
     """Set up the modules turned on; drop the entities and the device of those turned off."""
+    # system_hub.yaml first: changed while System Hub was not running, it gives the options this setup uses
+    try:
+        await _async_sync_file(hass, entry, force=True)
+    except Exception:  # noqa: BLE001 - never block the setup on the file
+        _LOGGER.exception("Could not read or write %s", get_config_file(hass).path)
+
+    async def _poll(_now: Any) -> None:
+        if await _async_sync_file(hass, entry):
+            _LOGGER.info("%s changed: System Hub reloads with it", get_config_file(hass).path)
+
     modules = enabled_modules(entry)
     data = SystemHubData()
     await maintenance_module.async_setup(hass)
@@ -617,6 +660,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SystemHubConfigEntry) ->
             await data.security.async_stop()
         raise
     entry.async_on_unload(entry.add_update_listener(_async_reload))
+    entry.async_on_unload(async_track_time_interval(hass, _poll, FILE_POLL, cancel_on_shutdown=True))
     return True
 
 
@@ -768,6 +812,8 @@ async def _async_reload(hass: HomeAssistant, entry: SystemHubConfigEntry) -> Non
     """Reload with the new options."""
     # Ignored from the Orphans module (panel, card, action): already applied, no reload needed.
     if hass.data.get(DOMAIN, {}).pop(NO_RELOAD_KEY, None) == entry.options:
+        # Saved without a reload: into system_hub.yaml too (the setup writes it otherwise)
+        await get_config_file(hass).async_write(dict(entry.options))
         return
     if (refresher := entry.runtime_data.marketplace) is not None:
         await async_options_changed(refresher, module_options(entry, MODULE_MARKETPLACE))

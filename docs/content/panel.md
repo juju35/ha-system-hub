@@ -70,6 +70,11 @@ Five sub-tabs. **Modules**: turn modules on or off, drag them to order the tabs 
 
 The **YAML** tab, after Settings, holds every option of System Hub as one YAML document — the **YAML · in sync** pill in each tab's header opens it. **Check** shows what is wrong, with the path of the line, or what it changes; **Apply** saves it and System Hub reloads. Secrets read `<hidden>` and stay as saved. **Export** downloads `system_hub.yaml`, **Import** loads a file and checks it.
 
+System Hub also keeps that document as **`system_hub.yaml`** in the configuration folder, next to `configuration.yaml`. The YAML tab then shows that file, comments and `!secret` included. Edit it with any editor: it is applied within seconds. What you save in the panel is written back to it, comments kept, the previous version saved as `system_hub.yaml.bak`. Secret values are never written to it.
+
+> [!TIP]
+> A mistake in the file changes nothing: the settings in use stay, and a repair in **Settings → Repairs** says what is wrong until you fix it.
+
 > [!EXAMPLE]
 > You want the Sentinel to wait longer and the battery threshold higher: open **YAML**, change `grace_minutes` and `threshold`, **Check** lists the two changes, **Apply** saves them and System Hub reloads.
 

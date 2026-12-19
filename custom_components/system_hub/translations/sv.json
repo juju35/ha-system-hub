@@ -2671,6 +2671,10 @@
     "user_issue": {
       "title": "{title}",
       "description": "{description}"
+    },
+    "file_invalid": {
+      "title": "System Hub: {file} är ogiltig",
+      "description": "{file} i konfigurationsmappen kan inte tillämpas: den aktuella konfigurationen är oförändrad, och panelen skriver inte till filen förrän den är rättad:\n\n`{error}`"
     }
   },
   "selector": {
@@ -4361,7 +4365,14 @@
         "ct_n_updates": "Uppdateringar: {n}",
         "ms_title": "Modulinställningar",
         "ms_edit": "Redigera",
-        "ms_n_items": "{n} objekt"
+        "ms_n_items": "{n} objekt",
+        "ym_source_file": "I konfigurationsmappen",
+        "ym_source_invalid": "Inte tillämpad, de aktuella alternativen behålls: {error}",
+        "ym_source_includes": "Inkluderar {files}",
+        "ym_source_note": "Ändringar, här eller i filen, tillämpas inom några sekunder; det du sparar i panelen skrivs tillbaka, med kommentarerna kvar. Den tidigare versionen sparas som {name}.bak.",
+        "ym_file_secrets": "Hemliga värden (lösenord, tokens) finns inte i filen: de förblir sparade i System Hub. Skriv ett här, eller med !secret, för att ändra det.",
+        "ym_err_file": "{detail}",
+        "ym_source": "Konfigurationsfil"
       }
     },
     "battery_type": {

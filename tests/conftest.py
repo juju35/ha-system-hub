@@ -45,6 +45,22 @@ def current_entry_version():
 
 
 @pytest.fixture(autouse=True)
+def config_file_dir(tmp_path_factory):
+    """system_hub.yaml in a temporary folder of each test's own, not in the shared test configuration folder."""
+    folder = tmp_path_factory.mktemp("config")
+    from custom_components.system_hub import config_file  # noqa: PLC0415
+
+    original = config_file.ConfigFile.__init__
+
+    def init(self, hass, tabs):
+        original(self, hass, tabs)
+        self.path = folder / config_file.FILE_NAME
+
+    with patch.object(config_file.ConfigFile, "__init__", init):
+        yield folder
+
+
+@pytest.fixture(autouse=True)
 def allow_tmp_path(request: pytest.FixtureRequest, tmp_path):
     """Git Sync tests: let the dashboard export write to the test's temporary folder, as allowlist_external_dirs
     would."""

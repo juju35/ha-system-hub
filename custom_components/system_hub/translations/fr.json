@@ -2671,6 +2671,10 @@
     "user_issue": {
       "title": "{title}",
       "description": "{description}"
+    },
+    "file_invalid": {
+      "title": "System Hub : {file} est invalide",
+      "description": "{file}, dans le dossier de configuration, ne peut pas être appliqué : la configuration en vigueur reste la même, et le panneau n'écrit plus dans le fichier tant qu'il n'est pas corrigé :\n\n`{error}`"
     }
   },
   "selector": {
@@ -4361,7 +4365,14 @@
         "ct_n_updates": "Mises à jour : {n}",
         "ms_title": "Réglages du module",
         "ms_edit": "Modifier",
-        "ms_n_items": "{n} éléments"
+        "ms_n_items": "{n} éléments",
+        "ym_source_file": "Dans le dossier de configuration",
+        "ym_source_invalid": "Non appliqué, les options en vigueur sont gardées : {error}",
+        "ym_source_includes": "Inclut {files}",
+        "ym_source_note": "Ce qui y est modifié, ici ou dans le fichier, est appliqué en quelques secondes ; ce que vous enregistrez dans le panneau y est réécrit, commentaires gardés. La version précédente est gardée dans {name}.bak.",
+        "ym_file_secrets": "Les valeurs secrètes (mots de passe, jetons) ne sont pas dans le fichier : elles restent enregistrées dans System Hub. Écrivez-en une ici, ou avec !secret, pour la changer.",
+        "ym_err_file": "{detail}",
+        "ym_source": "Fichier de configuration"
       }
     },
     "battery_type": {

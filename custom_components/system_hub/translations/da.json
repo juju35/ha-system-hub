@@ -2671,6 +2671,10 @@
     "user_issue": {
       "title": "{title}",
       "description": "{description}"
+    },
+    "file_invalid": {
+      "title": "System Hub: {file} er ugyldig",
+      "description": "{file} i konfigurationsmappen kan ikke anvendes: den aktuelle konfiguration forbliver den samme, og panelet skriver ikke i filen, før den er rettet:\n\n`{error}`"
     }
   },
   "selector": {
@@ -4361,7 +4365,14 @@
         "ct_n_updates": "Opdateringer: {n}",
         "ms_title": "Modulindstillinger",
         "ms_edit": "Rediger",
-        "ms_n_items": "{n} elementer"
+        "ms_n_items": "{n} elementer",
+        "ym_source_file": "I konfigurationsmappen",
+        "ym_source_invalid": "Ikke anvendt, de aktuelle indstillinger bevares: {error}",
+        "ym_source_includes": "Inkluderer {files}",
+        "ym_source_note": "Ændringer, her eller i filen, anvendes inden for få sekunder; det du gemmer i panelet skrives tilbage, med kommentarerne. Den forrige version gemmes som {name}.bak.",
+        "ym_file_secrets": "Hemmelige værdier (adgangskoder, tokens) står ikke i filen: de forbliver gemt i System Hub. Skriv en her, eller med !secret, for at ændre den.",
+        "ym_err_file": "{detail}",
+        "ym_source": "Konfigurationsfil"
       }
     },
     "battery_type": {

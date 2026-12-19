@@ -2671,6 +2671,10 @@
     "user_issue": {
       "title": "{title}",
       "description": "{description}"
+    },
+    "file_invalid": {
+      "title": "System Hub: {file} nu este valid",
+      "description": "{file}, din folderul de configurare, nu poate fi aplicat: configurația în uz rămâne aceeași, iar panoul nu scrie în fișier până nu este corectat:\n\n`{error}`"
     }
   },
   "selector": {
@@ -4361,7 +4365,14 @@
         "ct_n_updates": "Actualizări: {n}",
         "ms_title": "Setările modulului",
         "ms_edit": "Editează",
-        "ms_n_items": "{n} elemente"
+        "ms_n_items": "{n} elemente",
+        "ym_source_file": "În folderul de configurare",
+        "ym_source_invalid": "Neaplicat, opțiunile în uz se păstrează: {error}",
+        "ym_source_includes": "Include {files}",
+        "ym_source_note": "Modificările, aici sau în fișier, se aplică în câteva secunde; ce salvați în panou este rescris în el, cu comentariile păstrate. Versiunea anterioară rămâne ca {name}.bak.",
+        "ym_file_secrets": "Valorile secrete (parole, tokenuri) nu sunt în fișier: rămân salvate în System Hub. Scrieți una aici, sau cu !secret, pentru a o schimba.",
+        "ym_err_file": "{detail}",
+        "ym_source": "Fișier de configurare"
       }
     },
     "battery_type": {

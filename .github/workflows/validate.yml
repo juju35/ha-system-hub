@@ -109,7 +109,7 @@ jobs:
           node scripts/build-frontend.mjs
 
       - name: Install dependencies
-        run: pip install pytest-homeassistant-custom-component==0.13.190 home-assistant-frontend==20241127.4 "pycares<4.9"
+        run: pip install pytest-homeassistant-custom-component==0.13.190 home-assistant-frontend==20241127.4 "pycares<4.9" ruamel.yaml==0.19.1
 
       - name: Run tests
         run: pytest

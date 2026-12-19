@@ -2671,6 +2671,10 @@
     "user_issue": {
       "title": "{title}",
       "description": "{description}"
+    },
+    "file_invalid": {
+      "title": "System Hub: {file} é inválido",
+      "description": "{file}, na pasta de configuração, não pode ser aplicado: a configuração em uso mantém-se e o painel não escreve no ficheiro até ser corrigido:\n\n`{error}`"
     }
   },
   "selector": {
@@ -4361,7 +4365,14 @@
         "ct_n_updates": "Atualizações: {n}",
         "ms_title": "Definições do módulo",
         "ms_edit": "Editar",
-        "ms_n_items": "{n} itens"
+        "ms_n_items": "{n} itens",
+        "ym_source_file": "Na pasta de configuração",
+        "ym_source_invalid": "Não aplicado, as opções em uso mantêm-se: {error}",
+        "ym_source_includes": "Inclui {files}",
+        "ym_source_note": "As alterações, aqui ou no ficheiro, são aplicadas em segundos; o que guarda no painel é reescrito nele, com os comentários. A versão anterior fica em {name}.bak.",
+        "ym_file_secrets": "Os valores secretos (palavras-passe, tokens) não estão no ficheiro: ficam guardados no System Hub. Escreva um aqui, ou com !secret, para o alterar.",
+        "ym_err_file": "{detail}",
+        "ym_source": "Ficheiro de configuração"
       }
     },
     "battery_type": {

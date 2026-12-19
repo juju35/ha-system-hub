@@ -93,3 +93,5 @@ async_describe_events  # unused function (custom_components/system_hub/logbook.p
 _.requires_auth  # unused attribute (custom_components/system_hub/house_docs.py)
 _.post  # unused method (custom_components/system_hub/house_docs.py)
 _.get  # unused method (custom_components/system_hub/house_docs.py)
+_.preserve_quotes  # ruamel YAML setting (custom_components/system_hub/config_file.py)
+_.width  # ruamel YAML setting (custom_components/system_hub/config_file.py)
