@@ -27,6 +27,7 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.loader import async_get_loaded_integration
 
 from .const import DOMAIN, MODULE_BATTERIES, MODULE_ORPHANS, MODULE_SILENT, MODULE_WATCHDOG
+from .house_devices import device_details, merge_twins, server_ip, tracker_index, yaml_entities
 from .house_network import router_links
 from .orphans.references import (
     _ref,
@@ -36,7 +37,7 @@ from .orphans.references import (
     find_references,
 )
 from .registry_compat import all_devices, device_attr
-from .silent import device_signal
+from .silent import connectivity_down, device_signal
 from .silent.bluetooth import bluetooth_macs, scanner_sources
 
 _PROTOCOLS: Final = {
@@ -171,6 +172,14 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
     every = all_devices(devices)
     attachments = router_links(hass, every)
     scanners = scanner_sources(hass)
+    tracker_macs, tracker_list = tracker_index(hass)
+    entry_map: dict[str, list[str]] = {}
+    devices_per_entry: dict[str, int] = {}
+    for device in every:
+        eids = [device.config_entry_id] if getattr(device, "config_entry_id", None) else list(device.config_entries)
+        entry_map[device.id] = eids
+        for eid in eids:
+            devices_per_entry[eid] = devices_per_entry.get(eid, 0) + 1
     access: dict[str, str | None] = {}
     parents = {d.via_device_id for d in every if d.via_device_id}
     ignored = _ignored(hass)
@@ -182,10 +191,12 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
         enabled = [e for e in mine if e.disabled_by is None]
         states = [hass.states.get(e.entity_id) for e in enabled]
         states = [s for s in states if s is not None and not s.attributes.get("restored")]
-        unreachable = bool(states) and len(states) == len(enabled) and all(s.state == STATE_UNAVAILABLE for s in states)
-        entry_ids = (
-            [device.config_entry_id] if getattr(device, "config_entry_id", None) else list(device.config_entries)
+        conn_down = connectivity_down(hass, enabled)
+        all_unavailable = (
+            bool(states) and len(states) == len(enabled) and all(s.state == STATE_UNAVAILABLE for s in states)
         )
+        unreachable = all_unavailable or conn_down is not None
+        entry_ids = entry_map[device.id]
         entry = hass.config_entries.async_get_entry(entry_ids[0]) if entry_ids else None
         domains = {e.domain for e in (hass.config_entries.async_get_entry(i) for i in entry_ids) if e is not None}
         low, level = _battery(enabled, hass, frozenset(ignored["battery_entities"]))
@@ -241,6 +252,25 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
                 protocols.add("Z-Wave")
         if any(mac not in scanners for mac in bluetooth_macs(device)):
             protocols.add("Bluetooth")
+        manufacturer = device_attr(devices, device, "manufacturer")
+        model_name = device_attr(devices, device, "model")
+        sw_version = device_attr(devices, device, "sw_version")
+        details = device_details(
+            hass,
+            device,
+            enabled,
+            domains,
+            entry_ids,
+            devices_per_entry,
+            tracker_macs,
+            tracker_list,
+            model_name,
+        )
+        down_since = (
+            (conn_down.isoformat() if conn_down is not None else max(s.last_changed for s in states).isoformat())
+            if status == "unreachable"
+            else None
+        )
         found.append(
             {
                 "id": device.id,
@@ -250,8 +280,20 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
                 "z2m": z2m,
                 "signal": device_signal(hass, enabled, details=True),
                 "reported": max(reports).isoformat() if reports else None,
-                "down_since": max(s.last_changed for s in states).isoformat() if status == "unreachable" else None,
-                "name": device.name_by_user or device.name or device_attr(devices, device, "model") or device.id,
+                "down_since": down_since,
+                "name": device.name_by_user or device.name or model_name or device.id,
+                "manufacturer": manufacturer,
+                "model": model_name,
+                "sw_version": sw_version,
+                "added": details["added"],
+                "ip": details["ip"],
+                "ip_suggest": details["ip_suggest"],
+                "mac": details["mac"],
+                "temp": details["temp"],
+                "internet_switch": details["internet_switch"],
+                "ble_switch": details["ble_switch"],
+                "ble": details["ble"],
+                "channels": details["channels"],
                 "area_id": area_id,
                 # Drawn in the area of all its entities, the device itself has none: Put away confirms it
                 "area_inferred": inferred,
@@ -260,14 +302,21 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
                 "hub": device.id in parents,
                 "battery": level,
                 "integration": entry.domain if entry else None,
+                "domains": sorted(domains),
                 "entities": len(enabled),
                 "via": device.via_device_id,
+                "_weak": details["weak"],
             }
         )
-    return found
+    docs = hass.data.get(DOMAIN, {}).get("house_docs")
+    preferred = docs.preferred_ids() if docs else None
+    merged = merge_twins(found, preferred=preferred)
+    if docs:
+        docs.apply_ip_overrides(merged)
+    return merged
 
 
-def async_house(hass: HomeAssistant) -> dict[str, Any]:
+def async_house(hass: HomeAssistant, refresh_token_id: str | None = None) -> dict[str, Any]:
     """The floors (top floor first), their areas and each area's devices; the areas on no floor; the devices with no
     area; and the counts."""
     devices = _devices(hass)
@@ -313,7 +362,21 @@ def async_house(hass: HomeAssistant) -> dict[str, Any]:
         "ignored": sum(1 for d in devices if d["status"] == "ignored"),
         "no_area": len(no_area),
     }
-    return {"floors": result_floors, "loose": loose, "no_area": no_area, "counts": counts}
+    docs = hass.data.get(DOMAIN, {}).get("house_docs")
+    docs_payload = (
+        docs.payload(refresh_token_id)
+        if docs
+        else {"notes": {}, "photos": {}, "manuals": {}, "ai": False, "ai_entities": []}
+    )
+    return {
+        "floors": result_floors,
+        "loose": loose,
+        "no_area": no_area,
+        "counts": counts,
+        "server_ip": server_ip(hass),
+        "yaml_entities": yaml_entities(hass),
+        "docs": docs_payload,
+    }
 
 
 async def async_device(hass: HomeAssistant, device_id: str) -> dict[str, Any]:
@@ -408,13 +471,27 @@ async def async_device(hass: HomeAssistant, device_id: str) -> dict[str, Any]:
         row["devices"] = sorted(row["devices"])
     area = areas.async_get_area(device.area_id) if device.area_id else None
     floor = fr.async_get(hass).async_get_floor(area.floor_id) if area and area.floor_id else None
+    dev_info = model.get(device_id, {})
     return {
         **short(device_id),
         "manufacturer": device_attr(devices, device, "manufacturer"),
         "model": device_attr(devices, device, "model"),
+        "sw_version": dev_info.get("sw_version") or device_attr(devices, device, "sw_version"),
+        "added": dev_info.get("added"),
+        "ip": dev_info.get("ip"),
+        "ip_stale": bool(dev_info.get("ip_stale")),
+        "ip_manual": bool(dev_info.get("ip_manual")),
+        "ip_suggest": dev_info.get("ip_suggest", []),
+        "mac": dev_info.get("mac"),
+        "temp": dev_info.get("temp"),
+        "signal": dev_info.get("signal"),
+        "internet_switch": dev_info.get("internet_switch"),
+        "ble_switch": dev_info.get("ble_switch"),
+        "ble": dev_info.get("ble"),
+        "channels": dev_info.get("channels", []),
         "floor": floor.name if floor else None,
         "entities": len(entity_ids),
-        "battery": model.get(device_id, {}).get("battery"),
+        "battery": dev_info.get("battery"),
         "chain": chain,
         "used_by": sorted(
             uses.values(),
@@ -426,8 +503,8 @@ async def async_device(hass: HomeAssistant, device_id: str) -> dict[str, Any]:
         "dashboards_incomplete": bool(errors),
         "disabled_by": str(device.disabled_by) if device.disabled_by is not None else None,
         # Its area deduced from its entities, none of its own: the dialog offers Put away to set it
-        "area_inferred": bool(model.get(device_id, {}).get("area_inferred")),
-        "area_id": model.get(device_id, {}).get("area_id"),
+        "area_inferred": bool(dev_info.get("area_inferred")),
+        "area_id": dev_info.get("area_id"),
         "entity_list": _entity_list(hass, entities, device_id),
     }
 

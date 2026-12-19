@@ -43,6 +43,25 @@ DEFAULT_MAINS_HOURS: Final = 24
 WEAK_LQI: Final = 50
 WEAK_RSSI: Final = -80
 LQI_KEYS: Final = ("lqi", "linkquality", "link_quality")
+_STATUS_SUFFIX: Final = "_status"
+
+
+def connectivity_down(hass: HomeAssistant, items: list[er.RegistryEntry]) -> datetime | None:
+    """Earliest change timestamp if an integration's own connectivity status sensor says 'off'."""
+    earliest: datetime | None = None
+    for item in items:
+        if item.disabled_by or item.domain != "binary_sensor":
+            continue
+        if (item.device_class or item.original_device_class) != "connectivity":
+            continue
+        obj = item.entity_id.split(".", 1)[1]
+        if item.platform != "esphome" and obj != "status" and not obj.endswith(_STATUS_SUFFIX):
+            continue
+        state = hass.states.get(item.entity_id)
+        if state is not None and state.state == "off":
+            changed = state.last_changed
+            earliest = changed if earliest is None else min(earliest, changed)
+    return earliest
 
 
 def settings(options: Any) -> dict[str, Any]:
@@ -163,6 +182,9 @@ def silent_state(hass: HomeAssistant, options: Any, powered: dict[str, dict[str,
         integration = chosen_items[0].platform if chosen_items else "bluetooth"
         seen_integrations.add(integration)
         last, unavailable = _last_heard(states)
+        if (conn_down := connectivity_down(hass, items)) is not None:
+            unavailable = True
+            last = min(last, conn_down)
         on_battery, level = _battery(hass, items)
         # On a plug switched off on purpose: listed apart, never silent
         plug = powered.get(device_id)

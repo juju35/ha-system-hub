@@ -13,7 +13,7 @@
  *
  * https://github.com/juju35/ha-system-hub
  */
-export var SYSTEM_HUB_PANEL_VERSION = '4.23.0';
+export var SYSTEM_HUB_PANEL_VERSION = '4.24.0';
 export var SH_DOMAIN = 'system_hub';
 export var SH_REFRESH_MS = 10000;
 // A state that could not be read (Home Assistant restarting, connection lost): read again after
@@ -286,4 +286,84 @@ export function shEsc(value) {
 export function shNum(value) {
   var n = Number.parseFloat(value);
   return Number.isFinite(n) ? n : null;
+}
+
+export function shDownloadCsv(filename, csvText, root) {
+  var blob = new Blob([`\ufeff${csvText}\r\n`], { type: 'text/csv;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  (root || document.body).appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Prints a tabular report through a hidden iframe so large tables (Inventory, Batteries) format cleanly as A4 PDF.
+export function shPrintTable({ title, subtitle, columns, rows, color = true, orientation = 'portrait', blurCols = new Set(), blur = false }) {
+  if (typeof document?.createElement !== 'function' || !document?.body) return;
+  var small = orientation === 'portrait' || columns.length > 11;
+  var ths = columns
+    .map((c) => {
+      var st = c.widthMm ? ` style="width:${c.widthMm}mm;max-width:${c.widthMm}mm;word-break:break-word"` : '';
+      return `<th${st}>${shEsc(c.label)}</th>`;
+    })
+    .join('');
+  var trs = rows
+    .map((row) => {
+      var tds = columns
+        .map((c) => {
+          var st = c.widthMm ? ` style="width:${c.widthMm}mm;max-width:${c.widthMm}mm;word-break:break-word"` : '';
+          var val = row[c.key];
+          if (c.html && typeof val === 'string') return `<td${st}>${val}</td>`;
+          var text = String(val ?? '–');
+          var isBlur = blur && blurCols.has(c.key);
+          if (isBlur) text = text.replace(/[0-9a-fA-F]/g, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]);
+          var colTint = color && row._tint?.[c.key] ? `<b style="color:${row._tint[c.key]}">${shEsc(text)}</b>` : shEsc(text).replace(/\n/g, '<br>');
+          return `<td${st}${isBlur ? ' class="bl"' : ''}>${colTint}</td>`;
+        })
+        .join('');
+      return `<tr>${tds}</tr>`;
+    })
+    .join('');
+  var html = `<!doctype html><html><head><meta charset="utf-8"><title>${shEsc(title)}</title><style>@page{size:A4 ${orientation};margin:8mm 8mm 12mm;@bottom-right{content:counter(page) "/" counter(pages);font:8pt Arial,sans-serif;color:#444}}
+    body{font-family:Arial,sans-serif;font-size:${small ? 7.5 : 9}pt;color:#000;margin:0}
+    th.ttl{background:#fff;border:none;border-bottom:.5pt solid #999;padding:0 0 2mm;font-size:13pt;text-align:left}
+    th.ttl small{font-size:8pt;font-weight:normal;color:#444;margin-left:3mm}
+    table{border-collapse:collapse;width:100%}th,td{border:.5pt solid #999;padding:1mm 1.4mm;text-align:left;vertical-align:top}
+    td.bl{color:transparent;text-shadow:0 0 5px #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    th{background:${color ? '#dce8f6' : '#e8e8e8'}}${color ? 'body{-webkit-print-color-adjust:exact;print-color-adjust:exact}tbody tr:nth-child(even) td{background:#f5f7fa}th.ttl{background:#fff;color:#1b4f8a}' : ''}
+    thead{display:table-header-group}tr{page-break-inside:avoid}img{width:${small ? 48 : 64}px;height:${small ? 48 : 64}px;object-fit:cover;margin:1px;border-radius:3px}</style></head><body>
+    <table><thead><tr><th class="ttl" colspan="${columns.length}">${shEsc(title)}<small>${shEsc(subtitle)}</small></th></tr><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></body></html>`;
+  var frame = document.createElement('iframe');
+  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(frame);
+  var doc = frame.contentDocument;
+  doc.open();
+  doc.write(html);
+  doc.close();
+  var printed = false;
+  var go = () => {
+    if (printed) return;
+    printed = true;
+    try {
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+    } catch {
+      /* Print blocked or unsupported. */
+    }
+    setTimeout(() => frame.remove(), 60000);
+  };
+  var imgs = [...doc.images];
+  var left = imgs.length;
+  if (!left) return go();
+  imgs.forEach((im) => {
+    var fin = () => {
+      if (--left <= 0) go();
+    };
+    if (im.complete) fin();
+    else im.onload = im.onerror = fin;
+  });
+  setTimeout(go, 20000);
 }

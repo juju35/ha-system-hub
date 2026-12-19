@@ -55,7 +55,7 @@ The setup ticks every module that can run on your installation. You can keep the
 | **Silent devices** | Zigbee, Z-Wave, Matter, ESPHome, Bluetooth devices not heard from, with network maps and their firmware | with a radio integration |
 | **Batteries** | Low batteries notified twice a day (optionally limited to selected labels), replacement forecast, spares to buy | on |
 | **Cleanup** | Entities and devices left behind, removed or ignored in bulk; read-only diagnostics for unavailable and unknown entities; automations and dashboards pointing at something gone, with **Configuration checks**; leftovers (files of `www/`, card folders, blueprints, custom integrations, labels and areas nothing uses) | on |
-| **House** | The home floor by floor, each device by its state (leaving out what System Hub is told to ignore); **Connections** (gateway map and list, Thread neighbors, UniFi/Omada and Freebox links); **Dependencies** (**Sources**, **Used by**, **Compare**, rename and removal previews, declared integration links) | always |
+| **House** | The home floor by floor, each device by its state (leaving out what System Hub is told to ignore); **Inventory** (sortable device table, custom display/print columns, privacy blur, CSV and PDF print export, per-device notes, photos, files, links and optional AI manual lookup); **Connections** (gateway map and list, Thread neighbors, UniFi/Omada and Freebox links); **Dependencies** (**Sources**, **Used by**, **Compare**, rename and removal previews, declared integration links) | always |
 
 > [!TIP]
 > Change your mind any time in the panel's **Settings** tab: a module turned off keeps its settings, so turning it back on picks up where it left off.

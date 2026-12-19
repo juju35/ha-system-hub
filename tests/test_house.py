@@ -315,3 +315,89 @@ async def test_declared_access_by_integration(hass: HomeAssistant) -> None:
         "other": {},
     }
     assert not any(row["protocols"] for row in rows)
+
+
+async def test_connectivity_enrichment_channels_and_yaml(hass: HomeAssistant) -> None:
+    """Connectivity sensor off marks unreachable; IP/MAC/temp/switches/channels and YAML entities are exposed."""
+    esp = MockConfigEntry(domain="esphome", data={"host": "192.168.10.42"})
+    esp.add_to_hass(hass)
+    dev_reg = dr.async_get(hass)
+    ent_reg = er.async_get(hass)
+    node = dev_reg.async_get_or_create(
+        config_entry_id=esp.entry_id,
+        identifiers={("esphome", "relay_box")},
+        connections={(dr.CONNECTION_NETWORK_MAC, "aa-bb-cc-11-22-33")},
+        name="Relay Box",
+    )
+    conn = ent_reg.async_get_or_create(
+        "binary_sensor",
+        "esphome",
+        "relay_conn",
+        device_id=node.id,
+        original_device_class="connectivity",
+    )
+    hass.states.async_set(conn.entity_id, "off")
+    temp = ent_reg.async_get_or_create(
+        "sensor", "esphome", "relay_temp", device_id=node.id, original_device_class="temperature"
+    )
+    hass.states.async_set(temp.entity_id, "23.5", {"unit_of_measurement": "°C"})
+    ch1 = ent_reg.async_get_or_create(
+        "switch", "esphome", "relay_ch1", device_id=node.id, suggested_object_id="relay_ch1"
+    )
+    ch2 = ent_reg.async_get_or_create(
+        "switch", "esphome", "relay_ch2", device_id=node.id, suggested_object_id="relay_ch2"
+    )
+    hass.states.async_set(ch1.entity_id, "on")
+    hass.states.async_set(ch2.entity_id, "off")
+    # Device-less Modbus entity from YAML
+    mb = ent_reg.async_get_or_create("sensor", "modbus", "grid_meter", suggested_object_id="grid_meter")
+    hass.states.async_set(mb.entity_id, "1200")
+
+    snap = house.async_house(hass)
+    assert snap["counts"]["devices"] == 1
+    [row] = snap["no_area"]
+    assert row["status"] == "unreachable"
+    assert row["ip"] == "192.168.10.42"
+    assert row["mac"] == "AA:BB:CC:11:22:33"
+    assert row["temp"] == 23.5
+    assert len(row["channels"]) == 2
+    assert len(snap["yaml_entities"]) == 1
+    assert snap["yaml_entities"][0]["integration"] == "modbus"
+
+
+async def test_merge_weak_and_mac_twins(hass: HomeAssistant) -> None:
+    """Router/tracker twin devices sharing a MAC merge cleanly without inflating device count."""
+    mqtt_entry = MockConfigEntry(domain="mqtt")
+    fritz_entry = MockConfigEntry(domain="fritz")
+    mqtt_entry.add_to_hass(hass)
+    fritz_entry.add_to_hass(hass)
+    dev_reg = dr.async_get(hass)
+    ent_reg = er.async_get(hass)
+    primary = dev_reg.async_get_or_create(
+        config_entry_id=mqtt_entry.entry_id,
+        identifiers={("mqtt", "desk_plug")},
+        connections={(dr.CONNECTION_NETWORK_MAC, "11:22:33:44:55:66")},
+        name="Desk Plug",
+    )
+    twin = dev_reg.async_get_or_create(
+        config_entry_id=fritz_entry.entry_id,
+        identifiers={("fritz", "11:22:33:44:55:66")},
+        connections={(dr.CONNECTION_NETWORK_MAC, "11:22:33:44:55:66")},
+        name="Desk Plug Fritz",
+    )
+    p_ent = ent_reg.async_get_or_create("switch", "mqtt", "desk_plug", device_id=primary.id)
+    inet = ent_reg.async_get_or_create(
+        "switch", "fritz", "internet_access_desk_plug", device_id=twin.id, suggested_object_id="desk_internet_access"
+    )
+    tracker = ent_reg.async_get_or_create("device_tracker", "fritz", "desk_tracker", device_id=twin.id)
+    hass.states.async_set(p_ent.entity_id, "on")
+    hass.states.async_set(inet.entity_id, "on")
+    hass.states.async_set(tracker.entity_id, "home", {"ip": "192.168.1.99", "mac": "11:22:33:44:55:66"})
+
+    snap = house.async_house(hass)
+    assert snap["counts"]["devices"] == 1
+    [row] = snap["no_area"]
+    assert row["id"] == primary.id
+    assert row["ip"] == "192.168.1.99"
+    assert row["internet_switch"] == inet.entity_id
+    assert set(row["domains"]) == {"mqtt", "fritz"}
