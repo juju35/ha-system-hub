@@ -99,6 +99,87 @@ async def test_literal_checks(hass: HomeAssistant):
     assert not ir.async_get(hass).async_get_issue(DOMAIN, issues.CONFIG)
 
 
+async def test_configuration_coverage_regressions(hass: HomeAssistant):
+    """Split device references, device event triggers, mismatched action domains, card conditions, icons, views and
+    themes, each reported with its path in the configuration."""
+    from homeassistant.helpers import device_registry as dr  # noqa: PLC0415
+    from homeassistant.helpers import entity_registry as er  # noqa: PLC0415
+
+    entry = MockConfigEntry(domain="demo")
+    entry.add_to_hass(hass)
+    devices, entities = dr.async_get(hass), er.async_get(hass)
+    lamp = devices.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("demo", "lamp")})
+    remote = devices.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("demo", "remote")})
+    button = entities.async_get_or_create("event", "demo", "button", device_id=remote.id, config_entry=entry)
+    light = entities.async_get_or_create("light", "demo", "lamp", device_id=lamp.id, config_entry=entry)
+    for state in (button.entity_id, light.entity_id, "switch.fan"):
+        hass.states.async_set(state, "on")
+    hass.states.async_set("automation.demo", "on", {"id": "demo"})
+    raw = {
+        "triggers": [
+            # The entity of the remote under the lamp's device: a split reference (by registry ID, as the UI writes it)
+            {"trigger": "device", "domain": "demo", "device_id": lamp.id, "entity_id": button.id, "type": "pressed"},
+            {"trigger": "device", "domain": "demo", "device_id": lamp.id, "entity_id": light.id, "type": "turned_on"},
+            {"trigger": "event", "event_type": "zha_event", "event_data": {"device_id": "0" * 32}},
+            {
+                "trigger": "event",
+                "event_type": "demo",
+                "event_data": {"device_id": remote.id, "entity_id": "event.gone"},
+            },
+        ],
+        "conditions": [
+            {"condition": "device", "domain": "demo", "device_id": remote.id, "entity_id": button.entity_id}
+        ],
+        "actions": [
+            {"action": "light.turn_on", "target": {"entity_id": light.entity_id}},
+            {"action": "light.turn_on", "data": {"entity_id": "switch.fan"}},
+            {"action": "valve.open_valve", "entity_id": "switch.fan"},
+            {"action": "light.turn_on", "target": {"entity_id": "group.lights"}},
+        ],
+    }
+    view = {
+        "path": "main",
+        "cards": [
+            {"type": "tile", "entity": light.entity_id, "icon": "mdi:not-an-icon-xyz-"},
+            {
+                "type": "conditional",
+                "conditions": [
+                    {"condition": "state", "entity": light.entity_id, "state": "on"},
+                    {"condition": "weather"},
+                ],
+                "card": {"type": "button", "tap_action": {"action": "navigate", "navigation_path": "/home/missing"}},
+            },
+        ],
+        "visible": [{"condition": "screen", "media_query": "(min-width: 0px)"}],
+        "theme": "gone",
+    }
+    dashboard = {"name": "Home", "path": "/home", "text": json.dumps({"views": [view]})}
+    hass.data["frontend_themes"] = {"mine": {}}
+    with (
+        patch.object(checks, "_raw_config", return_value=raw),
+        patch("homeassistant.config.async_hass_config_yaml", return_value={}),
+    ):
+        results = await checks.async_checks(hass, broken.Checker(hass), [dashboard])
+    found = {(r["code"], r["id"]): r for r in results}
+    assert found[("device_entity", button.entity_id)]["path"] == "triggers[0]"
+    assert found[("device_entity", button.entity_id)]["confidence"] == "confirmed"
+    assert ("device_entity", light.entity_id) not in found
+    assert found[("event_device", "0" * 32)]["path"] == "triggers[2]"
+    assert found[("entity", "event.gone")]["path"] == "triggers[3]"
+    assert found[("target", "light.turn_on → switch.fan")]["path"] == "actions[1]"
+    assert found[("target", "valve.open_valve → switch.fan")]["path"] == "actions[2]"
+    assert ("target", "light.turn_on → group.lights") not in found
+    assert ("target", f"light.turn_on → {light.entity_id}") not in found
+    condition = found[("condition", "weather")]
+    assert (condition["path"], condition["confidence"]) == ("views[0].cards[1].conditions[1]", "review")
+    assert ("condition", "screen") not in found and ("condition", "state") not in found
+    assert found[("icon", "mdi:not-an-icon-xyz-")]["path"] == "views[0].cards[0]"
+    assert found[("view", "/home/missing")]["path"] == "views[0].cards[1].card.tap_action"
+    assert found[("theme", "gone")]["path"] == "views[0]"
+    # A device condition naming its own device's entity is fine
+    assert not any(r["path"] == "conditions[0]" for r in results)
+
+
 async def test_integration_sources(hass: HomeAssistant):
     hass.states.async_set("person.example", "home", {"device_trackers": ["device_tracker.missing"]})
     MockConfigEntry(domain="homekit", options={"filter": {"include_entities": ["light.missing"]}}).add_to_hass(hass)

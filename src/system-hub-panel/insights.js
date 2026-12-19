@@ -219,7 +219,8 @@ export var SH_INSIGHTS_METHODS = {
         var label = this._t(labels[row.code] || types[row.code]?.[1] || `rf_check_${row.code}`);
         var end = this._inLink(row.edit, 'mdi:pencil-outline', this._t('rf_edit'));
         if (level !== 'incomplete') end += this._button('rf_ignore', 'mdi:eye-off-outline', this._t('sc_ignore'), { quiet: true, data: { key }, busy: this._busy[`rf_ignore:${key}`] });
-        return this._inRow('mdi:clipboard-check-outline', shEsc(row.source), shEsc([label, row.id, hint].filter(Boolean).join(' · ')), level === 'confirmed' ? 'bad' : 'warn', end);
+        var where = row.path ? ` · <code>${shEsc(row.path)}</code>` : '';
+        return this._inRow('mdi:clipboard-check-outline', shEsc(row.source), shEsc([label, row.id, hint].filter(Boolean).join(' · ')) + where, level === 'confirmed' ? 'bad' : 'warn', end);
       }).join('');
       return this._scList('mdi:clipboard-text-search-outline', `${this._t('rf_check_checks')} · ${this._t(`rf_check_${level}`)}`, String(group.length), rows);
     }).join('');

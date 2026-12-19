@@ -4001,7 +4001,10 @@
         "ou_last_reading": "Zadnja meritev",
         "ou_with_it": "Izpadle z njo zadnjič",
         "ou_first_often": "Izpadla je prva {n}-krat: naprave za njo ji lahko sledijo.",
-        "ou_open": "Odpri izpad"
+        "ou_open": "Odpri izpad",
+        "rf_check_device_entity": "Entiteta druge naprave",
+        "rf_check_event_device": "Odstranjena naprava v sprožilcu dogodka",
+        "rf_check_condition": "Neznan pogoj kartice"
       }
     },
     "battery_type": {

@@ -4001,7 +4001,10 @@
         "ou_last_reading": "Letzter Messwert",
         "ou_with_it": "Zuletzt mit ihm offline",
         "ou_first_often": "Es ging {n}-mal als erstes offline: Geräte dahinter können folgen.",
-        "ou_open": "Ausfall öffnen"
+        "ou_open": "Ausfall öffnen",
+        "rf_check_device_entity": "Entität eines anderen Geräts",
+        "rf_check_event_device": "Gerät in einem Ereignis-Auslöser entfernt",
+        "rf_check_condition": "Unbekannte Kartenbedingung"
       }
     },
     "battery_type": {

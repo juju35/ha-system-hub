@@ -4001,7 +4001,10 @@
         "ou_last_reading": "Ostatni odczyt",
         "ou_with_it": "Rozłączyły się z nim ostatnio",
         "ou_first_often": "Rozłączyło się pierwsze {n} razy: urządzenia za nim mogą je naśladować.",
-        "ou_open": "Otwórz awarię"
+        "ou_open": "Otwórz awarię",
+        "rf_check_device_entity": "Encja innego urządzenia",
+        "rf_check_event_device": "Usunięte urządzenie w wyzwalaczu zdarzenia",
+        "rf_check_condition": "Nieznany warunek karty"
       }
     },
     "battery_type": {

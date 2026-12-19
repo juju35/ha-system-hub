@@ -4001,7 +4001,10 @@
         "ou_last_reading": "Dernière mesure",
         "ou_with_it": "Tombés avec lui la dernière fois",
         "ou_first_often": "Il est tombé en premier {n} fois : les appareils derrière lui peuvent le suivre.",
-        "ou_open": "Ouvrir la panne"
+        "ou_open": "Ouvrir la panne",
+        "rf_check_device_entity": "Entité d'un autre appareil",
+        "rf_check_event_device": "Appareil disparu dans un déclencheur d'événement",
+        "rf_check_condition": "Condition de carte inconnue"
       }
     },
     "battery_type": {

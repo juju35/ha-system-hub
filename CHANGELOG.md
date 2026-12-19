@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.17.0 - 2026-12-19
+
+### Features
+- **Cleanup → Configuration checks** name where each finding is in its automation, script or dashboard (`triggers[0]`, `views[0].cards[1].conditions[1]`).
+- New checks: a device trigger, condition or action whose entity belongs to another device; an event trigger waiting for a device that is gone (and its `event_data` entity); card visibility and conditional card conditions a dashboard does not know (Review).
+- Incompatible targets are also found in `data` and directly under the action, and for valves, lawn mowers, sirens, humidifiers, alarm panels, remotes, scenes, buttons, counters, timers and input helpers.
+
 ## 4.16.0 - 2026-12-19
 
 ### Features

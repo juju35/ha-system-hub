@@ -4001,7 +4001,10 @@
         "ou_last_reading": "Last reading",
         "ou_with_it": "Went offline with it last time",
         "ou_first_often": "It went offline first {n} times: the devices behind it may follow it.",
-        "ou_open": "Open the outage"
+        "ou_open": "Open the outage",
+        "rf_check_device_entity": "Entity of another device",
+        "rf_check_event_device": "Device gone in an event trigger",
+        "rf_check_condition": "Unknown card condition"
       }
     },
     "battery_type": {

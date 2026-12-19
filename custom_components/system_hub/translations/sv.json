@@ -4001,7 +4001,10 @@
         "ou_last_reading": "Senaste mätning",
         "ou_with_it": "Gick offline med den senast",
         "ou_first_often": "Den gick offline först {n} gånger: enheter bakom den kan följa med.",
-        "ou_open": "Öppna avbrottet"
+        "ou_open": "Öppna avbrottet",
+        "rf_check_device_entity": "Entitet från en annan enhet",
+        "rf_check_event_device": "Borttagen enhet i en händelseutlösare",
+        "rf_check_condition": "Okänt kortvillkor"
       }
     },
     "battery_type": {

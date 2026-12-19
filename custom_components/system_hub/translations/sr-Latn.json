@@ -4001,7 +4001,10 @@
         "ou_last_reading": "Poslednje očitavanje",
         "ou_with_it": "Otišli sa njim prošli put",
         "ou_first_often": "Prvi je pao {n} puta: uređaji iza njega mogu da ga prate.",
-        "ou_open": "Otvori prekid"
+        "ou_open": "Otvori prekid",
+        "rf_check_device_entity": "Entitet drugog uređaja",
+        "rf_check_event_device": "Uklonjen uređaj u okidaču događaja",
+        "rf_check_condition": "Nepoznat uslov kartice"
       }
     },
     "battery_type": {
