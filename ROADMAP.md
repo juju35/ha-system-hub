@@ -1,6 +1,6 @@
 # System Hub roadmap
 
-Updated 2026-12-19 against [v4.15.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.15.0), with 4.15.1 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+Updated 2026-12-19 against [v4.15.1](https://github.com/juju35/ha-system-hub/releases/tag/v4.15.1), with 4.16.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
 
 This file holds the detail. The high-level view, alongside the other `ha-*` projects, is on the [site roadmap](https://juju35.github.io/homeassistant-projects/roadmap/#maintenance) (`src/data/roadmap.yaml` of [homeassistant-projects](https://github.com/juju35/homeassistant-projects)): update it there when a theme of the backlog is added, ships or is dropped.
 
@@ -91,9 +91,13 @@ The preview is read-only. Counts cover detected references only. Entity ID chang
 
 - [x] **Settings → Plugs** lists the devices each plug powers ([#262](https://github.com/juju35/ha-system-hub/issues/262)). While a plug is off (or unavailable) and for its grace period, its devices are powered off: no Sentinel reload or power cycle, never silent, left out of Automations.
 
-### YAML dashboards on disk · v4.15.1
+### [YAML dashboards on disk · v4.15.1](https://github.com/juju35/ha-system-hub/pull/266)
 
 - [x] The orphan scan re-reads dashboards at each scan when a YAML one exists, so a file edited on disk counts without waiting for Home Assistant to reload it. Home Assistant reads the file again only when it changed; references are recomputed only when the content differs.
+
+### Outages · v4.16.0
+
+- [x] **Reliability → Outages** and the House dialog's last 7 days, read from the recorder on demand (no storage of System Hub's own). Chosen layout: the incidents tab plus the device history (option A + C of the mockups).
 
 ## Follow-up validation
 
@@ -133,7 +137,8 @@ Start with the gateway relationships already available in House and the measurem
 - [x] **Shared dependencies · 4.11.0.** Compare two or more items across searches and filters. Find sources common to all selections, trace simple paths and test whether a path bypasses a selected intermediate. Exclude possible matches and room membership.
 - [ ] **Physical redundancy.** Require evidence from the underlying network before identifying a relay as a single point of failure. Dependency paths alone cannot establish failover.
 - [ ] **Usage coverage.** Review items without observed consumers against dynamic references, YAML and incomplete inventories before classifying anything as unused.
-- [ ] **Outage diagnosis.** Correlate failure and recovery times with integration errors and gateway availability. Show the first affected device, the group size, repeated disconnects and stale readings. Explain why Sentinel acted or skipped a rule.
+- [x] **Outage diagnosis (4.16.0).** Reliability → Outages: incidents of the last 7 days from the recorder, first device, group size, shared upstream, repeats, timeline, the integration's log at the time, Sentinel actions and why a power cycle rule waits. House dialog: a device's last 7 days and the devices that went offline with it.
+- [ ] **Sentinel decisions.** Record why each check acted or held back (integration reloads included), not only the power cycle rules still waiting; an event `system_hub_outage` for automations (with Health events).
 - [ ] **Automation and script diagnostics.** Combine traces, logbook events and state history into one timeline. Explain missed triggers, failed conditions, invalid targets and stopped runs. Offer a condition preview with no service calls.
 - [ ] **Configuration coverage.** Add regression cases for split device references, device event triggers, mismatched action domains, unknown condition and trigger types, invalid icons, missing dashboard views and themes. Report the exact configuration path.
 - [ ] **Template review.** Offer an on-demand check for restricted functions, numeric comparisons against text states, impossible conditions, undefined variables and stale attributes. Explain uncertain results without executing user templates.

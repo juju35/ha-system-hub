@@ -12,7 +12,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 
 from . import alerts as alerts_module
-from . import dependencies, house
+from . import dependencies, house, outages
 from . import maintenance as maintenance_module
 from . import report as report_module
 from .automations import insights as automation_insights
@@ -293,6 +293,26 @@ async def ws_house_device(hass: HomeAssistant, connection: websocket_api.ActiveC
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/outages", vol.Optional("force", default=False): bool}
+)
+@websocket_api.async_response
+async def ws_outages(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Reliability → Outages: the devices that went offline over the last days, grouped when together."""
+    await _answer(connection, msg, outages.async_outages(hass, msg["force"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/device_history", vol.Required("device_id"): str})
+@websocket_api.async_response
+async def ws_device_history(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """A device's offline spells over the last days and the devices that went offline with it (House dialog)."""
+    await _answer(connection, msg, outages.async_device_history(hass, msg["device_id"]))
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "system_hub/forecast"})
 @websocket_api.async_response
 async def ws_forecast(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -553,6 +573,8 @@ COMMANDS = (
     ws_automation_audit,
     ws_house,
     ws_house_device,
+    ws_outages,
+    ws_device_history,
     ws_dependencies,
     ws_firmware,
     ws_maintenance,

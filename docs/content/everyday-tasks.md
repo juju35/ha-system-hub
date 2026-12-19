@@ -34,6 +34,20 @@ Sentinel works on its own: when every entity of an integration has been unavaila
 1. Open **Settings → Sentinel ⚙** to change the grace period, ignore an integration or add a **Pause entity** (for a planned outage).
 2. For a device that only comes back once unplugged (router, hub, camera): **Add a power cycle**, pick the device and the smart plug that powers it (use **Edit a power cycle** later to adjust a shared gateway's **Minimum unavailable devices**). Rules sharing the same plug share a retry delay so another rule won't cut power again too soon.
 
+## Find out why devices went offline
+
+1. Open **Reliability → Outages**: every device that went offline over the last 7 days, those that did so together in one incident, the newest first.
+2. Pick an incident: the first device to drop, how many followed and the device most of them route through, a timeline, the integration's errors in the log at that moment, and what the Sentinel did — or why it is still waiting.
+3. **Show in House** opens the first device's dialog: its last 7 days and the devices that went offline with it.
+
+> [!EXAMPLE]
+> Seven Zigbee devices dropped at 08:37, the hallway plug first. It is the 4th time this week, every time the same plug first, and zha logged *MAC_NO_ACK* just before: the plug is the one to check or replace, not the six devices behind it.
+
+> [!NOTE]
+> A shared outage is a pattern, not a proven cause. Nothing is restarted from this tab, and a TV whose plug you switched off shows as **Powered off**, not as an outage.
+
+![Outages tab](shot:panel-outages|760)
+
 ## Switch a device off at its plug without alerts
 
 A TV, a power strip or a gaming PC that you turn off at its smart plug goes unavailable — that's expected, so tell System Hub which devices are on which plug.

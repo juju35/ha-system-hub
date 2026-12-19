@@ -16,6 +16,7 @@ import "./recorder-advice.js";
 import "./register.js";
 import "./settings.js";
 import "./plugs.js";
+import "./outages.js";
 import "./status.js";
 import "./illustrated-header.js";
 import "./banner-style.js";

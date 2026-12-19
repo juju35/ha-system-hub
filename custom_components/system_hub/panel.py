@@ -663,6 +663,8 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         "configuration": config_health.async_state(hass),
         # Devices → House: read on demand (system_hub/house); always there
         "house": True,
+        # Reliability → Outages: read on demand (system_hub/outages); always there
+        "outages": True,
     }
     # Settings → Plugs: the devices powered by a plug, and those powered off now
     plugs = powered_settings(entry.options)
