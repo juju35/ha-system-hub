@@ -1,10 +1,19 @@
 # Changelog
 
-## 4.13.1 - 2026-12-19
+## 4.14.1 - 2026-12-19
 
 ### Fixes
 - Silent devices: a Bluetooth device is no longer marked silent as soon as Home Assistant stops counting it present; it also has to be unheard (no advertisement, no entity report) beyond the **Silent after** hours. Sleepy devices that advertise only when used (Shelly BLU buttons and door sensors) and devices also reached over the network (Mammotion mowers) were listed as silent a few minutes after their last advertisement (#261).
 - Bluetooth network map: the same verdict as the list when Bluetooth is followed — those devices are no longer drawn in red as silent.
+
+## 4.14.0 - 2026-12-19
+
+### Features
+- Read dashboards written in YAML in **House → Dependencies**, device **Used by** and **Cleanup** (what still uses an orphan, **Broken references**, **Configuration checks**), read-only: their name ends with `· YAML` and their links open the dashboard, since they are fixed in their file. A YAML error marks the dashboards as incomplete.
+- Follow the sources of generic thermostats and hygrostats, mold indicators and Bayesian sensor observations in **Dependencies** and **Broken references**. Entity IDs written in template helpers and Bayesian template observations appear under **Possible references**, never rendered.
+
+### Performance
+- Measure the dependency snapshot and its search on a synthetic installation of 400 devices and 4,000 entities: built in well under a second, about 1.6 MB (125 KB compressed on the WebSocket), search and detail redrawn in tens of milliseconds. Regression tests guard these bounds.
 
 ## 4.13.0 - 2026-12-18
 

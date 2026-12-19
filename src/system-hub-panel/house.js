@@ -193,7 +193,7 @@ export var SH_HOUSE_METHODS = {
     var chain = d.chain.length ? `<div class="hstitle">${shEsc(this._t('hs_connects'))}</div><div class="hschain">${[...d.chain.map((s) => step(s)), step(d, true)].join('')}</div>` : '';
     var how = (u) => this._t(`hs_how_${u.how}`);
     var used = d.used_by.length
-      ? d.used_by.map((u) => this._inRow(u.type === 'dashboard' ? 'mdi:view-dashboard-outline' : u.type === 'script' ? 'mdi:script-text-outline' : u.type === 'scene' ? 'mdi:palette-outline' : 'mdi:robot-outline', shEsc(u.name), shEsc(`${this._t(`rf_kind1_${u.type}`)} · ${how(u)}`), '', this._inLink(u.path, 'mdi:pencil-outline', this._t('rf_edit')))).join('')
+      ? d.used_by.map((u) => this._inRow(u.type === 'dashboard' ? 'mdi:view-dashboard-outline' : u.type === 'script' ? 'mdi:script-text-outline' : u.type === 'scene' ? 'mdi:palette-outline' : 'mdi:robot-outline', shEsc(u.name), shEsc(`${this._t(`rf_kind1_${u.type}`)} · ${how(u)}`), '', (u.mode === 'yaml' ? this._inLink(u.path, 'mdi:open-in-new', this._t('pk_open')) : this._inLink(u.path, 'mdi:pencil-outline', this._t('rf_edit'))))).join('')
       : d.dashboards_incomplete ? '' : `<div class="scnote">${shEsc(this._t('hs_used_none'))}</div>`;
     var ifDown = d.below.length ? `<div class="hsdown warn"><ha-icon icon="mdi:alert-outline"></ha-icon><span>${shEsc(this._hsN('hs_if_down', d.below.length, { names: d.below.slice(0, 3).map((b) => b.name).join(', '), uses: d.depends }))}</span></div>` : '';
     var areas = [...(this._in?.hs?.data?.floors || []).flatMap((f) => f.areas), ...(this._in?.hs?.data?.loose || [])];

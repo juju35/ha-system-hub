@@ -6,9 +6,10 @@ when it is not in the device registry; an area, a floor or a label when its regi
 no integration offers it (a `notify.*` one is told apart); a zone when its entity is gone; a trigger ID when no trigger
 of the automation carries it. Home Assistant tells which entities, devices, areas, floors and labels each automation
 and script uses; their configuration is walked for the actions, zones and trigger IDs (a template is never guessed at);
-a scene lists its entities; a dashboard's cards (storage mode) are walked for their `entity` / `entities` fields; a
-helper (UI) its source entities; a YAML group its members. For a gone entity or action, one of the same domain with a
-close name is suggested (a rename). Read when the tab asks, kept a few minutes; the references ignored are left out.
+a scene lists its entities; a dashboard's cards (storage and YAML mode) are walked for their `entity` / `entities`
+fields; a helper (UI) its source entities (a Bayesian sensor's observations included); a YAML group its members. For a
+gone entity or action, one of the same domain with a close name is suggested (a rename). Read when the tab asks, kept
+a few minutes; the references ignored are left out.
 """
 
 from __future__ import annotations
@@ -55,7 +56,17 @@ HELPER_SOURCES: Final = {
     "threshold": ("entity_id",),
     "trend": ("entity_id",),
     "utility_meter": ("source",),
+    "generic_hygrostat": ("humidifier", "target_sensor"),
+    "generic_thermostat": ("heater", "target_sensor"),
+    "mold_indicator": ("indoor_temp_sensor", "indoor_humidity_sensor", "outdoor_temp_sensor"),
+    # Sources in subentries (observations) or in templates: read by helper_sources / helper_templates.
+    "bayesian": (),
+    "template": (),
 }
+# Options of a template helper that are not templates
+_NOT_TEMPLATES: Final = frozenset(
+    {"name", "template_type", "device_class", "unit_of_measurement", "state_class", "device_id", "code_format"}
+)
 
 
 def _entity_ids(value: Any) -> list[str]:
@@ -70,6 +81,43 @@ def _entity_ids(value: Any) -> list[str]:
             elif isinstance(item, dict) and isinstance(item.get("entity"), str):
                 found.append(item["entity"])
     return found
+
+
+def helper_sources(entry: Any) -> set[str]:
+    """The source entities a UI helper names in its fields, and a Bayesian sensor in its observations."""
+    found: set[str] = set()
+    for key in HELPER_SOURCES.get(entry.domain, ()):
+        found.update(_entity_ids(entry.options.get(key, entry.data.get(key))))
+    if entry.domain == "bayesian":
+        for subentry in (getattr(entry, "subentries", None) or {}).values():
+            found.update(_entity_ids(subentry.data.get("entity_id")))
+    return {source for source in found if isinstance(source, str) and source}
+
+
+def helper_templates(entry: Any) -> list[str]:
+    """The text of a template helper's templates and actions, and of a Bayesian sensor's template observations.
+
+    Never rendered: an entity ID read from it is a possible reference, not a certain one.
+    """
+    texts: list[str] = []
+
+    def walk(value: Any, key: str = "") -> None:
+        if isinstance(value, str):
+            if key not in _NOT_TEMPLATES:
+                texts.append(value)
+        elif isinstance(value, dict):
+            for child_key, child in value.items():
+                walk(child, str(child_key))
+        elif isinstance(value, list):
+            for child in value:
+                walk(child, key)
+
+    if entry.domain == "template":
+        walk(dict(entry.options))
+    elif entry.domain == "bayesian":
+        for subentry in (getattr(entry, "subentries", None) or {}).values():
+            walk(subentry.data.get("value_template"), "value_template")
+    return texts
 
 
 def card_entities(config: Any) -> set[str]:
@@ -305,12 +353,9 @@ def _items(hass: HomeAssistant, checker: Checker) -> list[dict[str, Any]]:
 def _helpers(hass: HomeAssistant, checker: Checker) -> list[dict[str, Any]]:
     """The helpers set up in the UI whose source entity is gone, and the YAML groups with a member gone."""
     items = []
-    for domain, keys in HELPER_SOURCES.items():
+    for domain in HELPER_SOURCES:
         for entry in hass.config_entries.async_entries(domain):
-            sources: set[str] = set()
-            for key in keys:
-                value = entry.options.get(key)
-                sources.update(v for v in (value if isinstance(value, list) else [value]) if isinstance(v, str))
+            sources = helper_sources(entry)
             refs = [{**r, "type": "source"} for r in checker.refs(sources, set())]
             if refs:
                 items.append(
