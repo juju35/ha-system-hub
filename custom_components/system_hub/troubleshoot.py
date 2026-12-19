@@ -10,6 +10,7 @@ that would also restart other devices is not offered: it says how many. Every ou
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import ipaddress
 import time
 from typing import Any, Final
@@ -141,10 +142,8 @@ async def _reach(host: str, port: int, timeout: float = REACH_TIMEOUT) -> tuple[
     except (TimeoutError, OSError):
         return False, None
     writer.close()
-    try:
+    with contextlib.suppress(OSError):
         await writer.wait_closed()
-    except OSError:
-        pass
     return True, round((time.monotonic() - start) * 1000)
 
 
