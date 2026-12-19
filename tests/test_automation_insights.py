@@ -114,3 +114,41 @@ def test_audit_config() -> None:
     ] or sorted(f["code"] for f in audit_config(raw)) == ["numeric_state", "text_vs_number"]
     # Filtered to a number: fine
     assert audit_config({"x": "{{ states('sensor.office') | float(0) < 19 }}"}) == []
+
+
+async def test_why_timeline(recorder_mock, hass: HomeAssistant, freezer) -> None:
+    """4.22.0: runs, turned off and on, trigger changes that started nothing (and why), targets reaching nothing."""
+    from datetime import timedelta  # noqa: PLC0415
+
+    from pytest_homeassistant_custom_component.components.recorder.common import (  # noqa: PLC0415
+        async_wait_recording_done,
+    )
+
+    from custom_components.system_hub.automations.insights import async_why  # noqa: PLC0415
+
+    await _setup(hass)
+    hass.states.async_set("sun.sun", "above_horizon")
+    await async_wait_recording_done(hass)
+    freezer.tick(timedelta(minutes=1))
+    hass.states.async_set("binary_sensor.motion", "on")  # runs
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=1))
+    hass.states.async_set("binary_sensor.motion", "off")
+    await hass.services.async_call("automation", "turn_off", {"entity_id": "automation.hall_at_night"}, blocking=True)
+    await async_wait_recording_done(hass)
+    freezer.tick(timedelta(minutes=1))
+    hass.states.async_set("binary_sensor.motion", "on")  # off: started nothing
+    await async_wait_recording_done(hass)
+    freezer.tick(timedelta(minutes=1))
+    await hass.services.async_call("automation", "turn_on", {"entity_id": "automation.hall_at_night"}, blocking=True)
+    await async_wait_recording_done(hass)
+    hass.states.async_remove("light.hall")
+
+    result = await async_why(hass, "automation.hall_at_night")
+    kinds = [r["kind"] for r in result["timeline"]]
+    assert kinds.count("run") == 1
+    assert "turned_off" in kinds and "turned_on" in kinds
+    [missed] = [r for r in result["timeline"] if r["kind"] == "missed"]
+    assert (missed["entity_id"], missed["to"], missed["reason"]) == ("binary_sensor.motion", "on", "off")
+    assert result["missed"] == 1
+    assert result["invalid_targets"] == [{"index": 0, "action": "light.turn_on", "reason": "no_entity"}]

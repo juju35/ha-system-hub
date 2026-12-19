@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Gaida: nepieejamo ierīču ir mazāk, nekā prasa kārtula",
         "wd_why_not_ready": "Gaida: nav gatavs barošanas restartam",
         "wd_why_power_cycled": "Barošana restartēta pēdējās pārbaudes laikā",
-        "wd_why_power_cycle_failed": "Barošanas restarts pēdējās pārbaudes laikā neizdevās"
+        "wd_why_power_cycle_failed": "Barošanas restarts pēdējās pārbaudes laikā neizdevās",
+        "au_timeline": "Laika josla",
+        "au_tl_turned_off": "Izslēgta",
+        "au_tl_turned_on": "Ieslēgta",
+        "au_tl_missed": "{entity} → {to}: nekas nesākās",
+        "au_missed_off": "Automatizācija bija izslēgta",
+        "au_missed_running": "Notika izpilde (režīms single)",
+        "au_missed_unexplained": "Nav izsekotas izpildes: trigera iestatījums, vai pēdas glabā tikai pēdējās",
+        "au_invalid_no_entity": "Solis {n} · {action}: tā mērķis nesasniedz nevienu entītiju",
+        "au_invalid_no_action": "Solis {n} · {action}: neviena integrācija to nepiedāvā",
+        "au_missed_n": "Trigera izmaiņas bez palaišanas: {n}"
       }
     },
     "battery_type": {

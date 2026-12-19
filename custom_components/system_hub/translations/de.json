@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Wartet: weniger Geräte ausgefallen, als die Regel verlangt",
         "wd_why_not_ready": "Wartet: nicht bereit für das Aus- und Einschalten",
         "wd_why_power_cycled": "Bei der letzten Prüfung aus- und eingeschaltet",
-        "wd_why_power_cycle_failed": "Das Aus- und Einschalten bei der letzten Prüfung schlug fehl"
+        "wd_why_power_cycle_failed": "Das Aus- und Einschalten bei der letzten Prüfung schlug fehl",
+        "au_timeline": "Zeitverlauf",
+        "au_tl_turned_off": "Ausgeschaltet",
+        "au_tl_turned_on": "Eingeschaltet",
+        "au_tl_missed": "{entity} → {to}: nichts gestartet",
+        "au_missed_off": "Die Automation war aus",
+        "au_missed_running": "Ein Lauf war im Gange (Modus single)",
+        "au_missed_unexplained": "Kein Lauf aufgezeichnet: eine Option des Auslösers, oder die Traces behalten nur die letzten Läufe",
+        "au_invalid_no_entity": "Schritt {n} · {action}: sein Ziel erreicht keine Entität",
+        "au_invalid_no_action": "Schritt {n} · {action}: keine Integration bietet sie an",
+        "au_missed_n": "{n} Änderungen des Auslösers haben nichts gestartet"
       }
     },
     "battery_type": {

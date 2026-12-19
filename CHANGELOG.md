@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.22.0 - 2026-12-19
+
+### Features
+- **Reliability → Automations → Why didn't it run?** adds a timeline, newest first: the runs (trigger, error of a failed one), when the automation was turned off or on, and the changes of its state triggers' entities, read from the recorder, that started nothing — with why when it can be told (it was off, a run was going on in mode single). The actions whose target reaches no entity or that no integration offers are listed above.
+
 ## 4.21.0 - 2026-12-19
 
 ### Features

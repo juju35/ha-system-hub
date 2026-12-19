@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Așteaptă: mai puține dispozitive căzute decât cere regula",
         "wd_why_not_ready": "Așteaptă: nu este gata de repornire",
         "wd_why_power_cycled": "Repornit la ultima verificare",
-        "wd_why_power_cycle_failed": "Repornirea de la ultima verificare a eșuat"
+        "wd_why_power_cycle_failed": "Repornirea de la ultima verificare a eșuat",
+        "au_timeline": "Cronologie",
+        "au_tl_turned_off": "Dezactivată",
+        "au_tl_turned_on": "Activată",
+        "au_tl_missed": "{entity} → {to}: nu a pornit nimic",
+        "au_missed_off": "Automatizarea era dezactivată",
+        "au_missed_running": "O execuție era în curs (modul single)",
+        "au_missed_unexplained": "Nicio execuție urmărită: o opțiune a declanșatorului, sau urmele păstrează doar ultimele",
+        "au_invalid_no_entity": "Pasul {n} · {action}: ținta sa nu atinge nicio entitate",
+        "au_invalid_no_action": "Pasul {n} · {action}: nicio integrare nu o oferă",
+        "au_missed_n": "{n} schimbări ale declanșatorului nu au pornit nimic"
       }
     },
     "battery_type": {

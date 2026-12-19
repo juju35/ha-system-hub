@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Espera: menos dispositivos caídos de los que pide la regla",
         "wd_why_not_ready": "Espera: no está listo para el corte",
         "wd_why_power_cycled": "Corte hecho en la última comprobación",
-        "wd_why_power_cycle_failed": "El corte de la última comprobación falló"
+        "wd_why_power_cycle_failed": "El corte de la última comprobación falló",
+        "au_timeline": "Cronología",
+        "au_tl_turned_off": "Desactivada",
+        "au_tl_turned_on": "Activada",
+        "au_tl_missed": "{entity} → {to}: no inició nada",
+        "au_missed_off": "La automatización estaba desactivada",
+        "au_missed_running": "Había una ejecución en curso (modo single)",
+        "au_missed_unexplained": "Ninguna ejecución registrada: una opción del desencadenante, o las trazas solo guardan las últimas",
+        "au_invalid_no_entity": "Paso {n} · {action}: su destino no alcanza ninguna entidad",
+        "au_invalid_no_action": "Paso {n} · {action}: ninguna integración la ofrece",
+        "au_missed_n": "{n} cambios del desencadenante no iniciaron nada"
       }
     },
     "battery_type": {

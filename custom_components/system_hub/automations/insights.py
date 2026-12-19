@@ -3,6 +3,10 @@
 - **Why**: the runs Home Assistant traced over a period, counted by how they ended (done, stopped by a condition,
   skipped because one was running in mode single, failed), with the condition that stopped them and what it read.
   No run at all: the automation was off, or its triggers never fired (the traces kept hold the last runs only).
+  A timeline (4.22.0) puts together, newest first, the runs (with the error of a failed or stopped one), when the
+  automation was turned off or on, and the changes of its state triggers' entities (from the recorder) that should
+  have started it but did not — said why when it can be told: it was off, or a run was going on in mode single.
+  The targets of its actions that reach nothing are listed too.
 - **Dry run**: its conditions tested now, then each step of its actions walked without running any: the action, the
   entities it reaches, whether a turn on / off would change them, a notification's text rendered. Steps that wait,
   branch or call scripts are named, not walked. Nothing is ever called.
@@ -102,6 +106,8 @@ async def async_why(hass: HomeAssistant, entity_id: str, hours: int = 24) -> dic
         {"at": start.isoformat(), "trigger": t.get("trigger")}
         for start, t in sorted(traces, key=lambda x: x[0], reverse=True)[:5]
     ]
+    raw = _raw(hass, "automation", entity_id) or {}
+    timeline, missed = await _timeline(hass, entity_id, raw, traces, since)
     return {
         "entity_id": entity_id,
         "name": state.name,
@@ -114,7 +120,148 @@ async def async_why(hass: HomeAssistant, entity_id: str, hours: int = 24) -> dic
         "triggered": triggered,
         "mode": (_raw(hass, "automation", entity_id) or {}).get("mode", "single"),
         "traced": "trace" in hass.config.components,
+        "timeline": timeline,
+        "missed": missed,
+        "invalid_targets": _invalid_targets(hass, raw),
     }
+
+
+def _state_triggers(raw: Any) -> list[dict[str, Any]]:
+    """The state triggers whose firing can be told from history: literal entities, a literal `to` and/or `from`,
+    no `for`, no attribute, no template."""
+    found = []
+    for trigger in _list(raw.get("triggers", raw.get("trigger")) if isinstance(raw, dict) else None):
+        if not isinstance(trigger, dict) or trigger.get("trigger", trigger.get("platform")) != "state":
+            continue
+        if any(k in trigger for k in ("for", "attribute", "not_to", "not_from")):
+            continue
+        entities = [e for e in _list(trigger.get("entity_id")) if isinstance(e, str) and "{{" not in e]
+        to, frm = trigger.get("to"), trigger.get("from")
+        if not entities or (to is None and frm is None):
+            continue
+        if any(isinstance(v, (list, dict)) or (isinstance(v, str) and "{{" in v) for v in (to, frm)):
+            continue
+        found.append(
+            {"entities": entities, "to": None if to is None else str(to), "from": None if frm is None else str(frm)}
+        )
+    return found
+
+
+async def _history(hass: HomeAssistant, since: Any, entity_ids: list[str]) -> dict[str, list[Any]]:
+    if not entity_ids or "recorder" not in hass.config.components:
+        return {}
+    from functools import partial  # noqa: PLC0415
+
+    from homeassistant.components.recorder import get_instance, history  # noqa: PLC0415
+
+    try:
+        return await get_instance(hass).async_add_executor_job(
+            partial(
+                history.get_significant_states,
+                hass,
+                since,
+                entity_ids=entity_ids,
+                significant_changes_only=False,
+                no_attributes=True,
+            )
+        )
+    except Exception:  # noqa: BLE001 - no history: the timeline has the runs only
+        _LOGGER.debug("Could not read the history of %s", entity_ids, exc_info=True)
+        return {}
+
+
+async def _timeline(
+    hass: HomeAssistant, entity_id: str, raw: Any, traces: list[tuple[Any, dict[str, Any]]], since: Any
+) -> tuple[list[dict[str, Any]], int]:
+    """The runs, the automation turned off or on, and the trigger changes that started nothing, newest first."""
+    rows: list[dict[str, Any]] = []
+    spans: list[tuple[Any, Any]] = []
+    for start, trace in traces:
+        ending = str(trace.get("script_execution") or trace.get("state") or "unknown")
+        finish = dt_util.parse_datetime(str((trace.get("timestamp") or {}).get("finish") or "")) or start
+        spans.append((start, finish))
+        row = {"at": start.isoformat(), "kind": "run", "ending": ending, "trigger": trace.get("trigger")}
+        if trace.get("error"):
+            row["error"] = str(trace["error"])[:200]
+        rows.append(row)
+    triggers = _state_triggers(raw)
+    watched = sorted({e for t in triggers for e in t["entities"]})
+    states = await _history(hass, since, [entity_id, *watched])
+    previous = None
+    for state in states.get(entity_id, []):
+        if previous is not None and state.state != previous.state and state.state in ("on", "off"):
+            rows.append({"at": state.last_changed.isoformat(), "kind": "turned_" + state.state})
+        previous = state
+
+    def was_off(at: Any) -> bool:
+        current = None
+        for state in states.get(entity_id, []):
+            if state.last_changed <= at:
+                current = state.state
+        return current == "off"
+
+    starts = sorted(start for start, _finish in spans)
+    mode = (raw or {}).get("mode", "single") if isinstance(raw, dict) else "single"
+    missed = 0
+    for trigger in triggers:
+        for watched_id in trigger["entities"]:
+            before = None
+            for state in states.get(watched_id, []):
+                old, before = before, state
+                if old is None or old.state == state.state or state.last_changed < since:
+                    continue
+                if trigger["to"] is not None and state.state != trigger["to"]:
+                    continue
+                if trigger["from"] is not None and old.state != trigger["from"]:
+                    continue
+                at = state.last_changed
+                if any(abs((start - at).total_seconds()) <= 10 for start in starts):
+                    continue
+                if was_off(at):
+                    reason = "off"
+                elif mode == "single" and any(start <= at <= finish for start, finish in spans):
+                    reason = "running"
+                else:
+                    reason = "unexplained"
+                missed += 1
+                rows.append(
+                    {
+                        "at": at.isoformat(),
+                        "kind": "missed",
+                        "entity_id": watched_id,
+                        "from": old.state,
+                        "to": state.state,
+                        "reason": reason,
+                    }
+                )
+    rows.sort(key=lambda r: r["at"], reverse=True)
+    return rows[:60], missed
+
+
+def _invalid_targets(hass: HomeAssistant, raw: Any) -> list[dict[str, Any]]:
+    """The actions written out whose target reaches nothing, or that no integration offers (top-level steps)."""
+    found = []
+    if not isinstance(raw, dict):
+        return found
+    for index, step in enumerate(_list(raw.get("actions", raw.get("action")))):
+        if not isinstance(step, dict):
+            continue
+        action = step.get("action", step.get("service"))
+        if not isinstance(action, str) or "." not in action or "{{" in action:
+            continue
+        domain, service = action.split(".", 1)
+        if not hass.services.has_service(domain, service):
+            found.append({"index": index, "action": action, "reason": "no_action"})
+            continue
+        has_target = bool(step.get("target")) or "entity_id" in step or "entity_id" in (step.get("data") or {})
+        if not has_target or domain in ("notify", "homeassistant", "script", "scene", "persistent_notification"):
+            continue
+        entities, templated = _targets(hass, step, domain)
+        registry = er.async_get(hass)
+        live = [e for e in entities if hass.states.get(e) is not None or registry.async_get(e) is not None]
+        if not live and not templated:
+            found.append({"index": index, "action": action, "reason": "no_entity"})
+    return found
 
 
 # ── Dry run ──

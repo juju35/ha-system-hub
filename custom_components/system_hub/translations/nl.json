@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Wacht: minder apparaten uit dan de regel vraagt",
         "wd_why_not_ready": "Wacht: niet klaar voor uit en aan",
         "wd_why_power_cycled": "Uit en aan gezet bij de laatste controle",
-        "wd_why_power_cycle_failed": "Uit en aan bij de laatste controle mislukt"
+        "wd_why_power_cycle_failed": "Uit en aan bij de laatste controle mislukt",
+        "au_timeline": "Tijdlijn",
+        "au_tl_turned_off": "Uitgezet",
+        "au_tl_turned_on": "Aangezet",
+        "au_tl_missed": "{entity} → {to}: niets gestart",
+        "au_missed_off": "De automatisering stond uit",
+        "au_missed_running": "Er liep een uitvoering (modus single)",
+        "au_missed_unexplained": "Geen uitvoering getraceerd: een optie van de trigger, of de traces houden alleen de laatste bij",
+        "au_invalid_no_entity": "Stap {n} · {action}: het doel bereikt geen entiteit",
+        "au_invalid_no_action": "Stap {n} · {action}: geen integratie biedt die aan",
+        "au_missed_n": "{n} wijzigingen van de trigger startten niets"
       }
     },
     "battery_type": {

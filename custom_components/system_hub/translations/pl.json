@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Czeka: mniej urządzeń niedostępnych, niż wymaga reguła",
         "wd_why_not_ready": "Czeka: niegotowe do restartu zasilania",
         "wd_why_power_cycled": "Zasilanie zrestartowane przy ostatnim sprawdzeniu",
-        "wd_why_power_cycle_failed": "Restart zasilania przy ostatnim sprawdzeniu nie powiódł się"
+        "wd_why_power_cycle_failed": "Restart zasilania przy ostatnim sprawdzeniu nie powiódł się",
+        "au_timeline": "Oś czasu",
+        "au_tl_turned_off": "Wyłączona",
+        "au_tl_turned_on": "Włączona",
+        "au_tl_missed": "{entity} → {to}: nic nie uruchomiono",
+        "au_missed_off": "Automatyzacja była wyłączona",
+        "au_missed_running": "Trwało wykonanie (tryb single)",
+        "au_missed_unexplained": "Brak śladu wykonania: opcja wyzwalacza lub ślady trzymają tylko ostatnie wykonania",
+        "au_invalid_no_entity": "Krok {n} · {action}: jego cel nie obejmuje żadnej encji",
+        "au_invalid_no_action": "Krok {n} · {action}: żadna integracja jej nie oferuje",
+        "au_missed_n": "{n} zmian wyzwalacza nic nie uruchomiło"
       }
     },
     "battery_type": {

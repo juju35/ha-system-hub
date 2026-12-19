@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Vár: kevesebb eszköz esett ki, mint amennyit a szabály kér",
         "wd_why_not_ready": "Vár: nem áll készen az áramtalanításra",
         "wd_why_power_cycled": "Áramtalanítva a legutóbbi ellenőrzéskor",
-        "wd_why_power_cycle_failed": "A legutóbbi ellenőrzés áramtalanítása sikertelen"
+        "wd_why_power_cycle_failed": "A legutóbbi ellenőrzés áramtalanítása sikertelen",
+        "au_timeline": "Idővonal",
+        "au_tl_turned_off": "Kikapcsolva",
+        "au_tl_turned_on": "Bekapcsolva",
+        "au_tl_missed": "{entity} → {to}: nem indult semmi",
+        "au_missed_off": "Az automatizmus ki volt kapcsolva",
+        "au_missed_running": "Egy futás zajlott (single mód)",
+        "au_missed_unexplained": "Nincs nyomon követett futás: az indító egy beállítása, vagy a nyomok csak a legutóbbiakat őrzik",
+        "au_invalid_no_entity": "{n}. lépés · {action}: a célja egy entitást sem ér el",
+        "au_invalid_no_action": "{n}. lépés · {action}: egyik integráció sem kínálja",
+        "au_missed_n": "{n} indítóváltozás nem indított semmit"
       }
     },
     "battery_type": {

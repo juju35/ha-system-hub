@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Aguarda: menos dispositivos fora do ar do que a regra pede",
         "wd_why_not_ready": "Aguarda: não está pronto para o corte",
         "wd_why_power_cycled": "Corte feito na última verificação",
-        "wd_why_power_cycle_failed": "O corte da última verificação falhou"
+        "wd_why_power_cycle_failed": "O corte da última verificação falhou",
+        "au_timeline": "Linha do tempo",
+        "au_tl_turned_off": "Desligada",
+        "au_tl_turned_on": "Ligada",
+        "au_tl_missed": "{entity} → {to}: nada iniciou",
+        "au_missed_off": "A automação estava desligada",
+        "au_missed_running": "Uma execução estava em andamento (modo single)",
+        "au_missed_unexplained": "Nenhuma execução registrada: uma opção do gatilho, ou os rastros só guardam as últimas",
+        "au_invalid_no_entity": "Etapa {n} · {action}: o alvo não alcança nenhuma entidade",
+        "au_invalid_no_action": "Etapa {n} · {action}: nenhuma integração a oferece",
+        "au_missed_n": "{n} mudanças do gatilho não iniciaram nada"
       }
     },
     "battery_type": {

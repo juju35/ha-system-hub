@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Čeka: manje uređaja palo nego što pravilo traži",
         "wd_why_not_ready": "Čeka: nije spremno za isključenje napajanja",
         "wd_why_power_cycled": "Napajanje isključeno i uključeno pri poslednjoj proveri",
-        "wd_why_power_cycle_failed": "Isključenje napajanja pri poslednjoj proveri nije uspelo"
+        "wd_why_power_cycle_failed": "Isključenje napajanja pri poslednjoj proveri nije uspelo",
+        "au_timeline": "Vremenska linija",
+        "au_tl_turned_off": "Isključena",
+        "au_tl_turned_on": "Uključena",
+        "au_tl_missed": "{entity} → {to}: ništa nije pokrenuto",
+        "au_missed_off": "Automatizacija je bila isključena",
+        "au_missed_running": "Izvršavanje je bilo u toku (režim single)",
+        "au_missed_unexplained": "Nema praćenog izvršavanja: opcija okidača ili tragovi čuvaju samo poslednja",
+        "au_invalid_no_entity": "Korak {n} · {action}: njegov cilj ne dostiže nijedan entitet",
+        "au_invalid_no_action": "Korak {n} · {action}: nijedna integracija ga ne nudi",
+        "au_missed_n": "{n} promena okidača nije ništa pokrenulo"
       }
     },
     "battery_type": {

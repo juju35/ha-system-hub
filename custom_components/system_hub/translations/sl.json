@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Čaka: manj nedosegljivih naprav, kot zahteva pravilo",
         "wd_why_not_ready": "Čaka: ni pripravljeno za ponovni zagon napajanja",
         "wd_why_power_cycled": "Napajanje ponovno zagnano ob zadnjem preverjanju",
-        "wd_why_power_cycle_failed": "Ponovni zagon napajanja ob zadnjem preverjanju ni uspel"
+        "wd_why_power_cycle_failed": "Ponovni zagon napajanja ob zadnjem preverjanju ni uspel",
+        "au_timeline": "Časovnica",
+        "au_tl_turned_off": "Izklopljena",
+        "au_tl_turned_on": "Vklopljena",
+        "au_tl_missed": "{entity} → {to}: nič se ni zagnalo",
+        "au_missed_off": "Avtomatizacija je bila izklopljena",
+        "au_missed_running": "Izvajanje je potekalo (način single)",
+        "au_missed_unexplained": "Ni sledenega izvajanja: možnost sprožilca, ali sledi hranijo le zadnja",
+        "au_invalid_no_entity": "Korak {n} · {action}: njegov cilj ne doseže nobene entitete",
+        "au_invalid_no_action": "Korak {n} · {action}: nobena integracija je ne ponuja",
+        "au_missed_n": "Spremembe sprožilca brez zagona: {n}"
       }
     },
     "battery_type": {

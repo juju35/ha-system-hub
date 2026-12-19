@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Waits: fewer devices down than the rule needs",
         "wd_why_not_ready": "Waits: not ready to power cycle",
         "wd_why_power_cycled": "Power cycled at the last check",
-        "wd_why_power_cycle_failed": "The power cycle at the last check failed"
+        "wd_why_power_cycle_failed": "The power cycle at the last check failed",
+        "au_timeline": "Timeline",
+        "au_tl_turned_off": "Turned off",
+        "au_tl_turned_on": "Turned on",
+        "au_tl_missed": "{entity} → {to}: started nothing",
+        "au_missed_off": "The automation was off",
+        "au_missed_running": "A run was going on (mode single)",
+        "au_missed_unexplained": "No run traced: an option of the trigger, or the traces keep only the last runs",
+        "au_invalid_no_entity": "Step {n} · {action}: its target reaches no entity",
+        "au_invalid_no_action": "Step {n} · {action}: no integration offers it",
+        "au_missed_n": "{n} trigger changes started nothing"
       }
     },
     "battery_type": {

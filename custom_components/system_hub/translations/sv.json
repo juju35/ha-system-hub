@@ -4083,7 +4083,17 @@
         "wd_why_threshold": "Väntar: färre enheter nere än regeln kräver",
         "wd_why_not_ready": "Väntar: inte redo att slå av och på",
         "wd_why_power_cycled": "Avslagen och påslagen vid senaste kontrollen",
-        "wd_why_power_cycle_failed": "Av och på vid senaste kontrollen misslyckades"
+        "wd_why_power_cycle_failed": "Av och på vid senaste kontrollen misslyckades",
+        "au_timeline": "Tidslinje",
+        "au_tl_turned_off": "Avstängd",
+        "au_tl_turned_on": "Påslagen",
+        "au_tl_missed": "{entity} → {to}: startade inget",
+        "au_missed_off": "Automationen var avstängd",
+        "au_missed_running": "En körning pågick (läge single)",
+        "au_missed_unexplained": "Ingen körning spårad: ett alternativ i utlösaren, eller spåren sparar bara de senaste",
+        "au_invalid_no_entity": "Steg {n} · {action}: målet når ingen entitet",
+        "au_invalid_no_action": "Steg {n} · {action}: ingen integration erbjuder den",
+        "au_missed_n": "{n} ändringar av utlösaren startade inget"
       }
     },
     "battery_type": {
