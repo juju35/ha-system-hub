@@ -62,18 +62,23 @@ def _removed(marketplace: Any, full_name: str) -> tuple[str | None, str | None]:
     repositories = getattr(marketplace, "repositories", None)
     lookup = getattr(repositories, "removed_repository", None)
     is_removed = getattr(repositories, "is_removed", None)
+    # The lookup adds the repository to the removed ones when it isn't there: never called without is_removed's yes
+    if not callable(is_removed):
+        return None, None
     try:
-        if callable(is_removed) and not is_removed(full_name):
+        if not is_removed(full_name):
             return None, None
         removed = lookup(full_name) if callable(lookup) else None
     except Exception:  # noqa: BLE001 - another Marketplace version: nothing to tell
         return None, None
     if removed is None:
-        return (REMOVED, None) if callable(is_removed) else (None, None)
+        return REMOVED, None
     reason = str(getattr(removed, "reason", "") or "").lower()
     kind = str(getattr(removed, "removal_type", "") or "").lower()
     security = "critical" in kind or "security" in reason or "malicious" in reason
-    return (SECURITY if security else REMOVED), getattr(removed, "link", None)
+    # The link comes from the store's remote list: an https page only
+    link = getattr(removed, "link", None)
+    return (SECURITY if security else REMOVED), link if isinstance(link, str) and link.startswith("https://") else None
 
 
 def _needs(required: Any) -> str | None:
@@ -101,7 +106,8 @@ def repository_findings(marketplace: Any, repo: Any, stale_days: int, now: datet
         findings.append(removed)
         if link:
             details["link"] = link
-    pushed = _date(getattr(data, "last_commit", None)) or _date(getattr(data, "last_updated", None))
+    # last_updated is the repository's last push; last_commit is a commit hash in the Marketplace, a date elsewhere
+    pushed = _date(getattr(data, "last_updated", None)) or _date(getattr(data, "last_commit", None))
     if pushed is not None:
         details["last_commit"] = pushed.isoformat()
         if stale_days and (now - pushed).days >= stale_days:

@@ -132,17 +132,20 @@ async def test_expected_save_and_state(hass: HomeAssistant, hass_ws_client) -> N
 async def test_storms(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
     watcher = StormWatcher(hass, 10)
     watcher.async_start()
-    for minute in range(3):
+    # Nothing before the window is full: a burst right after a start is not a storm
+    for minute in range(5):
         for i in range(30):
             hass.states.async_set("sensor.chatty", str(minute * 100 + i))
         hass.states.async_set("sensor.calm", str(minute))
         freezer.tick(timedelta(minutes=1))
         async_fire_time_changed(hass)
         await hass.async_block_till_done()
+        if minute < 4:
+            assert watcher.state()["storms"] == []
     state = watcher.state()
     assert [r["entity_id"] for r in state["storms"]] == ["sensor.chatty"]
     assert state["storms"][0]["per_minute"] == 30
-    assert state["minutes"] == 3
+    assert state["minutes"] == 5
     # Calm again: it stays one until its average is under half the rate
     for _ in range(5):
         freezer.tick(timedelta(minutes=1))
@@ -189,8 +192,8 @@ def test_repository_findings() -> None:
         )
     )
     cases = {
-        "fine/repo": ({"last_commit": recent, "releases": True}, None),
-        "old/repo": ({"last_commit": old, "archived": True}, [ARCHIVED, STALE]),
+        "fine/repo": ({"last_updated": recent, "last_commit": "a1b2c3d", "releases": True}, None),
+        "old/repo": ({"last_updated": old, "last_commit": "a1b2c3d", "archived": True}, [ARCHIVED, STALE]),
         "bad/one": ({"last_commit": recent}, [SECURITY]),
         "gone/two": ({"last_commit": recent}, [REMOVED]),
         "branch/repo": ({"last_commit": recent, "releases": False}, [BRANCH]),
@@ -203,6 +206,25 @@ def test_repository_findings() -> None:
     assert row["link"] == "https://example.com"
     # 0 days: never stale
     assert repository_findings(marketplace, _repo("old/repo", last_commit=old), 0, now) is None
+
+
+def test_removed_lookup_needs_is_removed_and_https_links() -> None:
+    now = dt_util.utcnow()
+    looked_up: list[str] = []
+
+    def lookup(name):
+        looked_up.append(name)
+        return SimpleNamespace(reason="Gone", link="javascript:alert(1)")
+
+    # Without is_removed, the lookup (which would add the repository to the removed ones) is never called
+    bare = SimpleNamespace(repositories=SimpleNamespace(removed_repository=lookup))
+    assert repository_findings(bare, _repo("some/repo"), 0, now) is None
+    assert looked_up == []
+    # Removed: listed, a link that isn't https left out
+    marketplace = SimpleNamespace(repositories=SimpleNamespace(is_removed=lambda _n: True, removed_repository=lookup))
+    row = repository_findings(marketplace, _repo("some/repo"), 0, now)
+    assert row["findings"] == [REMOVED]
+    assert "link" not in row
 
 
 async def test_extension_health_and_check(hass: HomeAssistant, hass_ws_client, fake_marketplace) -> None:

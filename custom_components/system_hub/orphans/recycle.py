@@ -17,6 +17,7 @@ from datetime import timedelta
 from typing import Any, Final
 
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -25,6 +26,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from ..const import DOMAIN
+from ..registry_compat import device_attr, full_device
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -72,21 +74,36 @@ def _entity(entry: er.RegistryEntry) -> dict[str, Any]:
     }
 
 
-def _device(device: dr.DeviceEntry) -> dict[str, Any]:
+def _entries(devices: dr.DeviceRegistry, device: Any) -> list[str]:
+    """A device's config entries: its single `config_entry_id` since 2026.8 (`config_entries` is deprecated there),
+    its `config_entries` set before; a sub-device's are its parent's."""
+    full = full_device(devices, device)
+    if full is None:
+        return []
+    if hasattr(full, "config_entry_id"):
+        return [full.config_entry_id] if full.config_entry_id else []
+    return sorted(full.config_entries)
+
+
+def _device(devices: dr.DeviceRegistry, device: Any) -> dict[str, Any]:
+    # A sub-device (2026.11) has no model, manufacturer or versions of its own: read from its parent
+    def attr(name: str) -> Any:
+        return device_attr(devices, device, name)
+
     return {
         "device_id": device.id,
-        "config_entries": sorted(device.config_entries),
-        "identifiers": sorted([list(i) for i in device.identifiers]),
-        "connections": sorted([list(c) for c in device.connections]),
-        "manufacturer": device.manufacturer,
-        "model": device.model,
-        "name": device.name,
-        "name_by_user": device.name_by_user,
-        "sw_version": device.sw_version,
-        "hw_version": device.hw_version,
-        "area_id": device.area_id,
-        "labels": sorted(device.labels or ()),
-        "disabled_by": _value(device.disabled_by),
+        "config_entries": _entries(devices, device),
+        "identifiers": sorted([list(i) for i in attr("identifiers") or ()]),
+        "connections": sorted([list(c) for c in attr("connections") or ()]),
+        "manufacturer": attr("manufacturer"),
+        "model": attr("model"),
+        "name": getattr(device, "name", None),
+        "name_by_user": getattr(device, "name_by_user", None),
+        "sw_version": attr("sw_version"),
+        "hw_version": attr("hw_version"),
+        "area_id": getattr(device, "area_id", None),
+        "labels": sorted(getattr(device, "labels", None) or ()),
+        "disabled_by": _value(getattr(device, "disabled_by", None)),
     }
 
 
@@ -142,8 +159,8 @@ class RecycleBin:
             return
         self._add(
             "device",
-            device.name_by_user or device.name or device.id,
-            {"device": _device(device), "entities": [_entity(e) for e in entities]},
+            getattr(device, "name_by_user", None) or getattr(device, "name", None) or device.id,
+            {"device": _device(dr.async_get(self.hass), device), "entities": [_entity(e) for e in entities]},
         )
         self._save()
 
@@ -163,11 +180,11 @@ class RecycleBin:
         return gone
 
     @callback
-    def async_forget(self, ids: Iterable[str]) -> int:
-        """Empty these items for good (all with no IDs); how many went."""
-        wanted = set(ids)
+    def async_forget(self, ids: Iterable[str] | None) -> int:
+        """Empty these items for good (all of them with None, none with an empty list); how many went."""
         before = len(self.items)
-        self.items = [i for i in self.items if wanted and i["id"] not in wanted]
+        wanted = None if ids is None else set(ids)
+        self.items = [] if wanted is None else [i for i in self.items if i["id"] not in wanted]
         if len(self.items) != before:
             self._save()
         return before - len(self.items)
@@ -256,7 +273,11 @@ class RecycleBin:
             hw_version=saved.get("hw_version"),
         )
         for other in entries[1:]:
-            registry.async_update_device(device.id, add_config_entry_id=other)
+            # A device belongs to a single config entry since 2026.8: the first one is enough
+            try:
+                registry.async_update_device(device.id, add_config_entry_id=other)
+            except (HomeAssistantError, ValueError):
+                break
         area = saved.get("area_id")
         registry.async_update_device(
             device.id,
@@ -295,7 +316,7 @@ class RecycleBin:
             except _RestoreError as err:
                 failed.append({"id": item_id, "reason": err.reason})
                 continue
-            except (ValueError, KeyError, TypeError) as err:
+            except (HomeAssistantError, ValueError, KeyError, TypeError, AttributeError) as err:
                 _LOGGER.warning("Could not restore %s: %s", item.get("name"), err)
                 failed.append({"id": item_id, "reason": FAIL_ERROR})
                 continue

@@ -36,6 +36,7 @@ export var SH_WATCH_METHODS = {
     var w = this._wt();
     if (w.binLoading || !this._hass) return;
     w.binLoading = true;
+    w.binAt = Date.now();
     try {
       w.bin = await this._hass.callWS({ type: 'system_hub/recycle_bin' });
       w.binError = null;
@@ -50,7 +51,10 @@ export var SH_WATCH_METHODS = {
     var days = this._state.orphans?.recycle_days ?? 0;
     if (!days) return '';
     var w = this._wt();
-    if (!w.bin && !w.binLoading && !w.binError) this._rbLoad();
+    // Read again when a removal (or another tab) changed the count, at most every few seconds
+    var count = this._state.orphans?.recycle;
+    var stale = w.bin && typeof count === 'number' && count !== (w.bin.items || []).length && Date.now() - (w.binAt || 0) > 5000;
+    if ((!w.bin || stale) && !w.binLoading && !w.binError) this._rbLoad();
     var items = w.bin?.items || [];
     var rows = items
       .map((i) => {
@@ -252,8 +256,15 @@ export var SH_WATCH_METHODS = {
     this._render();
     try {
       await this._hass.callWS({ type: 'system_hub/extension_check', name, findings: JSON.parse(button.dataset.findings || '[]'), checked: button.dataset.checked === '1' });
-      var item = (this._wt().health?.items || []).find((i) => i.name === name);
-      if (item) item.checked = button.dataset.checked === '1';
+      var health = this._wt().health;
+      var item = (health?.items || []).find((i) => i.name === name);
+      if (item) {
+        item.checked = button.dataset.checked === '1';
+        // The counts the Status tab reads follow
+        var open = health.items.filter((i) => !i.checked);
+        health.open = open.length;
+        health.severe = open.filter((i) => i.severe).length;
+      }
     } catch (err) {
       this._messages.eh = { text: this._t('failed', { error: shErr(err) }), tone: 'bad' };
     }

@@ -73,6 +73,38 @@ test('recycle bin: listed with restore, hidden when turned off', async () => {
   assert.equal(off._rbSection(), '');
 });
 
+test('recycle bin: read again once a removal changed its count', async () => {
+  const { p, calls } = panel({ orphans: { recycle_days: 30, recycle: 2 } }, { 'system_hub/recycle_bin': { days: 30, items: [] } });
+  p._wt().bin = { days: 30, items: [] };
+  p._wt().binAt = Date.now() - 10000;
+  p._rbSection();
+  assert.equal(calls.length, 1);
+  // Not again within a few seconds
+  await new Promise((r) => setImmediate(r));
+  p._rbSection();
+  assert.equal(calls.length, 1);
+});
+
+test('status: late updates, storms and severe extensions are worth a look', () => {
+  const { p } = panel({
+    silent: { devices: [], tracked: 3, expected: { late: 2, items: [] } },
+    database: { max_size: 2, storms: { total: 1 } },
+    marketplace: { list: [] },
+    updates: [],
+  });
+  p._db = { data: { size: 1000, keep_days: 10, total_day: 5, top: [] } };
+  p._wt().health = { severe: 1, items: [] };
+  const [silentTone, silentText] = p._stArea('silent');
+  assert.equal(silentTone, 'warn');
+  assert.match(silentText, /Late updates · 2/);
+  const [dbTone, , dbDetail] = p._stArea('database');
+  assert.equal(dbTone, 'warn');
+  assert.match(dbDetail, /State storms · 1/);
+  const [mkTone, mkText] = p._stArea('marketplace');
+  assert.equal(mkTone, 'warn');
+  assert.match(mkText, /Extension health · 1/);
+});
+
 test('recycle bin: a restore that fails says why', async () => {
   const { p } = panel({ orphans: { recycle_days: 30 } }, { 'system_hub/recycle_restore': { days: 30, items: [], restored: [], failed: [{ id: 'a1', reason: 'no_config_entry' }] } });
   await p._rbCall('system_hub/recycle_restore', { ids: ['a1'] }, 'rb:a1');

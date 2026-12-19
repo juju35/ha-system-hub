@@ -140,6 +140,10 @@ async def test_empty_and_expire(hass: HomeAssistant, hass_ws_client, freezer: Fr
     result = (await _ws(client, type="system_hub/recycle_empty", ids=[items[0]["id"]]))["result"]
     assert result["emptied"] == 1
     assert len(result["items"]) == 2
+    # An empty list empties nothing: only no IDs at all empties the bin
+    result = (await _ws(client, type="system_hub/recycle_empty", ids=[]))["result"]
+    assert result["emptied"] == 0
+    assert len(result["items"]) == 2
 
     # Past its days, an item goes at the next hourly check
     freezer.tick(timedelta(days=2, hours=1))

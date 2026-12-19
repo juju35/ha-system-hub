@@ -112,5 +112,6 @@ def ws_recycle_empty(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     if scanner is None or scanner.bin is None:
         connection.send_error(msg["id"], "module_disabled", "The Cleanup module is turned off")
         return
-    gone = scanner.bin.async_forget(msg.get("ids") or [])
+    # No IDs: all of them; an empty list: none
+    gone = scanner.bin.async_forget(msg.get("ids"))
     connection.send_result(msg["id"], {**_bin(scanner), "emptied": gone})

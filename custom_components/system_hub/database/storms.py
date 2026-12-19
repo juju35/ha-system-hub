@@ -3,9 +3,9 @@
 One listener counts every state change in the bus's own filter: a dictionary increment per change, the filter always
 says no, so no job is ever scheduled for it and nothing is written. Every minute the counts go into a window of the
 last minutes; an entity is a storm once it changed at least the rate set per minute on average over that window (60 a
-minute by default: once a second, far beyond a sensor's usual pace; 0 turns it off). It stays one until its average
-falls under half that rate, so that it does not flap at the edge. Nothing is excluded from the recorder: the Database
-tab links to its advised configuration.
+minute by default: once a second, far beyond a sensor's usual pace; 0 turns it off), once the window is full. It
+stays one until its average falls under half that rate, so that it does not flap at the edge. Nothing is excluded
+from the recorder: the Database tab links to its advised configuration.
 """
 
 from __future__ import annotations
@@ -86,8 +86,10 @@ class StormWatcher:
         self._window.append(self._current)
         self._current = {}
         averages = self.averages()
+        # Not before the window is full: a burst right after a start is not a storm
+        full = len(self._window) == WINDOW
         for entity_id, rate in averages.items():
-            if rate >= self.rate and entity_id not in self.storms:
+            if full and rate >= self.rate and entity_id not in self.storms:
                 self.storms[entity_id] = now
         for entity_id in list(self.storms):
             if averages.get(entity_id, 0) < self.rate / 2:
