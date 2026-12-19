@@ -37,8 +37,14 @@ TABLES_KEY: Final = "database_tables"
 
 def settings(options: Any) -> dict[str, Any]:
     """The module's settings, with their defaults."""
+    from .storms import CONF_STORM_RATE, DEFAULT_STORM_RATE  # noqa: PLC0415 - storms imports nothing of this module
+
     options = options if isinstance(options, dict) else {}
-    return {CONF_MAX_SIZE: float(options.get(CONF_MAX_SIZE) or DEFAULT_MAX_SIZE)}
+    rate = options.get(CONF_STORM_RATE)
+    return {
+        CONF_MAX_SIZE: float(options.get(CONF_MAX_SIZE) or DEFAULT_MAX_SIZE),
+        CONF_STORM_RATE: int(rate) if isinstance(rate, (int, float)) else DEFAULT_STORM_RATE,
+    }
 
 
 def _size(db_url: str) -> int | None:

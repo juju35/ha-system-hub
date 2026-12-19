@@ -157,10 +157,12 @@
       "database": {
         "title": "Database",
         "data": {
-          "max_size": "Size that makes a warning"
+          "max_size": "Size that makes a warning",
+          "storm_rate": "State storm from"
         },
         "data_description": {
-          "max_size": "Beyond this size the Status tab shows a warning (SQLite only)."
+          "max_size": "Beyond this size the Status tab shows a warning (SQLite only).",
+          "storm_rate": "Changes of state per minute, on average over 5 minutes, from which an entity shows as a storm in the Database tab. 0 turns the detection off."
         }
       },
       "security": {
@@ -259,11 +261,13 @@
         "title": "Updates",
         "data": {
           "scan_interval": "Check interval",
-          "backup_before_install": "Back up before installing updates"
+          "backup_before_install": "Back up before installing updates",
+          "stale_days": "Stale after"
         },
         "data_description": {
           "scan_interval": "Hours between two automatic checks. 0 turns the automatic check off: use the button or the action.",
-          "backup_before_install": "Before Update all (or the action without backup), create Home Assistant's automatic backup, with its settings in Settings > System > Backups; if it fails, nothing is installed."
+          "backup_before_install": "Before Update all (or the action without backup), create Home Assistant's automatic backup, with its settings in Settings > System > Backups; if it fails, nothing is installed.",
+          "stale_days": "Days without a commit after which a repository shows as stale in Extension health. 0: never."
         }
       },
       "backups": {
@@ -397,7 +401,8 @@
           "stale_hours": "Stale after",
           "include_unknown": "Include unknown entities",
           "ignored_integrations": "Ignored integrations",
-          "ignored_entities": "Ignored entities"
+          "ignored_entities": "Ignored entities",
+          "recycle_days": "Recycle bin"
         },
         "data_description": {
           "scan_interval": "Minutes between two scans. The entity registry is also scanned a few seconds after it changes.",
@@ -405,7 +410,8 @@
           "stale_hours": "Hours an entity still provided by its integration must have been unavailable (or unknown) to be listed. 0 lists only the entities no longer provided.",
           "include_unknown": "Also list the entities unknown for that long. Buttons, scenes and events, unknown by design, are never listed.",
           "ignored_integrations": "Integrations whose entities are never listed. Type a domain to add one that isn't listed.",
-          "ignored_entities": "Entities (entity IDs) and devices (device IDs) never listed. The card adds them here with its Ignore button."
+          "ignored_entities": "Entities (entity IDs) and devices (device IDs) never listed. The card adds them here with its Ignore button.",
+          "recycle_days": "Days the entities and devices removed stay in Cleanup's recycle bin, to restore them with their settings. 0 turns the bin off."
         }
       },
       "system": {
@@ -4204,7 +4210,65 @@
         "hs_ai_done": "Found {found}, {images} photos ({missing} missing)",
         "hs_ai_empty": "Nothing found ({missing} checked)",
         "hs_ai_quota": "AI quota reached ({found} found)",
-        "hs_ai_cancelled": "Cancelled ({found} found)"
+        "hs_ai_cancelled": "Cancelled ({found} found)",
+        "rb_title": "Recycle bin",
+        "rb_hint": "Removed by Cleanup, kept {days} days to restore with their settings. Neither history nor statistics are kept.",
+        "rb_none": "Nothing removed lately.",
+        "rb_restore": "Restore",
+        "rb_delete": "Delete for good",
+        "rb_empty": "Empty the bin",
+        "rb_empty_confirm": "Delete the {n} items of the bin for good? They can no longer be restored.",
+        "rb_device": "Device · {n} entities",
+        "rb_removed": "removed {when}",
+        "rb_until": "kept until {date}",
+        "rb_restored": "Restored: {n}",
+        "rb_fail_not_in_bin": "No longer in the bin",
+        "rb_fail_already_registered": "Already registered again",
+        "rb_fail_no_config_entry": "Its integration is no longer set up",
+        "rb_fail_error": "Could not be restored",
+        "ex_title": "Expected updates",
+        "ex_hint": "Entities that must report at least every few minutes: one stuck on its last value is late even while its device still answers.",
+        "ex_none": "No entity followed yet: add the sensors that must report regularly.",
+        "ex_add": "Add",
+        "ex_remove": "Stop following",
+        "ex_late": "Late updates",
+        "ex_every": "every {n} min",
+        "ex_last": "reported {when}",
+        "ex_never": "never reported",
+        "ex_status_ok": "On time",
+        "ex_status_late": "Late",
+        "ex_status_unavailable": "Unavailable",
+        "ex_status_missing": "Missing",
+        "ex_status_restored": "Restored at start",
+        "ex_status_powered_off": "Powered off",
+        "ex_status_maintenance": "Maintenance",
+        "ex_f_entity_id": "Entity",
+        "ex_f_minutes": "Reports at least every",
+        "ex_unknown": "Choose an entity that exists.",
+        "sm_title": "State storms",
+        "sm_hint": "Entities that changed state at least {n} times a minute on average over the last {m} minutes. Nothing is excluded automatically: see the advised recorder configuration below.",
+        "sm_none": "No storm: every entity changes at its usual pace.",
+        "sm_warming": "Counting: {n} of {m} minutes so far.",
+        "sm_rate": "{n} / min",
+        "sm_since": "since {when}",
+        "eh_title": "Extension health",
+        "eh_hint": "Read from what the Marketplace and the Supervisor already know, nothing is changed. Stale: no commit for {n} days.",
+        "eh_none": "Every extension looks maintained.",
+        "eh_check": "Mark as checked",
+        "eh_uncheck": "Show again",
+        "eh_checked": "Checked: {n}",
+        "eh_open": "Open",
+        "eh_addon": "Add-on",
+        "eh_last_commit": "last commit {when}",
+        "eh_f_archived": "Archived",
+        "eh_f_removed": "Removed from the store",
+        "eh_f_security": "Removed for security",
+        "eh_f_stale": "Stale",
+        "eh_f_branch": "Installed from a branch",
+        "eh_f_needs_ha": "Needs a newer Home Assistant",
+        "eh_f_deprecated": "Deprecated",
+        "eh_f_not_offered": "No longer offered",
+        "eh_f_store_gone": "Store repository gone"
       }
     },
     "battery_type": {

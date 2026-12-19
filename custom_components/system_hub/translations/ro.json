@@ -157,10 +157,12 @@
       "database": {
         "title": "Bază de date",
         "data": {
-          "max_size": "Mărime care generează un avertisment"
+          "max_size": "Mărime care generează un avertisment",
+          "storm_rate": "Furtună de stări de la"
         },
         "data_description": {
-          "max_size": "Peste această mărime fila Stare arată un avertisment (doar SQLite)."
+          "max_size": "Peste această mărime fila Stare arată un avertisment (doar SQLite).",
+          "storm_rate": "Schimbări de stare pe minut, în medie pe 5 minute, de la care o entitate apare ca furtună în fila Bază de date. 0 dezactivează detectarea."
         }
       },
       "security": {
@@ -259,11 +261,13 @@
         "title": "Actualizări",
         "data": {
           "scan_interval": "Interval de verificare",
-          "backup_before_install": "Copie de rezervă înainte de instalarea actualizărilor"
+          "backup_before_install": "Copie de rezervă înainte de instalarea actualizărilor",
+          "stale_days": "Abandonat după"
         },
         "data_description": {
           "scan_interval": "Ore între două verificări automate. 0 dezactivează verificarea automată: folosiți butonul sau acțiunea.",
-          "backup_before_install": "Înainte de Actualizează tot (sau de acțiunea fără backup), creează copia de rezervă automată a Home Assistant, cu setările din Setări > Sistem > Copii de rezervă; dacă eșuează, nu se instalează nimic."
+          "backup_before_install": "Înainte de Actualizează tot (sau de acțiunea fără backup), creează copia de rezervă automată a Home Assistant, cu setările din Setări > Sistem > Copii de rezervă; dacă eșuează, nu se instalează nimic.",
+          "stale_days": "Zile fără commit după care un depozit apare ca abandonat în Starea extensiilor. 0: niciodată."
         }
       },
       "backups": {
@@ -397,7 +401,8 @@
           "stale_hours": "Învechită după",
           "include_unknown": "Include entitățile necunoscute",
           "ignored_integrations": "Integrări ignorate",
-          "ignored_entities": "Entități ignorate"
+          "ignored_entities": "Entități ignorate",
+          "recycle_days": "Coș de reciclare"
         },
         "data_description": {
           "scan_interval": "Minute între două scanări. Registrul entităților este scanat și la câteva secunde după fiecare modificare.",
@@ -405,7 +410,8 @@
           "stale_hours": "Ore în care o entitate încă furnizată de integrarea sa trebuie să fi fost indisponibilă (sau necunoscută) pentru a fi listată. 0 listează doar entitățile care nu mai sunt furnizate.",
           "include_unknown": "Listează și entitățile necunoscute de tot atâta timp. Butoanele, scenele și evenimentele, necunoscute prin natura lor, nu sunt listate niciodată.",
           "ignored_integrations": "Integrări ale căror entități nu sunt listate niciodată. Tastați un domeniu pentru a adăuga una care nu apare în listă.",
-          "ignored_entities": "Entități (ID-uri de entitate) și dispozitive (ID-uri de dispozitiv) niciodată listate. Cardul le adaugă aici cu butonul Ignoră."
+          "ignored_entities": "Entități (ID-uri de entitate) și dispozitive (ID-uri de dispozitiv) niciodată listate. Cardul le adaugă aici cu butonul Ignoră.",
+          "recycle_days": "Zile în care entitățile și dispozitivele eliminate rămân în coșul Curățare, pentru a le restaura cu setările lor. 0 dezactivează coșul."
         }
       },
       "system": {
@@ -4204,7 +4210,65 @@
         "hs_ai_done": "{found} găsite, {images} fotografii ({missing} lipsă)",
         "hs_ai_empty": "Nimic găsit ({missing} verificate)",
         "hs_ai_quota": "Cotă AI atinsă ({found} găsite)",
-        "hs_ai_cancelled": "Anulat ({found} găsite)"
+        "hs_ai_cancelled": "Anulat ({found} găsite)",
+        "rb_title": "Coș de reciclare",
+        "rb_hint": "Eliminate de Curățare, păstrate {days} zile pentru a le restaura cu setările lor. Nici istoricul, nici statisticile nu sunt păstrate.",
+        "rb_none": "Nimic eliminat recent.",
+        "rb_restore": "Restaurează",
+        "rb_delete": "Șterge definitiv",
+        "rb_empty": "Golește coșul",
+        "rb_empty_confirm": "Ștergi definitiv cele {n} elemente din coș? Nu vor mai putea fi restaurate.",
+        "rb_device": "Dispozitiv · {n} entități",
+        "rb_removed": "eliminat {when}",
+        "rb_until": "păstrat până la {date}",
+        "rb_restored": "Restaurate: {n}",
+        "rb_fail_not_in_bin": "Nu mai este în coș",
+        "rb_fail_already_registered": "Deja înregistrat din nou",
+        "rb_fail_no_config_entry": "Integrarea sa nu mai este configurată",
+        "rb_fail_error": "Nu a putut fi restaurat",
+        "ex_title": "Actualizări așteptate",
+        "ex_hint": "Entități care trebuie să raporteze cel puțin la câteva minute: una blocată pe ultima valoare întârzie chiar dacă dispozitivul ei încă răspunde.",
+        "ex_none": "Nicio entitate urmărită încă: adaugă senzorii care trebuie să raporteze regulat.",
+        "ex_add": "Adaugă",
+        "ex_remove": "Nu mai urmări",
+        "ex_late": "Actualizări întârziate",
+        "ex_every": "la fiecare {n} min",
+        "ex_last": "raportat {when}",
+        "ex_never": "niciodată raportat",
+        "ex_status_ok": "La timp",
+        "ex_status_late": "Întârziat",
+        "ex_status_unavailable": "Indisponibil",
+        "ex_status_missing": "Lipsă",
+        "ex_status_restored": "Restaurat la pornire",
+        "ex_status_powered_off": "Oprit",
+        "ex_status_maintenance": "Mentenanță",
+        "ex_f_entity_id": "Entitate",
+        "ex_f_minutes": "Raportează cel puțin la fiecare",
+        "ex_unknown": "Alege o entitate care există.",
+        "sm_title": "Furtuni de stări",
+        "sm_hint": "Entități care și-au schimbat starea în medie de cel puțin {n} ori pe minut în ultimele {m} minute. Nimic nu este exclus automat: vezi configurația recorder recomandată mai jos.",
+        "sm_none": "Nicio furtună: fiecare entitate se schimbă în ritmul obișnuit.",
+        "sm_warming": "Numărare: {n} din {m} minute până acum.",
+        "sm_rate": "{n} / min",
+        "sm_since": "din {when}",
+        "eh_title": "Starea extensiilor",
+        "eh_hint": "Citit din ce știu deja Marketplace și Supervisor, nu se modifică nimic. Abandonat: niciun commit de {n} zile.",
+        "eh_none": "Fiecare extensie pare întreținută.",
+        "eh_check": "Marchează ca verificată",
+        "eh_uncheck": "Afișează din nou",
+        "eh_checked": "Verificate: {n}",
+        "eh_open": "Deschide",
+        "eh_addon": "Supliment",
+        "eh_last_commit": "ultimul commit {when}",
+        "eh_f_archived": "Arhivat",
+        "eh_f_removed": "Eliminat din magazin",
+        "eh_f_security": "Eliminat din motive de securitate",
+        "eh_f_stale": "Abandonat",
+        "eh_f_branch": "Instalat dintr-o ramură",
+        "eh_f_needs_ha": "Necesită un Home Assistant mai nou",
+        "eh_f_deprecated": "Învechit",
+        "eh_f_not_offered": "Nu mai este oferit",
+        "eh_f_store_gone": "Depozitul magazinului a dispărut"
       }
     },
     "battery_type": {

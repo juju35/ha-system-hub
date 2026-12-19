@@ -35,6 +35,7 @@ from .const import (
     MAX_MINUTES,
     MAX_STALE_HOURS,
 )
+from .recycle import CONF_RECYCLE_DAYS, DEFAULT_RECYCLE_DAYS, MAX_RECYCLE_DAYS
 
 
 def _number(minimum: int, maximum: int, unit: str) -> NumberSelector:
@@ -85,6 +86,9 @@ async def settings_schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.S
             vol.Required(
                 CONF_INCLUDE_UNKNOWN, default=current.get(CONF_INCLUDE_UNKNOWN, DEFAULT_INCLUDE_UNKNOWN)
             ): BooleanSelector(),
+            vol.Required(CONF_RECYCLE_DAYS, default=current.get(CONF_RECYCLE_DAYS, DEFAULT_RECYCLE_DAYS)): _number(
+                0, MAX_RECYCLE_DAYS, "d"
+            ),
             vol.Optional(CONF_IGNORED_INTEGRATIONS, default=ignored): _multi(options),
             vol.Optional(CONF_IGNORED_ENTITIES, default=entities): _multi(ignored_items),
         }
@@ -97,6 +101,7 @@ def settings_options(user_input: dict[str, Any]) -> dict[str, Any]:
         CONF_GRACE_PERIOD: int(user_input[CONF_GRACE_PERIOD]),
         CONF_STALE_HOURS: int(user_input[CONF_STALE_HOURS]),
         CONF_INCLUDE_UNKNOWN: bool(user_input[CONF_INCLUDE_UNKNOWN]),
+        CONF_RECYCLE_DAYS: int(user_input.get(CONF_RECYCLE_DAYS, DEFAULT_RECYCLE_DAYS)),
         CONF_IGNORED_INTEGRATIONS: sorted(
             {d.strip() for d in user_input.get(CONF_IGNORED_INTEGRATIONS, []) if d.strip()}
         ),

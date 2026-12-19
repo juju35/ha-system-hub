@@ -1,4 +1,4 @@
-"""Settings of the Marketplace module: interval of the automatic check, backup before installing."""
+"""Settings of the Marketplace module: interval of the automatic check, backup before installing, stale days."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import voluptuous as vol
 from homeassistant.helpers.selector import BooleanSelector, NumberSelector, NumberSelectorConfig, NumberSelectorMode
 
 from .const import CONF_BACKUP_BEFORE_INSTALL, CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, MAX_SCAN_INTERVAL
+from .health import CONF_STALE_DAYS, DEFAULT_STALE_DAYS, MAX_STALE_DAYS
 
 
 def settings_schema(current: dict[str, Any]) -> vol.Schema:
@@ -23,6 +24,13 @@ def settings_schema(current: dict[str, Any]) -> vol.Schema:
             vol.Required(
                 CONF_BACKUP_BEFORE_INSTALL, default=bool(current.get(CONF_BACKUP_BEFORE_INSTALL, False))
             ): BooleanSelector(),
+            vol.Required(
+                CONF_STALE_DAYS, default=int(current.get(CONF_STALE_DAYS, DEFAULT_STALE_DAYS))
+            ): NumberSelector(
+                NumberSelectorConfig(
+                    min=0, max=MAX_STALE_DAYS, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="d"
+                )
+            ),
         }
     )
 
@@ -31,4 +39,5 @@ def settings_options(user_input: dict[str, Any]) -> dict[str, Any]:
     return {
         CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
         CONF_BACKUP_BEFORE_INSTALL: bool(user_input.get(CONF_BACKUP_BEFORE_INSTALL, False)),
+        CONF_STALE_DAYS: int(user_input.get(CONF_STALE_DAYS, DEFAULT_STALE_DAYS)),
     }

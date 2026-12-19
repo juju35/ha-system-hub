@@ -26,6 +26,9 @@ def summary(scanner: OrphanScanner) -> dict[str, Any]:
         "last_scan": scanner.last_scan.isoformat() if scanner.last_scan else None,
         "next_scan": scanner.next_scan.isoformat() if scanner.next_scan else None,
         "stale_hours": scanner.stale_hours,
+        # The recycle bin: how many items it keeps and for how many days (0: off)
+        "recycle": len(scanner.bin.items) if scanner.bin is not None else 0,
+        "recycle_days": scanner.bin.days if scanner.bin is not None else 0,
     }
 
 
@@ -54,3 +57,60 @@ def ws_orphans(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
     listed["diagnostics"] = [item.as_dict() for item in scanner.diagnostics]
     domains = {item["platform"] for item in listed["entities"] + listed["diagnostics"]}
     connection.send_result(msg["id"], {**summary(scanner), **listed, "integrations": _integration_names(hass, domains)})
+
+
+def _scanner(hass: HomeAssistant) -> OrphanScanner | None:
+    entry = next((e for e in hass.config_entries.async_entries(DOMAIN) if e.state is ConfigEntryState.LOADED), None)
+    return entry.runtime_data.orphans if entry is not None else None
+
+
+def _bin(scanner: OrphanScanner) -> dict[str, Any]:
+    return {"days": scanner.bin.days, "items": scanner.bin.as_list()}
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/recycle_bin"})
+@callback
+def ws_recycle_bin(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Cleanup → Recycle bin: what the removals kept, the most recent first, and for how long."""
+    scanner = _scanner(hass)
+    if scanner is None or scanner.bin is None:
+        connection.send_error(msg["id"], "module_disabled", "The Cleanup module is turned off")
+        return
+    scanner.bin.async_expire()
+    connection.send_result(msg["id"], _bin(scanner))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/recycle_restore",
+        vol.Required("ids"): vol.All([str], vol.Length(min=1, max=1000)),
+    }
+)
+@callback
+def ws_recycle_restore(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Restore items of the bin to the registries; the next scan lists them again if they are still orphaned."""
+    scanner = _scanner(hass)
+    if scanner is None or scanner.bin is None:
+        connection.send_error(msg["id"], "module_disabled", "The Cleanup module is turned off")
+        return
+    restored, failed = scanner.bin.async_restore(msg["ids"])
+    if restored:
+        scanner.async_scan(force=True)
+    connection.send_result(msg["id"], {**_bin(scanner), "restored": restored, "failed": failed})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/recycle_empty", vol.Optional("ids"): vol.All([str], vol.Length(max=5000))}
+)
+@callback
+def ws_recycle_empty(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Drop items of the bin for good; without IDs, all of them."""
+    scanner = _scanner(hass)
+    if scanner is None or scanner.bin is None:
+        connection.send_error(msg["id"], "module_disabled", "The Cleanup module is turned off")
+        return
+    gone = scanner.bin.async_forget(msg.get("ids") or [])
+    connection.send_result(msg["id"], {**_bin(scanner), "emptied": gone})

@@ -157,10 +157,12 @@
       "database": {
         "title": "Datenbank",
         "data": {
-          "max_size": "Größe, ab der gewarnt wird"
+          "max_size": "Größe, ab der gewarnt wird",
+          "storm_rate": "Zustandssturm ab"
         },
         "data_description": {
-          "max_size": "Über dieser Größe zeigt der Status-Tab eine Warnung (nur SQLite)."
+          "max_size": "Über dieser Größe zeigt der Status-Tab eine Warnung (nur SQLite).",
+          "storm_rate": "Zustandsänderungen pro Minute im Schnitt über 5 Minuten, ab denen eine Entität im Tab Datenbank als Sturm erscheint. 0 schaltet die Erkennung aus."
         }
       },
       "security": {
@@ -259,11 +261,13 @@
         "title": "Updates",
         "data": {
           "scan_interval": "Prüfintervall",
-          "backup_before_install": "Vor dem Installieren von Updates sichern"
+          "backup_before_install": "Vor dem Installieren von Updates sichern",
+          "stale_days": "Veraltet nach"
         },
         "data_description": {
           "scan_interval": "Stunden zwischen zwei automatischen Prüfungen. 0 deaktiviert die automatische Prüfung: Verwende dann die Schaltfläche oder die Aktion.",
-          "backup_before_install": "Vor Alle aktualisieren (oder der Aktion ohne backup) das automatische Backup von Home Assistant erstellen, mit seinen Einstellungen unter Einstellungen > System > Backups; schlägt es fehl, wird nichts installiert."
+          "backup_before_install": "Vor Alle aktualisieren (oder der Aktion ohne backup) das automatische Backup von Home Assistant erstellen, mit seinen Einstellungen unter Einstellungen > System > Backups; schlägt es fehl, wird nichts installiert.",
+          "stale_days": "Tage ohne Commit, nach denen ein Repository im Zustand der Erweiterungen als veraltet erscheint. 0: nie."
         }
       },
       "backups": {
@@ -397,7 +401,8 @@
           "stale_hours": "Veraltet nach",
           "include_unknown": "Unbekannte Entitäten einbeziehen",
           "ignored_integrations": "Ignorierte Integrationen",
-          "ignored_entities": "Ignorierte Entitäten"
+          "ignored_entities": "Ignorierte Entitäten",
+          "recycle_days": "Papierkorb"
         },
         "data_description": {
           "scan_interval": "Minuten zwischen zwei Scans. Das Entitätsregister wird außerdem einige Sekunden nach jeder Änderung gescannt.",
@@ -405,7 +410,8 @@
           "stale_hours": "Stunden, die eine noch von ihrer Integration bereitgestellte Entität nicht verfügbar (oder unbekannt) gewesen sein muss, um aufgelistet zu werden. 0 listet nur die nicht mehr bereitgestellten Entitäten auf.",
           "include_unknown": "Auch die Entitäten auflisten, die so lange unbekannt sind. Tasten, Szenen und Ereignisse, die von Natur aus unbekannt sind, werden nie aufgelistet.",
           "ignored_integrations": "Integrationen, deren Entitäten nie aufgelistet werden. Gib eine Domain ein, um eine nicht aufgeführte hinzuzufügen.",
-          "ignored_entities": "Entitäten (Entitäts-IDs) und Geräte (Geräte-IDs), die nie aufgelistet werden. Die Karte fügt sie hier mit ihrer Schaltfläche „Ignorieren“ hinzu."
+          "ignored_entities": "Entitäten (Entitäts-IDs) und Geräte (Geräte-IDs), die nie aufgelistet werden. Die Karte fügt sie hier mit ihrer Schaltfläche „Ignorieren“ hinzu.",
+          "recycle_days": "Tage, die entfernte Entitäten und Geräte im Papierkorb der Bereinigung bleiben, um sie mit ihren Einstellungen wiederherzustellen. 0 schaltet den Papierkorb aus."
         }
       },
       "system": {
@@ -4204,7 +4210,65 @@
         "hs_ai_done": "{found} gefunden, {images} Fotos ({missing} fehlend)",
         "hs_ai_empty": "Nichts gefunden ({missing} geprüft)",
         "hs_ai_quota": "KI-Kontingent erreicht ({found} gefunden)",
-        "hs_ai_cancelled": "Abgebrochen ({found} gefunden)"
+        "hs_ai_cancelled": "Abgebrochen ({found} gefunden)",
+        "rb_title": "Papierkorb",
+        "rb_hint": "Von der Bereinigung entfernt, {days} Tage aufbewahrt, um sie mit ihren Einstellungen wiederherzustellen. Verlauf und Statistiken werden nicht aufbewahrt.",
+        "rb_none": "Zuletzt nichts entfernt.",
+        "rb_restore": "Wiederherstellen",
+        "rb_delete": "Endgültig löschen",
+        "rb_empty": "Papierkorb leeren",
+        "rb_empty_confirm": "Die {n} Elemente im Papierkorb endgültig löschen? Sie können nicht mehr wiederhergestellt werden.",
+        "rb_device": "Gerät · {n} Entitäten",
+        "rb_removed": "entfernt {when}",
+        "rb_until": "aufbewahrt bis {date}",
+        "rb_restored": "Wiederhergestellt: {n}",
+        "rb_fail_not_in_bin": "Nicht mehr im Papierkorb",
+        "rb_fail_already_registered": "Bereits wieder registriert",
+        "rb_fail_no_config_entry": "Seine Integration ist nicht mehr eingerichtet",
+        "rb_fail_error": "Konnte nicht wiederhergestellt werden",
+        "ex_title": "Erwartete Aktualisierungen",
+        "ex_hint": "Entitäten, die sich mindestens alle paar Minuten melden müssen: eine auf ihrem letzten Wert hängende ist verspätet, auch wenn ihr Gerät noch antwortet.",
+        "ex_none": "Noch keine Entität verfolgt: fügen Sie die Sensoren hinzu, die sich regelmäßig melden müssen.",
+        "ex_add": "Hinzufügen",
+        "ex_remove": "Nicht mehr verfolgen",
+        "ex_late": "Verspätete Aktualisierungen",
+        "ex_every": "alle {n} min",
+        "ex_last": "gemeldet {when}",
+        "ex_never": "nie gemeldet",
+        "ex_status_ok": "Pünktlich",
+        "ex_status_late": "Verspätet",
+        "ex_status_unavailable": "Nicht verfügbar",
+        "ex_status_missing": "Fehlt",
+        "ex_status_restored": "Beim Start wiederhergestellt",
+        "ex_status_powered_off": "Ausgeschaltet",
+        "ex_status_maintenance": "Wartung",
+        "ex_f_entity_id": "Entität",
+        "ex_f_minutes": "Meldet sich mindestens alle",
+        "ex_unknown": "Wählen Sie eine vorhandene Entität.",
+        "sm_title": "Zustandsstürme",
+        "sm_hint": "Entitäten, die in den letzten {m} Minuten im Schnitt mindestens {n}-mal pro Minute ihren Zustand geändert haben. Nichts wird automatisch ausgeschlossen: siehe die empfohlene Recorder-Konfiguration unten.",
+        "sm_none": "Kein Sturm: Jede Entität ändert sich in ihrem üblichen Tempo.",
+        "sm_warming": "Zählung: bisher {n} von {m} Minuten.",
+        "sm_rate": "{n} / Min.",
+        "sm_since": "seit {when}",
+        "eh_title": "Zustand der Erweiterungen",
+        "eh_hint": "Aus dem gelesen, was Marketplace und Supervisor bereits wissen, nichts wird geändert. Veraltet: kein Commit seit {n} Tagen.",
+        "eh_none": "Alle Erweiterungen scheinen gepflegt.",
+        "eh_check": "Als geprüft markieren",
+        "eh_uncheck": "Wieder anzeigen",
+        "eh_checked": "Geprüft: {n}",
+        "eh_open": "Öffnen",
+        "eh_addon": "Add-on",
+        "eh_last_commit": "letzter Commit {when}",
+        "eh_f_archived": "Archiviert",
+        "eh_f_removed": "Aus dem Store entfernt",
+        "eh_f_security": "Aus Sicherheitsgründen entfernt",
+        "eh_f_stale": "Veraltet",
+        "eh_f_branch": "Aus einem Branch installiert",
+        "eh_f_needs_ha": "Benötigt ein neueres Home Assistant",
+        "eh_f_deprecated": "Veraltet erklärt",
+        "eh_f_not_offered": "Nicht mehr angeboten",
+        "eh_f_store_gone": "Store-Repository verschwunden"
       }
     },
     "battery_type": {

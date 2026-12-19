@@ -44,6 +44,7 @@ from .const import (
     MODULE_DATABASE,
     MODULE_GIT_SYNC,
     MODULE_LOGS,
+    MODULE_MARKETPLACE,
     MODULE_PURGE,
     MODULE_SECURITY,
     MODULE_SILENT,
@@ -63,6 +64,7 @@ from .entity import unique_id as entity_unique_id
 from .logs import CONF_IGNORED_MESSAGES
 from .logs import settings as logs_settings
 from .marketplace import refresher as refresher_module
+from .marketplace.health import CONF_CHECKED, async_extension_health, checked_key
 from .orphans import panel as orphans_panel
 from .orphans.broken import cached_count as references_count
 from .orphans.leftovers import cached_count as leftovers_count
@@ -87,6 +89,16 @@ from .security import settings as security_settings
 from .silent import CONF_IGNORED_DEVICES, silent_state
 from .silent import settings as silent_settings
 from .silent.bluetooth import bluetooth_state
+from .silent.expected import (
+    CONF_ENTITY_ID,
+    CONF_EXPECTED,
+    CONF_MINUTES,
+    MAX_EXPECTED,
+    MAX_MINUTES,
+    MIN_MINUTES,
+    expected_settings,
+    expected_state,
+)
 
 STATIC_URL = f"/{DOMAIN}_static"
 FRONTEND_DIR = Path(__file__).parent / "frontend"
@@ -148,8 +160,14 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_stoppable_processes)
         websocket_api.async_register_command(hass, ws_backup_source)
         websocket_api.async_register_command(hass, orphans_panel.ws_orphans)
+        websocket_api.async_register_command(hass, orphans_panel.ws_recycle_bin)
+        websocket_api.async_register_command(hass, orphans_panel.ws_recycle_restore)
+        websocket_api.async_register_command(hass, orphans_panel.ws_recycle_empty)
         websocket_api.async_register_command(hass, ws_silent_ignore)
         websocket_api.async_register_command(hass, ws_powered_save)
+        websocket_api.async_register_command(hass, ws_expected_save)
+        websocket_api.async_register_command(hass, ws_extension_health)
+        websocket_api.async_register_command(hass, ws_extension_check)
         websocket_api.async_register_command(hass, ws_silent_bluetooth)
         websocket_api.async_register_command(hass, ws_logs_ignore)
         websocket_api.async_register_command(hass, ws_database)
@@ -698,6 +716,9 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
     if MODULE_DATABASE in result["modules"]:
         # The tab asks for the database itself (system_hub/database); the state carries the setting
         result["database"] = database_settings(entry.options.get(MODULE_DATABASE))
+        # The state storms of the last minutes (None with the detection off)
+        storms = getattr(data, "storms", None)
+        result["database"]["storms"] = storms.state() if storms is not None and storms.enabled else None
     if MODULE_SECURITY in result["modules"]:
         # The tab asks for the rest itself (system_hub/security)
         result["security"] = security_settings(entry.options.get(MODULE_SECURITY))
@@ -705,7 +726,12 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         # The panel reads the log itself (system_log/list); the state carries the settings
         result["logs"] = logs_settings(entry.options.get(MODULE_LOGS))
     if MODULE_SILENT in result["modules"]:
-        result["silent"] = silent_state(hass, entry.options.get(MODULE_SILENT), powered_off(hass, plugs))
+        off = powered_off(hass, plugs)
+        result["silent"] = silent_state(hass, entry.options.get(MODULE_SILENT), off)
+        # Expected updates: the entities that must report every few minutes, late or not
+        result["silent"]["expected"] = expected_state(
+            hass, expected_settings(entry.options), off, maintenance.is_on if maintenance else False
+        )
     if MODULE_AUTOMATIONS in result["modules"]:
         options = entry.options.get(MODULE_AUTOMATIONS)
         result["automations"] = automations.state(
@@ -826,6 +852,94 @@ def ws_powered_save(hass: HomeAssistant, connection: websocket_api.ActiveConnect
         )
     hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_POWERED: plugs})
     connection.send_result(msg["id"], _powered(hass, powered_settings({CONF_POWERED: plugs})))
+
+
+def _checked(entry: ConfigEntry) -> list[str]:
+    checked = entry.options.get(CONF_CHECKED)
+    return [str(c) for c in checked] if isinstance(checked, list) else []
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/extension_health"})
+@websocket_api.async_response
+async def ws_extension_health(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Updates → Extension health: the repositories and add-ons archived, removed, stale or that no longer fit."""
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "System Hub is not loaded")
+        return
+    settings = entry.options.get(MODULE_MARKETPLACE)
+    result = await async_extension_health(hass, settings if isinstance(settings, dict) else {}, _checked(entry))
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/extension_check",
+        vol.Required("name"): str,
+        vol.Required("findings"): [str],
+        vol.Optional("checked", default=True): bool,
+    }
+)
+@callback
+def ws_extension_check(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """An extension marked as checked (hidden until its findings change), or no longer; saved without a reload."""
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "System Hub is not loaded")
+        return
+    key = checked_key(msg["name"], msg["findings"])
+    # One key per extension: a newer set of findings replaces the older one
+    kept = [c for c in _checked(entry) if c.split("|", 1)[0] != msg["name"]]
+    checked = sorted([*kept, key] if msg["checked"] else kept)
+    options = {**entry.options, CONF_CHECKED: checked}
+    hass.data.setdefault(DOMAIN, {})[NO_RELOAD_KEY] = options
+    hass.config_entries.async_update_entry(entry, options=options)
+    connection.send_result(msg["id"], {"checked": checked})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/expected_save",
+        vol.Required("items"): vol.All(
+            [
+                {
+                    vol.Required(CONF_ENTITY_ID): str,
+                    vol.Required(CONF_MINUTES): vol.All(int, vol.Range(min=MIN_MINUTES, max=MAX_MINUTES)),
+                }
+            ],
+            vol.Length(max=MAX_EXPECTED),
+        ),
+    }
+)
+@callback
+def ws_expected_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Silent devices → Expected updates: the entities and their minutes, saved without a reload."""
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "System Hub is not loaded")
+        return
+    entities = er.async_get(hass)
+    for item in msg["items"]:
+        entity_id = item[CONF_ENTITY_ID]
+        if hass.states.get(entity_id) is None and entities.async_get(entity_id) is None:
+            connection.send_error(msg["id"], "unknown_entity", f"Unknown entity: {entity_id}")
+            return
+    items = expected_settings({CONF_EXPECTED: msg["items"]})
+    options = {**entry.options, CONF_EXPECTED: items}
+    hass.data.setdefault(DOMAIN, {})[NO_RELOAD_KEY] = options
+    hass.config_entries.async_update_entry(entry, options=options)
+    maintenance = maintenance_module.get(hass)
+    connection.send_result(
+        msg["id"],
+        expected_state(
+            hass, items, powered_off(hass, powered_settings(entry.options)), maintenance.is_on if maintenance else False
+        ),
+    )
 
 
 @websocket_api.require_admin

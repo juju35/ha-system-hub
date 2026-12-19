@@ -220,7 +220,8 @@ export var SH_ORPHANS_METHODS = {
       <ha-card class="list"><div class="lhead"><ha-icon icon="${readOnly ? SH_ORPH_ICONS[f.reason] : 'mdi:ghost-outline'}"></ha-icon><span class="lname">${shEsc(title)}</span>
         <span class="muted">${matches.length === entities.length ? entities.length : `${matches.length} / ${entities.length}`}</span></div>
         ${entities.length ? filters : ''}${readOnly ? '' : bar + confirm}${rows || empty}${more}</ha-card>
-      ${readOnly ? '' : this._orphDevices(devices, o)}`;
+      ${readOnly ? '' : this._orphDevices(devices, o)}
+      ${readOnly ? '' : this._rbSection()}`;
   },
 
   // Checkboxes, filters by reason, selection and the confirmed actions; false: not an Orphans control

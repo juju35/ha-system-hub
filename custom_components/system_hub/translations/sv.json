@@ -157,10 +157,12 @@
       "database": {
         "title": "Databas",
         "data": {
-          "max_size": "Storlek som ger en varning"
+          "max_size": "Storlek som ger en varning",
+          "storm_rate": "Tillståndsstorm från"
         },
         "data_description": {
-          "max_size": "Över denna storlek visar fliken Status en varning (endast SQLite)."
+          "max_size": "Över denna storlek visar fliken Status en varning (endast SQLite).",
+          "storm_rate": "Tillståndsbyten per minut i snitt över 5 minuter från vilka en entitet visas som en storm på fliken Databas. 0 stänger av upptäckten."
         }
       },
       "security": {
@@ -259,11 +261,13 @@
         "title": "Uppdateringar",
         "data": {
           "scan_interval": "Kontrollintervall",
-          "backup_before_install": "Säkerhetskopiera före installation av uppdateringar"
+          "backup_before_install": "Säkerhetskopiera före installation av uppdateringar",
+          "stale_days": "Övergiven efter"
         },
         "data_description": {
           "scan_interval": "Timmar mellan två automatiska kontroller. 0 stänger av den automatiska kontrollen: använd knappen eller åtgärden.",
-          "backup_before_install": "Före Uppdatera alla (eller åtgärden utan backup) skapas Home Assistants automatiska säkerhetskopia med inställningarna i Inställningar > System > Säkerhetskopior; misslyckas den installeras inget."
+          "backup_before_install": "Före Uppdatera alla (eller åtgärden utan backup) skapas Home Assistants automatiska säkerhetskopia med inställningarna i Inställningar > System > Säkerhetskopior; misslyckas den installeras inget.",
+          "stale_days": "Dagar utan commit efter vilka ett arkiv visas som övergivet i Tilläggens hälsa. 0: aldrig."
         }
       },
       "backups": {
@@ -397,7 +401,8 @@
           "stale_hours": "Inaktuell efter",
           "include_unknown": "Inkludera okända entiteter",
           "ignored_integrations": "Ignorerade integrationer",
-          "ignored_entities": "Ignorerade entiteter"
+          "ignored_entities": "Ignorerade entiteter",
+          "recycle_days": "Papperskorg"
         },
         "data_description": {
           "scan_interval": "Minuter mellan två skanningar. Entitetsregistret skannas också några sekunder efter varje ändring.",
@@ -405,7 +410,8 @@
           "stale_hours": "Timmar som en entitet som fortfarande tillhandahålls av sin integration måste ha varit otillgänglig (eller okänd) för att listas. 0 listar bara de entiteter som inte längre tillhandahålls.",
           "include_unknown": "Lista även de entiteter som har varit okända lika länge. Knappar, scener och händelser, som är okända till sin natur, listas aldrig.",
           "ignored_integrations": "Integrationer vars entiteter aldrig listas. Skriv en domän för att lägga till en som inte finns i listan.",
-          "ignored_entities": "Entiteter (entitets-ID) och enheter (enhets-ID) som aldrig listas. Kortet lägger till dem här med sin Ignorera-knapp."
+          "ignored_entities": "Entiteter (entitets-ID) och enheter (enhets-ID) som aldrig listas. Kortet lägger till dem här med sin Ignorera-knapp.",
+          "recycle_days": "Dagar som borttagna entiteter och enheter ligger kvar i Rensnings papperskorg för att återställas med sina inställningar. 0 stänger av papperskorgen."
         }
       },
       "system": {
@@ -4204,7 +4210,65 @@
         "hs_ai_done": "{found} hittade, {images} foton ({missing} saknas)",
         "hs_ai_empty": "Inget hittades ({missing} kontrollerade)",
         "hs_ai_quota": "AI-kvot nådd ({found} hittade)",
-        "hs_ai_cancelled": "Avbrutet ({found} hittade)"
+        "hs_ai_cancelled": "Avbrutet ({found} hittade)",
+        "rb_title": "Papperskorg",
+        "rb_hint": "Borttagna av Rensning, sparas i {days} dagar för att återställas med sina inställningar. Varken historik eller statistik sparas.",
+        "rb_none": "Inget borttaget nyligen.",
+        "rb_restore": "Återställ",
+        "rb_delete": "Radera permanent",
+        "rb_empty": "Töm papperskorgen",
+        "rb_empty_confirm": "Radera de {n} objekten i papperskorgen permanent? De kan inte längre återställas.",
+        "rb_device": "Enhet · {n} entiteter",
+        "rb_removed": "borttagen {when}",
+        "rb_until": "sparas till {date}",
+        "rb_restored": "Återställda: {n}",
+        "rb_fail_not_in_bin": "Finns inte längre i papperskorgen",
+        "rb_fail_already_registered": "Redan registrerad igen",
+        "rb_fail_no_config_entry": "Dess integration är inte längre konfigurerad",
+        "rb_fail_error": "Kunde inte återställas",
+        "ex_title": "Förväntade uppdateringar",
+        "ex_hint": "Entiteter som måste rapportera minst med några minuters mellanrum: en som fastnat på sitt senaste värde är sen även om enheten fortfarande svarar.",
+        "ex_none": "Ingen entitet följs ännu: lägg till sensorerna som måste rapportera regelbundet.",
+        "ex_add": "Lägg till",
+        "ex_remove": "Sluta följa",
+        "ex_late": "Sena uppdateringar",
+        "ex_every": "var {n}:e min",
+        "ex_last": "rapporterade {when}",
+        "ex_never": "aldrig rapporterat",
+        "ex_status_ok": "I tid",
+        "ex_status_late": "Sen",
+        "ex_status_unavailable": "Ej tillgänglig",
+        "ex_status_missing": "Saknas",
+        "ex_status_restored": "Återställd vid start",
+        "ex_status_powered_off": "Avstängd",
+        "ex_status_maintenance": "Underhåll",
+        "ex_f_entity_id": "Entitet",
+        "ex_f_minutes": "Rapporterar minst var",
+        "ex_unknown": "Välj en entitet som finns.",
+        "sm_title": "Tillståndsstormar",
+        "sm_hint": "Entiteter som i snitt bytt tillstånd minst {n} gånger per minut de senaste {m} minuterna. Inget utesluts automatiskt: se den rekommenderade recorder-konfigurationen nedan.",
+        "sm_none": "Ingen storm: varje entitet ändras i sin vanliga takt.",
+        "sm_warming": "Räknar: {n} av {m} minuter hittills.",
+        "sm_rate": "{n} / min",
+        "sm_since": "sedan {when}",
+        "eh_title": "Tilläggens hälsa",
+        "eh_hint": "Läst från det som Marketplace och Supervisor redan vet, inget ändras. Övergiven: inget commit på {n} dagar.",
+        "eh_none": "Alla tillägg ser underhållna ut.",
+        "eh_check": "Markera som kontrollerad",
+        "eh_uncheck": "Visa igen",
+        "eh_checked": "Kontrollerade: {n}",
+        "eh_open": "Öppna",
+        "eh_addon": "Tillägg",
+        "eh_last_commit": "senaste commit {when}",
+        "eh_f_archived": "Arkiverad",
+        "eh_f_removed": "Borttagen från butiken",
+        "eh_f_security": "Borttagen av säkerhetsskäl",
+        "eh_f_stale": "Övergiven",
+        "eh_f_branch": "Installerad från en gren",
+        "eh_f_needs_ha": "Kräver en nyare Home Assistant",
+        "eh_f_deprecated": "Utfasad",
+        "eh_f_not_offered": "Erbjuds inte längre",
+        "eh_f_store_gone": "Butikens arkiv borta"
       }
     },
     "battery_type": {

@@ -24,6 +24,15 @@ The Marketplace is checked on the server every 24 h; **Check for updates** check
 > [!TIP]
 > Before updating Home Assistant, look at its card: **Breaking changes for you** lists the changes of the new version that concern the integrations you use. Fix them first, or right after the update.
 
+## Spot abandoned extensions
+
+1. Open **Maintenance → Updates** and scroll to **Extension health**: the Marketplace repositories archived, removed from the store, without a commit for a year, installed from a branch or needing a newer Home Assistant, and the add-ons deprecated or no longer offered.
+2. **Open** one to read why, then replace or remove it from the Marketplace or the add-on store.
+3. **Mark as checked** one you keep on purpose: it comes back only if something new is found.
+
+> [!EXAMPLE]
+> A card you installed years ago shows **Archived** and **Stale**: its author no longer maintains it. Look for a maintained alternative before a Home Assistant update breaks it.
+
 ## Bring back integrations that drop
 
 Sentinel works on its own: when every entity of an integration has been unavailable for 15 minutes, it reloads it — up to 3 times, then it notifies you and raises a repair.
@@ -123,6 +132,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 1. Open **Devices → Silent devices**: the devices not heard from for 24 h, then the weak signals.
 2. Switch to **Zigbee network**, **Z-Wave network**, **Matter network** or **Bluetooth network**: silent devices show in red on their last link. **Network health**, under the map, lists the weak links, busy routers, dead or slow Z-Wave nodes, unreachable Matter devices and your Thread networks.
 3. **Ignore** a device you know is off, so it no longer counts.
+4. Under the list, **Expected updates** → **Add** a sensor that must report regularly (the freezer's temperature every 30 min): it shows **Late** once it stops, even while its device still answers.
 
 > [!TIP]
 > On **Z-Wave network**, point at a node for what Z-Wave JS knows of it: status (asleep battery devices have a dashed ring), security class, data rate, round trip and battery. Point at the controller for its home id, region, SDK, firmware and driver.
@@ -183,10 +193,13 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 3. In **Orphaned statistics**, tick the statistics of entities you removed (or that are no longer measured) and **Remove their statistics** — the ones the Energy dashboard uses are flagged.
 4. Click **Purge and repack** to reclaim the space now.
 
+> [!TIP]
+> **State storms** lists, live, the entities that change state far too often (60 times a minute by default): a power sensor set to report every second, a template that keeps changing. Slow them down at their source, or exclude them with the advised configuration.
+
 ## Clean up leftover entities and old files
 
 1. Open **Devices → Cleanup**: the entities their integration no longer provides, with what still uses them. Select the **Unavailable** or **Unknown** tile to inspect read-only diagnostics without touching the orphan count.
-2. Tick them (or **Select** every match), then **Remove** or **Ignore**.
+2. Tick them (or **Select** every match), then **Remove** or **Ignore**. Removed by mistake? **Recycle bin**, at the bottom, keeps them 30 days: **Restore** puts one back with its name, area and labels.
 3. For old files (the MCP server's `mcp_backups`…), turn **Purge** on and choose the folders: files older than 30 days go every night.
 4. Switch to **Broken references**: the automations, scripts, scenes, dashboards, helpers and groups that still point at something removed — an entity or device, an action, a notification, an area, floor, label or zone, a trigger ID no trigger carries, a helper's source — with what it was probably renamed to. Below them, **Configuration checks** (**Confirmed**, **Review** and **Incomplete**) spot invalid template syntax, conditions that can never be true, a state compared with a number without `| float`, absent attributes, incompatible targets, a device trigger pointing at another device's entity or a card condition a dashboard does not know — each with where it is (`triggers[0]`). The filters above the list show one kind at a time; **Edit** opens it to fix. A dashboard written in YAML shows `· YAML` after its name: fix it in its file.
    **Fix**, on a gone entity or action, replaces or removes it for you: pick what takes its place, read the diff, tick **Also in the other places using it** if you want, then **Replace**. A copy is kept, nothing is written if the item changed meanwhile, and **Undo** takes it back.

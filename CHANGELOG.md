@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.25.0 - 2026-12-19
+
+### Features
+- **Devices → Cleanup → Recycle bin**: the entities and devices a bulk removal takes out of the registries are kept for 30 days (**Recycle bin** in the Cleanup settings, 0 turns it off). **Restore** puts one back with its name, icon, area, labels, aliases and whether it was disabled or hidden; a device needs one of its config entries to still exist and comes back with its entities. What can't be restored says why. **Delete for good** one item or **Empty the bin**. States, history and statistics are never kept twice.
+- **Devices → Silent devices → Expected updates**: entities that must report at least every few minutes. One is late once its state was last reported longer ago than its minutes, even while its device still answers (a sensor frozen on its last value); not while its plug is off on purpose, a maintenance is on, it is unavailable or its state is the one restored at start. A **Late updates** tile counts them.
+- **System → Database → State storms**: entities that change state far faster than usual, caught live — 60 changes a minute on average over 5 minutes by default (**State storm from** in the Database settings, 0 turns it off), with their pace, integration and device. Counted in the bus's own filter: one increment per state change, nothing written, nothing excluded automatically.
+- **Maintenance → Updates → Extension health**: Marketplace repositories archived, removed from the store (or for security), stale (no commit for 365 days, **Stale after** in the Updates settings), installed from a branch, or needing a newer Home Assistant; add-ons deprecated, no longer offered or whose store repository is gone. Read only, from what the Marketplace and the Supervisor already know. **Mark as checked** hides one until its findings change.
+
 ## 4.24.0 - 2026-12-19
 
 ### Features

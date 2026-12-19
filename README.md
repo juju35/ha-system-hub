@@ -45,7 +45,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
   - **Resources**: CPU, RAM, disks, temperature, network and processes (from System Monitor), a **disk forecast** (when the disk will be full, what grows the most), with **Reload configuration**, **Restart** and **Reboot the host** buttons and shortcuts
   - **Host health**: with the Supervisor, what it says is wrong (unhealthy, unsupported, its issues and the fixes it suggests), a reboot pending, disk wear, the clock and under-voltage
   - **Containers**: Home Assistant Core, the Supervisor and every add-on — state, version, CPU, memory. Monitoring only, nothing is restarted
-  - **Database**: size and growth of the recorder's database (SQLite, MariaDB / MySQL, PostgreSQL), its tables, the devices that write the most, and an advised `recorder:` configuration to copy
+  - **Database**: size and growth of the recorder's database (SQLite, MariaDB / MySQL, PostgreSQL), its tables, the devices that write the most, an advised `recorder:` configuration to copy, and the **state storms** caught live
   - **Startup**: how long Home Assistant takes to start, the last starts compared, and the integrations that slow it down
 - **Security** group: refused logins, accounts and 2FA, long-lived tokens and sessions, exposure, certificates about to expire, unprotected add-ons, passwords written in clear in the YAML files and, optionally, the hosts Home Assistant contacts
 - **Reliability** group
@@ -54,14 +54,14 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
   - **Automations**: automations that haven't run for a while, failed automations read from their traces, and the entities they use that stay unavailable
   - **Configuration**: the automations and scripts Home Assistant could not load, with their error, and the integrations to sign in again, retrying, failed or not loaded
 - **Maintenance** group
-  - **Updates**: every update in one place — Core, Supervisor, OS, add-ons, firmware and Marketplace repositories — with **Update all**, a server-side Marketplace check and the **breaking changes** of a Home Assistant release that concern your integrations
+  - **Updates**: every update in one place — Core, Supervisor, OS, add-ons, firmware and Marketplace repositories — with **Update all**, a server-side Marketplace check, the **breaking changes** of a Home Assistant release that concern your integrations, and the **extension health** of repositories and add-ons
   - **Backups**: last and next backup, each location, the last 30 days, **Back up now**
   - **Purge**: deletes old files every night in the folders you pick (`mcp_backups` by default)
   - **Versioning**: commits and pushes the configuration to Git, with AI commit messages, and exports the dashboards
 - **Devices** group
-  - **Silent devices**: Zigbee, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth devices not heard from, weak signals, an interactive map of each network, and the **firmware** of the coordinators and devices
+  - **Silent devices**: Zigbee, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth devices not heard from, weak signals, an interactive map of each network, the **firmware** of the coordinators and devices, and the **expected updates** of sensors that must report regularly
   - **Batteries**: low batteries notified twice a day, replacement forecast, spare batteries to buy
-  - **Cleanup**: entities their integration no longer provides and devices left behind, removed or ignored in bulk, and the **broken references** of automations, scripts, scenes and dashboards
+  - **Cleanup**: entities their integration no longer provides and devices left behind, removed or ignored in bulk with a **recycle bin** to restore them, and the **broken references** of automations, scripts, scenes and dashboards
 - **Administration actions**: areas, floors, labels, categories, entities and devices, integrations, users and sessions, dashboards and resources, time zone, log levels, retained MQTT messages, statistics, files and local media, preview features and the preferred Assist assistant, Repairs issues, automation runs, logbook, notifications and system log, Z-Wave routes and interviews, release notes, from an automation, a script or the developer tools (administrators only)
 - **Maintenance mode**: notifications, the Sentinel and the night's purge paused for a while (works, a migration)
 - **Weekly report**: a health summary sent to your phone once a week
@@ -366,6 +366,7 @@ The **Database** tab reads the recorder's database (SQLite, MariaDB / MySQL or P
 - **Devices that write the most** in 24 hours, each unfolding to its entities: tick some to **Purge their history** or copy the `recorder: exclude:` lines
 - **Advised configuration**: the integrations that write a lot of states nobody reads, as `entity_globs` wildcards ready to copy into `configuration.yaml`, with the states a day it saves
 - **Orphaned statistics**: the recorder's long-term statistics whose entity is gone or no longer has a `state_class` (nothing new is recorded, the old rows are kept), the biggest first, with their rows, their months and their size (MariaDB / MySQL, PostgreSQL); Energy history and entities that still exist are read-only. Only Recorder statistics with no entity in either the state machine or the registry can be selected. Confirmation repeats the source, registry and Energy checks.
+- **State storms**: the entities that change state far faster than usual, caught live — at least **State storm from** changes a minute (60 by default, `0` turns it off) on average over the last 5 minutes — with their pace, integration and device, the fastest first. One stays listed until its pace falls under half that rate. Counted in the bus's own filter (one increment per state change, nothing written); nothing is excluded from the recorder for you
 - **Purge and repack** (asked first)
 
 | Entity | Description |
@@ -620,6 +621,16 @@ Every update in one tab (formerly Marketplace Refresh):
 |---|---|---|
 | Check interval | 24 h | Between two automatic checks, 1 to 168 h; `0` turns it off |
 | Back up before installing updates | off | Create Home Assistant's automatic backup first; nothing is installed if it fails |
+| Stale after | 365 d | Days without a commit after which a repository shows as stale in **Extension health**; `0`: never |
+
+**Extension health**, under the updates, lists the extensions that look abandoned or no longer fit, the most serious first, read only from what the Marketplace and the Supervisor already know (no GitHub request of its own):
+
+| Kind | Finding |
+|---|---|
+| Marketplace repository | archived, removed from the store (or removed for security), stale, installed from a branch (no release, or the default branch chosen), needs a newer Home Assistant than the one running |
+| Add-on (with the Supervisor) | deprecated, no longer offered for this system, store repository gone |
+
+**Mark as checked** hides one until its findings change (saved in the options as `checked_extensions`, without a reload); **Show again** brings it back.
 
 | Entity | Description |
 |---|---|
@@ -801,6 +812,8 @@ Commits and exports never run at the same time. An automatic commit refused (sen
 
 The devices of ZHA, Zigbee2MQTT, Z-Wave, Matter, ESPHome, deCONZ and Bluetooth not heard from beyond **Silent after** (24 h by default, on a battery and on mains) or unavailable, then the weak signals (LQI below 50, RSSI below −80 dBm). Each with its room, when it was last heard, its signal and its battery, **Device** and **Ignore**. A device on a plug switched off on purpose (**Settings → Plugs**) is listed in grey, **Powered off**, never silent. Settings in **Settings → Silent devices ⚙**.
 
+**Expected updates**: entities that must report at least every few minutes (**Add**: the entity and its minutes, saved at once as `expected_updates`). One is **Late** once its state was last reported longer ago than its minutes — the state's last report, which moves even when the value stays the same — so a sensor frozen on its last value is caught while its device still answers. Not late while its device's plug is off on purpose (**Powered off**), during a maintenance, while it is unavailable (Silent devices and the Sentinel deal with that) or while its state is the one restored at start. A **Late updates** tile counts them.
+
 **Network maps**: the Zigbee (ZHA or Zigbee2MQTT), Z-Wave, Matter and Bluetooth networks drawn as an interactive graph — search, zoom, details on hover, silent devices in red on their last link — with a tree by router (for Bluetooth, **Who hears whom**: the RSSI each scanner hears every device at). A network is read when its view is shown, never stored.
 
 **Network health**, under each map, sums up what the map says is worth a look, the worst first:
@@ -918,6 +931,8 @@ Select the Unavailable or Unknown tile to inspect entities still provided by the
 | Unknown | Unknown for that long (with **Include unknown entities**) |
 
 The registry is scanned every 15 minutes and a few seconds after it changes, but not during the 10 minutes after a start. Every removal checks again first: an entity no longer orphaned is kept. The history stays in the database.
+
+**Recycle bin**: what a removal takes out of the registries is copied first and kept for **Recycle bin** days (30 by default, `0` turns it off; **Settings → Cleanup ⚙**). **Restore** puts an entity back with its entity ID, name, icon, area, labels, aliases and whether it was disabled or hidden; a device comes back on the first of its config entries that still exists, with its entities. One that can't be restored says why (registered again since, its integration no longer set up). **Delete for good** drops one item, **Empty the bin** all of them. States, history and statistics are not copied: the recorder keeps or drops them as it always does.
 
 **Broken references**: the second view of the tab lists what points at something that no longer exists, with filters by kind:
 
