@@ -1,7 +1,8 @@
 """Targeted troubleshooting for one device (House dialog).
 
 A check of the device itself and, where its integration offers one, a deeper step for that device alone: a Matter
-ping and interview, a Z-Wave ping and re-interview, otherwise its entities asked for a fresh value and, when the
+ping and interview, a Z-Wave ping and re-interview, a Zigbee (ZHA) read of the device's Basic cluster and
+reconfiguration, otherwise its entities asked for a fresh value and, when the
 config entry holds this device alone, the entry reloaded. A reload that would also restart other devices is not
 offered: it says how many. Every outcome is kept, the last ten per device.
 """
@@ -77,6 +78,14 @@ def _zwave_ping(hass: HomeAssistant, device_id: str) -> str | None:
     return None
 
 
+def _zha_ieee(device: dr.DeviceEntry) -> str | None:
+    """The IEEE address ZHA knows the device by."""
+    for domain, value in device.identifiers:
+        if domain == "zha":
+            return str(value)
+    return None
+
+
 def _shared(hass: HomeAssistant, entry_id: str, device_id: str) -> int:
     """How many other devices a reload of this config entry would restart."""
     devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry_id)
@@ -107,6 +116,14 @@ def async_steps(hass: HomeAssistant, device_id: str) -> tuple[list[dict[str, Any
             }
         )
         return steps, shared
+    if "zha" in domains and (ieee := _zha_ieee(device)):
+        # A read of the Basic cluster that reaches the device (ZHA reads it again, not from its cache); the endpoint
+        # comes from zha/devices/clusters. Then its bindings and reporting set up again, event by event.
+        steps.append({"id": "zha_read", "kind": "check", "zha": {"ieee": ieee}})
+        steps.append(
+            {"id": "zha_reconfigure", "kind": "deep", "subscribe": {"type": "zha/devices/reconfigure", "ieee": ieee}}
+        )
+        return steps, shared
     if _entities(hass, device_id):
         steps.append({"id": "refresh", "kind": "check"})
     if len(domains) == 1:
@@ -123,6 +140,11 @@ def _step(hass: HomeAssistant, device_id: str, step_id: str) -> dict[str, Any]:
         if step["id"] == step_id:
             return step
     raise TroubleshootError("not_offered")
+
+
+def _by_integration(step: dict[str, Any]) -> bool:
+    """A step the panel runs through the integration's own command."""
+    return any(key in step for key in ("ws", "subscribe", "zha"))
 
 
 class Journal:
@@ -181,7 +203,7 @@ def _failed(step: str, error: str) -> dict[str, Any]:
 async def async_run(hass: HomeAssistant, device_id: str, step_id: str, settle: float = SETTLE) -> dict[str, Any]:
     """Runs a step that needs no integration command of its own, then reads the device's entities again."""
     step = _step(hass, device_id, step_id)
-    if "ws" in step or "subscribe" in step:
+    if _by_integration(step):
         raise TroubleshootError("not_offered")
     before, _ = _down(hass, device_id)
     try:
@@ -212,7 +234,7 @@ async def async_record(
 ) -> dict[str, Any]:
     """Keeps the outcome of a step the panel ran through the integration's own command."""
     step = _step(hass, device_id, step_id)
-    if "ws" not in step and "subscribe" not in step:
+    if not _by_integration(step):
         raise TroubleshootError("not_offered")
     if result not in RESULTS:
         raise TroubleshootError("bad_result")

@@ -4372,7 +4372,12 @@
         "ym_source_note": "Izmaiņas, šeit vai failā, tiek lietotas dažās sekundēs; panelī saglabātais tiek ierakstīts atpakaļ, komentāri paliek. Iepriekšējā versija paliek kā {name}.bak.",
         "ym_file_secrets": "Slepenās vērtības (paroles, žetoni) failā nav: tās paliek saglabātas System Hub. Ierakstiet vienu šeit vai ar !secret, lai to mainītu.",
         "ym_err_file": "{detail}",
-        "ym_source": "Konfigurācijas fails"
+        "ym_source": "Konfigurācijas fails",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Konfigurēt atkārtoti",
+        "ts_confirm_zha_reconfigure": "Konfigurēt {name} atkārtoti? Saites un ziņošana tiek iestatītas no jauna; ierīce ar bateriju atbild tikai pamostoties.",
+        "ts_zha_unbound": "nav piesaistīts: {clusters}",
+        "ts_zha_no_basic": "nav Basic klastera, ko nolasīt"
       }
     },
     "battery_type": {

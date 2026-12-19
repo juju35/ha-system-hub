@@ -4372,7 +4372,12 @@
         "ym_source_note": "Le modifiche, qui o nel file, vengono applicate in pochi secondi; ciò che salvi nel pannello viene riscritto nel file, commenti compresi. La versione precedente resta come {name}.bak.",
         "ym_file_secrets": "I valori segreti (password, token) non sono nel file: restano salvati in System Hub. Scrivine uno qui, o con !secret, per cambiarlo.",
         "ym_err_file": "{detail}",
-        "ym_source": "File di configurazione"
+        "ym_source": "File di configurazione",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Riconfigura",
+        "ts_confirm_zha_reconfigure": "Riconfigurare {name}? Collegamenti e report vengono rifatti; un dispositivo a batteria risponde solo quando si sveglia.",
+        "ts_zha_unbound": "non collegato: {clusters}",
+        "ts_zha_no_basic": "nessun cluster Basic da leggere"
       }
     },
     "battery_type": {

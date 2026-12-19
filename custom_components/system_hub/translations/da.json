@@ -4372,7 +4372,12 @@
         "ym_source_note": "Ændringer, her eller i filen, anvendes inden for få sekunder; det du gemmer i panelet skrives tilbage, med kommentarerne. Den forrige version gemmes som {name}.bak.",
         "ym_file_secrets": "Hemmelige værdier (adgangskoder, tokens) står ikke i filen: de forbliver gemt i System Hub. Skriv en her, eller med !secret, for at ændre den.",
         "ym_err_file": "{detail}",
-        "ym_source": "Konfigurationsfil"
+        "ym_source": "Konfigurationsfil",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Genkonfigurer",
+        "ts_confirm_zha_reconfigure": "Genkonfigurer {name}? Bindinger og rapportering sættes op igen; en batterienhed svarer først, når den vågner.",
+        "ts_zha_unbound": "ikke bundet: {clusters}",
+        "ts_zha_no_basic": "ingen Basic-klynge at læse"
       }
     },
     "battery_type": {

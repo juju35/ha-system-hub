@@ -4372,7 +4372,12 @@
         "ym_source_note": "Změny, zde nebo v souboru, se použijí během pár sekund; co uložíte v panelu, se do něj zapíše zpět, komentáře zůstanou. Předchozí verze zůstane jako {name}.bak.",
         "ym_file_secrets": "Tajné hodnoty (hesla, tokeny) nejsou v souboru: zůstávají uložené v System Hub. Napište jednu sem nebo přes !secret, chcete-li ji změnit.",
         "ym_err_file": "{detail}",
-        "ym_source": "Konfigurační soubor"
+        "ym_source": "Konfigurační soubor",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Znovu nakonfigurovat",
+        "ts_confirm_zha_reconfigure": "Znovu nakonfigurovat {name}? Vazby a hlášení se nastaví znovu; zařízení na baterii odpoví až po probuzení.",
+        "ts_zha_unbound": "nesvázáno: {clusters}",
+        "ts_zha_no_basic": "žádný cluster Basic ke čtení"
       }
     },
     "battery_type": {

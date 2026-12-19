@@ -4372,7 +4372,12 @@
         "ym_source_note": "Ce qui y est modifié, ici ou dans le fichier, est appliqué en quelques secondes ; ce que vous enregistrez dans le panneau y est réécrit, commentaires gardés. La version précédente est gardée dans {name}.bak.",
         "ym_file_secrets": "Les valeurs secrètes (mots de passe, jetons) ne sont pas dans le fichier : elles restent enregistrées dans System Hub. Écrivez-en une ici, ou avec !secret, pour la changer.",
         "ym_err_file": "{detail}",
-        "ym_source": "Fichier de configuration"
+        "ym_source": "Fichier de configuration",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Reconfigurer",
+        "ts_confirm_zha_reconfigure": "Reconfigurer {name} ? Ses liaisons et ses rapports sont refaits ; un appareil sur pile ne répond qu'à son réveil.",
+        "ts_zha_unbound": "non lié : {clusters}",
+        "ts_zha_no_basic": "pas de cluster Basic à lire"
       }
     },
     "battery_type": {

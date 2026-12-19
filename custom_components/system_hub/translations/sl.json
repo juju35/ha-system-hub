@@ -4372,7 +4372,12 @@
         "ym_source_note": "Spremembe, tukaj ali v datoteki, se uveljavijo v nekaj sekundah; kar shranite v plošči, se zapiše nazaj, komentarji ostanejo. Prejšnja različica ostane kot {name}.bak.",
         "ym_file_secrets": "Skrivne vrednosti (gesla, žetoni) niso v datoteki: ostanejo shranjene v System Hub. Vpišite eno tukaj ali z !secret, da jo spremenite.",
         "ym_err_file": "{detail}",
-        "ym_source": "Konfiguracijska datoteka"
+        "ym_source": "Konfiguracijska datoteka",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Znova nastavi",
+        "ts_confirm_zha_reconfigure": "Znova nastaviti {name}? Vezave in poročanje se nastavijo na novo; naprava na baterijo odgovori šele, ko se zbudi.",
+        "ts_zha_unbound": "ni vezano: {clusters}",
+        "ts_zha_no_basic": "ni gruče Basic za branje"
       }
     },
     "battery_type": {

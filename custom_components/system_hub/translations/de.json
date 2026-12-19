@@ -4372,7 +4372,12 @@
         "ym_source_note": "Änderungen daran, hier oder in der Datei, werden in wenigen Sekunden übernommen; was Sie im Panel speichern, wird zurückgeschrieben, Kommentare bleiben. Die vorherige Version bleibt als {name}.bak.",
         "ym_file_secrets": "Geheime Werte (Passwörter, Tokens) stehen nicht in der Datei: sie bleiben in System Hub gespeichert. Schreiben Sie einen hier oder mit !secret, um ihn zu ändern.",
         "ym_err_file": "{detail}",
-        "ym_source": "Konfigurationsdatei"
+        "ym_source": "Konfigurationsdatei",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Neu konfigurieren",
+        "ts_confirm_zha_reconfigure": "{name} neu konfigurieren? Bindungen und Berichte werden neu eingerichtet; ein Batteriegerät antwortet erst, wenn es aufwacht.",
+        "ts_zha_unbound": "nicht gebunden: {clusters}",
+        "ts_zha_no_basic": "kein Basic-Cluster zum Lesen"
       }
     },
     "battery_type": {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.38.0 - 2026-12-19
+
+### Features
+- **House → a device → Troubleshoot**, Zigbee (ZHA): **Ping** reads the device's Basic cluster from the device itself rather than ZHA's cache; **Reconfigure** (asked for first) sets its bindings and reporting up again, waits for ZHA to finish and names the clusters that refused their binding.
+
 ## 4.37.0 - 2026-12-19
 
 ### Features

@@ -4372,7 +4372,12 @@
         "ym_source_note": "A módosítások, itt vagy a fájlban, néhány másodpercen belül érvénybe lépnek; amit a panelen ment, visszaíródik a fájlba, a megjegyzések megmaradnak. Az előző változat {name}.bak néven marad meg.",
         "ym_file_secrets": "A titkos értékek (jelszavak, tokenek) nincsenek a fájlban: a System Hubban maradnak mentve. Írjon itt egyet, vagy !secret-tel, a módosításhoz.",
         "ym_err_file": "{detail}",
-        "ym_source": "Konfigurációs fájl"
+        "ym_source": "Konfigurációs fájl",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Újrakonfigurálás",
+        "ts_confirm_zha_reconfigure": "Újrakonfigurálja: {name}? A kötések és a jelentések újra beállítódnak; egy elemes eszköz csak ébredéskor válaszol.",
+        "ts_zha_unbound": "nincs kötve: {clusters}",
+        "ts_zha_no_basic": "nincs olvasható Basic klaszter"
       }
     },
     "battery_type": {

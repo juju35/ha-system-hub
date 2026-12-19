@@ -4372,7 +4372,12 @@
         "ym_source_note": "Ändringar, här eller i filen, tillämpas inom några sekunder; det du sparar i panelen skrivs tillbaka, med kommentarerna kvar. Den tidigare versionen sparas som {name}.bak.",
         "ym_file_secrets": "Hemliga värden (lösenord, tokens) finns inte i filen: de förblir sparade i System Hub. Skriv ett här, eller med !secret, för att ändra det.",
         "ym_err_file": "{detail}",
-        "ym_source": "Konfigurationsfil"
+        "ym_source": "Konfigurationsfil",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Konfigurera om",
+        "ts_confirm_zha_reconfigure": "Konfigurera om {name}? Bindningar och rapportering ställs in igen; en batterienhet svarar först när den vaknar.",
+        "ts_zha_unbound": "inte bunden: {clusters}",
+        "ts_zha_no_basic": "inget Basic-kluster att läsa"
       }
     },
     "battery_type": {

@@ -4372,7 +4372,12 @@
         "ym_source_note": "Izmene, ovde ili u fajlu, primenjuju se za nekoliko sekundi; ono što sačuvate u panelu upisuje se nazad, komentari ostaju. Prethodna verzija ostaje kao {name}.bak.",
         "ym_file_secrets": "Tajne vrednosti (lozinke, tokeni) nisu u fajlu: ostaju sačuvane u System Hub-u. Upišite jednu ovde, ili sa !secret, da biste je promenili.",
         "ym_err_file": "{detail}",
-        "ym_source": "Fajl konfiguracije"
+        "ym_source": "Fajl konfiguracije",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Ponovo konfiguriši",
+        "ts_confirm_zha_reconfigure": "Ponovo konfigurisati {name}? Veze i izveštavanje se postavljaju iznova; uređaj na baterije odgovara tek kad se probudi.",
+        "ts_zha_unbound": "nije povezano: {clusters}",
+        "ts_zha_no_basic": "nema Basic klastera za čitanje"
       }
     },
     "battery_type": {

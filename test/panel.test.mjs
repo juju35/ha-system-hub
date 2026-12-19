@@ -4117,6 +4117,58 @@ test('network health (4.23.0): weak links, busy parents, dead, slow and far node
   assert.match(html, /Network health[\s\S]*Nothing to report[\s\S]*Thread networks[\s\S]*MyHome[\s\S]*Channel 15 · PAN ABCD[\s\S]*Preferred/);
 });
 
+test('house troubleshoot, Zigbee: a read of the Basic cluster, a reconfiguration waited for to its end', async () => {
+  const p = panel({ loaded: true, house: true, tabs: ['house'] }, 'house');
+  p._busy = {};
+  p._render = () => {};
+  p._inLoad = async () => {};
+  const ieee = '00:11:22:33:44:55:66:77';
+  p._in = {
+    'ts:z1': {
+      at: Date.now(),
+      data: {
+        steps: [
+          { id: 'zha_read', kind: 'check', zha: { ieee } },
+          { id: 'zha_reconfigure', kind: 'deep', subscribe: { type: 'zha/devices/reconfigure', ieee } },
+        ],
+        reload_shared: 0,
+        history: [],
+      },
+    },
+  };
+  const html = p._tsSection({ id: 'z1', name: 'Plug' });
+  assert.match(html, /data-step="zha_read"[^>]*>[\s\S]*?Ping/);
+  assert.match(html, /data-step="zha_reconfigure"[^>]*>[\s\S]*?Reconfigure/);
+  const sent = [];
+  let value = '3';
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'zha/devices/clusters') return [{ id: 6, type: 'in', endpoint_id: 1 }, { id: 0, type: 'in', endpoint_id: 11 }];
+    if (msg.type === 'zha/devices/clusters/attributes/value') return value;
+    return {};
+  };
+  await p._tsRun('z1', 'zha_read');
+  assert.deepEqual(sent[1], { type: 'zha/devices/clusters/attributes/value', ieee, endpoint_id: 11, cluster_id: 0, cluster_type: 'in', attribute: 0 });
+  assert.equal(sent[2].result, 'ok');
+  value = 'None';
+  await p._tsRun('z1', 'zha_read');
+  assert.equal(sent.at(-1).result, 'no_answer');
+  // The reconfiguration: one bind refused, then done
+  p._hass.connection = {
+    subscribeMessage: async (cb, msg) => {
+      assert.deepEqual(JSON.parse(JSON.stringify(msg)), { type: 'zha/devices/reconfigure', ieee });
+      cb({ type: 'zha_channel_bind', zha_channel_msg_data: { cluster_name: 'on_off', success: true } });
+      cb({ type: 'zha_channel_bind', zha_channel_msg_data: { cluster_name: 'electrical_measurement', success: false } });
+      cb({ type: 'zha_channel_configure_reporting', zha_channel_msg_data: {} });
+      cb({ type: 'zha_channel_cfg_done' });
+      return () => {};
+    },
+  };
+  await p._tsRun('z1', 'zha_reconfigure');
+  assert.equal(sent.at(-1).result, 'failed');
+  assert.equal(sent.at(-1).error, 'not bound: electrical_measurement');
+});
+
 test('house troubleshoot: steps, a deeper step asked for first, outcomes, a reload not offered', async () => {
   const p = panel({ loaded: true, house: true, tabs: ['house'] }, 'house');
   p._busy = {};

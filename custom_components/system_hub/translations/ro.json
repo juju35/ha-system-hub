@@ -4372,7 +4372,12 @@
         "ym_source_note": "Modificările, aici sau în fișier, se aplică în câteva secunde; ce salvați în panou este rescris în el, cu comentariile păstrate. Versiunea anterioară rămâne ca {name}.bak.",
         "ym_file_secrets": "Valorile secrete (parole, tokenuri) nu sunt în fișier: rămân salvate în System Hub. Scrieți una aici, sau cu !secret, pentru a o schimba.",
         "ym_err_file": "{detail}",
-        "ym_source": "Fișier de configurare"
+        "ym_source": "Fișier de configurare",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Reconfigurează",
+        "ts_confirm_zha_reconfigure": "Reconfigurați {name}? Legăturile și raportarea se refac; un dispozitiv pe baterie răspunde doar când se trezește.",
+        "ts_zha_unbound": "nelegat: {clusters}",
+        "ts_zha_no_basic": "niciun cluster Basic de citit"
       }
     },
     "battery_type": {

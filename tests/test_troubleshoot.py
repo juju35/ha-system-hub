@@ -46,6 +46,20 @@ async def test_steps_per_integration(hass: HomeAssistant):
     assert _ids(steps) == ["zwave_ping", "zwave_interview"]
     assert steps[1]["subscribe"]["type"] == "zwave_js/refresh_node_info"
 
+    entry = MockConfigEntry(domain="zha")
+    entry.add_to_hass(hass)
+    zigbee = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={("zha", "00:11:22:33:44:55:66:77")}, name="plug"
+    )
+    steps, shared = troubleshoot.async_steps(hass, zigbee.id)
+    assert (_ids(steps), shared) == (["zha_read", "zha_reconfigure"], 0)
+    assert steps[0]["zha"] == {"ieee": "00:11:22:33:44:55:66:77"}
+    assert steps[1]["subscribe"] == {"type": "zha/devices/reconfigure", "ieee": "00:11:22:33:44:55:66:77"}
+    with pytest.raises(troubleshoot.TroubleshootError, match="not_offered"):
+        await troubleshoot.async_run(hass, zigbee.id, "zha_read")
+    kept = await troubleshoot.async_record(hass, zigbee.id, "zha_reconfigure", "ok")
+    assert kept["step"] == "zha_reconfigure"
+
     # One device in its entry: the reload is offered; shared with two more: it is not, and the count says why
     _, alone, _ = _device(hass, "esphome", "sensor-1")
     steps, shared = troubleshoot.async_steps(hass, alone.id)

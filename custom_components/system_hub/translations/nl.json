@@ -4372,7 +4372,12 @@
         "ym_source_note": "Wijzigingen, hier of in het bestand, worden binnen enkele seconden toegepast; wat u in het paneel opslaat wordt teruggeschreven, met behoud van opmerkingen. De vorige versie blijft als {name}.bak.",
         "ym_file_secrets": "Geheime waarden (wachtwoorden, tokens) staan niet in het bestand: ze blijven opgeslagen in System Hub. Schrijf er hier een, of met !secret, om hem te wijzigen.",
         "ym_err_file": "{detail}",
-        "ym_source": "Configuratiebestand"
+        "ym_source": "Configuratiebestand",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Opnieuw configureren",
+        "ts_confirm_zha_reconfigure": "{name} opnieuw configureren? Koppelingen en rapportages worden opnieuw ingesteld; een apparaat op batterij antwoordt pas als het ontwaakt.",
+        "ts_zha_unbound": "niet gekoppeld: {clusters}",
+        "ts_zha_no_basic": "geen Basic-cluster om te lezen"
       }
     },
     "battery_type": {

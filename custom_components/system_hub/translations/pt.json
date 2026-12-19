@@ -4372,7 +4372,12 @@
         "ym_source_note": "As alterações, aqui ou no ficheiro, são aplicadas em segundos; o que guarda no painel é reescrito nele, com os comentários. A versão anterior fica em {name}.bak.",
         "ym_file_secrets": "Os valores secretos (palavras-passe, tokens) não estão no ficheiro: ficam guardados no System Hub. Escreva um aqui, ou com !secret, para o alterar.",
         "ym_err_file": "{detail}",
-        "ym_source": "Ficheiro de configuração"
+        "ym_source": "Ficheiro de configuração",
+        "ts_step_zha_read": "Ping",
+        "ts_step_zha_reconfigure": "Reconfigurar",
+        "ts_confirm_zha_reconfigure": "Reconfigurar {name}? As ligações e os relatórios são refeitos; um dispositivo a pilhas só responde quando acorda.",
+        "ts_zha_unbound": "não ligado: {clusters}",
+        "ts_zha_no_basic": "sem cluster Basic para ler"
       }
     },
     "battery_type": {
