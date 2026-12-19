@@ -31,6 +31,12 @@ async def test_esphome_session(hass: HomeAssistant):
     def subscribe_logs(callback, log_level):
         subscribed["callback"], subscribed["level"] = callback, log_level
         subscribed["levels"].append(log_level)
+        if len(subscribed["levels"]) == 1:
+            # The first connection's subscription: gone with it, it refuses to cancel
+            def stale():
+                raise ConnectionError
+
+            return stale
         return lambda: subscribed.setdefault("cancelled", True)
 
     data = SimpleNamespace(client=SimpleNamespace(subscribe_logs=subscribe_logs), available=True)

@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import ipaddress
+import re
 import time
 from typing import Any, Final
 from urllib.parse import urlsplit
@@ -95,14 +96,18 @@ def _zha_ieee(device: dr.DeviceEntry) -> str | None:
     return None
 
 
+HOSTNAME = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$")
+
+
 def _local(host: str) -> bool:
     """An address of the local network: a private or link-local IP, a bare name or a local suffix — never a cloud
     service, which would say nothing about the device."""
     try:
-        ip = ipaddress.ip_address(host.strip("[]"))
+        ip = ipaddress.ip_address(host)
     except ValueError:
         name = host.lower().rstrip(".")
-        return bool(name) and ("." not in name or name.endswith(LOCAL_SUFFIXES))
+        # A host name only: not a URL, nor a host with its port
+        return bool(HOSTNAME.match(name)) and ("." not in name or name.endswith(LOCAL_SUFFIXES))
     return (ip.is_private or ip.is_link_local) and not ip.is_loopback and not ip.is_unspecified
 
 
@@ -114,7 +119,12 @@ def _address(hass: HomeAssistant, device: dr.DeviceEntry, domains: dict[str, str
         entry = hass.config_entries.async_get_entry(entry_id)
         if entry is not None and not _shared(hass, entry_id, device.id):
             host = next(
-                (str(entry.data[k]) for k in HOST_KEYS if isinstance(entry.data.get(k), str) and entry.data[k]), None
+                (
+                    str(entry.data[k]).strip("[]")
+                    for k in HOST_KEYS
+                    if isinstance(entry.data.get(k), str) and entry.data[k]
+                ),
+                None,
             )
             if host and _local(host):
                 port = entry.data.get("port")

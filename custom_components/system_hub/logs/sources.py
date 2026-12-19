@@ -16,6 +16,7 @@ topic at a time (an empty retained message, as the broker expects), only among t
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 from collections import deque
 from datetime import datetime, timedelta
@@ -111,9 +112,12 @@ class EsphomeSession(debug.Session):
                 self.lines.append(f"{_stamp()} --- device disconnected")
                 return
             self.lines.append(f"{_stamp()} --- device reconnected: its logs are followed again")
-            try:
-                if self._cancel is not None:
+            # The subscription of the old connection may refuse to cancel: gone with it anyway
+            if self._cancel is not None:
+                with contextlib.suppress(Exception):
                     self._cancel()
+                self._cancel = None
+            try:
                 self._subscribe()
             except Exception:  # noqa: BLE001 - gone again: the next check tries once more
                 self._available = False

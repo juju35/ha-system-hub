@@ -217,6 +217,8 @@ async def test_reach_only_for_the_device_own_local_address(hass: HomeAssistant):
         ("8.8.8.8", False),
         ("127.0.0.1", False),
         ("example.com", False),
+        ("http://192.168.1.4", False),
+        ("homeassistant:8123", False),
     ],
 )
 def test_local_addresses(host, local):
@@ -235,3 +237,10 @@ async def test_reach_answers_even_when_the_port_is_closed():
         assert await troubleshoot._reach("192.168.1.4", 80) == (False, None)
     with patch("asyncio.open_connection", AsyncMock(side_effect=TimeoutError)):
         assert await troubleshoot._reach("192.168.1.4", 80) == (False, None)
+
+
+async def test_reach_after_an_ipv6_host_in_brackets(hass: HomeAssistant):
+    entry = MockConfigEntry(domain="shelly", data={"host": "[fe80::12]", "port": 80})
+    _, shelly, _ = _device(hass, "shelly", "plug6", entry=entry)
+    steps, _ = troubleshoot.async_steps(hass, shelly.id)
+    assert steps[0]["address"] == "fe80::12:80"

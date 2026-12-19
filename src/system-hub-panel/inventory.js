@@ -104,7 +104,8 @@ export var SH_INVENTORY_METHODS = {
     try {
       if (item.kind === 'blueprint') {
         await this._hass.callWS({ type: 'blueprint/delete', domain: item.detail.domain, path: item.detail.path });
-        answer = await this._hass.callWS({ type: 'system_hub/inventory', force: true });
+        // Removed: a review that fails to load again only drops its row until the next scan
+        answer = await this._hass.callWS({ type: 'system_hub/inventory', force: true }).catch(() => ({ ...this._in.iv.data, items: this._in.iv.data.items.filter((i) => i !== item) }));
       } else {
         answer = await this._hass.callWS({ type: 'system_hub/inventory_remove', kind: item.kind, item_id: item.id });
       }
