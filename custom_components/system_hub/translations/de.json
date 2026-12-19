@@ -3264,7 +3264,7 @@
         "sc_unused": "Ungenutzt",
         "sc_revoke": "Widerrufen",
         "sc_revoke_confirm": "Den Token „{name}“ widerrufen? Was ihn nutzt, kann sich nicht mehr verbinden.",
-        "sc_tokens_note": "Hier stehen nur langlebige Tokens; die Sitzungen von Apps und Browsern stehen darunter.",
+        "sc_tokens_note": "Hier stehen nur langlebige Tokens; die Sitzungen von Apps und Browsern stehen unter den Konten.",
         "sc_exposure": "Erreichbarkeit",
         "sc_https_ok": "Externe URL mit HTTPS",
         "sc_https_no": "Externe URL ohne HTTPS",

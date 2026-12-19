@@ -3264,7 +3264,7 @@
         "sc_unused": "Nekorišćen",
         "sc_revoke": "Opozovi",
         "sc_revoke_confirm": "Opozvati token „{name}”? Ono što ga koristi više neće moći da se poveže.",
-        "sc_tokens_note": "Ovde su samo dugoročni tokeni; sesije aplikacija i pregledača su ispod.",
+        "sc_tokens_note": "Ovde su samo dugoročni tokeni; sesije aplikacija i pregledača su ispod naloga.",
         "sc_exposure": "Izloženost",
         "sc_https_ok": "Spoljni URL preko HTTPS-a",
         "sc_https_no": "Spoljni URL bez HTTPS-a",

@@ -3264,7 +3264,7 @@
         "sc_unused": "Inutilisé",
         "sc_revoke": "Révoquer",
         "sc_revoke_confirm": "Révoquer le jeton « {name} » ? Ce qui l'utilise ne pourra plus se connecter.",
-        "sc_tokens_note": "Seuls les jetons longue durée sont listés ici ; les sessions des apps et navigateurs sont plus bas.",
+        "sc_tokens_note": "Seuls les jetons longue durée sont listés ici ; les sessions des apps et navigateurs sont sous les comptes.",
         "sc_exposure": "Exposition",
         "sc_https_ok": "URL externe en HTTPS",
         "sc_https_no": "URL externe sans HTTPS",

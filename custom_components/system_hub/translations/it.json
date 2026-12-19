@@ -3264,7 +3264,7 @@
         "sc_unused": "Inutilizzato",
         "sc_revoke": "Revoca",
         "sc_revoke_confirm": "Revocare il token «{name}»? Ciò che lo usa non potrà più connettersi.",
-        "sc_tokens_note": "Qui sono elencati solo i token a lunga durata; le sessioni di app e browser sono più in basso.",
+        "sc_tokens_note": "Qui sono elencati solo i token a lunga durata; le sessioni di app e browser sono sotto gli account.",
         "sc_exposure": "Esposizione",
         "sc_https_ok": "URL esterno in HTTPS",
         "sc_https_no": "URL esterno senza HTTPS",

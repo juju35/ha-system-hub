@@ -3264,7 +3264,7 @@
         "sc_unused": "Ongebruikt",
         "sc_revoke": "Intrekken",
         "sc_revoke_confirm": "Het token „{name}” intrekken? Wat het gebruikt kan niet meer verbinden.",
-        "sc_tokens_note": "Hier staan alleen langdurige tokens; de sessies van apps en browsers staan hieronder.",
+        "sc_tokens_note": "Hier staan alleen langdurige tokens; de sessies van apps en browsers staan onder de accounts.",
         "sc_exposure": "Blootstelling",
         "sc_https_ok": "Externe URL via HTTPS",
         "sc_https_no": "Externe URL zonder HTTPS",

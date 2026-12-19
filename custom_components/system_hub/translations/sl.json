@@ -3264,7 +3264,7 @@
         "sc_unused": "Neuporabljen",
         "sc_revoke": "Prekliči",
         "sc_revoke_confirm": "Preklicati žeton »{name}«? Kar ga uporablja, se ne bo več moglo povezati.",
-        "sc_tokens_note": "Tukaj so le dolgotrajni žetoni; seje aplikacij in brskalnikov so spodaj.",
+        "sc_tokens_note": "Tukaj so le dolgotrajni žetoni; seje aplikacij in brskalnikov so pod računi.",
         "sc_exposure": "Izpostavljenost",
         "sc_https_ok": "Zunanji URL prek HTTPS",
         "sc_https_no": "Zunanji URL brez HTTPS",
