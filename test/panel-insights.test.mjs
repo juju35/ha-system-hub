@@ -959,7 +959,7 @@ test('cleanup, inventory: usages first, evidence per item, a removal confirmed t
     return { ...data, items: data.items.slice(1) };
   };
   await p._ivClick({ dataset: { key: 'floor:attic' } }, 'iv_remove');
-  assert.deepEqual(sent[0], { type: 'system_hub/inventory_remove', kind: 'floor', id: 'attic' });
+  assert.deepEqual(sent[0], { type: 'system_hub/inventory_remove', kind: 'floor', item_id: 'attic' });
   assert.match(p._content(), /“Attic” removed/);
   await p._ivClick({ dataset: { key: 'blueprint:automation/homeassistant/motion_light.yaml' } }, 'iv_remove');
   assert.deepEqual(sent.slice(1), [

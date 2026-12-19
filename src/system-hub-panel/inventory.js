@@ -106,7 +106,7 @@ export var SH_INVENTORY_METHODS = {
         await this._hass.callWS({ type: 'blueprint/delete', domain: item.detail.domain, path: item.detail.path });
         answer = await this._hass.callWS({ type: 'system_hub/inventory', force: true });
       } else {
-        answer = await this._hass.callWS({ type: 'system_hub/inventory_remove', kind: item.kind, id: item.id });
+        answer = await this._hass.callWS({ type: 'system_hub/inventory_remove', kind: item.kind, item_id: item.id });
       }
       this._in.iv = { ...(this._in.iv || {}), data: answer, at: Date.now() };
       this._messages.iv = { tone: 'good', text: this._t('iv_removed', { name: item.name }) };

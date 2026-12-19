@@ -355,7 +355,7 @@ async def ws_inventory(hass: HomeAssistant, connection: websocket_api.ActiveConn
     {
         vol.Required("type"): "system_hub/inventory_remove",
         vol.Required("kind"): vol.In(("floor", "area", "label")),
-        vol.Required("id"): str,
+        vol.Required("item_id"): str,
     }
 )
 @websocket_api.async_response
@@ -368,7 +368,7 @@ async def ws_inventory_remove(
         _not_on(connection, msg, MODULE_ORPHANS)
         return
     try:
-        result = await async_remove(hass, msg["kind"], msg["id"])
+        result = await async_remove(hass, msg["kind"], msg["item_id"])
     except InventoryError as err:
         connection.send_error(msg["id"], err.code, err.code)
         return
