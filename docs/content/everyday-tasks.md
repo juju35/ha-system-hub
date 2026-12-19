@@ -34,6 +34,20 @@ Sentinel works on its own: when every entity of an integration has been unavaila
 1. Open **Settings → Sentinel ⚙** to change the grace period, ignore an integration or add a **Pause entity** (for a planned outage).
 2. For a device that only comes back once unplugged (router, hub, camera): **Add a power cycle**, pick the device and the smart plug that powers it (use **Edit a power cycle** later to adjust a shared gateway's **Minimum unavailable devices**). Rules sharing the same plug share a retry delay so another rule won't cut power again too soon.
 
+## Switch a device off at its plug without alerts
+
+A TV, a power strip or a gaming PC that you turn off at its smart plug goes unavailable — that's expected, so tell System Hub which devices are on which plug.
+
+1. Open **Settings → Plugs** and **Add a plug**.
+2. Pick the plug, then every device on it. Keep **Also when the plug is unavailable** on, and the 5-minute **Grace period after switching on** unless a device takes longer to come back.
+3. **Save**. While the plug is off, its devices show in grey as **Powered off**: no reload by the Sentinel, not silent, no unavailable entity in Automations. Once it is on again (and its grace period is over), they are followed as before.
+
+> [!EXAMPLE]
+> The TV plug is off for the night. The Bravia and Android TV Remote integrations go unavailable, but the Sentinel lists them in grey, *TV plug off on purpose: not reloaded*, and nothing is notified. The next evening the plug is switched on and the TV is back within the 5-minute grace period.
+
+> [!TIP]
+> A device that is also power cycled by the Sentinel works with both: no power cycle while its plug is off on purpose.
+
 ## Choose which alerts reach you
 
 Everything stays monitored; you only choose where each alert goes. Open **Settings → Notifications**: under **Alert channels**, each kind of alert has two buttons, **Persistent** (the bell in Home Assistant) and **Mobile** (the module's notify actions). Click one to turn it on or off; it is saved at once.

@@ -163,26 +163,10 @@ def silent_state(hass: HomeAssistant, options: Any, powered: dict[str, dict[str,
         integration = chosen_items[0].platform if chosen_items else "bluetooth"
         seen_integrations.add(integration)
         last, unavailable = _last_heard(states)
-        if (plug := powered.get(device_id)) is not None:
-            powered_count += 1
-            area = areas.async_get_area(device.area_id) if device.area_id else None
-            rows.append(
-                {
-                    "device_id": device_id,
-                    "name": device.name_by_user or device.name or device_id,
-                    "area": area.name if area else None,
-                    "integration": integration,
-                    "last_heard": last.isoformat(),
-                    "unavailable": unavailable,
-                    "silent": False,
-                    "battery": False,
-                    "level": None,
-                    "signal": None,
-                    "powered_off": plug,
-                }
-            )
-            continue
         on_battery, level = _battery(hass, items)
+        # On a plug switched off on purpose: listed apart, never silent
+        plug = powered.get(device_id)
+        powered_count += plug is not None
         hours = chosen[CONF_BATTERY_HOURS] if on_battery else chosen[CONF_MAINS_HOURS]
         silent = unavailable or now - last > timedelta(hours=hours)
         signal = device_signal(hass, items)
@@ -196,11 +180,14 @@ def silent_state(hass: HomeAssistant, options: Any, powered: dict[str, dict[str,
             silent = not present and (unavailable or now - last > timedelta(hours=hours))
             if signal is None and rssi is not None:
                 signal = {"kind": "rssi", "value": round(rssi), "weak": rssi < WEAK_RSSI}
-        if not silent and not (signal and signal["weak"]):
+        if plug is not None:
+            silent, signal = False, None
+        elif not silent and not (signal and signal["weak"]):
             continue
         area = areas.async_get_area(device.area_id) if device.area_id else None
         rows.append(
-            {
+            ({"powered_off": plug} if plug is not None else {})
+            | {
                 "device_id": device_id,
                 "name": device.name_by_user or device.name or device_id,
                 "area": area.name if area else None,

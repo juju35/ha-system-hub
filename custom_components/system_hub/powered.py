@@ -85,11 +85,6 @@ def powered_settings(options: Mapping[str, Any] | None) -> list[dict[str, Any]]:
     return found
 
 
-def plug_switches(plugs: list[dict[str, Any]]) -> list[str]:
-    """The plugs' entities, to follow their changes."""
-    return sorted({p[CONF_SWITCH] for p in plugs})
-
-
 def plug_status(hass: HomeAssistant, plug: Mapping[str, Any], now: datetime | None = None) -> tuple[str, Any]:
     """The plug's status — "off", "unavailable" (counted as off or not), "starting" (on, within its grace) or "on" —
     and since when."""
