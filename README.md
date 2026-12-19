@@ -421,6 +421,8 @@ Three lookup functions are wrapped (aiohttp's resolver, the event loop's and `so
 
 Home Assistant's log grouped by integration, the most errors first: how many times each message came, when, its source and traceback, by level (errors, warnings, all) and period (1 h, 24 h, since start). **Reload** an integration, **Ignore** a message, **Clear the log**. Only frequent errors count as a problem on the Status tab: from **Errors that make a problem** (10 by default, **Settings → Logs ⚙**).
 
+**Debug sessions**: pick an integration (or **Debug** on its row) and a duration, 5 minutes to 2 hours. Its loggers — its own package and the libraries its manifest names — go to DEBUG, and what they write is kept in memory (at most 20,000 lines, the oldest dropped). When the time is up, on **Stop**, or when System Hub unloads, every level is put back exactly as it was found. **Download** gives the session's lines as a `.log` file, with IP and MAC addresses, e-mails, tokens, passwords, long keys and the integration's own configuration values replaced by `[redacted]`. The last 5 sessions stay downloadable until Home Assistant restarts; a restart also ends a running session (the levels come back from the configuration). Administrators only.
+
 ### Sentinel
 
 Reloads the integrations whose entities are all unavailable, and power cycles hung devices through their smart plug (formerly Integration Watchdog). The tab lists the unavailable and given-up integrations, with **Check now** and **Try again**, the power cycles and the recent reloads.

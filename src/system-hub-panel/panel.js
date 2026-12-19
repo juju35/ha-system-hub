@@ -2038,6 +2038,9 @@ export class SystemHubPanel extends HTMLElement {
         var head = {};
         var tone = g.errors >= threshold ? 'bad' : g.errors ? 'warn' : 'info';
         var counts = [g.errors ? this._t('lg_n_errors', { n: g.errors }) : '', g.warnings ? this._t('lg_n_warnings', { n: g.warnings }) : ''].filter(Boolean).join(' · ');
+        var debugBtn = g.domain !== 'homeassistant' && !(this._dbgState()?.running || []).some((r) => r.domain === g.domain)
+          ? this._button('dbg_group', 'mdi:bug-play-outline', this._t('dbg_start'), { quiet: true, data: { domain: g.domain }, busy: this._busy.dbg_start && this._draft.dbg_domain === g.domain })
+          : '';
         var reload = g.domain !== 'homeassistant' ? this._button('lg_reload', 'mdi:reload', this._t('lg_reload'), { quiet: true, data: { domain: g.domain }, busy: this._busy[`lg_reload:${g.domain}`] }) : '';
         var entries = g.entries
           .map((e, i) => {
@@ -2062,10 +2065,10 @@ export class SystemHubPanel extends HTMLElement {
         var frequent = g.errors >= threshold ? `<span class="pill bad">${shEsc(this._t('lg_frequent'))}</span>` : '';
         return `<ha-card class="list lggroup ${tone}"><div class="item lgrow ${tone}"><ha-icon icon="${g.custom ? 'mdi:puzzle-outline' : 'mdi:home-assistant'}"></ha-icon>
           <div class="who"><div class="n lgname">${shEsc(shIntegration(g.domain))}</div><div class="s">${shEsc(head.meta || '')}</div></div>
-          ${frequent}<span class="pill ${tone}">${shEsc(counts)}</span>${reload}${head.ignore || ''}</div>${entries}</ha-card>`;
+          ${frequent}<span class="pill ${tone}">${shEsc(counts)}</span>${debugBtn}${reload}${head.ignore || ''}</div>${entries}</ha-card>`;
       })
       .join('');
-    return `<div class="tiles">${tiles.join('')}</div>${actions}
+    return `<div class="tiles">${tiles.join('')}</div>${actions}${this._dbgCard()}
       ${cards || `<ha-card class="list"><div class="empty good"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${shEsc(this._t('lg_none'))}</div></ha-card>`}`;
   }
 
@@ -3997,6 +4000,7 @@ export class SystemHubPanel extends HTMLElement {
     if (action.startsWith('fx_') && this._fxClick(button, action) !== false) return;
     if (action.startsWith('lc_') && this._lcClick(button, action) !== false) return;
     if (action.startsWith('ts_') && this._tsClick(button, action) !== false) return;
+    if (action.startsWith('dbg_') && this._dbgClick(button, action) !== false) return;
     if (action.startsWith('sc_')) {
       var handled = this._scClick(button, action);
       if (handled !== false) return handled;

@@ -24,6 +24,7 @@ from .const import (
     MODULE_BATTERIES,
     MODULE_CONTAINERS,
     MODULE_GIT_SYNC,
+    MODULE_LOGS,
     MODULE_MARKETPLACE,
     MODULE_ORPHANS,
     MODULE_SECURITY,
@@ -31,6 +32,7 @@ from .const import (
     MODULE_STARTUP,
     MODULE_WATCHDOG,
 )
+from .logs import debug
 from .marketplace.breaking import async_breaking_changes
 from .orphans import lifecycle
 from .orphans.broken import async_broken_references
@@ -513,6 +515,64 @@ async def ws_troubleshoot_record(
     )
 
 
+async def _debug(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any], call: Callable[[], Any]
+) -> None:
+    """A debug session command: the Logs module on, a refusal sent as its code."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_LOGS):
+        _not_on(connection, msg, MODULE_LOGS)
+        return
+    try:
+        result = call()
+        if isinstance(result, Awaitable):
+            result = await result
+    except debug.DebugError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/debug_sessions"})
+@websocket_api.async_response
+async def ws_debug_sessions(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The debug sessions running and the last ones ended (Logs tab)."""
+    await _debug(hass, connection, msg, lambda: debug.sessions(hass).state())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/debug_start",
+        vol.Required("domain"): str,
+        vol.Optional("minutes", default=15): vol.Coerce(int),
+    }
+)
+@websocket_api.async_response
+async def ws_debug_start(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Debug logging for one integration for a set time, its levels put back after."""
+    await _debug(hass, connection, msg, lambda: debug.async_start(hass, msg["domain"], msg["minutes"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/debug_stop", vol.Required("domain"): str})
+@websocket_api.async_response
+async def ws_debug_stop(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Ends a debug session now, its levels put back."""
+    await _debug(hass, connection, msg, lambda: debug.async_stop(hass, msg["domain"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/debug_report", vol.Required("domain"): str})
+@websocket_api.async_response
+async def ws_debug_report(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """A debug session's lines, redacted, as a file to download."""
+    await _debug(hass, connection, msg, lambda: debug.async_report(hass, msg["domain"]))
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "system_hub/forecast"})
 @websocket_api.async_response
@@ -784,6 +844,10 @@ COMMANDS = (
     ws_troubleshoot,
     ws_troubleshoot_run,
     ws_troubleshoot_record,
+    ws_debug_sessions,
+    ws_debug_start,
+    ws_debug_stop,
+    ws_debug_report,
     ws_dependencies,
     ws_firmware,
     ws_maintenance,

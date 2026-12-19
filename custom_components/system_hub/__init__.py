@@ -78,6 +78,7 @@ from .git_sync.coordinator import GitSyncCoordinator
 from .git_sync.entities import device_key as git_sync_device_key
 from .git_sync.services import async_setup_git_sync_services
 from .house_docs import async_setup_house_docs, async_unload_house_docs
+from .logs.debug import async_stop_all as async_stop_debug_sessions
 from .marketplace import async_options_changed, async_remove_marketplace, async_setup_marketplace
 from .marketplace.const import SERVICE_CHECK_REPOSITORY, SERVICE_CHECK_UPDATES, SERVICE_INSTALL_UPDATES
 from .marketplace.refresher import MarketplaceNotAvailableError, MarketplaceRefresher
@@ -735,6 +736,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: SystemHubConfigEntry) -
     if (batteries := entry.runtime_data.batteries) is not None:
         await batteries.async_save()
     await async_unload_house_docs(hass)
+    async_stop_debug_sessions(hass)
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
