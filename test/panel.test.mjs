@@ -3894,6 +3894,107 @@ test('Outages: incidents, an unfolded one with its log and the Sentinel, and the
   assert.match(history, /data-action="ou_open" data-id="a"/);
 });
 
+test('house inventory: table columns, sort, sub-rows, YAML/server rows, CSV export, print & batteries print', async () => {
+  const p = panel({
+    loaded: true,
+    house: true,
+    modules: ['batteries'],
+    tabs: ['batteries', 'house'],
+    batteries: {
+      threshold: 20,
+      batteries: [
+        { entity_id: 'sensor.hall_batt', device_id: 'plug1', name: 'Hall Sensor', area: 'Hall', battery_type: 'CR2032', level: 15, low: true },
+      ],
+    },
+  }, 'house');
+  p._render = () => {};
+  const houseData = {
+    counts: { floors: 1, areas: 1, devices: 1, entities: 3, unreachable: 0, battery: 1, no_area: 0, hubs: 0 },
+    floors: [
+      {
+        id: 'f1',
+        name: 'Ground',
+        level: 0,
+        devices: 1,
+        areas: [
+          {
+            id: 'a1',
+            name: 'Hall',
+            devices: [
+              {
+                id: 'plug1',
+                name: 'Hall Relay',
+                manufacturer: 'Shelly',
+                model: 'Pro 2PM',
+                integration: 'shelly',
+                protocols: ['Wi-Fi'],
+                ip: '192.168.1.40',
+                mac: 'AA:BB:CC:DD:EE:01',
+                status: 'ok',
+                battery: 15,
+                temp: 31.4,
+                internet_switch: 'switch.hall_internet',
+                channels: [
+                  { id: 'plug1~switch.ch1', name: 'Channel 1', domain: 'switch', entity_id: 'switch.ch1', online: true, last_seen: '2026-12-18T08:00:00Z' },
+                ],
+                domains: ['shelly'],
+                entities: ['switch.ch1'],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    loose: [],
+    no_area: [],
+    server_ip: '192.168.1.10',
+    yaml_entities: [
+      { id: 'modbus~sensor.grid', entity_id: 'sensor.grid', name: 'Grid Meter', domain: 'sensor', integration: 'modbus', area: 'Garage', online: true },
+    ],
+    docs: {
+      notes: { plug1: { t: 'Breaker B2', ts: '2026-12-18T07:00:00Z' } },
+      photos: {},
+      manuals: {},
+      ai: false,
+    },
+  };
+  p._in = { hs: { at: Date.now(), data: houseData } };
+  p._hass = { ...p._hass, states: { 'switch.hall_internet': { state: 'on' } }, entities: { 'sensor.hall_batt': { device_id: 'plug1' } } };
+
+  // Switch to Inventory view
+  await p._hsClick({ dataset: { view: 'inventory' } }, 'hs_view');
+  const html = p._house();
+  assert.match(html, /table class="hsinv"/);
+  assert.match(html, /Hall Relay/);
+  assert.match(html, /Grid Meter/);
+  assert.match(html, /192\.168\.1\.10/);
+  assert.match(html, /Breaker B2/);
+  assert.doesNotMatch(html, /Channel 1/);
+
+  // Expand sub-rows
+  await p._hsClick({ dataset: { id: 'plug1' } }, 'hs_inv_kids');
+  assert.match(p._house(), /Channel 1/);
+
+  // Sub-modals (note / ip) and column editor toggle
+  await p._hsClick({ dataset: { id: 'plug1' } }, 'hs_inv_note');
+  assert.match(p._house(), /hs_note_text/);
+  await p._hsClick({ dataset: {} }, 'hs_sub_close');
+  await p._hsClick({ dataset: {} }, 'hs_inv_edit');
+  assert.match(p._house(), /data-tgt="print">Printout/);
+
+  // CSV generation includes Hall Relay, Server, and Grid Meter
+  const rows = p._invRows(houseData);
+  assert.ok(rows.some((r) => r.ip === '192.168.1.10'));
+  assert.ok(rows.some((r) => r.integration === 'modbus'));
+
+  // Batteries view includes Print / PDF alongside Export CSV
+  p._tab = 'batteries';
+  const battHtml = p._batteries();
+  assert.match(battHtml, /data-action="batt_csv"/);
+  assert.match(battHtml, /data-action="batt_print"/);
+  assert.doesNotThrow(() => p._battPrint());
+});
+
 test('network health (4.23.0): weak links, busy parents, dead, slow and far nodes, unreachable, what is not told', () => {
   const zha = shNetHealth({
     source: 'zha',

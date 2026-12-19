@@ -102,3 +102,31 @@ async def test_settings_step(hass: HomeAssistant) -> None:
         "mains_hours": 6,
         "ignored_devices": [],
     }
+
+
+async def test_connectivity_sensor_marks_device_silent(hass: HomeAssistant) -> None:
+    """An ESPHome or *_status connectivity binary_sensor in state 'off' makes the device silent."""
+    dev_reg = dr.async_get(hass)
+    ent_reg = er.async_get(hass)
+    for platform, obj_id, st in (
+        ("esphome", "esp_link", "off"),
+        ("mqtt", "relay_status", "off"),
+        ("zha", "link", "off"),
+    ):
+        owner = MockConfigEntry(domain=platform)
+        owner.add_to_hass(hass)
+        dev = dev_reg.async_get_or_create(config_entry_id=owner.entry_id, identifiers={(platform, obj_id)}, name=obj_id)
+        ent = ent_reg.async_get_or_create(
+            "binary_sensor",
+            platform,
+            obj_id,
+            suggested_object_id=obj_id,
+            device_id=dev.id,
+            original_device_class="connectivity",
+        )
+        hass.states.async_set(ent.entity_id, st)
+    state = silent_state(hass, {"battery_hours": 24, "mains_hours": 24})
+    by_name = {r["name"]: r for r in state["devices"]}
+    assert by_name["esp_link"]["silent"] and by_name["esp_link"]["unavailable"]
+    assert by_name["relay_status"]["silent"] and by_name["relay_status"]["unavailable"]
+    assert "link" not in by_name

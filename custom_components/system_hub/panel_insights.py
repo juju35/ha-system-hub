@@ -422,7 +422,7 @@ def ws_automation_audit(hass: HomeAssistant, connection: websocket_api.ActiveCon
 @callback
 def ws_house(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The home floor by floor, room by room, each device with what it is and how it does (Devices → House)."""
-    connection.send_result(msg["id"], house.async_house(hass))
+    connection.send_result(msg["id"], house.async_house(hass, connection.refresh_token_id))
 
 
 @websocket_api.require_admin

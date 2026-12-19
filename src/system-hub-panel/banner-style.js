@@ -190,6 +190,45 @@ export var SH_BANNER_STYLE = `
     .hsbar { flex-wrap:wrap; margin:0 0 8px; } .hscheck { display:inline-flex; align-items:center; gap:6px; }
     .hsgroup { display:flex; justify-content:space-between; padding:12px 4px 4px; border-bottom:2px solid #c98d5f; margin-bottom:6px; }
     .hsrow .who { cursor:pointer; } .hsput { font:inherit; font-size:14px; min-height:34px; padding:0 10px; border-radius:17px; border:1px solid var(--divider-color); background:var(--card-background-color); color:var(--primary-text-color); max-width:180px; }
+    .hsinvbar { gap:4px; align-items:center; } .hsinvbar .act { min-width:34px; padding:0 8px; }
+    .hsinvedit { padding:6px 8px; border-radius:12px; background:var(--secondary-background-color); margin-bottom:8px; }
+    .hsinvwrap { width:100%; overflow:auto; border:1px solid var(--divider-color); border-radius:12px; background:var(--card-background-color); max-height:72vh; }
+    .hsinvwrap.editing.print { border-color:color-mix(in srgb, var(--primary-color) 45%, var(--divider-color)); }
+    table.hsinv { width:max-content; min-width:100%; border-collapse:collapse; font-size:13px; line-height:1.3; table-layout:fixed; }
+    table.hsinv th, table.hsinv td { padding:7px 9px; border-bottom:1px solid var(--divider-color); text-align:left; vertical-align:middle; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; position:relative; }
+    .hsinvwrap.wide table.hsinv th, .hsinvwrap.wide table.hsinv td { padding:4px 7px; font-size:12px; }
+    table.hsinv thead th { position:sticky; top:0; z-index:2; background:var(--secondary-background-color); font-size:12px; font-weight:600; color:var(--secondary-text-color); cursor:pointer; user-select:none; }
+    table.hsinv thead th ha-icon { --mdc-icon-size:16px; vertical-align:middle; }
+    table.hsinv tbody tr:hover td { background:color-mix(in srgb, var(--primary-color) 6%, transparent); }
+    table.hsinv a { color:var(--primary-color); text-decoration:none; } table.hsinv a:hover { text-decoration:underline; }
+    table.hsinv a.stale { opacity:.65; font-style:italic; }
+    table.hsinv td.dim, table.hsinv th.dim { opacity:.4; }
+    table.hsinv td.blur { color:transparent; text-shadow:0 0 7px var(--primary-text-color); user-select:none; }
+    table.hsinv th.editing { vertical-align:top; cursor:grab; white-space:normal; padding-right:12px; }
+    .cfgl { display:block; margin-bottom:4px; color:var(--primary-text-color); }
+    .cfgbox { display:flex; flex-direction:column; gap:4px; }
+    .cfgc { display:flex; align-items:center; gap:3px; } .cfgc input { accent-color:var(--primary-color); }
+    .cfgc button { appearance:none; border:1px solid var(--divider-color); background:var(--card-background-color); color:var(--primary-text-color); border-radius:4px; padding:1px 5px; font-size:10px; cursor:pointer; }
+    .cfgbox input[type='text'] { width:100%; min-width:54px; box-sizing:border-box; font:inherit; font-size:11px; padding:2px 5px; border-radius:6px; border:1px solid var(--divider-color); background:var(--card-background-color); color:var(--primary-text-color); }
+    .grip { position:absolute; top:0; right:0; bottom:0; width:7px; cursor:col-resize; } .grip:hover { background:color-mix(in srgb, var(--primary-color) 35%, transparent); }
+    .hsled { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--secondary-text-color); }
+    .hsled.on { background:var(--tone-good); box-shadow:0 0 0 2px color-mix(in srgb, var(--tone-good) 22%, transparent); } .hsled.off { background:var(--tone-bad); }
+    .hsinvbtn { appearance:none; border:0; background:none; padding:2px 4px; margin:0; font:inherit; color:inherit; cursor:pointer; display:inline-flex; align-items:center; gap:3px; border-radius:6px; vertical-align:middle; text-decoration:none; max-width:100%; }
+    .hsinvbtn:hover { background:color-mix(in srgb, var(--primary-color) 12%, transparent); }
+    .hsinvbtn ha-icon { --mdc-icon-size:16px; }
+    .hsinvbtn.mono { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; }
+    .hsinvbtn.good { color:var(--tone-good); } .hsinvbtn.bad { color:var(--tone-bad); } .hsinvbtn.warn { color:var(--tone-warn); } .hsinvbtn.info { color:var(--primary-color); } .hsinvbtn.muted { color:var(--secondary-text-color); opacity:.7; }
+    .hsinvbtn.hv { opacity:.25; transition:opacity .15s; } tr:hover .hsinvbtn.hv, .hsinvbtn.hv.warn { opacity:1; }
+    .hstxt { font-weight:500; font-variant-numeric:tabular-nums; }
+    .hstxt.good { color:var(--tone-good); } .hstxt.warn { color:var(--tone-warn); } .hstxt.bad { color:var(--tone-bad); }
+    .hsthumb { width:26px; height:26px; object-fit:cover; border-radius:4px; vertical-align:middle; border:1px solid var(--divider-color); }
+    .hsnote { display:inline-block; max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--secondary-text-color); }
+    .hsnotearea { width:100%; box-sizing:border-box; font:inherit; font-size:14px; padding:10px 12px; border-radius:12px; border:1px solid var(--divider-color); background:var(--card-background-color); color:var(--primary-text-color); resize:vertical; }
+    .hsgal { display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:10px; margin-bottom:10px; }
+    .hsgalitem { position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden; border:1px solid var(--divider-color); background:var(--secondary-background-color); }
+    .hsgalitem img { width:100%; height:100%; object-fit:cover; display:block; }
+    .hsgalitem .hsx { position:absolute; top:4px; right:4px; width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,.6); color:#fff; border:0; display:grid; place-items:center; cursor:pointer; }
+    .hsiprow { margin-top:4px; border-radius:10px; } .hskid { padding-left:16px; color:var(--secondary-text-color); }
     @media (max-width: 600px) { .hsfloor, .hsout { grid-template-columns:minmax(0, 1fr); } .hsfname { flex-direction:row; justify-content:space-between; } }
     .list .item > input[type='checkbox'] { width:20px; height:20px; flex:none; accent-color:var(--primary-color); }
     .stgain { flex:none; font-size:13px; font-weight:500; padding:3px 9px; border-radius:10px; color:var(--success-color, #2e7d32); background:color-mix(in srgb, var(--success-color, #2e7d32) 14%, transparent); white-space:nowrap; }

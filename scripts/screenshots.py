@@ -3012,7 +3012,7 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
     if (view && tab === "settings") el._setView = view;
     // The House tab: the plan with the hallway plug picked, or the list
     if (tab === "house") {
-        el._hsView = ["list", "connections", "dependencies"].includes(view) ? view : "plan";
+        el._hsView = ["list", "inventory", "connections", "dependencies"].includes(view) ? view : "plan";
         if (view === "dependencies" || view === "comparison") {
             const meter = "entity:sensor.office_power";
             el._hsView = "dependencies";
@@ -3228,6 +3228,8 @@ SHOTS = [
     {"file": "panel-house-comparison-dark", "theme": "dark", "tab": "house", "view": "comparison"},
     {"file": "panel-house-dependencies", "theme": "light", "tab": "house", "view": "dependencies"},
     {"file": "panel-house-dependencies-dark", "theme": "dark", "tab": "house", "view": "dependencies"},
+    {"file": "panel-house-inventory", "theme": "light", "tab": "house", "view": "inventory"},
+    {"file": "panel-house-inventory-dark", "theme": "dark", "tab": "house", "view": "inventory"},
     {"file": "panel-house-connections", "theme": "light", "tab": "house", "view": "connections"},
     {"file": "panel-house-list-dark", "theme": "dark", "tab": "house", "view": "list"},
     {"file": "panel-house-connections-dark", "theme": "dark", "tab": "house", "view": "connections"},

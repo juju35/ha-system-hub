@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.24.0 - 2026-12-19
+
+### Features
+- Add **House → Inventory**, a sortable full-house hardware table covering physical devices, expandable multi-channel sub-rows, device-less `modbus`/`knx` YAML entities, and Server IP, with auto-hidden empty columns, separate customizable **Display** and **Printout** column presets (drag/drop, column resize grips, Auto width, JSON import/export), privacy blur for IP/MAC addresses, UTF-8 BOM CSV export, A4 PDF print, auto-refresh pause toggle, and row-order freeze.
+- Add per-device documentation in **House**: maintenance notes, photo gallery (client-side 1600 px JPEG resizing and signed serving URLs), uploaded files (`Content-Security-Policy: sandbox` for non-PDF attachments), web links, local PDF archiving, manual IP overrides/suggestions with `last_ip` history, and optional `ai_task.generate_data` manual and product-photo lookup.
+- Enrich **House** devices and **Silent devices** with connectivity `binary_sensor` (`esphome` / `*_status` / `status` == `off`) offline detection, multi-source IP/MAC/temperature/`created_at` resolution, internet/BLE switch controls, and weak-mirror/BLE twin deduplication.
+- Add **Print / PDF** to the **Batteries** tab, plus Shadow DOM keyboard isolation on panel inputs/textareas and cursor selection restoration across auto-refresh renders.
+
 ## 4.23.0 - 2026-12-19
 
 ### Features

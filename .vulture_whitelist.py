@@ -90,3 +90,6 @@ _.async_step_startup  # unused method (custom_components/system_hub/config_flow.
 _.async_turn_on  # unused method (custom_components/system_hub/switch.py)
 _.async_turn_off  # unused method (custom_components/system_hub/switch.py)
 async_describe_events  # unused function (custom_components/system_hub/logbook.py)
+_.requires_auth  # unused attribute (custom_components/system_hub/house_docs.py)
+_.post  # unused method (custom_components/system_hub/house_docs.py)
+_.get  # unused method (custom_components/system_hub/house_docs.py)

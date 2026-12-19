@@ -1,6 +1,6 @@
 # System Hub roadmap
 
-Updated 2026-12-19 against [v4.22.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.22.0), with 4.23.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+Updated 2026-12-19 against [v4.23.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.23.0), with 4.24.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
 
 This file holds the detail. The high-level view, alongside the other `ha-*` projects, is on the [site roadmap](https://juju35.github.io/homeassistant-projects/roadmap/#maintenance) (`src/data/roadmap.yaml` of [homeassistant-projects](https://github.com/juju35/homeassistant-projects)): update it there when a theme of the backlog is added, ships or is dropped.
 
@@ -156,6 +156,7 @@ Start with the gateway relationships already available in House and the measurem
 ### Priority 2 · Device, network and data health
 
 - [x] **Network detail (4.23.0).** Network health under each map: Zigbee weak links, weak end devices, busy parents and unlinked devices; Z-Wave dead, weak, slow and far nodes; Matter reachability and the Thread network inventory; what a provider can't tell. ESPHome logs moved to Temporary diagnostics (a time-limited log session).
+- [x] **Device inventory (4.24.0).** House → Inventory: the whole house's hardware in one sortable, searchable table (channels as sub-rows, YAML-only entities, the server), Display and Printout column presets, CSV and A4 PDF, IP/MAC blur, and each device's notes, photos, files, links and manuals.
 - [ ] **Targeted troubleshooting.** Offer a device connectivity check and, where supported, a confirmed re-interview or reconfiguration. Record the outcome and avoid network-wide actions for one failing device.
 - [ ] **Energy quality.** Validate sources, solar forecast references, units and statistic metadata. Highlight gaps, anomalous jumps, persistent loads and energy use by area or device. Preview the impact of changing an Energy source.
 - [ ] **Recorder maintenance.** Show storage use per statistic. Preview unit changes and historical corrections with the affected time range and an export. Preserve imported data and active Energy dependencies during cleanup.

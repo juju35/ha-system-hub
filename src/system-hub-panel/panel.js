@@ -1,5 +1,5 @@
 // ── End of the folded top bar ──
-import { SH_AUTO_MAX, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shProject, shTabBase } from "./core.js";
+import { SH_AUTO_MAX, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shDownloadCsv, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shPrintTable, shProject, shTabBase } from "./core.js";
 import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shMatterLinks, shNetBox, shNetForce, shNetHealth, shNetTree, shSignal, shSpark, shTipPlace, shTone, shZ2mGraph, shZhaGraph, shZuiNetworks, shZwaveGraph, shZwKey } from "./network-graphs.js";
 import { SH_BUTTONS, SH_DEFAULT_SHORTCUTS, SH_HIDE_BAR_KEY, SH_SHORTCUTS } from "./diff-dialog.js";
 import { SH_BUCKETS, SH_COLORS, SH_ORPHANS_STYLE, SH_THRESHOLDS, SH_VIRTUAL_IF, shArea, shBuckets, shDiskPct, shDisks, shIface, shMount, shNiceMax, shPoints, shProcess, shRate, shRound } from "./monitor-helpers.js";
@@ -645,7 +645,7 @@ export class SystemHubPanel extends HTMLElement {
     this._upgradeProperties();
     this._timer ??= setInterval(() => {
     if (!this._fold && this.shadowRoot?.querySelector?.(".topbar")) this._attachFold();
-      if (!document.hidden) this._load();
+      if (!document.hidden && !this._paused) this._load();
     }, SH_REFRESH_MS);
     if (this._hass && this._state) this._load();
     document.addEventListener?.('visibilitychange', this._onVisible);
@@ -927,6 +927,14 @@ export class SystemHubPanel extends HTMLElement {
       <header class="topbar"></header><ha-menu-button class="bmenu" hidden></ha-menu-button>
       <div class="tabsbar"><ha-menu-button class="tabmenu"></ha-menu-button><nav class="tabs" role="tablist"></nav></div>
       <main></main>`;
+    for (var evName of ['keydown', 'keyup', 'keypress']) {
+      this.addEventListener?.(evName, (ev) => {
+        var t = ev.composedPath?.()?.[0];
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) {
+          if (ev.key !== 'Escape') ev.stopPropagation();
+        }
+      });
+    }
     this._menus = [...root.querySelectorAll('ha-menu-button')];
     this._menu = this._menus[0];
     this._menus.forEach((menu) => {
@@ -961,6 +969,14 @@ export class SystemHubPanel extends HTMLElement {
     root.querySelector('main').addEventListener('pointerdown', (ev) => this._cfgDragStart?.(ev));
     root.querySelector('main').addEventListener('keydown', (ev) => this._cfgDragKey?.(ev));
     root.querySelector('main').addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && this._hsSubModal) {
+        this._hsSubModal = null;
+        return this._render();
+      }
+      if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter' && ev.target.dataset?.draft === 'hs_note_text' && this._hsSubModal?.id) {
+        ev.preventDefault();
+        return this._onClick({ target: { closest: () => ({ dataset: { action: 'hs_doc_note_save' } }) } });
+      }
       if (ev.key === 'Escape' && this._hsPick) {
         this._hsPick = null;
         return this._render();
@@ -1003,7 +1019,7 @@ export class SystemHubPanel extends HTMLElement {
         } catch { /* Keep the selection for this view. */ }
       }
       if (ev.target.dataset?.draft === 'hs_dep_source') delete this._draft.hs_dep_avoid;
-      if (['hs_q', 'hs_dep_q', 'hs_dep_kind', 'hs_dep_source', 'hs_dep_avoid'].includes(ev.target.dataset?.draft) || ev.target.dataset?.draft?.startsWith('hs_net_')) this._render();
+      if (['hs_q', 'hs_inv_cat', 'hs_dep_q', 'hs_dep_kind', 'hs_dep_source', 'hs_dep_avoid'].includes(ev.target.dataset?.draft) || ev.target.dataset?.draft?.startsWith('hs_net_')) this._render();
       if (ev.target.dataset?.draft === 'hs_area') this._hsArea(ev.target);
       if (ev.target.dataset?.draft === 'fx_new') this._fxPreview();
     });
@@ -1040,10 +1056,13 @@ export class SystemHubPanel extends HTMLElement {
     var main = root.querySelector('main');
     var active = root.activeElement;
     var focusKey = active?.dataset?.draft;
+    var focusSelRange = focusKey && typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
     // The button or row with the focus keeps it through the refresh every few seconds
     var focusSel = !focusKey && active && main.contains(active) ? shFocusSelector(active) : null;
     var oldMap = this._tab === 'house' && main.querySelector('.hmviewport');
     var mapPosition = oldMap ? { left: oldMap.scrollLeft, top: oldMap.scrollTop, branch: oldMap.dataset.branch } : null;
+    var oldInv = this._tab === 'house' && main.querySelector('.hsinvwrap');
+    var invPosition = oldInv ? { left: oldInv.scrollLeft, top: oldInv.scrollTop } : null;
     main.innerHTML = this._top() + this._content();
     // As the mockups: what opens the tab (its tiles, actions, rings) sits in the header card, under the banner
     var top = main.querySelector(':scope > .shtop');
@@ -1107,7 +1126,15 @@ export class SystemHubPanel extends HTMLElement {
     this._mountBanner(main);
     var netSvg = main.querySelector('svg.nsvg');
     if (netSvg) this._slFixZoom(netSvg);
-    if (this._tab === 'house') this._hsMountMap(main, mapPosition);
+    if (this._tab === 'house') {
+      this._hsMountMap(main, mapPosition);
+      this._invMount?.(main);
+      var newInv = main.querySelector('.hsinvwrap');
+      if (newInv && invPosition) {
+        newInv.scrollLeft = invPosition.left;
+        newInv.scrollTop = invPosition.top;
+      }
+    }
     if (this._tab === 'settings') {
       this._cfgMount(main);
       this._pwMount(main);
@@ -1120,7 +1147,8 @@ export class SystemHubPanel extends HTMLElement {
     if (focusKey) {
       var field = main.querySelector(`[data-draft="${focusKey}"]`);
       field?.focus();
-      field?.setSelectionRange?.(field.value.length, field.value.length);
+      var pos = focusSelRange || [field?.value?.length ?? 0, field?.value?.length ?? 0];
+      field?.setSelectionRange?.(pos[0], pos[1]);
     } else if (focusSel) {
       main.querySelector(focusSel)?.focus?.({ preventScroll: true });
     }
@@ -3470,15 +3498,20 @@ export class SystemHubPanel extends HTMLElement {
 
   // Batteries: as the Battery Monitor full screen view — the views, what to replace and the next replacement, then the
   // batteries in groups (by room, by battery type, by replacement date) laid out in columns, or one list by level
-  _batteries() {
-    var data = this._state.batteries || {};
-    var view = this._battView || 'level';
+  _battFiltered(data) {
     var all = data.batteries || [];
     // "Hide the batteries that are fine" (Configure → Batteries): only the low and unavailable ones
     var list = data.hide_ok ? all.filter((b) => b.low || b.unavailable) : all;
     // The search: name, room or type
     var query = (this._draft.batt_search || '').trim().toLowerCase();
     if (query) list = list.filter((b) => [b.name, b.area, b.battery_type].some((v) => String(v || '').toLowerCase().includes(query)));
+    return { all, list, query };
+  }
+
+  _batteries() {
+    var data = this._state.batteries || {};
+    var view = this._battView || 'level';
+    var { all, list, query } = this._battFiltered(data);
     var tiles = [
       this._tile('mdi:battery-alert-variant-outline', `<b>${data.low ?? 0}</b>`, this._t('low'), data.low ? 'warn' : 'good'),
       this._tile('mdi:battery-unknown', `<b>${data.unavailable ?? 0}</b>`, this._t('unavailable'), data.unavailable ? 'bad' : 'good'),
@@ -3520,6 +3553,7 @@ export class SystemHubPanel extends HTMLElement {
           <span class="grow"></span>
           <label class="box bsearch"><ha-icon icon="mdi:magnify"></ha-icon><input data-draft="batt_search" placeholder="${shEsc(this._t('search_batteries'))}" value="${shEsc(this._draft.batt_search || '')}"></label>
           ${this._button('batt_csv', 'mdi:file-delimited-outline', this._t('export_csv'), { quiet: true })}
+          ${this._button('batt_print', 'mdi:printer-outline', this._t('hs_print'), { quiet: true })}
           ${this._button('batteries_notify', 'mdi:bell-ring-outline', this._entityName('button', 'batteries_notify_now'), { quiet: true })}${this._message('batteries_notify')}
         </div>
         ${this._stockForm ? this._battStockForm() : ''}
@@ -3614,15 +3648,50 @@ export class SystemHubPanel extends HTMLElement {
   }
 
   _battDownload() {
-    var blob = new Blob([`\ufeff${this._battCsv()}\r\n`], { type: 'text/csv;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = `batteries-${new Date().toISOString().slice(0, 10)}.csv`;
-    this.shadowRoot.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    shDownloadCsv(`batteries-${new Date().toISOString().slice(0, 10)}.csv`, this._battCsv(), this.shadowRoot);
+  }
+
+  _battPrint() {
+    var data = this._state.batteries || {};
+    var { list } = this._battFiltered(data);
+    var docs = this._in?.hs?.data?.docs || {};
+    var hasPhotos = false;
+    var hasNotes = false;
+    var rows = list.map((b, idx) => {
+      var level = shNum(b.level);
+      var devId = b.device_id || this._hass?.entities?.[b.entity_id]?.device_id;
+      var ps = devId ? docs.photos?.[devId] || [] : [];
+      var nt = devId ? docs.notes?.[devId]?.t || '' : '';
+      if (ps.length) hasPhotos = true;
+      if (nt) hasNotes = true;
+      var status = b.unavailable ? this._t('unavailable') : b.low ? this._t('low') : this._t('batt_ok_one');
+      var tint = b.unavailable ? '#db4437' : b.low ? '#b45309' : '#2e7d32';
+      return {
+        num: idx + 1,
+        name: b.name,
+        area: b.area || '–',
+        type: b.battery_type || '–',
+        level: level !== null ? `${Math.round(level)} %` : '–',
+        status,
+        replace: b.replace_by ? String(b.replace_by).slice(0, 10) : Number.isInteger(b.days_left) ? this._t('days', { n: b.days_left }) : '–',
+        photos: ps.map((p) => `<img src="${shEsc(p.url)}">`).join('') || '–',
+        note: nt || '–',
+        _tint: { status: tint, level: b.low ? '#b45309' : '' },
+      };
+    });
+    var cols = [
+      { key: 'num', label: '#' },
+      { key: 'name', label: this._t('hs_col_name') },
+      { key: 'area', label: this._t('hs_col_area') },
+      { key: 'type', label: this._t('batt_col_type') },
+      { key: 'level', label: this._t('hs_col_battery') },
+      { key: 'status', label: this._t('hs_col_status') },
+      { key: 'replace', label: this._t('to_replace') },
+      ...(hasPhotos ? [{ key: 'photos', label: this._t('hs_col_photos'), html: true }] : []),
+      ...(hasNotes ? [{ key: 'note', label: this._t('hs_col_note') }] : []),
+    ];
+    var sub = `${new Date().toLocaleDateString()} · ${rows.length}`;
+    shPrintTable({ title: this._t('tab_batteries'), subtitle: sub, columns: cols, rows, color: true, orientation: 'portrait' });
   }
 
   // The next battery to replace by its forecast, with its date
@@ -3938,6 +4007,7 @@ export class SystemHubPanel extends HTMLElement {
       return this._render();
     }
     if (action === 'batt_csv') return this._battDownload();
+    if (action === 'batt_print') return this._battPrint();
     if (action === 'st_open') return this._goTab(button.dataset.tab);
     if (action === 'git_files_fold') {
       var shown = this._gitData() || {};

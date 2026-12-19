@@ -75,6 +75,7 @@ from .git_sync.const import CONF_REPO_ID
 from .git_sync.coordinator import GitSyncCoordinator
 from .git_sync.entities import device_key as git_sync_device_key
 from .git_sync.services import async_setup_git_sync_services
+from .house_docs import async_setup_house_docs, async_unload_house_docs
 from .marketplace import async_options_changed, async_remove_marketplace, async_setup_marketplace
 from .marketplace.const import SERVICE_CHECK_REPOSITORY, SERVICE_CHECK_UPDATES, SERVICE_INSTALL_UPDATES
 from .marketplace.refresher import MarketplaceNotAvailableError, MarketplaceRefresher
@@ -572,6 +573,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SystemHubConfigEntry) ->
     modules = enabled_modules(entry)
     data = SystemHubData()
     await maintenance_module.async_setup(hass)
+    await async_setup_house_docs(hass)
     if MODULE_CONTAINERS in modules:
         data.containers = await async_setup_containers(hass, entry, module_options(entry, MODULE_CONTAINERS))
         entry.async_on_unload(data.containers.async_dismiss_all)
@@ -725,6 +727,7 @@ def _async_remove_disabled(hass: HomeAssistant, entry: ConfigEntry, modules: lis
 async def async_unload_entry(hass: HomeAssistant, entry: SystemHubConfigEntry) -> bool:
     if (batteries := entry.runtime_data.batteries) is not None:
         await batteries.async_save()
+    await async_unload_house_docs(hass)
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
