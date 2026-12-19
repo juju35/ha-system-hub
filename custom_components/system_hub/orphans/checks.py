@@ -11,6 +11,8 @@ from urllib.parse import urlsplit
 
 from homeassistant.core import HomeAssistant, valid_entity_id
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.template import TemplateEnvironment
 
 from .broken import ACTION, HELPER_SOURCES, Checker, _raw_config, _walk
@@ -18,6 +20,20 @@ from .template_checks import inspect_template, template_inputs
 
 BINARY = {"light", "switch", "binary_sensor", "input_boolean", "automation", "fan", "siren", "humidifier"}
 TARGETS = {
+    "alarm_control_panel",
+    "button",
+    "counter",
+    "humidifier",
+    "input_button",
+    "input_number",
+    "input_select",
+    "input_text",
+    "lawn_mower",
+    "remote",
+    "scene",
+    "siren",
+    "timer",
+    "valve",
     "light",
     "cover",
     "switch",
@@ -32,6 +48,7 @@ TARGETS = {
     "water_heater",
 }
 UNCERTAIN = {
+    "condition",
     "attribute",
     "variable",
     "function",
@@ -54,6 +71,33 @@ UNCERTAIN = {
     "notify",
 }
 VALID_NAME = re.compile(r"[a-zA-Z0-9_.:-]{1,128}")
+# The conditions a dashboard understands (visibility of a card or a section, conditional cards)
+CARD_CONDITIONS = {"state", "numeric_state", "screen", "user", "and", "or", "not", "time", "location"}
+DEVICE_ID = re.compile(r"[a-f0-9]{32}")
+
+
+def walk_paths(node: Any, path: str = ""):
+    """Every dictionary in a configuration with where it is (`actions[2].target`), walked whole."""
+    stack = [(path, node)]
+    seen: set[int] = set()
+    while stack:
+        where, item = stack.pop()
+        if id(item) in seen:
+            continue
+        seen.add(id(item))
+        if isinstance(item, dict):
+            yield where, item
+            stack.extend(
+                (f"{where}.{key}" if where else str(key), value)
+                for key, value in reversed(item.items())
+                if isinstance(value, (dict, list))
+            )
+        elif isinstance(item, list):
+            stack.extend(
+                (f"{where}[{i}]", value)
+                for i, value in reversed(list(enumerate(item)))
+                if isinstance(value, (dict, list))
+            )
 
 
 @lru_cache(maxsize=1)
@@ -101,6 +145,8 @@ class Audit:
         self.rows: dict[tuple[str, str, str], dict[str, Any]] = {}
         self.source = ""
         self.edit: str | None = None
+        # Where in the source the node being checked is (`actions[2].target`), None when unknown
+        self.path: str | None = None
 
     def add(self, code: str, target: str, suggestion: str | None = None) -> None:
         key = (self.source, code, target)
@@ -109,6 +155,7 @@ class Audit:
             "source": self.source,
             "code": code,
             "edit": self.edit,
+            "path": self.path,
             "confidence": "incomplete" if code == "incomplete" else "review" if code in UNCERTAIN else "confirmed",
             "suggestion": suggestion,
         }
@@ -168,10 +215,36 @@ class Audit:
                 self.add("action", action, self.checker.action_suggestion(action))
             domain = action.partition(".")[0]
             target = node.get("target")
-            if domain in TARGETS and isinstance(target, dict):
-                for name in literals(target.get("entity_id")):
+            data = node.get("data")
+            names = [
+                *literals(target.get("entity_id") if isinstance(target, dict) else None),
+                *literals(data.get("entity_id") if isinstance(data, dict) else None),
+                *literals(node.get("entity_id")),
+            ]
+            if domain in TARGETS:
+                for name in names:
                     if valid_entity_id(name) and name.partition(".")[0] not in {domain, "group"}:
                         self.add("target", f"{action} → {name}")
+
+    def device_parts(self, node: dict[str, Any]) -> None:
+        """A device trigger, condition or action whose entity belongs to another device (split reference), and an
+        event trigger waiting for a device that is gone."""
+        kind = node.get("trigger") or node.get("platform") or node.get("condition")
+        devices = dr.async_get(self.hass)
+        if kind == "device" or (not kind and "domain" in node and "type" in node and "device_id" in node):
+            entities = er.async_get(self.hass)
+            for device_id in literals(node.get("device_id")):
+                if not DEVICE_ID.fullmatch(device_id) or devices.async_get(device_id) is None:
+                    continue
+                for ref in literals(node.get("entity_id")):
+                    entry = entities.async_get(ref)
+                    if entry is not None and entry.device_id and entry.device_id != device_id:
+                        self.add("device_entity", entry.entity_id)
+        if kind == "event" and isinstance(data := node.get("event_data"), dict):
+            for device_id in literals(data.get("device_id")):
+                if DEVICE_ID.fullmatch(device_id) and devices.async_get(device_id) is None:
+                    self.add("event_device", device_id)
+            self.entity(data.get("entity_id"))
 
     def dashboard(self, config: Any) -> None:
         themes = self.hass.data.get("frontend_themes")
@@ -180,8 +253,12 @@ class Audit:
         paths.update(str(i) for i in range(len(views or [])))
         places: dict[str, set[str]] = {"area": set(), "floor": set(), "label": set()}
         devices: set[str] = set()
-        for node in _walk(config):
+        for where, node in walk_paths(config):
+            self.path = where or None
             self.node(node, True)
+            for condition in literals(node.get("condition")):
+                if condition not in CARD_CONDITIONS and VALID_NAME.fullmatch(condition):
+                    self.add("condition", condition)
             for key, ids in places.items():
                 ids.update(
                     v for v in literals(node.get(key + "_id")) if VALID_NAME.fullmatch(v) and v not in {"all", "none"}
@@ -207,6 +284,7 @@ class Audit:
                     and VALID_NAME.fullmatch(route[1])
                 ):
                     self.add("view", "/" + "/".join(route))
+        self.path = None
         for ref in self.checker.refs(set(), devices, places):
             self.add(ref["type"], ref["id"])
 
@@ -229,7 +307,8 @@ class Audit:
             self.entity(state.attributes.get("device_trackers"), "source")
         for domain in ("sensor", "binary_sensor", "group", "alert", "notify", "homekit", "person", "proximity"):
             self.edit = None
-            for node in _walk(yaml.get(domain)):
+            for where, node in walk_paths(yaml.get(domain), domain):
+                self.path = where
                 platform = node.get("platform")
                 self.source = f"configuration.yaml · {domain}"
                 if isinstance(platform, str) and platform in HELPER_SOURCES:
@@ -250,6 +329,7 @@ class Audit:
                             self.add("notify", name, self.checker.action_suggestion(name))
 
     async def async_optional(self) -> None:
+        self.path = None
         if "energy" in self.hass.config.components:
             self.source = "Energy"
             self.edit = "/config/energy"
@@ -327,9 +407,13 @@ async def async_checks(hass: HomeAssistant, checker: Checker, dashboards: list[d
         audit.source = state.entity_id
         uid = state.attributes.get("id") if state.domain == "automation" else state.entity_id.partition(".")[2]
         audit.edit = f"/config/{state.domain}/edit/{uid}" if uid else None
-        for node in _walk(raw):
+        for where, node in walk_paths(raw):
+            audit.path = where or None
             audit.node(node, False)
+            audit.device_parts(node)
+        audit.path = None
         inputs.append((audit.source, audit.edit, raw))
+    audit.path = None
     for dashboard in dashboards:
         audit.source = dashboard["name"]
         audit.edit = dashboard["path"]
@@ -349,6 +433,7 @@ async def async_checks(hass: HomeAssistant, checker: Checker, dashboards: list[d
         for entry in hass.config_entries.async_entries("template")
         if entry.disabled_by is None
     )
+    audit.path = None
     env = TemplateEnvironment(hass)
     for source, edit, code, value in await hass.async_add_executor_job(_parse, env, inputs):
         audit.source = source

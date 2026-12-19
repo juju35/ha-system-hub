@@ -4001,7 +4001,10 @@
         "ou_last_reading": "Poslední měření",
         "ou_with_it": "Naposledy s ním offline",
         "ou_first_often": "Bylo offline první {n}krát: zařízení za ním ho mohou následovat.",
-        "ou_open": "Otevřít výpadek"
+        "ou_open": "Otevřít výpadek",
+        "rf_check_device_entity": "Entita jiného zařízení",
+        "rf_check_event_device": "Odstraněné zařízení ve spouštěči události",
+        "rf_check_condition": "Neznámá podmínka karty"
       }
     },
     "battery_type": {

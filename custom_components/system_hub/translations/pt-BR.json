@@ -4001,7 +4001,10 @@
         "ou_last_reading": "Última leitura",
         "ou_with_it": "Ficaram offline com ele da última vez",
         "ou_first_often": "Foi o primeiro a cair {n} vezes: os dispositivos atrás podem segui-lo.",
-        "ou_open": "Abrir a queda"
+        "ou_open": "Abrir a queda",
+        "rf_check_device_entity": "Entidade de outro dispositivo",
+        "rf_check_event_device": "Dispositivo removido em um gatilho de evento",
+        "rf_check_condition": "Condição de cartão desconhecida"
       }
     },
     "battery_type": {

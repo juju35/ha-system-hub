@@ -4001,7 +4001,10 @@
         "ou_last_reading": "Laatste meting",
         "ou_with_it": "Ging de vorige keer mee offline",
         "ou_first_often": "Het ging {n} keer als eerste offline: apparaten erachter kunnen volgen.",
-        "ou_open": "Storing openen"
+        "ou_open": "Storing openen",
+        "rf_check_device_entity": "Entiteit van een ander apparaat",
+        "rf_check_event_device": "Verwijderd apparaat in een gebeurtenistrigger",
+        "rf_check_condition": "Onbekende kaartvoorwaarde"
       }
     },
     "battery_type": {

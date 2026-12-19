@@ -4001,7 +4001,10 @@
         "ou_last_reading": "Ultima citire",
         "ou_with_it": "Au ieșit odată cu el ultima dată",
         "ou_first_often": "A căzut primul de {n} ori: dispozitivele din spate îl pot urma.",
-        "ou_open": "Deschide întreruperea"
+        "ou_open": "Deschide întreruperea",
+        "rf_check_device_entity": "Entitate a altui dispozitiv",
+        "rf_check_event_device": "Dispozitiv eliminat într-un declanșator de eveniment",
+        "rf_check_condition": "Condiție de card necunoscută"
       }
     },
     "battery_type": {

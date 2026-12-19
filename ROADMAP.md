@@ -1,6 +1,6 @@
 # System Hub roadmap
 
-Updated 2026-12-19 against [v4.15.1](https://github.com/juju35/ha-system-hub/releases/tag/v4.15.1), with 4.16.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+Updated 2026-12-19 against [v4.16.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.16.0), with 4.17.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
 
 This file holds the detail. The high-level view, alongside the other `ha-*` projects, is on the [site roadmap](https://juju35.github.io/homeassistant-projects/roadmap/#maintenance) (`src/data/roadmap.yaml` of [homeassistant-projects](https://github.com/juju35/homeassistant-projects)): update it there when a theme of the backlog is added, ships or is dropped.
 
@@ -95,9 +95,13 @@ The preview is read-only. Counts cover detected references only. Entity ID chang
 
 - [x] The orphan scan re-reads dashboards at each scan when a YAML one exists, so a file edited on disk counts without waiting for Home Assistant to reload it. Home Assistant reads the file again only when it changed; references are recomputed only when the content differs.
 
-### Outages · v4.16.0
+### [Outages · v4.16.0](https://github.com/juju35/ha-system-hub/pull/267)
 
 - [x] **Reliability → Outages** and the House dialog's last 7 days, read from the recorder on demand (no storage of System Hub's own). Chosen layout: the incidents tab plus the device history (option A + C of the mockups).
+
+### Configuration coverage · v4.17.0
+
+- [x] Configuration paths on every literal finding; split device references, device event triggers, unknown card conditions and wider action-domain checks, with a regression test of each case.
 
 ## Follow-up validation
 
@@ -140,7 +144,7 @@ Start with the gateway relationships already available in House and the measurem
 - [x] **Outage diagnosis (4.16.0).** Reliability → Outages: incidents of the last 7 days from the recorder, first device, group size, shared upstream, repeats, timeline, the integration's log at the time, Sentinel actions and why a power cycle rule waits. House dialog: a device's last 7 days and the devices that went offline with it.
 - [ ] **Sentinel decisions.** Record why each check acted or held back (integration reloads included), not only the power cycle rules still waiting; an event `system_hub_outage` for automations (with Health events).
 - [ ] **Automation and script diagnostics.** Combine traces, logbook events and state history into one timeline. Explain missed triggers, failed conditions, invalid targets and stopped runs. Offer a condition preview with no service calls.
-- [ ] **Configuration coverage.** Add regression cases for split device references, device event triggers, mismatched action domains, unknown condition and trigger types, invalid icons, missing dashboard views and themes. Report the exact configuration path.
+- [x] **Configuration coverage (4.17.0).** Regression cases for split device references, device event triggers, mismatched action domains (`target`, `data`, direct `entity_id`, more domains), unknown card conditions, invalid icons, missing dashboard views and themes. Each literal finding reports its configuration path. Unknown trigger and condition types in automations never load: Reliability → Configuration lists them.
 - [ ] **Template review.** Offer an on-demand check for restricted functions, numeric comparisons against text states, impossible conditions, undefined variables and stale attributes. Explain uncertain results without executing user templates.
 - [ ] **Guided repairs.** Preview reference replacements and removals, show a diff, back up editable storage, recheck the original value and verify the result. Link to the editor for YAML and unsupported formats. Never rewrite a dynamic reference automatically.
 - [ ] **Issue lifecycle.** Add timed snoozing, exclusions by label or rule, an explanation of the matching exclusion, and notifications when a finding appears, returns or clears.

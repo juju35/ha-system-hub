@@ -4001,7 +4001,10 @@
         "ou_last_reading": "Utolsó mérés",
         "ou_with_it": "Legutóbb vele együtt lett offline",
         "ou_first_often": "{n} alkalommal lett elsőként offline: a mögötte lévők követhetik.",
-        "ou_open": "Kiesés megnyitása"
+        "ou_open": "Kiesés megnyitása",
+        "rf_check_device_entity": "Másik eszköz entitása",
+        "rf_check_event_device": "Törölt eszköz egy eseményindítóban",
+        "rf_check_condition": "Ismeretlen kártyafeltétel"
       }
     },
     "battery_type": {

@@ -4001,7 +4001,10 @@
         "ou_last_reading": "Pēdējais rādījums",
         "ou_with_it": "Pagājušo reizi bezsaistē kopā ar to",
         "ou_first_often": "Tā bija pirmā bezsaistē {n} reizes: ierīces aiz tās var sekot.",
-        "ou_open": "Atvērt pārtraukumu"
+        "ou_open": "Atvērt pārtraukumu",
+        "rf_check_device_entity": "Citas ierīces entītija",
+        "rf_check_event_device": "Noņemta ierīce notikuma trigerī",
+        "rf_check_condition": "Nezināms kartītes nosacījums"
       }
     },
     "battery_type": {
