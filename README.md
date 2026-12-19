@@ -464,6 +464,10 @@ Home Assistant's log grouped by integration, the most errors first: how many tim
 
 **Debug sessions**: pick an integration (or **Debug** on its row) and a duration, 5 minutes to 2 hours. Its loggers — its own package and the libraries its manifest names — go to DEBUG, and what they write is kept in memory (at most 20,000 lines, the oldest dropped). When the time is up, on **Stop**, or when System Hub unloads, every level is put back exactly as it was found. **Download** gives the session's lines as a `.log` file, with IP and MAC addresses, e-mails, tokens, passwords, long keys and the integration's own configuration values replaced by `[redacted]`. The last 5 sessions stay downloadable until Home Assistant restarts; a restart also ends a running session (the levels come back from the configuration). Administrators only.
 
+A session can also follow an **ESPHome device** (its own log lines at DEBUG, asked from the device through the connection Home Assistant already has, for the session only: its options stay as they are) or an **MQTT topic** (`#` and `+` allowed; each message with its time, topic and payload, 2,000 at most). Same durations, same end, same redacted report.
+
+**Retained messages** (with MQTT): type a topic filter and **Show the retained messages**: what the broker keeps under it, read for 2 seconds (a removed device often leaves some behind). **Clear the n**, asked first, sends an empty retained message to each topic of that preview, and to no other.
+
 ### Sentinel
 
 Reloads the integrations whose entities are all unavailable, and power cycles hung devices through their smart plug (formerly Integration Watchdog). The tab lists the unavailable and given-up integrations, with **Check now** and **Try again**, the power cycles and the recent reloads.

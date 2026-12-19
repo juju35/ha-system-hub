@@ -4465,7 +4465,25 @@
         "rs_apply": "Primeni",
         "rs_next": "Dalje",
         "rs_changed_meanwhile": "statistika se u međuvremenu promenila: ništa nije primenjeno",
-        "rs_done": "{id} ispravljena"
+        "rs_done": "{id} ispravljena",
+        "dbg_k_integration": "Integracija",
+        "dbg_k_esphome": "ESPHome uređaj",
+        "dbg_k_mqtt": "MQTT tema",
+        "dbg_pick_device": "Izaberi uređaj",
+        "dbg_topic": "MQTT tema",
+        "dbg_topic_note": "# i + dozvoljeni; svaka poruka se čuva sa vremenom i temom, najviše 2.000.",
+        "dbg_err_not_connected": "Izvor ne odgovara: uređaj van mreže ili broker nedostupan.",
+        "dbg_err_bad_topic": "Nije ispravan filter MQTT teme.",
+        "dbg_err_preview_first": "Prvo pregledajte zadržane poruke ove teme.",
+        "dbg_ret_title": "Zadržane poruke",
+        "dbg_ret_note": "Šta broker čuva za temu (uklonjeni uređaj često ostavi neke). Čita se 2 sekunde; ništa se ne briše pre potvrde.",
+        "dbg_ret_read": "Prikaži zadržane poruke",
+        "dbg_ret_found": "{n} zadržanih poruka pod {filter}",
+        "dbg_ret_none": "Nema zadržanih poruka pod {filter}.",
+        "dbg_ret_clear": "Obriši {n}",
+        "dbg_ret_confirm": "Obrisati {n} zadržanih poruka pod {filter}? Uređaj koji ih još koristi poslaće ih ponovo.",
+        "dbg_ret_cleared": "Obrisano {n} zadržanih poruka",
+        "dbg_ret_more": "i još {n}"
       }
     },
     "battery_type": {

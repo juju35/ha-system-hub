@@ -4465,7 +4465,25 @@
         "rs_apply": "Použiť",
         "rs_next": "Ďalej",
         "rs_changed_meanwhile": "štatistika sa medzitým zmenila: nič sa nepoužilo",
-        "rs_done": "{id} opravená"
+        "rs_done": "{id} opravená",
+        "dbg_k_integration": "Integrácia",
+        "dbg_k_esphome": "Zariadenie ESPHome",
+        "dbg_k_mqtt": "Téma MQTT",
+        "dbg_pick_device": "Vyberte zariadenie",
+        "dbg_topic": "Téma MQTT",
+        "dbg_topic_note": "# a + povolené; každá správa sa uchová s časom a témou, najviac 2 000.",
+        "dbg_err_not_connected": "Zdroj neodpovedá: zariadenie je offline alebo broker nedostupný.",
+        "dbg_err_bad_topic": "Nie je platný filter témy MQTT.",
+        "dbg_err_preview_first": "Najprv zobrazte uchované správy tejto témy.",
+        "dbg_ret_title": "Uchované správy",
+        "dbg_ret_note": "Čo broker uchováva pre tému (odstránené zariadenie ich často zanechá). Číta sa 2 sekundy; nič sa nezmaže pred potvrdením.",
+        "dbg_ret_read": "Zobraziť uchované správy",
+        "dbg_ret_found": "{n} uchovaných správ pod {filter}",
+        "dbg_ret_none": "Žiadna uchovaná správa pod {filter}.",
+        "dbg_ret_clear": "Zmazať {n}",
+        "dbg_ret_confirm": "Zmazať {n} uchovaných správ pod {filter}? Zariadenie, ktoré ich ešte používa, ich pošle znova.",
+        "dbg_ret_cleared": "Zmazaných {n} uchovaných správ",
+        "dbg_ret_more": "a ďalších {n}"
       }
     },
     "battery_type": {

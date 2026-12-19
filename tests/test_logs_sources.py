@@ -1,0 +1,93 @@
+"""Debug sessions on an ESPHome device's logs and an MQTT topic; retained messages previewed, then cleared."""
+
+from __future__ import annotations
+
+import sys
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import pytest
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.system_hub.logs import debug, sources
+
+
+def test_valid_topic():
+    assert sources.valid_topic("zigbee2mqtt/#")
+    assert sources.valid_topic("home/+/state")
+    for bad in ("", "a/#/b", "a/b#", "a/+b", "a\x00"):
+        assert not sources.valid_topic(bad), bad
+
+
+async def test_esphome_session(hass: HomeAssistant):
+    entry = MockConfigEntry(
+        domain="esphome", title="garage-sensor", data={"host": "garage.local", "password": "s3cr3tpw"}
+    )
+    entry.add_to_hass(hass)
+    subscribed = {}
+
+    def subscribe_logs(callback, log_level):
+        subscribed["callback"], subscribed["level"] = callback, log_level
+        return lambda: subscribed.setdefault("cancelled", True)
+
+    entry.runtime_data = SimpleNamespace(client=SimpleNamespace(subscribe_logs=subscribe_logs))
+    fake = SimpleNamespace(LogLevel=SimpleNamespace(LOG_LEVEL_DEBUG="debug"))
+    with patch.dict(sys.modules, {"aioesphomeapi": fake}):
+        state = await sources.async_start(hass, "esphome", entry.entry_id, 5)
+    assert state["running"][0]["kind"] == "esphome"
+    assert state["running"][0]["label"] == "garage-sensor"
+    assert subscribed["level"] == "debug"
+    subscribed["callback"](
+        SimpleNamespace(message=b"[D][sensor:094]: 'temp': 21.5\n[W][wifi]: weak signal from garage.local")
+    )
+    report = debug.async_report(hass, f"esphome:{entry.entry_id}")
+    assert "'temp': 21.5" in report["text"]
+    assert "garage.local" not in report["text"]
+    assert report["filename"].startswith("system-hub-debug-garage-sensor-")
+    debug.async_stop(hass, f"esphome:{entry.entry_id}")
+    assert subscribed["cancelled"]
+    with pytest.raises(debug.DebugError, match="not_found"):
+        await sources.async_start(hass, "esphome", "nope", 5)
+
+
+async def test_esphome_not_connected(hass: HomeAssistant):
+    entry = MockConfigEntry(domain="esphome", title="off")
+    entry.add_to_hass(hass)
+    fake = SimpleNamespace(LogLevel=SimpleNamespace(LOG_LEVEL_DEBUG=1))
+    with (
+        patch.dict(sys.modules, {"aioesphomeapi": fake}),
+        pytest.raises(debug.DebugError, match="not_connected"),
+    ):
+        await sources.async_start(hass, "esphome", entry.entry_id, 5)
+    assert not debug.sessions(hass).running
+
+
+async def test_mqtt_session_and_retained(hass: HomeAssistant, mqtt_mock):
+    from pytest_homeassistant_custom_component.common import async_fire_mqtt_message
+
+    state = await sources.async_start(hass, "mqtt", "zigbee2mqtt/#", 5)
+    assert state["running"][0]["label"] == "zigbee2mqtt/#"
+    async_fire_mqtt_message(hass, "zigbee2mqtt/plug", '{"state":"ON"}')
+    await hass.async_block_till_done()
+    report = debug.async_report(hass, "mqtt:zigbee2mqtt/#")
+    assert 'zigbee2mqtt/plug {"state":"ON"}' in report["text"]
+    debug.async_stop(hass, "mqtt:zigbee2mqtt/#")
+    with pytest.raises(debug.DebugError, match="bad_topic"):
+        await sources.async_start(hass, "mqtt", "a/#/b", 5)
+
+    async def fire():
+        async_fire_mqtt_message(hass, "zigbee2mqtt/old_plug", "{}", retain=True)
+        async_fire_mqtt_message(hass, "zigbee2mqtt/live", "1", retain=False)
+
+    with patch.object(sources, "RETAINED_SECONDS", 0.05):
+        task = hass.async_create_task(sources.async_retained(hass, "zigbee2mqtt/#"))
+        await fire()
+        preview = await task
+    assert [m["topic"] for m in preview["messages"]] == ["zigbee2mqtt/old_plug"]
+    mqtt_mock.async_publish.reset_mock()
+    cleared = await sources.async_clear_retained(hass, "zigbee2mqtt/#", ["zigbee2mqtt/old_plug", "zigbee2mqtt/other"])
+    assert cleared == ["zigbee2mqtt/old_plug"]
+    mqtt_mock.async_publish.assert_called_once_with("zigbee2mqtt/old_plug", "", 0, True)
+    with pytest.raises(debug.DebugError, match="preview_first"):
+        await sources.async_clear_retained(hass, "other/#", ["x"])

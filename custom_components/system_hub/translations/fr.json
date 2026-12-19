@@ -4465,7 +4465,25 @@
         "rs_apply": "Appliquer",
         "rs_next": "Suivant",
         "rs_changed_meanwhile": "la statistique a changé entre-temps : rien d'appliqué",
-        "rs_done": "{id} corrigée"
+        "rs_done": "{id} corrigée",
+        "dbg_k_integration": "Intégration",
+        "dbg_k_esphome": "Appareil ESPHome",
+        "dbg_k_mqtt": "Sujet MQTT",
+        "dbg_pick_device": "Choisir un appareil",
+        "dbg_topic": "Sujet MQTT",
+        "dbg_topic_note": "# et + acceptés ; chaque message est gardé avec son heure et son sujet, 2 000 au plus.",
+        "dbg_err_not_connected": "La source ne répond pas : appareil hors ligne ou broker injoignable.",
+        "dbg_err_bad_topic": "Ce n'est pas un filtre de sujet MQTT valide.",
+        "dbg_err_preview_first": "Prévisualisez d'abord les messages retenus de ce sujet.",
+        "dbg_ret_title": "Messages retenus",
+        "dbg_ret_note": "Ce que le broker garde pour un sujet (un appareil supprimé en laisse souvent). Lu pendant 2 secondes ; rien n'est effacé avant votre confirmation.",
+        "dbg_ret_read": "Voir les messages retenus",
+        "dbg_ret_found": "{n} messages retenus sous {filter}",
+        "dbg_ret_none": "Aucun message retenu sous {filter}.",
+        "dbg_ret_clear": "Effacer les {n}",
+        "dbg_ret_confirm": "Effacer les {n} messages retenus sous {filter} ? Un appareil qui s'en sert encore les renverra.",
+        "dbg_ret_cleared": "{n} messages retenus effacés",
+        "dbg_ret_more": "et {n} de plus"
       }
     },
     "battery_type": {

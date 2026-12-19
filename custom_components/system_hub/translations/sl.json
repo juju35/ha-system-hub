@@ -4465,7 +4465,25 @@
         "rs_apply": "Uporabi",
         "rs_next": "Naprej",
         "rs_changed_meanwhile": "statistika se je medtem spremenila: nič ni uporabljeno",
-        "rs_done": "{id} popravljena"
+        "rs_done": "{id} popravljena",
+        "dbg_k_integration": "Integracija",
+        "dbg_k_esphome": "Naprava ESPHome",
+        "dbg_k_mqtt": "Tema MQTT",
+        "dbg_pick_device": "Izberite napravo",
+        "dbg_topic": "Tema MQTT",
+        "dbg_topic_note": "# in + dovoljena; vsako sporočilo se ohrani s časom in temo, največ 2000.",
+        "dbg_err_not_connected": "Vir se ne odziva: naprava ni na voljo ali posrednik ni dosegljiv.",
+        "dbg_err_bad_topic": "Ni veljaven filter teme MQTT.",
+        "dbg_err_preview_first": "Najprej si oglejte ohranjena sporočila te teme.",
+        "dbg_ret_title": "Ohranjena sporočila",
+        "dbg_ret_note": "Kar posrednik hrani za temo (odstranjena naprava jih pogosto pusti). Bere se 2 sekundi; nič se ne izbriše pred potrditvijo.",
+        "dbg_ret_read": "Pokaži ohranjena sporočila",
+        "dbg_ret_found": "{n} ohranjenih sporočil pod {filter}",
+        "dbg_ret_none": "Ni ohranjenega sporočila pod {filter}.",
+        "dbg_ret_clear": "Izbriši {n}",
+        "dbg_ret_confirm": "Izbrisati {n} ohranjenih sporočil pod {filter}? Naprava, ki jih še uporablja, jih bo poslala znova.",
+        "dbg_ret_cleared": "Izbrisanih {n} ohranjenih sporočil",
+        "dbg_ret_more": "in še {n}"
       }
     },
     "battery_type": {

@@ -4465,7 +4465,25 @@
         "rs_apply": "Aplică",
         "rs_next": "Următorul",
         "rs_changed_meanwhile": "statistica s-a schimbat între timp: nimic aplicat",
-        "rs_done": "{id} corectată"
+        "rs_done": "{id} corectată",
+        "dbg_k_integration": "Integrare",
+        "dbg_k_esphome": "Dispozitiv ESPHome",
+        "dbg_k_mqtt": "Subiect MQTT",
+        "dbg_pick_device": "Alege un dispozitiv",
+        "dbg_topic": "Subiect MQTT",
+        "dbg_topic_note": "# și + permise; fiecare mesaj e păstrat cu ora și subiectul, cel mult 2.000.",
+        "dbg_err_not_connected": "Sursa nu răspunde: dispozitiv offline sau broker inaccesibil.",
+        "dbg_err_bad_topic": "Nu este un filtru de subiect MQTT valid.",
+        "dbg_err_preview_first": "Previzualizați întâi mesajele reținute ale acestui subiect.",
+        "dbg_ret_title": "Mesaje reținute",
+        "dbg_ret_note": "Ce păstrează brokerul pentru un subiect (un dispozitiv șters lasă adesea unele). Citit 2 secunde; nimic nu se șterge înainte să confirmați.",
+        "dbg_ret_read": "Arată mesajele reținute",
+        "dbg_ret_found": "{n} mesaje reținute sub {filter}",
+        "dbg_ret_none": "Niciun mesaj reținut sub {filter}.",
+        "dbg_ret_clear": "Șterge cele {n}",
+        "dbg_ret_confirm": "Ștergeți cele {n} mesaje reținute sub {filter}? Un dispozitiv care încă le folosește le va retrimite.",
+        "dbg_ret_cleared": "{n} mesaje reținute șterse",
+        "dbg_ret_more": "și încă {n}"
       }
     },
     "battery_type": {

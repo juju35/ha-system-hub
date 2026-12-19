@@ -4465,7 +4465,25 @@
         "rs_apply": "Apply",
         "rs_next": "Next",
         "rs_changed_meanwhile": "the statistic changed meanwhile: nothing applied",
-        "rs_done": "{id} corrected"
+        "rs_done": "{id} corrected",
+        "dbg_k_integration": "Integration",
+        "dbg_k_esphome": "ESPHome device",
+        "dbg_k_mqtt": "MQTT topic",
+        "dbg_pick_device": "Pick a device",
+        "dbg_topic": "MQTT topic",
+        "dbg_topic_note": "# and + allowed; each message is kept with its time and topic, 2,000 at most.",
+        "dbg_err_not_connected": "The source doesn't answer: device offline or broker unreachable.",
+        "dbg_err_bad_topic": "Not a valid MQTT topic filter.",
+        "dbg_err_preview_first": "Preview the retained messages of this topic first.",
+        "dbg_ret_title": "Retained messages",
+        "dbg_ret_note": "What the broker keeps for a topic (a device removed often leaves some behind). Read for 2 seconds; nothing is cleared before you confirm.",
+        "dbg_ret_read": "Show the retained messages",
+        "dbg_ret_found": "{n} retained messages under {filter}",
+        "dbg_ret_none": "No retained message under {filter}.",
+        "dbg_ret_clear": "Clear the {n}",
+        "dbg_ret_confirm": "Clear the {n} retained messages under {filter}? A device that still uses them sends them again.",
+        "dbg_ret_cleared": "{n} retained messages cleared",
+        "dbg_ret_more": "and {n} more"
       }
     },
     "battery_type": {

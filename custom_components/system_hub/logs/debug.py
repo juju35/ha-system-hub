@@ -1,5 +1,8 @@
 """Temporary diagnostics: debug logging for one integration, for a set time, then put back as it was.
 
+Besides an integration (4.27.0), a session can follow an ESPHome device's own logs or an MQTT topic (4.43.0,
+`sources.py`): same duration, same report, same redaction.
+
 A session turns the integration's loggers (its own package and the libraries its manifest names) to DEBUG, keeps
 what they write in memory (at most MAX_LINES lines) and, when its time is up or it is stopped, puts every level back
 exactly as it found it. The report is the session's lines with addresses, e-mails, tokens and the integration's own
@@ -84,8 +87,12 @@ def roots(names: list[str]) -> list[str]:
 class Session:
     """One integration in debug, then its lines once it ended."""
 
+    kind = "integration"
+
     def __init__(self, domain: str, loggers: list[str], minutes: int) -> None:
         self.domain = domain
+        self.label = domain
+        self.secrets_domain = domain
         self.loggers = roots(loggers)
         self.started: datetime = dt_util.utcnow()
         self.ends: datetime = self.started + timedelta(minutes=minutes)
@@ -97,12 +104,21 @@ class Session:
         self._handler = _Collector(self.lines)
         self._unsub: Callable[[], None] | None = None
 
-    def start(self, hass: HomeAssistant, on_end: Callable[[Session], None]) -> None:
+    def _attach(self, hass: HomeAssistant) -> None:
         for name in self.loggers:
             logger = logging.getLogger(name)
             self.levels[name] = logger.level
             _set_level(logger, logging.DEBUG)
             logger.addHandler(self._handler)
+
+    def _detach(self) -> None:
+        for name, level in self.levels.items():
+            logger = logging.getLogger(name)
+            logger.removeHandler(self._handler)
+            _set_level(logger, level)
+
+    def start(self, hass: HomeAssistant, on_end: Callable[[Session], None]) -> None:
+        self._attach(hass)
 
         @callback
         def _due(_now: datetime) -> None:
@@ -119,16 +135,15 @@ class Session:
         if self._unsub is not None:
             self._unsub()
             self._unsub = None
-        for name, level in self.levels.items():
-            logger = logging.getLogger(name)
-            logger.removeHandler(self._handler)
-            _set_level(logger, level)
+        self._detach()
         self.ended = dt_util.utcnow()
         self.reason = reason
 
     def summary(self) -> dict[str, Any]:
         return {
             "domain": self.domain,
+            "kind": self.kind,
+            "label": self.label,
             "loggers": self.loggers,
             "started": self.started.isoformat(),
             "ends": self.ends.isoformat(),
@@ -245,12 +260,12 @@ def async_report(hass: HomeAssistant, domain: str) -> dict[str, Any]:
     session = found.running.get(domain) or next((s for s in found.done if s.domain == domain), None)
     if session is None:
         raise DebugError("not_found")
-    secrets = _secrets(hass, domain)
+    secrets = _secrets(hass, session.secrets_domain)
     summary = session.summary()
     header = [
-        f"# System Hub debug session: {domain}",
+        f"# System Hub debug session: {session.label}",
         f"# Home Assistant {HA_VERSION}",
-        f"# Loggers: {', '.join(session.loggers)}",
+        f"# {'Loggers: ' + ', '.join(session.loggers) if session.kind == 'integration' else 'Source: ' + session.kind}",
         f"# Started {summary['started']}, {'ended ' + summary['ended'] if session.ended else 'still running'}",
         f"# Levels put back: {', '.join(f'{k}={v}' for k, v in summary['restored'].items())}",
         f"# {len(session.lines)} lines{' (the oldest dropped)' if summary['dropped'] else ''}; "
@@ -259,4 +274,5 @@ def async_report(hass: HomeAssistant, domain: str) -> dict[str, Any]:
     ]
     body = redact("\n".join(session.lines), secrets)
     stamp = session.started.strftime("%Y%m%d-%H%M")
-    return {"filename": f"system-hub-debug-{domain}-{stamp}.log", "text": "\n".join(header) + body + "\n"}
+    name = re.sub(r"[^\w.-]+", "_", session.label).strip("_") or session.kind
+    return {"filename": f"system-hub-debug-{name}-{stamp}.log", "text": "\n".join(header) + body + "\n"}

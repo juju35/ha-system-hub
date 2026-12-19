@@ -4465,7 +4465,25 @@
         "rs_apply": "Applica",
         "rs_next": "Avanti",
         "rs_changed_meanwhile": "la statistica è cambiata nel frattempo: nulla applicato",
-        "rs_done": "{id} corretta"
+        "rs_done": "{id} corretta",
+        "dbg_k_integration": "Integrazione",
+        "dbg_k_esphome": "Dispositivo ESPHome",
+        "dbg_k_mqtt": "Topic MQTT",
+        "dbg_pick_device": "Scegli un dispositivo",
+        "dbg_topic": "Topic MQTT",
+        "dbg_topic_note": "# e + ammessi; ogni messaggio viene conservato con ora e topic, al massimo 2000.",
+        "dbg_err_not_connected": "La fonte non risponde: dispositivo offline o broker irraggiungibile.",
+        "dbg_err_bad_topic": "Non è un filtro di topic MQTT valido.",
+        "dbg_err_preview_first": "Visualizza prima i messaggi conservati di questo topic.",
+        "dbg_ret_title": "Messaggi conservati",
+        "dbg_ret_note": "Ciò che il broker conserva per un topic (un dispositivo rimosso spesso ne lascia). Letto per 2 secondi; nulla viene cancellato prima della conferma.",
+        "dbg_ret_read": "Mostra i messaggi conservati",
+        "dbg_ret_found": "{n} messaggi conservati sotto {filter}",
+        "dbg_ret_none": "Nessun messaggio conservato sotto {filter}.",
+        "dbg_ret_clear": "Cancella i {n}",
+        "dbg_ret_confirm": "Cancellare i {n} messaggi conservati sotto {filter}? Un dispositivo che li usa ancora li rimanderà.",
+        "dbg_ret_cleared": "{n} messaggi conservati cancellati",
+        "dbg_ret_more": "e altri {n}"
       }
     },
     "battery_type": {

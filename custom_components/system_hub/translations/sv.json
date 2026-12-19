@@ -4465,7 +4465,25 @@
         "rs_apply": "Tillämpa",
         "rs_next": "Nästa",
         "rs_changed_meanwhile": "statistiken ändrades under tiden: inget tillämpat",
-        "rs_done": "{id} rättad"
+        "rs_done": "{id} rättad",
+        "dbg_k_integration": "Integration",
+        "dbg_k_esphome": "ESPHome-enhet",
+        "dbg_k_mqtt": "MQTT-ämne",
+        "dbg_pick_device": "Välj en enhet",
+        "dbg_topic": "MQTT-ämne",
+        "dbg_topic_note": "# och + tillåtna; varje meddelande sparas med tid och ämne, högst 2 000.",
+        "dbg_err_not_connected": "Källan svarar inte: enheten är offline eller brokern går inte att nå.",
+        "dbg_err_bad_topic": "Inte ett giltigt MQTT-ämnesfilter.",
+        "dbg_err_preview_first": "Förhandsvisa först de kvarhållna meddelandena för detta ämne.",
+        "dbg_ret_title": "Kvarhållna meddelanden",
+        "dbg_ret_note": "Vad brokern sparar för ett ämne (en borttagen enhet lämnar ofta några kvar). Läses i 2 sekunder; inget raderas innan du bekräftar.",
+        "dbg_ret_read": "Visa de kvarhållna meddelandena",
+        "dbg_ret_found": "{n} kvarhållna meddelanden under {filter}",
+        "dbg_ret_none": "Inget kvarhållet meddelande under {filter}.",
+        "dbg_ret_clear": "Radera de {n}",
+        "dbg_ret_confirm": "Radera de {n} kvarhållna meddelandena under {filter}? En enhet som fortfarande använder dem skickar dem igen.",
+        "dbg_ret_cleared": "{n} kvarhållna meddelanden raderade",
+        "dbg_ret_more": "och {n} till"
       }
     },
     "battery_type": {

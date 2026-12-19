@@ -4465,7 +4465,25 @@
         "rs_apply": "Alkalmazás",
         "rs_next": "Tovább",
         "rs_changed_meanwhile": "a statisztika közben megváltozott: semmi sem lett alkalmazva",
-        "rs_done": "{id} javítva"
+        "rs_done": "{id} javítva",
+        "dbg_k_integration": "Integráció",
+        "dbg_k_esphome": "ESPHome eszköz",
+        "dbg_k_mqtt": "MQTT téma",
+        "dbg_pick_device": "Válasszon eszközt",
+        "dbg_topic": "MQTT téma",
+        "dbg_topic_note": "# és + megengedett; minden üzenet idővel és témával marad meg, legfeljebb 2000.",
+        "dbg_err_not_connected": "A forrás nem válaszol: az eszköz offline vagy a bróker nem érhető el.",
+        "dbg_err_bad_topic": "Nem érvényes MQTT témaszűrő.",
+        "dbg_err_preview_first": "Előbb tekintse meg a téma megtartott üzeneteit.",
+        "dbg_ret_title": "Megtartott üzenetek",
+        "dbg_ret_note": "Amit a bróker egy témához megőriz (egy eltávolított eszköz gyakran hagy ilyet). 2 másodpercig olvasva; semmi sem törlődik a megerősítés előtt.",
+        "dbg_ret_read": "Megtartott üzenetek megjelenítése",
+        "dbg_ret_found": "{n} megtartott üzenet itt: {filter}",
+        "dbg_ret_none": "Nincs megtartott üzenet itt: {filter}.",
+        "dbg_ret_clear": "A {n} törlése",
+        "dbg_ret_confirm": "Törli a(z) {n} megtartott üzenetet itt: {filter}? Egy eszköz, amely még használja, újra elküldi.",
+        "dbg_ret_cleared": "{n} megtartott üzenet törölve",
+        "dbg_ret_more": "és még {n}"
       }
     },
     "battery_type": {

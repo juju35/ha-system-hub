@@ -4465,7 +4465,25 @@
         "rs_apply": "Anwenden",
         "rs_next": "Weiter",
         "rs_changed_meanwhile": "die Statistik hat sich inzwischen geändert: nichts angewendet",
-        "rs_done": "{id} korrigiert"
+        "rs_done": "{id} korrigiert",
+        "dbg_k_integration": "Integration",
+        "dbg_k_esphome": "ESPHome-Gerät",
+        "dbg_k_mqtt": "MQTT-Topic",
+        "dbg_pick_device": "Gerät wählen",
+        "dbg_topic": "MQTT-Topic",
+        "dbg_topic_note": "# und + erlaubt; jede Nachricht wird mit Zeit und Topic gespeichert, höchstens 2.000.",
+        "dbg_err_not_connected": "Die Quelle antwortet nicht: Gerät offline oder Broker nicht erreichbar.",
+        "dbg_err_bad_topic": "Kein gültiger MQTT-Topic-Filter.",
+        "dbg_err_preview_first": "Zeigen Sie zuerst die gehaltenen Nachrichten dieses Topics an.",
+        "dbg_ret_title": "Gehaltene Nachrichten",
+        "dbg_ret_note": "Was der Broker für ein Topic behält (ein entferntes Gerät hinterlässt oft welche). 2 Sekunden lang gelesen; nichts wird gelöscht, bevor Sie bestätigen.",
+        "dbg_ret_read": "Gehaltene Nachrichten anzeigen",
+        "dbg_ret_found": "{n} gehaltene Nachrichten unter {filter}",
+        "dbg_ret_none": "Keine gehaltene Nachricht unter {filter}.",
+        "dbg_ret_clear": "Die {n} löschen",
+        "dbg_ret_confirm": "Die {n} gehaltenen Nachrichten unter {filter} löschen? Ein Gerät, das sie noch nutzt, sendet sie erneut.",
+        "dbg_ret_cleared": "{n} gehaltene Nachrichten gelöscht",
+        "dbg_ret_more": "und {n} weitere"
       }
     },
     "battery_type": {

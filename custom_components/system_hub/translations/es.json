@@ -4465,7 +4465,25 @@
         "rs_apply": "Aplicar",
         "rs_next": "Siguiente",
         "rs_changed_meanwhile": "la estadística cambió mientras tanto: no se aplicó nada",
-        "rs_done": "{id} corregida"
+        "rs_done": "{id} corregida",
+        "dbg_k_integration": "Integración",
+        "dbg_k_esphome": "Dispositivo ESPHome",
+        "dbg_k_mqtt": "Tema MQTT",
+        "dbg_pick_device": "Elegir un dispositivo",
+        "dbg_topic": "Tema MQTT",
+        "dbg_topic_note": "Se aceptan # y +; cada mensaje se guarda con su hora y su tema, 2000 como máximo.",
+        "dbg_err_not_connected": "La fuente no responde: dispositivo desconectado o broker inaccesible.",
+        "dbg_err_bad_topic": "No es un filtro de tema MQTT válido.",
+        "dbg_err_preview_first": "Primero previsualiza los mensajes retenidos de este tema.",
+        "dbg_ret_title": "Mensajes retenidos",
+        "dbg_ret_note": "Lo que el broker guarda para un tema (un dispositivo eliminado suele dejar algunos). Se lee durante 2 segundos; no se borra nada antes de que confirmes.",
+        "dbg_ret_read": "Ver los mensajes retenidos",
+        "dbg_ret_found": "{n} mensajes retenidos bajo {filter}",
+        "dbg_ret_none": "Ningún mensaje retenido bajo {filter}.",
+        "dbg_ret_clear": "Borrar los {n}",
+        "dbg_ret_confirm": "¿Borrar los {n} mensajes retenidos bajo {filter}? Un dispositivo que aún los use los volverá a enviar.",
+        "dbg_ret_cleared": "{n} mensajes retenidos borrados",
+        "dbg_ret_more": "y {n} más"
       }
     },
     "battery_type": {

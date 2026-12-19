@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.43.0 - 2026-12-19
+
+### Features
+- **Logs → Debug sessions**: an ESPHome device's own logs and an MQTT topic (`#` and `+` allowed) as sources, beside an integration — same durations, same end, same redacted report. **Retained messages**: what the broker keeps under a topic, previewed, then cleared on confirmation, only among those previewed.
+
 ## 4.42.0 - 2026-12-19
 
 ### Features

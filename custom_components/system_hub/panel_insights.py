@@ -32,7 +32,7 @@ from .const import (
     MODULE_STARTUP,
     MODULE_WATCHDOG,
 )
-from .logs import debug
+from .logs import debug, sources
 from .marketplace.breaking import async_breaking_changes
 from .orphans import lifecycle
 from .orphans.broken import async_broken_references
@@ -574,6 +574,53 @@ async def ws_debug_report(hass: HomeAssistant, connection: websocket_api.ActiveC
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/debug_source_start",
+        vol.Required("kind"): vol.In(["esphome", "mqtt"]),
+        vol.Required("target"): str,
+        vol.Optional("minutes", default=15): vol.Coerce(int),
+    }
+)
+@websocket_api.async_response
+async def ws_debug_source_start(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """A debug session on an ESPHome device's own logs or on an MQTT topic, for a set time."""
+    await _debug(hass, connection, msg, lambda: sources.async_start(hass, msg["kind"], msg["target"], msg["minutes"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/mqtt_retained", vol.Required("topic"): str})
+@websocket_api.async_response
+async def ws_mqtt_retained(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The retained messages of a topic filter, read for a few seconds (the preview before clearing)."""
+    await _debug(hass, connection, msg, lambda: sources.async_retained(hass, msg["topic"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/mqtt_retained_clear",
+        vol.Required("topic"): str,
+        vol.Required("topics"): vol.All([str], vol.Length(min=1, max=sources.MAX_RETAINED)),
+    }
+)
+@websocket_api.async_response
+async def ws_mqtt_retained_clear(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Clears retained messages, only among those of the last preview of the same filter."""
+
+    async def _clear() -> dict[str, Any]:
+        return {"cleared": await sources.async_clear_retained(hass, msg["topic"], msg["topics"])}
+
+    await _debug(hass, connection, msg, _clear)
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "system_hub/forecast"})
 @websocket_api.async_response
 async def ws_forecast(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -816,6 +863,9 @@ async def ws_startup_ack(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 
 COMMANDS = (
+    ws_debug_source_start,
+    ws_mqtt_retained,
+    ws_mqtt_retained_clear,
     ws_notifications,
     ws_notifications_save,
     ws_startup_ack,

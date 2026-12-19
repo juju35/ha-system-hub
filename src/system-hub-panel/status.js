@@ -415,7 +415,7 @@ export var SH_STATUS_METHODS = {
     if (!this._tabs().includes('logs')) return [];
     this._inLoad('dbg', { type: 'system_hub/debug_sessions' }, 15000, false, 'status');
     var running = this._in?.dbg?.data?.running || [];
-    return running.map((r) => [this._t('st_run_debug', { name: this._integrationName(r.domain) }), [this._t('dbg_until', { time: this._dbgClock(r.ends) }), this._t('dbg_lines', { n: r.lines })].join(' · ')]);
+    return running.map((r) => [this._t('st_run_debug', { name: r.kind && r.kind !== 'integration' ? r.label : this._integrationName(r.domain) }), [this._t('dbg_until', { time: this._dbgClock(r.ends) }), this._t('dbg_lines', { n: r.lines })].join(' · ')]);
   },
 
   // A suggestion, as the mockup: the device that writes the most when it fills a quarter of the database's states or more,

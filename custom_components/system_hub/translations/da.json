@@ -4465,7 +4465,25 @@
         "rs_apply": "Anvend",
         "rs_next": "Næste",
         "rs_changed_meanwhile": "statistikken ændrede sig i mellemtiden: intet anvendt",
-        "rs_done": "{id} rettet"
+        "rs_done": "{id} rettet",
+        "dbg_k_integration": "Integration",
+        "dbg_k_esphome": "ESPHome-enhed",
+        "dbg_k_mqtt": "MQTT-emne",
+        "dbg_pick_device": "Vælg en enhed",
+        "dbg_topic": "MQTT-emne",
+        "dbg_topic_note": "# og + tilladt; hver besked gemmes med tid og emne, højst 2.000.",
+        "dbg_err_not_connected": "Kilden svarer ikke: enheden er offline, eller brokeren kan ikke nås.",
+        "dbg_err_bad_topic": "Ikke et gyldigt MQTT-emnefilter.",
+        "dbg_err_preview_first": "Forhåndsvis først de fastholdte beskeder for dette emne.",
+        "dbg_ret_title": "Fastholdte beskeder",
+        "dbg_ret_note": "Hvad brokeren gemmer for et emne (en fjernet enhed efterlader ofte nogle). Læst i 2 sekunder; intet slettes, før du bekræfter.",
+        "dbg_ret_read": "Vis de fastholdte beskeder",
+        "dbg_ret_found": "{n} fastholdte beskeder under {filter}",
+        "dbg_ret_none": "Ingen fastholdt besked under {filter}.",
+        "dbg_ret_clear": "Slet de {n}",
+        "dbg_ret_confirm": "Slet de {n} fastholdte beskeder under {filter}? En enhed, der stadig bruger dem, sender dem igen.",
+        "dbg_ret_cleared": "{n} fastholdte beskeder slettet",
+        "dbg_ret_more": "og {n} mere"
       }
     },
     "battery_type": {

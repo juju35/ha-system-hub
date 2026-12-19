@@ -4465,7 +4465,25 @@
         "rs_apply": "Zastosuj",
         "rs_next": "Dalej",
         "rs_changed_meanwhile": "statystyka zmieniła się w międzyczasie: nic nie zastosowano",
-        "rs_done": "{id} poprawiona"
+        "rs_done": "{id} poprawiona",
+        "dbg_k_integration": "Integracja",
+        "dbg_k_esphome": "Urządzenie ESPHome",
+        "dbg_k_mqtt": "Temat MQTT",
+        "dbg_pick_device": "Wybierz urządzenie",
+        "dbg_topic": "Temat MQTT",
+        "dbg_topic_note": "Dozwolone # i +; każda wiadomość jest zachowana z czasem i tematem, najwyżej 2000.",
+        "dbg_err_not_connected": "Źródło nie odpowiada: urządzenie offline lub broker nieosiągalny.",
+        "dbg_err_bad_topic": "To nie jest prawidłowy filtr tematu MQTT.",
+        "dbg_err_preview_first": "Najpierw wyświetl podgląd zachowanych wiadomości tego tematu.",
+        "dbg_ret_title": "Zachowane wiadomości",
+        "dbg_ret_note": "Co broker przechowuje dla tematu (usunięte urządzenie często coś zostawia). Odczyt przez 2 sekundy; nic nie jest usuwane przed potwierdzeniem.",
+        "dbg_ret_read": "Pokaż zachowane wiadomości",
+        "dbg_ret_found": "{n} zachowanych wiadomości w {filter}",
+        "dbg_ret_none": "Brak zachowanej wiadomości w {filter}.",
+        "dbg_ret_clear": "Usuń {n}",
+        "dbg_ret_confirm": "Usunąć {n} zachowanych wiadomości w {filter}? Urządzenie, które ich jeszcze używa, wyśle je ponownie.",
+        "dbg_ret_cleared": "Usunięto {n} zachowanych wiadomości",
+        "dbg_ret_more": "i {n} więcej"
       }
     },
     "battery_type": {

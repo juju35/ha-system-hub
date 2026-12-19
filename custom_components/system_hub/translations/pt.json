@@ -4465,7 +4465,25 @@
         "rs_apply": "Aplicar",
         "rs_next": "Seguinte",
         "rs_changed_meanwhile": "a estatística mudou entretanto: nada aplicado",
-        "rs_done": "{id} corrigida"
+        "rs_done": "{id} corrigida",
+        "dbg_k_integration": "Integração",
+        "dbg_k_esphome": "Dispositivo ESPHome",
+        "dbg_k_mqtt": "Tópico MQTT",
+        "dbg_pick_device": "Escolher um dispositivo",
+        "dbg_topic": "Tópico MQTT",
+        "dbg_topic_note": "# e + aceites; cada mensagem é guardada com a hora e o tópico, 2000 no máximo.",
+        "dbg_err_not_connected": "A fonte não responde: dispositivo desligado ou broker inacessível.",
+        "dbg_err_bad_topic": "Não é um filtro de tópico MQTT válido.",
+        "dbg_err_preview_first": "Pré-visualize primeiro as mensagens retidas deste tópico.",
+        "dbg_ret_title": "Mensagens retidas",
+        "dbg_ret_note": "O que o broker guarda para um tópico (um dispositivo removido deixa muitas vezes algumas). Lido durante 2 segundos; nada é apagado antes de confirmar.",
+        "dbg_ret_read": "Ver as mensagens retidas",
+        "dbg_ret_found": "{n} mensagens retidas em {filter}",
+        "dbg_ret_none": "Nenhuma mensagem retida em {filter}.",
+        "dbg_ret_clear": "Apagar as {n}",
+        "dbg_ret_confirm": "Apagar as {n} mensagens retidas em {filter}? Um dispositivo que ainda as use volta a enviá-las.",
+        "dbg_ret_cleared": "{n} mensagens retidas apagadas",
+        "dbg_ret_more": "e mais {n}"
       }
     },
     "battery_type": {

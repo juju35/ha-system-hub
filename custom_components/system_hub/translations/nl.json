@@ -4465,7 +4465,25 @@
         "rs_apply": "Toepassen",
         "rs_next": "Volgende",
         "rs_changed_meanwhile": "de statistiek is intussen gewijzigd: niets toegepast",
-        "rs_done": "{id} gecorrigeerd"
+        "rs_done": "{id} gecorrigeerd",
+        "dbg_k_integration": "Integratie",
+        "dbg_k_esphome": "ESPHome-apparaat",
+        "dbg_k_mqtt": "MQTT-topic",
+        "dbg_pick_device": "Kies een apparaat",
+        "dbg_topic": "MQTT-topic",
+        "dbg_topic_note": "# en + toegestaan; elk bericht wordt bewaard met tijd en topic, hooguit 2.000.",
+        "dbg_err_not_connected": "De bron antwoordt niet: apparaat offline of broker onbereikbaar.",
+        "dbg_err_bad_topic": "Geen geldig MQTT-topicfilter.",
+        "dbg_err_preview_first": "Bekijk eerst de bewaarde berichten van dit topic.",
+        "dbg_ret_title": "Bewaarde berichten",
+        "dbg_ret_note": "Wat de broker voor een topic bewaart (een verwijderd apparaat laat er vaak achter). 2 seconden gelezen; niets wordt gewist voordat u bevestigt.",
+        "dbg_ret_read": "Bewaarde berichten tonen",
+        "dbg_ret_found": "{n} bewaarde berichten onder {filter}",
+        "dbg_ret_none": "Geen bewaard bericht onder {filter}.",
+        "dbg_ret_clear": "De {n} wissen",
+        "dbg_ret_confirm": "De {n} bewaarde berichten onder {filter} wissen? Een apparaat dat ze nog gebruikt, stuurt ze opnieuw.",
+        "dbg_ret_cleared": "{n} bewaarde berichten gewist",
+        "dbg_ret_more": "en nog {n}"
       }
     },
     "battery_type": {

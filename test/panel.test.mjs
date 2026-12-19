@@ -4211,7 +4211,53 @@ test('logs debug sessions: start, a session running with its end, one ended, a r
   assert.deepEqual(sent[0], { type: 'system_hub/debug_start', domain: 'zha', minutes: 30 });
   assert.match(p._dbgCard(), /A session already runs for this integration/);
   await p._dbgClick({ dataset: { domain: 'zha' } }, 'dbg_stop');
-  assert.equal(sent[1].type, 'system_hub/debug_stop');
+  assert.equal(sent.filter((m) => m.type !== 'config_entries/get')[1].type, 'system_hub/debug_stop');
+});
+
+test('logs debug sessions, more sources: an ESPHome device, an MQTT topic, retained messages previewed then cleared', async () => {
+  const p = panel({ loaded: true, modules: ['logs'], tabs: ['logs'], logs: { error_threshold: 10, ignored_messages: [] } }, 'logs');
+  p._busy = {};
+  p._messages = {};
+  p._draft = {};
+  p._render = () => {};
+  p._hass.config = { components: ['esphome', 'mqtt'] };
+  const ends = new Date(Date.now() + 600000).toISOString();
+  p._in = {
+    dbg_esp: { at: Date.now(), data: [{ entry_id: 'E1', title: 'garage-sensor', state: 'loaded' }, { entry_id: 'E2', title: 'off', state: 'setup_retry' }] },
+    dbg: {
+      at: Date.now(),
+      data: {
+        max_minutes: 120,
+        running: [{ domain: 'mqtt:zigbee2mqtt/#', kind: 'mqtt', label: 'zigbee2mqtt/#', loggers: [], started: ends, ends, ended: null, reason: null, lines: 3, dropped: false, restored: {} }],
+        done: [],
+      },
+    },
+  };
+  let html = p._dbgCard();
+  assert.match(html, /data-action="dbg_kind" data-kind="esphome"/);
+  assert.match(html, /zigbee2mqtt\/#[\s\S]*?MQTT topic/);
+  assert.match(html, /Retained messages/);
+  p._dbgClick({ dataset: { kind: 'esphome' } }, 'dbg_kind');
+  html = p._dbgCard();
+  assert.match(html, /<option value="E1">garage-sensor/);
+  assert.doesNotMatch(html, /value="E2"/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'system_hub/mqtt_retained') return { filter: 'zigbee2mqtt/#', messages: [{ topic: 'zigbee2mqtt/old_plug', payload: '{}', size: 2 }], truncated: false };
+    if (msg.type === 'system_hub/mqtt_retained_clear') return { cleared: ['zigbee2mqtt/old_plug'] };
+    return p._in.dbg.data;
+  };
+  await p._dbgClick({ dataset: { kind: 'esphome', target: 'E1' } }, 'dbg_source');
+  assert.deepEqual(sent.at(-1), { type: 'system_hub/debug_source_start', kind: 'esphome', target: 'E1', minutes: 15 });
+  p._draft.dbg_ret_topic = 'zigbee2mqtt/#';
+  await p._dbgClick({ dataset: {} }, 'dbg_ret_read');
+  assert.match(p._dbgRetained(), /zigbee2mqtt\/old_plug/);
+  p._dbgClick({ dataset: {} }, 'dbg_ret_ask');
+  assert.match(p._dbgRetained(), /Clear the 1 retained messages under zigbee2mqtt\/#\?/);
+  await p._dbgClick({ dataset: {} }, 'dbg_ret_clear');
+  assert.deepEqual(sent.at(-1), { type: 'system_hub/mqtt_retained_clear', topic: 'zigbee2mqtt/#', topics: ['zigbee2mqtt/old_plug'] });
+  assert.match(p._dbgRetained(), /1 retained messages cleared/);
 });
 
 test('status tab: a suggestion for the device that writes the most, and the one given-up integration tried again', () => {

@@ -4465,7 +4465,25 @@
         "rs_apply": "Lietot",
         "rs_next": "Tālāk",
         "rs_changed_meanwhile": "statistika pa to laiku mainījās: nekas netika lietots",
-        "rs_done": "{id} labota"
+        "rs_done": "{id} labota",
+        "dbg_k_integration": "Integrācija",
+        "dbg_k_esphome": "ESPHome ierīce",
+        "dbg_k_mqtt": "MQTT tēma",
+        "dbg_pick_device": "Izvēlieties ierīci",
+        "dbg_topic": "MQTT tēma",
+        "dbg_topic_note": "# un + atļauti; katrs ziņojums tiek saglabāts ar laiku un tēmu, ne vairāk kā 2000.",
+        "dbg_err_not_connected": "Avots neatbild: ierīce bezsaistē vai brokeris nav sasniedzams.",
+        "dbg_err_bad_topic": "Nav derīgs MQTT tēmas filtrs.",
+        "dbg_err_preview_first": "Vispirms apskatiet šīs tēmas saglabātos ziņojumus.",
+        "dbg_ret_title": "Saglabātie ziņojumi",
+        "dbg_ret_note": "Ko brokeris glabā tēmai (noņemta ierīce bieži tādus atstāj). Lasīts 2 sekundes; nekas netiek dzēsts pirms apstiprinājuma.",
+        "dbg_ret_read": "Rādīt saglabātos ziņojumus",
+        "dbg_ret_found": "{n} saglabāti ziņojumi zem {filter}",
+        "dbg_ret_none": "Nav saglabātu ziņojumu zem {filter}.",
+        "dbg_ret_clear": "Dzēst {n}",
+        "dbg_ret_confirm": "Dzēst {n} saglabātos ziņojumus zem {filter}? Ierīce, kas tos vēl izmanto, tos nosūtīs vēlreiz.",
+        "dbg_ret_cleared": "Dzēsti {n} saglabāti ziņojumi",
+        "dbg_ret_more": "un vēl {n}"
       }
     },
     "battery_type": {
