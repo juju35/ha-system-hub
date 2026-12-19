@@ -204,6 +204,42 @@ test('cleanup: the broken references, each with its suggestion, Ignore and Edit'
   assert.equal(p._stArea('orphans')[0], 'warn');
 });
 
+test('cleanup: Fix previews the replacement as a diff, writes it with the previewed hash, then offers Undo', async () => {
+  const calls = [];
+  const p = panel({ modules: ['orphans'], orphans: { broken: 2 } }, 'orphans', calls);
+  p._hass.states = { 'light.new': { attributes: { friendly_name: 'New' } }, 'light.other': { attributes: { friendly_name: 'Other' } }, 'switch.x': { attributes: {} } };
+  const item = { kind: 'automation', id: 'automation.evening', name: 'Evening', edit: '/config/automation/edit/1', fixable: true, last_triggered: null,
+    refs: [{ type: 'entity', id: 'light.old', suggestion: 'light.new' }, { type: 'device', id: 'd1', suggestion: null }] };
+  p._answers = {
+    'system_hub/references': { items: [item], count: 2, counts: { automation: 1 }, checked: Date.now() / 1000, ignored: 0 },
+    'system_hub/repair_preview': { old: 'light.old', new: 'light.new', others: 2, blocked: [],
+      targets: [{ kind: 'automation', id: 'automation.evening', name: 'Evening', hash: 'h1', paths: ['actions[0].target.entity_id'], diff: [['-', 'entity_id: light.old'], ['+', 'entity_id: light.new']] }] },
+    'system_hub/repair_apply': { done: [{ kind: 'automation', id: 'automation.evening', name: 'Evening' }], changed: [], failed: [], repair: 'r1', left: 0 },
+  };
+  p._rfView = 'refs';
+  p._render = () => {};
+  p._load = async () => {};
+  p._references();
+  await tick();
+  let html = p._content();
+  // A Fix on the entity, none on the device
+  assert.equal((html.match(/data-action="fx_open"/g) || []).length, 1);
+  p._fxOpen({ kind: 'automation', item: 'automation.evening', type: 'entity', old: 'light.old', suggestion: 'light.new' });
+  await tick();
+  assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/repair_preview', kind: 'automation', item: 'automation.evening', ref_type: 'entity', old: 'light.old', new: 'light.new', everywhere: false });
+  html = p._fxDialog();
+  assert.match(html, /<option value="light.new" selected>/);
+  assert.doesNotMatch(html, /switch\.x/);
+  assert.match(html, /class="fxdel">- entity_id: light.old/);
+  assert.match(html, /Also in the 2 other places using it/);
+  assert.match(html, /actions\[0\]\.target\.entity_id/);
+  await p._fxApply();
+  assert.deepEqual(plain(calls.find((c) => c.type === 'system_hub/repair_apply')), { type: 'system_hub/repair_apply', ref_type: 'entity', old: 'light.old', new: 'light.new', targets: [{ kind: 'automation', id: 'automation.evening', hash: 'h1' }] });
+  assert.equal(p._fx, null);
+  assert.match(p._fxBand(), /Repaired: Evening/);
+  assert.match(p._fxBand(), /data-action="fx_undo" data-repair="r1"/);
+});
+
 test('system tab: the disk forecast, and the Status tab warns before the disk is full', async () => {
   const fc = {
     disks: [{ entity_id: 'sensor.disk', name: 'Disk /', percent: 62, history: [55, 58, 60, 62], per_week: 2.6, days: 20, full: '2026-12-25', tone: 'warn' }],

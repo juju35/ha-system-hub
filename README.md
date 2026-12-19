@@ -904,7 +904,9 @@ The registry is scanned every 15 minutes and a few seconds after it changes, but
 | Source | helpers set up in the UI (min/max, utility meter, derivative, statistics, threshold, trend, generic thermostat and hygrostat, mold indicator, Bayesian observations…) | a source entity is gone |
 | Member | YAML groups | a member entity is gone |
 
-For a gone entity or action, one of the same domain with a close name is suggested (a rename). Templates are never guessed at. Each item links to its editor; **Ignore** leaves one reference out (Settings → Cleanup keeps the list). Read when the view is shown, kept 5 minutes; the count shows on the Status tab as something to watch.
+For a gone entity or action, one of the same domain with a close name is suggested (a rename). Templates are never guessed at. Each item links to its editor; **Ignore** leaves one reference out (Settings → Cleanup keeps the list).
+
+**Fix** (gone entities and actions of automations in `automations.yaml`, scripts in `scripts.yaml`, scenes in `scenes.yaml` and dashboards in storage mode) opens a dialog: replace it with an entity of the same domain (the suggestion first) or an action the integration offers, or remove it where it is a list item, optionally also in the other places using it. The dialog shows where it is and the change as a diff. Before writing, a copy of the item is kept in `.storage/system_hub.repair_backup` (the last 20 repairs) and the item is read again: changed since the preview, nothing is written. The item is then reloaded and the references scanned again; **Undo** restores it while nothing changed since. A YAML dashboard, a package, a helper, a group or a template is never rewritten: open its file or editor. Read when the view is shown, kept 5 minutes; the count shows on the Status tab as something to watch.
 
 **Configuration checks** appear below the broken references. A scan reads active automation and script definitions, stored dashboards, helper settings and local YAML. It parses Jinja without rendering templates or calling actions. Each finding names where it is in its automation, script or dashboard (`triggers[0]`, `views[0].cards[1].conditions[1]`) when it comes from a literal value. Open the linked editor to review a finding, then scan again after saving.
 
@@ -928,6 +930,7 @@ Every removal asks first and checks the item again; files are only ever deleted 
 | View | Light | Dark |
 |---|---|---|
 | Broken references | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-refs.png" alt="Cleanup tab, broken references" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-refs-dark.png" alt="Cleanup tab, broken references, dark theme" width="400"> |
+| Fix a broken reference | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-fix.png" alt="Cleanup tab, fixing a broken reference with its diff" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-fix-dark.png" alt="Cleanup tab, fixing a broken reference with its diff, dark theme" width="400"> |
 | Remove, asked first | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-confirm.png" alt="Cleanup tab asking to confirm a removal" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-confirm-dark.png" alt="Cleanup tab asking to confirm a removal, dark theme" width="400"> |
 
 | Entity | Description |

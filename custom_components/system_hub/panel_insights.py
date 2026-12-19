@@ -3,7 +3,7 @@ firmware and maintenance mode (3.21.0). Administrators only, like the rest of th
 
 from __future__ import annotations
 
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 import voluptuous as vol
@@ -35,6 +35,7 @@ from .orphans.broken import async_broken_references
 from .orphans.const import CONF_IGNORED_LEFTOVERS, CONF_IGNORED_REFERENCES
 from .orphans.leftovers import KINDS as LEFTOVER_KINDS
 from .orphans.leftovers import async_leftovers, async_remove_leftovers
+from .orphans.repair import RepairError, async_apply, async_preview, async_undo
 from .orphans.services import NO_RELOAD_KEY
 from .silent.firmware import firmware_state
 
@@ -153,6 +154,84 @@ def ws_references_ignore(hass: HomeAssistant, connection: websocket_api.ActiveCo
         return
     ignored_refs = _toggle(hass, entry, MODULE_ORPHANS, CONF_IGNORED_REFERENCES, msg["key"], msg["ignore"])
     connection.send_result(msg["id"], {"ignored": ignored_refs})
+
+
+_REPAIR_REF = {
+    vol.Required("ref_type"): vol.In(["entity", "action", "notify"]),
+    vol.Required("old"): str,
+    vol.Optional("new"): vol.Any(str, None),
+}
+
+
+async def _repair(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    run: Callable[[ConfigEntry], Awaitable[dict[str, Any]]],
+) -> None:
+    """A guided repair command: the Cleanup module on, a refusal sent as its code."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    try:
+        result = await run(entry)
+    except RepairError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/repair_preview",
+        vol.Required("kind"): str,
+        vol.Required("item"): str,
+        vol.Optional("everywhere", default=False): bool,
+        **_REPAIR_REF,
+    }
+)
+@websocket_api.async_response
+async def ws_repair_preview(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """What a guided repair of a broken reference would write (nothing written)."""
+    await _repair(
+        hass,
+        connection,
+        msg,
+        lambda _entry: async_preview(
+            hass, msg["kind"], msg["item"], msg["ref_type"], msg["old"], msg.get("new"), msg["everywhere"]
+        ),
+    )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/repair_apply",
+        vol.Required("targets"): [{vol.Required("kind"): str, vol.Required("id"): str, vol.Required("hash"): str}],
+        **_REPAIR_REF,
+    }
+)
+@websocket_api.async_response
+async def ws_repair_apply(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """A guided repair written: each item only if it is still as previewed, kept for an undo, reloaded, scanned."""
+    await _repair(
+        hass,
+        connection,
+        msg,
+        lambda entry: async_apply(hass, entry, msg["ref_type"], msg["old"], msg.get("new"), msg["targets"]),
+    )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/repair_undo", vol.Required("repair"): str})
+@websocket_api.async_response
+async def ws_repair_undo(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """A guided repair taken back, item by item, where nothing changed since."""
+    await _repair(hass, connection, msg, lambda entry: async_undo(hass, entry, msg["repair"]))
 
 
 @websocket_api.require_admin
@@ -563,6 +642,9 @@ COMMANDS = (
     ws_breaking_changes,
     ws_references,
     ws_references_ignore,
+    ws_repair_preview,
+    ws_repair_apply,
+    ws_repair_undo,
     ws_leftovers,
     ws_leftovers_remove,
     ws_leftovers_ignore,

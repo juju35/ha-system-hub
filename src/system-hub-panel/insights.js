@@ -193,7 +193,7 @@ export var SH_INSIGHTS_METHODS = {
             var known = ref.type === 'trigger_id' && ref.known?.length ? this._t('rf_trigger_ids', { ids: ref.known.join(', ') }) : '';
             var sub = [this._t(words), hint, known].filter(Boolean).join(' · ');
             var ignore = this._button('rf_ignore', 'mdi:eye-off-outline', this._t('sc_ignore'), { quiet: true, data: { key }, busy: this._busy[`rf_ignore:${key}`] });
-            return this._inRow(icon, `<code>${shEsc(ref.id)}</code>`, shEsc(sub), 'warn', ignore);
+            return this._inRow(icon, `<code>${shEsc(ref.id)}</code>`, shEsc(sub), 'warn', this._fxButton(item, ref) + ignore);
           })
           .join('');
         var sub = [this._t(`rf_kind1_${item.kind}`), item.domain ? item.domain : '', item.last_triggered ? this._t('rf_ran', { when: this._rel(item.last_triggered) }) : ''].filter(Boolean).join(' · ');
@@ -224,7 +224,7 @@ export var SH_INSIGHTS_METHODS = {
       }).join('');
       return this._scList('mdi:clipboard-text-search-outline', `${this._t('rf_check_checks')} · ${this._t(`rf_check_${level}`)}`, String(group.length), rows, level === 'review' ? shEsc(this._t('rf_review_note')) : '');
     }).join('');
-    return `<div class="tiles">${tiles.join('')}</div>${actions}${filter}${this._message('rf')}${list}${checksHtml}`;
+    return `<div class="tiles">${tiles.join('')}</div>${actions}${filter}${this._message('rf')}${this._fxBand()}${list}${checksHtml}${this._fxDialog()}`;
   },
 
   // ── Leftovers (Cleanup tab) ──

@@ -343,6 +343,8 @@ def _items(hass: HomeAssistant, checker: Checker) -> list[dict[str, Any]]:
                     "id": state.entity_id,
                     "name": state.name,
                     "edit": edit,
+                    # Written by Home Assistant's editors (automations.yaml, scripts.yaml, scenes.yaml): a guided repair
+                    "fixable": bool(edit),
                     "last_triggered": state.attributes.get("last_triggered") if domain != "scene" else None,
                     "refs": refs,
                 }
@@ -396,6 +398,7 @@ def _dashboards(dashboards: list[dict[str, Any]], checker: Checker) -> list[dict
                     "id": dashboard["id"],
                     "name": dashboard["name"],
                     "edit": dashboard["path"],
+                    "fixable": dashboard.get("mode") == "storage",
                     "refs": refs,
                 }
             )

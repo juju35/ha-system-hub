@@ -26,6 +26,7 @@ subtitle: The words of this guide and of the panel, in plain language.
 | **Cleanup** | Finds the entities and devices their integration no longer provides. | `sensor.old_thermostat` after you removed it |
 | **Hub** | A device other devices connect through (a Zigbee router, a bridge); the House tab draws it with a double ring. | a Zigbee plug that relays the bulbs |
 | **Broken reference** | An automation, script, scene, dashboard, helper or group that points at something that no longer exists: an entity, a device, an action, an area, a zone, a trigger ID… | An automation still turning on `light.salon` after its rename |
+| **Fix** (guided repair) | A broken reference replaced or removed by System Hub, after a diff preview, with a copy kept and **Undo**. | `light.salon` replaced by `light.salon_ceiling` in *Living room at sunset* |
 | **Configuration checks** | Static checks in Cleanup (**Confirmed**, **Review**, **Incomplete**) on templates, conditions, attributes and targets. | A condition that can never be true |
 | **Connections** | The House view showing gateway links, Thread neighbors, Matter transports and UniFi, Omada or Freebox client links. | Seeing which switches and access points carry your Wi-Fi devices |
 | **Outage** | Devices that went offline within a minute of one another, shown as one incident in **Reliability → Outages**. | Seven Zigbee devices dropping behind the same plug |

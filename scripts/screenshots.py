@@ -1429,6 +1429,7 @@ def mock_references():
                 "id": "automation.living_room_at_sunset",
                 "name": "Living room at sunset",
                 "edit": f"{edit}sunset",
+                "fixable": True,
                 "last_triggered": (datetime.fromisoformat(NOW) - timedelta(hours=2)).isoformat(),
                 "refs": [
                     {"type": "entity", "id": "light.living_room_old", "suggestion": "light.living_room_ceiling"},
@@ -1444,6 +1445,7 @@ def mock_references():
                 "id": "script.movie_mode",
                 "name": "Movie mode",
                 "edit": "/config/script/edit/movie_mode",
+                "fixable": True,
                 "last_triggered": (datetime.fromisoformat(NOW) - timedelta(days=3)).isoformat(),
                 "refs": [{"type": "entity", "id": "media_player.tv_2", "suggestion": "media_player.tv"}],
             },
@@ -1452,6 +1454,7 @@ def mock_references():
                 "id": "automation.laundry_leak_alert",
                 "name": "Laundry leak alert",
                 "edit": f"{edit}leak",
+                "fixable": True,
                 "last_triggered": None,
                 "refs": [{"type": "device", "id": "4f1c2a9b0e7d", "suggestion": None}],
             },
@@ -1460,6 +1463,7 @@ def mock_references():
                 "id": "dashboard-energy",
                 "name": "Energy",
                 "edit": "/dashboard-energy",
+                "fixable": True,
                 "refs": [{"type": "entity", "id": "sensor.meter_old_power", "suggestion": "sensor.meter_power"}],
             },
         ],
@@ -1467,6 +1471,34 @@ def mock_references():
         "counts": {"automation": 2, "script": 1, "scene": 0, "dashboard": 1},
         "checked": datetime.fromisoformat(NOW).timestamp() - 240,
         "ignored": 0,
+    }
+
+
+def mock_repair_preview():
+    """What system_hub/repair_preview answers: the light of an automation renamed, one other place using it."""
+    return {
+        "old": "light.living_room_old",
+        "new": "light.living_room_ceiling",
+        "others": 1,
+        "blocked": [],
+        "targets": [
+            {
+                "kind": "automation",
+                "id": "automation.living_room_at_sunset",
+                "name": "Living room at sunset",
+                "hash": "0",
+                "paths": ["actions[1].target.entity_id"],
+                "removable": False,
+                "diff": [
+                    [" ", "- action: light.turn_on"],
+                    [" ", "  target:"],
+                    ["-", "    entity_id: light.living_room_old"],
+                    ["+", "    entity_id: light.living_room_ceiling"],
+                    [" ", "  data:"],
+                    [" ", "    brightness_pct: 60"],
+                ],
+            }
+        ],
     }
 
 
@@ -2345,6 +2377,7 @@ def mock_state():
         "forecast": mock_forecast()["disks"][0],
         "forecast_info": mock_forecast(),
         "references_info": mock_references(),
+        "repair_preview": mock_repair_preview(),
         "firmware_info": mock_firmware(),
         "report_info": mock_report(),
         "notifications_info": mock_notifications(),
@@ -2801,7 +2834,14 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
     el.panel = { url_path: "system-hub", config: {} };
     el.narrow = narrow;
     el.route = { path: `/${tab}` };
+    const light = (name) => ({ state: "on", attributes: { friendly_name: name } });
     el.hass = {
+        // The Fix dialog lists the lights that can take the gone one's place
+        ...(view === "fix" ? { states: {
+            "light.living_room_ceiling": light("Living room ceiling"),
+            "light.living_room_floor_lamp": light("Living room floor lamp"),
+            "light.kitchen": light("Kitchen"),
+        } } : {}),
         language: "en",
         locale: { language: "en" },
         user: { is_admin: true },
@@ -2849,6 +2889,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                   ? state.forecast_info
                   : msg.type === "system_hub/references"
                   ? state.references_info
+                  : msg.type === "system_hub/repair_preview"
+                  ? state.repair_preview
                   : msg.type === "system_hub/firmware"
                   ? state.firmware_info
                   : msg.type === "system_hub/report"
@@ -2947,8 +2989,12 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
     }
     // The Outages tab with the outage still going on unfolded
     if (tab === "outages") el._ouPick = state.outages_info.incidents[0].id;
-    // The Cleanup tab on its broken references
-    if (view && tab === "orphans") el._rfView = view;
+    // The Cleanup tab on its broken references; the Fix dialog of the first one open
+    if (view && tab === "orphans") el._rfView = view === "fix" ? "refs" : view;
+    if (view === "fix") {
+        el._fx = { kind: "automation", item: "automation.living_room_at_sunset", type: "entity", old: "light.living_room_old",
+                   new: "light.living_room_ceiling", mode: "replace", everywhere: false, preview: state.repair_preview };
+    }
     // The Bluetooth view with who hears whom unfolded under the map
     if (view === "bluetooth") el._slTreeOpen = true;
     else if (view) el._battView = view;
@@ -3067,6 +3113,8 @@ SHOTS = [
     {"file": "panel-silent-firmware-dark", "theme": "dark", "tab": "silent", "view": "firmware"},
     {"file": "panel-orphans-refs", "theme": "light", "tab": "orphans", "view": "refs"},
     {"file": "panel-orphans-refs-dark", "theme": "dark", "tab": "orphans", "view": "refs"},
+    {"file": "panel-orphans-fix", "theme": "light", "tab": "orphans", "view": "fix"},
+    {"file": "panel-orphans-fix-dark", "theme": "dark", "tab": "orphans", "view": "fix"},
     {"file": "panel-maintenance", "theme": "light", "tab": "status", "maintenance": True, "scored": True},
     {"file": "panel-maintenance-dark", "theme": "dark", "tab": "status", "maintenance": True, "scored": True},
     {"file": "panel-silent-bluetooth", "theme": "light", "tab": "silent", "view": "bluetooth"},
@@ -3541,6 +3589,13 @@ def main():
             if shot.get("orphans_confirm"):
                 page.evaluate(ORPHANS_CONFIRM)
                 page.wait_for_timeout(200)
+            if shot.get("view") == "fix":
+                # The Fix dialog covers the window: the capture is the window.
+                page.set_viewport_size({"width": width, "height": 760})
+                page.wait_for_timeout(300)
+                capture(page, out / f"{shot['file']}.png", animations="disabled")
+                page.close()
+                continue
             if shot.get("picker"):
                 # The dialog covers the window: the capture is the window.
                 page.set_viewport_size({"width": width, "height": PHONE[1] if shot.get("phone") else 760})
