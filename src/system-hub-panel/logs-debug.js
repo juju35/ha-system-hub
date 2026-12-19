@@ -106,13 +106,16 @@ export var SH_DEBUG_METHODS = {
     return `<ha-card class="list dbgcard"><div class="hstitle">${shEsc(this._t('dbg_ret_title'))}</div><div class="scnote">${shEsc(this._t('dbg_ret_note'))}</div>${head}${this._message('dbg_ret')}${body}</ha-card>`;
   },
 
-  async _dbgRetCall(key, msg) {
+  // One call with the button busy meanwhile; its error goes in the message slot given (dbg or dbg_ret)
+  async _dbgWs(key, msg, slot, done) {
     this._busy[key] = true;
     this._render();
     try {
-      return await this._hass.callWS(msg);
+      var answer = await this._hass.callWS(msg);
+      done?.(answer);
+      return answer;
     } catch (err) {
-      this._messages.dbg_ret = { text: SH_DBG_ERRORS.includes(err?.code) ? this._t(`dbg_err_${err.code}`) : this._t('failed', { error: shErr(err) }), tone: 'bad' };
+      this._messages[slot] = { text: SH_DBG_ERRORS.includes(err?.code) ? this._t(`dbg_err_${err.code}`) : this._t('failed', { error: shErr(err) }), tone: 'bad' };
       return null;
     } finally {
       delete this._busy[key];
@@ -120,22 +123,16 @@ export var SH_DEBUG_METHODS = {
     }
   },
 
-  async _dbgCall(key, msg) {
-    this._busy[key] = true;
-    this._render();
-    try {
-      var answer = await this._hass.callWS(msg);
+  _dbgRetCall(key, msg) {
+    return this._dbgWs(key, msg, 'dbg_ret');
+  },
+
+  _dbgCall(key, msg) {
+    return this._dbgWs(key, msg, 'dbg', (answer) => {
       this._in = this._in || {};
       if (msg.type !== 'system_hub/debug_report') this._in.dbg = { at: Date.now(), data: answer };
       delete this._messages.dbg;
-      return answer;
-    } catch (err) {
-      this._messages.dbg = { text: SH_DBG_ERRORS.includes(err?.code) ? this._t(`dbg_err_${err.code}`) : this._t('failed', { error: shErr(err) }), tone: 'bad' };
-      return null;
-    } finally {
-      delete this._busy[key];
-      this._render();
-    }
+    });
   },
 
   _dbgDownload(report) {
