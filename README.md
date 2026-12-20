@@ -1661,8 +1661,6 @@ The cards are moved by themselves: at every start, System Hub rewrites the old c
 
 ## Development
 
-See the [project roadmap](ROADMAP.md) for milestones, scope and remaining validation.
-
 ```bash
 npm install --no-save --no-package-lock acorn@8.19.0
 node scripts/build-frontend.mjs                  # assembles src/ into custom_components/system_hub/frontend/
