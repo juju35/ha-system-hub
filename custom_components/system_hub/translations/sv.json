@@ -4831,7 +4831,7 @@
         "ym_whole_storage": "Alla System Hubs inställningar som ett YAML-dokument. Tillämpa kontrollerar det först och laddar om System Hub.",
         "ym_copy": "Kopiera",
         "ym_copied": "YAML kopierad.",
-        "ym_checked_changes": "Kontrollerat: {n} inställningar ändras."
+        "ym_plan": "Översikt"
       }
     },
     "battery_type": {

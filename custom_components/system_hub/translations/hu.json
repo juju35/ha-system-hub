@@ -4831,7 +4831,7 @@
         "ym_whole_storage": "A System Hub összes beállítása egyetlen YAML-dokumentumként. Az Alkalmaz előbb ellenőrzi, és újratölti a System Hubot.",
         "ym_copy": "Másolás",
         "ym_copied": "YAML másolva.",
-        "ym_checked_changes": "Ellenőrizve: {n} beállítás változik."
+        "ym_plan": "Vázlat"
       }
     },
     "battery_type": {

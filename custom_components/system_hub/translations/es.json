@@ -4831,7 +4831,7 @@
         "ym_whole_storage": "Todas las opciones de System Hub en un solo documento YAML. Aplicar lo comprueba primero y recarga System Hub.",
         "ym_copy": "Copiar",
         "ym_copied": "YAML copiado.",
-        "ym_checked_changes": "Comprobado: cambian {n} ajustes."
+        "ym_plan": "Esquema"
       }
     },
     "battery_type": {

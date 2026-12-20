@@ -4831,7 +4831,7 @@
         "ym_whole_storage": "Toate opțiunile System Hub într-un singur document YAML. Aplică îl verifică întâi și reîncarcă System Hub.",
         "ym_copy": "Copiază",
         "ym_copied": "YAML copiat.",
-        "ym_checked_changes": "Verificat: se schimbă {n} setări."
+        "ym_plan": "Plan"
       }
     },
     "battery_type": {

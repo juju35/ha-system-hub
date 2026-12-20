@@ -4831,7 +4831,7 @@
         "ym_whole_storage": "Все параметры System Hub одним YAML-документом. «Применить» сначала проверяет его и перезагружает System Hub.",
         "ym_copy": "Копировать",
         "ym_copied": "YAML скопирован.",
-        "ym_checked_changes": "Проверено: меняется настроек: {n}."
+        "ym_plan": "План"
       }
     },
     "battery_type": {

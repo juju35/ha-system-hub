@@ -4831,7 +4831,7 @@
         "ym_whole_storage": "Όλες οι επιλογές του System Hub ως ένα έγγραφο YAML. Η Εφαρμογή το ελέγχει πρώτα και επαναφορτώνει το System Hub.",
         "ym_copy": "Αντιγραφή",
         "ym_copied": "Το YAML αντιγράφηκε.",
-        "ym_checked_changes": "Ελέγχθηκε: αλλάζουν {n} ρυθμίσεις."
+        "ym_plan": "Σχέδιο"
       }
     },
     "battery_type": {

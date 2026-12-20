@@ -7,6 +7,32 @@ import { SystemHubPanel } from "./panel.js";
 
 var SH_YAML_ERRORS = ['syntax', 'not_a_map', 'unknown_key', 'bad_type', 'bad_key', 'bad_value', 'unknown_value', 'git_sync_needs_repository', 'too_large', 'file'];
 
+// The plan of a YAML document: each top-level key, its line, and how many items it holds when it is a list
+export function shYamlPlan(text) {
+  var lines = String(text || '').split('\n');
+  var plan = [];
+  lines.forEach((line, i) => {
+    var m = /^([A-Za-z_][\w-]*):(.*)$/.exec(line);
+    if (!m) return;
+    var item = { key: m[1], line: i, count: null };
+    var inline = m[2].replace(/\s+#.*$/, '').trim();
+    if (inline.startsWith('[') && inline.endsWith(']')) item.count = inline.slice(1, -1).trim() ? inline.slice(1, -1).split(',').length : 0;
+    else if (!inline) {
+      // A list under the key: its items at the indentation of the first one
+      var j = i + 1;
+      while (j < lines.length && /^\s*(#.*)?$/.test(lines[j])) j += 1;
+      var first = /^(\s*)- /.exec(lines[j] || '');
+      if (first && (lines[j].match(/^\s*/)[0].length < 3)) {
+        var lead = first[1];
+        item.count = 0;
+        for (; j < lines.length && !/^[A-Za-z_][\w-]*:/.test(lines[j]); j++) if (lines[j].startsWith(`${lead}- `)) item.count += 1;
+      }
+    }
+    plan.push(item);
+  });
+  return plan;
+}
+
 export var SH_YAML_METHODS = {
   // The document saved, read once (Revert reads it again); the text being edited in _draft.yaml_text
   async _ymLoad(force) {
@@ -100,7 +126,7 @@ export var SH_YAML_METHODS = {
 
   _ymError(e) {
     var what = SH_YAML_ERRORS.includes(e.code) ? this._t(`ym_err_${e.code}`, { detail: e.detail }) : e.code;
-    return `<div class="ymchange">${e.path ? `<code>${shEsc(e.path)}</code>` : `<b>${shEsc(this._t('ym_document'))}</b>`} ${shEsc(what)}</div>`;
+    return this._scRow('mdi:alert-circle-outline', e.path ? `<code>${shEsc(e.path)}</code>` : shEsc(this._t('ym_document')), shEsc(what), 'bad');
   },
 
   // Settings → Modules, first (as House Rules): where the settings live — system_hub.yaml (modified when, Reload) or
@@ -125,8 +151,9 @@ export var SH_YAML_METHODS = {
     return typeof v === 'string' ? v : JSON.stringify(v);
   },
 
-  // As House Rules (5.0.0): one line — where the document comes from, Copy, Export, Import — the editor, what the check found, the
-  // bar of the changes not applied (Discard, Check, Apply asked first); Export and Import beside Copy
+  // As House Rules (5.0.0): one line — where the document comes from, Copy, Export, Import — the editor with, beside it,
+  // its plan and what the last check found (Before applying); the band on top keeps the state, the lines changed,
+  // Discard, Check and Apply (asked first)
   _ymView() {
     this._ymLoad();
     var ym = this._ym;
@@ -142,18 +169,36 @@ export var SH_YAML_METHODS = {
       ${this._message('ym')}${this._button('ym_copy', 'mdi:content-copy', this._t('ym_copy'), { quiet: true })}${this._button('ym_export', 'mdi:download', this._t('ym_export'), { quiet: true })}${this._button('ym_import', 'mdi:upload', this._t('ym_import'), { quiet: true })}</div>`;
     var notes = file?.invalid ? `<div class="srcnote bad" role="alert">${shEsc(this._t('ym_source_invalid', { error: file.invalid }))}</div>` : '';
     if (ym.error) notes += `<div class="srcnote bad" role="alert">${shEsc(this._t('failed', { error: ym.error }))}</div>`;
-    var found = '';
-    if (check && !check.valid) found = `<div class="srcnote bad" role="alert">${check.errors.map((e) => this._ymError(e)).join('')}</div>`;
-    else if (check?.changes.length) found = `<div class="srcnote">${shEsc(this._t('ym_checked_changes', { n: check.changes.length }))}${check.changes.map((c) => `<div class="ymchange"><code>${shEsc(c.path)}</code> ${shEsc(this._ymValue(c.old))} → <b>${shEsc(this._ymValue(c.new))}</b></div>`).join('')}<div>${shEsc(this._t('ym_reload'))}</div></div>`;
-    else if (check) found = `<div class="srcnote">${shEsc(this._t('ym_no_change'))}</div>`;
+    // Before applying, beside the editor under the plan: what the last check found, path by path
+    var before = check
+      ? check.valid
+        ? check.changes.length
+          ? check.changes.map((c) => this._scRow('mdi:pencil-outline', `<code>${shEsc(c.path)}</code>`, `${shEsc(this._ymValue(c.old))} → <b>${shEsc(this._ymValue(c.new))}</b>`, 'warn')).join('') + `<div class="cfgsub">${shEsc(this._t('ym_reload'))}</div>`
+          : this._scRow('mdi:check-circle-outline', '', shEsc(this._t('ym_no_change')), 'good')
+        : check.errors.map((e) => this._ymError(e)).join('')
+      : this._scRow('mdi:information-outline', '', shEsc(this._t('ym_check_first')));
+    var count = check ? String(check.valid ? check.changes.length : check.errors.length) : '';
     var canApply = Boolean(check?.valid && check.changes.length);
-    var bar = edited
-      ? ym.ask
-        ? `<div class="savebar" role="alertdialog"><span class="grow">${shEsc(this._t('ym_confirm', { n: check?.changes.length || 0 }))}</span>${this._button('ym_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}${this._button('ym_apply', 'mdi:content-save-outline', this._t('ym_apply'), { primary: true, busy: this._busy.ym_apply })}</div>`
-        : `<div class="savebar" role="region" aria-label="${shEsc(this._t('unsaved'))}"><span class="grow">${shEsc(this._t('ym_pill_edited', { n: this._ymLines(ym.saved, text) }))}</span>
-          ${this._button('ym_revert', 'mdi:undo', this._t('discard'), { quiet: true })}${this._button('ym_check', 'mdi:check-decagram-outline', this._t('ym_check'), { quiet: true, busy: this._busy.ym_check })}${this._button('ym_ask', 'mdi:content-save-outline', this._t('ym_apply'), { primary: true, disabled: !canApply })}</div>`
+    // The band at the top, in the header card: valid or not, the lines changed, Discard, Check, Apply (asked first)
+    var changedLines = edited ? this._ymLines(ym.saved, text) : 0;
+    var state = !check ? ['mdi:help-circle-outline', this._t(edited ? 'ym_to_check' : 'ym_saved'), edited ? '' : 'good'] : check.valid ? ['mdi:check-circle-outline', this._t('ym_valid'), 'good'] : ['mdi:alert-circle-outline', this._t('ym_invalid'), 'bad'];
+    var tiles = `<div class="tiles">${this._tile(state[0], shEsc(state[1]), this._t(check ? 'ym_checked' : 'ym_not_checked'), state[2])}${this._tile('mdi:file-document-edit-outline', `<b>${changedLines}</b>`, this._t('ym_lines_changed'), changedLines ? 'warn' : '')}</div>`;
+    var confirm = ym.ask
+      ? `<div class="confirm" role="alertdialog"><span class="grow">${shEsc(this._t('ym_confirm', { n: check?.changes.length || 0 }))}</span>
+        ${this._button('ym_apply', 'mdi:content-save-outline', this._t('ym_apply'), { primary: true, busy: this._busy.ym_apply })}${this._button('ym_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`
       : '';
-    return `<section class="ymstack">${head}${notes}<textarea class="ymtext" data-draft="yaml_text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${shEsc(this._t('ym_title'))}">${shEsc(text)}</textarea>${found}${bar}</section>`;
+    var actions = `<div class="actions"><span class="grow"></span>
+      ${this._button('ym_revert', 'mdi:undo', this._t('discard'), { quiet: true, disabled: !edited })}
+      ${this._button('ym_check', 'mdi:check-decagram-outline', this._t('ym_check'), { quiet: true, busy: this._busy.ym_check })}
+      ${this._button('ym_ask', 'mdi:content-save-outline', this._t('ym_apply'), { primary: true, disabled: !canApply })}</div>${confirm}`;
+    // The plan beside the editor: each top-level key (with how many items a list holds), a click goes to it
+    var plan = shYamlPlan(text)
+      .map((p) => `<button class="ymkey${this._ymAt === p.key ? ' on' : ''}" data-action="ym_jump" data-line="${p.line}" data-key="${shEsc(p.key)}"><code>${shEsc(p.key)}</code>${p.count != null ? `<span class="muted"> · ${p.count}</span>` : ''}</button>`)
+      .join('');
+    var editor = `<textarea class="ymtext" data-draft="yaml_text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${shEsc(this._t('ym_title'))}">${shEsc(text)}</textarea>`;
+    var side = `<div class="ymside">${plan ? `<section class="cfgcard ymplan"><div class="cfgsec cfggroup"><ha-icon icon="mdi:file-tree-outline"></ha-icon><span class="grow">${shEsc(this._t('ym_plan'))}</span></div><nav class="ymkeys" aria-label="${shEsc(this._t('ym_plan'))}">${plan}</nav></section>` : ''}
+      ${this._setCard('mdi:clipboard-check-outline', this._t('ym_before'), count, before)}</div>`;
+    return `${tiles}${actions}<section class="ymstack">${head}${notes}<div class="ymgrid">${editor}${side}</div></section>`;
   },
 
   // A module's settings in the column beside its tab (4.36.0), as the mockup: what is set now, read only, each under
@@ -183,7 +228,20 @@ export var SH_YAML_METHODS = {
       <div class="actions">${this._button('ms_edit', 'mdi:cog-outline', this._t('ms_edit'), { primary: true, data: { module } })}${this._button('go_yaml', 'mdi:code-braces', 'YAML', { quiet: true })}</div></ha-card>`;
   },
 
-  _ymClick(action) {
+  // The editor on a key of the plan: its line at the top, the caret at its start
+  _ymJump(line, key) {
+    var area = this.shadowRoot?.querySelector('.ymtext');
+    if (!area || !Number.isInteger(line)) return;
+    var at = area.value.split('\n').slice(0, line).reduce((n, l) => n + l.length + 1, 0);
+    var height = parseFloat(getComputedStyle(area).lineHeight) || 20;
+    area.focus({ preventScroll: true });
+    area.setSelectionRange(at, at);
+    area.scrollTop = line * height;
+    this._ymAt = key;
+    this.shadowRoot.querySelectorAll('.ymkey').forEach((b) => b.classList.toggle('on', b.dataset.key === key));
+  },
+
+  _ymClick(action, button) {
     if (action === 'ym_check') return this._ymSend(false);
     if (action === 'ym_ask') {
       this._ym.ask = true;
@@ -200,6 +258,7 @@ export var SH_YAML_METHODS = {
       return this._render();
     }
     if (action === 'ym_reload') return this._ymLoad(true);
+    if (action === 'ym_jump') return this._ymJump(Number(button?.dataset.line), button?.dataset.key);
     if (action === 'ym_copy') {
       return shCopyText(this._draft.yaml_text ?? this._ym?.saved ?? '', this.shadowRoot)
         .then(() => { this._messages.ym = { tone: 'good', text: this._t('ym_copied') }; })

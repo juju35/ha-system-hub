@@ -173,7 +173,7 @@ The Sentinel, Logs, Containers, Database, Startup and Backups tabs show their mo
 
 ### YAML tab
 
-The tab just before **Settings**: every option of System Hub as one YAML document, to edit at once. Laid out as House Rules' YAML tab: one line (where the document comes from, **Copy**, **Export**, **Import**), the editor, what the check found, then the bar of the changes not applied (**Discard**, **Check**, **Apply**). The settings and the document are the same, saved in one place.
+The tab just before **Settings**: every option of System Hub as one YAML document, to edit at once. Laid out as House Rules' YAML tab: on top, the band that says whether it is valid and how many lines changed, with **Discard**, **Check** and **Apply**; one line (where the document comes from, **Copy**, **Export**, **Import**); the editor, and beside it its **Plan** (each top-level key, how many items a list holds, a click goes to it) and **Before applying** (what the last check found, path by path). The settings and the document are the same, saved in one place.
 
 Secret values (passwords, tokens, keys) read `<hidden>` and keep the value saved when left as they are. **Check** reads it without saving: a key System Hub doesn't know, a value of another kind than the one saved, a module or a tab that doesn't exist, each with its path — or, when it is valid, what it changes, path by path. **Apply** saves it and System Hub reloads (nothing else restarts). **Export** downloads it as `system_hub.yaml`; **Import** puts a file in the editor and checks it, nothing is applied before you do. Administrators only.
 

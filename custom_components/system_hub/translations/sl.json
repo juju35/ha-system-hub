@@ -4831,7 +4831,7 @@
         "ym_whole_storage": "Vse možnosti System Hub kot en dokument YAML. Uporabi ga najprej preveri in znova naloži System Hub.",
         "ym_copy": "Kopiraj",
         "ym_copied": "YAML kopiran.",
-        "ym_checked_changes": "Preverjeno: spremeni se nastavitev: {n}."
+        "ym_plan": "Načrt"
       }
     },
     "battery_type": {

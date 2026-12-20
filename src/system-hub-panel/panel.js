@@ -3007,7 +3007,7 @@ export class SystemHubPanel extends HTMLElement {
       )
       .join('');
     const selected = this._state.backups?.selected;
-    const sourceInfo = selected ? `<ha-card class="note">${selected.source === 'both' ? 'Home Assistant · ' + shEsc(selected.ha ? this._rel(selected.ha) : this._t('never')) + '<br>' : ''}Proxmox VE · ${shEsc(selected.vm)} · ${shEsc(selected.pve ? this._rel(selected.pve) : this._t('never'))}</ha-card>` : '';
+    const sourceInfo = selected ? `<ha-card class="note">${selected.source === 'both' ? `Home Assistant · ${shEsc(selected.ha ? this._rel(selected.ha) : this._t('never'))}<br>` : ''}Proxmox VE · ${shEsc(selected.vm)} · ${shEsc(selected.pve ? this._rel(selected.pve) : this._t('never'))}</ha-card>` : '';
     // As the mockup: the backups, the locations and the last 30 days in the column beside them
     var side = `${agents ? `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:server-network"></ha-icon><span class="lname">${shEsc(this._t('bk_locations'))}</span></div>${agents}</ha-card>` : ''}${this._brCard(bk)}
       <ha-card class="block"><h2>${shEsc(this._t('bk_days'))}</h2><div class="bkdays" role="img" aria-label="${shEsc(this._t('bk_days'))}">${days}</div></ha-card>`;
@@ -4043,7 +4043,7 @@ export class SystemHubPanel extends HTMLElement {
     if (action.startsWith('lc_') && this._lcClick(button, action) !== false) return;
     if (action.startsWith('ts_') && this._tsClick(button, action) !== false) return;
     if (action.startsWith('dbg_') && this._dbgClick(button, action) !== false) return;
-    if (action.startsWith('ym_') && this._ymClick(action) !== false) return;
+    if (action.startsWith('ym_') && this._ymClick(action, button) !== false) return;
     if (action.startsWith('sc_')) {
       var handled = this._scClick(button, action);
       if (handled !== false) return handled;

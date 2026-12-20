@@ -4831,7 +4831,7 @@
         "ym_whole_storage": "Alle System Hubs indstillinger som ét YAML-dokument. Anvend tjekker det først og genindlæser System Hub.",
         "ym_copy": "Kopiér",
         "ym_copied": "YAML kopieret.",
-        "ym_checked_changes": "Tjekket: {n} indstillinger ændres."
+        "ym_plan": "Oversigt"
       }
     },
     "battery_type": {

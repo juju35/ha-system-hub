@@ -68,7 +68,7 @@ The last tab, after YAML. Six sub-tabs, each made of cards like House Rules' set
 
 ## YAML: every setting in one document
 
-The **YAML** tab, just before Settings, laid out like House Rules' (one line with **Copy**, **Export** and **Import**, the editor, the bar of the changes), holds every option of System Hub as one YAML document. **Check** shows what is wrong, with the path of the line, or what it changes; **Apply** saves it and System Hub reloads. Secrets read `<hidden>` and stay as saved. **Export** downloads `system_hub.yaml`, **Import** loads a file and checks it.
+The **YAML** tab, just before Settings, with its band (valid or not, lines changed, **Check**, **Apply**), one line with **Copy**, **Export** and **Import**, and beside the editor its **Plan** (a click on a key goes to it) and **Before applying**, holds every option of System Hub as one YAML document. **Check** shows what is wrong, with the path of the line, or what it changes; **Apply** saves it and System Hub reloads. Secrets read `<hidden>` and stay as saved. **Export** downloads `system_hub.yaml`, **Import** loads a file and checks it.
 
 System Hub also keeps that document as **`system_hub.yaml`** in the configuration folder, next to `configuration.yaml`. The YAML tab then shows that file, comments and `!secret` included. Edit it with any editor: it is applied within seconds. What you save in the panel is written back to it, comments kept, the previous version saved as `system_hub.yaml.bak`. Secret values are never written to it.
 

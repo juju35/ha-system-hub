@@ -781,30 +781,32 @@ test('the YAML tab: the document read, checked before it is applied, what is wro
   await tick();
   let html = p._content();
   assert.match(html, /<textarea class="ymtext" data-draft="yaml_text"[^>]*>logs:\n {2}threshold: 10\n<\/textarea>/);
-  // As House Rules: the source pill, the editor, no bar while nothing is edited
+  // The band: as saved, Apply off; the source pill, the editor
+  assert.match(html, /As saved/);
   assert.match(html, /class="pill srcpill grey">Saved by Home Assistant</);
-  assert.doesNotMatch(html, /class="savebar"/);
+  assert.match(html, /data-action="ym_ask"[^>]*disabled/);
   // Its own tab, before Settings; no YAML pill in the headers any more (as House Rules), Export and Import beside Copy
   assert.deepEqual([...p._tabs()].slice(-2), ['yaml', 'settings']);
   p._tab = 'logs';
   assert.doesNotMatch(p._banner(), /data-action="go_yaml"/);
   p._tab = 'yaml';
-  assert.match(html, /class="ymhead"[\s\S]*?data-action="ym_copy"[\s\S]*?data-action="ym_export"[\s\S]*?data-action="ym_import"[\s\S]*?<\/div><textarea/);
+  assert.match(html, /class="ymhead"[\s\S]*?data-action="ym_copy"[\s\S]*?data-action="ym_export"[\s\S]*?data-action="ym_import"[\s\S]*?<\/div><div class="ymgrid"><textarea/);
   assert.doesNotMatch(html, /ymfoot/);
   p._draft.yaml_text = 'logs:\n  threshold: 12\n';
-  // Edited: the bar of the changes, Apply off until a check finds changes
-  assert.match(p._content(), /class="savebar"[\s\S]*?1 lines edited[\s\S]*?data-action="ym_ask"[^>]*disabled/);
+  // Edited: Apply off until a check finds changes
+  assert.match(p._content(), /data-action="ym_ask"[^>]*disabled/);
   p._answers['system_hub/options_yaml_apply'] = { valid: true, errors: [], changes: [{ path: 'logs.threshold', old: 10, new: 12 }], applied: false };
   await p._ymClick('ym_check');
   assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/options_yaml_apply', yaml: 'logs:\n  threshold: 12\n', dry_run: true });
   html = p._content();
   assert.match(html, /<code>logs\.threshold<\/code>[\s\S]*?10 → <b>12<\/b>/);
   assert.doesNotMatch(html, /data-action="ym_ask"[^>]*disabled/);
-  assert.match(html, /Checked: 1 settings change\./);
+  assert.match(html, /Before applying[\s\S]*?<code>logs\.threshold<\/code>/);
+  assert.match(html, /<b>1<\/b><\/div><div class="s">lines changed, not applied/);
   assert.match(p._banner(), /class="shpill">1 lines edited</);
   // Edited again: the check no longer holds
   p._draft.yaml_text = 'logs: [1]\n';
-  assert.doesNotMatch(p._content(), /Checked: 1 settings change/);
+  assert.match(p._content(), /Check the document to see what it changes/);
   assert.match(p._content(), /data-action="ym_ask"[^>]*disabled/);
   p._answers['system_hub/options_yaml_apply'] = { valid: false, errors: [{ path: 'logs', code: 'bad_type', detail: 'map' }], changes: [], applied: false };
   await p._ymClick('ym_check');
@@ -1434,4 +1436,26 @@ test('statistics: a recorder older than 2025.11 gets no unit class (its schema r
   p._rsFix = { id: 'sensor.papp', step: 4, exported: true };
   await p._rsApply();
   assert.deepEqual(sent.find((m) => m.type === 'recorder/update_statistics_metadata'), { type: 'recorder/update_statistics_metadata', statistic_id: 'sensor.papp', unit_of_measurement: 'W' });
+});
+
+test('the YAML tab: the plan lists the top-level keys, how many items a list holds, and a click goes to the key', async () => {
+  const p = panel({ modules: ['logs'], tabs: [] }, 'yaml', []);
+  p._render = () => {};
+  const yaml = '# mine\nmodules:\n- logs\n- watchdog\nwatchdog:\n  grace_minutes: 15\n  notify:\n  - notify.phone\nignored: []\npurge:\n  directories: [a, b]\nrooms:\n  - name: A\n  - name: B\n    lights:\n    - light.x\n';
+  p._answers = { 'system_hub/options_yaml': { yaml, hidden: '<hidden>' } };
+  p._content();
+  await tick();
+  const html = p._content();
+  const keys = [...html.matchAll(/data-action="ym_jump" data-line="(\d+)" data-key="(\w+)"><code>\w+<\/code>(?:<span class="muted"> · (\d+)<\/span>)?/g)].map((m) => [m[2], Number(m[1]), m[3] ? Number(m[3]) : null]);
+  assert.deepEqual(keys, [['modules', 1, 2], ['watchdog', 4, null], ['ignored', 8, 0], ['purge', 9, null], ['rooms', 11, 2]]);
+  assert.match(html, /class="ymgrid"><textarea[\s\S]*?class="cfgcard ymplan"[\s\S]*?Plan[\s\S]*?Before applying[\s\S]*?Check the document to see what it changes/);
+  // A click: the caret at the key's line, the key marked
+  const area = { value: yaml, focus() {}, setSelectionRange(a) { this.at = a; }, scrollTop: 0 };
+  const buttons = [{ dataset: { key: 'watchdog' }, classList: { toggle(c, on) { this.on = on; } } }];
+  p.shadowRoot = { querySelector: () => area, querySelectorAll: () => buttons };
+  context.getComputedStyle = () => ({ lineHeight: '20px' });
+  p._ymClick('ym_jump', { dataset: { line: '4', key: 'watchdog' } });
+  assert.equal(area.at, yaml.split('\n').slice(0, 4).join('\n').length + 1);
+  assert.equal(area.scrollTop, 80);
+  assert.equal(buttons[0].classList.on, true);
 });

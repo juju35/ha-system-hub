@@ -4831,7 +4831,7 @@
         "ym_whole_storage": "Všechny volby System Hub jako jeden YAML dokument. Použít ho nejdřív zkontroluje a znovu načte System Hub.",
         "ym_copy": "Kopírovat",
         "ym_copied": "YAML zkopírován.",
-        "ym_checked_changes": "Zkontrolováno: mění se nastavení: {n}."
+        "ym_plan": "Plán"
       }
     },
     "battery_type": {

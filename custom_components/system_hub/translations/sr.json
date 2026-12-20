@@ -4831,7 +4831,7 @@
         "ym_whole_storage": "Све опције System Hub-а као један YAML документ. Примени га прво проверава и поново учитава System Hub.",
         "ym_copy": "Копирај",
         "ym_copied": "YAML копиран.",
-        "ym_checked_changes": "Проверено: мења се {n} подешавања."
+        "ym_plan": "План"
       }
     },
     "battery_type": {

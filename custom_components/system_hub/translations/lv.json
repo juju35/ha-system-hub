@@ -4831,7 +4831,7 @@
         "ym_whole_storage": "Visas System Hub opcijas vienā YAML dokumentā. Lietot to vispirms pārbauda un pārlādē System Hub.",
         "ym_copy": "Kopēt",
         "ym_copied": "YAML nokopēts.",
-        "ym_checked_changes": "Pārbaudīts: mainās iestatījumi: {n}."
+        "ym_plan": "Plāns"
       }
     },
     "battery_type": {

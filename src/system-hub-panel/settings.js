@@ -597,11 +597,20 @@ SystemHubPanel.STYLE += `
     .pill.srcpill.grey { --tone:var(--secondary-text-color); color:var(--secondary-text-color); background:var(--sh-sec); }
     .srcnote { padding:10px 14px; border-radius:12px; font-size:13px; background:color-mix(in srgb, var(--primary-color) 14%, transparent); display:flex; flex-direction:column; gap:4px; }
     .srcnote.bad { background:color-mix(in srgb, var(--error-color, #db4437) 14%, transparent); color:var(--error-color, #db4437); }
-    /* YAML as House Rules: one line, the editor, what the check found, the bar of the changes, Export and Import */
+    /* YAML as House Rules: one line (Copy, Export, Import), the editor with its plan and Before applying beside it, the bar of the changes */
     .ymstack { display:flex; flex-direction:column; gap:16px; }
     .ymhead { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
     .ymhead .srcsub { flex:1 1 300px; font-size:13px; line-height:18px; }
     .ymstack .ymtext { min-height:calc(100vh - 260px); background:var(--card-background-color, #fff); }
-    .ymchange code { font:12.5px var(--code-font-family, ui-monospace, monospace); }
+    .ymgrid { display:grid; grid-template-columns:minmax(0, 1fr) 300px; gap:16px; align-items:start; }
+    .ymside { position:sticky; top:12px; display:flex; flex-direction:column; gap:16px; min-width:0; }
+    .ymkeys { display:flex; flex-direction:column; gap:2px; }
+    .ymkey { display:flex; align-items:baseline; gap:2px; padding:6px 8px; border:0; border-radius:8px; background:none; color:var(--primary-text-color); font:inherit; text-align:left; cursor:pointer; }
+    .ymkey code { font:13px var(--code-font-family, ui-monospace, monospace); }
+    .ymkey .muted { font-size:12px; }
+    section.cfgcard .cfglist > .item .who .s { white-space:normal; }
+    .ymkey:hover, .ymkey.on { background:var(--sh-sec); }
+    .ymkey:focus-visible { outline:2px solid var(--primary-color); outline-offset:-2px; }
+    @media (max-width:760px) { .ymgrid { grid-template-columns:minmax(0, 1fr); } .ymside { position:static; } section.cfgcard.ymplan { display:none; } }
     .ymstack > .savebar { margin-top:0; }
 `;
