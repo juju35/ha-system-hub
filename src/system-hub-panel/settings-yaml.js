@@ -238,7 +238,7 @@ export var SH_YAML_METHODS = {
     area.setSelectionRange(at, at);
     area.scrollTop = line * height;
     this._ymAt = key;
-    this.shadowRoot.querySelectorAll('.ymkey').forEach((b) => b.classList.toggle('on', b.dataset.key === key));
+    for (var b of this.shadowRoot.querySelectorAll('.ymkey')) b.classList.toggle('on', b.dataset.key === key);
   },
 
   _ymClick(action, button) {
