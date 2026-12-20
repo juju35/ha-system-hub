@@ -22,7 +22,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
 > [!TIP]
 > **New to System Hub?** The [user guide](https://juju35.github.io/ha-system-hub/) walks you through the install, the choice of modules, the panel and the everyday tasks. This README is the full reference.
 
-> System Hub replaces [ha-system-monitor-card](https://github.com/juju35/ha-system-monitor-card), [ha-marketplace-refresh](https://github.com/juju35/ha-marketplace-refresh), [ha-integration-watchdog](https://github.com/juju35/ha-integration-watchdog), [ha-battery-monitor](https://github.com/juju35/ha-battery-monitor), [ha-git-sync](https://github.com/juju35/ha-git-sync), [ha-orphan-entities](https://github.com/juju35/ha-orphan-entities) and [ha-automation-monitor-card](https://github.com/juju35/ha-automation-monitor-card): see [Migrating](#migrating).
+> System Hub replaces ha-system-monitor-card, ha-marketplace-refresh, ha-integration-watchdog, ha-battery-monitor, ha-git-sync, ha-orphan-entities and ha-automation-monitor-card: see [Migrating](#migrating).
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-status.png" alt="System Hub sidebar panel, Status tab" width="800"></p>
 
