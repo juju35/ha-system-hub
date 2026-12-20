@@ -124,3 +124,16 @@ async def test_websocket_with_the_file(hass: HomeAssistant, hass_ws_client, conf
     reply = (await client.receive_json())["result"]
     assert reply["valid"] is False
     assert path.read_text(encoding="utf-8") == changed
+
+
+async def test_options_read_from_the_file_dump_as_plain_yaml() -> None:
+    """Home Assistant's loader gives str and dict subclasses (with their lines): the YAML tab must still show them."""
+    from homeassistant.util.yaml.objects import NodeDictClass, NodeStrClass
+
+    from custom_components.system_hub import options_yaml
+
+    inner = NodeDictClass({NodeStrClass("stale_days"): 60})
+    options = {NodeStrClass("automations"): inner, "modules": [NodeStrClass("automations")]}
+    text = options_yaml.dump(options)
+    assert "automations:\n  stale_days: 60" in text
+    assert all(type(k) is str for k in options_yaml.plain(options))

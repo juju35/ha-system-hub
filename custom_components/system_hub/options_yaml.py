@@ -44,6 +44,24 @@ def _entry(hass: HomeAssistant) -> Any | None:
     return next(iter(hass.config_entries.async_entries(DOMAIN)), None)
 
 
+def plain(value: Any) -> Any:
+    """The same data in plain types: Home Assistant's YAML loader gives str, dict and list subclasses (with their line
+    numbers), that a YAML dumper refuses ("cannot represent an object") and that must not reach the options."""
+    if isinstance(value, dict):
+        return {plain(k): plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [plain(v) for v in value]
+    if isinstance(value, bool) or value is None:
+        return value
+    if isinstance(value, str):
+        return str(value)
+    if isinstance(value, int):
+        return int(value)
+    if isinstance(value, float):
+        return float(value)
+    return value
+
+
 def mask(value: Any, key: str | None = None) -> Any:
     """The options with every secret value replaced by HIDDEN."""
     if key in SECRET_KEYS and value not in (None, ""):
@@ -78,7 +96,7 @@ def strip_secrets(value: Any, key: str | None = None) -> Any:
 
 
 def dump(options: dict[str, Any]) -> str:
-    return yaml.safe_dump(mask(dict(options)), allow_unicode=True, sort_keys=False, default_flow_style=False)
+    return yaml.safe_dump(mask(plain(dict(options))), allow_unicode=True, sort_keys=False, default_flow_style=False)
 
 
 def _kind(value: Any) -> str:
@@ -139,6 +157,7 @@ def check(text: str, options: dict[str, Any], tabs: tuple[str, ...]) -> tuple[di
 
 def validate(doc: Any, options: dict[str, Any], tabs: tuple[str, ...]) -> tuple[dict[str, Any] | None, Errors]:
     """The options a document read gives (secrets put back), or None and what is wrong in it."""
+    doc = plain(doc)
     if isinstance(doc, dict) and list(doc) == [DOMAIN] and isinstance(doc[DOMAIN], dict):
         doc = doc[DOMAIN]  # As in configuration.yaml: under system_hub:
     if not isinstance(doc, dict):

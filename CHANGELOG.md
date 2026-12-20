@@ -21,6 +21,7 @@
 - **House → documents**: a manual, a picture or a page is only downloaded from an Internet address, checked again when connecting (a name answering a local address the second time is refused), and shared addresses (Tailscale, CGNAT) are refused too.
 - **Batteries → export**: a name that a spreadsheet would read as a formula (starting with `=`, `+`, `-` or `@`) is written as text.
 - **Versioning**: a remote that is not a remote name is refused before git is called.
+- **YAML tab**: the settings read from `system_hub.yaml` no longer make it fail with *Unknown error* (Home Assistant's YAML loader gives types a YAML dumper refuses: they are made plain types); an error is shown once with **Refresh**, no longer asked again without end.
 
 ## 4.37.0 - 2026-12-19
 

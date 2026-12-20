@@ -10,7 +10,8 @@ var SH_YAML_ERRORS = ['syntax', 'not_a_map', 'unknown_key', 'bad_type', 'bad_key
 export var SH_YAML_METHODS = {
   // The document saved, read once (Revert reads it again); the text being edited in _draft.yaml_text
   async _ymLoad(force) {
-    if (!this._hass?.callWS || (!force && this._ym?.saved != null) || this._ym?.busy) return;
+    // An error stays shown until Revert (force): read again at every render, it would ask without end
+    if (!this._hass?.callWS || (!force && (this._ym?.saved != null || this._ym?.error)) || this._ym?.busy) return;
     this._ym = { ...(this._ym || {}), busy: true };
     try {
       var answer = await this._hass.callWS({ type: 'system_hub/options_yaml' });
@@ -118,7 +119,7 @@ export var SH_YAML_METHODS = {
     this._ymLoad();
     var ym = this._ym;
     if (!ym || (ym.saved == null && !ym.error)) return `<ha-card class="note">${this._spinner(this._t('loading'))}</ha-card>`;
-    if (ym.saved == null) return `<ha-card class="note error" role="alert">${shEsc(this._t('failed', { error: ym.error }))}</ha-card>`;
+    if (ym.saved == null) return `<ha-card class="note error" role="alert">${shEsc(this._t('failed', { error: ym.error }))}<div class="actions">${this._button('ym_reload', 'mdi:refresh', this._t('refresh'), { quiet: true, busy: ym.busy })}</div></ha-card>`;
     var text = this._draft.yaml_text ?? ym.saved;
     var edited = text !== ym.saved;
     // The last check holds for the text it read; edited since, it is to do again
@@ -196,6 +197,7 @@ export var SH_YAML_METHODS = {
       this._ym.check = null;
       return this._render();
     }
+    if (action === 'ym_reload') return this._ymLoad(true);
     if (action === 'ym_export') return this._ymDownload();
     if (action === 'ym_import') return this._ymImport();
     return false;

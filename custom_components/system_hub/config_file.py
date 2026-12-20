@@ -31,6 +31,7 @@ from homeassistant.util.file import write_utf8_file_atomic
 from homeassistant.util.yaml import Secrets, load_yaml
 
 from .const import DOMAIN
+from .options_yaml import plain as plain_types
 from .options_yaml import strip_secrets, validate
 
 _LOGGER = logging.getLogger(__name__)
@@ -165,7 +166,7 @@ class ConfigFile:
         """Write what changed in the options (no secrets); not while the file is invalid or edited since read."""
         if create and not self.active:
             self.active, self.synced, self.mtime = True, None, None
-        new = strip_secrets(dict(options))
+        new = strip_secrets(plain_types(dict(options)))
         if not self.active or self.invalid or new == self.synced:
             return False
         if not create and await self.hass.async_add_executor_job(self._stat) != self.mtime:

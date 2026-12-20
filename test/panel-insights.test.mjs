@@ -1191,3 +1191,21 @@ test('energy: a jump is over 1 kWh in any unit, the night hours are those of Hom
   assert.equal(shEqStanding(night, 'kWh', now, 'Europe/Paris'), 200);
   assert.equal(shEqStanding(night, 'kWh', now, 'America/New_York'), null);
 });
+
+test('the YAML tab: an error is shown once, not asked again at every render, and Refresh asks again', async () => {
+  const p = panel({ modules: [], tabs: ['yaml'] }, 'yaml', []);
+  p._render = () => {};
+  let asked = 0;
+  p._hass.callWS = async () => {
+    asked += 1;
+    throw { code: 'unknown_error', message: 'Unknown error' };
+  };
+  await p._ymLoad();
+  p._ymView();
+  p._ymView();
+  await Promise.resolve();
+  assert.equal(asked, 1);
+  assert.match(p._ymView(), /Unknown error[\s\S]*?data-action="ym_reload"/);
+  await p._ymClick('ym_reload');
+  assert.equal(asked, 2);
+});
