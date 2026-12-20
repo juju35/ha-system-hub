@@ -15,8 +15,7 @@
     "src/*-card/**",
     "**/translations/**",
     "scripts/screenshot-forms.json",
-    "docs/**",
-    "design/**"
+    "docs/**"
   ],
   "reporters": [
     "console",
