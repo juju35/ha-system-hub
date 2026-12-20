@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.1.1 - 2026-12-20
+
+### Fixes
+- **Quiet hours**: a burst of refused logins from many addresses no longer fills the queue and pushes the other alerts out: the refusals wait as one line, the latest, with how many came (×n), as their persistent notification does. Each held alert says how many times it came, and when 50 wait, the oldest that isn't an error goes first.
+- **Quiet hours**: the message at the end says *alerts held during the quiet hours*, not *overnight*, since the window can be anywhere in the day.
+- **Containers**: an outage still waiting for its delay is told even if System Hub is reloaded meanwhile (an option saved).
+- The `system_hub_alert` event says `quiet: true` only when the alert really waits for the phone: a kind with a mobile channel, turned on, and notify actions to send it with.
+
 ## 5.1.0 - 2026-12-20
 
 ### Features

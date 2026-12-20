@@ -70,12 +70,23 @@ def wants(hass: HomeAssistant, kind: str, channel: str) -> bool:
 
 
 @callback
-def async_fire(hass: HomeAssistant, kind: str, title: str, message: str, **details: Any) -> None:
-    """The event of an alert, sent on its channels or not."""
+def async_fire(
+    hass: HomeAssistant,
+    kind: str,
+    title: str,
+    message: str,
+    notify_services: list[str] | None = None,
+    **details: Any,
+) -> None:
+    """The event of an alert, sent on its channels or not.
+
+    `quiet` says the phone gets it at the end of the quiet hours: only for a kind with a mobile channel, turned on, and
+    notify actions to send it with (none given: nothing goes to the phone, so nothing waits)."""
     from . import quiet_hours  # noqa: PLC0415 - quiet_hours reads the channels here
 
-    module, severity, _channels = ALERTS[kind]
+    module, severity, channels = ALERTS[kind]
     mobile = wants(hass, kind, MOBILE)
+    held = MOBILE in channels and mobile and bool(notify_services) and quiet_hours.holds(hass, kind)
     hass.bus.async_fire(
         EVENT_ALERT,
         {
@@ -87,7 +98,7 @@ def async_fire(hass: HomeAssistant, kind: str, title: str, message: str, **detai
             PERSISTENT: wants(hass, kind, PERSISTENT) if PERSISTENT in ALERTS[kind][2] else False,
             MOBILE: mobile,
             # Sent to the phone at the end of the quiet hours rather than now
-            "quiet": mobile and quiet_hours.holds(hass, kind),
+            "quiet": held,
             **details,
         },
     )

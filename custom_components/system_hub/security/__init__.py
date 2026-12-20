@@ -218,12 +218,23 @@ class SecurityWatcher:
             message = strings.get(prefix, "Refused login from {ip}.").format(ip=ip, url=url or "/")
         except (KeyError, IndexError, ValueError):
             message = f"Refused login from {ip}."
-        alerts.async_fire(self.hass, "security_refused", title, message, subject=ip, ip=ip, url=url or "/")
+        alerts.async_fire(
+            self.hass,
+            "security_refused",
+            title,
+            message,
+            notify_services=self.options[CONF_NOTIFY_SERVICES],
+            subject=ip,
+            ip=ip,
+            url=url or "/",
+        )
         # One persistent notification, replaced by the latest refusal: a scan from many addresses does not pile them up
         if alerts.wants(self.hass, "security_refused", alerts.PERSISTENT):
             persistent_notification.async_create(self.hass, message, title=title, notification_id=NOTIFICATION_ID)
+        # Held during the quiet hours as one line too (the latest refusal, with how many came): a scan from many
+        # addresses must not fill the queue and push the other alerts out
         await quiet_hours.async_mobile(
-            self.hass, "security_refused", self.options[CONF_NOTIFY_SERVICES], title, message, subject=ip
+            self.hass, "security_refused", self.options[CONF_NOTIFY_SERVICES], title, message
         )
 
     def refused(self) -> list[dict[str, Any]]:

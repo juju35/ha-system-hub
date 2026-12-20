@@ -1181,7 +1181,15 @@ class IntegrationWatchdog:
         # A recovery, a failed attempt or giving up: each kind goes on its own channels (Settings → Notifications)
         kind = alerts.WATCHDOG_ALERTS[key]
         alerts.async_fire(
-            self.hass, kind, title, message, event=key, subject=item.title, domain=item.domain, attempt=attempt
+            self.hass,
+            kind,
+            title,
+            message,
+            notify_services=self.notify_services,
+            event=key,
+            subject=item.title,
+            domain=item.domain,
+            attempt=attempt,
         )
         if alerts.wants(self.hass, kind, alerts.PERSISTENT):
             persistent_notification.async_create(

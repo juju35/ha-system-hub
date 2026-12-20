@@ -2414,7 +2414,7 @@
     "report_trend_faults": "okvare {was} → {now}",
     "report_trend_recovery": "obnova {was} → {now} %",
     "report_trend_repairs": "odprta popravila {was} → {now}",
-    "quiet_digest_title": "System Hub: ponoči zadržana opozorila ({count})"
+    "quiet_digest_title": "System Hub: opozorila, zadržana med tihimi urami ({count})"
   },
   "exceptions": {
     "not_loaded": {

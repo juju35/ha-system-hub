@@ -2414,7 +2414,7 @@
     "report_trend_faults": "defecte {was} → {now}",
     "report_trend_recovery": "recuperare {was} → {now} %",
     "report_trend_repairs": "reparații deschise {was} → {now}",
-    "quiet_digest_title": "System Hub: alerte reținute peste noapte ({count})"
+    "quiet_digest_title": "System Hub: alerte reținute în orele de liniște ({count})"
   },
   "exceptions": {
     "not_loaded": {

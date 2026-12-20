@@ -213,6 +213,23 @@ async def test_down_told_after_the_delay_and_a_quick_restart_not_at_all(
     assert notify[-1].data["title"] == "Container back"
 
 
+async def test_down_waiting_for_its_delay_told_after_a_reload(
+    hass: HomeAssistant, supervisor: FakeSupervisor, freezer: FrozenDateTimeFactory
+) -> None:
+    """An option saved (a reload) while an outage waits for its delay: the outage is still told."""
+    notify = async_mock_service(hass, "notify", "mobile_app_phone")
+    entry = await _setup(hass, notify_services=["notify.mobile_app_phone"], down_delay=2)
+    supervisor.addons[0]["state"] = "stopped"
+    await _tick(hass, freezer, timedelta(seconds=61))
+    assert not notify
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    await _tick(hass, freezer, timedelta(seconds=61))
+    await _tick(hass, freezer, timedelta(seconds=61))
+    assert len(notify) == 1
+    assert notify[0].data["title"] == "Container stopped"
+
+
 async def test_no_notification_when_turned_off(
     hass: HomeAssistant, supervisor: FakeSupervisor, freezer: FrozenDateTimeFactory
 ) -> None:

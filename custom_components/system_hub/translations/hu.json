@@ -2414,7 +2414,7 @@
     "report_trend_faults": "hibák {was} → {now}",
     "report_trend_recovery": "helyreállítás {was} → {now} %",
     "report_trend_repairs": "nyitott javítások {was} → {now}",
-    "quiet_digest_title": "System Hub: éjszaka visszatartott riasztások ({count})"
+    "quiet_digest_title": "System Hub: a csendes órákban visszatartott riasztások ({count})"
   },
   "exceptions": {
     "not_loaded": {

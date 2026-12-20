@@ -106,7 +106,7 @@ Everything stays monitored; you only choose where each alert goes. Open **Settin
 During the window, alerts for your phone wait. At its end they arrive as **one message**, the newest alert of each subject only. Persistent notifications are not held: they make no sound.
 
 > [!EXAMPLE]
-> Mosquitto restarts at 03:10 and the Sentinel reloads Hue at 04:00. Nothing buzzes. At 07:00 one message: *System Hub: alerts held overnight (2)*, with *Container back* and *Integration reloaded*.
+> Mosquitto restarts at 03:10 and the Sentinel reloads Hue at 04:00. Nothing buzzes. At 07:00 one message: *System Hub: alerts held during the quiet hours (2)*, with *Container back* and *Integration reloaded*.
 
 > [!TIP]
 > An add-on that restarts in a few seconds notifies nothing: a container must stay down for **2 minutes** before it is told (**Settings → Containers ⚙ → Delay before telling**, 0 to be told at once).

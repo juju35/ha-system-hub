@@ -102,6 +102,9 @@ def supervisor_available(hass: HomeAssistant) -> bool:
     return "hassio" in hass.config.components
 
 
+PENDING_KEY = f"{DOMAIN}_containers_pending"
+
+
 class ContainerMonitor:
     """Reads the containers at an interval and keeps them for the entities and the panel."""
 
@@ -110,8 +113,9 @@ class ContainerMonitor:
     ) -> None:
         self.hass = hass
         self.down_delay = down_delay
-        # Gone down, not told yet (down_delay): slug -> when; back before the delay, it is told neither way
-        self._pending: dict[str, datetime] = {}
+        # Gone down, not told yet (down_delay): slug -> when; back before the delay, it is told neither way. Kept in
+        # hass.data for the run: a reload of the entry (an option saved) during the delay must not lose the outage.
+        self._pending: dict[str, datetime] = hass.data.setdefault(DOMAIN, {}).setdefault(PENDING_KEY, {})
         self.notify = notify
         self.notify_services = list(notify_services)
         self.containers: dict[str, Container] = {}
@@ -167,9 +171,10 @@ class ContainerMonitor:
             self.last_update = dt_util.utcnow()
             self._record_history()
             self._notify_listeners()
-            # No notification at the first refresh, nor while Home Assistant starts: the add-ons are starting too.
-            if not first and self.notify and self.hass.state is CoreState.running:
-                await self._async_changes(changes)
+            # No change told at the first refresh, nor while Home Assistant starts: the add-ons are starting too.
+            # After a reload, what was already waiting for its delay is still told.
+            if self.notify and self.hass.state is CoreState.running:
+                await self._async_changes([] if first else changes)
 
     async def _async_changes(self, changes: list[tuple[Container, bool]]) -> None:
         """Tell what went down (once down for down_delay) and what came back (if its going down was told)."""
@@ -291,7 +296,15 @@ class ContainerMonitor:
         title, message = text(f"{key}_title"), text(key)
         notification = notification_id(container.slug)
         kind = f"containers_{key}"
-        alerts.async_fire(self.hass, kind, title, message, subject=container.name, slug=container.slug)
+        alerts.async_fire(
+            self.hass,
+            kind,
+            title,
+            message,
+            notify_services=self.notify_services,
+            subject=container.name,
+            slug=container.slug,
+        )
         if went_down and alerts.wants(self.hass, kind, alerts.PERSISTENT):
             persistent_notification.async_create(self.hass, message, title=title, notification_id=notification)
         elif not went_down:
