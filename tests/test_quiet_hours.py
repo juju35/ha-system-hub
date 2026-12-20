@@ -165,9 +165,9 @@ async def test_settings_commands(hass: HomeAssistant, hass_ws_client, freezer: F
     """Settings → Notifications → Quiet hours: saved at once without a reload; turned off, what waited goes now."""
     assert await async_setup_component(hass, "frontend", {})
     calls = async_mock_service(hass, "notify", "mobile_app_phone")
-    client = await hass_ws_client(hass)
     _at(freezer, "2026-12-20 23:00:00")
     entry = await _setup(hass)
+    client = await hass_ws_client(hass)  # after the setup: the client starts the server, whose router then can't take the panel's paths
     runtime = entry.runtime_data
     await client.send_json_auto_id({"type": "system_hub/notifications"})
     assert (await client.receive_json())["result"]["quiet"] == {
