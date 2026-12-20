@@ -173,7 +173,7 @@ export var SH_YAML_METHODS = {
     var before = check
       ? check.valid
         ? check.changes.length
-          ? check.changes.map((c) => this._scRow('mdi:pencil-outline', `<code>${shEsc(c.path)}</code>`, `${shEsc(this._ymValue(c.old))} → <b>${shEsc(this._ymValue(c.new))}</b>`, 'warn')).join('') + `<div class="cfgsub">${shEsc(this._t('ym_reload'))}</div>`
+          ? `${check.changes.map((c) => this._scRow('mdi:pencil-outline', `<code>${shEsc(c.path)}</code>`, `${shEsc(this._ymValue(c.old))} → <b>${shEsc(this._ymValue(c.new))}</b>`, 'warn')).join('')}<div class="cfgsub">${shEsc(this._t('ym_reload'))}</div>`
           : this._scRow('mdi:check-circle-outline', '', shEsc(this._t('ym_no_change')), 'good')
         : check.errors.map((e) => this._ymError(e)).join('')
       : this._scRow('mdi:information-outline', '', shEsc(this._t('ym_check_first')));
