@@ -268,6 +268,55 @@
    "w": 1100,
    "h": 894,
    "title": "Revue de l'inventaire · A ou B"
+  },
+  "PropEntrees.dc.html": {
+   "x": 1180,
+   "y": 17140,
+   "w": 1100,
+   "h": 784,
+   "title": "Entrées et groupes · A ou B"
+  },
+  "PropDashboards.dc.html": {
+   "x": 2360,
+   "y": 17140,
+   "w": 1100,
+   "h": 849,
+   "title": "Dashboards et ressources · A ou B"
+  },
+  "PropSauvegardes.dc.html": {
+   "x": 3540,
+   "y": 17140,
+   "w": 1100,
+   "h": 740,
+   "title": "Sauvegardes et mises à jour · A ou B"
+  },
+  "PropExtensions.dc.html": {
+   "x": 4720,
+   "y": 17140,
+   "w": 1100,
+   "h": 600,
+   "title": "Santé des extensions · A ou B"
+  },
+  "PropMaintenance.dc.html": {
+   "x": 0,
+   "y": 18120,
+   "w": 1100,
+   "h": 637,
+   "title": "Fenêtres de maintenance · A ou B"
+  },
+  "PropEvenements.dc.html": {
+   "x": 1180,
+   "y": 18120,
+   "w": 1100,
+   "h": 723,
+   "title": "Événements de santé · A ou B"
+  },
+  "PropRapport.dc.html": {
+   "x": 2360,
+   "y": 18120,
+   "w": 1100,
+   "h": 600,
+   "title": "Rapport hebdomadaire · A ou B"
   }
  },
  "order": [
@@ -307,7 +356,14 @@
   "PropDiag.dc.html",
   "PropAcces.dc.html",
   "PropAssist.dc.html",
-  "PropInventaire.dc.html"
+  "PropInventaire.dc.html",
+  "PropEntrees.dc.html",
+  "PropDashboards.dc.html",
+  "PropSauvegardes.dc.html",
+  "PropExtensions.dc.html",
+  "PropMaintenance.dc.html",
+  "PropEvenements.dc.html",
+  "PropRapport.dc.html"
  ],
  "notes": {
   "row0": {
