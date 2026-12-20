@@ -41,4 +41,6 @@ subtitle: The words of this guide and of the panel, in plain language.
 | **Dry run** | What an automation or a script would do right now, read without running anything: its conditions tested, each step with the entities it reaches. | *4 would change* on a `light.turn_off` |
 | **Breaking change** | A change of a Home Assistant release that may need you to adapt your configuration. | An option removed from the MQTT YAML |
 | **Maintenance mode** | A pause of System Hub's notifications, the Sentinel and the purge, during works. | Two hours while you move the Zigbee stick |
+| **Health event** | A `system_hub_health` event your automations can listen to, sent within limits so an outage doesn't become a storm. | One `flapping` instead of ten drops in a night |
+| **Last good copy** | The newest complete backup, database included, with no location failed. | Saturday's backup, kept by a manual one |
 | **OTA** | A firmware update sent over the air to a Zigbee, Z-Wave or Matter device. | A plug updated from 0x1001 to 0x1007 |

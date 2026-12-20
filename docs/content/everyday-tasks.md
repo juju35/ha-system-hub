@@ -24,9 +24,20 @@ The Marketplace is checked on the server every 24 h; **Check for updates** check
 > [!TIP]
 > Before updating Home Assistant, look at its card: **Breaking changes for you** lists the changes of the new version that concern the integrations you use. Fix them first, or right after the update.
 
+**Before updating**, above the updates, gathers what to know first: those breaking changes, and the Marketplace updates that need a newer Home Assistant (install them after Core). Click **Blueprints → Check** to compare each imported blueprint with its source, **Compare** to see the inputs added or removed, then **Update…** to take the new version.
+
+## Keep a good backup
+
+1. Open **Maintenance → Backups**: **Retention** shows, for each location, what the next automatic backup will delete.
+2. Look at **Last good copy**: the newest complete backup, database included, with no location failed.
+3. Red means the next automatic backup would delete it: click **Back up now**. A manual backup is never deleted by the retention.
+
+> [!EXAMPLE]
+> Local storage keeps 3 copies and the last two failed in the cloud: the good one is the oldest, and it goes next. **Back up now** keeps a fresh one before it does.
+
 ## Spot abandoned extensions
 
-1. Open **Maintenance → Updates** and scroll to **Extension health**: the Marketplace repositories archived, removed from the store, without a commit for a year, installed from a branch or needing a newer Home Assistant, and the add-ons deprecated or no longer offered.
+1. Open **Maintenance → Updates** and scroll to **Extension health**: the Marketplace repositories archived, removed from the store, without a commit for a year, with pre-releases only, installed from a branch or needing a newer Home Assistant, and the add-ons deprecated, no longer offered or stopped with a manual start. An update's own card shows them too, with **Don't flag again**.
 2. **Open** one to read why, then replace or remove it from the Marketplace or the add-on store.
 3. **Mark as checked** one you keep on purpose: it comes back only if something new is found.
 
@@ -169,6 +180,20 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 > [!EXAMPLE]
 > Every Sunday at 19:00: *🟠 7 updates waiting · 🟢 Last backup this morning · 🟠 3 batteries low · 🟢 Disk full in about 99 days*. Turn on **Skip when everything is fine** to hear only when there is something to do.
 
+The parts **Recurring faults**, **High-impact dependencies**, **Lingering repairs** and **Sentinel recovery** say what keeps failing, what many devices depend on, what is left open for more than a week and how often the Sentinel brings an integration back. Under the settings, **Trend** shows them week after week (8 weeks); the report adds how they moved since last week.
+
+## React to health changes in an automation
+
+1. Open **Settings → Events**: each kind of `system_hub_health` event, how many were sent and held back today, and its limits.
+2. Under **New automation**, pick the event (`integration_failed`, `stale`, `recovered`…), type the integrations to watch if you want only some, and where to send it.
+3. Read the YAML, then **Create the automation** — or **Copy the YAML** to paste it yourself.
+
+> [!EXAMPLE]
+> Your internet box drops ten times in a night: you get one `stale`, then one `flapping`, and every `recovered` — not a notification per drop.
+
+> [!NOTE]
+> A maintenance holds every event back. A recovery always passes the limits.
+
 ## Know before the disk is full
 
 1. Open **System → Resources** and look at **Disk forecast**, beside the charts: the day the disk would be full at the pace of the last 30 days, and what grows the most.
@@ -230,7 +255,9 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 > [!EXAMPLE]
 > A floor *Attic* created for a test holds no area: *Looked for in 12 YAML files and 3 dashboards · no reference*. **Remove…**, then **Remove**: it is gone, and so is its row.
 
-8. In **Reliability → Automations**, **Not run for 60 days** lists the automations that may no longer be useful: **Turn off** or **Ignore** them.
+8. Switch to **Helpers**: helpers and groups whose source or member is gone, or whose window or margin can't work. **Replace the source…** checks the new one and shows the change first; **Drop the members gone** cleans a group.
+9. Switch to **Dashboards**: each resource with the cards that use it (**Remove…** one no card uses), the pictures a dashboard names that are missing, the files `www/` serves to anyone, and **Restore** for a dashboard repair.
+10. In **Reliability → Automations**, **Not run for 60 days** lists the automations that may no longer be useful: **Turn off** or **Ignore** them.
 
 ## See the house and what depends on a device
 

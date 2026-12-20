@@ -1,6 +1,6 @@
 # System Hub roadmap
 
-Updated 2026-12-19 against [v4.37.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.37.0), with 5.0.0 in review. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
+Updated 2026-12-20 against [v4.37.0](https://github.com/juju35/ha-system-hub/releases/tag/v4.37.0), with [5.0.0](https://github.com/juju35/ha-system-hub/pull/312) in review: priorities 1 to 3 gathered into one release, every Priority 3 item done. Keep this file current when a pull request changes the scope or ships a milestone. Record release details in the [changelog](CHANGELOG.md). Keep installation-specific names, identifiers and logs out of this file.
 
 This file holds the detail. The high-level view, alongside the other `ha-*` projects, is on the [site roadmap](https://juju35.github.io/homeassistant-projects/roadmap/#maintenance) (`src/data/roadmap.yaml` of [homeassistant-projects](https://github.com/juju35/homeassistant-projects)): update it there when a theme of the backlog is added, ships or is dropped.
 
@@ -107,6 +107,11 @@ The preview is read-only. Counts cover detected references only. Entity ID chang
 
 - [x] Numeric comparisons against text states and impossible conditions found without rendering; the uncertain results explained.
 
+### [Priorities 1 to 3 · v5.0.0](https://github.com/juju35/ha-system-hub/pull/312) (in review)
+
+- [x] Zigbee single points of failure, usage coverage, energy quality, recorder maintenance, Zigbee troubleshooting, device reach, more debug sources, access review and Assist health (priorities 1 and 2).
+- [x] Every Priority 3 workflow: inventory, helpers and groups, dashboards and resources, backup retention and update checks, the rest of extension health, maintenance windows, health events and the weekly report's new parts with their trend. Layouts chosen from the mockups (*A + B* for most, *B* for extension health, *A* + the trend for the report).
+
 ## Follow-up validation
 
 - [ ] Verify existing Sentinel rules retain their settings after upgrade. Review thresholds with the owner before changing a live rule. Validate recovery during a naturally occurring outage without deliberately cutting power.
@@ -175,14 +180,14 @@ Start with the gateway relationships already available in House and the measurem
 ### Priority 3 · Maintenance workflows
 
 - [x] **Inventory review (5.0.0).** Cleanup → Inventory: empty floors and areas, labels on nothing, unused blueprints, customizations of entities gone, integrations without a device or an entity, areas without sensor, each with where it was looked for; the usages of labels, blueprints and integrations on top. Removal only for an unused floor, area, label or blueprint, confirmed and checked again.
-- [ ] **Helpers and groups.** Inspect source chains, invalid members, sampling windows, thresholds and schedules. Preview membership changes and validate replacement sources.
-- [ ] **Dashboards and resources.** Map resources and icons to their consumers, flag unusable local icons and review publicly served files. Provide a per-view or per-card repair preview and restore point.
-- [ ] **Backups and updates.** Add a retention preview by location, protect the last known good copy, review blueprint updates and show compatibility warnings before a batch update.
+- [x] **Helpers and groups (5.0.0).** Cleanup → Helpers: each helper and group with its source chain; a source or member gone, a sampling window or a margin that can't work, an empty group; a replacement source checked (same kind, unit) and previewed before it is written, members gone dropped unless the group would be empty.
+- [x] **Dashboards and resources (5.0.0).** Cleanup → Dashboards: each resource with the cards that use it per dashboard (removal only for one no card uses, checked again), local pictures a dashboard names that are missing, the data files served publicly from `www/`, and the restore points of the dashboard repairs.
+- [x] **Backups and updates (5.0.0).** Backups: each location's retention (what the next automatic backup deletes) and the last good copy, warned when it would go, kept by a manual backup. Updates: *Before updating* (Core's breaking changes that concern this instance, the Marketplace updates to install after Core) and the blueprints with a newer version at their source, compared on their inputs, saved once confirmed.
 - [x] **Extension health (4.25.0).** In Updates, flag Marketplace repositories that are archived, deleted, removed from the store or listed for security, stale (no commit or release for long), on prereleases only, installed from a branch, or requiring a newer Home Assistant. For add-ons: store repository gone, deprecated, or installed but never started. Read-only, with a status per repository and a way to mark one as checked.
-- [ ] **Extension health, the rest.** Repositories on prereleases only and add-ons installed but never started: neither the Marketplace nor the Supervisor tells them without requests of their own.
-- [ ] **Maintenance windows.** Temporarily pause selected automations, display remaining time, and restore only the settings changed by the maintenance session, including after a restart.
-- [ ] **Health events.** Expose stale, flapping, recovered, integration failure, repair and update events for user automations. Support cooldowns and rate limits to prevent notification storms.
-- [ ] **Weekly report.** Summarize recurring faults, high-impact dependencies, unresolved repairs and observed recovery rates. Link each item to its diagnostic view.
+- [x] **Extension health, the rest (5.0.0).** Repositories with pre-releases only (from the releases the Marketplace already holds, no request of its own) and add-ons stopped with a manual start, also shown on their update's card with *Don't flag again*.
+- [x] **Maintenance windows (5.0.0).** The maintenance mode pauses automations by label or area (or one by one with the action), only those on; the band shows the time left and how many are paused; at the end only those still off are turned on again, also after a restart.
+- [x] **Health events (5.0.0).** `system_hub_health` (`stale`, `flapping`, `recovered`, `integration_failed`, `repair`, `update`), each kind with a delay per source and a maximum per hour, a recovery always sent, a maintenance holding everything; Settings → Events: the catalogue with what was sent and held over 24 h, and an automation made from one (YAML shown, created or copied).
+- [x] **Weekly report (5.0.0).** Recurring faults, high-impact dependencies (upstream devices of the week's outages), repairs open for more than 7 days and the Sentinel's recovery rate; the figures kept for 8 weeks, shown as a trend in Settings → Weekly report, the report itself saying how they moved since the previous week.
 
 ### Completion criteria
 

@@ -43,8 +43,8 @@ The setup ticks every module that can run on your installation. You can keep the
 
 | Module | What it does for you | Default |
 |---|---|---|
-| **Updates** | Every update in one place, with **Update all**, the breaking changes of a release that concern you, and the health of your extensions | HA 2026.11+ |
-| **Backups** | Last and next backup (from Home Assistant or Proxmox VE), each location, **Back up now** | on |
+| **Updates** | Every update in one place, with **Update all**, the breaking changes of a release that concern you, the blueprints with a newer version, and the health of your extensions | HA 2026.11+ |
+| **Backups** | Last and next backup (from Home Assistant or Proxmox VE), each location with what its retention deletes next, the last good copy, **Back up now** | on |
 | **Purge** | Deletes old files every night (`mcp_backups` by default) | off |
 | **Versioning** | Commits and pushes the configuration to Git, with AI commit messages | off |
 
@@ -54,7 +54,7 @@ The setup ticks every module that can run on your installation. You can keep the
 |---|---|---|
 | **Silent devices** | Zigbee, Z-Wave, Matter, ESPHome, Bluetooth devices not heard from, with network maps and their firmware, and the sensors late on their expected updates | with a radio integration |
 | **Batteries** | Low batteries notified twice a day (optionally limited to selected labels), replacement forecast, spares to buy | on |
-| **Cleanup** | Entities and devices left behind, removed or ignored in bulk, with a recycle bin to restore them; read-only diagnostics for unavailable and unknown entities; automations and dashboards pointing at something gone, with **Configuration checks**; leftovers (files of `www/`, card folders, custom integrations nothing uses); helpers, scripts, scenes and groups without observed use, judged unused only on complete sources; an inventory review (empty floors and areas, unused labels and blueprints, obsolete customizations, integrations without devices, areas without sensor) with its evidence | on |
+| **Cleanup** | Entities and devices left behind, removed or ignored in bulk, with a recycle bin to restore them; read-only diagnostics for unavailable and unknown entities; automations and dashboards pointing at something gone, with **Configuration checks**; leftovers (files of `www/`, card folders, custom integrations nothing uses); helpers, scripts, scenes and groups without observed use, judged unused only on complete sources; an inventory review (empty floors and areas, unused labels and blueprints, obsolete customizations, integrations without devices, areas without sensor) with its evidence; helpers and groups with a source or member gone, with a checked replacement; dashboard resources mapped to their cards, missing pictures and public files | on |
 | **House** | The home floor by floor, each device by its state (leaving out what System Hub is told to ignore); **Inventory** (sortable device table, custom display/print columns, privacy blur, CSV and PDF print export, per-device notes, photos, files, links and optional AI manual lookup); **Connections** (gateway map and list, Thread neighbors, UniFi/Omada and Freebox links); **Dependencies** (**Sources**, **Used by**, **Compare**, rename and removal previews, declared integration links) | always |
 
 > [!TIP]

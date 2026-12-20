@@ -22,7 +22,7 @@ The score starts at 100 and loses **15** per area needing action, **5** per area
 
 ## Maintenance mode
 
-Before works or a migration, click **Maintenance mode** on the Status tab, give a reason and a duration: System Hub's notifications, the Sentinel's reloads and the night's purge pause (a refused login from the Internet is still notified). A purple band shows it on every tab, with **+1 h** and **End**; a timed one ends by itself, **No end** lasts until you click **End**. A container still down when it ends is notified then.
+Before works or a migration, click **Maintenance mode** on the Status tab, give a reason and a duration: System Hub's notifications, the Sentinel's reloads and the night's purge pause (a refused login from the Internet is still notified). To pause some automations too, pick their labels or areas in the form: only those on now are turned off, and at the end only those still off come back on. A purple band shows it on every tab, with the time left, how many automations are paused, **+1 h** and **End**; a timed one ends by itself, **No end** lasts until you click **End**. A container still down when it ends is notified then.
 
 > [!EXAMPLE]
 > You move your Zigbee stick to a new coordinator: start a 2-hour maintenance. Devices drop and come back without a single notification, and the Sentinel doesn't reload ZHA under your feet.
@@ -62,13 +62,13 @@ The Sentinel, Logs, Containers, Database, Startup and Backups tabs show what the
 
 ## Settings: one place for everything
 
-Five sub-tabs. **Modules**: turn modules on or off, drag them to order the tabs (the first opens by default), and open any module's settings with its **⚙**. **Notifications**: where each module sends its notifications, each with its **⚙**, then the **Alert channels**: each kind of alert on or off as a persistent notification and on your phone. **Plugs**: the smart plugs you switch off on purpose and the devices on each. **Weekly report**: the report's settings with a preview of its notification. **Display**: hide the top bar, pick the shortcuts and the restart buttons.
+The last tab, after YAML. Six sub-tabs. **Modules**: turn modules on or off, drag them to order the tabs (the first opens by default), and open any module's settings with its **⚙**. **Notifications**: where each module sends its notifications, each with its **⚙**, then the **Alert channels**: each kind of alert on or off as a persistent notification and on your phone. **Plugs**: the smart plugs you switch off on purpose and the devices on each. **Weekly report**: the report's settings with a preview of its notification, and the 8-week trend under them. **Events**: the health events your automations can use, and a new automation made from one. **Display**: hide the top bar, pick the shortcuts and the restart buttons.
 
 ![Settings tab](shot:panel-settings|760)
 
 ## YAML: every setting in one document
 
-The **YAML** tab, after Settings, holds every option of System Hub as one YAML document — the **YAML · in sync** pill in each tab's header opens it. **Check** shows what is wrong, with the path of the line, or what it changes; **Apply** saves it and System Hub reloads. Secrets read `<hidden>` and stay as saved. **Export** downloads `system_hub.yaml`, **Import** loads a file and checks it.
+The **YAML** tab, just before Settings, holds every option of System Hub as one YAML document — the **YAML · in sync** pill in each tab's header opens it. **Check** shows what is wrong, with the path of the line, or what it changes; **Apply** saves it and System Hub reloads. Secrets read `<hidden>` and stay as saved. **Export** downloads `system_hub.yaml`, **Import** loads a file and checks it.
 
 System Hub also keeps that document as **`system_hub.yaml`** in the configuration folder, next to `configuration.yaml`. The YAML tab then shows that file, comments and `!secret` included. Edit it with any editor: it is applied within seconds. What you save in the panel is written back to it, comments kept, the previous version saved as `system_hub.yaml.bak`. Secret values are never written to it.
 
