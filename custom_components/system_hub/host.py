@@ -387,10 +387,15 @@ def summary(data: dict[str, Any]) -> dict[str, Any]:
     return {"tone": "bad" if bad else "warn" if warn else "good"}
 
 
-async def async_refresh(hass: HomeAssistant) -> dict[str, Any]:
-    """Read the Supervisor now; on failure the error is kept with the last good read."""
+async def async_refresh(hass: HomeAssistant, recheck: bool = False) -> dict[str, Any]:
+    """Read the Supervisor now; on failure the error is kept with the last good read.
+
+    With recheck (the Check again button), the Supervisor first runs its evaluations, checks and auto fixes again,
+    so a reason or an issue already resolved goes away now rather than at its next scheduled run."""
     previous = hass.data.get(CACHE_KEY) or {}
     try:
+        if recheck:
+            await _client(hass).resolution.healthcheck()
         data = await _read(hass)
     except Exception as err:  # noqa: BLE001 - shown in the tab
         _LOGGER.debug("Resolution center not read", exc_info=True)

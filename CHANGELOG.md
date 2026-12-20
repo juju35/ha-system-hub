@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.0.1 - 2026-12-20
+
+### Fixes
+- **System → Host health → Check again** asks the Supervisor to run its evaluations and checks again before reading them, so a reason already resolved (an *unsupported* DNS server once the DNS answers again, say) goes away at once instead of at the Supervisor's next scheduled run. The background read still only reads.
+
 ## 5.0.0 - 2026-12-20
 
 ### Breaking changes

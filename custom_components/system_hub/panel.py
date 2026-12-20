@@ -1041,14 +1041,17 @@ async def ws_database_advice(
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "system_hub/host"})
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/host", vol.Optional("recheck", default=False): bool}
+)
 @websocket_api.async_response
 async def ws_host(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """The Supervisor's resolution center and the host's vitals, read now (Host health tab, Check again)."""
+    """The Supervisor's resolution center and the host's vitals, read now; with recheck (Host health tab, Check
+    again), the Supervisor runs its checks again first."""
     if not host_module.available(hass):
         connection.send_error(msg["id"], "not_supported", "No Supervisor")
         return
-    await host_module.async_refresh(hass)
+    await host_module.async_refresh(hass, recheck=msg["recheck"])
     connection.send_result(msg["id"], host_module.async_state(hass))
 
 

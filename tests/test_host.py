@@ -32,6 +32,7 @@ def _client() -> SimpleNamespace:
         suggestions_for_issue=AsyncMock(return_value=[SimpleNamespace(uuid=FIX, type="execute_reboot", auto=False)]),
         apply_suggestion=AsyncMock(),
         dismiss_issue=AsyncMock(),
+        healthcheck=AsyncMock(),
     )
     info = SimpleNamespace(
         disk_life_time=92.0,
@@ -75,7 +76,11 @@ async def test_host_health(hass: HomeAssistant, hass_ws_client) -> None:
         await ws.send_json_auto_id({"type": "system_hub/host_fix", "action": "dismiss", "uuid": str(ISSUE)})
         assert (await ws.receive_json())["success"]
         client.resolution.dismiss_issue.assert_awaited_once_with(ISSUE)
-        # Read again on demand; a failure keeps the last good read with the error
+        # Check again: the Supervisor runs its checks first, then the result is read
+        await ws.send_json_auto_id({"type": "system_hub/host", "recheck": True})
+        assert (await ws.receive_json())["success"]
+        client.resolution.healthcheck.assert_awaited_once()
+        # Read again on demand without a recheck; a failure keeps the last good read with the error
         client.resolution.info.side_effect = RuntimeError("boom")
         await ws.send_json_auto_id({"type": "system_hub/host"})
         result = (await ws.receive_json())["result"]
