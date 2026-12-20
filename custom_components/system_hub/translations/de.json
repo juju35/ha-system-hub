@@ -4822,7 +4822,16 @@
         "bu_bp_copy": "Kopie {when} aufbewahrt, vor dem Update",
         "bu_bp_restored": "{path} wiederhergestellt.",
         "bu_bp_changed_since": "Die Quelle hat sich seit der Prüfung geändert: nichts geschrieben. Erneut prüfen.",
-        "hr_reload_failed": "{name}: gespeichert, aber das Neuladen ist fehlgeschlagen. Laden Sie es auf der Seite seiner Integration neu."
+        "hr_reload_failed": "{name}: gespeichert, aber das Neuladen ist fehlgeschlagen. Laden Sie es auf der Seite seiner Integration neu.",
+        "ym_modified": "Geändert um {time}",
+        "ym_reload_file": "Neu laden",
+        "ym_storage": "Von Home Assistant gespeichert",
+        "ym_storage_help": "Keine system_hub.yaml im Konfigurationsordner: Home Assistant bewahrt die Einstellungen auf. Exportieren Sie das YAML und speichern Sie es dort, um es als Datei zu bearbeiten.",
+        "ym_whole_file": "Die ganze {name}, wie geschrieben. Anwenden prüft sie zuerst, behält eine .bak-Kopie und lädt System Hub neu.",
+        "ym_whole_storage": "Alle Optionen von System Hub als ein YAML-Dokument. Anwenden prüft es zuerst und lädt System Hub neu.",
+        "ym_copy": "Kopieren",
+        "ym_copied": "YAML kopiert.",
+        "ym_checked_changes": "Geprüft: {n} Einstellungen ändern sich."
       }
     },
     "battery_type": {

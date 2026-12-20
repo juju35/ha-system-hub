@@ -4822,7 +4822,16 @@
         "bu_bp_copy": "Másolat megőrizve {when}, a frissítés előtt",
         "bu_bp_restored": "{path} visszaállítva.",
         "bu_bp_changed_since": "A forrás megváltozott az ellenőrzés óta: semmi sem íródott. Ellenőrizze újra.",
-        "hr_reload_failed": "{name}: mentve, de az újratöltés sikertelen. Töltse újra az integráció oldaláról."
+        "hr_reload_failed": "{name}: mentve, de az újratöltés sikertelen. Töltse újra az integráció oldaláról.",
+        "ym_modified": "Módosítva: {time}",
+        "ym_reload_file": "Újratöltés",
+        "ym_storage": "A Home Assistant mentette",
+        "ym_storage_help": "Nincs system_hub.yaml a konfigurációs mappában: a beállításokat a Home Assistant őrzi. Exportálja a YAML-t, és mentse oda, hogy fájlként szerkessze.",
+        "ym_whole_file": "A teljes {name}, ahogy írva van. Az Alkalmaz előbb ellenőrzi, .bak másolatot tart, és újratölti a System Hubot.",
+        "ym_whole_storage": "A System Hub összes beállítása egyetlen YAML-dokumentumként. Az Alkalmaz előbb ellenőrzi, és újratölti a System Hubot.",
+        "ym_copy": "Másolás",
+        "ym_copied": "YAML másolva.",
+        "ym_checked_changes": "Ellenőrizve: {n} beállítás változik."
       }
     },
     "battery_type": {

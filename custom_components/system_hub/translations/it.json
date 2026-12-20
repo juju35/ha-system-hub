@@ -4822,7 +4822,16 @@
         "bu_bp_copy": "Copia conservata {when}, prima dell'aggiornamento",
         "bu_bp_restored": "{path} ripristinato.",
         "bu_bp_changed_since": "La sua origine è cambiata dal controllo: nulla scritto. Controlla di nuovo.",
-        "hr_reload_failed": "{name}: salvato, ma il ricaricamento non è riuscito. Ricaricalo dalla pagina della sua integrazione."
+        "hr_reload_failed": "{name}: salvato, ma il ricaricamento non è riuscito. Ricaricalo dalla pagina della sua integrazione.",
+        "ym_modified": "Modificato alle {time}",
+        "ym_reload_file": "Ricarica",
+        "ym_storage": "Salvato da Home Assistant",
+        "ym_storage_help": "Nessun system_hub.yaml nella cartella di configurazione: le impostazioni sono conservate da Home Assistant. Esporta lo YAML e salvalo lì per modificarlo come file.",
+        "ym_whole_file": "Tutto {name}, così com'è scritto. Applica lo controlla prima, conserva una copia .bak e ricarica System Hub.",
+        "ym_whole_storage": "Tutte le opzioni di System Hub in un unico documento YAML. Applica lo controlla prima e ricarica System Hub.",
+        "ym_copy": "Copia",
+        "ym_copied": "YAML copiato.",
+        "ym_checked_changes": "Controllato: cambiano {n} impostazioni."
       }
     },
     "battery_type": {

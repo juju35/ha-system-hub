@@ -4822,7 +4822,16 @@
         "bu_bp_copy": "Kopija shranjena {when}, pred posodobitvijo",
         "bu_bp_restored": "{path} obnovljen.",
         "bu_bp_changed_since": "Vir se je od preverjanja spremenil: nič ni zapisano. Preverite znova.",
-        "hr_reload_failed": "{name}: shranjeno, a ponovno nalaganje ni uspelo. Znova ga naložite s strani integracije."
+        "hr_reload_failed": "{name}: shranjeno, a ponovno nalaganje ni uspelo. Znova ga naložite s strani integracije.",
+        "ym_modified": "Spremenjeno ob {time}",
+        "ym_reload_file": "Znova naloži",
+        "ym_storage": "Shranil Home Assistant",
+        "ym_storage_help": "V mapi konfiguracije ni system_hub.yaml: nastavitve hrani Home Assistant. Izvozite YAML in ga shranite tja, da ga urejate kot datoteko.",
+        "ym_whole_file": "Celoten {name}, kot je napisan. Uporabi ga najprej preveri, ohrani kopijo .bak in znova naloži System Hub.",
+        "ym_whole_storage": "Vse možnosti System Hub kot en dokument YAML. Uporabi ga najprej preveri in znova naloži System Hub.",
+        "ym_copy": "Kopiraj",
+        "ym_copied": "YAML kopiran.",
+        "ym_checked_changes": "Preverjeno: spremeni se nastavitev: {n}."
       }
     },
     "battery_type": {

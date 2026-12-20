@@ -4822,7 +4822,16 @@
         "bu_bp_copy": "Copia guardada {when}, antes de su actualización",
         "bu_bp_restored": "{path} restaurado.",
         "bu_bp_changed_since": "Su origen cambió desde la comprobación: no se escribió nada. Vuelve a comprobar.",
-        "hr_reload_failed": "{name}: guardado, pero su recarga falló. Recárgalo desde la página de su integración."
+        "hr_reload_failed": "{name}: guardado, pero su recarga falló. Recárgalo desde la página de su integración.",
+        "ym_modified": "Modificado a las {time}",
+        "ym_reload_file": "Recargar",
+        "ym_storage": "Guardado por Home Assistant",
+        "ym_storage_help": "No hay system_hub.yaml en la carpeta de configuración: Home Assistant guarda los ajustes. Exporta el YAML y guárdalo allí para editarlo como archivo.",
+        "ym_whole_file": "Todo {name}, tal como está escrito. Aplicar lo comprueba primero, guarda una copia .bak y recarga System Hub.",
+        "ym_whole_storage": "Todas las opciones de System Hub en un solo documento YAML. Aplicar lo comprueba primero y recarga System Hub.",
+        "ym_copy": "Copiar",
+        "ym_copied": "YAML copiado.",
+        "ym_checked_changes": "Comprobado: cambian {n} ajustes."
       }
     },
     "battery_type": {

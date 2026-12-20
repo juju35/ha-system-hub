@@ -4822,7 +4822,16 @@
         "bu_bp_copy": "Kopi gemt {when}, før opdateringen",
         "bu_bp_restored": "{path} gendannet.",
         "bu_bp_changed_since": "Kilden er ændret siden tjekket: intet skrevet. Tjek igen.",
-        "hr_reload_failed": "{name}: gemt, men genindlæsningen fejlede. Genindlæs den fra integrationens side."
+        "hr_reload_failed": "{name}: gemt, men genindlæsningen fejlede. Genindlæs den fra integrationens side.",
+        "ym_modified": "Ændret kl. {time}",
+        "ym_reload_file": "Genindlæs",
+        "ym_storage": "Gemt af Home Assistant",
+        "ym_storage_help": "Ingen system_hub.yaml i konfigurationsmappen: Home Assistant gemmer indstillingerne. Eksportér YAML'en og gem den der for at redigere den som fil.",
+        "ym_whole_file": "Hele {name}, som den er skrevet. Anvend tjekker den først, gemmer en .bak-kopi og genindlæser System Hub.",
+        "ym_whole_storage": "Alle System Hubs indstillinger som ét YAML-dokument. Anvend tjekker det først og genindlæser System Hub.",
+        "ym_copy": "Kopiér",
+        "ym_copied": "YAML kopieret.",
+        "ym_checked_changes": "Tjekket: {n} indstillinger ændres."
       }
     },
     "battery_type": {

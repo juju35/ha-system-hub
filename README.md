@@ -152,9 +152,9 @@ Each module has its own device (**System Hub Sentinel**, **System Hub Updates**�
 
 ### Settings tab
 
-The last tab of the panel, after YAML. Six sub-tabs:
+The last tab of the panel, after YAML. Each sub-tab is made of cards as House Rules' settings: a round icon and a title in bold, rows divided by a line with their control on the right, and the bar of the unsaved changes at the bottom. Six sub-tabs:
 
-- **Modules**: a switch per module, a handle ═ (or ↑ ↓) to order the groups and the tabs — the first one opens by default — then **Save** or **Discard**. The **⚙** on a module opens its settings in place (Home Assistant's own forms, with the same checks as the integration's options), with its further steps: power cycles, battery types, the Git repository…
+- **Modules**: first **Configuration file**, where the settings live — `/config/system_hub.yaml` with the time it last changed and **Reload**, what it includes and why it is not read if so, or *Saved by Home Assistant* when there is no file. Then a card per group, as House Rules: its round icon and title, its modules one per line with a switch per module, a handle ═ (or ↑ ↓) to order the groups and the tabs — the first one opens by default — then **Save** or **Discard**. The **⚙** on a module opens its settings in place (Home Assistant's own forms, with the same checks as the integration's options), with its further steps: power cycles, battery types, the Git repository…
 - **Notifications**: where each module turned on sends its notifications (Security, Containers, Sentinel, Batteries, Versioning, the weekly report) — its notify actions and the persistent notification, or off — each with its **⚙** in place; a maintenance pauses them all but for refused logins from the Internet
 - **Alert channels** (under Notifications): for each kind of alert of the modules turned on, send it as a **Persistent** notification, to the module's notify actions (**Mobile**), both or neither — saved at once, without a reload. Monitoring, counters and history stay on whatever is chosen. Kinds: battery reminders (scheduled; **Notify now** always answers on both), Sentinel **recovered** (reload or power cycle worked), **attempt failed** and **gave up** (its repair is raised either way), container **down** / **back** (mobile only: coming back just clears the notice), login refused from the Internet. Both channels by default, as before 3.25.0. See [the alert event](#alert-event)
 - **Plugs**: the smart plugs you switch off on purpose and the devices on each — see [Devices powered by a plug](#devices-powered-by-a-plug)
@@ -173,7 +173,7 @@ The Sentinel, Logs, Containers, Database, Startup and Backups tabs show their mo
 
 ### YAML tab
 
-A tab after **Settings**: every option of System Hub as one YAML document, to edit at once. Every other tab's header carries a **YAML · in sync** pill that opens it — the settings and the document are the same, saved in one place.
+The tab just before **Settings**: every option of System Hub as one YAML document, to edit at once. Laid out as House Rules' YAML tab: one line (where the document comes from, **Copy**), the editor, what the check found, then the bar of the changes not applied (**Discard**, **Check**, **Apply**), **Export** and **Import** at the bottom. Every other tab's header carries a **YAML · in sync** pill that opens it — the settings and the document are the same, saved in one place.
 
 Secret values (passwords, tokens, keys) read `<hidden>` and keep the value saved when left as they are. **Check** reads it without saving: a key System Hub doesn't know, a value of another kind than the one saved, a module or a tab that doesn't exist, each with its path — or, when it is valid, what it changes, path by path. **Apply** saves it and System Hub reloads (nothing else restarts). **Export** downloads it as `system_hub.yaml`; **Import** puts a file in the editor and checks it, nothing is applied before you do. Administrators only.
 

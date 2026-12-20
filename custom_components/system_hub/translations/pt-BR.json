@@ -4822,7 +4822,16 @@
         "bu_bp_copy": "Cópia guardada {when}, antes da atualização",
         "bu_bp_restored": "{path} restaurado.",
         "bu_bp_changed_since": "A origem mudou desde a verificação: nada foi escrito. Verifique de novo.",
-        "hr_reload_failed": "{name}: salvo, mas o recarregamento falhou. Recarregue-o na página da integração."
+        "hr_reload_failed": "{name}: salvo, mas o recarregamento falhou. Recarregue-o na página da integração.",
+        "ym_modified": "Modificado às {time}",
+        "ym_reload_file": "Recarregar",
+        "ym_storage": "Salvo pelo Home Assistant",
+        "ym_storage_help": "Sem system_hub.yaml na pasta de configuração: as configurações são guardadas pelo Home Assistant. Exporte o YAML e salve-o lá para editá-lo como arquivo.",
+        "ym_whole_file": "Todo o {name}, como está escrito. Aplicar o verifica primeiro, guarda uma cópia .bak e recarrega o System Hub.",
+        "ym_whole_storage": "Todas as opções do System Hub em um só documento YAML. Aplicar o verifica primeiro e recarrega o System Hub.",
+        "ym_copy": "Copiar",
+        "ym_copied": "YAML copiado.",
+        "ym_checked_changes": "Verificado: mudam {n} configurações."
       }
     },
     "battery_type": {

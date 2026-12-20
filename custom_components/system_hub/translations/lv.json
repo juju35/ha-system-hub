@@ -4822,7 +4822,16 @@
         "bu_bp_copy": "Kopija saglabāta {when}, pirms atjaunināšanas",
         "bu_bp_restored": "{path} atjaunots.",
         "bu_bp_changed_since": "Avots mainījās kopš pārbaudes: nekas nav ierakstīts. Pārbaudiet vēlreiz.",
-        "hr_reload_failed": "{name}: saglabāts, bet pārlāde neizdevās. Pārlādējiet to no integrācijas lapas."
+        "hr_reload_failed": "{name}: saglabāts, bet pārlāde neizdevās. Pārlādējiet to no integrācijas lapas.",
+        "ym_modified": "Mainīts {time}",
+        "ym_reload_file": "Pārlādēt",
+        "ym_storage": "Saglabājis Home Assistant",
+        "ym_storage_help": "Konfigurācijas mapē nav system_hub.yaml: iestatījumus glabā Home Assistant. Eksportējiet YAML un saglabājiet to tur, lai to rediģētu kā failu.",
+        "ym_whole_file": "Viss {name}, kā tas uzrakstīts. Lietot to vispirms pārbauda, saglabā .bak kopiju un pārlādē System Hub.",
+        "ym_whole_storage": "Visas System Hub opcijas vienā YAML dokumentā. Lietot to vispirms pārbauda un pārlādē System Hub.",
+        "ym_copy": "Kopēt",
+        "ym_copied": "YAML nokopēts.",
+        "ym_checked_changes": "Pārbaudīts: mainās iestatījumi: {n}."
       }
     },
     "battery_type": {

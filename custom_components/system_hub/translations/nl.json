@@ -4822,7 +4822,16 @@
         "bu_bp_copy": "Kopie bewaard {when}, vóór de update",
         "bu_bp_restored": "{path} teruggezet.",
         "bu_bp_changed_since": "De bron is sinds de controle veranderd: niets geschreven. Controleer opnieuw.",
-        "hr_reload_failed": "{name}: opgeslagen, maar herladen mislukte. Herlaad het vanaf de pagina van de integratie."
+        "hr_reload_failed": "{name}: opgeslagen, maar herladen mislukte. Herlaad het vanaf de pagina van de integratie.",
+        "ym_modified": "Gewijzigd om {time}",
+        "ym_reload_file": "Herladen",
+        "ym_storage": "Opgeslagen door Home Assistant",
+        "ym_storage_help": "Geen system_hub.yaml in de configuratiemap: Home Assistant bewaart de instellingen. Exporteer de YAML en sla hem daar op om hem als bestand te bewerken.",
+        "ym_whole_file": "Heel {name}, zoals geschreven. Toepassen controleert het eerst, bewaart een .bak-kopie en herlaadt System Hub.",
+        "ym_whole_storage": "Alle opties van System Hub als één YAML-document. Toepassen controleert het eerst en herlaadt System Hub.",
+        "ym_copy": "Kopiëren",
+        "ym_copied": "YAML gekopieerd.",
+        "ym_checked_changes": "Gecontroleerd: {n} instellingen veranderen."
       }
     },
     "battery_type": {

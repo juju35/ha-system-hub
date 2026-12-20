@@ -4822,7 +4822,16 @@
         "bu_bp_copy": "Kopija sačuvana {when}, pre ažuriranja",
         "bu_bp_restored": "{path} vraćen.",
         "bu_bp_changed_since": "Izvor se promenio od provere: ništa nije upisano. Proverite ponovo.",
-        "hr_reload_failed": "{name}: sačuvano, ali ponovno učitavanje nije uspelo. Ponovo ga učitajte sa stranice integracije."
+        "hr_reload_failed": "{name}: sačuvano, ali ponovno učitavanje nije uspelo. Ponovo ga učitajte sa stranice integracije.",
+        "ym_modified": "Izmenjeno u {time}",
+        "ym_reload_file": "Ponovo učitaj",
+        "ym_storage": "Sačuvao Home Assistant",
+        "ym_storage_help": "Nema system_hub.yaml u fascikli konfiguracije: podešavanja čuva Home Assistant. Izvezite YAML i sačuvajte ga tamo da biste ga uređivali kao datoteku.",
+        "ym_whole_file": "Ceo {name}, kako je napisan. Primeni ga prvo proverava, čuva .bak kopiju i ponovo učitava System Hub.",
+        "ym_whole_storage": "Sve opcije System Hub-a kao jedan YAML dokument. Primeni ga prvo proverava i ponovo učitava System Hub.",
+        "ym_copy": "Kopiraj",
+        "ym_copied": "YAML kopiran.",
+        "ym_checked_changes": "Provereno: menja se {n} podešavanja."
       }
     },
     "battery_type": {

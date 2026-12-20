@@ -4822,7 +4822,16 @@
         "bu_bp_copy": "Copy kept {when}, before its update",
         "bu_bp_restored": "{path} restored.",
         "bu_bp_changed_since": "Its source changed since the check: nothing written. Check again.",
-        "hr_reload_failed": "{name}: saved, but its reload failed. Reload it from its integration's page."
+        "hr_reload_failed": "{name}: saved, but its reload failed. Reload it from its integration's page.",
+        "ym_modified": "Modified at {time}",
+        "ym_reload_file": "Reload",
+        "ym_storage": "Saved by Home Assistant",
+        "ym_storage_help": "No system_hub.yaml in the configuration folder: the settings are kept by Home Assistant. Export the YAML and save it there to edit it as a file.",
+        "ym_whole_file": "The whole {name}, as written. Apply checks it first, keeps a .bak copy and reloads System Hub.",
+        "ym_whole_storage": "Every option of System Hub as one YAML document. Apply checks it first and reloads System Hub.",
+        "ym_copy": "Copy",
+        "ym_copied": "YAML copied.",
+        "ym_checked_changes": "Checked: {n} settings change."
       }
     },
     "battery_type": {

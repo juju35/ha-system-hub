@@ -781,27 +781,30 @@ test('the YAML tab: the document read, checked before it is applied, what is wro
   await tick();
   let html = p._content();
   assert.match(html, /<textarea class="ymtext" data-draft="yaml_text"[^>]*>logs:\n {2}threshold: 10\n<\/textarea>/);
-  assert.match(html, /As saved/);
+  // As House Rules: the source pill, the editor, no bar while nothing is edited
+  assert.match(html, /class="pill srcpill grey">Saved by Home Assistant</);
+  assert.doesNotMatch(html, /class="savebar"/);
   // Its own tab, after Settings; every other tab's header has the YAML pill
   assert.deepEqual([...p._tabs()].slice(-2), ['yaml', 'settings']);
   assert.doesNotMatch(p._banner(), /data-action="go_yaml"/);
   p._tab = 'logs';
   assert.match(p._banner(), /<button class="shyaml" data-action="go_yaml"[^>]*>YAML · in sync<\/button>/);
   p._tab = 'yaml';
-  // Apply stays off until a check finds changes
-  assert.match(html, /data-action="ym_ask"[^>]*disabled/);
   p._draft.yaml_text = 'logs:\n  threshold: 12\n';
+  // Edited: the bar of the changes, Apply off until a check finds changes
+  assert.match(p._content(), /class="savebar"[\s\S]*?1 lines edited[\s\S]*?data-action="ym_ask"[^>]*disabled/);
   p._answers['system_hub/options_yaml_apply'] = { valid: true, errors: [], changes: [{ path: 'logs.threshold', old: 10, new: 12 }], applied: false };
   await p._ymClick('ym_check');
   assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/options_yaml_apply', yaml: 'logs:\n  threshold: 12\n', dry_run: true });
   html = p._content();
   assert.match(html, /<code>logs\.threshold<\/code>[\s\S]*?10 → <b>12<\/b>/);
   assert.doesNotMatch(html, /data-action="ym_ask"[^>]*disabled/);
-  assert.match(html, /<b>1<\/b><\/div><div class="s">lines changed, not applied/);
+  assert.match(html, /Checked: 1 settings change\./);
   assert.match(p._banner(), /class="shpill">1 lines edited</);
   // Edited again: the check no longer holds
   p._draft.yaml_text = 'logs: [1]\n';
-  assert.match(p._content(), /Check the document to see what it changes/);
+  assert.doesNotMatch(p._content(), /Checked: 1 settings change/);
+  assert.match(p._content(), /data-action="ym_ask"[^>]*disabled/);
   p._answers['system_hub/options_yaml_apply'] = { valid: false, errors: [{ path: 'logs', code: 'bad_type', detail: 'map' }], changes: [], applied: false };
   await p._ymClick('ym_check');
   assert.match(p._content(), /<code>logs<\/code>[\s\S]*?Another kind of value than the one saved \(map\)/);
@@ -818,14 +821,17 @@ test('the YAML tab with system_hub.yaml: the file shown with its comments, where
   p._content();
   await tick();
   const html = p._content();
-  assert.match(html, /<span class="lname">system_hub\.yaml<\/span>/);
+  assert.match(html, /class="pill srcpill">YAML<\/span><span class="grow srcsub">The whole \/config\/system_hub\.yaml, as written/);
   assert.match(html, />[#] mine\nlogs: !include system_hub\/logs\.yaml\n<\/textarea>/);
-  assert.match(html, /<code>system_hub\.yaml<\/code>[\s\S]*?In the configuration folder/);
-  assert.match(html, /Includes system_hub\/logs\.yaml/);
-  assert.match(html, /kept as system_hub\.yaml\.bak/);
   assert.match(html, /they stay saved in System Hub/);
+  // Settings → Modules opens with where the settings live: the file, when it changed, Reload, what it includes
+  const card = p._ymSourceCard();
+  assert.match(card, /Configuration file[\s\S]*?<code class="grow">\/config\/system_hub\.yaml<\/code>[\s\S]*?Modified at[\s\S]*?data-action="ym_reload"/);
+  assert.match(card, /Includes system_hub\/logs\.yaml/);
+  assert.match(card, /kept as system_hub\.yaml\.bak/);
   p._ym.file = { ...file, invalid: 'logs: bad_type (map)' };
   assert.match(p._content(), /Not applied, the options in use are kept: logs: bad_type \(map\)/);
+  assert.match(p._ymSourceCard(), /class="srcnote bad">Not applied/);
 });
 
 test('containers: the Supervisor plugins in one row of chips, one down on its own row; a module settings card', async () => {

@@ -1003,7 +1003,7 @@ export var SH_INSIGHTS_METHODS = {
         return this._inRow(icon, shEsc(this._t(`rp_tr_${key}`)), shEsc(`${line}${unit}`), tone, this._inPill(this._t(dir), tone));
       })
       .join('');
-    return rows ? this._scList('mdi:chart-timeline-variant', this._t('rp_trend', { n: weeks.length }), '', rows, shEsc(this._t('rp_trend_note'))) : '';
+    return rows ? this._setCard('mdi:chart-timeline-variant', this._t('rp_trend', { n: weeks.length }), '', rows, shEsc(this._t('rp_trend_note'))) : '';
   },
 
   async _rpSave(send) {

@@ -48,8 +48,8 @@ export var SH_HE_METHODS = {
           })
           .join('')
       : `<div class="empty">${err ? shEsc(this._t('failed', { error: err })) : this._spinner(this._t('loading'), true)}</div>`;
-    var held = d?.held ? `<div class="note warn"><ha-icon icon="mdi:weather-lightning"></ha-icon><span>${shEsc(this._t('he_held', { n: d.held }))}</span></div>` : '';
-    return `${this._scList('mdi:lightning-bolt-outline', `system_hub_health · 24 h`, '', rows + held, shEsc(this._t('he_note')))}${this._heBuilder()}`;
+    var held = d?.held ? `<div class="ntnote warn"><ha-icon icon="mdi:weather-lightning"></ha-icon><span>${shEsc(this._t('he_held', { n: d.held }))}</span></div>` : '';
+    return `<ha-card class="block cfg"><div class="cfggrid">${this._setCard('mdi:lightning-bolt-outline', 'system_hub_health', '24 h', rows + held, shEsc(this._t('he_note')))}${this._heBuilder()}</div></ha-card>`;
   },
 
   _heBuilder() {
@@ -59,12 +59,12 @@ export var SH_HE_METHODS = {
     var targets = [''].concat(notifies.map((s) => `notify.${s}`));
     var chips = targets.map((t) => `<button class="btab${t === f.notify ? ' on' : ''}" data-action="he_notify" data-notify="${shEsc(t)}" aria-pressed="${t === f.notify}">${shEsc(t || this._t('he_persistent'))}</button>`).join('');
     var yaml = shHeYaml(this._heConfig()).trimStart();
-    return `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:robot-outline"></ha-icon><span class="lname">${shEsc(this._t('he_new'))}</span><span class="grow"></span>${this._message('he')}</div>
-      <div class="s">${shEsc(this._t('he_kind'))}</div><div class="btabs" role="group">${kinds}</div>
+    return `<section class="cfgcard"><div class="cfgsec cfggroup"><ha-icon icon="mdi:robot-outline"></ha-icon><span class="grow">${shEsc(this._t('he_new'))}</span>${this._message('he')}</div><div class="cfgform">
+      <div class="cfgsub">${shEsc(this._t('he_kind'))}</div><div class="btabs" role="group">${kinds}</div>
       ${f.kind === 'update' ? '' : `<label class="box"><input data-draft="he_domains" type="text" maxlength="300" placeholder="${shEsc(this._t('he_domains'))}" aria-label="${shEsc(this._t('he_domains'))}" value="${shEsc(this._draft.he_domains || '')}"></label>`}
-      <div class="s">${shEsc(this._t('he_send'))}</div><div class="btabs" role="group">${chips}</div>
+      <div class="cfgsub">${shEsc(this._t('he_send'))}</div><div class="btabs" role="group">${chips}</div>
       <pre class="code">${shEsc(yaml)}</pre>
-      <div class="actions">${this._button('he_create', 'mdi:plus', this._t('he_create'), { primary: true, busy: this._busy.he_create })}${this._button('he_copy', 'mdi:content-copy', this._t('he_copy'), { quiet: true })}</div></ha-card>`;
+      <div class="actions">${this._button('he_create', 'mdi:plus', this._t('he_create'), { primary: true, busy: this._busy.he_create })}${this._button('he_copy', 'mdi:content-copy', this._t('he_copy'), { quiet: true })}</div></div></section>`;
   },
 
   _heConfig() {

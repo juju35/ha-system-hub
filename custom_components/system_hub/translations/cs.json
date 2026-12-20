@@ -4822,7 +4822,16 @@
         "bu_bp_copy": "Kopie uchována {when}, před aktualizací",
         "bu_bp_restored": "{path} obnoven.",
         "bu_bp_changed_since": "Zdroj se od kontroly změnil: nic se nezapsalo. Zkontrolujte znovu.",
-        "hr_reload_failed": "{name}: uloženo, ale znovunačtení selhalo. Načtěte ho znovu ze stránky integrace."
+        "hr_reload_failed": "{name}: uloženo, ale znovunačtení selhalo. Načtěte ho znovu ze stránky integrace.",
+        "ym_modified": "Změněno v {time}",
+        "ym_reload_file": "Znovu načíst",
+        "ym_storage": "Uloženo Home Assistantem",
+        "ym_storage_help": "Ve složce konfigurace není system_hub.yaml: nastavení uchovává Home Assistant. Exportujte YAML a uložte ho tam, abyste ho upravovali jako soubor.",
+        "ym_whole_file": "Celý {name}, jak je napsán. Použít ho nejdřív zkontroluje, uchová kopii .bak a znovu načte System Hub.",
+        "ym_whole_storage": "Všechny volby System Hub jako jeden YAML dokument. Použít ho nejdřív zkontroluje a znovu načte System Hub.",
+        "ym_copy": "Kopírovat",
+        "ym_copied": "YAML zkopírován.",
+        "ym_checked_changes": "Zkontrolováno: mění se nastavení: {n}."
       }
     },
     "battery_type": {
