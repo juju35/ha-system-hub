@@ -13,7 +13,7 @@
  *
  * https://github.com/juju35/ha-system-hub
  */
-export var SYSTEM_HUB_PANEL_VERSION = '5.1.1';
+export var SYSTEM_HUB_PANEL_VERSION = '5.1.2';
 export var SH_DOMAIN = 'system_hub';
 export var SH_REFRESH_MS = 10000;
 // A state that could not be read (Home Assistant restarting, connection lost): read again after
@@ -184,15 +184,8 @@ export var SH_PROJECTS = {
   'ha-saint-of-the-day': ['calendar-star', '#8e44ad'],
   'ha-pronote-card': ['school', '#2e7d32'],
   'ha-stock-card': ['chart-line', '#00897b'],
-  'ha-automation-monitor-card': ['robot-confused-outline', '#e5484d'],
   'ha-github': ['github', '#8250df'],
   'ha-system-hub': ['home-analytics', '#03a9f4'],
-  'ha-system-monitor-card': ['monitor-dashboard', '#039be5'],
-  'ha-marketplace-refresh': ['cloud-refresh-variant', '#41bdf5'],
-  'ha-integration-watchdog': ['shield-sync-outline', '#41bdf5'],
-  'ha-battery-monitor': ['battery-alert', '#ffa600'],
-  'ha-git-sync': ['source-branch-sync', '#f05032'],
-  'ha-orphan-entities': ['ghost-outline', '#7e57c2'],
 };
 export var SH_PROJECT_RENAMED = {
   'ha-freebox-card': 'ha-internet-box-card',
@@ -206,7 +199,6 @@ export var SH_PROJECT_RENAMED = {
   'ha-zoraxy': 'ha-reverse-proxy',
   'ha-switch': 'ha-switch-card',
   'ha-github-card': 'ha-github',
-  'ha-hacs-refresh': 'ha-marketplace-refresh',
 };
 
 // The project of an update, from its release notes' address on GitHub (github.com/juju35/<repository>/…)

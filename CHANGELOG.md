@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.1.2 - 2026-12-20
+
+### Fixes
+- **Updates**: the projects System Hub replaced (System Monitor Card, Marketplace Refresh, Integration Watchdog, Battery Monitor, Git Sync, Orphan Entities, Automation Monitor Card), whose repositories are gone, are no longer known to the tab.
+
 ## 5.1.1 - 2026-12-20
 
 ### Fixes
@@ -1087,7 +1092,7 @@ What the integrations System Hub replaces could do and System Hub could not yet.
 ## 1.2.0 - 2026-11-11
 
 ### New
-- **Automation Monitor cards** (`custom:automation-monitor-card`, `custom:automation-monitor-mini-card`) served by System Hub, as the System Monitor cards: [ha-automation-monitor-card](https://github.com/juju35/ha-automation-monitor-card) is archived. Remove its dashboard resource so the cards are not registered twice.
+- **Automation Monitor cards** (`custom:automation-monitor-card`, `custom:automation-monitor-mini-card`) served by System Hub, as the System Monitor cards: ha-automation-monitor-card is archived. Remove its dashboard resource so the cards are not registered twice.
 
 ## 1.1.1 - 2026-11-11
 
@@ -1183,7 +1188,7 @@ What the integrations System Hub replaces could do and System Hub could not yet.
 
 ### New
 - **Lovelace cards**, served by System Hub and added to the dashboard resources by itself (removed with the integration; loaded on every page with the resources in YAML mode), with the card types of the integrations they replace so their dashboards keep working:
-  - the **System Monitor Card** and **Mini Card** (replaces [ha-system-monitor-card](https://github.com/juju35/ha-system-monitor-card));
+  - the **System Monitor Card** and **Mini Card** (replaces ha-system-monitor-card);
   - the **Watchdog Card** and **Mini Card** (a card still pointing at Integration Watchdog's sensor finds System Hub's);
   - the **Marketplace Refresh Card**;
   - the **Battery Monitor Card** and **Mini Card**, with the battery types set in **Configure**;
@@ -1192,7 +1197,7 @@ What the integrations System Hub replaces could do and System Hub could not yet.
 - **Thresholds** in **Configure → System: thresholds**: when CPU, RAM, disk, temperature and swap turn orange and red in the System tab (the rings, the tiles and the disks); the red one must be above the orange one.
 - **Batteries tab**: **Export CSV** (every battery with its room, type, level, status, drain, days left and replacement date, made by the browser), the spare batteries by type with how many to buy and a form to set a type's stock, and a search by name, room or type.
 - **Automations module and tab**: the failed automations and the unavailable linked entities reported by Automation Monitor, as in the Automation Monitor card: last failure, error, failed step and failures in a row, **Trace** and **Edit**, the automations, scripts and scenes using each entity, **Clear** and **Clear all** (asked first), **Refresh**, folded lists and **Show more**. On by default when Automation Monitor is loaded; no entities of its own; without Automation Monitor the tab links to adding it.
-- **Orphans module** (replaces [ha-orphan-entities](https://github.com/juju35/ha-orphan-entities)): the entities their integration no longer provides — integration removed, integration not loaded, not provided, unavailable or unknown for longer than a delay (24 hours) — and the orphan devices, scanned every 15 minutes and shortly after the registries change, after a grace period at start (10 minutes); what still uses each one (automations, scripts, scenes, groups, dashboards); removal in bulk with each entity checked again; ignored integrations, entities and devices. Sensors **Orphaned entities** and **Last scan**, button **Scan now**, actions `system_hub.orphans_scan`, `orphans_remove`, `orphans_remove_devices` and `orphans_ignore` (administrators only), events `system_hub_orphans_removed` and `system_hub_orphans_devices_removed`. On by default; its settings in **Configure → Orphans**.
+- **Orphans module** (replaces ha-orphan-entities): the entities their integration no longer provides — integration removed, integration not loaded, not provided, unavailable or unknown for longer than a delay (24 hours) — and the orphan devices, scanned every 15 minutes and shortly after the registries change, after a grace period at start (10 minutes); what still uses each one (automations, scripts, scenes, groups, dashboards); removal in bulk with each entity checked again; ignored integrations, entities and devices. Sensors **Orphaned entities** and **Last scan**, button **Scan now**, actions `system_hub.orphans_scan`, `orphans_remove`, `orphans_remove_devices` and `orphans_ignore` (administrators only), events `system_hub_orphans_removed` and `system_hub_orphans_devices_removed`. On by default; its settings in **Configure → Orphans**.
 - **Orphans tab** in the panel: counters by reason, the list with a search, integration and reason filters, selection one by one or of every match, **Remove** and **Ignore** in bulk once confirmed, what uses each orphan with links, and the orphan devices; read from the new `system_hub/orphans` WebSocket command.
 - The **Orphan Entities card** and mini card, served by System Hub with the Orphans module's entities and actions.
 
