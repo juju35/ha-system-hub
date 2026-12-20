@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.1.3 - 2026-12-21
+
+### Fixes
+- **Settings → Plugs**: the plug and device pickers no longer go empty or stop answering after a few seconds: the panel's refresh leaves an open plug form alone, as it does the module settings. The same for the temporary exclusion form of **Silent devices** (#320).
+
 ## 5.1.2 - 2026-12-20
 
 ### Fixes
