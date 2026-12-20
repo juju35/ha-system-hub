@@ -87,7 +87,11 @@
               "automations",
               "containers",
               "sentinel",
-              "firmware"
+              "firmware",
+              "recurring",
+              "dependencies",
+              "repairs",
+              "recovery"
             ],
             "multiple": true,
             "mode": "list",
@@ -109,7 +113,11 @@
           "automations",
           "containers",
           "sentinel",
-          "firmware"
+          "firmware",
+          "recurring",
+          "dependencies",
+          "repairs",
+          "recovery"
         ]
       }
     ],
