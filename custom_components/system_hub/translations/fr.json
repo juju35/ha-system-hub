@@ -145,13 +145,15 @@
           "scan_interval": "Intervalle de rafraîchissement",
           "notify": "Notifier",
           "notify_services": "Actions de notification",
-          "stoppable_processes": "Processus pouvant être arrêtés"
+          "stoppable_processes": "Processus pouvant être arrêtés",
+          "down_delay": "Délai avant de prévenir"
         },
         "data_description": {
           "scan_interval": "Secondes entre deux lectures du Supervisor.",
           "notify": "Notifier quand un conteneur qui devrait tourner (un add-on lancé au démarrage) s'arrête, et quand il revient.",
           "notify_services": "Envoyer aussi chaque notification avec ces actions (notify.mobile_app_…). Une notification persistante est toujours créée.",
-          "stoppable_processes": "Processus de System Monitor qui peuvent être à l'arrêt : ils ne comptent pas comme un problème dans l'onglet Statut et s'affichent en gris."
+          "stoppable_processes": "Processus de System Monitor qui peuvent être à l'arrêt : ils ne comptent pas comme un problème dans l'onglet Statut et s'affichent en gris.",
+          "down_delay": "Minutes pendant lesquelles un conteneur doit rester arrêté avant d’être signalé : un add-on qui redémarre aussitôt ne notifie rien, ni l’arrêt ni le retour. Vérifié à chaque lecture. 0 = tout de suite."
         }
       },
       "database": {
@@ -2411,7 +2413,8 @@
     "report_trend": "Depuis la semaine dernière : {parts}",
     "report_trend_faults": "pannes {was} → {now}",
     "report_trend_recovery": "récupération {was} → {now} %",
-    "report_trend_repairs": "réparations ouvertes {was} → {now}"
+    "report_trend_repairs": "réparations ouvertes {was} → {now}",
+    "quiet_digest_title": "System Hub : alertes retenues cette nuit ({count})"
   },
   "exceptions": {
     "not_loaded": {
@@ -4831,7 +4834,18 @@
         "ym_whole_storage": "Toutes les options de System Hub en un seul document YAML. Appliquer le vérifie d'abord et recharge System Hub.",
         "ym_copy": "Copier",
         "ym_copied": "YAML copié.",
-        "ym_plan": "Plan"
+        "ym_plan": "Plan",
+        "qh_title": "Heures calmes",
+        "qh_hint": "Pendant cette plage, les alertes pour le téléphone attendent et arrivent en un seul message à la fin. Les notifications persistantes et l’événement system_hub_alert ne sont pas retenus.",
+        "qh_window": "Plage",
+        "qh_window_hint": "Heure de Home Assistant, peut passer minuit",
+        "qh_start": "Début",
+        "qh_end": "Fin",
+        "qh_errors": "Laisser passer les erreurs",
+        "qh_errors_hint": "Un conteneur arrêté, la Sentinelle qui abandonne, une connexion refusée : envoyés aussitôt",
+        "qh_off": "Désactivées : les alertes partent quand elles arrivent",
+        "qh_now": "Actives : {n} en attente, envoyées à {end}",
+        "qh_later": "Commencent à {start} · {n} en attente"
       }
     },
     "battery_type": {

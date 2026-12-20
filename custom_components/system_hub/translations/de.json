@@ -145,13 +145,15 @@
           "scan_interval": "Aktualisierungsintervall",
           "notify": "Benachrichtigen",
           "notify_services": "Benachrichtigungsaktionen",
-          "stoppable_processes": "Prozesse, die gestoppt sein dürfen"
+          "stoppable_processes": "Prozesse, die gestoppt sein dürfen",
+          "down_delay": "Verzögerung vor der Meldung"
         },
         "data_description": {
           "scan_interval": "Sekunden zwischen zwei Abfragen des Supervisors.",
           "notify": "Benachrichtigen, wenn ein Container, der laufen sollte (ein beim Start gestartetes Add-on), stoppt und wenn er wieder läuft.",
           "notify_services": "Jede Benachrichtigung zusätzlich mit diesen Aktionen senden (notify.mobile_app_…). Eine dauerhafte Benachrichtigung wird immer erstellt.",
-          "stoppable_processes": "System-Monitor-Prozesse, die gestoppt sein dürfen: kein Problem im Status-Tab, grau angezeigt."
+          "stoppable_processes": "System-Monitor-Prozesse, die gestoppt sein dürfen: kein Problem im Status-Tab, grau angezeigt.",
+          "down_delay": "Minuten, die ein Container gestoppt bleiben muss, bevor er gemeldet wird: ein Add-on, das gleich neu startet, meldet nichts, weder Stopp noch Rückkehr. Bei jeder Abfrage geprüft. 0 = sofort."
         }
       },
       "database": {
@@ -2411,7 +2413,8 @@
     "report_trend": "Seit letzter Woche: {parts}",
     "report_trend_faults": "Ausfälle {was} → {now}",
     "report_trend_recovery": "Wiederherstellung {was} → {now} %",
-    "report_trend_repairs": "offene Reparaturen {was} → {now}"
+    "report_trend_repairs": "offene Reparaturen {was} → {now}",
+    "quiet_digest_title": "System Hub: über Nacht zurückgehaltene Warnungen ({count})"
   },
   "exceptions": {
     "not_loaded": {
@@ -4831,7 +4834,18 @@
         "ym_whole_storage": "Alle Optionen von System Hub als ein YAML-Dokument. Anwenden prüft es zuerst und lädt System Hub neu.",
         "ym_copy": "Kopieren",
         "ym_copied": "YAML kopiert.",
-        "ym_plan": "Gliederung"
+        "ym_plan": "Gliederung",
+        "qh_title": "Ruhezeiten",
+        "qh_hint": "In diesem Zeitraum warten Warnungen für das Telefon und kommen am Ende als eine Nachricht. Dauerhafte Benachrichtigungen und das Ereignis system_hub_alert werden nicht zurückgehalten.",
+        "qh_window": "Zeitraum",
+        "qh_window_hint": "Zeit von Home Assistant, kann über Mitternacht gehen",
+        "qh_start": "Beginn",
+        "qh_end": "Ende",
+        "qh_errors": "Fehler durchlassen",
+        "qh_errors_hint": "Ein gestoppter Container, der aufgebende Wächter, eine abgelehnte Anmeldung: sofort gesendet",
+        "qh_off": "Aus: Warnungen werden sofort gesendet",
+        "qh_now": "Jetzt aktiv: {n} wartend, gesendet um {end}",
+        "qh_later": "Beginnt um {start} · {n} wartend"
       }
     },
     "battery_type": {

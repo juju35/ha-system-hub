@@ -145,13 +145,15 @@
           "scan_interval": "Interval osvežavanja",
           "notify": "Obaveštavaj",
           "notify_services": "Akcije obaveštenja",
-          "stoppable_processes": "Procesi koji mogu biti zaustavljeni"
+          "stoppable_processes": "Procesi koji mogu biti zaustavljeni",
+          "down_delay": "Kašnjenje pre obaveštenja"
         },
         "data_description": {
           "scan_interval": "Sekunde između dva očitavanja Supervisor-a.",
           "notify": "Obavesti kada se kontejner koji bi trebalo da radi (dodatak koji se pokreće pri startu) zaustavi, i kada se vrati.",
           "notify_services": "Svako obaveštenje pošalji i ovim akcijama (notify.mobile_app_…). Trajno obaveštenje se uvek kreira.",
-          "stoppable_processes": "Procesi System Monitor-a koji mogu biti zaustavljeni: ne računaju se kao problem na kartici Status, prikazuju se sivo."
+          "stoppable_processes": "Procesi System Monitor-a koji mogu biti zaustavljeni: ne računaju se kao problem na kartici Status, prikazuju se sivo.",
+          "down_delay": "Minuti tokom kojih kontejner mora da ostane zaustavljen pre obaveštenja: dodatak koji se odmah ponovo pokreće ne šalje ništa, ni zaustavljanje ni povratak. Proverava se pri svakom čitanju. 0 = odmah."
         }
       },
       "database": {
@@ -2411,7 +2413,8 @@
     "report_trend": "Od prošle nedelje: {parts}",
     "report_trend_faults": "kvarovi {was} → {now}",
     "report_trend_recovery": "oporavak {was} → {now} %",
-    "report_trend_repairs": "otvorene popravke {was} → {now}"
+    "report_trend_repairs": "otvorene popravke {was} → {now}",
+    "quiet_digest_title": "System Hub: upozorenja zadržana tokom noći ({count})"
   },
   "exceptions": {
     "not_loaded": {
@@ -4831,7 +4834,18 @@
         "ym_whole_storage": "Sve opcije System Hub-a kao jedan YAML dokument. Primeni ga prvo proverava i ponovo učitava System Hub.",
         "ym_copy": "Kopiraj",
         "ym_copied": "YAML kopiran.",
-        "ym_plan": "Plan"
+        "ym_plan": "Plan",
+        "qh_title": "Tihi sati",
+        "qh_hint": "Tokom ovog perioda upozorenja za telefon čekaju i stižu kao jedna poruka na kraju. Trajna obaveštenja i događaj system_hub_alert se ne zadržavaju.",
+        "qh_window": "Period",
+        "qh_window_hint": "Vreme Home Assistant-a, može da pređe ponoć",
+        "qh_start": "Početak",
+        "qh_end": "Kraj",
+        "qh_errors": "Pusti greške",
+        "qh_errors_hint": "Zaustavljen kontejner, Stražar koji odustaje, odbijena prijava: šalju se odmah",
+        "qh_off": "Isključeno: upozorenja se šalju odmah",
+        "qh_now": "Uključeno sada: {n} čeka, šalje se u {end}",
+        "qh_later": "Počinje u {start} · {n} čeka"
       }
     },
     "battery_type": {

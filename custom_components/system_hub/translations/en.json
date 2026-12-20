@@ -145,13 +145,15 @@
           "scan_interval": "Refresh interval",
           "notify": "Notify",
           "notify_services": "Notify actions",
-          "stoppable_processes": "Processes that may be stopped"
+          "stoppable_processes": "Processes that may be stopped",
+          "down_delay": "Delay before telling"
         },
         "data_description": {
           "scan_interval": "Seconds between two reads of the Supervisor.",
           "notify": "Notify when a container that should run (an add-on started at boot) stops, and when it is back.",
           "notify_services": "Also send each notification with these actions (notify.mobile_app_…). A persistent notification is always created.",
-          "stoppable_processes": "System Monitor processes that may be stopped: not counted as a problem on the Status tab, shown in grey."
+          "stoppable_processes": "System Monitor processes that may be stopped: not counted as a problem on the Status tab, shown in grey.",
+          "down_delay": "Minutes a container must stay down before it is notified: an add-on restarting in a moment notifies nothing, neither down nor back. Checked at each refresh. 0 = at once."
         }
       },
       "database": {
@@ -2411,7 +2413,8 @@
     "report_trend": "Since last week: {parts}",
     "report_trend_faults": "faults {was} → {now}",
     "report_trend_recovery": "recovery {was} → {now} %",
-    "report_trend_repairs": "open repairs {was} → {now}"
+    "report_trend_repairs": "open repairs {was} → {now}",
+    "quiet_digest_title": "System Hub: alerts held overnight ({count})"
   },
   "exceptions": {
     "not_loaded": {
@@ -4831,7 +4834,18 @@
         "ym_whole_storage": "Every option of System Hub as one YAML document. Apply checks it first and reloads System Hub.",
         "ym_copy": "Copy",
         "ym_copied": "YAML copied.",
-        "ym_plan": "Plan"
+        "ym_plan": "Plan",
+        "qh_title": "Quiet hours",
+        "qh_hint": "During this window, alerts for the phone wait and arrive as one message at its end. Persistent notifications and the system_hub_alert event are not held.",
+        "qh_window": "Window",
+        "qh_window_hint": "Home Assistant's time, can cross midnight",
+        "qh_start": "Start",
+        "qh_end": "End",
+        "qh_errors": "Let errors through",
+        "qh_errors_hint": "A container down, the Sentinel giving up, a refused login: sent at once",
+        "qh_off": "Off: alerts are sent as they come",
+        "qh_now": "On now: {n} waiting, sent at {end}",
+        "qh_later": "Starts at {start} · {n} waiting"
       }
     },
     "battery_type": {

@@ -13,6 +13,11 @@ MAX_SCAN_INTERVAL: Final = 3600
 # Notify when a container that should run (Core, the Supervisor, an add-on started at boot) stops, and when it is back.
 CONF_NOTIFY: Final = "notify"
 CONF_NOTIFY_SERVICES: Final = "notify_services"
+# Minutes a container must stay down before it is told: an add-on restarting in a few seconds notifies nothing (5.1.0).
+# Checked at each read, so the delay is rounded up to the scan interval.
+CONF_DOWN_DELAY: Final = "down_delay"
+DEFAULT_DOWN_DELAY: Final = 2
+MAX_DOWN_DELAY: Final = 60
 
 KIND_CORE: Final = "core"
 KIND_SUPERVISOR: Final = "supervisor"

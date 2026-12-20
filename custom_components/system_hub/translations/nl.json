@@ -145,13 +145,15 @@
           "scan_interval": "Verversingsinterval",
           "notify": "Melden",
           "notify_services": "Meldingsacties",
-          "stoppable_processes": "Processen die gestopt mogen zijn"
+          "stoppable_processes": "Processen die gestopt mogen zijn",
+          "down_delay": "Vertraging vóór melden"
         },
         "data_description": {
           "scan_interval": "Seconden tussen twee uitlezingen van de Supervisor.",
           "notify": "Melden wanneer een container die zou moeten draaien (een add-on die bij het opstarten start) stopt, en wanneer hij terug is.",
           "notify_services": "Stuur elke melding ook met deze acties (notify.mobile_app_…). Er wordt altijd een blijvende melding aangemaakt.",
-          "stoppable_processes": "System Monitor-processen die gestopt mogen zijn: geen probleem op het tabblad Status, grijs weergegeven."
+          "stoppable_processes": "System Monitor-processen die gestopt mogen zijn: geen probleem op het tabblad Status, grijs weergegeven.",
+          "down_delay": "Minuten dat een container gestopt moet blijven voordat hij gemeld wordt: een add-on die zo herstart meldt niets, stop noch terugkeer. Bij elke uitlezing gecontroleerd. 0 = meteen."
         }
       },
       "database": {
@@ -2411,7 +2413,8 @@
     "report_trend": "Sinds vorige week: {parts}",
     "report_trend_faults": "storingen {was} → {now}",
     "report_trend_recovery": "herstel {was} → {now} %",
-    "report_trend_repairs": "open reparaties {was} → {now}"
+    "report_trend_repairs": "open reparaties {was} → {now}",
+    "quiet_digest_title": "System Hub: vannacht vastgehouden meldingen ({count})"
   },
   "exceptions": {
     "not_loaded": {
@@ -4831,7 +4834,18 @@
         "ym_whole_storage": "Alle opties van System Hub als één YAML-document. Toepassen controleert het eerst en herlaadt System Hub.",
         "ym_copy": "Kopiëren",
         "ym_copied": "YAML gekopieerd.",
-        "ym_plan": "Overzicht"
+        "ym_plan": "Overzicht",
+        "qh_title": "Stille uren",
+        "qh_hint": "In dit venster wachten meldingen voor de telefoon en komen ze aan het einde als één bericht. Blijvende meldingen en het event system_hub_alert worden niet vastgehouden.",
+        "qh_window": "Venster",
+        "qh_window_hint": "Tijd van Home Assistant, mag over middernacht gaan",
+        "qh_start": "Begin",
+        "qh_end": "Einde",
+        "qh_errors": "Fouten doorlaten",
+        "qh_errors_hint": "Een gestopte container, de Wachter die opgeeft, een geweigerde aanmelding: meteen verstuurd",
+        "qh_off": "Uit: meldingen gaan direct",
+        "qh_now": "Nu actief: {n} wachtend, verstuurd om {end}",
+        "qh_later": "Begint om {start} · {n} wachtend"
       }
     },
     "battery_type": {

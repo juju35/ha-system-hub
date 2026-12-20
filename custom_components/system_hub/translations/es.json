@@ -145,13 +145,15 @@
           "scan_interval": "Intervalo de actualización",
           "notify": "Notificar",
           "notify_services": "Acciones de notificación",
-          "stoppable_processes": "Procesos que pueden estar detenidos"
+          "stoppable_processes": "Procesos que pueden estar detenidos",
+          "down_delay": "Retraso antes de avisar"
         },
         "data_description": {
           "scan_interval": "Segundos entre dos lecturas del Supervisor.",
           "notify": "Notificar cuando un contenedor que debería funcionar (un complemento iniciado al arrancar) se detiene, y cuando vuelve.",
           "notify_services": "Enviar también cada notificación con estas acciones (notify.mobile_app_…). Siempre se crea una notificación persistente.",
-          "stoppable_processes": "Procesos de System Monitor que pueden estar detenidos: no cuentan como problema en la pestaña Estado y se muestran en gris."
+          "stoppable_processes": "Procesos de System Monitor que pueden estar detenidos: no cuentan como problema en la pestaña Estado y se muestran en gris.",
+          "down_delay": "Minutos que un contenedor debe seguir parado antes de notificarlo: un complemento que se reinicia enseguida no notifica nada, ni la parada ni la vuelta. Se comprueba en cada lectura. 0 = al instante."
         }
       },
       "database": {
@@ -2411,7 +2413,8 @@
     "report_trend": "Desde la semana pasada: {parts}",
     "report_trend_faults": "fallos {was} → {now}",
     "report_trend_recovery": "recuperación {was} → {now} %",
-    "report_trend_repairs": "reparaciones abiertas {was} → {now}"
+    "report_trend_repairs": "reparaciones abiertas {was} → {now}",
+    "quiet_digest_title": "System Hub: alertas retenidas esta noche ({count})"
   },
   "exceptions": {
     "not_loaded": {
@@ -4831,7 +4834,18 @@
         "ym_whole_storage": "Todas las opciones de System Hub en un solo documento YAML. Aplicar lo comprueba primero y recarga System Hub.",
         "ym_copy": "Copiar",
         "ym_copied": "YAML copiado.",
-        "ym_plan": "Esquema"
+        "ym_plan": "Esquema",
+        "qh_title": "Horas de silencio",
+        "qh_hint": "Durante este intervalo, las alertas para el teléfono esperan y llegan en un solo mensaje al final. Las notificaciones persistentes y el evento system_hub_alert no se retienen.",
+        "qh_window": "Intervalo",
+        "qh_window_hint": "Hora de Home Assistant, puede pasar la medianoche",
+        "qh_start": "Inicio",
+        "qh_end": "Fin",
+        "qh_errors": "Dejar pasar los errores",
+        "qh_errors_hint": "Un contenedor parado, el Centinela que se rinde, un inicio de sesión rechazado: enviados enseguida",
+        "qh_off": "Desactivadas: las alertas se envían al llegar",
+        "qh_now": "Activas: {n} en espera, enviadas a las {end}",
+        "qh_later": "Empiezan a las {start} · {n} en espera"
       }
     },
     "battery_type": {

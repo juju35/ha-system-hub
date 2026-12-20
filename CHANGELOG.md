@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.1.0 - 2026-12-20
+
+### Features
+- **Settings → Notifications → Quiet hours**: during a window (22:00 → 07:00 by default), the alerts for the phone wait and arrive as one message at its end, the newest alert of each subject only. Errors can be let through. Persistent notifications are not held, and the `system_hub_alert` event carries `quiet: true`. Off by default.
+- **Containers**: a container must stay down for a delay (2 minutes by default) before it is notified, so an add-on that restarts in a moment notifies nothing, neither down nor back. Set in **Settings → Containers ⚙ → Delay before telling**, 0 to be told at once.
+
+### Fixes
+- **System → Host health → Check again** asks the Supervisor to run its evaluations and checks again before reading them, so a reason already resolved (an *unsupported* DNS server once the DNS answers again, say) goes away at once instead of at the Supervisor's next scheduled run. If that check can't run, the current state is still read. The background read still only reads.
+
 ## 5.0.0 - 2026-12-20
 
 ### Breaking changes

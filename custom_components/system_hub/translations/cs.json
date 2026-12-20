@@ -145,13 +145,15 @@
           "scan_interval": "Interval obnovení",
           "notify": "Upozornit",
           "notify_services": "Akce oznámení",
-          "stoppable_processes": "Procesy, které mohou být zastavené"
+          "stoppable_processes": "Procesy, které mohou být zastavené",
+          "down_delay": "Zpoždění před oznámením"
         },
         "data_description": {
           "scan_interval": "Sekundy mezi dvěma načteními ze Supervisoru.",
           "notify": "Upozornit, když se kontejner, který by měl běžet (doplněk spouštěný při startu), zastaví, a když se vrátí.",
           "notify_services": "Každé oznámení odeslat také pomocí těchto akcí (notify.mobile_app_…). Trvalé oznámení se vytvoří vždy.",
-          "stoppable_processes": "Procesy System Monitor, které mohou být zastavené: na kartě Stav se nepočítají jako problém, zobrazí se šedě."
+          "stoppable_processes": "Procesy System Monitor, které mohou být zastavené: na kartě Stav se nepočítají jako problém, zobrazí se šedě.",
+          "down_delay": "Minuty, po které musí kontejner zůstat zastavený, než se oznámí: doplněk, který se hned restartuje, neoznámí nic, ani zastavení, ani návrat. Kontroluje se při každém čtení. 0 = hned."
         }
       },
       "database": {
@@ -2411,7 +2413,8 @@
     "report_trend": "Od minulého týdne: {parts}",
     "report_trend_faults": "poruchy {was} → {now}",
     "report_trend_recovery": "obnova {was} → {now} %",
-    "report_trend_repairs": "otevřené opravy {was} → {now}"
+    "report_trend_repairs": "otevřené opravy {was} → {now}",
+    "quiet_digest_title": "System Hub: upozornění zadržená přes noc ({count})"
   },
   "exceptions": {
     "not_loaded": {
@@ -4831,7 +4834,18 @@
         "ym_whole_storage": "Všechny volby System Hub jako jeden YAML dokument. Použít ho nejdřív zkontroluje a znovu načte System Hub.",
         "ym_copy": "Kopírovat",
         "ym_copied": "YAML zkopírován.",
-        "ym_plan": "Plán"
+        "ym_plan": "Plán",
+        "qh_title": "Tiché hodiny",
+        "qh_hint": "Během tohoto intervalu upozornění pro telefon čekají a přijdou na konci jako jedna zpráva. Trvalá oznámení a událost system_hub_alert se nezadržují.",
+        "qh_window": "Interval",
+        "qh_window_hint": "Čas Home Assistant, může přecházet přes půlnoc",
+        "qh_start": "Začátek",
+        "qh_end": "Konec",
+        "qh_errors": "Propouštět chyby",
+        "qh_errors_hint": "Zastavený kontejner, Strážce, který to vzdává, odmítnuté přihlášení: odesláno hned",
+        "qh_off": "Vypnuto: upozornění se posílají hned",
+        "qh_now": "Aktivní teď: {n} čeká, odeslání v {end}",
+        "qh_later": "Začínají v {start} · {n} čeká"
       }
     },
     "battery_type": {

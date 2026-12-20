@@ -145,13 +145,15 @@
           "scan_interval": "Intervallo di aggiornamento",
           "notify": "Notifica",
           "notify_services": "Azioni di notifica",
-          "stoppable_processes": "Processi che possono essere arrestati"
+          "stoppable_processes": "Processi che possono essere arrestati",
+          "down_delay": "Ritardo prima di avvisare"
         },
         "data_description": {
           "scan_interval": "Secondi tra due letture del Supervisor.",
           "notify": "Notifica quando un container che dovrebbe essere attivo (un add-on avviato all'avvio) si ferma e quando torna.",
           "notify_services": "Invia ogni notifica anche con queste azioni (notify.mobile_app_…). Viene sempre creata una notifica persistente.",
-          "stoppable_processes": "Processi di System Monitor che possono essere arrestati: non contano come problema nella scheda Stato e appaiono in grigio."
+          "stoppable_processes": "Processi di System Monitor che possono essere arrestati: non contano come problema nella scheda Stato e appaiono in grigio.",
+          "down_delay": "Minuti in cui un container deve restare fermo prima di essere notificato: un add-on che si riavvia subito non notifica nulla, né l’arresto né il ritorno. Controllato a ogni lettura. 0 = subito."
         }
       },
       "database": {
@@ -2411,7 +2413,8 @@
     "report_trend": "Dalla settimana scorsa: {parts}",
     "report_trend_faults": "guasti {was} → {now}",
     "report_trend_recovery": "recupero {was} → {now} %",
-    "report_trend_repairs": "riparazioni aperte {was} → {now}"
+    "report_trend_repairs": "riparazioni aperte {was} → {now}",
+    "quiet_digest_title": "System Hub: avvisi trattenuti stanotte ({count})"
   },
   "exceptions": {
     "not_loaded": {
@@ -4831,7 +4834,18 @@
         "ym_whole_storage": "Tutte le opzioni di System Hub in un unico documento YAML. Applica lo controlla prima e ricarica System Hub.",
         "ym_copy": "Copia",
         "ym_copied": "YAML copiato.",
-        "ym_plan": "Schema"
+        "ym_plan": "Schema",
+        "qh_title": "Ore di silenzio",
+        "qh_hint": "In questa fascia gli avvisi per il telefono attendono e arrivano in un unico messaggio alla fine. Le notifiche persistenti e l’evento system_hub_alert non vengono trattenuti.",
+        "qh_window": "Fascia",
+        "qh_window_hint": "Ora di Home Assistant, può superare la mezzanotte",
+        "qh_start": "Inizio",
+        "qh_end": "Fine",
+        "qh_errors": "Lascia passare gli errori",
+        "qh_errors_hint": "Un container fermo, la Sentinella che rinuncia, un accesso rifiutato: inviati subito",
+        "qh_off": "Disattivate: gli avvisi partono appena arrivano",
+        "qh_now": "Attive: {n} in attesa, inviati alle {end}",
+        "qh_later": "Iniziano alle {start} · {n} in attesa"
       }
     },
     "battery_type": {

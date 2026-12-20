@@ -29,7 +29,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
-from .. import alerts, maintenance, state_listener
+from .. import alerts, maintenance, quiet_hours, state_listener
 from ..const import DOMAIN
 from ..notify import async_send_notify
 from ..registry_compat import device_attr
@@ -711,5 +711,7 @@ class BatteryMonitor:
         elif reminder:
             # Turned off since the last one: an old reminder must not stay on screen as if it were current
             persistent_notification.async_dismiss(self.hass, NOTIFICATION_ID)
-        if mobile:
+        if reminder:
+            await quiet_hours.async_mobile(self.hass, "batteries_reminder", self.notify_services, title, message)
+        elif mobile:
             await async_send_notify(self.hass, self.notify_services, title, message)

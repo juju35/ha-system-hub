@@ -145,13 +145,15 @@
           "scan_interval": "Interwał odświeżania",
           "notify": "Powiadamiaj",
           "notify_services": "Akcje powiadomień",
-          "stoppable_processes": "Procesy, które mogą być zatrzymane"
+          "stoppable_processes": "Procesy, które mogą być zatrzymane",
+          "down_delay": "Opóźnienie przed powiadomieniem"
         },
         "data_description": {
           "scan_interval": "Sekundy między dwoma odczytami z Supervisora.",
           "notify": "Powiadamiaj, gdy kontener, który powinien działać (dodatek uruchamiany przy starcie), zatrzyma się i gdy wróci.",
           "notify_services": "Wysyłaj też każde powiadomienie za pomocą tych akcji (notify.mobile_app_…). Trwałe powiadomienie jest tworzone zawsze.",
-          "stoppable_processes": "Procesy System Monitor, które mogą być zatrzymane: nie są liczone jako problem na karcie Status, wyświetlane na szaro."
+          "stoppable_processes": "Procesy System Monitor, które mogą być zatrzymane: nie są liczone jako problem na karcie Status, wyświetlane na szaro.",
+          "down_delay": "Minuty, przez które kontener musi pozostać zatrzymany, zanim zostanie zgłoszony: dodatek, który zaraz się uruchamia ponownie, nie zgłasza nic, ani zatrzymania, ani powrotu. Sprawdzane przy każdym odczycie. 0 = od razu."
         }
       },
       "database": {
@@ -2411,7 +2413,8 @@
     "report_trend": "Od zeszłego tygodnia: {parts}",
     "report_trend_faults": "awarie {was} → {now}",
     "report_trend_recovery": "przywracanie {was} → {now} %",
-    "report_trend_repairs": "otwarte naprawy {was} → {now}"
+    "report_trend_repairs": "otwarte naprawy {was} → {now}",
+    "quiet_digest_title": "System Hub: alerty wstrzymane w nocy ({count})"
   },
   "exceptions": {
     "not_loaded": {
@@ -4831,7 +4834,18 @@
         "ym_whole_storage": "Wszystkie opcje System Hub jako jeden dokument YAML. Zastosuj najpierw go sprawdza i przeładowuje System Hub.",
         "ym_copy": "Kopiuj",
         "ym_copied": "Skopiowano YAML.",
-        "ym_plan": "Plan"
+        "ym_plan": "Plan",
+        "qh_title": "Godziny ciszy",
+        "qh_hint": "W tym przedziale alerty na telefon czekają i przychodzą na końcu jako jedna wiadomość. Powiadomienia trwałe i zdarzenie system_hub_alert nie są wstrzymywane.",
+        "qh_window": "Przedział",
+        "qh_window_hint": "Czas Home Assistant, może przechodzić przez północ",
+        "qh_start": "Początek",
+        "qh_end": "Koniec",
+        "qh_errors": "Przepuszczaj błędy",
+        "qh_errors_hint": "Zatrzymany kontener, Strażnik, który się poddaje, odrzucone logowanie: wysyłane od razu",
+        "qh_off": "Wyłączone: alerty wysyłane na bieżąco",
+        "qh_now": "Aktywne teraz: {n} czeka, wysyłka o {end}",
+        "qh_later": "Zaczynają się o {start} · {n} czeka"
       }
     },
     "battery_type": {

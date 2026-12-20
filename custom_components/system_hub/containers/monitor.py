@@ -15,7 +15,7 @@ import logging
 from collections import deque
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 from typing import Any
 
@@ -24,9 +24,8 @@ from homeassistant.core import CALLBACK_TYPE, CoreState, HomeAssistant, callback
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
-from .. import alerts, maintenance
+from .. import alerts, maintenance, quiet_hours
 from ..const import DOMAIN
-from ..notify import async_send_notify
 from .const import (
     APP_PREFIX_SINCE,
     CONTAINER_CORE,
@@ -106,8 +105,13 @@ def supervisor_available(hass: HomeAssistant) -> bool:
 class ContainerMonitor:
     """Reads the containers at an interval and keeps them for the entities and the panel."""
 
-    def __init__(self, hass: HomeAssistant, notify: bool, notify_services: list[str]) -> None:
+    def __init__(
+        self, hass: HomeAssistant, notify: bool, notify_services: list[str], down_delay: timedelta = timedelta(0)
+    ) -> None:
         self.hass = hass
+        self.down_delay = down_delay
+        # Gone down, not told yet (down_delay): slug -> when; back before the delay, it is told neither way
+        self._pending: dict[str, datetime] = {}
         self.notify = notify
         self.notify_services = list(notify_services)
         self.containers: dict[str, Container] = {}
@@ -165,8 +169,25 @@ class ContainerMonitor:
             self._notify_listeners()
             # No notification at the first refresh, nor while Home Assistant starts: the add-ons are starting too.
             if not first and self.notify and self.hass.state is CoreState.running:
-                for container, went_down in changes:
-                    await self._async_send(container, went_down)
+                await self._async_changes(changes)
+
+    async def _async_changes(self, changes: list[tuple[Container, bool]]) -> None:
+        """Tell what went down (once down for down_delay) and what came back (if its going down was told)."""
+        now = dt_util.utcnow()
+        for container, went_down in changes:
+            if went_down and self.down_delay > timedelta(0):
+                self._pending[container.slug] = now
+            elif not went_down and self._pending.pop(container.slug, None) is not None:
+                continue
+            else:
+                await self._async_send(container, went_down)
+        for slug, since in list(self._pending.items()):
+            container = self.containers.get(slug)
+            if container is None or not container.down:
+                del self._pending[slug]
+            elif now - since >= self.down_delay:
+                del self._pending[slug]
+                await self._async_send(container, True)
 
     async def _async_read(self) -> list[Container]:
         client = _client(self.hass)
@@ -275,8 +296,7 @@ class ContainerMonitor:
             persistent_notification.async_create(self.hass, message, title=title, notification_id=notification)
         elif not went_down:
             persistent_notification.async_dismiss(self.hass, notification)
-        if alerts.wants(self.hass, kind, alerts.MOBILE):
-            await async_send_notify(self.hass, self.notify_services, title, message)
+        await quiet_hours.async_mobile(self.hass, kind, self.notify_services, title, message, subject=container.name)
 
     async def async_maintenance_over(self) -> None:
         """At a maintenance's end, a container still down is told (one that came back only clears its notice)."""

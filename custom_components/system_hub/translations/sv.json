@@ -145,13 +145,15 @@
           "scan_interval": "Uppdateringsintervall",
           "notify": "Meddela",
           "notify_services": "Aviseringsåtgärder",
-          "stoppable_processes": "Processer som får vara stoppade"
+          "stoppable_processes": "Processer som får vara stoppade",
+          "down_delay": "Fördröjning före avisering"
         },
         "data_description": {
           "scan_interval": "Sekunder mellan två avläsningar av Supervisor.",
           "notify": "Meddela när en container som borde köra (ett tillägg som startas vid uppstart) stoppar, och när den är tillbaka.",
           "notify_services": "Skicka även varje avisering med dessa åtgärder (notify.mobile_app_…). En beständig avisering skapas alltid.",
-          "stoppable_processes": "System Monitor-processer som får vara stoppade: räknas inte som ett problem på fliken Status och visas i grått."
+          "stoppable_processes": "System Monitor-processer som får vara stoppade: räknas inte som ett problem på fliken Status och visas i grått.",
+          "down_delay": "Minuter en container måste vara stoppad innan den aviseras: ett tillägg som startar om direkt aviserar ingenting, varken stopp eller återkomst. Kontrolleras vid varje läsning. 0 = direkt."
         }
       },
       "database": {
@@ -2411,7 +2413,8 @@
     "report_trend": "Sedan förra veckan: {parts}",
     "report_trend_faults": "fel {was} → {now}",
     "report_trend_recovery": "återställning {was} → {now} %",
-    "report_trend_repairs": "öppna reparationer {was} → {now}"
+    "report_trend_repairs": "öppna reparationer {was} → {now}",
+    "quiet_digest_title": "System Hub: varningar som hållits tillbaka i natt ({count})"
   },
   "exceptions": {
     "not_loaded": {
@@ -4831,7 +4834,18 @@
         "ym_whole_storage": "Alla System Hubs inställningar som ett YAML-dokument. Tillämpa kontrollerar det först och laddar om System Hub.",
         "ym_copy": "Kopiera",
         "ym_copied": "YAML kopierad.",
-        "ym_plan": "Översikt"
+        "ym_plan": "Översikt",
+        "qh_title": "Tysta timmar",
+        "qh_hint": "Under detta intervall väntar varningar till telefonen och kommer som ett meddelande i slutet. Beständiga aviseringar och händelsen system_hub_alert hålls inte tillbaka.",
+        "qh_window": "Intervall",
+        "qh_window_hint": "Home Assistants tid, kan passera midnatt",
+        "qh_start": "Start",
+        "qh_end": "Slut",
+        "qh_errors": "Släpp igenom fel",
+        "qh_errors_hint": "En stoppad container, Vakten som ger upp, en nekad inloggning: skickas direkt",
+        "qh_off": "Av: varningar skickas när de kommer",
+        "qh_now": "På nu: {n} väntar, skickas kl. {end}",
+        "qh_later": "Börjar kl. {start} · {n} väntar"
       }
     },
     "battery_type": {
