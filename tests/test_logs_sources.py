@@ -122,7 +122,7 @@ async def test_mqtt_session_and_retained(hass: HomeAssistant, mqtt_mock):
     hass.data[sources.DATA_RETAINED]["topics"] = {"a/1", "a/2"}
     hass.data[sources.DATA_RETAINED]["filter"] = "a/#"
 
-    async def refuse_first(topic, *_args):
+    async def refuse_first(topic, *_args, **_kwargs):
         if topic == "a/1":
             raise HomeAssistantError("refused")
 
