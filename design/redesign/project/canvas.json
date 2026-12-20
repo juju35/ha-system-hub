@@ -317,6 +317,13 @@
    "w": 1100,
    "h": 600,
    "title": "Rapport hebdomadaire · A ou B"
+  },
+  "PropCoherence.dc.html": {
+   "x": 0,
+   "y": 19140,
+   "w": 1240,
+   "h": 2360,
+   "title": "Réglages et YAML cohérents avec House Rules · A ou B"
   }
  },
  "order": [
@@ -363,7 +370,8 @@
   "PropExtensions.dc.html",
   "PropMaintenance.dc.html",
   "PropEvenements.dc.html",
-  "PropRapport.dc.html"
+  "PropRapport.dc.html",
+  "PropCoherence.dc.html"
  ],
  "notes": {
   "row0": {
@@ -440,6 +448,13 @@
    "x": 0,
    "y": 16900,
    "text": "Roadmap · priorité 3",
+   "kind": "title1",
+   "maxW": 5800
+  },
+  "row11": {
+   "x": 0,
+   "y": 18900,
+   "text": "Cohérence avec House Rules · Réglages et YAML",
    "kind": "title1",
    "maxW": 5800
   }
