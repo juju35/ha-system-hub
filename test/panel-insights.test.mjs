@@ -1280,3 +1280,49 @@ test('cleanup, dashboards: resources with their cards, an unused one removed aft
   await p._dbrClick({ dataset: { id: 'p1' } }, 'dr_restore');
   assert.deepEqual(sent[1], { type: 'system_hub/repair_undo', repair: 'p1' });
 });
+
+test('backups: the retention of each location says what the next backup deletes, the last good copy when it goes', () => {
+  const p = panel({}, 'backups');
+  p._render = () => {};
+  const day = 86400000;
+  const iso = (n) => new Date(Date.now() - n * day).toISOString();
+  const bk = {
+    agents: [{ id: 'local', name: 'This system' }],
+    backups: [
+      { backup_id: 'a', date: iso(1), with_automatic_settings: true, agents: { local: {} }, failed_agent_ids: ['cloud'] },
+      { backup_id: 'b', date: iso(2), with_automatic_settings: true, agents: { local: {} }, failed_agent_ids: [] },
+      { backup_id: 'c', date: iso(3), with_automatic_settings: false, agents: { local: {} }, failed_agent_ids: [] },
+    ],
+  };
+  p._br = { config: { retention: { copies: 2, days: null } }, at: Date.now() };
+  const plan = p._brPlan(bk);
+  // Two kept, two automatic: the next one deletes the oldest automatic, which is the last good copy
+  assert.deepEqual(plain(plan.plans[0].going.map((b) => b.backup_id)), ['b']);
+  assert.equal(plan.good.backup_id, 'b');
+  assert.equal(plan.plans[0].goodGoing, true);
+  p._br.config.retention = { copies: 5 };
+  assert.equal(p._brPlan(bk).plans[0].going.length, 0);
+});
+
+test('updates: the blueprint check compares the inputs with the source, then saves only once confirmed', async () => {
+  const calls = [];
+  const p = panel({}, 'marketplace', calls);
+  p._render = () => {};
+  p._messages = {};
+  p._busy = {};
+  p._hass.callWS = async (msg) => {
+    calls.push(msg);
+    if (msg.type === 'blueprint/list') return msg.domain === 'automation' ? { 'me/motion.yaml': { metadata: { source_url: 'https://x/m.yaml', input: { light: {} } } }, 'me/local.yaml': { metadata: {} } } : {};
+    if (msg.type === 'blueprint/import') return { raw_data: 'blueprint: new', blueprint: { metadata: { input: { light: {}, delay: {} } } } };
+    return {};
+  };
+  await p._buClick({ dataset: {} }, 'bu_bp_check');
+  assert.equal(p._bp.checked, 1);
+  assert.deepEqual(plain(p._bp.found[0].added), ['delay']);
+  assert.ok(!calls.some((c) => c.type === 'blueprint/save'));
+  await p._buClick({ dataset: { n: '0' } }, 'bu_bp_ask');
+  assert.match(p._buBlueprints(), /Replace me\/motion\.yaml/);
+  await p._buClick({ dataset: { n: '0' } }, 'bu_bp_save');
+  assert.deepEqual(plain(calls.at(-1)), { type: 'blueprint/save', domain: 'automation', path: 'me/motion.yaml', yaml: 'blueprint: new', source_url: 'https://x/m.yaml', allow_override: true });
+  assert.equal(p._bp.found.length, 0);
+});

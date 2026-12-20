@@ -1969,6 +1969,7 @@ export class SystemHubPanel extends HTMLElement {
     var system = this._state.system_updates;
     return `${system ? this._sysUpdates(system) : ''}${system ? `<h2 class="stsec">${shEsc(this._t('upd_marketplace'))}</h2>` : ''}${header}${running ? this._progress(data) : ''}${installing && !this._updRun ? this._mkRunProgress(data) : ''}${confirm}
       ${this._messages.marketplace_check_updates || this._messages.marketplace_install_updates ? `<div class="actions">${this._message('marketplace_check_updates')}${this._message('marketplace_install_updates')}</div>` : ''}
+      ${n || system?.available?.length ? this._buPreflight(list) : ''}
       ${cards ? `<div class="mkgrid">${cards}</div>` : ''}
       ${notInstalled && !installing ? `<ha-card class="list">${notInstalled}</ha-card>` : ''}
       ${failed && !running ? `<ha-card class="list">${failed}</ha-card>` : ''}
@@ -3008,7 +3009,7 @@ export class SystemHubPanel extends HTMLElement {
     const selected = this._state.backups?.selected;
     const sourceInfo = selected ? `<ha-card class="note">${selected.source === 'both' ? 'Home Assistant · ' + shEsc(selected.ha ? this._rel(selected.ha) : this._t('never')) + '<br>' : ''}Proxmox VE · ${shEsc(selected.vm)} · ${shEsc(selected.pve ? this._rel(selected.pve) : this._t('never'))}</ha-card>` : '';
     // As the mockup: the backups, the locations and the last 30 days in the column beside them
-    var side = `${agents ? `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:server-network"></ha-icon><span class="lname">${shEsc(this._t('bk_locations'))}</span></div>${agents}</ha-card>` : ''}
+    var side = `${agents ? `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:server-network"></ha-icon><span class="lname">${shEsc(this._t('bk_locations'))}</span></div>${agents}</ha-card>` : ''}${this._brCard(bk)}
       <ha-card class="block"><h2>${shEsc(this._t('bk_days'))}</h2><div class="bkdays" role="img" aria-label="${shEsc(this._t('bk_days'))}">${days}</div></ha-card>`;
     var main = `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:archive-outline"></ha-icon><span class="lname">${shEsc(this._t('bk_list'))}</span><span class="muted">${bk.backups.length}</span></div>${list || `<div class="item"><div class="who"><div class="s">${shEsc(this._t('bk_none'))}</div></div></div>`}</ha-card>`;
     return `<div class="tiles">${tiles.join('')}</div>${actions}${sourceInfo}${this._split(main, `${side}${this._msCard('backups')}`)}`;
@@ -4027,6 +4028,7 @@ export class SystemHubPanel extends HTMLElement {
     if (action.startsWith('iv_') && this._ivClick(button, action) !== false) return;
     if (action.startsWith('hr_') && this._hrvClick(button, action) !== false) return;
     if (action.startsWith('dr_') && this._dbrClick(button, action) !== false) return;
+    if (action.startsWith('bu_') && this._buClick(button, action) !== false) return;
     if (/^(mt|rf|ai|fw|rp|su|os|hh|ch|au)_/.test(action) && this._inClick(button, action) !== false) return;
     if (action.startsWith('hs_') && this._hsClick(button, action) !== false) return;
     if ((action.startsWith('cfg_') || action.startsWith('open_settings') || action === 'set_view') && this._cfgClick(button)) return;
