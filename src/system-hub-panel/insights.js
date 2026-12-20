@@ -1098,7 +1098,7 @@ export var SH_INSIGHTS_METHODS = {
       case 'ch_reload':
         return call(`ch_reload:${data.entry}`, { domain: 'homeassistant', service: 'reload_config_entry', data: { entry_id: data.entry } }, () => this._load());
       case 'hh_scan':
-        return call('hh_scan', { type: 'system_hub/host' }, () => this._load());
+        return call('hh_scan', { type: 'system_hub/host', recheck: true }, () => this._load());
       case 'hh_apply':
         if (data.kind === 'create_full_backup') {
           this._confirm = `hh_apply:${data.uuid}`;
