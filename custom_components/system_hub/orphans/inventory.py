@@ -32,7 +32,7 @@ from homeassistant.helpers import label_registry as lr
 
 from ..batteries.const import CONF_INCLUDED_LABELS
 from ..const import DOMAIN, MODULE_BATTERIES
-from ..registry_compat import all_devices
+from ..registry_compat import all_devices, device_entry_ids
 from .leftovers import _yaml_text_by_file
 from .usage import async_cached
 
@@ -253,7 +253,7 @@ async def _scan(hass: HomeAssistant) -> dict[str, Any]:
     # Integrations without a device or an entity
     entry_devices: dict[str, int] = {}
     for device in device_list:
-        for entry_id in device.config_entries:
+        for entry_id in device_entry_ids(device):
             entry_devices[entry_id] = entry_devices.get(entry_id, 0) + 1
     entry_entities: dict[str, int] = {}
     for entry in entity_list:
