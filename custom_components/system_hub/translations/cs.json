@@ -1230,6 +1230,18 @@
         "reason": {
           "name": "Důvod",
           "description": "Zobrazený v pásu panelu."
+        },
+        "label_id": {
+          "name": "Štítky",
+          "description": "Pozastaví automatizace s těmito štítky do konce."
+        },
+        "area_id": {
+          "name": "Oblasti",
+          "description": "Pozastaví automatizace v těchto oblastech do konce."
+        },
+        "entity_id": {
+          "name": "Automatizace",
+          "description": "Pozastaví tyto automatizace do konce."
         }
       }
     },
@@ -4754,7 +4766,13 @@
         "bu_bp_saved": "{path} aktualizován.",
         "eh_f_prerelease": "Pouze předběžné verze",
         "eh_f_idle": "Zastaveno, ruční spuštění",
-        "eh_dont_flag": "Už neupozorňovat"
+        "eh_dont_flag": "Už neupozorňovat",
+        "mt_left": "skončí {when}",
+        "mt_autos_paused": "Pozastavené automatizace: {n}",
+        "mt_pause_autos": "Pozastavit i automatizace do konce (jen nyní zapnuté; na konci se znovu zapnou jen ty stále vypnuté):",
+        "mt_by_label": "Podle štítku",
+        "mt_by_area": "Podle oblasti",
+        "mt_autos_will": "Pozastaví se zapnutých automatizací: {n}"
       }
     },
     "battery_type": {

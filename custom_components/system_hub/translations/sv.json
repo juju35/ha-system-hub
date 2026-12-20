@@ -1230,6 +1230,18 @@
         "reason": {
           "name": "Anledning",
           "description": "Visas i panelens band."
+        },
+        "label_id": {
+          "name": "Etiketter",
+          "description": "Pausar automationerna med dessa etiketter till slutet."
+        },
+        "area_id": {
+          "name": "Områden",
+          "description": "Pausar automationerna i dessa områden till slutet."
+        },
+        "entity_id": {
+          "name": "Automationer",
+          "description": "Pausar dessa automationer till slutet."
         }
       }
     },
@@ -4754,7 +4766,13 @@
         "bu_bp_saved": "{path} uppdaterad.",
         "eh_f_prerelease": "Endast förhandsversioner",
         "eh_f_idle": "Stoppad, manuell start",
-        "eh_dont_flag": "Flagga inte igen"
+        "eh_dont_flag": "Flagga inte igen",
+        "mt_left": "slutar {when}",
+        "mt_autos_paused": "{n} automationer pausade",
+        "mt_pause_autos": "Pausa även automationer till slutet (bara de som är på nu; vid slutet slås bara de som fortfarande är av på igen):",
+        "mt_by_label": "Efter etikett",
+        "mt_by_area": "Efter område",
+        "mt_autos_will": "{n} automationer som är på pausas"
       }
     },
     "battery_type": {

@@ -1230,6 +1230,18 @@
         "reason": {
           "name": "Reden",
           "description": "Getoond in de band van het paneel."
+        },
+        "label_id": {
+          "name": "Labels",
+          "description": "Pauzeert de automatiseringen met deze labels tot het einde."
+        },
+        "area_id": {
+          "name": "Ruimtes",
+          "description": "Pauzeert de automatiseringen in deze ruimtes tot het einde."
+        },
+        "entity_id": {
+          "name": "Automatiseringen",
+          "description": "Pauzeert deze automatiseringen tot het einde."
         }
       }
     },
@@ -4754,7 +4766,13 @@
         "bu_bp_saved": "{path} bijgewerkt.",
         "eh_f_prerelease": "Alleen pre-releases",
         "eh_f_idle": "Gestopt, handmatig starten",
-        "eh_dont_flag": "Niet meer melden"
+        "eh_dont_flag": "Niet meer melden",
+        "mt_left": "eindigt {when}",
+        "mt_autos_paused": "{n} automatiseringen gepauzeerd",
+        "mt_pause_autos": "Ook automatiseringen pauzeren tot het einde (alleen die nu aan staan; aan het einde gaan alleen die nog uit staan weer aan):",
+        "mt_by_label": "Op label",
+        "mt_by_area": "Op ruimte",
+        "mt_autos_will": "{n} automatiseringen die nu aan staan worden gepauzeerd"
       }
     },
     "battery_type": {

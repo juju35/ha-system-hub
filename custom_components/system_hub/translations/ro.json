@@ -1230,6 +1230,18 @@
         "reason": {
           "name": "Motiv",
           "description": "Afișat în banda panoului."
+        },
+        "label_id": {
+          "name": "Etichete",
+          "description": "Pune pe pauză automatizările cu aceste etichete până la final."
+        },
+        "area_id": {
+          "name": "Zone",
+          "description": "Pune pe pauză automatizările din aceste zone până la final."
+        },
+        "entity_id": {
+          "name": "Automatizări",
+          "description": "Pune pe pauză aceste automatizări până la final."
         }
       }
     },
@@ -4754,7 +4766,13 @@
         "bu_bp_saved": "{path} actualizat.",
         "eh_f_prerelease": "Doar versiuni preliminare",
         "eh_f_idle": "Oprit, pornire manuală",
-        "eh_dont_flag": "Nu mai semnala"
+        "eh_dont_flag": "Nu mai semnala",
+        "mt_left": "se termină {when}",
+        "mt_autos_paused": "{n} automatizări pe pauză",
+        "mt_pause_autos": "Pune pe pauză și automatizări până la final (doar cele active acum; la final se repornesc doar cele încă oprite):",
+        "mt_by_label": "După etichetă",
+        "mt_by_area": "După zonă",
+        "mt_autos_will": "{n} automatizări active vor fi puse pe pauză"
       }
     },
     "battery_type": {

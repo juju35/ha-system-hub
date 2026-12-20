@@ -1230,6 +1230,18 @@
         "reason": {
           "name": "Razlog",
           "description": "Prikazuje se u traci panela."
+        },
+        "label_id": {
+          "name": "Oznake",
+          "description": "Pauzira automatizacije sa ovim oznakama do kraja."
+        },
+        "area_id": {
+          "name": "Oblasti",
+          "description": "Pauzira automatizacije u ovim oblastima do kraja."
+        },
+        "entity_id": {
+          "name": "Automatizacije",
+          "description": "Pauzira ove automatizacije do kraja."
         }
       }
     },
@@ -4754,7 +4766,13 @@
         "bu_bp_saved": "{path} ažuriran.",
         "eh_f_prerelease": "Samo prethodna izdanja",
         "eh_f_idle": "Zaustavljen, ručno pokretanje",
-        "eh_dont_flag": "Ne prijavljuj više"
+        "eh_dont_flag": "Ne prijavljuj više",
+        "mt_left": "završava se {when}",
+        "mt_autos_paused": "Pauzirano automatizacija: {n}",
+        "mt_pause_autos": "Pauziraj i automatizacije do kraja (samo sada uključene; na kraju se ponovo uključuju samo one još isključene):",
+        "mt_by_label": "Po oznaci",
+        "mt_by_area": "Po oblasti",
+        "mt_autos_will": "Biće pauzirano {n} uključenih automatizacija"
       }
     },
     "battery_type": {

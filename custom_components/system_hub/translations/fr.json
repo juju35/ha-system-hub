@@ -1230,6 +1230,18 @@
         "reason": {
           "name": "Motif",
           "description": "Affiché dans le bandeau du panneau."
+        },
+        "label_id": {
+          "name": "Étiquettes",
+          "description": "Met en pause les automatisations portant ces étiquettes jusqu'à la fin."
+        },
+        "area_id": {
+          "name": "Pièces",
+          "description": "Met en pause les automatisations de ces pièces jusqu'à la fin."
+        },
+        "entity_id": {
+          "name": "Automatisations",
+          "description": "Met en pause ces automatisations jusqu'à la fin."
         }
       }
     },
@@ -4754,7 +4766,13 @@
         "bu_bp_saved": "{path} mis à jour.",
         "eh_f_prerelease": "Préversions seulement",
         "eh_f_idle": "Arrêté, démarrage manuel",
-        "eh_dont_flag": "Ne plus signaler"
+        "eh_dont_flag": "Ne plus signaler",
+        "mt_left": "fin {when}",
+        "mt_autos_paused": "{n} automatisations en pause",
+        "mt_pause_autos": "Mettre aussi en pause des automatisations jusqu'à la fin (seulement celles actives maintenant ; à la fin, seules celles encore arrêtées sont réactivées) :",
+        "mt_by_label": "Par étiquette",
+        "mt_by_area": "Par pièce",
+        "mt_autos_will": "{n} automatisations actives seront mises en pause"
       }
     },
     "battery_type": {

@@ -1230,6 +1230,18 @@
         "reason": {
           "name": "Reason",
           "description": "Shown in the panel's band."
+        },
+        "label_id": {
+          "name": "Labels",
+          "description": "Pause the automations with these labels until the end."
+        },
+        "area_id": {
+          "name": "Areas",
+          "description": "Pause the automations in these areas until the end."
+        },
+        "entity_id": {
+          "name": "Automations",
+          "description": "Pause these automations until the end."
         }
       }
     },
@@ -4754,7 +4766,13 @@
         "bu_bp_saved": "{path} updated.",
         "eh_f_prerelease": "Pre-releases only",
         "eh_f_idle": "Stopped, started by hand",
-        "eh_dont_flag": "Don't flag again"
+        "eh_dont_flag": "Don't flag again",
+        "mt_left": "ends {when}",
+        "mt_autos_paused": "{n} automations paused",
+        "mt_pause_autos": "Also pause automations, until the end (only those on now; at the end, only those still off are turned on again):",
+        "mt_by_label": "By label",
+        "mt_by_area": "By area",
+        "mt_autos_will": "{n} automations on now will be paused"
       }
     },
     "battery_type": {

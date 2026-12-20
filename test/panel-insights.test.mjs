@@ -1336,3 +1336,31 @@ test('updates: a Marketplace card carries the findings of its extension, with "D
   assert.match(html, /Pre-releases only[\s\S]*?data-action="eh_check"[\s\S]*?Don&#39;t flag again|Pre-releases only[\s\S]*?Don't flag again/);
   assert.equal(p._ehBadges({ release_url: 'https://github.com/me/other/releases', title: 'Other' }), '');
 });
+
+test('maintenance: automations paused by label or area, counted before, listed in the band with the time left', async () => {
+  const calls = [];
+  const s = panel({ maintenance: { active: false } }, 'status', calls);
+  s._render = () => {};
+  s._answers = { 'config/label_registry/list': [{ label_id: 'zigbee', name: 'Zigbee' }] };
+  s._hass.areas = { garage: { area_id: 'garage', name: 'Garage' } };
+  s._hass.devices = { d1: { area_id: 'garage' } };
+  s._hass.entities = {
+    'automation.a': { entity_id: 'automation.a', labels: ['zigbee'] },
+    'automation.b': { entity_id: 'automation.b', labels: [], device_id: 'd1' },
+    'automation.c': { entity_id: 'automation.c', labels: ['zigbee'] },
+  };
+  s._hass.states = { 'automation.a': { state: 'on' }, 'automation.b': { state: 'on' }, 'automation.c': { state: 'off' } };
+  s._inClick({ dataset: {} }, 'mt_open');
+  s._content();
+  await tick();
+  assert.match(s._content(), /data-action="mt_pick" data-kind="pickLabels" data-id="zigbee"/);
+  s._inClick({ dataset: { kind: 'pickLabels', id: 'zigbee' } }, 'mt_pick');
+  s._inClick({ dataset: { kind: 'pickAreas', id: 'garage' } }, 'mt_pick');
+  assert.match(s._content(), /2 automations on now will be paused/);
+  s._answers['system_hub/maintenance'] = { active: true };
+  await s._inClick({ dataset: {} }, 'mt_go');
+  assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/maintenance', action: 'start', minutes: 60, reason: '', target: { labels: ['zigbee'], areas: ['garage'] } });
+  const until = new Date(Date.now() + 1800000).toISOString();
+  const p = panel({ maintenance: { active: true, until, reason: '', paused: ['automation.a', 'automation.b'] }, modules: ['watchdog'] }, 'watchdog');
+  assert.match(p._content(), /ends in 30 minutes[\s\S]*?2 automations paused/);
+});

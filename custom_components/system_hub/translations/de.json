@@ -1230,6 +1230,18 @@
         "reason": {
           "name": "Grund",
           "description": "Im Banner des Panels angezeigt."
+        },
+        "label_id": {
+          "name": "Labels",
+          "description": "Automationen mit diesen Labels bis zum Ende pausieren."
+        },
+        "area_id": {
+          "name": "Bereiche",
+          "description": "Automationen in diesen Bereichen bis zum Ende pausieren."
+        },
+        "entity_id": {
+          "name": "Automationen",
+          "description": "Diese Automationen bis zum Ende pausieren."
         }
       }
     },
@@ -4754,7 +4766,13 @@
         "bu_bp_saved": "{path} aktualisiert.",
         "eh_f_prerelease": "Nur Vorabversionen",
         "eh_f_idle": "Gestoppt, manueller Start",
-        "eh_dont_flag": "Nicht mehr melden"
+        "eh_dont_flag": "Nicht mehr melden",
+        "mt_left": "endet {when}",
+        "mt_autos_paused": "{n} Automationen pausiert",
+        "mt_pause_autos": "Auch Automationen bis zum Ende pausieren (nur die jetzt aktiven; am Ende werden nur die noch ausgeschalteten wieder eingeschaltet):",
+        "mt_by_label": "Nach Label",
+        "mt_by_area": "Nach Bereich",
+        "mt_autos_will": "{n} jetzt aktive Automationen werden pausiert"
       }
     },
     "battery_type": {

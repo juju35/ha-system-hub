@@ -3,17 +3,26 @@ for a while (works, a migration), until a time or until turned off.
 
 Kept across restarts (a migration often restarts Home Assistant), it ends by itself at its end time. The modules ask
 `active(hass)` before notifying or acting; the switch, the actions and the panel turn it on or off.
+
+It can also pause automations for its duration, picked by label, area or one by one: only those on at the start are
+turned off (without stopping a run in progress), and at the end only those still off are turned on again, so an
+automation someone turned back on, or one that was already off, is left as it is. The list is kept across restarts, and
+a maintenance that ended while Home Assistant was stopped turns them on again once it has started.
 """
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timedelta
 from typing import Any, Final
 
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP, STATE_OFF, STATE_ON
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_point_in_utc_time
+from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -26,6 +35,31 @@ DATA_KEY: Final = "maintenance"
 SIGNAL_CHANGED: Final = f"{DOMAIN}_maintenance_changed"
 # The longest a timed maintenance may last; without a duration it lasts until turned off
 MAX_MINUTES: Final = 7 * 24 * 60
+# What may be paused: labels, areas, automations named one by one
+TARGET_KEYS: Final = ("labels", "areas", "entity_ids")
+MAX_PAUSED: Final = 500
+
+_LOGGER = logging.getLogger(__name__)
+
+
+def automations_for(hass: HomeAssistant, target: dict[str, list[str]]) -> list[str]:
+    """The automations a target names: their label, their area (or their device's), or their entity id."""
+    labels, areas, ids = (set(target.get(key) or ()) for key in TARGET_KEYS)
+    if not (labels or areas or ids):
+        return []
+    devices = dr.async_get(hass)
+    found = set()
+    for entry in er.async_get(hass).entities.values():
+        if entry.domain != "automation":
+            continue
+        area = entry.area_id
+        if area is None and entry.device_id and (device := devices.async_get(entry.device_id)):
+            area = device.area_id
+        if entry.entity_id in ids or labels.intersection(entry.labels) or (area and area in areas):
+            found.add(entry.entity_id)
+    # Automations without a registry entry (no id in YAML) can only be named one by one
+    found.update(i for i in ids if i.startswith("automation.") and hass.states.get(i) is not None)
+    return sorted(found)
 
 
 class Maintenance:
@@ -37,6 +71,9 @@ class Maintenance:
         self.started: datetime | None = None
         self.until: datetime | None = None
         self.reason: str = ""
+        self.target: dict[str, list[str]] = {}
+        # The automations this maintenance turned off, and only those: turned on again at its end
+        self.paused: list[str] = []
         self._unsub: CALLBACK_TYPE | None = None
 
     @property
@@ -49,25 +86,67 @@ class Maintenance:
             "started": self.started.isoformat() if self.is_on and self.started else None,
             "until": self.until.isoformat() if self.is_on and self.until else None,
             "reason": self.reason if self.is_on else "",
+            "target": self.target if self.is_on else {},
+            "paused": list(self.paused) if self.is_on else [],
         }
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
         started = dt_util.parse_datetime(data.get("started") or "")
         until = dt_util.parse_datetime(data.get("until") or "")
+        paused = [str(i) for i in data.get("paused") or [] if str(i).startswith("automation.")][:MAX_PAUSED]
         if started is None or (until is not None and until <= dt_util.utcnow()):
+            if paused:
+                # Ended while Home Assistant was stopped: its automations come back once they are loaded
+                self.paused = paused
+                async_at_started(self.hass, self._resume_after_start)
             return
         self.started, self.until, self.reason = started, until, str(data.get("reason") or "")
+        self.target = {k: [str(v) for v in (data.get("target") or {}).get(k) or []] for k in TARGET_KEYS}
+        self.paused = paused
         self._schedule()
 
-    async def async_start(self, minutes: int | None = None, reason: str = "") -> None:
-        """On now, for `minutes` (None: until turned off); turned on again, it starts over with the new duration."""
+    async def _resume_after_start(self, _hass: HomeAssistant) -> None:
+        await self._async_resume()
+        await self._async_changed()
+
+    async def async_start(
+        self, minutes: int | None = None, reason: str = "", target: dict[str, list[str]] | None = None
+    ) -> None:
+        """On now, for `minutes` (None: until turned off); turned on again, it starts over with the new duration.
+
+        With a target, the automations it names that are on are turned off until the end; started again, the ones
+        already paused stay paused and the new ones join them."""
         now = dt_util.utcnow()
         self.started = now
         self.until = now + timedelta(minutes=min(int(minutes), MAX_MINUTES)) if minutes else None
         self.reason = reason.strip()[:100]
+        if target:
+            self.target = {k: sorted(set(self.target.get(k, [])) | set(target.get(k) or [])) for k in TARGET_KEYS}
+            await self._async_pause(automations_for(self.hass, target))
         self._schedule()
         await self._async_changed()
+
+    async def _async_pause(self, automations: list[str]) -> None:
+        on = [i for i in automations if (s := self.hass.states.get(i)) and s.state == STATE_ON and i not in self.paused]
+        on = on[: max(0, MAX_PAUSED - len(self.paused))]
+        if not on:
+            return
+        await self.hass.services.async_call(
+            "automation", "turn_off", {"entity_id": on, "stop_actions": False}, blocking=True
+        )
+        self.paused += on
+
+    async def _async_resume(self) -> None:
+        """Turn on again what it turned off and is still off; the rest (turned on by someone, removed) is left."""
+        off = [i for i in self.paused if (s := self.hass.states.get(i)) and s.state == STATE_OFF]
+        self.paused = []
+        if not off:
+            return
+        try:
+            await self.hass.services.async_call("automation", "turn_on", {"entity_id": off}, blocking=True)
+        except Exception:  # noqa: BLE001 - the maintenance must end even when an automation can't be turned on
+            _LOGGER.warning("Could not turn on again the automations paused for the maintenance: %s", off)
 
     async def async_extend(self, minutes: int) -> None:
         """More time for a timed maintenance (from its end, or from now once it has ended)."""
@@ -82,7 +161,9 @@ class Maintenance:
     async def async_stop(self) -> None:
         self.started = self.until = None
         self.reason = ""
+        self.target = {}
         self._cancel()
+        await self._async_resume()
         await self._async_changed()
 
     def async_unload(self) -> None:
@@ -109,6 +190,8 @@ class Maintenance:
                 "started": self.started.isoformat() if self.started else None,
                 "until": self.until.isoformat() if self.until else None,
                 "reason": self.reason,
+                "target": self.target,
+                "paused": self.paused,
             }
         )
         async_dispatcher_send(self.hass, SIGNAL_CHANGED)

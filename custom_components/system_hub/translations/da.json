@@ -1230,6 +1230,18 @@
         "reason": {
           "name": "Årsag",
           "description": "Vises i panelets bånd."
+        },
+        "label_id": {
+          "name": "Etiketter",
+          "description": "Sætter automatiseringer med disse etiketter på pause til slutningen."
+        },
+        "area_id": {
+          "name": "Områder",
+          "description": "Sætter automatiseringer i disse områder på pause til slutningen."
+        },
+        "entity_id": {
+          "name": "Automatiseringer",
+          "description": "Sætter disse automatiseringer på pause til slutningen."
         }
       }
     },
@@ -4754,7 +4766,13 @@
         "bu_bp_saved": "{path} opdateret.",
         "eh_f_prerelease": "Kun forhåndsudgivelser",
         "eh_f_idle": "Stoppet, manuel start",
-        "eh_dont_flag": "Marker ikke igen"
+        "eh_dont_flag": "Marker ikke igen",
+        "mt_left": "slutter {when}",
+        "mt_autos_paused": "{n} automatiseringer på pause",
+        "mt_pause_autos": "Sæt også automatiseringer på pause til slutningen (kun dem, der er tændt nu; til sidst tændes kun dem, der stadig er slukket):",
+        "mt_by_label": "Efter etiket",
+        "mt_by_area": "Efter område",
+        "mt_autos_will": "{n} tændte automatiseringer sættes på pause"
       }
     },
     "battery_type": {

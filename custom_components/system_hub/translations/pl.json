@@ -1230,6 +1230,18 @@
         "reason": {
           "name": "Powód",
           "description": "Wyświetlany na pasku panelu."
+        },
+        "label_id": {
+          "name": "Etykiety",
+          "description": "Wstrzymuje automatyzacje z tymi etykietami do końca."
+        },
+        "area_id": {
+          "name": "Obszary",
+          "description": "Wstrzymuje automatyzacje w tych obszarach do końca."
+        },
+        "entity_id": {
+          "name": "Automatyzacje",
+          "description": "Wstrzymuje te automatyzacje do końca."
         }
       }
     },
@@ -4754,7 +4766,13 @@
         "bu_bp_saved": "Zaktualizowano {path}.",
         "eh_f_prerelease": "Tylko wersje wstępne",
         "eh_f_idle": "Zatrzymany, start ręczny",
-        "eh_dont_flag": "Nie zgłaszaj więcej"
+        "eh_dont_flag": "Nie zgłaszaj więcej",
+        "mt_left": "kończy się {when}",
+        "mt_autos_paused": "Wstrzymano automatyzacje: {n}",
+        "mt_pause_autos": "Wstrzymaj też automatyzacje do końca (tylko włączone teraz; na końcu włączane są tylko te nadal wyłączone):",
+        "mt_by_label": "Według etykiety",
+        "mt_by_area": "Według obszaru",
+        "mt_autos_will": "Zostanie wstrzymanych {n} włączonych automatyzacji"
       }
     },
     "battery_type": {

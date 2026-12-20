@@ -847,14 +847,18 @@ def ws_firmware(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
             None, vol.All(vol.Coerce(int), vol.Range(min=1, max=maintenance_module.MAX_MINUTES))
         ),
         vol.Optional("reason", default=""): vol.All(str, vol.Length(max=100)),
+        vol.Optional("target"): {
+            vol.Optional(key): vol.All([vol.All(str, vol.Length(max=255))], vol.Length(max=200))
+            for key in maintenance_module.TARGET_KEYS
+        },
     }
 )
 @websocket_api.async_response
 async def ws_maintenance(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Start (for some minutes, or until stopped), extend or stop the maintenance mode."""
+    """Start (for some minutes, or until stopped, pausing some automations), extend or stop the maintenance mode."""
     maintenance = await maintenance_module.async_setup(hass)
     if msg["action"] == "start":
-        await maintenance.async_start(msg.get("minutes"), msg["reason"])
+        await maintenance.async_start(msg.get("minutes"), msg["reason"], msg.get("target"))
     elif msg["action"] == "extend":
         await maintenance.async_extend(msg.get("minutes") or 60)
     else:

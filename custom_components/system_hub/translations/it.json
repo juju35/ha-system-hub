@@ -1230,6 +1230,18 @@
         "reason": {
           "name": "Motivo",
           "description": "Mostrato nella fascia del pannello."
+        },
+        "label_id": {
+          "name": "Etichette",
+          "description": "Sospende le automazioni con queste etichette fino alla fine."
+        },
+        "area_id": {
+          "name": "Aree",
+          "description": "Sospende le automazioni di queste aree fino alla fine."
+        },
+        "entity_id": {
+          "name": "Automazioni",
+          "description": "Sospende queste automazioni fino alla fine."
         }
       }
     },
@@ -4754,7 +4766,13 @@
         "bu_bp_saved": "{path} aggiornato.",
         "eh_f_prerelease": "Solo pre-release",
         "eh_f_idle": "Fermo, avvio manuale",
-        "eh_dont_flag": "Non segnalare più"
+        "eh_dont_flag": "Non segnalare più",
+        "mt_left": "termina {when}",
+        "mt_autos_paused": "{n} automazioni sospese",
+        "mt_pause_autos": "Sospendi anche automazioni fino alla fine (solo quelle attive ora; alla fine si riattivano solo quelle ancora spente):",
+        "mt_by_label": "Per etichetta",
+        "mt_by_area": "Per area",
+        "mt_autos_will": "{n} automazioni attive saranno sospese"
       }
     },
     "battery_type": {

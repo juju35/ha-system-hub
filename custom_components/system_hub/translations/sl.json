@@ -1230,6 +1230,18 @@
         "reason": {
           "name": "Razlog",
           "description": "Prikazan v pasu plošče."
+        },
+        "label_id": {
+          "name": "Oznake",
+          "description": "Začasno ustavi avtomatizacije s temi oznakami do konca."
+        },
+        "area_id": {
+          "name": "Območja",
+          "description": "Začasno ustavi avtomatizacije v teh območjih do konca."
+        },
+        "entity_id": {
+          "name": "Avtomatizacije",
+          "description": "Začasno ustavi te avtomatizacije do konca."
         }
       }
     },
@@ -4754,7 +4766,13 @@
         "bu_bp_saved": "{path} posodobljen.",
         "eh_f_prerelease": "Samo predizdaje",
         "eh_f_idle": "Ustavljen, ročni zagon",
-        "eh_dont_flag": "Ne opozarjaj več"
+        "eh_dont_flag": "Ne opozarjaj več",
+        "mt_left": "konča se {when}",
+        "mt_autos_paused": "Začasno ustavljenih avtomatizacij: {n}",
+        "mt_pause_autos": "Začasno ustavi tudi avtomatizacije do konca (samo zdaj vklopljene; ob koncu se znova vklopijo le še izklopljene):",
+        "mt_by_label": "Po oznaki",
+        "mt_by_area": "Po območju",
+        "mt_autos_will": "Začasno bo ustavljenih vklopljenih avtomatizacij: {n}"
       }
     },
     "battery_type": {

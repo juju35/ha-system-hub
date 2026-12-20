@@ -1230,6 +1230,18 @@
         "reason": {
           "name": "Ok",
           "description": "A panel sávjában jelenik meg."
+        },
+        "label_id": {
+          "name": "Címkék",
+          "description": "Szünetelteti az ezekkel a címkékkel ellátott automatizálásokat a végéig."
+        },
+        "area_id": {
+          "name": "Területek",
+          "description": "Szünetelteti ezeknek a területeknek az automatizálásait a végéig."
+        },
+        "entity_id": {
+          "name": "Automatizálások",
+          "description": "Szünetelteti ezeket az automatizálásokat a végéig."
         }
       }
     },
@@ -4754,7 +4766,13 @@
         "bu_bp_saved": "{path} frissítve.",
         "eh_f_prerelease": "Csak előzetes kiadások",
         "eh_f_idle": "Leállítva, kézi indítás",
-        "eh_dont_flag": "Ne jelezze többé"
+        "eh_dont_flag": "Ne jelezze többé",
+        "mt_left": "vége {when}",
+        "mt_autos_paused": "{n} automatizálás szüneteltetve",
+        "mt_pause_autos": "Automatizálások szüneteltetése is a végéig (csak a most bekapcsoltak; a végén csak a még kikapcsoltak kapcsolnak vissza):",
+        "mt_by_label": "Címke szerint",
+        "mt_by_area": "Terület szerint",
+        "mt_autos_will": "{n} bekapcsolt automatizálás lesz szüneteltetve"
       }
     },
     "battery_type": {

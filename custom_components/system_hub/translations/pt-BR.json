@@ -1230,6 +1230,18 @@
         "reason": {
           "name": "Motivo",
           "description": "Mostrado na faixa do painel."
+        },
+        "label_id": {
+          "name": "Etiquetas",
+          "description": "Pausa as automações com estas etiquetas até o fim."
+        },
+        "area_id": {
+          "name": "Áreas",
+          "description": "Pausa as automações destas áreas até o fim."
+        },
+        "entity_id": {
+          "name": "Automações",
+          "description": "Pausa estas automações até o fim."
         }
       }
     },
@@ -4754,7 +4766,13 @@
         "bu_bp_saved": "{path} atualizado.",
         "eh_f_prerelease": "Só pré-lançamentos",
         "eh_f_idle": "Parado, início manual",
-        "eh_dont_flag": "Não sinalizar de novo"
+        "eh_dont_flag": "Não sinalizar de novo",
+        "mt_left": "termina {when}",
+        "mt_autos_paused": "{n} automações pausadas",
+        "mt_pause_autos": "Pausar também automações até o fim (só as ativas agora; no fim, só as ainda desligadas são reativadas):",
+        "mt_by_label": "Por etiqueta",
+        "mt_by_area": "Por área",
+        "mt_autos_will": "{n} automações ativas serão pausadas"
       }
     },
     "battery_type": {

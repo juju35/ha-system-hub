@@ -53,9 +53,11 @@ export var SH_INSIGHTS_METHODS = {
   _mtBand() {
     var m = this._state?.maintenance;
     if (!m?.active) return '';
-    var until = m.until ? this._t('mt_until', { when: this._mtClock(m.until) }) : this._t('mt_no_end');
+    // Until when, and how long is left
+    var until = m.until ? `${this._t('mt_until', { when: this._mtClock(m.until) })} (${this._t('mt_left', { when: this._rel(m.until) })})` : this._t('mt_no_end');
+    var paused = m.paused?.length ? this._t('mt_autos_paused', { n: m.paused.length }) : '';
     return `<ha-card class="mtband" role="status"><div class="avatar"><ha-icon icon="mdi:account-wrench-outline"></ha-icon></div>
-      <div class="who"><div class="n">${shEsc(this._t('mt_on'))} · ${shEsc(until)}</div><div class="s">${shEsc([this._t('mt_paused'), m.reason ? `« ${m.reason} »` : ''].filter(Boolean).join(' · '))}</div></div>
+      <div class="who"><div class="n">${shEsc(this._t('mt_on'))} · ${shEsc(until)}</div><div class="s" title="${shEsc((m.paused || []).join('\n'))}">${shEsc([this._t('mt_paused'), paused, m.reason ? `« ${m.reason} »` : ''].filter(Boolean).join(' · '))}</div></div>
       ${m.until ? this._button('mt_extend', 'mdi:clock-plus-outline', this._t('mt_extend'), { quiet: true }) : ''}${this._button('mt_stop', 'mdi:stop-circle-outline', this._t('mt_stop'), { quiet: true })}</ha-card>`;
   },
 
@@ -78,7 +80,45 @@ export var SH_INSIGHTS_METHODS = {
       <span class="s">${shEsc(this._t('mt_explain'))}</span>
       <label class="box"><input data-draft="mt_reason" type="text" maxlength="100" placeholder="${shEsc(this._t('mt_reason'))}" aria-label="${shEsc(this._t('mt_reason'))}" value="${shEsc(this._draft.mt_reason || '')}"></label>
       <div class="btabs" role="group">${chips}</div>
+      ${this._mtTargets()}
       ${this._button('mt_go', 'mdi:account-wrench-outline', this._t('mt_go'), { primary: true, busy: this._busy.mt_start })}${this._button('mt_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
+  },
+
+  // The automations to pause: by label or area (a chip each), counted as they will be, on now
+  _mtTargets() {
+    var f = this._mtForm;
+    if (!f.labels) {
+      f.labels = [];
+      this._hass.callWS({ type: 'config/label_registry/list' }).then((list) => {
+        f.labels = (list || []).map((l) => ({ id: l.label_id, name: l.name }));
+        this._render();
+      }).catch(() => {});
+    }
+    var areas = Object.values(this._hass.areas || {}).map((a) => ({ id: a.area_id, name: a.name }));
+    var pick = (kind, items) => items.map((i) => {
+      var on = (f[kind] || []).includes(i.id);
+      return `<button class="btab${on ? ' on' : ''}" data-action="mt_pick" data-kind="${kind}" data-id="${shEsc(i.id)}" aria-pressed="${on}">${shEsc(i.name)}</button>`;
+    }).join('');
+    var n = this._mtCount();
+    return `<div class="s">${shEsc(this._t('mt_pause_autos'))}</div>
+      ${f.labels.length ? `<div class="btabs" role="group" aria-label="${shEsc(this._t('mt_by_label'))}"><span class="s">${shEsc(this._t('mt_by_label'))}</span>${pick('pickLabels', f.labels)}</div>` : ''}
+      ${areas.length ? `<div class="btabs" role="group" aria-label="${shEsc(this._t('mt_by_area'))}"><span class="s">${shEsc(this._t('mt_by_area'))}</span>${pick('pickAreas', areas)}</div>` : ''}
+      ${n !== null ? `<span class="s">${shEsc(this._t('mt_autos_will', { n }))}</span>` : ''}`;
+  },
+
+  // How many automations on now the chosen labels and areas name (null: nothing chosen)
+  _mtCount() {
+    var f = this._mtForm;
+    var labels = f.pickLabels || [];
+    var areas = f.pickAreas || [];
+    if (!labels.length && !areas.length) return null;
+    var entities = this._hass.entities || {};
+    var devices = this._hass.devices || {};
+    return Object.values(entities).filter((e) => {
+      if (!e.entity_id.startsWith('automation.') || this._hass.states?.[e.entity_id]?.state !== 'on') return false;
+      var area = e.area_id || devices[e.device_id]?.area_id;
+      return (e.labels || []).some((l) => labels.includes(l)) || (area && areas.includes(area));
+    }).length;
   },
 
   async _mtCall(action, extra = {}) {
@@ -1005,8 +1045,18 @@ export var SH_INSIGHTS_METHODS = {
       case 'mt_minutes':
         this._mtForm = { ...(this._mtForm || {}), minutes: Number(data.minutes) };
         return this._render();
-      case 'mt_go':
-        return this._mtCall('start', { minutes: this._mtForm?.minutes || null, reason: this._draft.mt_reason || '' });
+      case 'mt_pick': {
+        const picked = new Set(this._mtForm[data.kind] || []);
+        if (picked.has(data.id)) picked.delete(data.id);
+        else picked.add(data.id);
+        this._mtForm = { ...this._mtForm, [data.kind]: [...picked] };
+        return this._render();
+      }
+      case 'mt_go': {
+        const form = this._mtForm || {};
+        const target = form.pickLabels?.length || form.pickAreas?.length ? { labels: form.pickLabels || [], areas: form.pickAreas || [] } : undefined;
+        return this._mtCall('start', { minutes: form.minutes || null, reason: this._draft.mt_reason || '', ...(target ? { target } : {}) });
+      }
       case 'mt_extend':
         return this._mtCall('extend', { minutes: 60 });
       case 'mt_stop':

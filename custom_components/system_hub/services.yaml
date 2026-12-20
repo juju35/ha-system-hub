@@ -161,6 +161,19 @@ maintenance_start:
       example: "Zigbee migration"
       selector:
         text:
+    label_id:
+      selector:
+        label:
+          multiple: true
+    area_id:
+      selector:
+        area:
+          multiple: true
+    entity_id:
+      selector:
+        entity:
+          domain: automation
+          multiple: true
 maintenance_stop:
 report_send:
 

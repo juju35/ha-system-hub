@@ -1230,6 +1230,18 @@
         "reason": {
           "name": "Iemesls",
           "description": "Parādīts paneļa joslā."
+        },
+        "label_id": {
+          "name": "Birkas",
+          "description": "Aptur automatizācijas ar šīm birkām līdz beigām."
+        },
+        "area_id": {
+          "name": "Apgabali",
+          "description": "Aptur automatizācijas šajos apgabalos līdz beigām."
+        },
+        "entity_id": {
+          "name": "Automatizācijas",
+          "description": "Aptur šīs automatizācijas līdz beigām."
         }
       }
     },
@@ -4754,7 +4766,13 @@
         "bu_bp_saved": "{path} atjaunināts.",
         "eh_f_prerelease": "Tikai pirmsizlaides",
         "eh_f_idle": "Apturēts, manuāla palaišana",
-        "eh_dont_flag": "Vairs neziņot"
+        "eh_dont_flag": "Vairs neziņot",
+        "mt_left": "beidzas {when}",
+        "mt_autos_paused": "Apturētas automatizācijas: {n}",
+        "mt_pause_autos": "Apturēt arī automatizācijas līdz beigām (tikai tagad ieslēgtās; beigās atkal ieslēdz tikai vēl izslēgtās):",
+        "mt_by_label": "Pēc birkas",
+        "mt_by_area": "Pēc apgabala",
+        "mt_autos_will": "Tiks apturētas ieslēgtās automatizācijas: {n}"
       }
     },
     "battery_type": {
