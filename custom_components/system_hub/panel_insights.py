@@ -34,7 +34,7 @@ from .const import (
 )
 from .logs import debug, sources
 from .marketplace.breaking import async_breaking_changes
-from .orphans import lifecycle
+from .orphans import helpers_review, lifecycle
 from .orphans.broken import async_broken_references
 from .orphans.const import CONF_IGNORED_LEFTOVERS, CONF_IGNORED_REFERENCES
 from .orphans.inventory import InventoryError, async_inventory, async_remove
@@ -333,6 +333,82 @@ async def ws_usage(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
         _not_on(connection, msg, MODULE_ORPHANS)
         return
     connection.send_result(msg["id"], await async_usage(hass, msg["force"]))
+
+
+async def _cleanup_call(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any], run: Any
+) -> None:
+    """A Cleanup command: refused when the module is off, its refusal code sent as the error."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    try:
+        result = run()
+        if hasattr(result, "__await__"):
+            result = await result
+    except helpers_review.HelpersError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/helpers_review"})
+@websocket_api.async_response
+async def ws_helpers_review(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The helpers and groups that can't work as meant, each with its chain of sources."""
+    await _cleanup_call(hass, connection, msg, lambda: helpers_review.async_review(hass))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/helpers_preview", vol.Required("entry_id"): str, vol.Required("source"): str}
+)
+@websocket_api.async_response
+async def ws_helpers_preview(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Whether another source fits a helper (unit, state class), nothing changed."""
+    await _cleanup_call(
+        hass, connection, msg, lambda: helpers_review.preview_source(hass, msg["entry_id"], msg["source"])
+    )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/helpers_replace",
+        vol.Required("entry_id"): str,
+        vol.Required("old"): str,
+        vol.Required("new"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_helpers_replace(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """A helper's source replaced, refused if it changed meanwhile or the new one does not fit."""
+    await _cleanup_call(
+        hass,
+        connection,
+        msg,
+        lambda: helpers_review.async_replace_source(hass, msg["entry_id"], msg["old"], msg["new"]),
+    )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/helpers_drop", vol.Required("entry_id"): str, vol.Required("gone"): [str]}
+)
+@websocket_api.async_response
+async def ws_helpers_drop(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The members gone removed from a group, the others kept."""
+    await _cleanup_call(
+        hass, connection, msg, lambda: helpers_review.async_drop_members(hass, msg["entry_id"], msg["gone"])
+    )
 
 
 @websocket_api.require_admin
@@ -938,6 +1014,10 @@ async def ws_startup_ack(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 
 COMMANDS = (
+    ws_helpers_review,
+    ws_helpers_preview,
+    ws_helpers_replace,
+    ws_helpers_drop,
     ws_debug_source_start,
     ws_mqtt_retained,
     ws_mqtt_retained_clear,

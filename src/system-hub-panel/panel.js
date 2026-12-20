@@ -1008,7 +1008,7 @@ export class SystemHubPanel extends HTMLElement {
           localStorage.setItem('system_hub.house.window', String(this._hsSeconds()));
         } catch { /* Keep the selection for this view. */ }
       }
-      if (ev.target.dataset?.draft?.startsWith('eq_') || ev.target.dataset?.draft?.startsWith('dbg_') || ev.target.dataset?.draft === 'ah_sentence') this._render();
+      if (ev.target.dataset?.draft?.startsWith('eq_') || ev.target.dataset?.draft?.startsWith('dbg_') || ev.target.dataset?.draft === 'ah_sentence' || ev.target.dataset?.draft === 'hr_new') this._render();
       if (ev.target.dataset?.draft === 'hs_dep_source') delete this._draft.hs_dep_avoid;
       if (['hs_q', 'hs_inv_cat', 'hs_dep_q', 'hs_dep_kind', 'hs_dep_source', 'hs_dep_avoid'].includes(ev.target.dataset?.draft) || ev.target.dataset?.draft?.startsWith('hs_net_')) this._render();
       if (ev.target.dataset?.draft === 'hs_area') this._hsArea(ev.target);
@@ -1213,7 +1213,7 @@ export class SystemHubPanel extends HTMLElement {
       batteries: () => this._batteries(),
       git_sync: () => this._gitSync(),
       automations: () => this._automations(),
-      orphans: () => (this._rfView === 'refs' ? this._references() : this._rfView === 'leftovers' ? this._leftovers() : this._rfView === 'usage' ? this._uuView() : this._rfView === 'inventory' ? this._ivView() : this._orphans()),
+      orphans: () => (this._rfView === 'refs' ? this._references() : this._rfView === 'leftovers' ? this._leftovers() : this._rfView === 'usage' ? this._uuView() : this._rfView === 'inventory' ? this._ivView() : this._rfView === 'helpers' ? this._hrvView() : this._orphans()),
       startup: () => this._startup(),
       settings: () => this._settings(),
       yaml: () => this._ymView(),
@@ -4025,6 +4025,7 @@ export class SystemHubPanel extends HTMLElement {
     if (action.startsWith('rs_') && this._rsClick(button, action) !== false) return;
     if (action.startsWith('uu_') && this._uuClick(button, action) !== false) return;
     if (action.startsWith('iv_') && this._ivClick(button, action) !== false) return;
+    if (action.startsWith('hr_') && this._hrvClick(button, action) !== false) return;
     if (/^(mt|rf|ai|fw|rp|su|os|hh|ch|au)_/.test(action) && this._inClick(button, action) !== false) return;
     if (action.startsWith('hs_') && this._hsClick(button, action) !== false) return;
     if ((action.startsWith('cfg_') || action.startsWith('open_settings') || action === 'set_view') && this._cfgClick(button)) return;

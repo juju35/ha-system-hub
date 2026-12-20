@@ -1209,3 +1209,38 @@ test('the YAML tab: an error is shown once, not asked again at every render, and
   await p._ymClick('ym_reload');
   assert.equal(asked, 2);
 });
+
+test('cleanup, helpers: the most serious first, the chain of sources, a source checked then replaced, members dropped', async () => {
+  const p = panel({ modules: ['orphans'], tabs: ['orphans'], orphans: { broken: 0, leftovers: 0 } }, 'orphans', []);
+  p._render = () => {};
+  p._rfView = 'helpers';
+  const data = {
+    items: [
+      { kind: 'source', entry_id: 'e1', domain: 'utility_meter', title: 'Daily', entity_id: 'sensor.daily', level: 'bad', detail: { source: 'sensor.gone' }, chain: [{ entity_id: 'sensor.daily', exists: true, state: '3', unit: 'kWh', kind: 'utility_meter' }, { entity_id: 'sensor.gone', exists: false, kind: 'sensor' }] },
+      { kind: 'members', entry_id: 'e2', domain: 'group', title: 'Lounge', entity_id: 'light.lounge', level: 'bad', detail: { gone: ['light.b'], count: 3 }, chain: [] },
+      { kind: 'margin', entry_id: 'e3', domain: 'threshold', title: 'Humid', entity_id: 'binary_sensor.humid', level: 'warn', detail: {}, chain: [] },
+    ],
+  };
+  p._in = { hrv: { data, at: Date.now() } };
+  let html = p._content();
+  assert.match(html, /data-view="helpers"[^>]*aria-pressed="true"[^>]*>Helpers/);
+  assert.match(html, /Daily[\s\S]*?Its source sensor\.gone no longer exists/);
+  assert.match(html, /1 of 3 members no longer exist: light\.b/);
+  await p._hrvClick({ dataset: { key: 'e1' } }, 'hr_open');
+  html = p._content();
+  assert.match(html, /Chain of sources[\s\S]*?sensor\.daily[\s\S]*?sensor\.gone[\s\S]*?gone/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'system_hub/helpers_preview') return { source: msg.source, fits: true, checks: [{ what: 'unit', ok: true, have: 'kWh', want: 'kWh' }] };
+    return { items: [] };
+  };
+  p._draft.hr_new = 'sensor.zlinky';
+  await p._hrvClick({ dataset: { key: 'e1' } }, 'hr_check');
+  assert.match(p._content(), /data-action="hr_replace"/);
+  await p._hrvClick({ dataset: { key: 'e1' } }, 'hr_replace');
+  assert.deepEqual(sent.at(-1), { type: 'system_hub/helpers_replace', entry_id: 'e1', old: 'sensor.gone', new: 'sensor.zlinky' });
+  p._in.hrv.data = data;
+  await p._hrvClick({ dataset: { key: 'e2' } }, 'hr_drop');
+  assert.deepEqual(sent.at(-1), { type: 'system_hub/helpers_drop', entry_id: 'e2', gone: ['light.b'] });
+});
