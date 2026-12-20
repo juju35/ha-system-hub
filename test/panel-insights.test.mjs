@@ -31,8 +31,8 @@ const context = {
   setTimeout: () => 0,
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, SH_GROUPS };`, context);
-const { SystemHubPanel, SH_GROUPS } = context.panel;
+vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, SH_GROUPS, shEqSeries, shEqStanding };`, context);
+const { SystemHubPanel, SH_GROUPS, shEqSeries, shEqStanding } = context.panel;
 
 function localize(key, vars = {}) {
   const path = key.replace('component.system_hub.', '').split('.');
@@ -439,12 +439,12 @@ test('settings: the weekly report section, edited then saved, and its preview', 
   assert.deepEqual(plain(calls.filter((c) => c.toast).map((c) => c.toast)), ['Report sent', 'Saved']);
 });
 
-test('settings: five sub-tabs, as the mockups; Notifications lists where each module sends its notifications', async () => {
+test('settings: six sub-tabs, as the mockups; Notifications lists where each module sends its notifications', async () => {
   const calls = [];
   const p = panel({ modules: ['security', 'batteries'], tabs: [] }, 'settings', calls);
   p._render = () => {};
   const tabs = p._subtabs();
-  assert.deepEqual([...tabs.matchAll(/data-view="(\w+)"/g)].map((m) => m[1]), ['modules', 'notifications', 'plugs', 'report', 'display']);
+  assert.deepEqual([...tabs.matchAll(/data-view="(\w+)"/g)].map((m) => m[1]), ['modules', 'notifications', 'plugs', 'report', 'events', 'display']);
   assert.match(tabs, /data-view="modules" aria-selected="true"/);
   // Modules first, without Display (its own sub-tab now)
   assert.match(p._settings(), /Modules and tabs/);
@@ -781,27 +781,33 @@ test('the YAML tab: the document read, checked before it is applied, what is wro
   await tick();
   let html = p._content();
   assert.match(html, /<textarea class="ymtext" data-draft="yaml_text"[^>]*>logs:\n {2}threshold: 10\n<\/textarea>/);
+  // The band: as saved, Apply off; the source pill, the editor
   assert.match(html, /As saved/);
-  // Its own tab, after Settings; every other tab's header has the YAML pill
-  assert.deepEqual([...p._tabs()].slice(-2), ['settings', 'yaml']);
-  assert.doesNotMatch(p._banner(), /data-action="go_yaml"/);
-  p._tab = 'logs';
-  assert.match(p._banner(), /<button class="shyaml" data-action="go_yaml"[^>]*>YAML · in sync<\/button>/);
-  p._tab = 'yaml';
-  // Apply stays off until a check finds changes
+  assert.match(html, /class="pill srcpill grey">Saved by Home Assistant</);
   assert.match(html, /data-action="ym_ask"[^>]*disabled/);
+  // Its own tab, before Settings; no YAML pill in the headers any more (as House Rules), Export and Import beside Copy
+  assert.deepEqual([...p._tabs()].slice(-2), ['yaml', 'settings']);
+  p._tab = 'logs';
+  assert.doesNotMatch(p._banner(), /data-action="go_yaml"/);
+  p._tab = 'yaml';
+  assert.match(html, /class="ymhead"[\s\S]*?data-action="ym_copy"[\s\S]*?data-action="ym_export"[\s\S]*?data-action="ym_import"[\s\S]*?<\/div><div class="ymgrid"><textarea/);
+  assert.doesNotMatch(html, /ymfoot/);
   p._draft.yaml_text = 'logs:\n  threshold: 12\n';
+  // Edited: Apply off until a check finds changes
+  assert.match(p._content(), /data-action="ym_ask"[^>]*disabled/);
   p._answers['system_hub/options_yaml_apply'] = { valid: true, errors: [], changes: [{ path: 'logs.threshold', old: 10, new: 12 }], applied: false };
   await p._ymClick('ym_check');
   assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/options_yaml_apply', yaml: 'logs:\n  threshold: 12\n', dry_run: true });
   html = p._content();
   assert.match(html, /<code>logs\.threshold<\/code>[\s\S]*?10 → <b>12<\/b>/);
   assert.doesNotMatch(html, /data-action="ym_ask"[^>]*disabled/);
+  assert.match(html, /Before applying[\s\S]*?<code>logs\.threshold<\/code>/);
   assert.match(html, /<b>1<\/b><\/div><div class="s">lines changed, not applied/);
   assert.match(p._banner(), /class="shpill">1 lines edited</);
   // Edited again: the check no longer holds
   p._draft.yaml_text = 'logs: [1]\n';
   assert.match(p._content(), /Check the document to see what it changes/);
+  assert.match(p._content(), /data-action="ym_ask"[^>]*disabled/);
   p._answers['system_hub/options_yaml_apply'] = { valid: false, errors: [{ path: 'logs', code: 'bad_type', detail: 'map' }], changes: [], applied: false };
   await p._ymClick('ym_check');
   assert.match(p._content(), /<code>logs<\/code>[\s\S]*?Another kind of value than the one saved \(map\)/);
@@ -818,14 +824,17 @@ test('the YAML tab with system_hub.yaml: the file shown with its comments, where
   p._content();
   await tick();
   const html = p._content();
-  assert.match(html, /<span class="lname">system_hub\.yaml<\/span>/);
+  assert.match(html, /class="pill srcpill">YAML<\/span><span class="grow srcsub">The whole \/config\/system_hub\.yaml, as written/);
   assert.match(html, />[#] mine\nlogs: !include system_hub\/logs\.yaml\n<\/textarea>/);
-  assert.match(html, /<code>system_hub\.yaml<\/code>[\s\S]*?In the configuration folder/);
-  assert.match(html, /Includes system_hub\/logs\.yaml/);
-  assert.match(html, /kept as system_hub\.yaml\.bak/);
   assert.match(html, /they stay saved in System Hub/);
+  // Settings → Modules opens with where the settings live: the file, when it changed, Reload, what it includes
+  const card = p._ymSourceCard();
+  assert.match(card, /Configuration file[\s\S]*?<code class="grow">\/config\/system_hub\.yaml<\/code>[\s\S]*?Modified at[\s\S]*?data-action="ym_reload"/);
+  assert.match(card, /Includes system_hub\/logs\.yaml/);
+  assert.match(card, /kept as system_hub\.yaml\.bak/);
   p._ym.file = { ...file, invalid: 'logs: bad_type (map)' };
   assert.match(p._content(), /Not applied, the options in use are kept: logs: bad_type \(map\)/);
+  assert.match(p._ymSourceCard(), /class="srcnote bad">Not applied/);
 });
 
 test('containers: the Supervisor plugins in one row of chips, one down on its own row; a module settings card', async () => {
@@ -855,4 +864,598 @@ test('containers: the Supervisor plugins in one row of chips, one down on its ow
   assert.doesNotMatch(card, /internal_thing/);
   assert.match(card, /data-action="ms_edit"[^>]*data-module="containers"/);
   assert.match(card, /data-action="go_yaml"/);
+});
+
+test('database, energy: each source checked, jumps, gaps and resets found, standing load, rooms, a replacement previewed', async () => {
+  const calls = [];
+  const p = panel({ modules: ['database'], tabs: ['database'] }, 'database', calls);
+  p._render = () => {};
+  const hour = 3600000;
+  const now = Date.UTC(2026, 11, 19, 12);
+  const from = now - 30 * 24 * hour;
+  const series = (fn, skip = () => false) => {
+    const rows = [];
+    for (let at = from; at < now; at += hour) if (!skip(at)) rows.push({ start: at, change: fn(at) });
+    return rows;
+  };
+  const night = (at) => [2, 3, 4].includes(new Date(at).getHours());
+  const grid = series((at) => (night(at) ? 0.18 : 0.6));
+  const washer = series((at) => (at === from + 100 * hour ? 4812 : 0.1));
+  const solar = series(() => 0.5, (at) => at >= from + 200 * hour && at < from + 206 * hour);
+  const gas = series((at) => (at === from + 50 * hour ? -12 : 0.2));
+  p._hass.states = { 'sensor.washer': { attributes: { friendly_name: 'Washer energy' } }, 'sensor.washer_v2': { attributes: { state_class: 'total_increasing' } } };
+  p._hass.entities = { 'sensor.washer': { area_id: 'laundry' } };
+  p._hass.areas = { laundry: { name: 'Laundry' } };
+  p._hass.devices = {};
+  p._eq = {
+    at: Date.now(),
+    data: {
+      prefs: {},
+      validation: { energy_sources: [[{ type: 'entity_state_class_measurement_no_last_reset', affected_entities: [['sensor.grid', 'measurement']] }], [], []], device_consumption: [[]] },
+      sources: [
+        { stat: 'sensor.grid', kind: 'grid', role: 'import', index: 0 },
+        { stat: 'sensor.solar', kind: 'solar', role: 'source', index: 1 },
+        { stat: 'sensor.gas', kind: 'gas', role: 'source', index: 2 },
+        { stat: 'sensor.washer', kind: 'device', role: 'device', index: 0 },
+      ],
+      stats: { 'sensor.grid': grid, 'sensor.washer': washer, 'sensor.solar': solar, 'sensor.gas': gas },
+      meta: [
+        { statistic_id: 'sensor.grid', statistics_unit_of_measurement: 'kWh', unit_class: 'energy', has_sum: true },
+        { statistic_id: 'sensor.washer', statistics_unit_of_measurement: 'kWh', unit_class: 'energy', has_sum: true },
+        { statistic_id: 'sensor.washer_v2', statistics_unit_of_measurement: 'kWh', unit_class: 'energy', has_sum: true },
+        { statistic_id: 'sensor.gas', statistics_unit_of_measurement: 'm³', unit_class: 'volume', has_sum: true },
+      ],
+      from,
+      now,
+    },
+  };
+  p._dbView = 'energy';
+  let html = p._content();
+  assert.match(html, /data-action="db_view" data-view="energy"[^>]*aria-pressed="true"/);
+  assert.match(html, /state class measurement without last_reset/);
+  assert.match(html, /Washer energy[\s\S]*?jump of 4[,.]?812 kWh/);
+  assert.match(html, /6 hours missing from/);
+  assert.match(html, /drop of -12 m³/);
+  assert.match(html, /<b>3<\/b><\/div><div class="s">sources with a problem/);
+  assert.match(html, /<b>180 W<\/b>/);
+  assert.match(html, /Laundry/);
+  // Opened: the correction of the jump, the replacement preview
+  p._eqClick({ dataset: { stat: 'sensor.washer' } }, 'eq_open');
+  p._draft['eq_new:sensor.washer'] = 'sensor.washer_v2';
+  p._hass.callWS = async (msg) => {
+    calls.push(msg.type);
+    return { [msg.statistic_ids[0]]: [{ start: msg.statistic_ids[0] === 'sensor.washer' ? Date.UTC(2025, 0, 1) : Date.UTC(2026, 11, 1), change: 1 }] };
+  };
+  p._content();
+  await tick();
+  await tick();
+  html = p._content();
+  assert.match(html, /Correct the jump of/);
+  assert.match(html, /href="\/developer-tools\/statistics"/);
+  assert.match(html, /sensor\.washer_v2[\s\S]*?>compatible</);
+  assert.match(html, /the current one since[\s\S]*?2025[\s\S]*?this one since[\s\S]*?2026/);
+  assert.doesNotMatch(html, /<option value="sensor.gas"/);
+});
+
+test('database, statistics: the heaviest first, a unit changed corrected step by step, export required before applying', async () => {
+  const calls = [];
+  const p = panel({ modules: ['database'], tabs: ['database'] }, 'database', calls);
+  p._render = () => {};
+  const stat = (id, size, extra = {}) => ({ statistic_id: id, unit: 'W', rows: 100, short_rows: 2000, first: 1700000000, last: 1760000000, size, energy: false, reason: null, ...extra });
+  p._rs = {
+    data: {
+      statistics: [stat('sensor.papp', 300000, { unit: 'VA' }), stat('sensor.index', 200000, { energy: true }), stat('sensor.old', 100000, { reason: 'gone' })],
+      count: 3,
+      rows: 6300,
+      size: 600000,
+      orphaned: 1,
+      issues: { 'sensor.papp': [{ type: 'units_changed', data: { statistic_id: 'sensor.papp', state_unit: 'W', metadata_unit: 'kW', state_unit_class: 'power', supported_unit: 'kW' } }] },
+    },
+  };
+  p._dbView = 'stats';
+  const html = p._content();
+  assert.match(html, /data-view="stats"[^>]*aria-pressed="true"/);
+  assert.match(html, /<b>1<\/b><\/div><div class="s">units changed/);
+  assert.match(html, /sensor\.papp[\s\S]*?unit changed kW → W[\s\S]*?data-action="rs_open" data-id="sensor.papp"/);
+  assert.match(html, /sensor\.index[\s\S]*?>Energy</);
+  assert.match(html, /sensor\.old[\s\S]*?Entity gone/);
+  p._rsClick({ dataset: { id: 'sensor.papp' } }, 'rs_open');
+  assert.match(p._content(), /its whole history/);
+  // Apply stays off until the export
+  assert.match(p._content(), /data-step="apply"[^>]*disabled/);
+  p._rsClick({ dataset: {} }, 'rs_next');
+  assert.match(p._content(), /kW → W can&#39;t be converted: only the unit is renamed/);
+  p._rsClick({ dataset: {} }, 'rs_next');
+  p._rsClick({ dataset: {} }, 'rs_next');
+  assert.equal(p._rsFix.step, 'export');
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'recorder/statistics_during_period') return { 'sensor.papp': [{ start: 0, mean: 1 }] };
+    if (msg.type === 'system_hub/statistics_all') return p._rs?.data || {};
+    if (msg.type === 'recorder/validate_statistics') return { 'sensor.papp': [{ type: 'units_changed', data: { state_unit: 'W', metadata_unit: 'kW', supported_unit: 'kW' } }] };
+    return null;
+  };
+  context.document.createElement = () => ({ click() {} });
+  context.URL = { createObjectURL: () => 'blob:', revokeObjectURL() {} };
+  context.Blob = class {};
+  await p._rsClick({ dataset: {} }, 'rs_csv');
+  assert.equal(p._rsFix.exported, true);
+  p._rsClick({ dataset: {} }, 'rs_next');
+  assert.match(p._content(), /rename its unit from kW to W without converting/);
+  const all = p._rs.data;
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'system_hub/statistics_all') return all;
+    if (msg.type === 'recorder/validate_statistics') return all.issues;
+    return null;
+  };
+  await p._rsClick({ dataset: {} }, 'rs_apply');
+  assert.deepEqual(sent.find((m) => m.type.startsWith('recorder/update_statistics_metadata')), { type: 'recorder/update_statistics_metadata', statistic_id: 'sensor.papp', unit_class: 'power', unit_of_measurement: 'W' });
+  assert.ok(!sent.some((m) => m.type === 'recorder/change_statistics_unit'));
+  assert.equal(p._rsFix, null);
+});
+
+test('security, access review: the riskiest first, a revocation shows what it stops, an address kept as known', async () => {
+  const calls = [];
+  const p = panel({ modules: ['security'], tabs: ['security'] }, 'security_accounts', calls);
+  p._render = () => {};
+  p._in = {
+    ac: {
+      at: Date.now(),
+      data: {
+        items: [
+          { kind: 'new_ip', level: 'bad', user: 'Julien', user_id: 'u1', ip: '1.1.1.1', token_id: 't1', client: 'Node-RED', last_used: Date.now() / 1000 - 60 },
+          { kind: 'exposed', level: 'warn', count: 142, by_assistant: { conversation: 142 }, sensitive: ['lock.front'] },
+          { kind: 'new_app', level: 'warn', name: 'Julien phone', user: 'Julien', created: Date.now() / 1000 - 86400, entry_id: 'm1' },
+          { kind: 'reauth', level: 'info', name: 'Netatmo', domain: 'netatmo' },
+        ],
+        effects: { t1: { kind: 'token', name: 'Node-RED', user: 'Julien', last_used: Date.now() / 1000 - 60 } },
+        first: false,
+      },
+    },
+  };
+  let html = p._acCard();
+  assert.match(html, /Access review/);
+  assert.match(html, /Used from a new address: 1\.1\.1\.1[\s\S]*?Julien · Node-RED/);
+  assert.match(html, /142 entities exposed to the assistants[\s\S]*?1 sensitive: lock\.front/);
+  assert.match(html, /New mobile app: Julien phone/);
+  assert.match(html, /Sign-in asked again: Netatmo/);
+  await p._acClick({ dataset: { token: 't1' } }, 'ac_ask');
+  html = p._acCard();
+  assert.match(html, /Revoke the token “Node-RED”\? Whatever uses it loses its access at once/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'system_hub/access_known') return { items: [], effects: {}, first: false };
+    return { revoked: 't1' };
+  };
+  await p._acClick({ dataset: { token: 't1' } }, 'ac_revoke_go');
+  assert.deepEqual(sent[0], { type: 'system_hub/security_revoke', token_id: 't1' });
+  await p._acClick({ dataset: { user: 'u1', ip: '1.1.1.1' } }, 'ac_known');
+  assert.deepEqual(sent.find((m) => m.type === 'system_hub/access_known'), { type: 'system_hub/access_known', user_id: 'u1', ip: '1.1.1.1' });
+  assert.match(p._acCard(), /Nothing new opens the house/);
+});
+
+test('configuration, voice assistants: a missing engine, failed runs, a sentence tested without being carried out', async () => {
+  const p = panel({ modules: ['configuration'], tabs: ['configuration'] }, 'configuration', []);
+  p._render = () => {};
+  p._hass.config = { ...(p._hass.config || {}), components: ['assist_pipeline', 'conversation'] };
+  p._hass.states = { ...(p._hass.states || {}), 'tts.piper': { state: 'unavailable', attributes: { friendly_name: 'Piper' } }, 'stt.whisper': { state: 'unknown', attributes: { friendly_name: 'Whisper' } } };
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'assist_pipeline/pipeline/list') return { pipelines: [{ id: 'p1', name: 'Home', language: 'fr', stt_engine: 'stt.whisper', conversation_engine: 'conversation.home_assistant', tts_engine: 'tts.piper' }], preferred_pipeline: 'p1' };
+    if (msg.type === 'assist_pipeline/pipeline_debug/list') return { pipeline_runs: [{ pipeline_run_id: 'r1' }, { pipeline_run_id: 'r2' }] };
+    if (msg.type === 'assist_pipeline/pipeline_debug/get') return { events: msg.pipeline_run_id === 'r1' ? [{ type: 'error' }] : [{ type: 'run-end' }] };
+    if (msg.type === 'conversation/agent/homeassistant/debug') return { results: [{ intent: { name: 'HassTurnOn' }, slots: { name: { value: 'kitchen', text: 'kitchen' } }, targets: { 'light.kitchen': { matched: true } } }] };
+    return {};
+  };
+  await p._ahLoad(true);
+  let html = p._ahCard();
+  assert.match(html, /Voice assistants/);
+  assert.match(html, /Home[\s\S]*?preferred/);
+  assert.match(html, /Text-to-speech Piper \(missing\)/);
+  assert.match(html, /1 of the last 2 runs failed/);
+  assert.match(html, /Engine missing/);
+  p._draft.ah_sentence = 'turn on the kitchen';
+  await p._ahClick({ dataset: {} }, 'ah_try');
+  assert.deepEqual(sent.at(-1), { type: 'conversation/agent/homeassistant/debug', sentences: ['turn on the kitchen'], language: 'fr' });
+  html = p._ahCard();
+  assert.match(html, /HassTurnOn · name kitchen/);
+  assert.match(html, /light\.kitchen/);
+  assert.ok(!sent.some((m) => m.type === 'conversation/process'));
+});
+
+test('cleanup, without observed use: verdicts on complete sources, a filter per reason, where we looked, marked as checked', async () => {
+  const calls = [];
+  const p = panel({ modules: ['orphans'], tabs: ['orphans'], orphans: { broken: 0, leftovers: 0 } }, 'orphans', calls);
+  p._render = () => {};
+  p._rfView = 'usage';
+  const item = (id, name, kind, verdict, reasons = [], extra = {}) => ({ id, name, kind, verdict, reasons, path: `/edit/${id}`, marked: false, signature: 's', ...extra });
+  const data = {
+    items: [
+      item('input_boolean.holidays', 'Holidays', 'helper', 'unused'),
+      item('sensor.pump_power', 'Pump power', 'helper', 'review', [{ code: 'dynamic', detail: 'Template power' }]),
+      item('script.watering', 'Watering', 'script', 'review', [{ code: 'yaml', detail: 'packages/garden.yaml' }]),
+      item('input_number.meter', 'Meter', 'helper', 'indirect', [{ code: 'integration', detail: 'Utility meter' }]),
+    ],
+    totals: { unused: 1, review: 2, indirect: 1 },
+    counts: { automation: 40, script: 2, dashboard: 7, yaml: 12 },
+    incomplete: [],
+    checked: Date.now() / 1000,
+  };
+  p._in = { uu: { data, at: Date.now() } };
+  let html = p._content();
+  assert.match(html, /data-action="rf_view" data-view="usage"[^>]*aria-pressed="true"[^>]*>Without observed use/);
+  assert.match(html, /<b>1<\/b><\/div><div class="s">unused \(sources complete\)/);
+  assert.match(html, /<b>2<\/b><\/div><div class="s">to check/);
+  assert.match(html, /Holidays[\s\S]*?>Unused</);
+  assert.match(html, /Pump power[\s\S]*?Template[\s\S]*?>To check</);
+  // A filter per reason present
+  assert.match(html, /data-reason="dynamic"/);
+  assert.doesNotMatch(html, /data-reason="recent"/);
+  await p._uuClick({ dataset: { reason: 'yaml' } }, 'uu_reason');
+  html = p._content();
+  assert.match(html, /Watering/);
+  assert.doesNotMatch(html, /Holidays/);
+  await p._uuClick({ dataset: { reason: '' } }, 'uu_reason');
+  // Where we looked
+  await p._uuClick({ dataset: { id: 'sensor.pump_power' } }, 'uu_open');
+  html = p._content();
+  assert.match(html, /Where we looked/);
+  assert.match(html, /42 read, none uses it/);
+  assert.match(html, /a template builds or names it: Template power/);
+  assert.match(html, /12 read, none names it/);
+  assert.match(html, /href="\/edit\/sensor.pump_power"/);
+  assert.match(html, /data-action="uu_mark" data-id="sensor.pump_power" data-checked="1"/);
+  // Marked as checked: the answer is the new list
+  p._hass.callWS = async (msg) => {
+    calls.push(plain(msg));
+    return { ...data, items: [{ ...data.items[1], verdict: 'unused', marked: true }], totals: { unused: 1, review: 0, indirect: 0 } };
+  };
+  await p._uuClick({ dataset: { id: 'sensor.pump_power', checked: '1' } }, 'uu_mark');
+  assert.deepEqual(calls.at(-1), { type: 'system_hub/usage_mark', entity_id: 'sensor.pump_power', checked: true });
+  html = p._content();
+  assert.match(html, />checked</);
+  assert.match(html, /data-checked="0"/);
+  // A source not read in full: said, nothing called unused
+  p._in.uu.data = { ...data, incomplete: ['dashboard'] };
+  assert.match(p._content(), /Not read in full: dashboards/);
+});
+
+test('cleanup, inventory: usages first, evidence per item, a removal confirmed then checked again', async () => {
+  const calls = [];
+  const p = panel({ modules: ['orphans'], tabs: ['orphans'], orphans: { broken: 0, leftovers: 0 } }, 'orphans', calls);
+  p._render = () => {};
+  p._rfView = 'inventory';
+  const item = (kind, id, name, verdict, detail = {}, refs = []) => ({ kind, id, name, verdict, detail, refs });
+  const data = {
+    items: [
+      item('floor', 'attic', 'Attic', 'unused'),
+      item('label', 'test', 'Test', 'unused'),
+      item('blueprint', 'automation/homeassistant/motion_light.yaml', 'motion light', 'unused', { domain: 'automation', path: 'homeassistant/motion_light.yaml' }),
+      item('area', 'cellar', 'Cellar', 'review', {}, ['.storage/lovelace']),
+      item('customize', 'sensor.old_temp', 'sensor.old_temp', 'obsolete', {}, ['customize.yaml']),
+      item('integration', 'e1', 'Music', 'review', { domain: 'spotify', actions: true }),
+      item('sensors', 'office', 'Office', 'info', { missing: ['temperature', 'motion'], devices: 3 }),
+    ],
+    usages: { label: [{ name: 'Test', uses: 0 }, { name: 'Winter', uses: 3 }], blueprint: [{ name: 'homeassistant/motion_light.yaml', uses: 0 }], integration: [{ name: 'Music', uses: 0 }, { name: 'Weather', uses: 22 }] },
+    totals: { unused: 3, review: 2, obsolete: 1, info: 1 },
+    incomplete: [],
+    counts: { yaml: 12, dashboard: 3 },
+    checked: Date.now() / 1000,
+  };
+  p._in = { iv: { data, at: Date.now() } };
+  let html = p._content();
+  assert.match(html, /data-view="inventory"[^>]*aria-pressed="true"[^>]*>Inventory/);
+  assert.match(html, /Usages[\s\S]*?Labels[\s\S]*?Test 0 · Winter 3[\s\S]*?1 empty/);
+  assert.match(html, /Floor · Attic[\s\S]*?Looked for in 12 YAML files and 3 dashboards · no reference/);
+  assert.match(html, /Area · Cellar[\s\S]*?Named in \.storage\/lovelace/);
+  assert.match(html, /Its entity no longer exists · in customize\.yaml/);
+  assert.match(html, /it offers actions, which may be in use[\s\S]*?\/config\/integrations\/integration\/spotify/);
+  assert.match(html, /3 devices, no sensor for: temperature, motion/);
+  assert.doesNotMatch(html, /data-action="iv_ask" data-key="area:cellar"/);
+  await p._ivClick({ dataset: { kind: 'label' } }, 'iv_kind');
+  html = p._content();
+  assert.doesNotMatch(html, /Floor · Attic/);
+  await p._ivClick({ dataset: { kind: 'label' } }, 'iv_kind');
+  await p._ivClick({ dataset: { key: 'floor:attic' } }, 'iv_ask');
+  assert.match(p._content(), /Remove the floor “Attic”\? It holds no area and nothing names it/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'blueprint/delete' || msg.type === 'system_hub/blueprint_keep') return null;
+    return { ...data, items: data.items.slice(1) };
+  };
+  await p._ivClick({ dataset: { key: 'floor:attic' } }, 'iv_remove');
+  assert.deepEqual(sent[0], { type: 'system_hub/inventory_remove', kind: 'floor', item_id: 'attic' });
+  assert.match(p._content(), /“Attic” removed/);
+  await p._ivClick({ dataset: { key: 'blueprint:automation/homeassistant/motion_light.yaml' } }, 'iv_remove');
+  assert.deepEqual(sent.slice(1), [
+    { type: 'system_hub/blueprint_keep', domain: 'automation', path: 'homeassistant/motion_light.yaml' },
+    { type: 'blueprint/delete', domain: 'automation', path: 'homeassistant/motion_light.yaml' },
+    { type: 'system_hub/inventory', force: true },
+  ]);
+  p._hass.callWS = async () => {
+    throw { code: 'in_use', message: 'in_use' };
+  };
+  p._in.iv.data = data;
+  await p._ivClick({ dataset: { key: 'label:test' } }, 'iv_remove');
+  assert.match(p._content(), /“Test” is in use now: nothing was removed/);
+});
+
+test('energy: a jump is over 1 kWh in any unit, the night hours are those of Home Assistant\'s time zone', () => {
+  const hour = 3600000;
+  const start = Date.UTC(2026, 11, 1);
+  const rows = Array.from({ length: 48 }, (_, i) => ({ start: start + i * hour, change: 0.1 }));
+  rows[30].change = 2.5;
+  // 2.5 kWh over 20 times the usual hour: a jump; 2.5 Wh is not one
+  assert.equal(shEqSeries(rows, start, start + 48 * hour, 'kWh').jumps.length, 1);
+  assert.equal(shEqSeries(rows, start, start + 48 * hour, 'Wh').jumps.length, 0);
+  const wh = rows.map((r) => ({ ...r, change: r.change * 1000 }));
+  assert.equal(shEqSeries(wh, start, start + 48 * hour, 'Wh').jumps.length, 1);
+  // 01:00 UTC is 02:00 in Paris and 20:00 the day before in New York: only Paris counts it as night
+  const night = [0, 1, 2].map((d) => ({ at: Date.UTC(2026, 11, 2 + d, 1), change: 0.2 }));
+  const now = Date.UTC(2026, 11, 6);
+  assert.equal(shEqStanding(night, 'kWh', now, 'Europe/Paris'), 200);
+  assert.equal(shEqStanding(night, 'kWh', now, 'America/New_York'), null);
+});
+
+test('the YAML tab: an error is shown once, not asked again at every render, and Refresh asks again', async () => {
+  const p = panel({ modules: [], tabs: ['yaml'] }, 'yaml', []);
+  p._render = () => {};
+  let asked = 0;
+  p._hass.callWS = async () => {
+    asked += 1;
+    throw { code: 'unknown_error', message: 'Unknown error' };
+  };
+  await p._ymLoad();
+  p._ymView();
+  p._ymView();
+  await Promise.resolve();
+  assert.equal(asked, 1);
+  assert.match(p._ymView(), /Unknown error[\s\S]*?data-action="ym_reload"/);
+  await p._ymClick('ym_reload');
+  assert.equal(asked, 2);
+});
+
+test('cleanup, helpers: the most serious first, the chain of sources, a source checked then replaced, members dropped', async () => {
+  const p = panel({ modules: ['orphans'], tabs: ['orphans'], orphans: { broken: 0, leftovers: 0 } }, 'orphans', []);
+  p._render = () => {};
+  p._rfView = 'helpers';
+  const data = {
+    items: [
+      { kind: 'source', entry_id: 'e1', domain: 'utility_meter', title: 'Daily', entity_id: 'sensor.daily', level: 'bad', detail: { source: 'sensor.gone' }, chain: [{ entity_id: 'sensor.daily', exists: true, state: '3', unit: 'kWh', kind: 'utility_meter' }, { entity_id: 'sensor.gone', exists: false, kind: 'sensor' }] },
+      { kind: 'members', entry_id: 'e2', domain: 'group', title: 'Lounge', entity_id: 'light.lounge', level: 'bad', detail: { gone: ['light.b'], count: 3 }, chain: [] },
+      { kind: 'margin', entry_id: 'e3', domain: 'threshold', title: 'Humid', entity_id: 'binary_sensor.humid', level: 'warn', detail: {}, chain: [] },
+    ],
+  };
+  p._in = { hrv: { data, at: Date.now() } };
+  let html = p._content();
+  assert.match(html, /data-view="helpers"[^>]*aria-pressed="true"[^>]*>Helpers/);
+  assert.match(html, /Daily[\s\S]*?Its source sensor\.gone no longer exists/);
+  assert.match(html, /1 of 3 members no longer exist: light\.b/);
+  await p._hrvClick({ dataset: { key: 'e1' } }, 'hr_open');
+  html = p._content();
+  assert.match(html, /Chain of sources[\s\S]*?sensor\.daily[\s\S]*?sensor\.gone[\s\S]*?gone/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'system_hub/helpers_preview') return { source: msg.source, fits: true, checks: [{ what: 'unit', ok: true, have: 'kWh', want: 'kWh' }] };
+    return { items: [] };
+  };
+  p._draft.hr_new = 'sensor.zlinky';
+  await p._hrvClick({ dataset: { key: 'e1' } }, 'hr_check');
+  assert.match(p._content(), /data-action="hr_replace"/);
+  await p._hrvClick({ dataset: { key: 'e1' } }, 'hr_replace');
+  assert.deepEqual(sent.at(-1), { type: 'system_hub/helpers_replace', entry_id: 'e1', old: 'sensor.gone', new: 'sensor.zlinky' });
+  p._in.hrv.data = data;
+  await p._hrvClick({ dataset: { key: 'e2' } }, 'hr_drop');
+  assert.deepEqual(sent.at(-1), { type: 'system_hub/helpers_drop', entry_id: 'e2', gone: ['light.b'] });
+});
+
+test('cleanup, dashboards: resources with their cards, an unused one removed after asking, public files, restore points', async () => {
+  const p = panel({ modules: ['orphans'], tabs: ['orphans'], orphans: { broken: 0, leftovers: 0 } }, 'orphans', []);
+  p._render = () => {};
+  p._rfView = 'dashboards';
+  const data = {
+    resources: [
+      { id: 'r3', url: '/local/mini-graph-card.js', name: 'mini-graph-card', uses: [], cards: 0, verdict: 'unused', removable: true },
+      { id: 'r1', url: '/hacsfiles/button-card/button-card.js', name: 'button-card', uses: [{ dashboard: 'Home', path: '/lovelace', cards: 14 }], cards: 14, verdict: 'used', removable: false },
+    ],
+    missing: [{ url: '/local/icons/pump.svg', dashboard: 'Garage', path: '/garage' }],
+    public: [{ path: 'bills.pdf', url: '/local/bills.pdf', size: 1200 }],
+    public_complete: true,
+    restore_points: [{ id: 'p1', at: Date.now() / 1000 - 60, old: 'sensor.a', new: 'sensor.b', items: [{ kind: 'dashboard', id: 'lovelace', name: 'Home' }] }],
+    unreadable: [],
+  };
+  p._in = { dbr: { data, at: Date.now() } };
+  const html = p._content();
+  assert.match(html, /data-view="dashboards"[^>]*aria-pressed="true"/);
+  assert.match(html, /mini-graph-card\.js[\s\S]*?No card uses it[\s\S]*?data-action="dr_ask" data-id="r3"/);
+  assert.match(html, /button-card\.js[\s\S]*?14 cards: Home \(14\)/);
+  assert.match(html, /pump\.svg[\s\S]*?Named by the dashboard Garage/);
+  assert.match(html, /www\/bills\.pdf/);
+  assert.match(html, /Restore points[\s\S]*?Home[\s\S]*?sensor\.a → sensor\.b[\s\S]*?data-action="dr_restore" data-id="p1"/);
+  await p._dbrClick({ dataset: { id: 'r3' } }, 'dr_ask');
+  assert.match(p._content(), /Remove the resource \/local\/mini-graph-card\.js\?/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    return msg.type === 'system_hub/repair_undo' ? { done: [{}], changed: [] } : data;
+  };
+  await p._dbrClick({ dataset: { id: 'r3' } }, 'dr_remove');
+  assert.deepEqual(sent[0], { type: 'system_hub/dashboards_resource_remove', resource_id: 'r3' });
+  await p._dbrClick({ dataset: { id: 'p1' } }, 'dr_restore');
+  assert.deepEqual(sent[1], { type: 'system_hub/repair_undo', repair: 'p1' });
+});
+
+test('backups: the retention of each location says what the next backup deletes, the last good copy when it goes', () => {
+  const p = panel({}, 'backups');
+  p._render = () => {};
+  const day = 86400000;
+  const iso = (n) => new Date(Date.now() - n * day).toISOString();
+  const bk = {
+    agents: [{ id: 'local', name: 'This system' }],
+    backups: [
+      { backup_id: 'a', date: iso(1), with_automatic_settings: true, agents: { local: {} }, failed_agent_ids: ['cloud'] },
+      { backup_id: 'b', date: iso(2), with_automatic_settings: true, agents: { local: {} }, failed_agent_ids: [] },
+      { backup_id: 'c', date: iso(3), with_automatic_settings: false, agents: { local: {} }, failed_agent_ids: [] },
+    ],
+  };
+  p._br = { config: { retention: { copies: 2, days: null } }, at: Date.now() };
+  const plan = p._brPlan(bk);
+  // Two kept, two automatic: the next one deletes the oldest automatic, which is the last good copy
+  assert.deepEqual(plain(plan.plans[0].going.map((b) => b.backup_id)), ['b']);
+  assert.equal(plan.good.backup_id, 'b');
+  assert.equal(plan.plans[0].goodGoing, true);
+  p._br.config.retention = { copies: 5 };
+  assert.equal(p._brPlan(bk).plans[0].going.length, 0);
+});
+
+test('updates: the blueprint check compares the inputs with the source, then saves only once confirmed', async () => {
+  const calls = [];
+  const p = panel({}, 'marketplace', calls);
+  p._render = () => {};
+  p._messages = {};
+  p._busy = {};
+  p._hass.callWS = async (msg) => {
+    calls.push(msg);
+    if (msg.type === 'blueprint/list') return msg.domain === 'automation' ? { 'me/motion.yaml': { metadata: { source_url: 'https://x/m.yaml', input: { light: {} } } }, 'me/local.yaml': { metadata: {} } } : {};
+    if (msg.type === 'blueprint/import') return { raw_data: 'blueprint: new', blueprint: { metadata: { input: { light: {}, delay: {} } } } };
+    return {};
+  };
+  await p._buClick({ dataset: {} }, 'bu_bp_check');
+  assert.equal(p._bp.checked, 1);
+  assert.deepEqual(plain(p._bp.found[0].added), ['delay']);
+  assert.ok(!calls.some((c) => c.type === 'system_hub/blueprint_update'));
+  await p._buClick({ dataset: { n: '0' } }, 'bu_bp_ask');
+  assert.match(p._buBlueprints(), /Replace me\/motion\.yaml/);
+  await p._buClick({ dataset: { n: '0' } }, 'bu_bp_save');
+  assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/blueprint_update', domain: 'automation', path: 'me/motion.yaml', previewed: 'blueprint: new' });
+  assert.equal(p._bp.found.length, 0);
+  // The copy kept, put back only once asked
+  p._bpBackups = [{ domain: 'automation', path: 'me/motion.yaml', at: new Date().toISOString() }];
+  assert.match(p._buBlueprints(), /Copy kept[\s\S]*?data-action="bu_bp_restore_ask"/);
+  await p._buClick({ dataset: { key: 'automation/me/motion.yaml' } }, 'bu_bp_restore_ask');
+  assert.match(p._buBlueprints(), /Put back the copy of me\/motion\.yaml/);
+  await p._buClick({ dataset: { key: 'automation/me/motion.yaml' } }, 'bu_bp_restore');
+  assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/blueprint_restore', domain: 'automation', path: 'me/motion.yaml' });
+  assert.equal(p._bpBackups.length, 0);
+});
+
+test('updates: a Marketplace card carries the findings of its extension, with "Don\'t flag again"', () => {
+  const p = panel({}, 'marketplace');
+  p._busy = {};
+  p._watch = { health: { items: [{ name: 'me/beta-card', title: 'Beta card', kind: 'repository', findings: ['prerelease'], severe: false, checked: false }] } };
+  p._wt = () => p._watch;
+  const html = p._ehBadges({ release_url: 'https://github.com/me/beta-card/releases/tag/v0.2.0b1', title: 'Beta card' });
+  assert.match(html, /Pre-releases only[\s\S]*?data-action="eh_check"[\s\S]*?Don&#39;t flag again|Pre-releases only[\s\S]*?Don't flag again/);
+  assert.equal(p._ehBadges({ release_url: 'https://github.com/me/other/releases', title: 'Other' }), '');
+});
+
+test('maintenance: automations paused by label or area, counted before, listed in the band with the time left', async () => {
+  const calls = [];
+  const s = panel({ maintenance: { active: false } }, 'status', calls);
+  s._render = () => {};
+  s._answers = { 'config/label_registry/list': [{ label_id: 'zigbee', name: 'Zigbee' }] };
+  s._hass.areas = { garage: { area_id: 'garage', name: 'Garage' } };
+  s._hass.devices = { d1: { area_id: 'garage' } };
+  s._hass.entities = {
+    'automation.a': { entity_id: 'automation.a', labels: ['zigbee'] },
+    'automation.b': { entity_id: 'automation.b', labels: [], device_id: 'd1' },
+    'automation.c': { entity_id: 'automation.c', labels: ['zigbee'] },
+  };
+  s._hass.states = { 'automation.a': { state: 'on' }, 'automation.b': { state: 'on' }, 'automation.c': { state: 'off' } };
+  s._inClick({ dataset: {} }, 'mt_open');
+  s._content();
+  await tick();
+  assert.match(s._content(), /data-action="mt_pick" data-kind="pickLabels" data-id="zigbee"/);
+  s._inClick({ dataset: { kind: 'pickLabels', id: 'zigbee' } }, 'mt_pick');
+  s._inClick({ dataset: { kind: 'pickAreas', id: 'garage' } }, 'mt_pick');
+  assert.match(s._content(), /2 automations on now will be paused/);
+  s._answers['system_hub/maintenance'] = { active: true };
+  await s._inClick({ dataset: {} }, 'mt_go');
+  assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/maintenance', action: 'start', minutes: 60, reason: '', target: { labels: ['zigbee'], areas: ['garage'] } });
+  const until = new Date(Date.now() + 1800000).toISOString();
+  const p = panel({ maintenance: { active: true, until, reason: '', paused: ['automation.a', 'automation.b'] }, modules: ['watchdog'] }, 'watchdog');
+  assert.match(p._content(), /ends in 30 minutes[\s\S]*?2 automations paused/);
+});
+
+test('settings: the health events, sent and held per kind, and an automation made from one', async () => {
+  const calls = [];
+  const p = panel({}, 'settings', calls);
+  p._render = () => {};
+  p._messages = {};
+  p._busy = {};
+  p._setView = 'events';
+  p._hass.services = { notify: { mobile_app_phone: {}, notify: {} } };
+  p._in = { he: { at: Date.now(), data: { event: 'system_hub_health', held: 7, kinds: [
+    { kind: 'stale', delay: 15, per_hour: 10, sent: 3, held: 7, last: null },
+    { kind: 'recovered', delay: null, per_hour: null, sent: 5, held: 0, last: null },
+  ] } } };
+  let html = p._content();
+  assert.match(html, /<code>stale<\/code>[\s\S]*?3 sent · 7 held[\s\S]*?15 min · 10\/h/);
+  assert.match(html, /<code>recovered<\/code>[\s\S]*?always sent/);
+  assert.match(html, /7 events held back/);
+  p._draft.he_domains = 'Freebox, netatmo, bad-name';
+  await p._heClick({ dataset: { notify: 'notify.mobile_app_phone' } }, 'he_notify');
+  html = p._content().replace(/&#34;/g, '"').replace(/&#39;/g, "'");
+  assert.match(html, /event_type: "system_hub_health"[\s\S]*?kind: "integration_failed"[\s\S]*?trigger\.event\.data\.domain in \['freebox','netatmo'\][\s\S]*?action: "notify\.mobile_app_phone"/);
+  p._hass.callApi = async (method, path, body) => calls.push({ method, path, body: plain(body) });
+  await p._heClick({ dataset: {} }, 'he_create');
+  const sent = calls.at(-1);
+  assert.equal(sent.method, 'POST');
+  assert.match(sent.path, /^config\/automation\/config\/system_hub_integration_failed_\d+$/);
+  assert.deepEqual(sent.body.triggers, [{ trigger: 'event', event_type: 'system_hub_health', event_data: { kind: 'integration_failed' } }]);
+  assert.match(p._messages.he.text, /created/);
+});
+
+test('settings: the weekly report shows the 8-week trend of outages, recovery and open repairs', () => {
+  const p = panel({}, 'settings');
+  const html = p._rpTrend([
+    { week: '2026-W50', faults: 9, recovery: 85, repairs: 1 },
+    { week: '2026-W51', faults: 6, recovery: 92, repairs: 3 },
+  ]);
+  assert.match(html, /Trend · 2 weeks/);
+  assert.match(html, /Outages[\s\S]*?9 · 6[\s\S]*?better/);
+  assert.match(html, /Sentinel recovery[\s\S]*?85 · 92 %[\s\S]*?better/);
+  assert.match(html, /Open repairs[\s\S]*?1 · 3[\s\S]*?worse/);
+  assert.equal(p._rpTrend([]), '');
+});
+
+test('statistics: a recorder older than 2025.11 gets no unit class (its schema refuses the key)', async () => {
+  const p = panel({ modules: ['database'] }, 'database');
+  p._render = () => {};
+  const sent = [];
+  p._hass.callWS = async (msg) => sent.push(plain(msg));
+  p._rsIssue = () => ({ data: { state_unit: 'W', metadata_unit: 'kW' } });
+  p._rsLoad = async () => {};
+  p._rs = { data: { statistics: [{ statistic_id: 'sensor.papp', energy: false }] } };
+  p._rsFix = { id: 'sensor.papp', step: 4, exported: true };
+  await p._rsApply();
+  assert.deepEqual(sent.find((m) => m.type === 'recorder/update_statistics_metadata'), { type: 'recorder/update_statistics_metadata', statistic_id: 'sensor.papp', unit_of_measurement: 'W' });
+});
+
+test('the YAML tab: the plan lists the top-level keys, how many items a list holds, and a click goes to the key', async () => {
+  const p = panel({ modules: ['logs'], tabs: [] }, 'yaml', []);
+  p._render = () => {};
+  const yaml = '# mine\nmodules:\n- logs\n- watchdog\nwatchdog:\n  grace_minutes: 15\n  notify:\n  - notify.phone\nignored: []\npurge:\n  directories: [a, b]\nrooms:\n  - name: A\n  - name: B\n    lights:\n    - light.x\n';
+  p._answers = { 'system_hub/options_yaml': { yaml, hidden: '<hidden>' } };
+  p._content();
+  await tick();
+  const html = p._content();
+  const keys = [...html.matchAll(/data-action="ym_jump" data-line="(\d+)" data-key="(\w+)"><code>\w+<\/code>(?:<span class="muted"> · (\d+)<\/span>)?/g)].map((m) => [m[2], Number(m[1]), m[3] ? Number(m[3]) : null]);
+  assert.deepEqual(keys, [['modules', 1, 2], ['watchdog', 4, null], ['ignored', 8, 0], ['purge', 9, null], ['rooms', 11, 2]]);
+  assert.match(html, /class="ymgrid"><textarea[\s\S]*?class="cfgcard ymplan"[\s\S]*?Plan[\s\S]*?Before applying[\s\S]*?Check the document to see what it changes/);
+  // A click: the caret at the key's line, the key marked
+  const area = { value: yaml, focus() {}, setSelectionRange(a) { this.at = a; }, scrollTop: 0 };
+  const buttons = [{ dataset: { key: 'watchdog' }, classList: { toggle(c, on) { this.on = on; } } }];
+  p.shadowRoot = { querySelector: () => area, querySelectorAll: () => buttons };
+  context.getComputedStyle = () => ({ lineHeight: '20px' });
+  p._ymClick('ym_jump', { dataset: { line: '4', key: 'watchdog' } });
+  assert.equal(area.at, yaml.split('\n').slice(0, 4).join('\n').length + 1);
+  assert.equal(area.scrollTop, 80);
+  assert.equal(buttons[0].classList.on, true);
 });

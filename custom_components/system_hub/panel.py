@@ -59,7 +59,7 @@ from .const import (
 from .containers.flow import stoppable_processes
 from .database import database_advice, database_state
 from .database import settings as database_settings
-from .database.statistics import async_clear_statistics, async_orphaned_statistics
+from .database.statistics import async_all_statistics, async_clear_statistics, async_orphaned_statistics
 from .entity import unique_id as entity_unique_id
 from .logs import CONF_IGNORED_MESSAGES
 from .logs import settings as logs_settings
@@ -176,10 +176,13 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_host)
         websocket_api.async_register_command(hass, ws_host_fix)
         websocket_api.async_register_command(hass, ws_statistics_clear)
+        websocket_api.async_register_command(hass, ws_statistics_all)
         websocket_api.async_register_command(hass, ws_purge)
         websocket_api.async_register_command(hass, ws_purge_browse)
         websocket_api.async_register_command(hass, ws_purge_set_folders)
         websocket_api.async_register_command(hass, ws_security)
+        websocket_api.async_register_command(hass, ws_access_review)
+        websocket_api.async_register_command(hass, ws_access_known)
         websocket_api.async_register_command(hass, ws_security_revoke)
         websocket_api.async_register_command(hass, ws_security_signout)
         websocket_api.async_register_command(hass, ws_security_ignore)
@@ -1088,6 +1091,21 @@ async def ws_statistics(hass: HomeAssistant, connection: websocket_api.ActiveCon
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/statistics_all"})
+@websocket_api.async_response
+async def ws_statistics_all(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Every recorder statistic with its rows and its space, the heaviest first (Database → Statistics)."""
+    if _database_entry(hass, connection, msg) is None:
+        return
+    try:
+        connection.send_result(msg["id"], await async_all_statistics(hass))
+    except Exception as err:  # noqa: BLE001 - shown in the tab
+        connection.send_error(msg["id"], "failed", str(err))
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command(
     {
         vol.Required("type"): "system_hub/statistics_clear",
@@ -1166,6 +1184,39 @@ async def ws_purge_set_folders(
     hass.config_entries.async_update_entry(entry, options=options)
     purger.directories = chosen[CONF_DIRECTORIES]
     connection.send_result(msg["id"], purger.state())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/access_review"})
+@websocket_api.async_response
+async def ws_access_review(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The access review (Security → Accounts), the riskiest first, with the effect of each revocation."""
+    from .security import access  # noqa: PLC0415
+
+    entry = _entry(hass)
+    if entry is None or MODULE_SECURITY not in _enabled(entry):
+        connection.send_error(msg["id"], "not_enabled", "The Security module is not turned on")
+        return
+    connection.send_result(msg["id"], await access.async_review(hass))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/access_known", vol.Required("user_id"): str, vol.Required("ip"): str}
+)
+@websocket_api.async_response
+async def ws_access_known(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """An address kept as known for an account (It's me), then the review again."""
+    from .security import access  # noqa: PLC0415
+
+    entry = _entry(hass)
+    if entry is None or MODULE_SECURITY not in _enabled(entry):
+        connection.send_error(msg["id"], "not_enabled", "The Security module is not turned on")
+        return
+    await access.async_known(hass, msg["user_id"], msg["ip"])
+    connection.send_result(msg["id"], await access.async_review(hass))
 
 
 @websocket_api.require_admin

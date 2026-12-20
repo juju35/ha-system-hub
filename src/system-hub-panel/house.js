@@ -572,7 +572,7 @@ export var SH_HOUSE_METHODS = {
         visible.add(b);
         return true;
       });
-      return bar + hint + this._hsMap(rows, visible, hops, children, shown);
+      return bar + hint + this._hsMap(rows, visible, hops, children, shown) + this._hrSection(protocols);
     }
     // Draw gateway trees first. The final pass also covers cycles without a root.
     var roots = rows.filter(([dev]) => dev.id === focus || !devices.has(dev.via)).sort(([a], [b]) => Number(children.has(b.id)) - Number(children.has(a.id)));
@@ -609,7 +609,7 @@ export var SH_HOUSE_METHODS = {
         <div class="s">${shEsc([...new Set(info.filter(Boolean))].join(' · '))}</div>${strength}${summary}${path ? `<div class="s hsroute">${shEsc(path)}</div>` : ''}</div>${edit}
         ${item.status === 'ok' ? '' : this._inPill(this._t(`hs_status_${item.status}`), SH_HOUSE_TONES[item.status])}</div></div>`);
     }
-    return bar + hint + html.join('');
+    return bar + hint + html.join('') + this._hrSection(protocols);
   },
 
   // Counts always refer to all monitored direct children, even in a filtered view.
@@ -964,6 +964,7 @@ export var SH_HOUSE_METHODS = {
     ) {
       return this._invClick(button, action);
     }
+    if (action.startsWith('hs_red_')) return this._hrClick(button, action);
     var data = button.dataset;
     if (action === 'hs_routes') return this._hsReadRoutes(data.net);
     if (action === 'hs_rule') return this._hsRule(data.id);

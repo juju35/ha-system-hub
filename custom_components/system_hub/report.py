@@ -1,22 +1,27 @@
 """Weekly report: a health summary of the instance sent once a week to the notify actions chosen.
 
 One line per part turned on (updates, backups, batteries, security, disk, startup, cleanup, automations, containers,
-Sentinel, firmware), each with its level: read from what the modules hold when it is sent, so a module turned off
-leaves its line out. Optionally skipped when everything is fine; never sent during a maintenance. The Settings tab
-sets it (day, time, where, what) and sends a preview (the system_hub.report_send action).
+Sentinel, firmware, and since 5.0.0 recurring faults, high-impact dependencies, repairs left open, the Sentinel's
+recovery rate), each with its level: read from what the modules hold when it is sent, so a module turned off leaves its
+line out. The weekly figures (faults, recovery rate, open repairs) are kept for 8 weeks, for the trend the Settings tab
+shows; the report itself says only how they moved since the previous week. Optionally skipped when everything is
+fine; never sent during a maintenance. The Settings tab sets it (day, time, where, what) and sends a preview (the
+system_hub.report_send action).
 """
 
 from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Final
 
 from homeassistant.components import persistent_notification
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
@@ -47,6 +52,10 @@ SECTIONS: Final = (
     "containers",
     "sentinel",
     "firmware",
+    "recurring",
+    "dependencies",
+    "repairs",
+    "recovery",
 )
 WEEKDAYS: Final = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 NOTIFICATION_ID: Final = f"{DOMAIN}_weekly_report"
@@ -54,6 +63,15 @@ MARKS: Final = {"bad": "🔴", "warn": "🟠", "good": "🟢"}
 # A backup older than this many days is to watch, the System tab's default; older than a week, a problem
 BACKUP_DAYS: Final = 3
 BACKUP_BAD_DAYS: Final = 7
+# A device that starts this many outages in a week is a recurring fault; a repair open longer than this is lingering
+RECURRING: Final = 3
+REPAIR_DAYS: Final = 7
+WEEK: Final = timedelta(days=7)
+TREND_KEY: Final = f"{DOMAIN}.report_trend"
+TREND_WEEKS: Final = 8
+WEEKLY_KEY: Final = "report_weekly"
+SENTINEL_OK: Final = frozenset({"reloaded", "power_cycled"})
+SENTINEL_FAILED: Final = frozenset({"reload_failed", "power_cycle_failed", "gave_up", "power_cycle_gave_up"})
 
 
 def settings(options: Any) -> dict[str, Any]:
@@ -213,6 +231,55 @@ def _firmware(hass: HomeAssistant, data: Any) -> Line | None:
     return ("warn" if count else "good", "firmware", {"n": count})
 
 
+def _weekly(hass: HomeAssistant) -> dict[str, Any]:
+    return hass.data.get(DOMAIN, {}).get(WEEKLY_KEY) or {}
+
+
+def _names(items: list[tuple[str, int]]) -> str:
+    return ", ".join(f"{name} ({n})" for name, n in items[:3])
+
+
+def _recurring(hass: HomeAssistant, _data: Any) -> Line | None:
+    found = _weekly(hass).get("recurring")
+    if found is None:
+        return None
+    if not found:
+        return ("good", "recurring_none", {})
+    return ("warn", "recurring", {"n": len(found), "names": _names(found)})
+
+
+def _dependencies(hass: HomeAssistant, _data: Any) -> Line | None:
+    found = _weekly(hass).get("dependencies")
+    if not found:
+        return None
+    return ("warn", "dependencies", {"n": len(found), "names": _names(found)})
+
+
+def _repairs(hass: HomeAssistant, _data: Any) -> Line | None:
+    week = _weekly(hass)
+    if "repairs" not in week:
+        return None
+    lingering, oldest = week["repairs"], week.get("repairs_oldest")
+    if not lingering:
+        return ("good", "repairs_none", {"days": REPAIR_DAYS})
+    return ("warn", "repairs", {"n": lingering, "days": REPAIR_DAYS, "oldest": oldest})
+
+
+def _recovery(hass: HomeAssistant, data: Any) -> Line | None:
+    if data.watchdog is None:
+        return None
+    week = _weekly(hass)
+    done, tried = week.get("recovered", 0), week.get("attempts", 0)
+    if not tried:
+        return ("good", "recovery_none", {})
+    rate = round(100 * done / tried)
+    return (
+        "good" if rate >= 90 else "warn" if rate >= 60 else "bad",
+        "recovery",
+        {"done": done, "n": tried, "rate": rate},
+    )
+
+
 PARTS: Final[dict[str, Callable[[HomeAssistant, Any], Line | None]]] = {
     "updates": _updates,
     "backups": _backups,
@@ -225,6 +292,10 @@ PARTS: Final[dict[str, Callable[[HomeAssistant, Any], Line | None]]] = {
     "containers": _containers,
     "sentinel": _sentinel,
     "firmware": _firmware,
+    "recurring": _recurring,
+    "dependencies": _dependencies,
+    "repairs": _repairs,
+    "recovery": _recovery,
 }
 
 
@@ -259,8 +330,81 @@ async def _async_texts(hass: HomeAssistant) -> Callable[..., str]:
     return text
 
 
+async def _async_week(hass: HomeAssistant, data: Any) -> dict[str, Any]:
+    """The week's figures: recurring faults and upstream devices from the outages, lingering repairs, the Sentinel."""
+    from . import outages  # noqa: PLC0415 - reads the recorder: only when the report is read
+
+    now = dt_util.utcnow()
+    week: dict[str, Any] = {}
+    try:
+        found = await outages.async_outages(hass)
+    except Exception:  # noqa: BLE001 - no recorder, or a read that failed: those lines stay out
+        _LOGGER.debug("The outages could not be read for the report", exc_info=True)
+        found = {"available": False}
+    if found.get("available"):
+        firsts: dict[str, list[Any]] = {}
+        upstreams: dict[str, tuple[str, int]] = {}
+        for incident in found["incidents"]:
+            first = next((d for d in incident["devices"] if d.get("id") == incident["first"]), None)
+            name = (first or {}).get("name") or incident["first"]
+            firsts.setdefault(incident["first"], [name, 0])[1] += 1
+            if (up := incident.get("upstream")) and up.get("behind", 0) > 1:
+                upstreams[up["id"]] = (up["name"], max(up["behind"], upstreams.get(up["id"], ("", 0))[1]))
+        recurring = sorted(((n, c) for n, c in firsts.values() if c >= RECURRING), key=lambda x: -x[1])
+        week["recurring"] = recurring
+        week["faults"] = found["total"]
+        week["dependencies"] = sorted(upstreams.values(), key=lambda x: -x[1])
+    issues = [
+        i
+        for i in ir.async_get(hass).issues.values()
+        if i.active and i.dismissed_version is None and i.created and now - i.created > timedelta(days=REPAIR_DAYS)
+    ]
+    week["repairs"] = len(issues)
+    week["repairs_oldest"] = max(((now - i.created).days for i in issues), default=0)
+    week["repairs_open"] = sum(
+        1 for i in ir.async_get(hass).issues.values() if i.active and i.dismissed_version is None
+    )
+    if data.watchdog is not None:
+        recent = [
+            h for h in data.watchdog.history if (at := dt_util.parse_datetime(h.get("at") or "")) and now - at < WEEK
+        ]
+        week["recovered"] = sum(1 for h in recent if h.get("kind") in SENTINEL_OK)
+        week["attempts"] = week["recovered"] + sum(1 for h in recent if h.get("kind") in SENTINEL_FAILED)
+    hass.data.setdefault(DOMAIN, {})[WEEKLY_KEY] = week
+    await _async_trend_record(hass, week)
+    return week
+
+
+def _week_id(when: datetime) -> str:
+    year, number, _ = dt_util.as_local(when).isocalendar()
+    return f"{year}-W{number:02d}"
+
+
+async def _async_trend_record(hass: HomeAssistant, week: dict[str, Any]) -> list[dict[str, Any]]:
+    """This week's figures in the 8 weeks kept (this week's entry replaced as the week goes)."""
+    store: Store[dict[str, Any]] = Store(hass, 1, TREND_KEY)
+    saved = (await store.async_load() or {}).get("weeks") or []
+    point = {
+        "week": _week_id(dt_util.utcnow()),
+        "faults": week.get("faults"),
+        "recovery": round(100 * week["recovered"] / week["attempts"]) if week.get("attempts") else None,
+        "repairs": week.get("repairs_open"),
+    }
+    weeks = [w for w in saved if isinstance(w, dict) and w.get("week") != point["week"]] + [point]
+    weeks = sorted(weeks, key=lambda w: str(w["week"]))[-TREND_WEEKS:]
+    if weeks != saved:
+        await store.async_save({"weeks": weeks})
+    return weeks
+
+
+async def async_trend(hass: HomeAssistant) -> list[dict[str, Any]]:
+    return ((await Store(hass, 1, TREND_KEY).async_load()) or {}).get("weeks") or []
+
+
 async def _async_refresh(hass: HomeAssistant, data: Any, sections: list[str]) -> None:
-    """The caches the panel fills, read now: the disks' pace, the broken references."""
+    """The caches the panel fills, read now: the disks' pace, the broken references, the week's figures."""
+    if {"recurring", "dependencies", "repairs", "recovery"}.intersection(sections):
+        await _async_week(hass, data)
     if data.forecast is not None and "disk" in sections:
         await data.forecast.async_read_disks()
     if data.orphans is not None and "cleanup" in sections:
@@ -320,6 +464,7 @@ async def async_panel_state(
         "parts": parts,
         "title": text("title", date=dt_util.now().strftime("%Y-%m-%d")),
         "empty": text("empty"),
+        "trend": await async_trend(hass),
     }
 
 
@@ -331,7 +476,22 @@ async def async_build(hass: HomeAssistant, data: Any, chosen: dict[str, Any]) ->
     ok = all(tone == "good" for tone, _, _ in found)
     title = text("title", date=dt_util.now().strftime("%Y-%m-%d"))
     body = "\n".join(f"{MARKS[tone]} {text(key, **values)}" for tone, key, values in found) or text("empty")
+    if moved := _moved(await async_trend(hass), text):
+        body = f"{body}\n{moved}"
     return title, body, ok
+
+
+def _moved(weeks: list[dict[str, Any]], text: Callable[..., str]) -> str:
+    """How the figures moved since the previous week, in one line (nothing before two weeks)."""
+    if len(weeks) < 2:
+        return ""
+    before, now = weeks[-2], weeks[-1]
+    parts = []
+    for key in ("faults", "recovery", "repairs"):
+        if now.get(key) is None or before.get(key) is None or now[key] == before[key]:
+            continue
+        parts.append(text(f"trend_{key}", was=before[key], now=now[key]))
+    return text("trend", parts=" · ".join(parts)) if parts else ""
 
 
 async def async_send(hass: HomeAssistant, data: Any, chosen: dict[str, Any], *, preview: bool = False) -> bool:

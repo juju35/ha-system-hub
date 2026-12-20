@@ -24,9 +24,20 @@ The Marketplace is checked on the server every 24 h; **Check for updates** check
 > [!TIP]
 > Before updating Home Assistant, look at its card: **Breaking changes for you** lists the changes of the new version that concern the integrations you use. Fix them first, or right after the update.
 
+**Before updating**, above the updates, gathers what to know first: those breaking changes, and the Marketplace updates that need a newer Home Assistant (install them after Core). Click **Blueprints → Check** to compare each imported blueprint with its source, **Compare** to see the inputs added or removed, then **Update…** to take the new version. A copy of the old one is kept: **Restore**, under the blueprints, puts it back.
+
+## Keep a good backup
+
+1. Open **Maintenance → Backups**: **Retention** shows, for each location, what the next automatic backup will delete.
+2. Look at **Last good copy**: the newest complete backup, database included, with no location failed.
+3. Red means the next automatic backup would delete it: click **Back up now**. A manual backup is never deleted by the retention.
+
+> [!EXAMPLE]
+> Local storage keeps 3 copies and the last two failed in the cloud: the good one is the oldest, and it goes next. **Back up now** keeps a fresh one before it does.
+
 ## Spot abandoned extensions
 
-1. Open **Maintenance → Updates** and scroll to **Extension health**: the Marketplace repositories archived, removed from the store, without a commit for a year, installed from a branch or needing a newer Home Assistant, and the add-ons deprecated or no longer offered.
+1. Open **Maintenance → Updates** and scroll to **Extension health**: the Marketplace repositories archived, removed from the store, without a commit for a year, with pre-releases only, installed from a branch or needing a newer Home Assistant, and the add-ons deprecated, no longer offered or stopped with a manual start. An update's own card shows them too, with **Don't flag again**.
 2. **Open** one to read why, then replace or remove it from the Marketplace or the add-on store.
 3. **Mark as checked** one you keep on purpose: it comes back only if something new is found.
 
@@ -147,7 +158,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 ## Check the security of the instance
 
-1. Open the **Security** tab: refused logins, accounts without 2FA, unused tokens, unprotected add-ons, passwords in clear. In **Accounts**, the sessions of each account show what is signed in and from where: **Sign out** an old phone, or **Sign out the others** of an account.
+1. Open the **Security** tab: refused logins, accounts without 2FA, unused tokens, unprotected add-ons, passwords in clear. In **Accounts**, the sessions of each account show what is signed in and from where: **Sign out** an old phone, or **Sign out the others** of an account. **Access review**, above them, flags a session used from an address never seen, the entities the voice assistants can control, a new phone and a sign-in an integration asks again; **Revoke…** says what it stops before asking, **It's me** keeps the address.
 2. Fix what is red first; **Acknowledge** a banned address you have dealt with (also from the Security card, with ✓), **Allow** an add-on that needs its protection off.
 3. A password in clear flagged in a *Backup copy* (Zigbee2MQTT writes one when it migrates its settings): delete that file once checked. One that is not a credential at all: **Ignore** it.
 4. Bans are tracked by default: turn off **Track IP bans** in **Settings → Security ⚙** if you don't want them listed or counted.
@@ -168,6 +179,20 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 > [!EXAMPLE]
 > Every Sunday at 19:00: *🟠 7 updates waiting · 🟢 Last backup this morning · 🟠 3 batteries low · 🟢 Disk full in about 99 days*. Turn on **Skip when everything is fine** to hear only when there is something to do.
+
+The parts **Recurring faults**, **High-impact dependencies**, **Lingering repairs** and **Sentinel recovery** say what keeps failing, what many devices depend on, what is left open for more than a week and how often the Sentinel brings an integration back. Under the settings, **Trend** shows them week after week (8 weeks); the report adds how they moved since last week.
+
+## React to health changes in an automation
+
+1. Open **Settings → Events**: each kind of `system_hub_health` event, how many were sent and held back today, and its limits.
+2. Under **New automation**, pick the event (`integration_failed`, `stale`, `recovered`…), type the integrations to watch if you want only some, and where to send it.
+3. Read the YAML, then **Create the automation** — or **Copy the YAML** to paste it yourself.
+
+> [!EXAMPLE]
+> Your internet box drops ten times in a night: you get one `stale`, then one `flapping`, and every `recovered` — not a notification per drop.
+
+> [!NOTE]
+> A maintenance holds every event back. A recovery always passes the limits.
 
 ## Know before the disk is full
 
@@ -193,8 +218,27 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 3. In **Orphaned statistics**, tick the statistics of entities you removed (or that are no longer measured) and **Remove their statistics** — the ones the Energy dashboard uses are flagged.
 4. Click **Purge and repack** to reclaim the space now.
 
+## Fix a statistic whose unit changed
+
+1. Open **System → Database → Statistics**: the heaviest statistics first; one marked *unit changed* has **Preview**.
+2. Follow the four steps: the range, what changes (the unit is renamed, the values stay as they are: Home Assistant only reports a change it cannot convert), **Download the CSV** (required), then **Apply**.
+
+## Check the Energy dashboard
+
+1. Open **System → Database → Energy**: each source of the Energy dashboard, the problems first — a setting Home Assistant flags, a jump, a gap, a meter reset.
+2. Open a source: **Adjust in Statistics** fixes a jump, **Hours as CSV** keeps its data, **Replace this source** shows whether another statistic would fit before you change it in the Energy settings.
+3. The column beside gives the **standing load** (what the house draws at night) and the share of each room.
+
 > [!TIP]
 > **State storms** lists, live, the entities that change state far too often (60 times a minute by default): a power sensor set to report every second, a template that keeps changing. Slow them down at their source, or exclude them with the advised configuration.
+
+## Check the voice assistants
+
+1. Open **Reliability → Configuration** and scroll to **Voice assistants**: each pipeline with its engines, a missing one flagged, and how many of its last runs failed.
+2. Type a sentence in **Test a sentence**, then **Test**: the intent Assist would pick and the entities it would aim at. Nothing is carried out.
+
+> [!EXAMPLE]
+> *Turn on the kitchen light* shows `HassTurnOn · name kitchen light` and `light.kitchen`: the light stays as it is.
 
 ## Clean up leftover entities and old files
 
@@ -204,18 +248,26 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 4. Switch to **Broken references**: the automations, scripts, scenes, dashboards, helpers and groups that still point at something removed — an entity or device, an action, a notification, an area, floor, label or zone, a trigger ID no trigger carries, a helper's source — with what it was probably renamed to. Below them, **Configuration checks** (**Confirmed**, **Review** and **Incomplete**) spot invalid template syntax, conditions that can never be true, a state compared with a number without `| float`, absent attributes, incompatible targets, a device trigger pointing at another device's entity or a card condition a dashboard does not know — each with where it is (`triggers[0]`). The filters above the list show one kind at a time; **Edit** opens it to fix. A dashboard written in YAML shows `· YAML` after its name: fix it in its file.
    **Fix**, on a gone entity or action, replaces or removes it for you: pick what takes its place, read the diff, tick **Also in the other places using it** if you want, then **Replace**. A copy is kept, nothing is written if the item changed meanwhile, and **Undo** takes it back.
    **Hide** silences a finding for 1, 7 or 30 days or until it changes, ignores it for good, or excludes it with a rule (a label, a type, a source like `automation.test_*`). **Hidden** lists what is hidden and why, with **Show**, and the rules.
-5. Switch to **Leftovers**: dashboard resources whose file is gone or loaded twice (with Repairs confirmation for duplicate pairs), files of `www/` nothing names, blueprints, custom integrations and labels, areas and floors nothing uses. Tick the files and **Delete the selection**, or **Remove** / **Ignore** each item: System Hub asks before anything goes.
-6. In **Reliability → Automations**, **Not run for 60 days** lists the automations that may no longer be useful: **Turn off** or **Ignore** them.
+5. Switch to **Leftovers**: dashboard resources whose file is gone or loaded twice (with Repairs confirmation for duplicate pairs), files of `www/` nothing names and custom integrations nothing sets up. Tick the files and **Delete the selection**, or **Remove** / **Ignore** each item: System Hub asks before anything goes.
+6. Switch to **Without observed use**: helpers, scripts, scenes and groups nothing is seen to use. *Unused* only when every source was read in full; *To check* says why (a template, an area target, a YAML file, a source not read in full, a recent item). Open a row for **Where we looked**, then **Open** it to remove it from its editor, or **Mark as checked**.
+7. Switch to **Inventory**: empty floors and areas, labels on nothing, unused blueprints, customizations of an entity gone, integrations without a device or an entity, and areas without sensor. **Usages** on top shows the empty labels, blueprints and integrations at a glance. **Remove…** appears only for an item nothing names, and asks first; a blueprint removed keeps a copy, restored from **Updates → Before updating**.
+
+> [!EXAMPLE]
+> A floor *Attic* created for a test holds no area: *Looked for in 12 YAML files and 3 dashboards · no reference*. **Remove…**, then **Remove**: it is gone, and so is its row.
+
+8. Switch to **Helpers**: helpers and groups whose source or member is gone, or whose window or margin can't work. **Replace the source…** checks the new one and shows the change first; **Drop the members gone** cleans a group.
+9. Switch to **Dashboards**: each resource with the cards that use it (**Remove…** one no card uses), the pictures a dashboard names that are missing, the files `www/` serves to anyone, and **Restore** for a dashboard repair.
+10. In **Reliability → Automations**, **Not run for 60 days** lists the automations that may no longer be useful: **Turn off** or **Ignore** them.
 
 ## See the house and what depends on a device
 
 1. Open **Devices → House**: the floors, the rooms and their devices. A dashed mark with a cross is unreachable, a dashed grey one unreachable but ignored (its integration ignored in the Cleanup or Sentinel settings), a dot is a low battery, a double ring is a hub.
 2. Pick a floor to zoom in, or **List** to see only what needs a look.
 3. Pick a device: its sheet, beside the plan, says what is wrong, lists its entities with their state, how it connects, what uses it and, for a hub, **Potential impact** with **Show branch** to isolate that gateway and its descendants across rooms.
-   **Troubleshoot** checks that device alone: **Ping** for Matter and Z-Wave, otherwise **Refresh**. **Interview again**, **Re-interview** or **Reload the integration** go deeper, asked for first; a reload that would also restart other devices is not offered. The last outcomes stay under the buttons.
+   **Troubleshoot** checks that device alone: **Ping** for Matter, Z-Wave and Zigbee, otherwise **Reach** (a connection to its own address on the local network, when it has one) and **Refresh**. **Interview again**, **Re-interview**, **Reconfigure** (Zigbee) or **Reload the integration** go deeper, asked for first; a reload that would also restart other devices is not offered. The last outcomes stay under the buttons.
 4. The devices with no area fit on one line under the plan: **Put away** lists them, each with the room to put it in.
 5. Open **Inventory** to browse the sortable full-house table (devices, channels, YAML entities and server IP), customize Display or Printout columns, toggle IP/MAC blur, export CSV or print A4 PDF, and attach notes, photos, files, links, or AI-found manuals to any device.
-6. Open **Connections** to switch between a room map and a list of gateways, Matter transports, Thread neighbors, UniFi / Omada access points and switch ports, and Freebox LAN clients, choose an outage window and jump straight to a device's Sentinel rule.
+6. Open **Connections** to switch between a room map and a list of gateways, Matter transports, Thread neighbors, UniFi / Omada access points and switch ports, and Freebox LAN clients, choose an outage window and jump straight to a device's Sentinel rule. Read the Zigbee routes, then look at **Single points of failure**: a relay listed there is the only path of some devices; open it to see which, and which would switch elsewhere.
 7. Open **Dependencies** to search any entity, device, area, automation or integration, check **Sources** and **Used by** (including dependencies declared by custom Python integrations as blocking, degraded or fallback), preview an **Entity ID change** or **Disablement or removal** (distinguishing missing IDs from disabled, unloaded, unavailable or unknown ones), or **Compare** shared sources and select an intermediate under **Avoid** to test alternative paths. Dashboards written in YAML count too, and an entity named in a template helper shows under **Possible references**: the template is read, never run.
 
 > [!EXAMPLE]
@@ -225,7 +277,7 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 > The living room lamp no longer answers. **House** shows it dashed, and picking it shows it connects through the *Hallway plug* — which also carries three other devices. The plug is the one to check.
 
 > [!EXAMPLE]
-> A Zigbee plug is unavailable. **Refresh** under **Troubleshoot** asks its entities again; a few seconds later the line reads *back: 3 entities available again*. No reload is offered: it would restart the whole Zigbee network.
+> A Zigbee plug is unavailable. **Ping** under **Troubleshoot** asks the plug itself; *no answer* means it is really off the network. Once it answers again, **Reconfigure** sets up its reporting again, so its power readings come back. No reload is offered: it would restart the whole Zigbee network.
 
 ![House tab](shot:panel-house|760)
 

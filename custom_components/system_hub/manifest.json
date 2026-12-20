@@ -4,6 +4,7 @@
   "after_dependencies": [
     "assist_pipeline",
     "automation",
+    "blueprint",
     "bluetooth",
     "energy",
     "hassio",
@@ -37,5 +38,5 @@
     "ruamel.yaml==0.19.1"
   ],
   "single_config_entry": true,
-  "version": "4.37.0"
+  "version": "5.0.0"
 }

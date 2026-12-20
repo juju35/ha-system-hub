@@ -27,11 +27,6 @@ export var SH_BANNER_STYLE = `
               background:color-mix(in srgb, var(--tone) 18%, rgba(255,255,255,.78)); color:color-mix(in srgb, var(--tone) 45%, #0d2a45); }
     .shpill::before { content:""; flex:none; width:7px; height:7px; border-radius:50%; background:var(--tone); }
     .night .shpill { background:color-mix(in srgb, var(--tone) 30%, rgba(8,18,38,.55)); color:color-mix(in srgb, var(--tone) 35%, #fff); }
-    .shyaml { flex:none; display:inline-flex; align-items:center; padding:1px 8px; border-radius:12px; font:500 11px/16px inherit; cursor:pointer; white-space:nowrap;
-              color:var(--sh-sub); background:rgba(255,255,255,.7); border:1px solid color-mix(in srgb, var(--sh-sub) 30%, transparent); }
-    .shyaml:hover { color:inherit; border-color:var(--primary-color); }
-    .night .shyaml { background:rgba(255,255,255,.1); }
-    @container (max-width:560px) { .shyaml { display:none; } }
     .shsub { font-size:13px; line-height:18px; color:var(--sh-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .idle { --tone:#8a96a6; }
     @container (max-width:560px) { .shscene { width:40%; right:34px; } .shhead { right:calc(40% + 34px); } .shtrow { flex-wrap:wrap; row-gap:2px; } .shpill { max-width:100%; } }
@@ -520,9 +515,7 @@ export var SH_BANNER_METHODS = {
       <div class="shground g-${floor}"></div>
       <div class="shzooms">${buttons}</div>
       <div class="shhead"><span class="shbadge" aria-hidden="true"><ha-icon icon="${SH_MODULE_ICONS[tab] || SH_MODULE_ICONS.status}"></ha-icon></span>
-        <div class="shtitles"><div class="shtrow"><span class="shtitle">${shEsc(title)}</span>${pill ? `<span class="shpill">${shEsc(pill)}</span>` : ''}${
-           tab === 'yaml' || !this._state?.loaded ? '' : `<button class="shyaml" data-action="go_yaml" title="${shEsc(this._t('ym_pill_hint'))}">${shEsc(this._t('ym_pill'))}</button>`
-         }</div>
+        <div class="shtitles"><div class="shtrow"><span class="shtitle">${shEsc(title)}</span>${pill ? `<span class="shpill">${shEsc(pill)}</span>` : ''}</div>
           ${sub || dots ? `<span class="shsub">${shEsc(sub)}${dots ? `<span class="shdots">${dots}</span>` : ''}</span>` : ''}</div></div></div>`;
   },
 };

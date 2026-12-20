@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
@@ -19,6 +20,7 @@ from custom_components.system_hub.marketplace.health import (
     ARCHIVED,
     BRANCH,
     NEEDS_HA,
+    PRERELEASE,
     REMOVED,
     SECURITY,
     STALE,
@@ -202,6 +204,12 @@ def test_repository_findings() -> None:
     for name, (data, expected) in cases.items():
         row = repository_findings(marketplace, _repo(name, **data), 365, now)
         assert (row["findings"] if row else None) == expected, name
+    # Only pre-releases among the releases the Marketplace holds; one stable release is enough to clear it
+    beta = _repo("beta/repo", last_commit=recent)
+    beta.releases = SimpleNamespace(objects=[SimpleNamespace(prerelease=True), SimpleNamespace(prerelease=True)])
+    assert repository_findings(marketplace, beta, 365, now)["findings"] == [PRERELEASE]
+    beta.releases.objects.append(SimpleNamespace(prerelease=False))
+    assert repository_findings(marketplace, beta, 365, now) is None
     row = repository_findings(marketplace, _repo("bad/one", last_commit=recent), 365, now)
     assert row["link"] == "https://example.com"
     # 0 days: never stale
@@ -250,3 +258,30 @@ async def test_extension_health_and_check(hass: HomeAssistant, hass_ws_client, f
     result = (await _ws(client, type="system_hub/extension_health"))["result"]
     assert result["items"][0]["checked"] is False
     assert entry.options["checked_extensions"]
+
+
+async def test_addon_findings_idle_and_deprecated(hass: HomeAssistant) -> None:
+    from custom_components.system_hub.marketplace import health  # noqa: PLC0415
+
+    hass.config.components.add("hassio")
+    infos = {
+        "idle": SimpleNamespace(stage="stable", available=True, state="stopped", boot="manual"),
+        "auto": SimpleNamespace(stage="stable", available=True, state="stopped", boot="auto"),
+        "old": SimpleNamespace(stage="deprecated", available=True, state="started", boot="auto"),
+    }
+
+    async def addon_info(slug):
+        return infos[slug]
+
+    async def listed():
+        return [SimpleNamespace(slug=slug, name=slug.title(), repository="core") for slug in infos]
+
+    async def store_info():
+        return SimpleNamespace(repositories=[])
+
+    client = SimpleNamespace(
+        addons=SimpleNamespace(list=listed, addon_info=addon_info), store=SimpleNamespace(info=store_info)
+    )
+    with patch("homeassistant.components.hassio.get_supervisor_client", return_value=client):
+        rows = {r["slug"]: r["findings"] for r in await health._addon_findings(hass)}  # noqa: SLF001
+    assert rows == {"idle": [health.IDLE], "old": [health.DEPRECATED]}

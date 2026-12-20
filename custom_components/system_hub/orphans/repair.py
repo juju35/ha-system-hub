@@ -391,3 +391,18 @@ async def async_undo(hass: HomeAssistant, entry: Any, repair_id: str) -> dict[st
     if done:
         await _rescan(hass, entry, [], repair["old"])
     return {"done": done, "changed": changed}
+
+
+async def async_restore_points(hass: HomeAssistant) -> list[dict[str, Any]]:
+    """The repairs that can still be taken back, newest first: when, what was replaced, and which items."""
+    _, repairs = await _store(hass)
+    return [
+        {
+            "id": r["id"],
+            "at": r.get("at"),
+            "old": r.get("old"),
+            "new": r.get("new"),
+            "items": [{"kind": i.get("kind"), "id": i.get("id"), "name": i.get("name")} for i in r.get("items", [])],
+        }
+        for r in repairs
+    ]

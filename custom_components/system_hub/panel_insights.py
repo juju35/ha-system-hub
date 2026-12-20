@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Awaitable, Callable
-from typing import Any
+from typing import Any, Final
 
 import voluptuous as vol
 from homeassistant.components import websocket_api
@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant, callback
 
 from . import alerts as alerts_module
 from . import dependencies, house, outages, troubleshoot
+from . import health_events as health_events_module
 from . import maintenance as maintenance_module
 from . import report as report_module
 from .automations import insights as automation_insights
@@ -32,15 +33,18 @@ from .const import (
     MODULE_STARTUP,
     MODULE_WATCHDOG,
 )
-from .logs import debug
+from .logs import debug, sources
+from .marketplace import blueprints as blueprints_module
 from .marketplace.breaking import async_breaking_changes
-from .orphans import lifecycle
+from .orphans import dashboards_review, helpers_review, lifecycle
 from .orphans.broken import async_broken_references
 from .orphans.const import CONF_IGNORED_LEFTOVERS, CONF_IGNORED_REFERENCES
+from .orphans.inventory import InventoryError, async_inventory, async_remove
 from .orphans.leftovers import KINDS as LEFTOVER_KINDS
 from .orphans.leftovers import async_leftovers, async_remove_leftovers
 from .orphans.repair import RepairError, async_apply, async_preview, async_undo
 from .orphans.services import NO_RELOAD_KEY
+from .orphans.usage import async_mark, async_usage
 from .silent.firmware import firmware_state
 
 CORE_UPDATE_IDS = ("update.home_assistant_core_update",)
@@ -322,6 +326,264 @@ async def ws_leftovers(hass: HomeAssistant, connection: websocket_api.ActiveConn
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/usage", vol.Optional("force", default=False): bool})
+@websocket_api.async_response
+async def ws_usage(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The helpers, scripts, scenes and groups nothing is seen to use, each with its verdict and its reasons."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    connection.send_result(msg["id"], await async_usage(hass, msg["force"]))
+
+
+async def _cleanup_call(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any], run: Any
+) -> None:
+    """A Cleanup command: refused when the module is off, its refusal code sent as the error."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    try:
+        result = run()
+        if hasattr(result, "__await__"):
+            result = await result
+    except (helpers_review.HelpersError, dashboards_review.DashboardsError) as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    connection.send_result(msg["id"], result)
+
+
+# The blueprint a command acts on
+BLUEPRINT_TARGET: Final = {
+    vol.Required("domain"): vol.In(blueprints_module.DOMAINS),
+    vol.Required("path"): vol.All(str, vol.Length(min=6, max=255)),
+}
+
+
+async def _blueprint_call(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any], run: Any
+) -> None:
+    """A blueprint command (Updates or Cleanup tab): refused when both modules are off, its refusal code sent as the
+    error."""
+    entry = _entry(hass)
+    if entry is None or not (_module_on(entry, MODULE_MARKETPLACE) or _module_on(entry, MODULE_ORPHANS)):
+        _not_on(connection, msg, MODULE_MARKETPLACE)
+        return
+    try:
+        connection.send_result(msg["id"], await run())
+    except blueprints_module.BlueprintError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/blueprint_update",
+        **BLUEPRINT_TARGET,
+        vol.Required("previewed"): vol.All(str, vol.Length(max=blueprints_module.MAX_RAW)),
+    }
+)
+@websocket_api.async_response
+async def ws_blueprint_update(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """A blueprint replaced by its source's version, only the one previewed, a copy kept."""
+    await _blueprint_call(
+        hass,
+        connection,
+        msg,
+        lambda: blueprints_module.async_update(hass, msg["domain"], msg["path"], msg["previewed"]),
+    )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/blueprint_keep",
+        **BLUEPRINT_TARGET,
+    }
+)
+@websocket_api.async_response
+async def ws_blueprint_keep(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """A copy of a blueprint kept before its removal."""
+    await _blueprint_call(hass, connection, msg, lambda: blueprints_module.async_keep(hass, msg["domain"], msg["path"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/blueprint_backups"})
+@websocket_api.async_response
+async def ws_blueprint_backups(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The copies of the blueprints replaced."""
+    await _blueprint_call(hass, connection, msg, lambda: blueprints_module.async_backups(hass))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/blueprint_restore",
+        **BLUEPRINT_TARGET,
+    }
+)
+@websocket_api.async_response
+async def ws_blueprint_restore(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The copy of a blueprint put back."""
+    await _blueprint_call(
+        hass, connection, msg, lambda: blueprints_module.async_restore(hass, msg["domain"], msg["path"])
+    )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/dashboards_review"})
+@websocket_api.async_response
+async def ws_dashboards_review(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The dashboard resources with their cards, missing local pictures, public files of www/, restore points."""
+    await _cleanup_call(hass, connection, msg, lambda: dashboards_review.async_review(hass))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/dashboards_resource_remove", vol.Required("resource_id"): str}
+)
+@websocket_api.async_response
+async def ws_dashboards_resource_remove(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """A card resource no card uses removed, checked again first."""
+    await _cleanup_call(
+        hass, connection, msg, lambda: dashboards_review.async_remove_resource(hass, msg["resource_id"])
+    )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/helpers_review"})
+@websocket_api.async_response
+async def ws_helpers_review(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The helpers and groups that can't work as meant, each with its chain of sources."""
+    await _cleanup_call(hass, connection, msg, lambda: helpers_review.async_review(hass))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/helpers_preview", vol.Required("entry_id"): str, vol.Required("source"): str}
+)
+@websocket_api.async_response
+async def ws_helpers_preview(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Whether another source fits a helper (unit, state class), nothing changed."""
+    await _cleanup_call(
+        hass, connection, msg, lambda: helpers_review.preview_source(hass, msg["entry_id"], msg["source"])
+    )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/helpers_replace",
+        vol.Required("entry_id"): str,
+        vol.Required("old"): str,
+        vol.Required("new"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_helpers_replace(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """A helper's source replaced, refused if it changed meanwhile or the new one does not fit."""
+    await _cleanup_call(
+        hass,
+        connection,
+        msg,
+        lambda: helpers_review.async_replace_source(hass, msg["entry_id"], msg["old"], msg["new"]),
+    )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/helpers_drop", vol.Required("entry_id"): str, vol.Required("gone"): [str]}
+)
+@websocket_api.async_response
+async def ws_helpers_drop(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The members gone removed from a group, the others kept."""
+    await _cleanup_call(
+        hass, connection, msg, lambda: helpers_review.async_drop_members(hass, msg["entry_id"], msg["gone"])
+    )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/inventory", vol.Optional("force", default=False): bool}
+)
+@websocket_api.async_response
+async def ws_inventory(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The inventory review: empty floors and areas, unused labels and blueprints, customizations of entities gone,
+    integrations without a device or an entity, areas without sensor — each with where it was looked for."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    connection.send_result(msg["id"], await async_inventory(hass, msg["force"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/inventory_remove",
+        vol.Required("kind"): vol.In(("floor", "area", "label")),
+        vol.Required("item_id"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_inventory_remove(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Removes a floor, an area or a label still unused on a fresh scan, then sends the new review."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    try:
+        result = await async_remove(hass, msg["kind"], msg["item_id"])
+    except InventoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/usage_mark",
+        vol.Required("entity_id"): str,
+        vol.Optional("checked", default=True): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_usage_mark(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """An item marked as checked (it counts as unused until its reasons change), or no longer."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_ORPHANS):
+        _not_on(connection, msg, MODULE_ORPHANS)
+        return
+    if not await async_mark(hass, msg["entity_id"], msg["checked"]):
+        connection.send_error(msg["id"], "not_found", "Not in the list")
+        return
+    connection.send_result(msg["id"], await async_usage(hass))
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command(
     {
         vol.Required("type"): "system_hub/leftovers_remove",
@@ -574,6 +836,53 @@ async def ws_debug_report(hass: HomeAssistant, connection: websocket_api.ActiveC
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/debug_source_start",
+        vol.Required("kind"): vol.In(["esphome", "mqtt"]),
+        vol.Required("target"): str,
+        vol.Optional("minutes", default=15): vol.Coerce(int),
+    }
+)
+@websocket_api.async_response
+async def ws_debug_source_start(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """A debug session on an ESPHome device's own logs or on an MQTT topic, for a set time."""
+    await _debug(hass, connection, msg, lambda: sources.async_start(hass, msg["kind"], msg["target"], msg["minutes"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/mqtt_retained", vol.Required("topic"): str})
+@websocket_api.async_response
+async def ws_mqtt_retained(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The retained messages of a topic filter, read for a few seconds (the preview before clearing)."""
+    await _debug(hass, connection, msg, lambda: sources.async_retained(hass, msg["topic"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/mqtt_retained_clear",
+        vol.Required("topic"): str,
+        vol.Required("topics"): vol.All([str], vol.Length(min=1, max=sources.MAX_RETAINED)),
+    }
+)
+@websocket_api.async_response
+async def ws_mqtt_retained_clear(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Clears retained messages, only among those of the last preview of the same filter."""
+
+    async def _clear() -> dict[str, Any]:
+        return await sources.async_clear_retained(hass, msg["topic"], msg["topics"])
+
+    await _debug(hass, connection, msg, _clear)
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "system_hub/forecast"})
 @websocket_api.async_response
 async def ws_forecast(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -625,19 +934,31 @@ def ws_firmware(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
             None, vol.All(vol.Coerce(int), vol.Range(min=1, max=maintenance_module.MAX_MINUTES))
         ),
         vol.Optional("reason", default=""): vol.All(str, vol.Length(max=100)),
+        vol.Optional("target"): {
+            vol.Optional(key): vol.All([vol.All(str, vol.Length(max=255))], vol.Length(max=200))
+            for key in maintenance_module.TARGET_KEYS
+        },
     }
 )
 @websocket_api.async_response
 async def ws_maintenance(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Start (for some minutes, or until stopped), extend or stop the maintenance mode."""
+    """Start (for some minutes, or until stopped, pausing some automations), extend or stop the maintenance mode."""
     maintenance = await maintenance_module.async_setup(hass)
     if msg["action"] == "start":
-        await maintenance.async_start(msg.get("minutes"), msg["reason"])
+        await maintenance.async_start(msg.get("minutes"), msg["reason"], msg.get("target"))
     elif msg["action"] == "extend":
         await maintenance.async_extend(msg.get("minutes") or 60)
     else:
         await maintenance.async_stop()
     connection.send_result(msg["id"], maintenance.state())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/health_events"})
+@callback
+def ws_health_events(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The health events: each kind with its limits, sent and held over 24 h."""
+    connection.send_result(msg["id"], health_events_module.async_setup(hass).catalogue())
 
 
 # The report's settings as the Settings tab sends them, checked again by report.settings()
@@ -816,6 +1137,24 @@ async def ws_startup_ack(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 
 COMMANDS = (
+    ws_blueprint_update,
+    ws_blueprint_backups,
+    ws_blueprint_keep,
+    ws_blueprint_restore,
+    ws_health_events,
+    ws_dashboards_review,
+    ws_dashboards_resource_remove,
+    ws_helpers_review,
+    ws_helpers_preview,
+    ws_helpers_replace,
+    ws_helpers_drop,
+    ws_debug_source_start,
+    ws_mqtt_retained,
+    ws_mqtt_retained_clear,
+    ws_inventory,
+    ws_inventory_remove,
+    ws_usage,
+    ws_usage_mark,
     ws_notifications,
     ws_notifications_save,
     ws_startup_ack,

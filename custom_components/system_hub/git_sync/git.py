@@ -14,7 +14,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 from urllib.parse import urlsplit, urlunsplit
 
 from .const import (
@@ -110,6 +110,10 @@ def append_gitignore(repo_path: str, lines: list[str]) -> None:
     prefix = "" if not current or current.endswith("\n") else "\n"
     with gitignore.open("a", encoding="utf-8") as file:
         file.write(prefix + "# Added by Git Sync: never commit secrets\n" + "".join(f"{line}\n" for line in lines))
+
+
+# A remote name as git takes it: never an option (no leading "-"), no space nor control character
+REMOTE_NAME: Final = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._/-]*$")
 
 
 class GitError(Exception):
@@ -364,6 +368,8 @@ class GitRepo:
 
     async def remote_url(self) -> str | None:
         """Return the URL of the configured remote."""
+        if not REMOTE_NAME.match(self.remote or ""):
+            return None
         code, out = await self.run("remote", "get-url", self.remote, check=False)
         return out.strip() if code == 0 else None
 
@@ -487,9 +493,15 @@ class GitRepo:
         """Commit the staged changes."""
         await self.run("commit", "--quiet", "-m", message)
 
+    def _remote_name(self) -> str:
+        """The remote, refused unless it is a remote name: passed to git as is, "-x" would be read as an option."""
+        if not REMOTE_NAME.match(self.remote or ""):
+            raise GitError(f"Invalid remote name: {self.remote!r}")
+        return self.remote
+
     async def fetch(self) -> None:
         """Update the remote-tracking branches, so that the status counts the commits behind."""
-        await self.run("fetch", "--quiet", "--no-tags", self.remote, timeout=FETCH_TIMEOUT)
+        await self.run("fetch", "--quiet", "--no-tags", self._remote_name(), timeout=FETCH_TIMEOUT)
 
     async def pull_ff_only(self) -> None:
         """Fast-forward to the upstream; git refuses when it would overwrite a local change."""
@@ -519,7 +531,7 @@ class GitRepo:
         args = ["push", "--quiet"]
         if status.upstream is None and not status.detached:
             args.append("--set-upstream")
-        args.append(self.remote)
+        args.append(self._remote_name())
         if self.branch:
             args.append(f"HEAD:{self.branch}")
         elif status.upstream is None:

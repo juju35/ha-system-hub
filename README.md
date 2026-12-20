@@ -52,7 +52,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
   - **Logs**: the log grouped by integration, only frequent errors counted as a problem
   - **Sentinel**: reloads the integrations whose entities are all unavailable, and power cycles hung devices through their smart plug
   - **Automations**: automations that haven't run for a while, failed automations read from their traces, and the entities they use that stay unavailable
-  - **Configuration**: the automations and scripts Home Assistant could not load, with their error, and the integrations to sign in again, retrying, failed or not loaded
+  - **Configuration**: the automations and scripts Home Assistant could not load, with their error, and the integrations to sign in again, retrying, failed or not loaded, and the health of the voice assistants with a sentence tester that runs nothing
 - **Maintenance** group
   - **Updates**: every update in one place — Core, Supervisor, OS, add-ons, firmware and Marketplace repositories — with **Update all**, a server-side Marketplace check, the **breaking changes** of a Home Assistant release that concern your integrations, and the **extension health** of repositories and add-ons
   - **Backups**: last and next backup, each location, the last 30 days, **Back up now**
@@ -152,13 +152,14 @@ Each module has its own device (**System Hub Sentinel**, **System Hub Updates**�
 
 ### Settings tab
 
-Five sub-tabs:
+The last tab of the panel, after YAML. Each sub-tab is made of cards as House Rules' settings: a round icon and a title in bold, rows divided by a line with their control on the right, and the bar of the unsaved changes at the bottom. Six sub-tabs:
 
-- **Modules**: a switch per module, a handle ═ (or ↑ ↓) to order the groups and the tabs — the first one opens by default — then **Save** or **Discard**. The **⚙** on a module opens its settings in place (Home Assistant's own forms, with the same checks as the integration's options), with its further steps: power cycles, battery types, the Git repository…
+- **Modules**: first **Configuration file**, where the settings live — `/config/system_hub.yaml` with the time it last changed and **Reload**, what it includes and why it is not read if so, or *Saved by Home Assistant* when there is no file. Then a card per group, as House Rules: its round icon and title, its modules one per line with a switch per module, a handle ═ (or ↑ ↓) to order the groups and the tabs — the first one opens by default — then **Save** or **Discard**. The **⚙** on a module opens its settings in place (Home Assistant's own forms, with the same checks as the integration's options), with its further steps: power cycles, battery types, the Git repository…
 - **Notifications**: where each module turned on sends its notifications (Security, Containers, Sentinel, Batteries, Versioning, the weekly report) — its notify actions and the persistent notification, or off — each with its **⚙** in place; a maintenance pauses them all but for refused logins from the Internet
 - **Alert channels** (under Notifications): for each kind of alert of the modules turned on, send it as a **Persistent** notification, to the module's notify actions (**Mobile**), both or neither — saved at once, without a reload. Monitoring, counters and history stay on whatever is chosen. Kinds: battery reminders (scheduled; **Notify now** always answers on both), Sentinel **recovered** (reload or power cycle worked), **attempt failed** and **gave up** (its repair is raised either way), container **down** / **back** (mobile only: coming back just clears the notice), login refused from the Internet. Both channels by default, as before 3.25.0. See [the alert event](#alert-event)
 - **Plugs**: the smart plugs you switch off on purpose and the devices on each — see [Devices powered by a plug](#devices-powered-by-a-plug)
-- **Weekly report**: the [weekly report](#weekly-report)'s settings, each part with what it says now, and the notification as it would read, then **Send a preview** and **Save**
+- **Weekly report**: the [weekly report](#weekly-report)'s settings, each part with what it says now, and the notification as it would read, then **Send a preview** and **Save**; under them, the 8-week trend
+- **Events**: the [health events](#health-events), each kind with its limits and what it sent and held back over 24 h, and **New automation** from one
 - **Display**: **Hide the top bar** (for everyone or for non-admins only), the **Shortcuts** next to the restart buttons (File editor, Marketplace and Settings by default; also Integrations, Logs and Developer tools) and the **Buttons** shown (Reload configuration, Restart, Reboot the host)
 
 | Light | Dark |
@@ -172,7 +173,7 @@ The Sentinel, Logs, Containers, Database, Startup and Backups tabs show their mo
 
 ### YAML tab
 
-A tab after **Settings**: every option of System Hub as one YAML document, to edit at once. Every other tab's header carries a **YAML · in sync** pill that opens it — the settings and the document are the same, saved in one place.
+The tab just before **Settings**: every option of System Hub as one YAML document, to edit at once. Laid out as House Rules' YAML tab: on top, the band that says whether it is valid and how many lines changed, with **Discard**, **Check** and **Apply**; one line (where the document comes from, **Copy**, **Export**, **Import**); the editor, and beside it its **Plan** (each top-level key, how many items a list holds, a click goes to it) and **Before applying** (what the last check found, path by path). The settings and the document are the same, saved in one place.
 
 Secret values (passwords, tokens, keys) read `<hidden>` and keep the value saved when left as they are. **Check** reads it without saving: a key System Hub doesn't know, a value of another kind than the one saved, a module or a tab that doesn't exist, each with its path — or, when it is valid, what it changes, path by path. **Apply** saves it and System Hub reloads (nothing else restarts). **Export** downloads it as `system_hub.yaml`; **Import** puts a file in the editor and checks it, nothing is applied before you do. Administrators only.
 
@@ -235,6 +236,38 @@ actions:
     data:
       title: "{{ trigger.event.data.title }}"
       message: "{{ trigger.event.data.message }}"
+```
+
+### Health events
+
+One `system_hub_health` event per change of health, for your automations, without a storm of notifications. Nothing leaves Home Assistant: your automations decide what to do.
+
+| `kind` | Fired when | Delay per source | Per hour |
+|---|---|---|---|
+| `stale` | an integration or a device is confirmed down by the Sentinel (its grace period over) | 15 min | 10 |
+| `flapping` | the same one goes down for the third time within an hour (instead of `stale`) | 30 min | 4 |
+| `recovered` | it is back after an outage, or the Sentinel reloaded or power cycled it | none | none |
+| `integration_failed` | a Sentinel reload or power cycle failed, or the Sentinel gave up | 15 min | 10 |
+| `repair` | a new repair is raised in Home Assistant | 1 h | 6 |
+| `update` | an update becomes available | 1 h | 6 |
+
+Data: `kind`, `source` (the integration's entry, the device, the repair or the update entity) and what the kind carries — `title`, `domain`, `entry_id` for an outage; `subject`, `domain`, `attempt` for the Sentinel; `domain` and `issue_id` for a repair; `entity_id`, `title`, `installed`, `latest` for an update. The delay is counted per kind and per source, the maximum per kind; what they hold back is counted, not sent. A recovery always passes, so an automation never misses the end of an outage; a maintenance holds everything back. The counts are kept in memory (24 h, reset by a restart).
+
+**Settings → Events** lists each kind with its limits and what it sent and held over 24 h; **New automation** picks the event, the integrations (optional, as a condition on `domain`) and where to send it (a notify action or a persistent notification), shows its YAML, then **Create the automation** (Home Assistant's automation editor, which reloads the automations) or **Copy the YAML**.
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: system_hub_health
+    event_data:
+      kind: integration_failed
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.domain in ['freebox', 'netatmo'] }}"
+actions:
+  - action: notify.mobile_app_phone
+    data:
+      message: "{{ trigger.event.data.title }} failed"
 ```
 
 ### Diagnostics
@@ -401,6 +434,21 @@ The **Database** tab reads the recorder's database (SQLite, MariaDB / MySQL or P
 
 With MySQL 8, sizes can lag up to a day (`information_schema_stats_expiry`); MariaDB reads them live.
 
+#### Statistics
+
+The **Statistics** view of the Database tab lists the recorder's statistics by the space they take (their share of the statistics tables, when the database tells their size; else by rows), the heaviest 50 first, with their hourly and 5-minute rows, their unit, and what Home Assistant's own check says: **unit changed**, **Energy** (named by the Energy settings: never changed here), orphaned (entity gone, no longer measured). A statistic whose unit changed opens a **correction assistant** in four steps: **Range** (its whole history: Home Assistant changes it at once), **Preview** (Home Assistant only reports a unit change it cannot convert — it converts the others by itself — so the unit is renamed and the values stay as they are), **Export** (its hourly values as a CSV — required) and **Apply**, through the recorder's own command (the unit renamed, with its unit class), the statistic read again first.
+
+#### Energy
+
+The **Energy** view of the Database tab checks what the Energy dashboard reads, through Home Assistant's own checks and the recorder's hourly statistics of the last 30 days (nothing is stored):
+
+- each source (grid import and export, solar, battery, gas, water, individual devices), the problems first: what Home Assistant's check says (unit, state class, entity gone, not recorded…), a **jump** (an hour over 20 times the usual one and over 1 kWh, whatever the unit), a **gap** (2 hours or more with no statistic, or nothing since) and a **reset** (an hour going down)
+- **Standing load**: the lowest grid import between 2 and 5 at night (in Home Assistant's time zone), median of the last 7 nights, in W and kWh a year
+- **By room**: the individual devices' share, by area, and how much of the grid import they cover
+- a source opened: what correcting a jump would do (the sum adjusted in **Developer tools → Statistics**, linked), its hours as a CSV, and **Replace this source**: pick another statistic to see whether it fits (unit, state class) and where each history starts — the change itself is made in the Energy settings
+
+Read only.
+
 ### Host health
 
 With the Supervisor only (Home Assistant OS, Supervised), a tab beside Resources, nothing to turn on: what the Supervisor's resolution center says is wrong, and the host's vitals.
@@ -429,6 +477,7 @@ Four sub-tabs, each with its own address:
 
 - **Logins**: the **certificates** (below), refused logins over 7 days by address (Internet or local, banned or not), with **Ignore** or **Acknowledge**; the IP ban and `ip_bans.yaml`; exposure (HTTPS, trusted proxies, IP ban, Home Assistant Cloud). Each refused login from the Internet makes a notification (once an hour per address). Bans are tracked by default; turn off **Track IP bans** to neither record nor show them (refused logins are still recorded)
 - **Accounts**: role, 2FA, last activity, sessions; long-lived tokens, the unused ones (90 days by default) flagged, **Revoke**; the **sessions** of each account (apps and browsers: what signed in, from which address, when), the inactive ones flagged, **Sign out** one, or **Sign out the others** of an account at once — never the session the panel is opened with, nor a system account's, and no token ever shown
+- **Access review**, at the top of Accounts, the riskiest first: a session or a long-lived token used from a **public address its account never used** (an Internet address: local and shared ones such as Tailscale's `100.64.0.0/10` are left out) (the addresses are kept per account in `.storage/system_hub.access_seen`; the first review takes those in use as known, and is kept even when there are none; **It's me** keeps one), the entities **exposed** to Assist and the cloud assistants (locks, alarms, garage doors, gates and valves named), a **mobile app** registered in the last 7 days, and a **sign-in asked again** by an integration. **Revoke…** first says what stops — the app or browser signed out, or whatever uses the token losing its access, with its last request — then asks
 - **Add-ons & config**: add-ons with their protection mode off, full hardware access or host network (**Allow** one that needs it); passwords, tokens and keys written in clear in the YAML files instead of `!secret` (never the value); a copy an application wrote of its settings (Zigbee2MQTT's `configuration_backup_v3.yaml`, say) is marked *Backup copy*: it keeps the old password even once the live file uses a secret. **Ignore** one that is not a credential: still listed, no longer counted (`ignored_clear` in the Security settings, as `file:path`, `configuration.yaml:mqtt.password`)
 - **Outbound** (off by default, **Track outbound connections**): the hosts Home Assistant contacts, grouped by integration, new hosts flagged until marked **Known**
 
@@ -448,6 +497,10 @@ Three lookup functions are wrapped (aiohttp's resolver, the event loop's and `so
 Home Assistant's log grouped by integration, the most errors first: how many times each message came, when, its source and traceback, by level (errors, warnings, all) and period (1 h, 24 h, since start). **Reload** an integration, **Ignore** a message, **Clear the log**. Only frequent errors count as a problem on the Status tab: from **Errors that make a problem** (10 by default, **Settings → Logs ⚙**).
 
 **Debug sessions**: pick an integration (or **Debug** on its row) and a duration, 5 minutes to 2 hours. Its loggers — its own package and the libraries its manifest names — go to DEBUG, and what they write is kept in memory (at most 20,000 lines, the oldest dropped). When the time is up, on **Stop**, or when System Hub unloads, every level is put back exactly as it was found. **Download** gives the session's lines as a `.log` file, with IP and MAC addresses, e-mails, tokens, passwords, long keys and the integration's own configuration values replaced by `[redacted]`. The last 5 sessions stay downloadable until Home Assistant restarts; a restart also ends a running session (the levels come back from the configuration). Administrators only.
+
+A session can also follow an **ESPHome device** (its own log lines at DEBUG, asked from the device through the connection Home Assistant already has, for the session only: the level is the connection's, so at the end it is put back to what the ESPHome integration asks for — its *subscribe to logs* option — or turned off; after a reboot of the device its logs are asked for again, and the session says so) or an **MQTT topic** (`#` and `+` allowed; each message with its time, topic and payload, 2,000 at most). Same durations, same end, same redacted report.
+
+**Retained messages** (with MQTT): type a topic filter and **Show the retained messages**: what the broker keeps under it, read for 2 seconds (a removed device often leaves some behind). **Clear the n**, asked first, sends an empty retained message to each topic of that preview, and to no other; a preview older than 10 minutes must be shown again first.
 
 ### Sentinel
 
@@ -636,6 +689,8 @@ A tab of the Reliability group, nothing to turn on: what Home Assistant could no
 
 An automation or script not loaded, a sign-in expired, a failed or not loaded integration need action on the Status tab; the others are to watch. Disabled integrations and ignored discoveries are left out. The Sentinel still reloads the integrations whose entities are all unavailable.
 
+**Voice assistants**, below, when Assist is set up: each pipeline (the preferred one marked) with its speech-to-text, conversation and text-to-speech engines — **missing** when the entity is gone or unavailable — its language, and how many of its last 10 runs ended in an error (from Home Assistant's own pipeline debug). **Test a sentence** says what Assist would understand — the intent, its slots and the entities aimed at — through Home Assistant's sentence debug, in the language of the preferred pipeline, **without carrying it out**. Read only.
+
 ### Updates
 
 Every update in one tab (formerly Marketplace Refresh):
@@ -643,6 +698,7 @@ Every update in one tab (formerly Marketplace Refresh):
 - **Home Assistant** (Core, Supervisor, OS), **Add-ons**, **Devices and services** (firmware…) and **Marketplace** repositories, each with its logo, versions and release notes
 - **Install** per update, **Update all** for everything (Core last, as it restarts), optionally after a backup, with the progress of each install
 - A server-side check of the Marketplace at the interval you choose, with the GitHub requests left
+- **Before updating**, above the updates: Core's breaking changes that concern this installation, the Marketplace updates that need a newer Home Assistant than the one running (install them after Core), and **Blueprints → Check**: each blueprint imported from a source is compared with the version at its source (one request per blueprint, nothing saved), the inputs added and removed shown by **Compare**; **Update…** replaces it with that version once confirmed, only if the source still gives what **Compare** showed, keeping a copy of the old one (`.storage/system_hub_blueprints/`); Home Assistant reloads the automations and scripts using it. **Restore**, under the blueprints, puts a copy back (a blueprint removed from Cleanup → Inventory keeps one too)
 - **Breaking changes**: Home Assistant Core's card reads the release notes of the new version (once per version) and lists the *Backward-incompatible changes* of the integrations set up here, the others only counted; **Update all** says so before installing. Not for a patch release (2026.12.0 → 2026.12.1); when several releases are skipped, only the latest one's notes are read, and the card says so. A Marketplace or device update whose notes speak of a breaking change is flagged
 
 | Setting | Default | Description |
@@ -655,10 +711,10 @@ Every update in one tab (formerly Marketplace Refresh):
 
 | Kind | Finding |
 |---|---|
-| Marketplace repository | archived, removed from the store (or removed for security), stale, installed from a branch (no release, or the default branch chosen), needs a newer Home Assistant than the one running |
-| Add-on (with the Supervisor) | deprecated, no longer offered for this system, store repository gone |
+| Marketplace repository | archived, removed from the store (or removed for security), stale, pre-releases only (among the releases the Marketplace already fetched), installed from a branch (no release, or the default branch chosen), needs a newer Home Assistant than the one running |
+| Add-on (with the Supervisor) | deprecated, no longer offered for this system, store repository gone, stopped and started by hand (installed, never kept running) |
 
-**Mark as checked** hides one until its findings change (saved in the options as `checked_extensions`, without a reload); **Show again** brings it back.
+**Mark as checked** hides one until its findings change (saved in the options as `checked_extensions`, without a reload); **Show again** brings it back. The findings of an extension not marked checked also show on its update's card, with **Don't flag again** (the same mark).
 
 | Entity | Description |
 |---|---|
@@ -697,6 +753,8 @@ actions:
 ### Backups
 
 Home Assistant's own backups at a glance: the last successful one (orange beyond 3 days by default, red when the last attempt failed), the next one, each location (local, network storage, cloud) with its last copy and errors, the last 30 days and the 10 latest backups. **Back up now** and **Backup settings**. The age is set in **Settings → Backups ⚙**.
+
+**Retention**, beside the locations, is read from Home Assistant's own backup settings: per location, how many copies (or days) it keeps and what the next automatic backup will delete. The **last good copy** is the newest backup that is complete (Home Assistant and its database included) with no location failed: flagged when the next automatic backup would delete it, with **Back up now** to keep one, since the retention only ever deletes automatic backups (a manual one stays until you delete it).
 
 #### Choosing a backup source
 
@@ -995,11 +1053,37 @@ A finding seen for the first time in the last day is marked **new**, one that ca
 |---|---|---|
 | Dashboard resource | its file is gone (`/local/…` under `www/`, `/hacsfiles/…` under `www/community/`), or different URLs load the same local file and resource type | **Remove the resource** (storage mode). Repairs also offers to remove a duplicate after confirming the pair. The first Marketplace URL takes precedence |
 | File of `www/` | no dashboard, resource, theme, automation, script, YAML file, file of `.storage` (a person's picture, a helper made in the UI) nor other text file of `www/` (a page loading its script) names it; a link is removed, never what it points at; an unreferenced card folder counts as one. Incomplete resource or file inventories suspend file cleanup | ticked, **Delete the selection** |
-| Blueprint | no automation or script uses it | **Remove** |
 | Custom integration | installed but nothing sets it up, or refused by Home Assistant (a manifest without a version) | **Ignore** only |
-| Label, area, floor | no entity, device, area or automation carries the label; no device nor entity in the area; no area on the floor | **Remove** |
 
-Every removal asks first and checks the item again; files are only ever deleted under `www/` and `blueprints/`. **Ignore** leaves an item out (`ignored_leftovers` in the Cleanup settings). Read when the view is shown (5000 files of `www/` at most), kept 5 minutes; the count shows on the Status tab as something to know.
+Floors, areas, labels and blueprints nothing uses are reviewed in **Inventory**, with their evidence. Every removal asks first and checks the item again; files are only ever deleted under `www/`. **Ignore** leaves an item out (`ignored_leftovers` in the Cleanup settings). Read when the view is shown (5000 files of `www/` at most), kept 5 minutes; the count shows on the Status tab as something to know.
+
+**Without observed use**: the fourth view lists the helpers, scripts, scenes and groups nothing is seen to use, read from the same sources as Dependencies (automations and scripts loaded, scenes, groups, helper sources, UI and YAML dashboards), plus the YAML files of the configuration and the settings of Energy and of the integrations. An item with a direct consumer is left out; the others get a verdict:
+
+| Verdict | When |
+|---|---|
+| Unused | every source was read in full and nothing hints at a use |
+| To check | a template names it (*Template*), an automation or a script targets its area (*Area target*), a YAML file names it (*YAML*, a package not loaded or a customization), a source could not be read in full (*Incomplete inventory*: a dashboard in error, actions not readable, the YAML scan limit) or it was created less than 7 days ago (*Recent*) |
+| Used indirectly | only the Energy settings or the settings of an integration name it |
+
+Filter by reason; open a row for **Where we looked**: each source, complete or not, and what it says of this item, with **Open** (its editor) and, for an item to check, **Mark as checked**: it counts as unused until its reasons change (kept in `.storage/system_hub.usage_checked`). Read only: nothing is removed from this view. Read when the view is shown, kept 5 minutes.
+
+**Inventory**: the fifth view reviews what the house's own inventory keeps for nothing, each item with where its id was looked for — the targets of the loaded automations and scripts (Home Assistant's own reading), every YAML file of the configuration and the dashboards stored by Home Assistant. On top, **Usages**: the labels, blueprints and integrations with how many entities, devices, areas, automations or scripts use each, the empty ones first (a row filters the list).
+
+| Item | Listed when | Verdict and action |
+|---|---|---|
+| Floor | it holds no area | *Unused* when nothing names it: **Remove…** |
+| Area | it holds no device and no entity | *Unused* when nothing names it: **Remove…** |
+| Label | it is on no entity, device or area | *Unused* when nothing names it: **Remove…** |
+| Blueprint | no automation or script uses it (Home Assistant's own count) | *Unused* when no YAML file names its path either: **Remove…**, through Home Assistant's own command, which refuses one in use, after a copy is kept (**Restore** in Updates → Before updating) |
+| Customization | `customize:` names an entity that no longer exists | *Obsolete*, with the file that holds it: fix it there |
+| Integration | it has no device and no entity | *To check* (it may offer actions alone): a link to its page |
+| Area without sensor | it holds devices but no temperature, humidity or motion sensor | information only |
+
+*Unused* only when the automations, the YAML files and the dashboards were all read in full; a target or a name found in one of them makes the item *To check*, with where. **Remove…** says what goes and asks first; the removal scans again and refuses an item no longer unused. Nothing else is changed from this view. Read when the view is shown, kept 5 minutes.
+
+**Helpers**: the sixth view lists each helper and group of the UI with its chain of sources (a utility meter on a derivative on a sensor…), and what can't work, the most serious first: a source or a member gone (*bad*), a sampling window or a margin that can't work with its source, a group left with no member. **Replace the source…** takes a new entity, checks it (it exists, same kind, same unit) and shows the change before writing it to the helper's options (the helper reloaded); **Drop the members gone** removes them from a group, refused when the group would be empty. Each write checks the helper again first.
+
+**Dashboards**: the seventh view maps each dashboard resource with the cards that use it, per dashboard (*used*), none (*unused*: **Remove…**, checked again first, refused when a card uses it now) or not told (*to check*, a resource that defines no card). Then the local pictures (`/local/…`) a dashboard names that are missing, the data files `www/` serves to anyone who knows the address (documents, archives, exports, the Marketplace's folder and the resources aside), and the restore points of the dashboard repairs with **Restore**.
 
 | View | Light | Dark |
 |---|---|---|
@@ -1035,6 +1119,7 @@ A tab of the Devices group, nothing to turn on: the home drawn floor by floor, r
 - **Router connections** use the latest client data held by Home Assistant. UniFi and TP-Link Omada can identify Wi-Fi access points. UniFi can also report Ethernet switches and port numbers (for example, `#3` in the list). A solid line requires a unique match for both devices in the registry. Conflicting reports leave the route blank. Freebox · LAN indicates an active client in the cached snapshot. It does not identify a cable, access point or direct link. Refresh House to reread the cache. These observations never change registered dependencies or recovery rules.
 - **Thread neighbors** appear as purple dotted lines after a Matter read on supported servers. A neighbor can be heard without carrying traffic. The list shows reception from the perspective of each reporting device, including RSSI in dBm and Thread LQI on a 0–3 scale. Filtering a room keeps only immediate neighbors for context. A Wi-Fi reading does not identify a gateway unless the server maps it to a known device. The topology request uses cached data. Earlier servers still use per-device diagnostics.
 - The list distinguishes an integration’s declared local or cloud access from its radio transport. A Zigbee last-heard timestamp is shown separately from the latest entity report when available. Neither field proves a working connection.
+- **Single points of failure**, under the map or the list once the Zigbee routes are read (ZHA or Zigbee2MQTT): the relays some devices can't do without, the most devices first. A relay counts only when the neighbor tables show it: a link counts from **Usable link from LQI** on (80 by default, 40 to 120, kept per browser) and registry links never count. Tiles give the proven single points, the devices with no other path, the redundant devices and those with not enough evidence. Open a relay for **If it goes down**, a read-only simulation: the devices that would lose every path (with each neighbor and its LQI, the weak ones marked), those that would switch to another relay (through which) and the end devices it alone was seen to serve. Not enough evidence is listed, never guessed: a router with no link above the threshold, an end device seen through one parent only (it rejoins another router by itself, which no table shows beforehand), and the Z-Wave and Thread networks, which give Home Assistant no neighbor table to judge. Nothing is switched off and the Sentinel does nothing.
 - **List within Connections** shows the gateway relationships registered by Home Assistant. Filter by floor, area or protocol. A gateway stays visible when it serves a matching device elsewhere. Select a device to inspect its dependencies. The last report is an entity update, which may differ from the last radio contact. Signal values include the reporting entity and time. MQTT does not identify a radio protocol.
 - Collapse branches to focus on one gateway. Searching or filtering temporarily reveals matching branches. Gateway totals cover direct children across all rooms and exclude disabled devices, ignored outages and devices without usable reports. Restored states cannot confirm an outage. Only dBm measurements qualify as RSSI.
 - Two currently unreachable children going offline within the selected window suggest a possible shared outage. Choose 15, 30, 60 (default), 120 or 300 seconds per browser. This indicator never triggers recovery. The Sentinel button on a device opens its existing rule for review. Changes require Save.
@@ -1049,7 +1134,7 @@ A tab of the Devices group, nothing to turn on: the home drawn floor by floor, r
 - Registered links describe ownership, room assignments and gateways. Direct references come from loaded automations and scripts, scenes, groups, supported helper settings (Bayesian observations and generic thermostats, hygrostats and mold indicators included) and explicit dashboard fields, in UI and YAML dashboards. A YAML dashboard shows `· YAML` after its name: fix it in its file. **Possible references** include text matches, entity IDs written in template helpers and Bayesian template observations (never rendered), and area targets that may only apply to some devices. Dashboard links open the view and show the card location with zero-based indices. Dynamically generated targets can be missed. An installation of 400 devices and 4,000 entities builds its snapshot in well under a second (about 1.6 MB, 125 KB compressed on the WebSocket); search redraws in tens of milliseconds. An empty list does not establish that removal is safe.
 - **Potential impact** in a gateway's sheet lists registered descendants and the automations, scripts, scenes, groups and stored dashboards that reference them. Select a device to inspect it or open a reference in its editor. Area targets appear under Review because they can apply to only some device types. **Show branch** clears the House search and filters and isolates the gateway and its descendants across rooms. Choose **Show all** to return. Registry relationships describe dependencies and cannot prove that a radio network has no alternate path.
 - A device picked opens its sheet in the column beside the plan (a dialog on a narrow screen): what is wrong in words (none of its entities answers and since when, the battery level, disabled, how many devices connect through a hub), its entities with their state (the unavailable ones first; one opens Home Assistant's dialog), **How it connects** (its chain of hubs up to the first one), **Used by** (automations, scripts, scenes and dashboards — naming the device, through its entities, or through its area) and, for a hub, **If it goes down**: the devices that connect through it and how many things use them. **Put away** for a device with no area, **Open the device**; **×** closes it (in the dialog, Escape or a click outside too).
-- **Troubleshoot** in the sheet checks that device alone, never its whole network: **Ping** for a Matter device (through Matter's own ping) or a Z-Wave one (its Ping button), otherwise **Refresh** (its entities asked for a fresh value). Then, asked for first: **Interview again** for Matter, **Re-interview** for Z-Wave, otherwise **Reload the integration** when its config entry holds this device alone; one that would also restart other devices is not offered and says how many. A check waits a few seconds and reads the device's entities again: answered, back (how many available again) or still unavailable. The last ten outcomes per device are kept in `.storage/system_hub.troubleshoot` and the last five shown. Administrators only.
+- **Troubleshoot** in the sheet checks that device alone, never its whole network: **Ping** for a Matter device (through Matter's own ping), a Z-Wave one (its Ping button) or a Zigbee one on ZHA (a read of its Basic cluster that reaches the device, not ZHA's cache), otherwise **Reach** when the device has its own address on the local network — its config entry's host when that entry holds it alone, or its configuration URL (a private IP, a bare name or a `.local`/`.lan`… name; never a cloud host): a connection opened to it, accepted or refused, says it answered and in how many milliseconds — and **Refresh** (its entities asked for a fresh value). Then, asked for first: **Interview again** for Matter, **Re-interview** for Z-Wave, **Reconfigure** for Zigbee (its bindings and reporting set up again, waited for up to a minute; a cluster that refuses its binding is named), otherwise **Reload the integration** when its config entry holds this device alone; one that would also restart other devices is not offered and says how many. A check waits a few seconds and reads the device's entities again: answered, back (how many available again) or still unavailable. The last ten outcomes per device are kept in `.storage/system_hub.troubleshoot` and the last five shown. Administrators only.
 
 | View | Light | Dark |
 |---|---|---|
@@ -1230,7 +1315,9 @@ During works or a migration, the maintenance mode pauses for a while System Hub'
 
 - **Status → Maintenance mode**: a reason and a duration (30 min, 1 h, 2 h, 4 h or no end)
 - `switch.system_hub_maintenance_mode` (with at least one module on): on for a week at most, or until turned off; attributes `until` and `reason`
-- Actions `system_hub.maintenance_start` (`duration` in minutes, optional; `reason`) and `system_hub.maintenance_stop`
+- Actions `system_hub.maintenance_start` (`duration` in minutes, optional; `reason`; `label_id`, `area_id`, `entity_id`: automations to pause) and `system_hub.maintenance_stop`
+
+**Pause automations**: the form offers the labels and areas (an automation's area or its device's), with how many automations on now they name. Only those on are turned off (a run in progress finishes); at the end, only those still off are turned on again, so one turned back on by hand or one already off is left as it is. The list is kept across restarts: a maintenance that ended while Home Assistant was stopped turns them on again once it has started. The band shows the time left and how many automations are paused (their ids in its tooltip).
 
 | Light | Dark |
 |---|---|
@@ -1238,7 +1325,9 @@ During works or a migration, the maintenance mode pauses for a while System Hub'
 
 ## Weekly report
 
-A health summary sent once a week, set in **Settings → Weekly report** (off by default): the day and time (Sunday 19:00), the notify actions and/or a persistent notification, **Skip when everything is fine**, and the parts to include, each tile showing what it says now (or the module it needs, when that module is off: Firmware is part of Silent devices) — updates, backups, batteries, refused logins, disk forecast, startup, cleanup, inactive automations, containers, Sentinel, firmware. One line per part, each with its level (🔴 🟠 🟢); a module turned off leaves its line out. Never sent during a maintenance. Beside the settings, the notification as it would read with the parts ticked. **Send a preview** sends it now with the settings on screen, saved or not (the action `system_hub.report_send` sends it with the settings saved); **Save** applies them without reloading System Hub.
+A health summary sent once a week, set in **Settings → Weekly report** (off by default): the day and time (Sunday 19:00), the notify actions and/or a persistent notification, **Skip when everything is fine**, and the parts to include, each tile showing what it says now (or the module it needs, when that module is off: Firmware is part of Silent devices) — updates, backups, batteries, refused logins, disk forecast, startup, cleanup, inactive automations, containers, Sentinel, firmware, recurring faults (a device that started 3 outages or more in the week), high-impact dependencies (the upstream devices behind the week's outages, with how many devices are behind each), lingering repairs (open for more than 7 days, with the oldest) and Sentinel's recovery (reloads and power cycles that worked, out of those tried). One line per part, each with its level (🔴 🟠 🟢); a module turned off leaves its line out. Never sent during a maintenance. Beside the settings, the notification as it would read with the parts ticked. **Send a preview** sends it now with the settings on screen, saved or not (the action `system_hub.report_send` sends it with the settings saved); **Save** applies them without reloading System Hub.
+
+The week's figures — outages, Sentinel's recovery rate, open repairs — are kept for 8 weeks (`.storage/system_hub.report_trend`) and shown as a **trend** under the settings, each with its direction; the report sent adds one line, how they moved since the previous week.
 
 ```text
 System Hub weekly report · 2026-12-06
@@ -1246,7 +1335,34 @@ System Hub weekly report · 2026-12-06
 🟢 Last backup 2026-12-06 03:12
 🟠 3 batteries low: Front door, Kitchen remote, Cellar sensor
 🟢 Disk full in about 99 days (2027-03-14)
+🟠 Recurring faults: 1 (Freezer plug (6))
+🟢 Sentinel recovery: 12 of 13 (92 %)
+Since last week: faults 8 → 6
 ```
+
+## Requirements, permissions and recovery
+
+Every command of the panel needs an **administrator** (the cards read their module's state only). Home Assistant 2024.12 or later; a tool whose source is missing says so and stays read only, and a list read from an incomplete source never calls anything *unused*. What the tools of 5.0.0 need, and how to undo what they write:
+
+| Tool | Needs | Without it, or with partial data | Writes, and how to undo |
+|---|---|---|---|
+| Database → Energy | the Energy dashboard set up, the recorder | a source with no statistics is named, nothing is computed for it | nothing |
+| Database → Statistics | the recorder | the unit class is sent only from Home Assistant 2025.11 (older ones refuse it) | the unit's **name** only, after the CSV export: the values are untouched, and the CSV is the record of them |
+| Logs → Debug sessions, ESPHome and MQTT | a connected ESPHome device, the MQTT integration | a device that drops is subscribed again when it comes back | retained messages cleared, only among those previewed in the last 10 minutes; a topic the broker refuses is named, the others still cleared. Copy a payload from the preview if you may need it: most devices publish their retained state again at their next update |
+| Security → Access review | the Security module | the first review only records the addresses seen; the next ones compare | **Revoke…** says what it stops; a revoked session or token can't be brought back (sign in again, or create a new token) |
+| Reliability → Voice assistants | Assist | a pipeline whose engine is gone is flagged | nothing: a tested sentence is never carried out |
+| Troubleshoot: Zigbee, Reach | ZHA; a device with a local address | no ping or reach offered when the device has no means of its own | **Reconfigure** sets the device's bindings and reporting again (asked first); nothing stored |
+| Connections → Single points of failure | ZHA or Zigbee2MQTT neighbor tables | Z-Wave, Thread, a router with no usable link: *not enough evidence* | nothing |
+| Cleanup → Without observed use | — | an incomplete source makes every item *to check* | nothing |
+| Cleanup → Inventory | — | *unused* only on complete sources | a floor, area or label removed after a fresh scan (create it again to undo: its id changes); a blueprint removed after a copy is kept, **Restore** in Updates → Before updating |
+| Cleanup → Helpers | helpers set up in the UI | a helper written in YAML is not listed | the helper's options, the helper read again first; a reload that fails is said (options saved: reload it from its integration's page); change the source back in the helper's options |
+| Cleanup → Dashboards | — | a resource that defines no card, or one written in YAML, is never removable | a resource removed after a fresh check; add its URL back in Settings → Dashboards → Resources |
+| Backups → Retention | Home Assistant 2025.1 (its backup settings) | not shown on an older Home Assistant | nothing (**Back up now** is Home Assistant's) |
+| Updates → Before updating, Blueprints | the Updates module; a blueprint imported from a URL | a source that can't be read is skipped; a source changed since the check writes nothing | the blueprint, with a copy of the old one kept (`.storage/system_hub_blueprints/`): **Restore** puts it back |
+| Extension health | the Marketplace; the Supervisor for add-ons | only what they already hold is read (no GitHub request) | the *checked* mark (**Show again** undoes it) |
+| Maintenance mode, paused automations | — | an automation that couldn't be turned off is left out and logged | automations turned off, turned on again at the end (after a restart too), only those still off |
+| Settings → Events | — | the counts restart with Home Assistant | a new automation, removed from Home Assistant's automation editor |
+| Weekly report, new parts | the recorder (outages), the Sentinel (recovery) | a part with nothing to read is left out | its 8-week trend (`.storage/system_hub.report_trend`) |
 
 ## Lovelace cards
 

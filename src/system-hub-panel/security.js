@@ -291,7 +291,7 @@ export var SH_SECURITY_METHODS = {
     var accountsCard = this._scList('mdi:account-group-outline', this._t('sc_accounts'), String((d.users || []).length), users);
     var tokensCard = (d.tokens || []).length ? this._scList('mdi:key-chain-variant', this._t('sc_tokens'), String(d.tokens.length), tokens, shEsc(this._t('sc_tokens_note'))) : '';
     // As the mockups: the main list, what goes with it in the column beside it
-    if (sub === 'security_accounts') return `${tilesOf('mfa', 'tokens')}${actions}${this._split(`${accountsCard}${this._scSessions(d, pill)}`, tokensCard)}`;
+    if (sub === 'security_accounts') return `${tilesOf('mfa', 'tokens')}${actions}${this._split(`${this._acCard()}${accountsCard}${this._scSessions(d, pill)}`, tokensCard)}`;
     if (sub === 'security_system') return `${tilesOf('addons', 'clear')}${actions}${addonsCard ? this._split(addonsCard, configCard) : configCard}`;
     if (sub === 'security_outbound') return `${tilesOf('outbound')}${actions}${this._scOutbound(d.outbound, pill)}`;
     return `${tilesOf('refused', 'exposure')}${actions}${this._split(`${refusedCard}${this._ceCard(d)}`, this._scList('mdi:web', this._t('sc_exposure'), '', exposure))}`;

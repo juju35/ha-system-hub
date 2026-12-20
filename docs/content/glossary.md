@@ -36,8 +36,11 @@ subtitle: The words of this guide and of the panel, in plain language.
 | **Recycle bin** | Where Cleanup keeps what it removed, 30 days by default, to restore it. | `sensor.old_thermostat` back with its area |
 | **Expected update** | A sensor that must report at least every few minutes; late once it stops. | The freezer every 30 min |
 | **State storm** | An entity that changes state far faster than usual. | A power sensor at 240 changes a minute |
-| **Leftover** | Something nothing uses any more: a file of `www/`, a card folder no resource loads, a blueprint, a custom integration, a label or an area. Listed by Cleanup, removed or ignored. | an old `floorplan.png` no dashboard shows |
+| **Without observed use** | A helper, script, scene or group nothing is seen to use. *Unused* only when every source was read in full; *To check* when something may still use it, with why. | an `input_boolean` a template may build the name of |
+| **Leftover** | Something nothing uses any more: a file of `www/`, a card folder no resource loads or a custom integration. Unused floors, areas, labels and blueprints are in Inventory. Listed by Cleanup, removed or ignored. | an old `floorplan.png` no dashboard shows |
 | **Dry run** | What an automation or a script would do right now, read without running anything: its conditions tested, each step with the entities it reaches. | *4 would change* on a `light.turn_off` |
 | **Breaking change** | A change of a Home Assistant release that may need you to adapt your configuration. | An option removed from the MQTT YAML |
 | **Maintenance mode** | A pause of System Hub's notifications, the Sentinel and the purge, during works. | Two hours while you move the Zigbee stick |
+| **Health event** | A `system_hub_health` event your automations can listen to, sent within limits so an outage doesn't become a storm. | One `flapping` instead of ten drops in a night |
+| **Last good copy** | The newest complete backup, database included, with no location failed. | Saturday's backup, kept by a manual one |
 | **OTA** | A firmware update sent over the air to a Zigbee, Z-Wave or Matter device. | A plug updated from 0x1001 to 0x1007 |

@@ -796,3 +796,86 @@ export function shNetHealth(map) {
   }
   return { found, notes };
 }
+
+// Single points of failure in a Zigbee mesh (5.0.0), from the neighbour tables alone: a link counts only from the
+// LQI threshold on; routers (and the coordinator) carry traffic, end devices do not. A relay is a single point when,
+// taken out, a device the coordinator reached no longer reaches it through any counted link. A router with no counted
+// link, and an end device seen through one parent only (it rejoins another router by itself, which no table shows
+// beforehand), are not judged: not enough evidence.
+export function shRedundancy(graph, threshold = 80) {
+  var nodes = new Map((graph?.nodes || []).map((n) => [n.id, n]));
+  var coordinator = [...nodes.values()].find((n) => n.role === 'coordinator');
+  if (!coordinator) return null;
+  var good = new Map();
+  var seen = new Map();
+  var add = (map, a, b, lqi) => {
+    if (!map.has(a)) map.set(a, new Map());
+    var had = map.get(a).get(b);
+    if (had == null || (lqi ?? -1) > had) map.get(a).set(b, lqi ?? null);
+  };
+  for (var link of graph.links || []) {
+    if (!nodes.has(link.a) || !nodes.has(link.b) || link.a === link.b) continue;
+    add(seen, link.a, link.b, link.lqi);
+    add(seen, link.b, link.a, link.lqi);
+    if (link.lqi != null && link.lqi >= threshold) {
+      add(good, link.a, link.b, link.lqi);
+      add(good, link.b, link.a, link.lqi);
+    }
+  }
+  var carries = (id) => nodes.get(id)?.role !== 'end';
+  var relays = (id) => [...(good.get(id) || new Map()).keys()].filter(carries);
+  var reach = (skip) => {
+    var found = new Set([coordinator.id]);
+    var queue = [coordinator.id];
+    while (queue.length) {
+      for (var next of relays(queue.shift())) {
+        if (next === skip || found.has(next)) continue;
+        found.add(next);
+        queue.push(next);
+      }
+    }
+    return found;
+  };
+  var base = reach(null);
+  var judged = [];
+  var insufficient = [];
+  for (var n of nodes.values()) {
+    if (n === coordinator) continue;
+    if (n.role === 'end') {
+      var parents = relays(n.id).filter((p) => base.has(p));
+      if (parents.length >= 2) judged.push(n);
+      else insufficient.push({ ...n, reason: parents.length ? 'end' : 'no_link', parent: parents[0] || null });
+    } else if (base.has(n.id)) judged.push(n);
+    else insufficient.push({ ...n, reason: 'no_link', parent: null });
+  }
+  var peers = (id) => [...(seen.get(id) || new Map())].map(([peer, lqi]) => ({ name: nodes.get(peer).name, lqi, weak: lqi == null || lqi < threshold })).sort((a, b) => (b.lqi ?? -1) - (a.lqi ?? -1));
+  var best = (id, alive) => {
+    var options = [...(good.get(id) || new Map())].filter(([p]) => carries(p) && alive.has(p)).sort((a, b) => b[1] - a[1]);
+    return options.length ? { via: nodes.get(options[0][0]).name, lqi: options[0][1] } : null;
+  };
+  var points = [];
+  var fragile = new Set();
+  for (var relay of judged.filter((x) => x.role !== 'end')) {
+    var alive = reach(relay.id);
+    var lost = [];
+    var moved = [];
+    for (var item of judged) {
+      if (item === relay) continue;
+      var linked = good.get(item.id)?.has(relay.id);
+      var other = best(item.id, alive);
+      var reached = item.role === 'end' ? Boolean(other) : alive.has(item.id);
+      if (!reached) lost.push({ ...item, peers: peers(item.id) });
+      else if (linked) moved.push({ ...item, ...other });
+    }
+    var unknown = insufficient.filter((x) => x.parent === relay.id).length;
+    for (var gone of lost) fragile.add(gone.id);
+    if (lost.length) points.push({ ...relay, lost, moved, unknown });
+  }
+  points.sort((a, b) => b.lost.length - a.lost.length || a.name.localeCompare(b.name));
+  return {
+    threshold,
+    points,
+    insufficient,
+    counts: { points: points.length, lost: fragile.size, redundant: judged.length - fragile.size, insufficient: insufficient.length },
+  };
+}

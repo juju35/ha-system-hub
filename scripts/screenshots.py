@@ -2433,6 +2433,31 @@ def mock_state():
         "outages": True,
         "outages_info": mock_outages(),
         "device_history": mock_device_history(),
+        # Security → Accounts → Access review: what system_hub/access_review answers
+        "access_review": {
+            "items": [
+                {
+                    "kind": "new_ip",
+                    "level": "bad",
+                    "user": "Alex",
+                    "user_id": "u1",
+                    "ip": "203.0.113.24",
+                    "token_id": "t9",
+                    "client": "Grafana",
+                    "last_used": 1794297300,
+                },
+                {
+                    "kind": "exposed",
+                    "level": "warn",
+                    "count": 86,
+                    "by_assistant": {"conversation": 86},
+                    "sensitive": ["lock.front_door"],
+                },
+                {"kind": "reauth", "level": "info", "name": "Weather station", "domain": "netatmo"},
+            ],
+            "effects": {"t9": {"kind": "token", "name": "Grafana", "user": "Alex", "last_used": 1794297300}},
+            "first": False,
+        },
         # Settings → YAML: what system_hub/options_yaml answers
         "options_yaml": {
             "hidden": "<hidden>",
@@ -3045,6 +3070,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                   ? state.notifications_info
                   : msg.type === "system_hub/options_yaml"
                   ? state.options_yaml
+                  : msg.type === "system_hub/access_review"
+                  ? state.access_review
                   : msg.type === "system_hub/breaking_changes"
                   ? state.breaking_info
                   : msg.type === "system_hub/house"

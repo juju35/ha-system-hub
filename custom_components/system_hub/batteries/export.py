@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import csv
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Final
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -61,6 +61,15 @@ def _refused(hass: HomeAssistant, path: Path) -> str | None:
     return None
 
 
+# A cell a spreadsheet would read as a formula (a name starting with "=", "+", "-" or "@")
+FORMULA_START: Final = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _cell(value: Any) -> Any:
+    """A text value kept as text by a spreadsheet: a leading apostrophe before what would start a formula."""
+    return f"'{value}" if isinstance(value, str) and value.startswith(FORMULA_START) else value
+
+
 def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     """Write the batteries as a CSV file (header from the first row's keys, UTF-8)."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -68,4 +77,4 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     with path.open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=columns)
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows({key: _cell(value) for key, value in row.items()} for row in rows)

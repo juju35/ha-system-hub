@@ -53,9 +53,11 @@ export var SH_INSIGHTS_METHODS = {
   _mtBand() {
     var m = this._state?.maintenance;
     if (!m?.active) return '';
-    var until = m.until ? this._t('mt_until', { when: this._mtClock(m.until) }) : this._t('mt_no_end');
+    // Until when, and how long is left
+    var until = m.until ? `${this._t('mt_until', { when: this._mtClock(m.until) })} (${this._t('mt_left', { when: this._rel(m.until) })})` : this._t('mt_no_end');
+    var paused = m.paused?.length ? this._t('mt_autos_paused', { n: m.paused.length }) : '';
     return `<ha-card class="mtband" role="status"><div class="avatar"><ha-icon icon="mdi:account-wrench-outline"></ha-icon></div>
-      <div class="who"><div class="n">${shEsc(this._t('mt_on'))} · ${shEsc(until)}</div><div class="s">${shEsc([this._t('mt_paused'), m.reason ? `« ${m.reason} »` : ''].filter(Boolean).join(' · '))}</div></div>
+      <div class="who"><div class="n">${shEsc(this._t('mt_on'))} · ${shEsc(until)}</div><div class="s" title="${shEsc((m.paused || []).join('\n'))}">${shEsc([this._t('mt_paused'), paused, m.reason ? `« ${m.reason} »` : ''].filter(Boolean).join(' · '))}</div></div>
       ${m.until ? this._button('mt_extend', 'mdi:clock-plus-outline', this._t('mt_extend'), { quiet: true }) : ''}${this._button('mt_stop', 'mdi:stop-circle-outline', this._t('mt_stop'), { quiet: true })}</ha-card>`;
   },
 
@@ -78,7 +80,45 @@ export var SH_INSIGHTS_METHODS = {
       <span class="s">${shEsc(this._t('mt_explain'))}</span>
       <label class="box"><input data-draft="mt_reason" type="text" maxlength="100" placeholder="${shEsc(this._t('mt_reason'))}" aria-label="${shEsc(this._t('mt_reason'))}" value="${shEsc(this._draft.mt_reason || '')}"></label>
       <div class="btabs" role="group">${chips}</div>
+      ${this._mtTargets()}
       ${this._button('mt_go', 'mdi:account-wrench-outline', this._t('mt_go'), { primary: true, busy: this._busy.mt_start })}${this._button('mt_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`;
+  },
+
+  // The automations to pause: by label or area (a chip each), counted as they will be, on now
+  _mtTargets() {
+    var f = this._mtForm;
+    if (!f.labels) {
+      f.labels = [];
+      this._hass.callWS({ type: 'config/label_registry/list' }).then((list) => {
+        f.labels = (list || []).map((l) => ({ id: l.label_id, name: l.name }));
+        this._render();
+      }).catch(() => {});
+    }
+    var areas = Object.values(this._hass.areas || {}).map((a) => ({ id: a.area_id, name: a.name }));
+    var pick = (kind, items) => items.map((i) => {
+      var on = (f[kind] || []).includes(i.id);
+      return `<button class="btab${on ? ' on' : ''}" data-action="mt_pick" data-kind="${kind}" data-id="${shEsc(i.id)}" aria-pressed="${on}">${shEsc(i.name)}</button>`;
+    }).join('');
+    var n = this._mtCount();
+    return `<div class="s">${shEsc(this._t('mt_pause_autos'))}</div>
+      ${f.labels.length ? `<div class="btabs" role="group" aria-label="${shEsc(this._t('mt_by_label'))}"><span class="s">${shEsc(this._t('mt_by_label'))}</span>${pick('pickLabels', f.labels)}</div>` : ''}
+      ${areas.length ? `<div class="btabs" role="group" aria-label="${shEsc(this._t('mt_by_area'))}"><span class="s">${shEsc(this._t('mt_by_area'))}</span>${pick('pickAreas', areas)}</div>` : ''}
+      ${n !== null ? `<span class="s">${shEsc(this._t('mt_autos_will', { n }))}</span>` : ''}`;
+  },
+
+  // How many automations on now the chosen labels and areas name (null: nothing chosen)
+  _mtCount() {
+    var f = this._mtForm;
+    var labels = f.pickLabels || [];
+    var areas = f.pickAreas || [];
+    if (!labels.length && !areas.length) return null;
+    var entities = this._hass.entities || {};
+    var devices = this._hass.devices || {};
+    return Object.values(entities).filter((e) => {
+      if (!e.entity_id.startsWith('automation.') || this._hass.states?.[e.entity_id]?.state !== 'on') return false;
+      var area = e.area_id || devices[e.device_id]?.area_id;
+      return (e.labels || []).some((l) => labels.includes(l)) || (area && areas.includes(area));
+    }).length;
   },
 
   async _mtCall(action, extra = {}) {
@@ -135,7 +175,7 @@ export var SH_INSIGHTS_METHODS = {
     return `<div class="btabs nviews" role="group">${tab('orphans', this._t('rf_view_orphans'))}${tab('refs', count ? `${this._t('rf_view_refs')} · ${count}` : this._t('rf_view_refs'))}${tab(
       'leftovers',
       left ? `${this._t('lo_view')} · ${left}` : this._t('lo_view'),
-    )}</div>`;
+    )}${tab('usage', this._t('uu_view'))}${tab('inventory', this._t('iv_view'))}${tab('helpers', this._t('hr_view'))}${tab('dashboards', this._t('dr_view'))}</div>`;
   },
 
   _references() {
@@ -248,13 +288,10 @@ export var SH_INSIGHTS_METHODS = {
     var d = lo.data;
     var c = d.counts || {};
     var sel = (this._loSel ??= new Set());
-    var places = (c.label || 0) + (c.area || 0) + (c.floor || 0);
     var tiles = [
       this._tile('mdi:view-dashboard-outline', `<b>${c.resource || 0}</b>`, this._t('lo_resources'), d.resource.some((r) => r.problem === 'missing') ? 'bad' : c.resource ? 'warn' : 'good'),
       this._tile('mdi:file-outline', `<b>${c.file || 0}</b>${d.size ? ` · ${shEsc(shBytes(d.size))}` : ''}`, this._t('lo_files'), c.file ? 'warn' : 'good'),
-      this._tile('mdi:script-text-outline', `<b>${c.blueprint || 0}</b>`, this._t('lo_blueprints'), c.blueprint ? 'warn' : 'good'),
       this._tile('mdi:puzzle-outline', `<b>${c.integration || 0}</b>`, this._t('lo_integrations'), d.integration.some((i) => i.broken) ? 'bad' : c.integration ? 'warn' : 'good'),
-      this._tile('mdi:tag-outline', `<b>${places}</b>`, this._t('lo_places'), ''),
     ];
     var actions = `<div class="actions">${head}<span class="grow"></span><span class="scnote">${shEsc(this._t('sc_scanned', { when: this._scWhen(d.checked) }))}</span>
       ${this._button('rf_lo_scan', 'mdi:magnify-scan', this._t('rf_scan'), { quiet: true, busy: lo.busy })}</div>`;
@@ -263,7 +300,7 @@ export var SH_INSIGHTS_METHODS = {
     var ask = this._loAsk;
     var confirm = (kind) =>
       ask?.kind === kind
-        ? `<div class="note warn loask"><ha-icon icon="mdi:alert-outline"></ha-icon><span class="grow">${shEsc(this._t(kind === 'file' || kind === 'blueprint' ? 'lo_confirm_files' : 'lo_confirm', { n: ask.ids.length }))}</span>
+        ? `<div class="note warn loask"><ha-icon icon="mdi:alert-outline"></ha-icon><span class="grow">${shEsc(this._t(kind === 'file' ? 'lo_confirm_files' : 'lo_confirm', { n: ask.ids.length }))}</span>
           ${this._button('rf_lo_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}${this._button('rf_lo_remove', 'mdi:delete-outline', this._t('orph_remove'), { primary: true, danger: true, busy: this._busy.rf_lo_remove })}</div>`
         : '';
     var cards = [];
@@ -293,7 +330,6 @@ export var SH_INSIGHTS_METHODS = {
       cards.push(this._scList('mdi:file-outline', this._t('lo_files'), String(d.file.length), bar + confirm('file') + fileRows, shEsc(fileNote)));
     }
     var other = [
-      ...d.blueprint.map((b) => this._inRow('mdi:script-text-outline', `<code>${shEsc(b.id)}</code>`, shEsc(this._t(b.kind_of === 'script' ? 'lo_blueprint_script' : 'lo_blueprint_automation')), '', remove('blueprint', [b.id]) + ignore('blueprint', b.id))),
       ...d.integration.map((i) =>
         this._inRow(
           'mdi:puzzle-outline',
@@ -303,12 +339,8 @@ export var SH_INSIGHTS_METHODS = {
           this._inPill(this._t(i.broken ? 'lo_broken' : 'lo_unused'), i.broken ? 'bad' : 'warn') + ignore('integration', i.id),
         ),
       ),
-      ...['label', 'area', 'floor'].flatMap((kind) =>
-        d[kind].map((x) => this._inRow({ label: 'mdi:tag-outline', area: 'mdi:texture-box', floor: 'mdi:home-floor-1' }[kind], shEsc(x.name), shEsc(this._t(`lo_${kind}_empty`)), '', remove(kind, [x.id]) + ignore(kind, x.id))),
-      ),
     ];
-    var asked = ['blueprint', 'label', 'area', 'floor'].map(confirm).join('');
-    if (other.length) cards.push(this._scList('mdi:broom', this._t('lo_other'), String(other.length), asked + other.join('')));
+    if (other.length) cards.push(this._scList('mdi:broom', this._t('lo_other'), String(other.length), other.join('')));
     if (d.truncated && !d.file.length) cards.push(`<ha-card class="note warn">${shEsc(this._t('rf_check_incomplete'))} · ${shEsc(this._t('lo_files_note'))}</ha-card>`);
     var empty = cards.length ? '' : `<ha-card class="list">${this._inRow('mdi:check-circle-outline', '', shEsc(this._t('lo_none')))}</ha-card>`;
     var ignored = d.ignored ? `<div class="scnote">${shEsc(this._t('rf_ignored', { n: d.ignored }))}</div>` : '';
@@ -575,7 +607,7 @@ export var SH_INSIGHTS_METHODS = {
     if (loaded) cards.push(this._scList('mdi:file-alert-outline', this._t('ch_not_loaded_title'), String(c.automations.length + c.scripts.length), loaded));
     if (integrations) cards.push(this._scList('mdi:puzzle-outline', this._t('ch_integrations_title'), String(c.integrations.length), integrations, shEsc(this._t('ch_note'))));
     var none = cards.length ? '' : `<ha-card class="list">${this._inRow('mdi:check-circle-outline', '', shEsc(this._t('ch_none')))}</ha-card>`;
-    return `<div class="tiles">${tiles.join('')}</div><div class="actions">${this._message('ch')}</div>${cards.join('')}${none}`;
+    return `<div class="tiles">${tiles.join('')}</div><div class="actions">${this._message('ch')}</div>${cards.join('')}${none}${this._ahCard()}`;
   },
 
   // ── Orphaned statistics (Database tab) ──
@@ -948,7 +980,30 @@ export var SH_INSIGHTS_METHODS = {
         <div class="rpbubble"><div class="rpapp"><i></i>HOME ASSISTANT · ${shEsc(dayName(r.weekday).slice(0, 3))}. ${shEsc(r.time)}</div>
           <b>${shEsc(d.title)}</b>${preview}</div>
         <div class="s">${shEsc(this._l(`component.${SH_DOMAIN}.options.step.report.description`))}</div></div>
-    </div></ha-card>`;
+    </div></ha-card>${this._rpTrend(d.trend)}`;
+  },
+
+  // The same figures week after week (8 weeks): faults, Sentinel's recovery, open repairs, with their direction
+  _rpTrend(weeks) {
+    if (!weeks?.length) return '';
+    var rows = [
+      ['faults', 'mdi:flash-alert-outline', '', false],
+      ['recovery', 'mdi:restart', ' %', true],
+      ['repairs', 'mdi:wrench-outline', '', false],
+    ]
+      .map(([key, icon, unit, higherIsBetter]) => {
+        var values = weeks.map((w) => w[key]);
+        var known = values.filter((v) => v !== null && v !== undefined);
+        if (!known.length) return '';
+        var [before, now] = known.length > 1 ? known.slice(-2) : [known[0], known[0]];
+        var better = higherIsBetter ? now > before : now < before;
+        var dir = now === before ? 'rp_trend_stable' : better ? 'rp_trend_better' : 'rp_trend_worse';
+        var tone = now === before ? '' : better ? 'good' : 'warn';
+        var line = values.map((v) => (v === null || v === undefined ? '—' : v)).join(' · ');
+        return this._inRow(icon, shEsc(this._t(`rp_tr_${key}`)), shEsc(`${line}${unit}`), tone, this._inPill(this._t(dir), tone));
+      })
+      .join('');
+    return rows ? this._setCard('mdi:chart-timeline-variant', this._t('rp_trend', { n: weeks.length }), '', rows, shEsc(this._t('rp_trend_note'))) : '';
   },
 
   async _rpSave(send) {
@@ -1013,8 +1068,18 @@ export var SH_INSIGHTS_METHODS = {
       case 'mt_minutes':
         this._mtForm = { ...(this._mtForm || {}), minutes: Number(data.minutes) };
         return this._render();
-      case 'mt_go':
-        return this._mtCall('start', { minutes: this._mtForm?.minutes || null, reason: this._draft.mt_reason || '' });
+      case 'mt_pick': {
+        const picked = new Set(this._mtForm[data.kind] || []);
+        if (picked.has(data.id)) picked.delete(data.id);
+        else picked.add(data.id);
+        this._mtForm = { ...this._mtForm, [data.kind]: [...picked] };
+        return this._render();
+      }
+      case 'mt_go': {
+        const form = this._mtForm || {};
+        const target = form.pickLabels?.length || form.pickAreas?.length ? { labels: form.pickLabels || [], areas: form.pickAreas || [] } : undefined;
+        return this._mtCall('start', { minutes: form.minutes || null, reason: this._draft.mt_reason || '', ...(target ? { target } : {}) });
+      }
       case 'mt_extend':
         return this._mtCall('extend', { minutes: 60 });
       case 'mt_stop':

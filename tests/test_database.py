@@ -117,6 +117,8 @@ async def test_settings_step(recorder_mock, hass: HomeAssistant) -> None:
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "database"})
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"max_size": 5})
     assert entry.options["database"] == {"max_size": 5.0, "storm_rate": 60}
+    # The settings saved reload the entry: done before the test ends (no timer left behind)
+    await hass.async_block_till_done()
 
 
 async def test_size_sensor(recorder_mock, hass: HomeAssistant) -> None:
@@ -295,3 +297,9 @@ async def test_orphaned_statistics(recorder_mock, hass: HomeAssistant, hass_ws_c
     await client.send_json({"id": 3, "type": "system_hub/statistics"})
     left = {s["statistic_id"] for s in (await client.receive_json())["result"]["statistics"]}
     assert left == {"sensor.no_class"}
+    # Every statistic, the heaviest first, orphaned ones saying why (Database → Statistics)
+    await client.send_json({"id": 4, "type": "system_hub/statistics_all"})
+    every = (await client.receive_json())["result"]
+    assert [s["statistic_id"] for s in every["statistics"]] == ["sensor.no_class", "sensor.kept"]
+    assert (every["count"], every["rows"], every["orphaned"]) == (2, 3, 1)
+    assert every["statistics"][1]["reason"] is None

@@ -31,8 +31,8 @@ const context = {
   clearTimeout() {},
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth };`, context);
-const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth } = context.panel;
+vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth, shRedundancy };`, context);
+const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth, shRedundancy } = context.panel;
 
 // The strings as Home Assistant's localize returns them from the integration's English translations
 function localize(key, vars = {}) {
@@ -76,7 +76,7 @@ test('every string the panel uses is in the translations', () => {
 
 test('tabs: System, the modules turned on in the order chosen, Settings last', () => {
   const p = panel({ loaded: true, modules: ['batteries', 'watchdog'], tabs: ['batteries', 'system', 'containers', 'watchdog'] });
-  assert.deepEqual([...p._tabs()], ['batteries', 'system', 'watchdog', 'settings', 'yaml']);
+  assert.deepEqual([...p._tabs()], ['batteries', 'system', 'watchdog', 'yaml', 'settings']);
   assert.deepEqual([...panel({ loaded: false })._tabs()], ['system', 'settings']);
 });
 
@@ -646,7 +646,7 @@ test('automations tab: failures and unavailable linked entities found by the mod
     },
   };
   const p = panel(state, 'automations');
-  assert.deepEqual([...p._tabs()], ['system', 'automations', 'settings', 'yaml']);
+  assert.deepEqual([...p._tabs()], ['system', 'automations', 'yaml', 'settings']);
   const html = p._content();
   assert.match(html, /Failed automations/);
   assert.match(html, /&#60;light.hall&#62;/);
@@ -1339,7 +1339,7 @@ test('groups: Status, the groups with a module turned on, Settings; the modules 
     batteries: { batteries: [] },
   };
   const p = panel(state, 'automations');
-  assert.deepEqual([...p._groups()], ['status', 'system', 'reliability', 'devices', 'settings', 'yaml']);
+  assert.deepEqual([...p._groups()], ['status', 'system', 'reliability', 'devices', 'yaml', 'settings']);
   assert.equal(p._groupName('reliability'), 'Reliability');
   assert.equal(p._groupName('system'), 'System');
   assert.equal(p._tabName('system'), 'Resources');
@@ -1552,7 +1552,7 @@ test('tabs: none before the state is read, then the first of the configured orde
   p._tab = null;
   assert.deepEqual([...p._tabs()], []);
   p._state = { loaded: true, modules: ['watchdog'], tabs: ['status', 'system', 'watchdog'] };
-  assert.deepEqual([...p._tabs()], ['status', 'system', 'watchdog', 'settings', 'yaml']);
+  assert.deepEqual([...p._tabs()], ['status', 'system', 'watchdog', 'yaml', 'settings']);
   // What _render does with no tab picked yet
   if (!p._tabs().includes(p._tab)) p._tab = p._tabs()[0];
   assert.equal(p._tab, 'status');
@@ -2486,7 +2486,7 @@ test('security tab: refused logins, accounts, tokens (Revoke), exposure, add-ons
   await click('sc_allow', { slug: 'ssh', allow: 'true' });
   await click('sc_scan');
   assert.deepEqual(
-    calls.filter((c) => !c.startsWith('system_hub/state') && c !== 'system_hub/security'),
+    calls.filter((c) => !c.startsWith('system_hub/state') && c !== 'system_hub/security' && c !== 'system_hub/access_review'),
     ['system_hub/security_revoke t1', 'system_hub/security_ignore 192.168.1.37', 'system_hub/security_allow_addon', 'system_hub/security force'],
   );
   // Acknowledge on the banned address: no more a problem, listed with Acknowledged and the way back, not ignored
@@ -3099,12 +3099,8 @@ test('cleanup, leftovers: resources, files picked and removed after asking, the 
           { id: 'floorplan.png', size: 2048, modified: 1700000000, folder: false },
           { id: 'community/old-card', size: 1024, modified: 0, folder: true },
         ],
-        blueprint: [],
         integration: [{ id: 'noversion', name: 'No version', size: 10, broken: true }],
-        label: [],
-        area: [{ kind: 'area', id: 'workshop', name: 'Workshop' }],
-        floor: [],
-        counts: { resource: 1, file: 2, blueprint: 0, integration: 1, label: 0, area: 1, floor: 0 },
+        counts: { resource: 1, file: 2, integration: 1 },
         size: 3072,
         truncated: false,
         checked: Date.now() / 1000,
@@ -3117,7 +3113,8 @@ test('cleanup, leftovers: resources, files picked and removed after asking, the 
   assert.match(html, /<code>\/local\/gone\.js<\/code>[\s\S]*?The file is gone/);
   assert.match(html, /<code>www\/community\/old-card<\/code>[\s\S]*?folder of a card no resource loads/);
   assert.match(html, /Home Assistant refuses to load it/);
-  assert.match(html, /Empty area · no device, no entity/);
+  // The places and blueprints are in Inventory
+  assert.doesNotMatch(html, /Empty area/);
   // The integrations can only be ignored
   assert.doesNotMatch(html, /data-kind="integration"/);
   // Files picked: the bar counts them, then Delete asks first
@@ -3177,7 +3174,7 @@ test('host health: a tab beside Resources with the Supervisor only, its codes in
   };
   const state = { loaded: true, modules: [], tabs: ['status', 'system'], system: [], host };
   const p = panel(state, 'system_host');
-  assert.deepEqual([...p._tabs()], ['status', 'system', 'system_host', 'settings', 'yaml']);
+  assert.deepEqual([...p._tabs()], ['status', 'system', 'system_host', 'yaml', 'settings']);
   const html = p._hostHealth();
   assert.match(html, /Unsupported: software running outside the add-ons/);
   // A code System Hub does not know: shown as it is
@@ -3212,7 +3209,7 @@ test('configuration: automations not loaded with their error, integrations in tr
   };
   const state = { loaded: true, modules: ['logs'], tabs: ['status', 'logs'], logs: { error_threshold: 10 }, configuration };
   const p = panel(state, 'configuration');
-  assert.deepEqual([...p._tabs()], ['status', 'logs', 'configuration', 'settings', 'yaml']);
+  assert.deepEqual([...p._tabs()], ['status', 'logs', 'configuration', 'yaml', 'settings']);
   const html = p._configHealth();
   assert.match(html, /Wake up[\s\S]*?<code>extra keys not allowed/);
   assert.match(html, /href="\/config\/automation\/edit\/wake"/);
@@ -3320,6 +3317,58 @@ test('automations: why it did not run, a dry run step by step, the audit of what
   assert.match(html, /Step 2 · delay[\s\S]*?not walked/);
   assert.match(html, /« Home closed »/);
   assert.match(html, /Frost alert[\s\S]*?can never be true[\s\S]*?Never true/);
+});
+
+test('house single points of failure: proven from the neighbour tables, simulated, not enough evidence said', () => {
+  const node = (id, role) => ({ id, device_id: `d-${id}`, name: id, role });
+  const graph = {
+    source: 'zha',
+    nodes: [node('C', 'coordinator'), node('R1', 'router'), node('R2', 'router'), node('R3', 'router'), node('R4', 'router'), node('R5', 'router'), node('E1', 'end'), node('E2', 'end')],
+    links: [
+      { a: 'C', b: 'R1', lqi: 200 },
+      { a: 'C', b: 'R2', lqi: 190 },
+      { a: 'R1', b: 'R3', lqi: 210 },
+      { a: 'R2', b: 'R3', lqi: 41 },
+      { a: 'R1', b: 'R4', lqi: 150 },
+      { a: 'R2', b: 'R4', lqi: 120 },
+      { a: 'R3', b: 'E1', lqi: 230 },
+      { a: 'R1', b: 'E2', lqi: 140 },
+      { a: 'R2', b: 'E2', lqi: 160 },
+      { a: 'C', b: 'R5', lqi: 30 },
+    ],
+  };
+  const result = shRedundancy(graph, 80);
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  assert.deepEqual(plain(result.counts), { points: 1, lost: 1, redundant: 4, insufficient: 2 });
+  const [point] = result.points;
+  assert.equal(point.id, 'R1');
+  assert.deepEqual(plain(point.lost.map((x) => x.id)), ['R3']);
+  assert.deepEqual(plain(point.lost[0].peers), [{ name: 'R1', lqi: 210, weak: false }, { name: 'E1', lqi: 230, weak: false }, { name: 'R2', lqi: 41, weak: true }].sort((a, b) => b.lqi - a.lqi));
+  assert.deepEqual(plain(point.moved.map((x) => [x.id, x.via])), [['R4', 'R2'], ['E2', 'R2']]);
+  assert.deepEqual(plain(result.insufficient.map((x) => [x.id, x.reason]).sort()), [['E1', 'end'], ['R5', 'no_link']]);
+  // A lower threshold: the weak link counts, R3 has a second way, no single point is left
+  assert.equal(shRedundancy(graph, 40).counts.points, 0);
+  // In the panel: the tiles, the relay and, opened, what its loss would do
+  const p = panel({ loaded: true, house: true, tabs: ['house'] }, 'house');
+  p._render = () => {};
+  assert.match(p._hrSection(['Zigbee']), /Read the Zigbee routes above/);
+  p._slMap = { zigbee: graph };
+  let html = p._hrSection(['Zigbee', 'Z-Wave']);
+  assert.match(html, /Single points of failure/);
+  assert.match(html, /<b>1<\/b><\/div><div class="s">proven single points/);
+  assert.match(html, /1 with no other path/);
+  assert.match(html, /E1[\s\S]*?end device seen through one parent/);
+  assert.match(html, /Z-Wave[\s\S]*?no neighbor tables in Home Assistant/);
+  assert.doesNotMatch(html, /hrsim/);
+  p._hrClick({ dataset: { id: 'R1' } }, 'hs_red_open');
+  html = p._hrSection(['Zigbee']);
+  assert.match(html, /If R1 goes down/);
+  assert.match(html, /R2 \(LQI 41 · too weak\)/);
+  assert.match(html, /→ R2 \(LQI 160\)/);
+  assert.match(html, /Read-only simulation/);
+  // The threshold is the one chosen
+  p._draft.hs_net_lqi = '40';
+  assert.match(p._hrSection(['Zigbee']), /No single point of failure/);
 });
 
 test('house: the plan by floor and room, a floor zoomed, the list of what to watch, the device picked', () => {
@@ -4117,6 +4166,58 @@ test('network health (4.23.0): weak links, busy parents, dead, slow and far node
   assert.match(html, /Network health[\s\S]*Nothing to report[\s\S]*Thread networks[\s\S]*MyHome[\s\S]*Channel 15 · PAN ABCD[\s\S]*Preferred/);
 });
 
+test('house troubleshoot, Zigbee: a read of the Basic cluster, a reconfiguration waited for to its end', async () => {
+  const p = panel({ loaded: true, house: true, tabs: ['house'] }, 'house');
+  p._busy = {};
+  p._render = () => {};
+  p._inLoad = async () => {};
+  const ieee = '00:11:22:33:44:55:66:77';
+  p._in = {
+    'ts:z1': {
+      at: Date.now(),
+      data: {
+        steps: [
+          { id: 'zha_read', kind: 'check', zha: { ieee } },
+          { id: 'zha_reconfigure', kind: 'deep', subscribe: { type: 'zha/devices/reconfigure', ieee } },
+        ],
+        reload_shared: 0,
+        history: [],
+      },
+    },
+  };
+  const html = p._tsSection({ id: 'z1', name: 'Plug' });
+  assert.match(html, /data-step="zha_read"[^>]*>[\s\S]*?Ping/);
+  assert.match(html, /data-step="zha_reconfigure"[^>]*>[\s\S]*?Reconfigure/);
+  const sent = [];
+  let value = '3';
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'zha/devices/clusters') return [{ id: 6, type: 'in', endpoint_id: 1 }, { id: 0, type: 'in', endpoint_id: 11 }];
+    if (msg.type === 'zha/devices/clusters/attributes/value') return value;
+    return {};
+  };
+  await p._tsRun('z1', 'zha_read');
+  assert.deepEqual(sent[1], { type: 'zha/devices/clusters/attributes/value', ieee, endpoint_id: 11, cluster_id: 0, cluster_type: 'in', attribute: 0 });
+  assert.equal(sent[2].result, 'ok');
+  value = 'None';
+  await p._tsRun('z1', 'zha_read');
+  assert.equal(sent.at(-1).result, 'no_answer');
+  // The reconfiguration: one bind refused, then done
+  p._hass.connection = {
+    subscribeMessage: async (cb, msg) => {
+      assert.deepEqual(JSON.parse(JSON.stringify(msg)), { type: 'zha/devices/reconfigure', ieee });
+      cb({ type: 'zha_channel_bind', zha_channel_msg_data: { cluster_name: 'on_off', success: true } });
+      cb({ type: 'zha_channel_bind', zha_channel_msg_data: { cluster_name: 'electrical_measurement', success: false } });
+      cb({ type: 'zha_channel_configure_reporting', zha_channel_msg_data: {} });
+      cb({ type: 'zha_channel_cfg_done' });
+      return () => {};
+    },
+  };
+  await p._tsRun('z1', 'zha_reconfigure');
+  assert.equal(sent.at(-1).result, 'failed');
+  assert.equal(sent.at(-1).error, 'not bound: electrical_measurement');
+});
+
 test('house troubleshoot: steps, a deeper step asked for first, outcomes, a reload not offered', async () => {
   const p = panel({ loaded: true, house: true, tabs: ['house'] }, 'house');
   p._busy = {};
@@ -4211,7 +4312,53 @@ test('logs debug sessions: start, a session running with its end, one ended, a r
   assert.deepEqual(sent[0], { type: 'system_hub/debug_start', domain: 'zha', minutes: 30 });
   assert.match(p._dbgCard(), /A session already runs for this integration/);
   await p._dbgClick({ dataset: { domain: 'zha' } }, 'dbg_stop');
-  assert.equal(sent[1].type, 'system_hub/debug_stop');
+  assert.equal(sent.filter((m) => m.type !== 'config_entries/get')[1].type, 'system_hub/debug_stop');
+});
+
+test('logs debug sessions, more sources: an ESPHome device, an MQTT topic, retained messages previewed then cleared', async () => {
+  const p = panel({ loaded: true, modules: ['logs'], tabs: ['logs'], logs: { error_threshold: 10, ignored_messages: [] } }, 'logs');
+  p._busy = {};
+  p._messages = {};
+  p._draft = {};
+  p._render = () => {};
+  p._hass.config = { components: ['esphome', 'mqtt'] };
+  const ends = new Date(Date.now() + 600000).toISOString();
+  p._in = {
+    dbg_esp: { at: Date.now(), data: [{ entry_id: 'E1', title: 'garage-sensor', state: 'loaded' }, { entry_id: 'E2', title: 'off', state: 'setup_retry' }] },
+    dbg: {
+      at: Date.now(),
+      data: {
+        max_minutes: 120,
+        running: [{ domain: 'mqtt:zigbee2mqtt/#', kind: 'mqtt', label: 'zigbee2mqtt/#', loggers: [], started: ends, ends, ended: null, reason: null, lines: 3, dropped: false, restored: {} }],
+        done: [],
+      },
+    },
+  };
+  let html = p._dbgCard();
+  assert.match(html, /data-action="dbg_kind" data-kind="esphome"/);
+  assert.match(html, /zigbee2mqtt\/#[\s\S]*?MQTT topic/);
+  assert.match(html, /Retained messages/);
+  p._dbgClick({ dataset: { kind: 'esphome' } }, 'dbg_kind');
+  html = p._dbgCard();
+  assert.match(html, /<option value="E1">garage-sensor/);
+  assert.doesNotMatch(html, /value="E2"/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    if (msg.type === 'system_hub/mqtt_retained') return { filter: 'zigbee2mqtt/#', messages: [{ topic: 'zigbee2mqtt/old_plug', payload: '{}', size: 2 }], truncated: false };
+    if (msg.type === 'system_hub/mqtt_retained_clear') return { cleared: ['zigbee2mqtt/old_plug'] };
+    return p._in.dbg.data;
+  };
+  await p._dbgClick({ dataset: { kind: 'esphome', target: 'E1' } }, 'dbg_source');
+  assert.deepEqual(sent.at(-1), { type: 'system_hub/debug_source_start', kind: 'esphome', target: 'E1', minutes: 15 });
+  p._draft.dbg_ret_topic = 'zigbee2mqtt/#';
+  await p._dbgClick({ dataset: {} }, 'dbg_ret_read');
+  assert.match(p._dbgRetained(), /zigbee2mqtt\/old_plug/);
+  p._dbgClick({ dataset: {} }, 'dbg_ret_ask');
+  assert.match(p._dbgRetained(), /Clear the 1 retained messages under zigbee2mqtt\/#\?/);
+  await p._dbgClick({ dataset: {} }, 'dbg_ret_clear');
+  assert.deepEqual(sent.at(-1), { type: 'system_hub/mqtt_retained_clear', topic: 'zigbee2mqtt/#', topics: ['zigbee2mqtt/old_plug'] });
+  assert.match(p._dbgRetained(), /1 retained messages cleared/);
 });
 
 test('status tab: a suggestion for the device that writes the most, and the one given-up integration tried again', () => {
@@ -4232,4 +4379,37 @@ test('status tab: a suggestion for the device that writes the most, and the one 
   p._db.data.top[0].count = 4000;
   html = p._content();
   assert.doesNotMatch(html, /stsug/);
+});
+
+test('house troubleshoot, reach: the device itself on the local network, answered or not', async () => {
+  const p = panel({ loaded: true, house: true, tabs: ['house'] }, 'house');
+  p._busy = {};
+  p._render = () => {};
+  const at = new Date().toISOString();
+  p._in = {
+    'ts:d2': {
+      at: Date.now(),
+      data: {
+        steps: [{ id: 'reach', kind: 'check', address: '192.168.1.40:80' }, { id: 'refresh', kind: 'check' }],
+        reload_shared: 0,
+        down: 0,
+        total: 2,
+        history: [
+          { at, step: 'reach', result: 'no_answer', address: '192.168.1.40:80', after: 2, total: 2 },
+          { at, step: 'reach', result: 'ok', address: '192.168.1.40:80', ms: 14, after: 0, total: 2 },
+        ],
+      },
+    },
+  };
+  const html = p._tsSection({ id: 'd2', name: 'Plug' });
+  assert.match(html, /data-step="reach"[\s\S]*?Reach/);
+  assert.match(html, /no answer at 192\.168\.1\.40:80 · 2 of 2 entities still unavailable/);
+  assert.match(html, /answered at 192\.168\.1\.40:80 in 14 ms/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    return msg.type === 'system_hub/troubleshoot' ? p._in['ts:d2'].data : {};
+  };
+  await p._tsClick({ dataset: { device: 'd2', step: 'reach' } }, 'ts_run');
+  assert.deepEqual(sent[0], { type: 'system_hub/troubleshoot_run', device_id: 'd2', step: 'reach' });
 });

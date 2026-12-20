@@ -56,6 +56,8 @@ No floor is set up yet: add floors in **Settings → Areas, labels & zones** and
 
 Open **Reliability → Logs**, pick the integration under **Debug sessions** (or **Debug** on its row) and a duration, and reproduce the problem. When the time is up, or on **Stop**, its log levels go back to what they were. **Download** gives the session's lines with addresses, e-mails, tokens and the integration's configuration values replaced: attach that file to the issue.
 
+For an ESPHome device, pick **ESPHome device** above the list: the device's own log lines are kept for the session. For a Zigbee2MQTT device, pick **MQTT topic** and type `zigbee2mqtt/<its name>/#`.
+
 > [!EXAMPLE]
 > Your Zigbee plug drops every evening. Start a 60-minute session for Zigbee Home Automation at 19:30, wait for the drop, then **Download**: the report holds ZHA's and its radio library's debug lines, with no IP or network key in it.
 

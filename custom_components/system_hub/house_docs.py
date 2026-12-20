@@ -18,11 +18,14 @@ from typing import Any, Final
 from urllib.parse import quote, unquote, urljoin, urlparse
 
 import voluptuous as vol
-from aiohttp import ClientError, ClientTimeout, web
+from aiohttp import ClientError, ClientSession, ClientTimeout, TCPConnector, web
+from aiohttp.abc import AbstractResolver
+from aiohttp.resolver import ThreadedResolver
 from homeassistant.components import websocket_api
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.components.http.auth import async_sign_path
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.const import EVENT_HOMEASSISTANT_CLOSE
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -129,24 +132,58 @@ def _http_url_ok(url: str) -> bool:
     return parts.scheme in ("http", "https") and bool(parts.hostname) and len(url) <= 2000
 
 
+def _public_ip(value: str) -> bool:
+    """An address of the Internet: not local, private, shared (CGNAT, Tailscale), reserved nor multicast."""
+    try:
+        addr = ipaddress.ip_address(value.split("%", 1)[0])
+    except ValueError:
+        return False
+    return addr.is_global and not (addr.is_multicast or addr.is_reserved)
+
+
 async def _is_public_host(hass: HomeAssistant, host: str) -> bool:
-    """Only public addresses may be fetched (no localhost, LAN, or link-local)."""
+    """Only public addresses may be fetched (no localhost, LAN, link-local or shared address)."""
     try:
         infos = await hass.loop.getaddrinfo(host, None, type=socket.SOCK_STREAM)
     except OSError:
         return False
-    for info in infos:
-        addr = ipaddress.ip_address(info[4][0])
-        if (
-            addr.is_private
-            or addr.is_loopback
-            or addr.is_link_local
-            or addr.is_multicast
-            or addr.is_reserved
-            or addr.is_unspecified
-        ):
-            return False
-    return bool(infos)
+    return bool(infos) and all(_public_ip(info[4][0]) for info in infos)
+
+
+class _PublicResolver(AbstractResolver):
+    """Resolves at the very moment of connecting and refuses a host with any non-public address: a name that
+    answered a public address to the check, then a private one (DNS rebinding), can't reach the local network."""
+
+    def __init__(self) -> None:
+        self._inner = ThreadedResolver()
+
+    async def resolve(self, host: str, port: int = 0, family: socket.AddressFamily = socket.AF_INET) -> list[Any]:
+        found = await self._inner.resolve(host, port, family)
+        if not found or not all(_public_ip(item["host"]) for item in found):
+            raise OSError(f"{host}: not a public address")
+        return found
+
+    async def close(self) -> None:
+        await self._inner.close()
+
+
+DATA_PUBLIC_SESSION: Final = f"{DOMAIN}_public_session"
+
+
+def _public_session(hass: HomeAssistant) -> ClientSession:
+    """The session of the downloads from the Internet, its connections checked by _PublicResolver."""
+    session = hass.data.get(DATA_PUBLIC_SESSION)
+    if session is None or session.closed:
+        from homeassistant.util.ssl import client_context  # noqa: PLC0415
+
+        session = ClientSession(connector=TCPConnector(resolver=_PublicResolver(), ssl=client_context()))
+        hass.data[DATA_PUBLIC_SESSION] = session
+
+        async def _close(_event: Event) -> None:
+            await session.close()
+
+        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_CLOSE, _close)
+    return session
 
 
 async def _read_limited(resp: Any, limit: int) -> bytes:
@@ -166,8 +203,8 @@ async def _fetch_public(
     timeout: int = 25,
     head_only: int | None = None,
 ) -> tuple[str, str, bytes]:
-    """Fetch a public HTTP(S) resource, validating every redirect hop against SSRF."""
-    session = async_get_clientsession(hass)
+    """Fetch a public HTTP(S) resource, validating every redirect hop against SSRF (and again when connecting)."""
+    session = _public_session(hass)
     current = url
     for _ in range(5):
         if not _http_url_ok(current) or not await _is_public_host(hass, urlparse(current).hostname or ""):

@@ -30,6 +30,7 @@ export var SH_SETTINGS_VIEWS = {
   notifications: 'mdi:bell-outline',
   plugs: 'mdi:power-socket-eu',
   report: 'mdi:email-fast-outline',
+  events: 'mdi:lightning-bolt-outline',
   display: 'mdi:monitor-dashboard',
 };
 
@@ -132,8 +133,9 @@ export var SH_SETTINGS_METHODS = {
       return `<section class="cfgcard"><div class="cfgsec cfggroup"><ha-icon icon="${SH_MODULE_ICONS[mine[0]]}"></ha-icon><span class="grow">${shEsc(gname)}</span>${arrow(-1, 'mdi:arrow-up', i === 0)}${arrow(1, 'mdi:arrow-down', i === groups.length - 1)}</div>
         ${enabledRows ? `<div class="cfglist" data-group="${group}">${enabledRows}</div>` : ''}${disabledRows ? `<div class="cfglist off">${disabledRows}</div>` : ''}</section>`;
     });
+    // Where the settings live first, as House Rules: system_hub.yaml or Home Assistant's storage
     return `<ha-card class="block cfg"><h2>${shEsc(this._t('modules_tabs'))}</h2><span class="msg">${shEsc(this._t('modules_tabs_hint'))}</span>
-      <div class="cfggrid">${sections.join('')}</div></ha-card>`;
+      <div class="cfggrid">${this._ymSourceCard()}${sections.join('')}</div></ha-card>`;
   },
 
   // Moves a tab among the ones of its group turned on (the ones turned off keep their place): to the index `to` of that list
@@ -225,11 +227,18 @@ export var SH_SETTINGS_METHODS = {
       .join('')}</nav>`;
   },
 
+  // A card of the Settings tab, as House Rules: its round icon and title, a count, its rows divided by a line, a note
+  _setCard(icon, title, count, rows, note = '') {
+    return `<section class="cfgcard"><div class="cfgsec cfggroup"><ha-icon icon="${icon}"></ha-icon><span class="grow">${shEsc(title)}</span>${count ? `<span class="pill">${shEsc(count)}</span>` : ''}</div>
+      <div class="cfglist">${rows}</div>${note ? `<div class="cfgsub">${note}</div>` : ''}</section>`;
+  },
+
   _setViewName(key) {
     if (key === 'modules') return this._t('modules');
     if (key === 'notifications') return this._t('set_notifications');
     if (key === 'display') return this._t('settings_display');
     if (key === 'plugs') return this._t('pw_title');
+    if (key === 'events') return this._t('he_title');
     return this._l(`component.${SH_DOMAIN}.options.step.report.title`) || key;
   },
 
@@ -258,7 +267,7 @@ export var SH_SETTINGS_METHODS = {
       .join('');
     var paused = d.maintenance ? 'nt_paused' : 'nt_maintenance';
     return `<ha-card class="block cfg">${head}
-      <div class="cfggrid"><section class="cfgcard ntcard"><div class="cfgsec cfggroup"><ha-icon icon="${SH_SETTINGS_VIEWS.notifications}"></ha-icon><span class="grow">${shEsc(this._t('nt_hint'))}</span></div>
+      <div class="cfggrid"><section class="cfgcard ntcard"><div class="cfgsec cfggroup"><ha-icon icon="${SH_SETTINGS_VIEWS.notifications}"></ha-icon><span class="grow">${shEsc(this._t('set_notifications'))}</span></div><div class="cfgsub">${shEsc(this._t('nt_hint'))}</div>
         <div class="ntnote${d.maintenance ? ' warn' : ''}"><ha-icon icon="mdi:account-wrench-outline"></ha-icon><span>${shEsc(this._t(paused))}</span></div>
         <div class="cfglist">${rows}</div></section>${this._ntAlerts(d)}</div></ha-card>`;
   },
@@ -560,4 +569,48 @@ SystemHubPanel.STYLE += `
     .nach.none { visibility:hidden; }
     .nach:disabled { opacity:.6; cursor:progress; }
     @media (max-width: 600px) { .nach span { display:none; } .narow { flex-wrap:nowrap; } }
+    /* Settings as House Rules (5.0.0): a card per section, its round icon and title in bold, rows divided by a line,
+       the controls on the right; where the settings live first */
+    :host { --sh-indigo:#4338ca; --sh-indigo-bg:#e0e7ff; }
+    :host(.contrast-dark) { --sh-indigo:#a5b4fc; --sh-indigo-bg:#312e81; }
+    section.cfgcard { border:0; border-radius:16px; box-shadow:0 0 0 1px var(--divider-color, rgba(127,127,127,.2)); padding:16px 20px; gap:10px; }
+    section.cfgcard > .cfgsec.cfggroup { gap:10px; min-height:40px; padding:0; text-transform:none; letter-spacing:0; color:var(--primary-text-color); --mdc-icon-size:22px; }
+    section.cfgcard > .cfggroup > ha-icon:first-child { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; flex:none; color:var(--sh-indigo); background:var(--sh-indigo-bg); }
+    section.cfgcard > .cfggroup .grow { font-size:16px; font-weight:700; line-height:20px; }
+    section.cfgcard .cfgsub, .srcsub { font-size:12px; line-height:16px; color:var(--secondary-text-color); }
+    section.cfgcard .cfglist { gap:0; }
+    section.cfgcard .cfglist > .cfgrow { background:none; border-radius:0; padding:12px 0; border-bottom:1px solid var(--divider-color, rgba(127,127,127,.2)); }
+    section.cfgcard .cfglist:last-child > .cfgrow:last-child, section.cfgcard .cfglist:last-child > .cfgbody:last-child { border-bottom:0; }
+    section.cfgcard .cfgrow > ha-icon:first-of-type { display:none; }
+    section.cfgcard .cfglist > .item { background:none; border:0; border-radius:0; padding:12px 0; border-bottom:1px solid var(--divider-color, rgba(127,127,127,.2)); }
+    section.cfgcard .cfglist > .item:last-child { border-bottom:0; }
+    section.cfgcard .cfgform { display:flex; flex-direction:column; gap:10px; }
+    section.cfgcard .cfgrow.open { background:none; }
+    section.cfgcard .cfgrow .who .n { font-size:13px; font-weight:600; }
+    section.cfgcard .cfgrow .who .s { color:var(--secondary-text-color); }
+    .ntnote { border-radius:12px; font-size:13px; }
+    .srccard { grid-column:1 / -1; }
+    ha-card.rpcard + .cfgcard { margin-top:16px; }
+    .srcbar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:12px 14px; border-radius:12px; background:var(--sh-sec); }
+    .srcbar code { font:13px var(--code-font-family, ui-monospace, monospace); min-width:0; overflow:hidden; text-overflow:ellipsis; }
+    .pill.srcpill { --tone:var(--sh-indigo); color:var(--sh-indigo); background:var(--sh-indigo-bg); font-weight:600; }
+    .pill.srcpill.grey { --tone:var(--secondary-text-color); color:var(--secondary-text-color); background:var(--sh-sec); }
+    .srcnote { padding:10px 14px; border-radius:12px; font-size:13px; background:color-mix(in srgb, var(--primary-color) 14%, transparent); display:flex; flex-direction:column; gap:4px; }
+    .srcnote.bad { background:color-mix(in srgb, var(--error-color, #db4437) 14%, transparent); color:var(--error-color, #db4437); }
+    /* YAML as House Rules: one line (Copy, Export, Import), the editor with its plan and Before applying beside it, the bar of the changes */
+    .ymstack { display:flex; flex-direction:column; gap:16px; }
+    .ymhead { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .ymhead .srcsub { flex:1 1 300px; font-size:13px; line-height:18px; }
+    .ymstack .ymtext { min-height:calc(100vh - 260px); background:var(--card-background-color, #fff); }
+    .ymgrid { display:grid; grid-template-columns:minmax(0, 1fr) 300px; gap:16px; align-items:start; }
+    .ymside { position:sticky; top:12px; display:flex; flex-direction:column; gap:16px; min-width:0; }
+    .ymkeys { display:flex; flex-direction:column; gap:2px; }
+    .ymkey { display:flex; align-items:baseline; gap:2px; padding:6px 8px; border:0; border-radius:8px; background:none; color:var(--primary-text-color); font:inherit; text-align:left; cursor:pointer; }
+    .ymkey code { font:13px var(--code-font-family, ui-monospace, monospace); }
+    .ymkey .muted { font-size:12px; }
+    section.cfgcard .cfglist > .item .who .s { white-space:normal; }
+    .ymkey:hover, .ymkey.on { background:var(--sh-sec); }
+    .ymkey:focus-visible { outline:2px solid var(--primary-color); outline-offset:-2px; }
+    @media (max-width:760px) { .ymgrid { grid-template-columns:minmax(0, 1fr); } .ymside { position:static; } section.cfgcard.ymplan { display:none; } }
+    .ymstack > .savebar { margin-top:0; }
 `;

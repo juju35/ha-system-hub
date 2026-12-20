@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from unittest.mock import patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from homeassistant.core import HomeAssistant, ServiceCall
@@ -45,6 +45,20 @@ async def test_steps_per_integration(hass: HomeAssistant):
     steps, _ = troubleshoot.async_steps(hass, zwave.id)
     assert _ids(steps) == ["zwave_ping", "zwave_interview"]
     assert steps[1]["subscribe"]["type"] == "zwave_js/refresh_node_info"
+
+    entry = MockConfigEntry(domain="zha")
+    entry.add_to_hass(hass)
+    zigbee = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={("zha", "00:11:22:33:44:55:66:77")}, name="plug"
+    )
+    steps, shared = troubleshoot.async_steps(hass, zigbee.id)
+    assert (_ids(steps), shared) == (["zha_read", "zha_reconfigure"], 0)
+    assert steps[0]["zha"] == {"ieee": "00:11:22:33:44:55:66:77"}
+    assert steps[1]["subscribe"] == {"type": "zha/devices/reconfigure", "ieee": "00:11:22:33:44:55:66:77"}
+    with pytest.raises(troubleshoot.TroubleshootError, match="not_offered"):
+        await troubleshoot.async_run(hass, zigbee.id, "zha_read")
+    kept = await troubleshoot.async_record(hass, zigbee.id, "zha_reconfigure", "ok")
+    assert kept["step"] == "zha_reconfigure"
 
     # One device in its entry: the reload is offered; shared with two more: it is not, and the count says why
     _, alone, _ = _device(hass, "esphome", "sensor-1")
@@ -154,3 +168,79 @@ async def test_websocket_commands(hass: HomeAssistant, hass_ws_client):
     assert (await client.receive_json())["error"]["code"] == "not_offered"
     await client.send_json({"id": 4, "type": "system_hub/troubleshoot", "device_id": "nope"})
     assert (await client.receive_json())["error"]["code"] == "not_found"
+
+
+async def test_reach_opens_a_connection_to_the_device(hass: HomeAssistant):
+    entry = MockConfigEntry(domain="shelly", data={"host": "192.168.1.40", "port": 80})
+    _, shelly, _ = _device(hass, "shelly", "plug", entry=entry)
+    steps, _ = troubleshoot.async_steps(hass, shelly.id)
+    assert _ids(steps) == ["reach", "refresh", "reload"]
+    assert steps[0]["address"] == "192.168.1.40:80"
+
+    with patch.object(troubleshoot, "_reach", return_value=(True, 12)) as reach:
+        kept = await troubleshoot.async_run(hass, shelly.id, "reach")
+    reach.assert_called_once_with("192.168.1.40", 80)
+    assert (kept["result"], kept["address"], kept["ms"]) == ("ok", "192.168.1.40:80", 12)
+    with patch.object(troubleshoot, "_reach", return_value=(False, None)):
+        kept = await troubleshoot.async_run(hass, shelly.id, "reach")
+    assert kept["result"] == "no_answer" and "ms" not in kept
+
+
+async def test_reach_only_for_the_device_own_local_address(hass: HomeAssistant):
+    # A cloud host says nothing about the device
+    _, cloud, _ = _device(
+        hass, "netatmo", "station", entry=MockConfigEntry(domain="netatmo", data={"host": "api.netatmo.com"})
+    )
+    assert "reach" not in _ids(troubleshoot.async_steps(hass, cloud.id)[0])
+    # A hub's host, with several devices on its entry, is not the device's
+    hub = MockConfigEntry(domain="hue", data={"host": "192.168.1.2"})
+    _, bulb, _ = _device(hass, "hue", "bulb", entry=hub)
+    _device(hass, "hue", "other", entry=hub)
+    assert "reach" not in _ids(troubleshoot.async_steps(hass, bulb.id)[0])
+    # Its configuration URL on the local network
+    registry = dr.async_get(hass)
+    registry.async_update_device(bulb.id, configuration_url="https://camera.local:8443/setup")
+    steps, _ = troubleshoot.async_steps(hass, bulb.id)
+    assert steps[0] == {"id": "reach", "kind": "check", "address": "camera.local:8443"}
+    registry.async_update_device(bulb.id, configuration_url="homeassistant://config/devices")
+    assert "reach" not in _ids(troubleshoot.async_steps(hass, bulb.id)[0])
+
+
+@pytest.mark.parametrize(
+    ("host", "local"),
+    [
+        ("192.168.1.4", True),
+        ("10.0.0.2", True),
+        ("fe80::1", True),
+        ("printer", True),
+        ("nas.lan", True),
+        ("8.8.8.8", False),
+        ("127.0.0.1", False),
+        ("example.com", False),
+        ("http://192.168.1.4", False),
+        ("homeassistant:8123", False),
+    ],
+)
+def test_local_addresses(host, local):
+    assert troubleshoot._local(host) is local
+
+
+async def test_reach_answers_even_when_the_port_is_closed():
+    writer = MagicMock(wait_closed=AsyncMock())
+    with patch("asyncio.open_connection", AsyncMock(return_value=(None, writer))):
+        assert (await troubleshoot._reach("192.168.1.4", 80))[0] is True
+    writer.close.assert_called_once()
+    # Refused: the device answered, its port is closed
+    with patch("asyncio.open_connection", AsyncMock(side_effect=ConnectionRefusedError)):
+        assert (await troubleshoot._reach("192.168.1.4", 80))[0] is True
+    with patch("asyncio.open_connection", AsyncMock(side_effect=OSError("no route"))):
+        assert await troubleshoot._reach("192.168.1.4", 80) == (False, None)
+    with patch("asyncio.open_connection", AsyncMock(side_effect=TimeoutError)):
+        assert await troubleshoot._reach("192.168.1.4", 80) == (False, None)
+
+
+async def test_reach_after_an_ipv6_host_in_brackets(hass: HomeAssistant):
+    entry = MockConfigEntry(domain="shelly", data={"host": "[fe80::12]", "port": 80})
+    _, shelly, _ = _device(hass, "shelly", "plug6", entry=entry)
+    steps, _ = troubleshoot.async_steps(hass, shelly.id)
+    assert steps[0]["address"] == "fe80::12:80"

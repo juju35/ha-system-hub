@@ -33,6 +33,7 @@ from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 
 from . import dependencies
+from . import health_events as health_events_module
 from . import maintenance as maintenance_module
 from . import report as report_module
 from .admin import admin_only
@@ -460,7 +461,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async def maintenance_start(call: ServiceCall) -> None:
         maintenance = await maintenance_module.async_setup(hass)
-        await maintenance.async_start(call.data.get(ATTR_DURATION), call.data.get(ATTR_REASON, ""))
+        target = {
+            "labels": cv.ensure_list(call.data.get("label_id")),
+            "areas": cv.ensure_list(call.data.get("area_id")),
+            "entity_ids": cv.ensure_list(call.data.get(ATTR_ENTITY_ID)),
+        }
+        await maintenance.async_start(call.data.get(ATTR_DURATION), call.data.get(ATTR_REASON, ""), target)
 
     async def maintenance_stop(_call: ServiceCall) -> None:
         await (await maintenance_module.async_setup(hass)).async_stop()
@@ -476,6 +482,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                     vol.Coerce(int), vol.Range(min=1, max=maintenance_module.MAX_MINUTES)
                 ),
                 vol.Optional(ATTR_REASON, default=""): vol.All(cv.string, vol.Length(max=100)),
+                # The automations to pause for its duration
+                vol.Optional("label_id"): vol.All(cv.ensure_list, [cv.string]),
+                vol.Optional("area_id"): vol.All(cv.ensure_list, [cv.string]),
+                vol.Optional(ATTR_ENTITY_ID): cv.entity_ids,
             }
         ),
     )
@@ -621,6 +631,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SystemHubConfigEntry) ->
     modules = enabled_modules(entry)
     data = SystemHubData()
     await maintenance_module.async_setup(hass)
+    health_events_module.async_setup(hass)
     await async_setup_house_docs(hass)
     if MODULE_CONTAINERS in modules:
         data.containers = await async_setup_containers(hass, entry, module_options(entry, MODULE_CONTAINERS))
@@ -805,6 +816,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: SystemHubConfigEntry) -
     await async_remove_forecast(hass)
     await async_remove_unavailable(hass)
     await maintenance_module.async_remove(hass)
+    health_events_module.async_remove(hass)
     await async_remove_git_sync(hass, [item[CONF_REPO_ID] for item in further_repositories(entry.options)])
 
 
