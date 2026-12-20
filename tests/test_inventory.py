@@ -38,10 +38,12 @@ def _house(hass):
     thermo = devices.async_get_or_create(config_entry_id=entry.entry_id, identifiers={("demo", "t")}, name="Thermo")
     devices.async_update_device(thermo.id, area_id=lounge.id)
     entities = er.async_get(hass)
+    ids = {}
     for uid, device_class in (("temp", "temperature"), ("hum", "humidity"), ("pir", "motion")):
         domain = "binary_sensor" if uid == "pir" else "sensor"
         e = entities.async_get_or_create(domain, "demo", uid, device_id=thermo.id, original_device_class=device_class)
         hass.states.async_set(e.entity_id, "1", {"device_class": device_class})
+        ids[uid] = e.entity_id
     # A name of its own (not its device's): required for an area of its own since 2026.10
     light = entities.async_get_or_create("light", "demo", "lamp", device_id=lamp.id, original_name="Spot")
     entities.async_update_entity(light.entity_id, area_id=store.id)
@@ -53,6 +55,8 @@ def _house(hass):
         "store": store,
         "test": test,
         "kept": kept,
+        # Its entity id follows the device's name since 2026.10, so it is read, not assumed
+        "temp": ids["temp"],
     }
 
 
@@ -74,7 +78,7 @@ async def test_items_and_their_evidence(hass: HomeAssistant):
     house = _house(hass)
     yaml = {"automations.yaml": f"- action: light.turn_on\n  target:\n    label_id: {house['kept'].label_id}\n"}
     dashboards = {"lovelace": f'{{"cards": [{{"area": "{house["cellar"].id}"}}]}}'}
-    result = await _run(hass, yaml, dashboards, customized=["sensor.old_temp", "sensor.demo_temp"])
+    result = await _run(hass, yaml, dashboards, customized=["sensor.old_temp", house["temp"]])
     by = _by(result)
     assert by[("floor", "Attic")]["verdict"] == "unused"
     assert ("floor", "Ground") not in by
@@ -87,7 +91,7 @@ async def test_items_and_their_evidence(hass: HomeAssistant):
     assert by[("label", "Kept")]["refs"] == ["automations.yaml"]
     assert ("label", "Winter") not in by
     assert by[("customize", "sensor.old_temp")]["verdict"] == "obsolete"
-    assert ("customize", "sensor.demo_temp") not in by
+    assert ("customize", house["temp"]) not in by
     assert by[("integration", "Music")]["verdict"] == "review"
     assert ("integration", "Demo") not in by
     # The office has a device but no sensor; the lounge senses everything
