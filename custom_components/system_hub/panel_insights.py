@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant, callback
 
 from . import alerts as alerts_module
 from . import dependencies, house, outages, troubleshoot
+from . import health_events as health_events_module
 from . import maintenance as maintenance_module
 from . import report as report_module
 from .automations import insights as automation_insights
@@ -866,6 +867,14 @@ async def ws_maintenance(hass: HomeAssistant, connection: websocket_api.ActiveCo
     connection.send_result(msg["id"], maintenance.state())
 
 
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/health_events"})
+@callback
+def ws_health_events(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The health events: each kind with its limits, sent and held over 24 h."""
+    connection.send_result(msg["id"], health_events_module.async_setup(hass).catalogue())
+
+
 # The report's settings as the Settings tab sends them, checked again by report.settings()
 REPORT_SETTINGS = vol.Schema(
     {
@@ -1042,6 +1051,7 @@ async def ws_startup_ack(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 
 COMMANDS = (
+    ws_health_events,
     ws_dashboards_review,
     ws_dashboards_resource_remove,
     ws_helpers_review,

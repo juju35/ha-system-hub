@@ -1008,7 +1008,7 @@ export class SystemHubPanel extends HTMLElement {
           localStorage.setItem('system_hub.house.window', String(this._hsSeconds()));
         } catch { /* Keep the selection for this view. */ }
       }
-      if (ev.target.dataset?.draft?.startsWith('eq_') || ev.target.dataset?.draft?.startsWith('dbg_') || ev.target.dataset?.draft === 'ah_sentence' || ev.target.dataset?.draft === 'hr_new') this._render();
+      if (ev.target.dataset?.draft?.startsWith('eq_') || ev.target.dataset?.draft?.startsWith('dbg_') || ev.target.dataset?.draft === 'ah_sentence' || ev.target.dataset?.draft === 'hr_new' || ev.target.dataset?.draft === 'he_domains') this._render();
       if (ev.target.dataset?.draft === 'hs_dep_source') delete this._draft.hs_dep_avoid;
       if (['hs_q', 'hs_inv_cat', 'hs_dep_q', 'hs_dep_kind', 'hs_dep_source', 'hs_dep_avoid'].includes(ev.target.dataset?.draft) || ev.target.dataset?.draft?.startsWith('hs_net_')) this._render();
       if (ev.target.dataset?.draft === 'hs_area') this._hsArea(ev.target);
@@ -3928,6 +3928,8 @@ export class SystemHubPanel extends HTMLElement {
           ? this._pwSettings()
           : view === 'report'
           ? this._rpSettings()
+          : view === 'events'
+          ? this._heSettings()
           : view === 'display'
             ? `<ha-card class="block cfg"><div class="cfggrid">${this._settingsDisplay()}</div></ha-card>`
             : this._settingsModules(modules);
@@ -4029,6 +4031,7 @@ export class SystemHubPanel extends HTMLElement {
     if (action.startsWith('hr_') && this._hrvClick(button, action) !== false) return;
     if (action.startsWith('dr_') && this._dbrClick(button, action) !== false) return;
     if (action.startsWith('bu_') && this._buClick(button, action) !== false) return;
+    if (action.startsWith('he_')) return this._heClick(button, action);
     if (/^(mt|rf|ai|fw|rp|su|os|hh|ch|au)_/.test(action) && this._inClick(button, action) !== false) return;
     if (action.startsWith('hs_') && this._hsClick(button, action) !== false) return;
     if ((action.startsWith('cfg_') || action.startsWith('open_settings') || action === 'set_view') && this._cfgClick(button)) return;

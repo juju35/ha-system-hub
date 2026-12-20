@@ -439,12 +439,12 @@ test('settings: the weekly report section, edited then saved, and its preview', 
   assert.deepEqual(plain(calls.filter((c) => c.toast).map((c) => c.toast)), ['Report sent', 'Saved']);
 });
 
-test('settings: five sub-tabs, as the mockups; Notifications lists where each module sends its notifications', async () => {
+test('settings: six sub-tabs, as the mockups; Notifications lists where each module sends its notifications', async () => {
   const calls = [];
   const p = panel({ modules: ['security', 'batteries'], tabs: [] }, 'settings', calls);
   p._render = () => {};
   const tabs = p._subtabs();
-  assert.deepEqual([...tabs.matchAll(/data-view="(\w+)"/g)].map((m) => m[1]), ['modules', 'notifications', 'plugs', 'report', 'display']);
+  assert.deepEqual([...tabs.matchAll(/data-view="(\w+)"/g)].map((m) => m[1]), ['modules', 'notifications', 'plugs', 'report', 'events', 'display']);
   assert.match(tabs, /data-view="modules" aria-selected="true"/);
   // Modules first, without Display (its own sub-tab now)
   assert.match(p._settings(), /Modules and tabs/);
@@ -1363,4 +1363,33 @@ test('maintenance: automations paused by label or area, counted before, listed i
   const until = new Date(Date.now() + 1800000).toISOString();
   const p = panel({ maintenance: { active: true, until, reason: '', paused: ['automation.a', 'automation.b'] }, modules: ['watchdog'] }, 'watchdog');
   assert.match(p._content(), /ends in 30 minutes[\s\S]*?2 automations paused/);
+});
+
+test('settings: the health events, sent and held per kind, and an automation made from one', async () => {
+  const calls = [];
+  const p = panel({}, 'settings', calls);
+  p._render = () => {};
+  p._messages = {};
+  p._busy = {};
+  p._setView = 'events';
+  p._hass.services = { notify: { mobile_app_phone: {}, notify: {} } };
+  p._in = { he: { at: Date.now(), data: { event: 'system_hub_health', held: 7, kinds: [
+    { kind: 'stale', delay: 15, per_hour: 10, sent: 3, held: 7, last: null },
+    { kind: 'recovered', delay: null, per_hour: null, sent: 5, held: 0, last: null },
+  ] } } };
+  let html = p._content();
+  assert.match(html, /<code>stale<\/code>[\s\S]*?3 sent · 7 held[\s\S]*?15 min · 10\/h/);
+  assert.match(html, /<code>recovered<\/code>[\s\S]*?always sent/);
+  assert.match(html, /7 events held back/);
+  p._draft.he_domains = 'Freebox, netatmo, bad-name';
+  await p._heClick({ dataset: { notify: 'notify.mobile_app_phone' } }, 'he_notify');
+  html = p._content().replace(/&#34;/g, '"').replace(/&#39;/g, "'");
+  assert.match(html, /event_type: "system_hub_health"[\s\S]*?kind: "integration_failed"[\s\S]*?trigger\.event\.data\.domain in \['freebox','netatmo'\][\s\S]*?action: "notify\.mobile_app_phone"/);
+  p._hass.callApi = async (method, path, body) => calls.push({ method, path, body: plain(body) });
+  await p._heClick({ dataset: {} }, 'he_create');
+  const sent = calls.at(-1);
+  assert.equal(sent.method, 'POST');
+  assert.match(sent.path, /^config\/automation\/config\/system_hub_integration_failed_\d+$/);
+  assert.deepEqual(sent.body.triggers, [{ trigger: 'event', event_type: 'system_hub_health', event_data: { kind: 'integration_failed' } }]);
+  assert.match(p._messages.he.text, /created/);
 });

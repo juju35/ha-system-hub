@@ -33,6 +33,7 @@ from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 
 from . import dependencies
+from . import health_events as health_events_module
 from . import maintenance as maintenance_module
 from . import report as report_module
 from .admin import admin_only
@@ -630,6 +631,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SystemHubConfigEntry) ->
     modules = enabled_modules(entry)
     data = SystemHubData()
     await maintenance_module.async_setup(hass)
+    health_events_module.async_setup(hass)
     await async_setup_house_docs(hass)
     if MODULE_CONTAINERS in modules:
         data.containers = await async_setup_containers(hass, entry, module_options(entry, MODULE_CONTAINERS))
@@ -814,6 +816,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: SystemHubConfigEntry) -
     await async_remove_forecast(hass)
     await async_remove_unavailable(hass)
     await maintenance_module.async_remove(hass)
+    health_events_module.async_remove(hass)
     await async_remove_git_sync(hass, [item[CONF_REPO_ID] for item in further_repositories(entry.options)])
 
 

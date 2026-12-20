@@ -30,6 +30,7 @@ export var SH_SETTINGS_VIEWS = {
   notifications: 'mdi:bell-outline',
   plugs: 'mdi:power-socket-eu',
   report: 'mdi:email-fast-outline',
+  events: 'mdi:lightning-bolt-outline',
   display: 'mdi:monitor-dashboard',
 };
 
@@ -230,6 +231,7 @@ export var SH_SETTINGS_METHODS = {
     if (key === 'notifications') return this._t('set_notifications');
     if (key === 'display') return this._t('settings_display');
     if (key === 'plugs') return this._t('pw_title');
+    if (key === 'events') return this._t('he_title');
     return this._l(`component.${SH_DOMAIN}.options.step.report.title`) || key;
   },
 
