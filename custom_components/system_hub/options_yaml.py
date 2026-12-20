@@ -36,7 +36,10 @@ SECRET_KEYS: Final = frozenset(
     {"password", "token", "access_token", "refresh_token", "github_token", "api_key", "secret", "private_key"}
 )
 # The keys of the top level, besides the modules' own settings
-TOP_KEYS: Final = frozenset({CONF_MODULES, CONF_TABS, CONF_HIDE_HEADER, CONF_SHORTCUTS, CONF_BUTTONS})
+# The alert channels and the quiet hours (5.1.0) are top-level keys too, even before anything is saved there
+TOP_KEYS: Final = frozenset(
+    {CONF_MODULES, CONF_TABS, CONF_HIDE_HEADER, CONF_SHORTCUTS, CONF_BUTTONS, "notifications", "quiet_hours"}
+)
 MAX_SIZE: Final = 200_000
 
 

@@ -993,6 +993,11 @@ export class SystemHubPanel extends HTMLElement {
     root.querySelector('main').addEventListener('pointerleave', () => this._slPanEnd());
     root.querySelector('main').addEventListener('pointerover', (ev) => this._slHoverAt(ev));
     root.querySelector('main').addEventListener('pointerout', (ev) => !ev.relatedTarget?.closest?.('svg.nsvg') && this._slHoverEnd(ev.target.closest?.('.nmap')));
+    // Quiet hours: a time saved once it is set, not at each keystroke
+    root.querySelector('main').addEventListener('change', (ev) => {
+      var key = ev.target.dataset?.qh;
+      if (key && ev.target.value) this._qhSave({ [key]: ev.target.value });
+    });
     root.querySelector('main').addEventListener('input', (ev) => {
       if (ev.target.dataset?.draft) this._draft[ev.target.dataset.draft] = ev.target.value;
       // The Orphans search and filters narrow the list as they change
@@ -4022,6 +4027,7 @@ export class SystemHubPanel extends HTMLElement {
     var button = ev.target.closest?.('[data-action]');
     if (!button || button.disabled) return;
     var action = button.dataset.action;
+    if (action.startsWith('qh_') && this._qhClick(button, action) !== false) return;
     if (action.startsWith('eq_') && this._eqClick(button, action) !== false) return;
     if (action.startsWith('ac_') && this._acClick(button, action) !== false) return;
     if (action.startsWith('ah_') && this._ahClick(button, action) !== false) return;

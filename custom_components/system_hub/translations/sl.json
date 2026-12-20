@@ -145,13 +145,15 @@
           "scan_interval": "Interval osveževanja",
           "notify": "Obveščaj",
           "notify_services": "Dejanja obvestil",
-          "stoppable_processes": "Procesi, ki so lahko ustavljeni"
+          "stoppable_processes": "Procesi, ki so lahko ustavljeni",
+          "down_delay": "Zamik pred obvestilom"
         },
         "data_description": {
           "scan_interval": "Sekunde med dvema branjema iz Supervisorja.",
           "notify": "Obvesti, ko se vsebnik, ki bi moral delovati (dodatek, ki se zažene ob zagonu), ustavi, in ko se vrne.",
           "notify_services": "Vsako obvestilo pošlji tudi s temi dejanji (notify.mobile_app_…). Trajno obvestilo se ustvari vedno.",
-          "stoppable_processes": "Procesi System Monitor, ki so lahko ustavljeni: na zavihku Stanje ne štejejo kot težava, prikazani so sivo."
+          "stoppable_processes": "Procesi System Monitor, ki so lahko ustavljeni: na zavihku Stanje ne štejejo kot težava, prikazani so sivo.",
+          "down_delay": "Minute, ko mora vsebnik ostati ustavljen, preden je sporočeno: dodatek, ki se takoj znova zažene, ne sporoči ničesar, ne ustavitve ne vrnitve. Preverjeno ob vsakem branju. 0 = takoj."
         }
       },
       "database": {
@@ -2411,7 +2413,8 @@
     "report_trend": "Od prejšnjega tedna: {parts}",
     "report_trend_faults": "okvare {was} → {now}",
     "report_trend_recovery": "obnova {was} → {now} %",
-    "report_trend_repairs": "odprta popravila {was} → {now}"
+    "report_trend_repairs": "odprta popravila {was} → {now}",
+    "quiet_digest_title": "System Hub: ponoči zadržana opozorila ({count})"
   },
   "exceptions": {
     "not_loaded": {
@@ -4831,7 +4834,18 @@
         "ym_whole_storage": "Vse možnosti System Hub kot en dokument YAML. Uporabi ga najprej preveri in znova naloži System Hub.",
         "ym_copy": "Kopiraj",
         "ym_copied": "YAML kopiran.",
-        "ym_plan": "Načrt"
+        "ym_plan": "Načrt",
+        "qh_title": "Tihe ure",
+        "qh_hint": "V tem obdobju opozorila za telefon počakajo in prispejo na koncu kot eno sporočilo. Trajna obvestila in dogodek system_hub_alert se ne zadržujejo.",
+        "qh_window": "Obdobje",
+        "qh_window_hint": "Čas Home Assistanta, lahko prečka polnoč",
+        "qh_start": "Začetek",
+        "qh_end": "Konec",
+        "qh_errors": "Prepusti napake",
+        "qh_errors_hint": "Ustavljen vsebnik, Stražar, ki obupa, zavrnjena prijava: poslano takoj",
+        "qh_off": "Izklopljeno: opozorila se pošiljajo sproti",
+        "qh_now": "Vklopljeno zdaj: {n} čaka, pošiljanje ob {end}",
+        "qh_later": "Začne se ob {start} · {n} čaka"
       }
     },
     "battery_type": {

@@ -145,13 +145,15 @@
           "scan_interval": "Frissítési időköz",
           "notify": "Értesítés",
           "notify_services": "Értesítési műveletek",
-          "stoppable_processes": "Leállítható folyamatok"
+          "stoppable_processes": "Leállítható folyamatok",
+          "down_delay": "Késleltetés értesítés előtt"
         },
         "data_description": {
           "scan_interval": "Másodpercek a Supervisor két lekérdezése között.",
           "notify": "Értesítés, ha egy konténer, amelynek futnia kellene (rendszerinduláskor induló kiegészítő), leáll, és amikor újra fut.",
           "notify_services": "Minden értesítés elküldése ezekkel a műveletekkel is (notify.mobile_app_…). Állandó értesítés mindig létrejön.",
-          "stoppable_processes": "System Monitor folyamatok, amelyek leállhatnak: az Állapot lapon nem számítanak hibának, szürkén jelennek meg."
+          "stoppable_processes": "System Monitor folyamatok, amelyek leállhatnak: az Állapot lapon nem számítanak hibának, szürkén jelennek meg.",
+          "down_delay": "Ennyi percig kell egy konténernek leállva maradnia, mielőtt értesítés megy: az azonnal újrainduló kiegészítő semmit sem jelez, sem leállást, sem visszatérést. Minden lekérdezéskor ellenőrizve. 0 = azonnal."
         }
       },
       "database": {
@@ -2411,7 +2413,8 @@
     "report_trend": "A múlt hét óta: {parts}",
     "report_trend_faults": "hibák {was} → {now}",
     "report_trend_recovery": "helyreállítás {was} → {now} %",
-    "report_trend_repairs": "nyitott javítások {was} → {now}"
+    "report_trend_repairs": "nyitott javítások {was} → {now}",
+    "quiet_digest_title": "System Hub: éjszaka visszatartott riasztások ({count})"
   },
   "exceptions": {
     "not_loaded": {
@@ -4831,7 +4834,18 @@
         "ym_whole_storage": "A System Hub összes beállítása egyetlen YAML-dokumentumként. Az Alkalmaz előbb ellenőrzi, és újratölti a System Hubot.",
         "ym_copy": "Másolás",
         "ym_copied": "YAML másolva.",
-        "ym_plan": "Vázlat"
+        "ym_plan": "Vázlat",
+        "qh_title": "Csendes órák",
+        "qh_hint": "Ebben az idősávban a telefonra szánt riasztások várnak, és a végén egy üzenetben érkeznek. A tartós értesítések és a system_hub_alert esemény nincsenek visszatartva.",
+        "qh_window": "Idősáv",
+        "qh_window_hint": "Home Assistant ideje, átnyúlhat éjfélen",
+        "qh_start": "Kezdete",
+        "qh_end": "Vége",
+        "qh_errors": "Hibák átengedése",
+        "qh_errors_hint": "Leállt konténer, feladó Őrszem, elutasított bejelentkezés: azonnal elküldve",
+        "qh_off": "Ki: a riasztások azonnal mennek",
+        "qh_now": "Most aktív: {n} várakozik, küldés {end}-kor",
+        "qh_later": "Kezdés {start}-kor · {n} várakozik"
       }
     },
     "battery_type": {

@@ -269,7 +269,7 @@ export var SH_SETTINGS_METHODS = {
     return `<ha-card class="block cfg">${head}
       <div class="cfggrid"><section class="cfgcard ntcard"><div class="cfgsec cfggroup"><ha-icon icon="${SH_SETTINGS_VIEWS.notifications}"></ha-icon><span class="grow">${shEsc(this._t('set_notifications'))}</span></div><div class="cfgsub">${shEsc(this._t('nt_hint'))}</div>
         <div class="ntnote${d.maintenance ? ' warn' : ''}"><ha-icon icon="mdi:account-wrench-outline"></ha-icon><span>${shEsc(this._t(paused))}</span></div>
-        <div class="cfglist">${rows}</div></section>${this._ntAlerts(d)}</div></ha-card>`;
+        <div class="cfglist">${rows}</div></section>${this._qhCard(d)}${this._ntAlerts(d)}</div></ha-card>`;
   },
 
   // Settings → Notifications → Alert channels: each kind of alert of the modules turned on, sent as a persistent
@@ -554,6 +554,10 @@ SystemHubPanel.STYLE += `
     .ntnote { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:12px; margin:0 0 10px; font-size:14px; background:var(--secondary-background-color); color:var(--secondary-text-color); }
     .ntnote ha-icon { --mdc-icon-size:20px; flex:none; }
     .ntnote.warn { color:var(--warning-color, #ffa600); }
+    .cfglist.dim { opacity:.55; }
+    .qhtimes { display:flex; align-items:center; gap:6px; flex:none; color:var(--secondary-text-color); }
+    .qhtime { width:112px; }
+    .qhtime input { font:inherit; width:100%; }
     .ntrow.off .n { color:var(--secondary-text-color); }
     .narow .s { display:flex; align-items:center; gap:6px; }
     .nadot { width:8px; height:8px; border-radius:50%; flex:none; background:var(--info-color, #039be5); }

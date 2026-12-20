@@ -145,13 +145,15 @@
           "scan_interval": "Atjaunināšanas intervāls",
           "notify": "Paziņot",
           "notify_services": "Paziņojumu darbības",
-          "stoppable_processes": "Procesi, kas drīkst būt apturēti"
+          "stoppable_processes": "Procesi, kas drīkst būt apturēti",
+          "down_delay": "Aizture pirms paziņošanas"
         },
         "data_description": {
           "scan_interval": "Sekundes starp diviem Supervisor nolasījumiem.",
           "notify": "Paziņot, kad konteiners, kam vajadzētu darboties (papildinājums, kas palaists ielādējot), apstājas, un kad tas atgriežas.",
           "notify_services": "Sūtīt katru paziņojumu arī ar šīm darbībām (notify.mobile_app_…). Pastāvīgs paziņojums tiek izveidots vienmēr.",
-          "stoppable_processes": "System Monitor procesi, kas drīkst būt apturēti: cilnē Statuss netiek uzskatīti par problēmu, tiek rādīti pelēkā krāsā."
+          "stoppable_processes": "System Monitor procesi, kas drīkst būt apturēti: cilnē Statuss netiek uzskatīti par problēmu, tiek rādīti pelēkā krāsā.",
+          "down_delay": "Minūtes, cik ilgi konteineram jāpaliek apturētam, pirms par to paziņo: papildinājums, kas uzreiz restartējas, neko nepaziņo, ne apturēšanu, ne atgriešanos. Pārbauda katrā nolasījumā. 0 = uzreiz."
         }
       },
       "database": {
@@ -2411,7 +2413,8 @@
     "report_trend": "Kopš pagājušās nedēļas: {parts}",
     "report_trend_faults": "kļūmes {was} → {now}",
     "report_trend_recovery": "atjaunošana {was} → {now} %",
-    "report_trend_repairs": "atvērtie labojumi {was} → {now}"
+    "report_trend_repairs": "atvērtie labojumi {was} → {now}",
+    "quiet_digest_title": "System Hub: naktī aizturētie brīdinājumi ({count})"
   },
   "exceptions": {
     "not_loaded": {
@@ -4831,7 +4834,18 @@
         "ym_whole_storage": "Visas System Hub opcijas vienā YAML dokumentā. Lietot to vispirms pārbauda un pārlādē System Hub.",
         "ym_copy": "Kopēt",
         "ym_copied": "YAML nokopēts.",
-        "ym_plan": "Plāns"
+        "ym_plan": "Plāns",
+        "qh_title": "Klusās stundas",
+        "qh_hint": "Šajā laika posmā brīdinājumi tālrunim gaida un beigās pienāk kā viena ziņa. Pastāvīgie paziņojumi un notikums system_hub_alert netiek aizturēti.",
+        "qh_window": "Laika posms",
+        "qh_window_hint": "Home Assistant laiks, var pāriet pāri pusnaktij",
+        "qh_start": "Sākums",
+        "qh_end": "Beigas",
+        "qh_errors": "Laist cauri kļūdas",
+        "qh_errors_hint": "Apturēts konteiners, Sargs, kas padodas, noraidīta pieteikšanās: nosūtīti uzreiz",
+        "qh_off": "Izslēgts: brīdinājumi tiek sūtīti uzreiz",
+        "qh_now": "Ieslēgts tagad: {n} gaida, nosūtīšana {end}",
+        "qh_later": "Sākas {start} · {n} gaida"
       }
     },
     "battery_type": {

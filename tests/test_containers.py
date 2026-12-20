@@ -146,7 +146,7 @@ async def test_down_and_back_are_notified(
     hass: HomeAssistant, supervisor: FakeSupervisor, freezer: FrozenDateTimeFactory
 ) -> None:
     notify = async_mock_service(hass, "notify", "mobile_app_phone")
-    await _setup(hass, notify_services=["notify.mobile_app_phone"])
+    await _setup(hass, notify_services=["notify.mobile_app_phone"], down_delay=0)
     notifications = persistent_notification._async_get_or_create_notifications(hass)
     assert not notifications
 
@@ -172,7 +172,7 @@ async def test_down_during_a_maintenance_told_at_its_end(
 ) -> None:
     from custom_components.system_hub import maintenance  # noqa: PLC0415
 
-    await _setup(hass)
+    await _setup(hass, down_delay=0)
     notifications = persistent_notification._async_get_or_create_notifications(hass)
     await maintenance.get(hass).async_start(30)
     supervisor.addons[0]["state"] = "stopped"
@@ -182,6 +182,35 @@ async def test_down_during_a_maintenance_told_at_its_end(
     await maintenance.get(hass).async_stop()
     await hass.async_block_till_done(wait_background_tasks=True)
     assert notifications[f"{DOMAIN}_containers_core_mosquitto"]["title"] == "Container stopped"
+
+
+async def test_down_told_after_the_delay_and_a_quick_restart_not_at_all(
+    hass: HomeAssistant, supervisor: FakeSupervisor, freezer: FrozenDateTimeFactory
+) -> None:
+    notify = async_mock_service(hass, "notify", "mobile_app_phone")
+    await _setup(hass, notify_services=["notify.mobile_app_phone"], down_delay=2)
+    notifications = persistent_notification._async_get_or_create_notifications(hass)
+    # Down for a minute, back: told neither way
+    supervisor.addons[0]["state"] = "stopped"
+    await _tick(hass, freezer, timedelta(seconds=61))
+    assert hass.states.get(DOWN).state == "1"
+    supervisor.addons[0]["state"] = "started"
+    await _tick(hass, freezer, timedelta(seconds=61))
+    await _tick(hass, freezer, timedelta(seconds=61))
+    assert not notifications
+    assert not notify
+    # Down for longer than the delay: told once, then its coming back
+    supervisor.addons[0]["state"] = "stopped"
+    await _tick(hass, freezer, timedelta(seconds=61))
+    await _tick(hass, freezer, timedelta(seconds=61))
+    assert not notifications
+    await _tick(hass, freezer, timedelta(seconds=61))
+    assert notifications[f"{DOMAIN}_containers_core_mosquitto"]["title"] == "Container stopped"
+    await _tick(hass, freezer, timedelta(seconds=61))
+    assert len(notify) == 1
+    supervisor.addons[0]["state"] = "started"
+    await _tick(hass, freezer, timedelta(seconds=61))
+    assert notify[-1].data["title"] == "Container back"
 
 
 async def test_no_notification_when_turned_off(
@@ -258,6 +287,7 @@ async def test_options(hass: HomeAssistant, supervisor: FakeSupervisor) -> None:
     assert entry.options["containers"] == {
         "scan_interval": 30,
         "notify": False,
+        "down_delay": 2,
         "notify_services": ["notify.mobile_app_phone"],
         "stoppable_processes": [],
     }

@@ -29,6 +29,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from custom_components.system_hub.const import DOMAIN
+from custom_components.system_hub.notify import NOTIFY_TIMEOUT
 from custom_components.system_hub.watchdog import core as watchdog_module
 from custom_components.system_hub.watchdog.const import (
     CONF_GRACE_PERIOD,
@@ -519,7 +520,7 @@ async def test_hung_notifier_times_out(hass: HomeAssistant, freezer: FrozenDateT
     await _setup(hass, **{CONF_NOTIFY: ["notify.stuck"]})
     freezer.tick(timedelta(minutes=15))
     with patch.object(hass.config_entries, "async_reload", AsyncMock(return_value=True)) as reload:
-        await _check_past_timeout(hass, freezer, watchdog_module.NOTIFY_TIMEOUT)
+        await _check_past_timeout(hass, freezer, NOTIFY_TIMEOUT)
     reload.assert_awaited_once()
     assert not hass.config_entries.async_entries(DOMAIN)[0].runtime_data.watchdog.running
     release.set()

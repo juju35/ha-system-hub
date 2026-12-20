@@ -52,7 +52,7 @@ from homeassistant.helpers.translation import async_get_translations
 from homeassistant.loader import async_get_integrations
 from homeassistant.util import dt as dt_util
 
-from .. import alerts, maintenance
+from .. import alerts, maintenance, quiet_hours
 from ..const import DOMAIN
 from .const import (
     EVENT_OUTAGE,
@@ -83,7 +83,6 @@ HISTORY_KINDS = ("reloaded", "reload_failed", "gave_up", "power_cycled", "power_
 # A reload or a notify action that doesn't return within this time counts as failed, so that
 # a hung integration can't keep the check (and its lock) busy forever.
 RELOAD_TIMEOUT = timedelta(minutes=5)
-NOTIFY_TIMEOUT = timedelta(seconds=30)
 # Same for switching a plug off or on.
 SWITCH_TIMEOUT = timedelta(seconds=30)
 # How a power cycle waits with the plug off (replaced in the tests).
@@ -1188,22 +1187,7 @@ class IntegrationWatchdog:
             persistent_notification.async_create(
                 self.hass, message, title=title, notification_id=notification or notification_id(item.entry_id)
             )
-        if not alerts.wants(self.hass, kind, alerts.MOBILE):
-            return
-        for service in self.notify_services:
-            name = service.removeprefix("notify.")
-            if not self.hass.services.has_service("notify", name):
-                _LOGGER.warning("Notify action notify.%s not found", name)
-                continue
-            try:
-                async with asyncio.timeout(NOTIFY_TIMEOUT.total_seconds()):
-                    await self.hass.services.async_call(
-                        "notify", name, {"title": title, "message": message}, blocking=True
-                    )
-            except TimeoutError:
-                _LOGGER.warning("Sending the notification with notify.%s didn't finish within %s", name, NOTIFY_TIMEOUT)
-            except Exception:  # noqa: BLE001 - a broken notifier must not stop the watchdog
-                _LOGGER.exception("Sending the notification with notify.%s failed", name)
+        await quiet_hours.async_mobile(self.hass, kind, self.notify_services, title, message, subject=item.title)
 
 
 def issue_id(entry_id: str) -> str:

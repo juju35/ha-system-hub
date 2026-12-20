@@ -12,13 +12,25 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.start import async_at_started
 
 from .. import maintenance
-from .const import CONF_NOTIFY, CONF_NOTIFY_SERVICES, CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
+from .const import (
+    CONF_DOWN_DELAY,
+    CONF_NOTIFY,
+    CONF_NOTIFY_SERVICES,
+    CONF_SCAN_INTERVAL,
+    DEFAULT_DOWN_DELAY,
+    DEFAULT_SCAN_INTERVAL,
+)
 from .monitor import ContainerMonitor
 
 
 async def async_setup_containers(hass: HomeAssistant, entry: ConfigEntry, options: dict[str, Any]) -> ContainerMonitor:
     """Read the containers once Home Assistant has started, then at the interval chosen."""
-    monitor = ContainerMonitor(hass, bool(options.get(CONF_NOTIFY, True)), list(options.get(CONF_NOTIFY_SERVICES, [])))
+    monitor = ContainerMonitor(
+        hass,
+        bool(options.get(CONF_NOTIFY, True)),
+        list(options.get(CONF_NOTIFY_SERVICES, [])),
+        down_delay=timedelta(minutes=int(options.get(CONF_DOWN_DELAY, DEFAULT_DOWN_DELAY))),
+    )
 
     async def scheduled(_now: datetime) -> None:
         await monitor.async_refresh()

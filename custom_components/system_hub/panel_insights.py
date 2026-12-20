@@ -11,11 +11,13 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import config_validation as cv
 
 from . import alerts as alerts_module
 from . import dependencies, house, outages, troubleshoot
 from . import health_events as health_events_module
 from . import maintenance as maintenance_module
+from . import quiet_hours as quiet_hours_module
 from . import report as report_module
 from .automations import insights as automation_insights
 from .automations.inactive import CONF_IGNORED_INACTIVE
@@ -1076,6 +1078,7 @@ async def ws_notifications(
             "modules": notification_targets(entry),
             "alerts": alert_channels(entry),
             "maintenance": maintenance_module.active(hass),
+            "quiet": quiet_state(hass, entry),
         },
     )
 
@@ -1123,6 +1126,50 @@ async def ws_notifications_save(
     connection.send_result(msg["id"], {"alerts": alert_channels(entry)})
 
 
+def quiet_state(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
+    """The quiet hours as saved, whether they are on now, and how many alerts wait."""
+    quiet = quiet_hours_module.get(hass)
+    return {
+        **quiet_hours_module.settings(entry.options.get(quiet_hours_module.CONF_QUIET_HOURS)),
+        "now": quiet_hours_module.active(hass),
+        "held": len(quiet.held) if quiet is not None else 0,
+    }
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/quiet_hours_save",
+        vol.Optional(quiet_hours_module.CONF_ENABLED): bool,
+        vol.Optional(quiet_hours_module.CONF_START): cv.time,
+        vol.Optional(quiet_hours_module.CONF_END): cv.time,
+        vol.Optional(quiet_hours_module.CONF_ERRORS): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_quiet_hours_save(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Save the quiet hours without a reload (read at each alert); turned off, what waited is sent at once."""
+    if (entry := _entry(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "System Hub is not loaded")
+        return
+    current = quiet_hours_module.settings(entry.options.get(quiet_hours_module.CONF_QUIET_HOURS))
+    for key in (quiet_hours_module.CONF_ENABLED, quiet_hours_module.CONF_ERRORS):
+        if key in msg:
+            current[key] = msg[key]
+    for key in (quiet_hours_module.CONF_START, quiet_hours_module.CONF_END):
+        if key in msg:
+            current[key] = msg[key].strftime("%H:%M:%S")
+    options = {**entry.options, quiet_hours_module.CONF_QUIET_HOURS: current}
+    if options != entry.options:
+        hass.data.setdefault(DOMAIN, {})[NO_RELOAD_KEY] = options
+        hass.config_entries.async_update_entry(entry, options=options)
+    if not quiet_hours_module.active(hass) and (quiet := quiet_hours_module.get(hass)) is not None:
+        await quiet.async_flush()
+    connection.send_result(msg["id"], quiet_state(hass, entry))
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "system_hub/startup_ack"})
 @websocket_api.async_response
@@ -1157,6 +1204,7 @@ COMMANDS = (
     ws_usage_mark,
     ws_notifications,
     ws_notifications_save,
+    ws_quiet_hours_save,
     ws_startup_ack,
     ws_report,
     ws_report_save,

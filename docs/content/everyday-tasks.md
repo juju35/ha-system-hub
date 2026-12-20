@@ -97,6 +97,20 @@ Everything stays monitored; you only choose where each alert goes. Open **Settin
 > [!TIP]
 > Every alert also fires the `system_hub_alert` event, even one sent nowhere: an automation can send it elsewhere (a TV, a smart speaker). See the [README](https://github.com/juju35/ha-system-hub#alert-event).
 
+## Keep the nights quiet
+
+1. Open **Settings → Notifications → Quiet hours** and turn it on.
+2. Set the window, 22:00 → 07:00 by default.
+3. Turn on **Let errors through** if a container down, the Sentinel giving up or a refused login should still wake you.
+
+During the window, alerts for your phone wait. At its end they arrive as **one message**, the newest alert of each subject only. Persistent notifications are not held: they make no sound.
+
+> [!EXAMPLE]
+> Mosquitto restarts at 03:10 and the Sentinel reloads Hue at 04:00. Nothing buzzes. At 07:00 one message: *System Hub: alerts held overnight (2)*, with *Container back* and *Integration reloaded*.
+
+> [!TIP]
+> An add-on that restarts in a few seconds notifies nothing: a container must stay down for **2 minutes** before it is told (**Settings → Containers ⚙ → Delay before telling**, 0 to be told at once).
+
 ## Never miss a dead battery
 
 1. Nothing to do: every battery is followed, and those below 20 % for a day are notified at 09:00 and 19:00 (or limit monitoring to tagged entities with **Only batteries with these labels** in **Settings → Batteries ⚙**).

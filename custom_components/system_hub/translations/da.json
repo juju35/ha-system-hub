@@ -145,13 +145,15 @@
           "scan_interval": "Opdateringsinterval",
           "notify": "Giv besked",
           "notify_services": "Notifikationshandlinger",
-          "stoppable_processes": "Processer, der må være stoppet"
+          "stoppable_processes": "Processer, der må være stoppet",
+          "down_delay": "Forsinkelse før besked"
         },
         "data_description": {
           "scan_interval": "Sekunder mellem to aflæsninger af Supervisor.",
           "notify": "Giv besked, når en container, der burde køre (en tilføjelse startet ved opstart), stopper, og når den er tilbage.",
           "notify_services": "Send også hver notifikation med disse handlinger (notify.mobile_app_…). Der oprettes altid en vedvarende notifikation.",
-          "stoppable_processes": "System Monitor-processer, der må være stoppet: tæller ikke som et problem på fanen Status og vises gråt."
+          "stoppable_processes": "System Monitor-processer, der må være stoppet: tæller ikke som et problem på fanen Status og vises gråt.",
+          "down_delay": "Minutter en container skal være stoppet, før der gives besked: et add-on, der genstarter med det samme, giver ingen besked, hverken stop eller tilbage. Tjekkes ved hver læsning. 0 = med det samme."
         }
       },
       "database": {
@@ -2411,7 +2413,8 @@
     "report_trend": "Siden sidste uge: {parts}",
     "report_trend_faults": "fejl {was} → {now}",
     "report_trend_recovery": "genopretning {was} → {now} %",
-    "report_trend_repairs": "åbne reparationer {was} → {now}"
+    "report_trend_repairs": "åbne reparationer {was} → {now}",
+    "quiet_digest_title": "System Hub: advarsler holdt tilbage i nat ({count})"
   },
   "exceptions": {
     "not_loaded": {
@@ -4831,7 +4834,18 @@
         "ym_whole_storage": "Alle System Hubs indstillinger som ét YAML-dokument. Anvend tjekker det først og genindlæser System Hub.",
         "ym_copy": "Kopiér",
         "ym_copied": "YAML kopieret.",
-        "ym_plan": "Oversigt"
+        "ym_plan": "Oversigt",
+        "qh_title": "Stille timer",
+        "qh_hint": "I dette tidsrum venter advarsler til telefonen og kommer som én besked til sidst. Vedvarende notifikationer og hændelsen system_hub_alert holdes ikke tilbage.",
+        "qh_window": "Tidsrum",
+        "qh_window_hint": "Home Assistants tid, kan gå over midnat",
+        "qh_start": "Start",
+        "qh_end": "Slut",
+        "qh_errors": "Lad fejl komme igennem",
+        "qh_errors_hint": "En stoppet container, Vagten der giver op, et afvist login: sendt med det samme",
+        "qh_off": "Fra: advarsler sendes, når de kommer",
+        "qh_now": "Aktiv nu: {n} venter, sendes kl. {end}",
+        "qh_later": "Starter kl. {start} · {n} venter"
       }
     },
     "battery_type": {

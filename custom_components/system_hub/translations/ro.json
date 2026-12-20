@@ -145,13 +145,15 @@
           "scan_interval": "Interval de reîmprospătare",
           "notify": "Notifică",
           "notify_services": "Acțiuni de notificare",
-          "stoppable_processes": "Procese care pot fi oprite"
+          "stoppable_processes": "Procese care pot fi oprite",
+          "down_delay": "Întârziere înainte de anunț"
         },
         "data_description": {
           "scan_interval": "Secunde între două citiri ale Supervisor.",
           "notify": "Notifică atunci când un container care ar trebui să ruleze (un add-on pornit la boot) se oprește și când revine.",
           "notify_services": "Trimite fiecare notificare și prin aceste acțiuni (notify.mobile_app_…). O notificare persistentă este creată întotdeauna.",
-          "stoppable_processes": "Procese System Monitor care pot fi oprite: nu contează ca problemă în fila Stare și apar cu gri."
+          "stoppable_processes": "Procese System Monitor care pot fi oprite: nu contează ca problemă în fila Stare și apar cu gri.",
+          "down_delay": "Minute în care un container trebuie să rămână oprit înainte de a fi anunțat: un add-on care repornește imediat nu anunță nimic, nici oprirea, nici revenirea. Verificat la fiecare citire. 0 = imediat."
         }
       },
       "database": {
@@ -2411,7 +2413,8 @@
     "report_trend": "Față de săptămâna trecută: {parts}",
     "report_trend_faults": "defecte {was} → {now}",
     "report_trend_recovery": "recuperare {was} → {now} %",
-    "report_trend_repairs": "reparații deschise {was} → {now}"
+    "report_trend_repairs": "reparații deschise {was} → {now}",
+    "quiet_digest_title": "System Hub: alerte reținute peste noapte ({count})"
   },
   "exceptions": {
     "not_loaded": {
@@ -4831,7 +4834,18 @@
         "ym_whole_storage": "Toate opțiunile System Hub într-un singur document YAML. Aplică îl verifică întâi și reîncarcă System Hub.",
         "ym_copy": "Copiază",
         "ym_copied": "YAML copiat.",
-        "ym_plan": "Plan"
+        "ym_plan": "Plan",
+        "qh_title": "Ore de liniște",
+        "qh_hint": "În acest interval, alertele pentru telefon așteaptă și sosesc într-un singur mesaj la final. Notificările persistente și evenimentul system_hub_alert nu sunt reținute.",
+        "qh_window": "Interval",
+        "qh_window_hint": "Ora Home Assistant, poate trece de miezul nopții",
+        "qh_start": "Început",
+        "qh_end": "Sfârșit",
+        "qh_errors": "Lasă să treacă erorile",
+        "qh_errors_hint": "Un container oprit, Santinela care renunță, o autentificare refuzată: trimise imediat",
+        "qh_off": "Dezactivate: alertele pleacă pe măsură ce apar",
+        "qh_now": "Active acum: {n} în așteptare, trimise la {end}",
+        "qh_later": "Încep la {start} · {n} în așteptare"
       }
     },
     "battery_type": {

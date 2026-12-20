@@ -21,6 +21,7 @@ import "./helpers-review.js";
 import "./dashboards-review.js";
 import "./backup-retention.js";
 import "./health-events.js";
+import "./quiet-hours.js";
 import "./house.js";
 import "./house-redundancy.js";
 import "./house-inventory.js";

@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.1.0 - 2026-12-20
+
+### Features
+- **Settings → Notifications → Quiet hours**: during a window (22:00 → 07:00 by default), the alerts for the phone wait and arrive as one message at its end, the newest alert of each subject only. Errors can be let through. Persistent notifications are not held, and the `system_hub_alert` event carries `quiet: true`. Off by default.
+- **Containers**: a container must stay down for a delay (2 minutes by default) before it is notified, so an add-on that restarts in a moment notifies nothing, neither down nor back. Set in **Settings → Containers ⚙ → Delay before telling**, 0 to be told at once.
+
 ## 5.0.0 - 2026-12-20
 
 ### Breaking changes
