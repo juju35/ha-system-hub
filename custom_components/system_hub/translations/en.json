@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Cleanup findings back",
     "cleanup_returned": "{n} back: {names}",
     "cleanup_cleared_title": "Cleanup findings cleared",
-    "cleanup_cleared": "{n} cleared: {names}"
+    "cleanup_cleared": "{n} cleared: {names}",
+    "report_recurring": "Recurring faults: {n} ({names})",
+    "report_recurring_none": "No recurring fault",
+    "report_dependencies": "High-impact dependencies: {names} (devices behind)",
+    "report_repairs": "{n} repairs open for more than {days} days (oldest: {oldest} days)",
+    "report_repairs_none": "No repair open for more than {days} days",
+    "report_recovery": "Sentinel recovery: {done} of {n} ({rate} %)",
+    "report_recovery_none": "Nothing for Sentinel to recover this week",
+    "report_trend": "Since last week: {parts}",
+    "report_trend_faults": "faults {was} → {now}",
+    "report_trend_recovery": "recovery {was} → {now} %",
+    "report_trend_repairs": "open repairs {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Create the automation",
         "he_copy": "Copy the YAML",
         "he_copied": "YAML copied.",
-        "he_created": "Automation « {name} » created."
+        "he_created": "Automation « {name} » created.",
+        "rp_trend": "Trend · {n} weeks",
+        "rp_trend_note": "Kept each week for 8 weeks; the report sent says only how they moved since the previous week.",
+        "rp_trend_stable": "stable",
+        "rp_trend_better": "better",
+        "rp_trend_worse": "worse",
+        "rp_tr_faults": "Outages",
+        "rp_tr_recovery": "Sentinel recovery",
+        "rp_tr_repairs": "Open repairs"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Inactive automations",
         "containers": "Containers",
         "sentinel": "Sentinel",
-        "firmware": "Firmware"
+        "firmware": "Firmware",
+        "recurring": "Recurring faults",
+        "dependencies": "High-impact dependencies",
+        "repairs": "Lingering repairs",
+        "recovery": "Sentinel recovery"
       }
     },
     "category_scope": {

@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Rilievi di Pulizia ritornati",
     "cleanup_returned": "{n} ritornati: {names}",
     "cleanup_cleared_title": "Rilievi di Pulizia risolti",
-    "cleanup_cleared": "{n} risolti: {names}"
+    "cleanup_cleared": "{n} risolti: {names}",
+    "report_recurring": "Guasti ricorrenti: {n} ({names})",
+    "report_recurring_none": "Nessun guasto ricorrente",
+    "report_dependencies": "Dipendenze ad alto impatto: {names} (dispositivi dietro)",
+    "report_repairs": "{n} riparazioni aperte da più di {days} giorni (la più vecchia: {oldest} giorni)",
+    "report_repairs_none": "Nessuna riparazione aperta da più di {days} giorni",
+    "report_recovery": "Recupero Sentinel: {done} su {n} ({rate} %)",
+    "report_recovery_none": "Niente da recuperare per Sentinel questa settimana",
+    "report_trend": "Dalla settimana scorsa: {parts}",
+    "report_trend_faults": "guasti {was} → {now}",
+    "report_trend_recovery": "recupero {was} → {now} %",
+    "report_trend_repairs": "riparazioni aperte {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Crea l'automazione",
         "he_copy": "Copia lo YAML",
         "he_copied": "YAML copiato.",
-        "he_created": "Automazione « {name} » creata."
+        "he_created": "Automazione « {name} » creata.",
+        "rp_trend": "Tendenza · {n} settimane",
+        "rp_trend_note": "Conservato ogni settimana per 8 settimane; il rapporto inviato dice solo la variazione rispetto alla settimana precedente.",
+        "rp_trend_stable": "stabile",
+        "rp_trend_better": "meglio",
+        "rp_trend_worse": "peggio",
+        "rp_tr_faults": "Guasti",
+        "rp_tr_recovery": "Recupero Sentinel",
+        "rp_tr_repairs": "Riparazioni aperte"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Automazioni inattive",
         "containers": "Containers",
         "sentinel": "Sentinella",
-        "firmware": "Firmware"
+        "firmware": "Firmware",
+        "recurring": "Guasti ricorrenti",
+        "dependencies": "Dipendenze ad alto impatto",
+        "repairs": "Riparazioni in sospeso",
+        "recovery": "Recupero Sentinel"
       }
     },
     "category_scope": {

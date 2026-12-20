@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Ευρήματα Καθαρισμού επέστρεψαν",
     "cleanup_returned": "Επέστρεψαν ({n}): {names}",
     "cleanup_cleared_title": "Ευρήματα Καθαρισμού λύθηκαν",
-    "cleanup_cleared": "Λύθηκαν ({n}): {names}"
+    "cleanup_cleared": "Λύθηκαν ({n}): {names}",
+    "report_recurring": "Επαναλαμβανόμενες βλάβες: {n} ({names})",
+    "report_recurring_none": "Καμία επαναλαμβανόμενη βλάβη",
+    "report_dependencies": "Εξαρτήσεις μεγάλης επίδρασης: {names} (συσκευές πίσω τους)",
+    "report_repairs": "{n} επισκευές ανοιχτές πάνω από {days} ημέρες (η παλαιότερη: {oldest} ημέρες)",
+    "report_repairs_none": "Καμία επισκευή ανοιχτή πάνω από {days} ημέρες",
+    "report_recovery": "Ανάκαμψη Sentinel: {done} από {n} ({rate} %)",
+    "report_recovery_none": "Τίποτα για ανάκαμψη από το Sentinel αυτή την εβδομάδα",
+    "report_trend": "Από την προηγούμενη εβδομάδα: {parts}",
+    "report_trend_faults": "βλάβες {was} → {now}",
+    "report_trend_recovery": "ανάκαμψη {was} → {now} %",
+    "report_trend_repairs": "ανοιχτές επισκευές {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Δημιουργία αυτοματισμού",
         "he_copy": "Αντιγραφή YAML",
         "he_copied": "Το YAML αντιγράφηκε.",
-        "he_created": "Ο αυτοματισμός « {name} » δημιουργήθηκε."
+        "he_created": "Ο αυτοματισμός « {name} » δημιουργήθηκε.",
+        "rp_trend": "Τάση · {n} εβδομάδες",
+        "rp_trend_note": "Κρατιέται κάθε εβδομάδα για 8 εβδομάδες· η αναφορά που στέλνεται λέει μόνο τη μεταβολή από την προηγούμενη εβδομάδα.",
+        "rp_trend_stable": "σταθερό",
+        "rp_trend_better": "καλύτερα",
+        "rp_trend_worse": "χειρότερα",
+        "rp_tr_faults": "Βλάβες",
+        "rp_tr_recovery": "Ανάκαμψη Sentinel",
+        "rp_tr_repairs": "Ανοιχτές επισκευές"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Ανενεργοί αυτοματισμοί",
         "containers": "Containers",
         "sentinel": "Φρουρός",
-        "firmware": "Υλικολογισμικό"
+        "firmware": "Υλικολογισμικό",
+        "recurring": "Επαναλαμβανόμενες βλάβες",
+        "dependencies": "Εξαρτήσεις μεγάλης επίδρασης",
+        "repairs": "Εκκρεμείς επισκευές",
+        "recovery": "Ανάκαμψη Sentinel"
       }
     },
     "category_scope": {

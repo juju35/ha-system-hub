@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Ugotovitve Čiščenja vrnjene",
     "cleanup_returned": "Vrnjenih {n}: {names}",
     "cleanup_cleared_title": "Ugotovitve Čiščenja rešene",
-    "cleanup_cleared": "Rešenih {n}: {names}"
+    "cleanup_cleared": "Rešenih {n}: {names}",
+    "report_recurring": "Ponavljajoče se okvare: {n} ({names})",
+    "report_recurring_none": "Ni ponavljajočih se okvar",
+    "report_dependencies": "Odvisnosti z velikim vplivom: {names} (naprave za njimi)",
+    "report_repairs": "Popravil odprtih dlje kot {days} dni: {n} (najstarejše: {oldest} dni)",
+    "report_repairs_none": "Ni popravil, odprtih dlje kot {days} dni",
+    "report_recovery": "Obnova Sentinel: {done} od {n} ({rate} %)",
+    "report_recovery_none": "Ta teden Sentinel ni imel česa obnoviti",
+    "report_trend": "Od prejšnjega tedna: {parts}",
+    "report_trend_faults": "okvare {was} → {now}",
+    "report_trend_recovery": "obnova {was} → {now} %",
+    "report_trend_repairs": "odprta popravila {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Ustvari avtomatizacijo",
         "he_copy": "Kopiraj YAML",
         "he_copied": "YAML kopiran.",
-        "he_created": "Avtomatizacija « {name} » ustvarjena."
+        "he_created": "Avtomatizacija « {name} » ustvarjena.",
+        "rp_trend": "Trend · {n} tednov",
+        "rp_trend_note": "Shranjeno vsak teden 8 tednov; poslano poročilo navaja le spremembo glede na prejšnji teden.",
+        "rp_trend_stable": "stabilno",
+        "rp_trend_better": "bolje",
+        "rp_trend_worse": "slabše",
+        "rp_tr_faults": "Izpadi",
+        "rp_tr_recovery": "Obnova Sentinel",
+        "rp_tr_repairs": "Odprta popravila"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Neaktivne avtomatizacije",
         "containers": "Containers",
         "sentinel": "Stražar",
-        "firmware": "Vdelana programska oprema"
+        "firmware": "Vdelana programska oprema",
+        "recurring": "Ponavljajoče se okvare",
+        "dependencies": "Odvisnosti z velikim vplivom",
+        "repairs": "Zastala popravila",
+        "recovery": "Obnova Sentinel"
       }
     },
     "category_scope": {

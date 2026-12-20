@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Находки Очистки вернулись",
     "cleanup_returned": "Вернулось: {n} — {names}",
     "cleanup_cleared_title": "Находки Очистки исправлены",
-    "cleanup_cleared": "Исправлено: {n} — {names}"
+    "cleanup_cleared": "Исправлено: {n} — {names}",
+    "report_recurring": "Повторяющиеся сбои: {n} ({names})",
+    "report_recurring_none": "Повторяющихся сбоев нет",
+    "report_dependencies": "Зависимости с большим влиянием: {names} (устройства за ними)",
+    "report_repairs": "Исправлений открыто дольше {days} дней: {n} (самое старое: {oldest} дней)",
+    "report_repairs_none": "Нет исправлений, открытых дольше {days} дней",
+    "report_recovery": "Восстановление Sentinel: {done} из {n} ({rate} %)",
+    "report_recovery_none": "На этой неделе Sentinel нечего было восстанавливать",
+    "report_trend": "С прошлой недели: {parts}",
+    "report_trend_faults": "сбои {was} → {now}",
+    "report_trend_recovery": "восстановление {was} → {now} %",
+    "report_trend_repairs": "открытые исправления {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Создать автоматизацию",
         "he_copy": "Копировать YAML",
         "he_copied": "YAML скопирован.",
-        "he_created": "Автоматизация « {name} » создана."
+        "he_created": "Автоматизация « {name} » создана.",
+        "rp_trend": "Тенденция · {n} нед.",
+        "rp_trend_note": "Сохраняется каждую неделю 8 недель; отправленный отчёт сообщает только изменение с прошлой недели.",
+        "rp_trend_stable": "стабильно",
+        "rp_trend_better": "лучше",
+        "rp_trend_worse": "хуже",
+        "rp_tr_faults": "Сбои",
+        "rp_tr_recovery": "Восстановление Sentinel",
+        "rp_tr_repairs": "Открытые исправления"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Неактивные автоматизации",
         "containers": "Containers",
         "sentinel": "Страж",
-        "firmware": "Прошивки"
+        "firmware": "Прошивки",
+        "recurring": "Повторяющиеся сбои",
+        "dependencies": "Зависимости с большим влиянием",
+        "repairs": "Затянувшиеся исправления",
+        "recovery": "Восстановление Sentinel"
       }
     },
     "category_scope": {

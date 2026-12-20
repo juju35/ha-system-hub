@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Vrácené nálezy Úklidu",
     "cleanup_returned": "Vrácené ({n}): {names}",
     "cleanup_cleared_title": "Vyřešené nálezy Úklidu",
-    "cleanup_cleared": "Vyřešené ({n}): {names}"
+    "cleanup_cleared": "Vyřešené ({n}): {names}",
+    "report_recurring": "Opakující se poruchy: {n} ({names})",
+    "report_recurring_none": "Žádná opakující se porucha",
+    "report_dependencies": "Závislosti s velkým dopadem: {names} (zařízení za nimi)",
+    "report_repairs": "Oprav otevřených déle než {days} dní: {n} (nejstarší: {oldest} dní)",
+    "report_repairs_none": "Žádná oprava otevřená déle než {days} dní",
+    "report_recovery": "Obnova Sentinel: {done} z {n} ({rate} %)",
+    "report_recovery_none": "Tento týden Sentinel neměl co obnovovat",
+    "report_trend": "Od minulého týdne: {parts}",
+    "report_trend_faults": "poruchy {was} → {now}",
+    "report_trend_recovery": "obnova {was} → {now} %",
+    "report_trend_repairs": "otevřené opravy {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Vytvořit automatizaci",
         "he_copy": "Kopírovat YAML",
         "he_copied": "YAML zkopírován.",
-        "he_created": "Automatizace « {name} » vytvořena."
+        "he_created": "Automatizace « {name} » vytvořena.",
+        "rp_trend": "Trend · {n} týd.",
+        "rp_trend_note": "Uchovává se každý týden 8 týdnů; odeslaná zpráva uvádí jen změnu oproti minulému týdnu.",
+        "rp_trend_stable": "stabilní",
+        "rp_trend_better": "lépe",
+        "rp_trend_worse": "hůře",
+        "rp_tr_faults": "Výpadky",
+        "rp_tr_recovery": "Obnova Sentinel",
+        "rp_tr_repairs": "Otevřené opravy"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Neaktivní automatizace",
         "containers": "Containers",
         "sentinel": "Strážce",
-        "firmware": "Firmware"
+        "firmware": "Firmware",
+        "recurring": "Opakující se poruchy",
+        "dependencies": "Závislosti s velkým dopadem",
+        "repairs": "Nevyřízené opravy",
+        "recovery": "Obnova Sentinel"
       }
     },
     "category_scope": {

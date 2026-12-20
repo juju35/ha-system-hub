@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Nalazi Čišćenja su se vratili",
     "cleanup_returned": "Vratilo se {n}: {names}",
     "cleanup_cleared_title": "Nalazi Čišćenja rešeni",
-    "cleanup_cleared": "Rešeno {n}: {names}"
+    "cleanup_cleared": "Rešeno {n}: {names}",
+    "report_recurring": "Ponovljeni kvarovi: {n} ({names})",
+    "report_recurring_none": "Nema ponovljenih kvarova",
+    "report_dependencies": "Zavisnosti velikog uticaja: {names} (uređaji iza)",
+    "report_repairs": "{n} popravki otvoreno duže od {days} dana (najstarija: {oldest} dana)",
+    "report_repairs_none": "Nema popravki otvorenih duže od {days} dana",
+    "report_recovery": "Oporavak Sentinel-a: {done} od {n} ({rate} %)",
+    "report_recovery_none": "Ove nedelje Sentinel nije imao šta da oporavi",
+    "report_trend": "Od prošle nedelje: {parts}",
+    "report_trend_faults": "kvarovi {was} → {now}",
+    "report_trend_recovery": "oporavak {was} → {now} %",
+    "report_trend_repairs": "otvorene popravke {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Napravi automatizaciju",
         "he_copy": "Kopiraj YAML",
         "he_copied": "YAML kopiran.",
-        "he_created": "Automatizacija « {name} » napravljena."
+        "he_created": "Automatizacija « {name} » napravljena.",
+        "rp_trend": "Trend · {n} nedelja",
+        "rp_trend_note": "Čuva se svake nedelje 8 nedelja; poslati izveštaj navodi samo promenu u odnosu na prethodnu nedelju.",
+        "rp_trend_stable": "stabilno",
+        "rp_trend_better": "bolje",
+        "rp_trend_worse": "lošije",
+        "rp_tr_faults": "Kvarovi",
+        "rp_tr_recovery": "Oporavak Sentinel-a",
+        "rp_tr_repairs": "Otvorene popravke"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Neaktivne automatizacije",
         "containers": "Containers",
         "sentinel": "Stražar",
-        "firmware": "Firmver"
+        "firmware": "Firmver",
+        "recurring": "Ponovljeni kvarovi",
+        "dependencies": "Zavisnosti velikog uticaja",
+        "repairs": "Popravke koje čekaju",
+        "recovery": "Oporavak Sentinel-a"
       }
     },
     "category_scope": {

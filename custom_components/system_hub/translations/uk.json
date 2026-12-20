@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Знахідки Очищення повернулися",
     "cleanup_returned": "Повернулося: {n} — {names}",
     "cleanup_cleared_title": "Знахідки Очищення виправлено",
-    "cleanup_cleared": "Виправлено: {n} — {names}"
+    "cleanup_cleared": "Виправлено: {n} — {names}",
+    "report_recurring": "Повторювані збої: {n} ({names})",
+    "report_recurring_none": "Повторюваних збоїв немає",
+    "report_dependencies": "Залежності з великим впливом: {names} (пристрої за ними)",
+    "report_repairs": "Виправлень відкрито довше {days} днів: {n} (найстаріше: {oldest} днів)",
+    "report_repairs_none": "Немає виправлень, відкритих довше {days} днів",
+    "report_recovery": "Відновлення Sentinel: {done} з {n} ({rate} %)",
+    "report_recovery_none": "Цього тижня Sentinel не мав чого відновлювати",
+    "report_trend": "З минулого тижня: {parts}",
+    "report_trend_faults": "збої {was} → {now}",
+    "report_trend_recovery": "відновлення {was} → {now} %",
+    "report_trend_repairs": "відкриті виправлення {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Створити автоматизацію",
         "he_copy": "Копіювати YAML",
         "he_copied": "YAML скопійовано.",
-        "he_created": "Автоматизацію « {name} » створено."
+        "he_created": "Автоматизацію « {name} » створено.",
+        "rp_trend": "Тенденція · {n} тиж.",
+        "rp_trend_note": "Зберігається щотижня 8 тижнів; надісланий звіт повідомляє лише зміну з минулого тижня.",
+        "rp_trend_stable": "стабільно",
+        "rp_trend_better": "краще",
+        "rp_trend_worse": "гірше",
+        "rp_tr_faults": "Збої",
+        "rp_tr_recovery": "Відновлення Sentinel",
+        "rp_tr_repairs": "Відкриті виправлення"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Неактивні автоматизації",
         "containers": "Containers",
         "sentinel": "Вартовий",
-        "firmware": "Прошивки"
+        "firmware": "Прошивки",
+        "recurring": "Повторювані збої",
+        "dependencies": "Залежності з великим впливом",
+        "repairs": "Затягнуті виправлення",
+        "recovery": "Відновлення Sentinel"
       }
     },
     "category_scope": {

@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Oprydning-fund tilbage",
     "cleanup_returned": "{n} tilbage: {names}",
     "cleanup_cleared_title": "Oprydning-fund løst",
-    "cleanup_cleared": "{n} løst: {names}"
+    "cleanup_cleared": "{n} løst: {names}",
+    "report_recurring": "Tilbagevendende fejl: {n} ({names})",
+    "report_recurring_none": "Ingen tilbagevendende fejl",
+    "report_dependencies": "Afhængigheder med stor betydning: {names} (enheder bagved)",
+    "report_repairs": "{n} reparationer åbne i mere end {days} dage (ældste: {oldest} dage)",
+    "report_repairs_none": "Ingen reparation åben i mere end {days} dage",
+    "report_recovery": "Sentinel-genopretning: {done} af {n} ({rate} %)",
+    "report_recovery_none": "Intet for Sentinel at genoprette denne uge",
+    "report_trend": "Siden sidste uge: {parts}",
+    "report_trend_faults": "fejl {was} → {now}",
+    "report_trend_recovery": "genopretning {was} → {now} %",
+    "report_trend_repairs": "åbne reparationer {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Opret automatiseringen",
         "he_copy": "Kopiér YAML",
         "he_copied": "YAML kopieret.",
-        "he_created": "Automatisering « {name} » oprettet."
+        "he_created": "Automatisering « {name} » oprettet.",
+        "rp_trend": "Tendens · {n} uger",
+        "rp_trend_note": "Gemt hver uge i 8 uger; den sendte rapport nævner kun ændringen siden sidste uge.",
+        "rp_trend_stable": "stabil",
+        "rp_trend_better": "bedre",
+        "rp_trend_worse": "værre",
+        "rp_tr_faults": "Nedbrud",
+        "rp_tr_recovery": "Sentinel-genopretning",
+        "rp_tr_repairs": "Åbne reparationer"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Inaktive automatiseringer",
         "containers": "Containers",
         "sentinel": "Vagtpost",
-        "firmware": "Firmware"
+        "firmware": "Firmware",
+        "recurring": "Tilbagevendende fejl",
+        "dependencies": "Afhængigheder med stor betydning",
+        "repairs": "Ventende reparationer",
+        "recovery": "Sentinel-genopretning"
       }
     },
     "category_scope": {

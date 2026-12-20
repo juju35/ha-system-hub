@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Constatări ale Curățeniei revenite",
     "cleanup_returned": "{n} revenite: {names}",
     "cleanup_cleared_title": "Constatări ale Curățeniei rezolvate",
-    "cleanup_cleared": "{n} rezolvate: {names}"
+    "cleanup_cleared": "{n} rezolvate: {names}",
+    "report_recurring": "Defecte recurente: {n} ({names})",
+    "report_recurring_none": "Niciun defect recurent",
+    "report_dependencies": "Dependențe cu impact mare: {names} (dispozitive în spate)",
+    "report_repairs": "{n} reparații deschise de peste {days} zile (cea mai veche: {oldest} zile)",
+    "report_repairs_none": "Nicio reparație deschisă de peste {days} zile",
+    "report_recovery": "Recuperare Sentinel: {done} din {n} ({rate} %)",
+    "report_recovery_none": "Nimic de recuperat pentru Sentinel săptămâna aceasta",
+    "report_trend": "Față de săptămâna trecută: {parts}",
+    "report_trend_faults": "defecte {was} → {now}",
+    "report_trend_recovery": "recuperare {was} → {now} %",
+    "report_trend_repairs": "reparații deschise {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Creează automatizarea",
         "he_copy": "Copiază YAML",
         "he_copied": "YAML copiat.",
-        "he_created": "Automatizarea « {name} » a fost creată."
+        "he_created": "Automatizarea « {name} » a fost creată.",
+        "rp_trend": "Tendință · {n} săptămâni",
+        "rp_trend_note": "Păstrat în fiecare săptămână timp de 8 săptămâni; raportul trimis spune doar schimbarea față de săptămâna anterioară.",
+        "rp_trend_stable": "stabil",
+        "rp_trend_better": "mai bine",
+        "rp_trend_worse": "mai rău",
+        "rp_tr_faults": "Defecte",
+        "rp_tr_recovery": "Recuperare Sentinel",
+        "rp_tr_repairs": "Reparații deschise"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Automatizări inactive",
         "containers": "Containers",
         "sentinel": "Santinelă",
-        "firmware": "Firmware"
+        "firmware": "Firmware",
+        "recurring": "Defecte recurente",
+        "dependencies": "Dependențe cu impact mare",
+        "repairs": "Reparații restante",
+        "recovery": "Recuperare Sentinel"
       }
     },
     "category_scope": {

@@ -1393,3 +1393,16 @@ test('settings: the health events, sent and held per kind, and an automation mad
   assert.deepEqual(sent.body.triggers, [{ trigger: 'event', event_type: 'system_hub_health', event_data: { kind: 'integration_failed' } }]);
   assert.match(p._messages.he.text, /created/);
 });
+
+test('settings: the weekly report shows the 8-week trend of outages, recovery and open repairs', () => {
+  const p = panel({}, 'settings');
+  const html = p._rpTrend([
+    { week: '2026-W50', faults: 9, recovery: 85, repairs: 1 },
+    { week: '2026-W51', faults: 6, recovery: 92, repairs: 3 },
+  ]);
+  assert.match(html, /Trend · 2 weeks/);
+  assert.match(html, /Outages[\s\S]*?9 · 6[\s\S]*?better/);
+  assert.match(html, /Sentinel recovery[\s\S]*?85 · 92 %[\s\S]*?better/);
+  assert.match(html, /Open repairs[\s\S]*?1 · 3[\s\S]*?worse/);
+  assert.equal(p._rpTrend([]), '');
+});

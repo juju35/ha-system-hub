@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Върнали се находки от Почистване",
     "cleanup_returned": "Върнали се {n}: {names}",
     "cleanup_cleared_title": "Решени находки от Почистване",
-    "cleanup_cleared": "Решени {n}: {names}"
+    "cleanup_cleared": "Решени {n}: {names}",
+    "report_recurring": "Повтарящи се повреди: {n} ({names})",
+    "report_recurring_none": "Няма повтарящи се повреди",
+    "report_dependencies": "Зависимости с голямо влияние: {names} (устройства зад тях)",
+    "report_repairs": "{n} поправки отворени повече от {days} дни (най-старата: {oldest} дни)",
+    "report_repairs_none": "Няма поправки, отворени повече от {days} дни",
+    "report_recovery": "Възстановяване от Sentinel: {done} от {n} ({rate} %)",
+    "report_recovery_none": "Тази седмица Sentinel нямаше какво да възстановява",
+    "report_trend": "От миналата седмица: {parts}",
+    "report_trend_faults": "повреди {was} → {now}",
+    "report_trend_recovery": "възстановяване {was} → {now} %",
+    "report_trend_repairs": "отворени поправки {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Създай автоматизацията",
         "he_copy": "Копирай YAML",
         "he_copied": "YAML е копиран.",
-        "he_created": "Автоматизацията « {name} » е създадена."
+        "he_created": "Автоматизацията « {name} » е създадена.",
+        "rp_trend": "Тенденция · {n} седмици",
+        "rp_trend_note": "Пази се всяка седмица за 8 седмици; изпратеният отчет казва само промяната спрямо миналата седмица.",
+        "rp_trend_stable": "стабилно",
+        "rp_trend_better": "по-добре",
+        "rp_trend_worse": "по-зле",
+        "rp_tr_faults": "Повреди",
+        "rp_tr_recovery": "Възстановяване от Sentinel",
+        "rp_tr_repairs": "Отворени поправки"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Неактивни автоматизации",
         "containers": "Containers",
         "sentinel": "Страж",
-        "firmware": "Фърмуер"
+        "firmware": "Фърмуер",
+        "recurring": "Повтарящи се повреди",
+        "dependencies": "Зависимости с голямо влияние",
+        "repairs": "Чакащи поправки",
+        "recovery": "Възстановяване от Sentinel"
       }
     },
     "category_scope": {

@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Tīrīšanas atradumi atgriezušies",
     "cleanup_returned": "Atgriezušies ({n}): {names}",
     "cleanup_cleared_title": "Tīrīšanas atradumi atrisināti",
-    "cleanup_cleared": "Atrisināti ({n}): {names}"
+    "cleanup_cleared": "Atrisināti ({n}): {names}",
+    "report_recurring": "Atkārtotas kļūmes: {n} ({names})",
+    "report_recurring_none": "Nav atkārtotu kļūmju",
+    "report_dependencies": "Lielas ietekmes atkarības: {names} (ierīces aiz tām)",
+    "report_repairs": "Labojumi atvērti ilgāk par {days} dienām: {n} (vecākais: {oldest} dienas)",
+    "report_repairs_none": "Nav labojumu, kas atvērti ilgāk par {days} dienām",
+    "report_recovery": "Sentinel atjaunošana: {done} no {n} ({rate} %)",
+    "report_recovery_none": "Šonedēļ Sentinel nebija ko atjaunot",
+    "report_trend": "Kopš pagājušās nedēļas: {parts}",
+    "report_trend_faults": "kļūmes {was} → {now}",
+    "report_trend_recovery": "atjaunošana {was} → {now} %",
+    "report_trend_repairs": "atvērtie labojumi {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Izveidot automatizāciju",
         "he_copy": "Kopēt YAML",
         "he_copied": "YAML nokopēts.",
-        "he_created": "Automatizācija « {name} » izveidota."
+        "he_created": "Automatizācija « {name} » izveidota.",
+        "rp_trend": "Tendence · {n} nedēļas",
+        "rp_trend_note": "Glabā katru nedēļu 8 nedēļas; nosūtītais pārskats min tikai izmaiņas kopš iepriekšējās nedēļas.",
+        "rp_trend_stable": "stabils",
+        "rp_trend_better": "labāk",
+        "rp_trend_worse": "sliktāk",
+        "rp_tr_faults": "Atteices",
+        "rp_tr_recovery": "Sentinel atjaunošana",
+        "rp_tr_repairs": "Atvērtie labojumi"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Neaktīvās automatizācijas",
         "containers": "Containers",
         "sentinel": "Sargs",
-        "firmware": "Programmaparatūra"
+        "firmware": "Programmaparatūra",
+        "recurring": "Atkārtotas kļūmes",
+        "dependencies": "Lielas ietekmes atkarības",
+        "repairs": "Ieilguši labojumi",
+        "recovery": "Sentinel atjaunošana"
       }
     },
     "category_scope": {

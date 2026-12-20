@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Opruimen-bevindingen terug",
     "cleanup_returned": "{n} terug: {names}",
     "cleanup_cleared_title": "Opruimen-bevindingen opgelost",
-    "cleanup_cleared": "{n} opgelost: {names}"
+    "cleanup_cleared": "{n} opgelost: {names}",
+    "report_recurring": "Terugkerende storingen: {n} ({names})",
+    "report_recurring_none": "Geen terugkerende storing",
+    "report_dependencies": "Afhankelijkheden met grote impact: {names} (apparaten erachter)",
+    "report_repairs": "{n} reparaties langer dan {days} dagen open (oudste: {oldest} dagen)",
+    "report_repairs_none": "Geen reparatie langer dan {days} dagen open",
+    "report_recovery": "Sentinel-herstel: {done} van {n} ({rate} %)",
+    "report_recovery_none": "Deze week niets te herstellen voor Sentinel",
+    "report_trend": "Sinds vorige week: {parts}",
+    "report_trend_faults": "storingen {was} → {now}",
+    "report_trend_recovery": "herstel {was} → {now} %",
+    "report_trend_repairs": "open reparaties {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Automatisering maken",
         "he_copy": "YAML kopiëren",
         "he_copied": "YAML gekopieerd.",
-        "he_created": "Automatisering « {name} » gemaakt."
+        "he_created": "Automatisering « {name} » gemaakt.",
+        "rp_trend": "Trend · {n} weken",
+        "rp_trend_note": "Elke week 8 weken bewaard; het verzonden rapport noemt alleen de verandering sinds vorige week.",
+        "rp_trend_stable": "stabiel",
+        "rp_trend_better": "beter",
+        "rp_trend_worse": "slechter",
+        "rp_tr_faults": "Storingen",
+        "rp_tr_recovery": "Sentinel-herstel",
+        "rp_tr_repairs": "Open reparaties"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Inactieve automatiseringen",
         "containers": "Containers",
         "sentinel": "Wachter",
-        "firmware": "Firmware"
+        "firmware": "Firmware",
+        "recurring": "Terugkerende storingen",
+        "dependencies": "Afhankelijkheden met grote impact",
+        "repairs": "Blijvende reparaties",
+        "recovery": "Sentinel-herstel"
       }
     },
     "category_scope": {

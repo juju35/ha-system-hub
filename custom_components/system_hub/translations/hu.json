@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Visszatért Takarítás-találatok",
     "cleanup_returned": "{n} visszatért: {names}",
     "cleanup_cleared_title": "Megoldott Takarítás-találatok",
-    "cleanup_cleared": "{n} megoldva: {names}"
+    "cleanup_cleared": "{n} megoldva: {names}",
+    "report_recurring": "Visszatérő hibák: {n} ({names})",
+    "report_recurring_none": "Nincs visszatérő hiba",
+    "report_dependencies": "Nagy hatású függőségek: {names} (mögöttük lévő eszközök)",
+    "report_repairs": "{n} javítás több mint {days} napja nyitva (a legrégebbi: {oldest} nap)",
+    "report_repairs_none": "Nincs {days} napnál régebben nyitott javítás",
+    "report_recovery": "Sentinel helyreállítás: {done} / {n} ({rate} %)",
+    "report_recovery_none": "A Sentinelnek ezen a héten nem volt mit helyreállítania",
+    "report_trend": "A múlt hét óta: {parts}",
+    "report_trend_faults": "hibák {was} → {now}",
+    "report_trend_recovery": "helyreállítás {was} → {now} %",
+    "report_trend_repairs": "nyitott javítások {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Automatizálás létrehozása",
         "he_copy": "YAML másolása",
         "he_copied": "YAML másolva.",
-        "he_created": "« {name} » automatizálás létrehozva."
+        "he_created": "« {name} » automatizálás létrehozva.",
+        "rp_trend": "Trend · {n} hét",
+        "rp_trend_note": "Hetente megőrizve 8 hétig; az elküldött jelentés csak az előző héthez képesti változást mondja.",
+        "rp_trend_stable": "stabil",
+        "rp_trend_better": "jobb",
+        "rp_trend_worse": "rosszabb",
+        "rp_tr_faults": "Kiesések",
+        "rp_tr_recovery": "Sentinel helyreállítás",
+        "rp_tr_repairs": "Nyitott javítások"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Inaktív automatizálások",
         "containers": "Containers",
         "sentinel": "Őrszem",
-        "firmware": "Firmware"
+        "firmware": "Firmware",
+        "recurring": "Visszatérő hibák",
+        "dependencies": "Nagy hatású függőségek",
+        "repairs": "Elhúzódó javítások",
+        "recovery": "Sentinel helyreállítás"
       }
     },
     "category_scope": {

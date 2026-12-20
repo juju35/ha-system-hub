@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Städning-fynd tillbaka",
     "cleanup_returned": "{n} tillbaka: {names}",
     "cleanup_cleared_title": "Städning-fynd lösta",
-    "cleanup_cleared": "{n} lösta: {names}"
+    "cleanup_cleared": "{n} lösta: {names}",
+    "report_recurring": "Återkommande fel: {n} ({names})",
+    "report_recurring_none": "Inget återkommande fel",
+    "report_dependencies": "Beroenden med stor påverkan: {names} (enheter bakom)",
+    "report_repairs": "{n} reparationer öppna i mer än {days} dagar (äldsta: {oldest} dagar)",
+    "report_repairs_none": "Ingen reparation öppen i mer än {days} dagar",
+    "report_recovery": "Sentinel-återställning: {done} av {n} ({rate} %)",
+    "report_recovery_none": "Inget för Sentinel att återställa denna vecka",
+    "report_trend": "Sedan förra veckan: {parts}",
+    "report_trend_faults": "fel {was} → {now}",
+    "report_trend_recovery": "återställning {was} → {now} %",
+    "report_trend_repairs": "öppna reparationer {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Skapa automationen",
         "he_copy": "Kopiera YAML",
         "he_copied": "YAML kopierad.",
-        "he_created": "Automationen « {name} » skapad."
+        "he_created": "Automationen « {name} » skapad.",
+        "rp_trend": "Trend · {n} veckor",
+        "rp_trend_note": "Sparas varje vecka i 8 veckor; den skickade rapporten anger bara förändringen sedan förra veckan.",
+        "rp_trend_stable": "stabil",
+        "rp_trend_better": "bättre",
+        "rp_trend_worse": "sämre",
+        "rp_tr_faults": "Avbrott",
+        "rp_tr_recovery": "Sentinel-återställning",
+        "rp_tr_repairs": "Öppna reparationer"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Inaktiva automationer",
         "containers": "Containers",
         "sentinel": "Väktare",
-        "firmware": "Firmware"
+        "firmware": "Firmware",
+        "recurring": "Återkommande fel",
+        "dependencies": "Beroenden med stor påverkan",
+        "repairs": "Kvardröjande reparationer",
+        "recovery": "Sentinel-återställning"
       }
     },
     "category_scope": {

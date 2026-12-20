@@ -980,7 +980,30 @@ export var SH_INSIGHTS_METHODS = {
         <div class="rpbubble"><div class="rpapp"><i></i>HOME ASSISTANT · ${shEsc(dayName(r.weekday).slice(0, 3))}. ${shEsc(r.time)}</div>
           <b>${shEsc(d.title)}</b>${preview}</div>
         <div class="s">${shEsc(this._l(`component.${SH_DOMAIN}.options.step.report.description`))}</div></div>
-    </div></ha-card>`;
+    </div></ha-card>${this._rpTrend(d.trend)}`;
+  },
+
+  // The same figures week after week (8 weeks): faults, Sentinel's recovery, open repairs, with their direction
+  _rpTrend(weeks) {
+    if (!weeks?.length) return '';
+    var rows = [
+      ['faults', 'mdi:flash-alert-outline', '', false],
+      ['recovery', 'mdi:restart', ' %', true],
+      ['repairs', 'mdi:wrench-outline', '', false],
+    ]
+      .map(([key, icon, unit, higherIsBetter]) => {
+        var values = weeks.map((w) => w[key]);
+        var known = values.filter((v) => v !== null && v !== undefined);
+        if (!known.length) return '';
+        var [before, now] = known.length > 1 ? known.slice(-2) : [known[0], known[0]];
+        var better = higherIsBetter ? now > before : now < before;
+        var dir = now === before ? 'rp_trend_stable' : better ? 'rp_trend_better' : 'rp_trend_worse';
+        var tone = now === before ? '' : better ? 'good' : 'warn';
+        var line = values.map((v) => (v === null || v === undefined ? '—' : v)).join(' · ');
+        return this._inRow(icon, shEsc(this._t(`rp_tr_${key}`)), shEsc(`${line}${unit}`), tone, this._inPill(this._t(dir), tone));
+      })
+      .join('');
+    return rows ? this._scList('mdi:chart-timeline-variant', this._t('rp_trend', { n: weeks.length }), '', rows, shEsc(this._t('rp_trend_note'))) : '';
   },
 
   async _rpSave(send) {

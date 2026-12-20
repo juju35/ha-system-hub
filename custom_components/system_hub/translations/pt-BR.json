@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Achados da Limpeza de volta",
     "cleanup_returned": "{n} de volta: {names}",
     "cleanup_cleared_title": "Achados da Limpeza resolvidos",
-    "cleanup_cleared": "{n} resolvidos: {names}"
+    "cleanup_cleared": "{n} resolvidos: {names}",
+    "report_recurring": "Falhas recorrentes: {n} ({names})",
+    "report_recurring_none": "Nenhuma falha recorrente",
+    "report_dependencies": "Dependências de grande impacto: {names} (dispositivos atrás)",
+    "report_repairs": "{n} reparos abertos há mais de {days} dias (o mais antigo: {oldest} dias)",
+    "report_repairs_none": "Nenhum reparo aberto há mais de {days} dias",
+    "report_recovery": "Recuperação do Sentinel: {done} de {n} ({rate} %)",
+    "report_recovery_none": "Nada para o Sentinel recuperar esta semana",
+    "report_trend": "Desde a semana passada: {parts}",
+    "report_trend_faults": "falhas {was} → {now}",
+    "report_trend_recovery": "recuperação {was} → {now} %",
+    "report_trend_repairs": "reparos abertos {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Criar a automação",
         "he_copy": "Copiar o YAML",
         "he_copied": "YAML copiado.",
-        "he_created": "Automação « {name} » criada."
+        "he_created": "Automação « {name} » criada.",
+        "rp_trend": "Tendência · {n} semanas",
+        "rp_trend_note": "Guardado a cada semana por 8 semanas; o relatório enviado só diz a variação em relação à semana anterior.",
+        "rp_trend_stable": "estável",
+        "rp_trend_better": "melhor",
+        "rp_trend_worse": "pior",
+        "rp_tr_faults": "Falhas",
+        "rp_tr_recovery": "Recuperação do Sentinel",
+        "rp_tr_repairs": "Reparos abertos"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Automatizações inativas",
         "containers": "Containers",
         "sentinel": "Sentinela",
-        "firmware": "Firmware"
+        "firmware": "Firmware",
+        "recurring": "Falhas recorrentes",
+        "dependencies": "Dependências de grande impacto",
+        "repairs": "Reparos pendentes",
+        "recovery": "Recuperação do Sentinel"
       }
     },
     "category_scope": {

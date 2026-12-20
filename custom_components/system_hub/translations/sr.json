@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Налази Чишћења су се вратили",
     "cleanup_returned": "Вратило се {n}: {names}",
     "cleanup_cleared_title": "Налази Чишћења решени",
-    "cleanup_cleared": "Решено {n}: {names}"
+    "cleanup_cleared": "Решено {n}: {names}",
+    "report_recurring": "Поновљени кварови: {n} ({names})",
+    "report_recurring_none": "Нема поновљених кварова",
+    "report_dependencies": "Зависности великог утицаја: {names} (уређаји иза)",
+    "report_repairs": "{n} поправки отворено дуже од {days} дана (најстарија: {oldest} дана)",
+    "report_repairs_none": "Нема поправки отворених дуже од {days} дана",
+    "report_recovery": "Опоравак Sentinel-а: {done} од {n} ({rate} %)",
+    "report_recovery_none": "Ове недеље Sentinel није имао шта да опорави",
+    "report_trend": "Од прошле недеље: {parts}",
+    "report_trend_faults": "кварови {was} → {now}",
+    "report_trend_recovery": "опоравак {was} → {now} %",
+    "report_trend_repairs": "отворене поправке {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Направи аутоматизацију",
         "he_copy": "Копирај YAML",
         "he_copied": "YAML копиран.",
-        "he_created": "Аутоматизација « {name} » направљена."
+        "he_created": "Аутоматизација « {name} » направљена.",
+        "rp_trend": "Тренд · {n} недеља",
+        "rp_trend_note": "Чува се сваке недеље 8 недеља; послати извештај наводи само промену у односу на претходну недељу.",
+        "rp_trend_stable": "стабилно",
+        "rp_trend_better": "боље",
+        "rp_trend_worse": "лошије",
+        "rp_tr_faults": "Кварови",
+        "rp_tr_recovery": "Опоравак Sentinel-а",
+        "rp_tr_repairs": "Отворене поправке"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Неактивне аутоматизације",
         "containers": "Containers",
         "sentinel": "Стражар",
-        "firmware": "Фирмвер"
+        "firmware": "Фирмвер",
+        "recurring": "Поновљени кварови",
+        "dependencies": "Зависности великог утицаја",
+        "repairs": "Поправке које чекају",
+        "recovery": "Опоравак Sentinel-а"
       }
     },
     "category_scope": {

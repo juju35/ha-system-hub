@@ -2400,7 +2400,18 @@
     "cleanup_returned_title": "Aufräumen-Befunde zurück",
     "cleanup_returned": "{n} zurück: {names}",
     "cleanup_cleared_title": "Aufräumen-Befunde behoben",
-    "cleanup_cleared": "{n} behoben: {names}"
+    "cleanup_cleared": "{n} behoben: {names}",
+    "report_recurring": "Wiederkehrende Ausfälle: {n} ({names})",
+    "report_recurring_none": "Kein wiederkehrender Ausfall",
+    "report_dependencies": "Abhängigkeiten mit großer Wirkung: {names} (Geräte dahinter)",
+    "report_repairs": "{n} Reparaturen seit mehr als {days} Tagen offen (älteste: {oldest} Tage)",
+    "report_repairs_none": "Keine Reparatur seit mehr als {days} Tagen offen",
+    "report_recovery": "Sentinel-Wiederherstellung: {done} von {n} ({rate} %)",
+    "report_recovery_none": "Diese Woche nichts für Sentinel wiederherzustellen",
+    "report_trend": "Seit letzter Woche: {parts}",
+    "report_trend_faults": "Ausfälle {was} → {now}",
+    "report_trend_recovery": "Wiederherstellung {was} → {now} %",
+    "report_trend_repairs": "offene Reparaturen {was} → {now}"
   },
   "exceptions": {
     "not_loaded": {
@@ -4795,7 +4806,15 @@
         "he_create": "Automation erstellen",
         "he_copy": "YAML kopieren",
         "he_copied": "YAML kopiert.",
-        "he_created": "Automation « {name} » erstellt."
+        "he_created": "Automation « {name} » erstellt.",
+        "rp_trend": "Verlauf · {n} Wochen",
+        "rp_trend_note": "Jede Woche 8 Wochen lang aufbewahrt; der gesendete Bericht nennt nur die Veränderung zur Vorwoche.",
+        "rp_trend_stable": "stabil",
+        "rp_trend_better": "besser",
+        "rp_trend_worse": "schlechter",
+        "rp_tr_faults": "Ausfälle",
+        "rp_tr_recovery": "Sentinel-Wiederherstellung",
+        "rp_tr_repairs": "Offene Reparaturen"
       }
     },
     "battery_type": {
@@ -4826,7 +4845,11 @@
         "automations": "Inaktive Automationen",
         "containers": "Containers",
         "sentinel": "Wächter",
-        "firmware": "Firmware"
+        "firmware": "Firmware",
+        "recurring": "Wiederkehrende Ausfälle",
+        "dependencies": "Abhängigkeiten mit großer Wirkung",
+        "repairs": "Liegengebliebene Reparaturen",
+        "recovery": "Sentinel-Wiederherstellung"
       }
     },
     "category_scope": {
