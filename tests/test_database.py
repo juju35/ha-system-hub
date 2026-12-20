@@ -117,6 +117,8 @@ async def test_settings_step(recorder_mock, hass: HomeAssistant) -> None:
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "database"})
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"max_size": 5})
     assert entry.options["database"] == {"max_size": 5.0, "storm_rate": 60}
+    # The settings saved reload the entry: done before the test ends (no timer left behind)
+    await hass.async_block_till_done()
 
 
 async def test_size_sensor(recorder_mock, hass: HomeAssistant) -> None:

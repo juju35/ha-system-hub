@@ -42,7 +42,7 @@ def _house(hass):
         domain = "binary_sensor" if uid == "pir" else "sensor"
         e = entities.async_get_or_create(domain, "demo", uid, device_id=thermo.id, original_device_class=device_class)
         hass.states.async_set(e.entity_id, "1", {"device_class": device_class})
-    light = entities.async_get_or_create("light", "demo", "lamp", device_id=lamp.id)
+    light = entities.async_get_or_create("light", "demo", "lamp", device_id=lamp.id, original_name="Lamp")
     entities.async_update_entity(light.entity_id, area_id=store.id)
     return {
         "attic": attic,

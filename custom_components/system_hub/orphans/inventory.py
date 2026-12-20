@@ -32,6 +32,7 @@ from homeassistant.helpers import label_registry as lr
 
 from ..batteries.const import CONF_INCLUDED_LABELS
 from ..const import DOMAIN, MODULE_BATTERIES
+from ..registry_compat import all_devices
 from .leftovers import _yaml_text_by_file
 from .usage import async_cached
 
@@ -147,7 +148,7 @@ async def _scan(hass: HomeAssistant) -> dict[str, Any]:
     floors = fr.async_get(hass)
     labels = lr.async_get(hass)
     entity_list = list(entities.entities.values())
-    device_list = list(devices.devices.values())
+    device_list = all_devices(devices)
 
     def verdict(refs: list[str]) -> str:
         return "unused" if complete and not refs else "review"

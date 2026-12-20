@@ -85,6 +85,8 @@ async def test_esphome_not_connected(hass: HomeAssistant):
     assert not debug.sessions(hass).running
 
 
+# MQTT's own periodic timer outlives the test with the mocked broker
+@pytest.mark.parametrize("expected_lingering_timers", [True])
 async def test_mqtt_session_and_retained(hass: HomeAssistant, mqtt_mock):
     from pytest_homeassistant_custom_component.common import async_fire_mqtt_message
 
@@ -110,7 +112,9 @@ async def test_mqtt_session_and_retained(hass: HomeAssistant, mqtt_mock):
     mqtt_mock.async_publish.reset_mock()
     cleared = await sources.async_clear_retained(hass, "zigbee2mqtt/#", ["zigbee2mqtt/old_plug", "zigbee2mqtt/other"])
     assert cleared == ["zigbee2mqtt/old_plug"]
-    mqtt_mock.async_publish.assert_called_once_with("zigbee2mqtt/old_plug", "", 0, True)
+    mqtt_mock.async_publish.assert_called_once()
+    # Topic, empty payload, QoS 0, retained (later versions add keywords)
+    assert mqtt_mock.async_publish.call_args.args[:4] == ("zigbee2mqtt/old_plug", "", 0, True)
     with pytest.raises(debug.DebugError, match="preview_first"):
         await sources.async_clear_retained(hass, "other/#", ["x"])
     # A preview too old: asked for again
