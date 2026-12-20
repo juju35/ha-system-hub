@@ -1843,7 +1843,14 @@ def mock_notifications():
             {"module": "report", "on": True, "services": phone, "persistent": True},
         ],
         # Quiet hours on overnight, errors let through, nothing waiting at the time of the capture
-        "quiet": {"enabled": True, "start": "22:30:00", "end": "07:00:00", "errors_through": True, "now": False, "held": 0},
+        "quiet": {
+            "enabled": True,
+            "start": "22:30:00",
+            "end": "07:00:00",
+            "errors_through": True,
+            "now": False,
+            "held": 0,
+        },
         # Alert channels: battery reminders kept in Home Assistant, the Sentinel on the phone only when it gives up
         "alerts": [
             {"kind": kind, "module": module, "severity": severity, "channels": channels}
