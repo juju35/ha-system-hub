@@ -125,8 +125,8 @@ export var SH_YAML_METHODS = {
     return typeof v === 'string' ? v : JSON.stringify(v);
   },
 
-  // As House Rules (5.0.0): one line — where the document comes from, Copy — the editor, what the check found, the
-  // bar of the changes not applied (Discard, Check, Apply asked first), then Export and Import
+  // As House Rules (5.0.0): one line — where the document comes from, Copy, Export, Import — the editor, what the check found, the
+  // bar of the changes not applied (Discard, Check, Apply asked first); Export and Import beside Copy
   _ymView() {
     this._ymLoad();
     var ym = this._ym;
@@ -139,7 +139,7 @@ export var SH_YAML_METHODS = {
     var file = ym.file;
     var help = file ? this._t('ym_whole_file', { name: `/config/${file.name}` }) : this._t('ym_whole_storage');
     var head = `<div class="ymhead"><span class="pill srcpill${file ? '' : ' grey'}">${shEsc(file ? 'YAML' : this._t('ym_storage'))}</span><span class="grow srcsub">${shEsc(help)} ${shEsc(file ? this._t('ym_file_secrets') : this._t('ym_secrets', { hidden: ym.hidden || '<hidden>' }))}</span>
-      ${this._message('ym')}${this._button('ym_copy', 'mdi:content-copy', this._t('ym_copy'), { quiet: true })}</div>`;
+      ${this._message('ym')}${this._button('ym_copy', 'mdi:content-copy', this._t('ym_copy'), { quiet: true })}${this._button('ym_export', 'mdi:download', this._t('ym_export'), { quiet: true })}${this._button('ym_import', 'mdi:upload', this._t('ym_import'), { quiet: true })}</div>`;
     var notes = file?.invalid ? `<div class="srcnote bad" role="alert">${shEsc(this._t('ym_source_invalid', { error: file.invalid }))}</div>` : '';
     if (ym.error) notes += `<div class="srcnote bad" role="alert">${shEsc(this._t('failed', { error: ym.error }))}</div>`;
     var found = '';
@@ -153,8 +153,7 @@ export var SH_YAML_METHODS = {
         : `<div class="savebar" role="region" aria-label="${shEsc(this._t('unsaved'))}"><span class="grow">${shEsc(this._t('ym_pill_edited', { n: this._ymLines(ym.saved, text) }))}</span>
           ${this._button('ym_revert', 'mdi:undo', this._t('discard'), { quiet: true })}${this._button('ym_check', 'mdi:check-decagram-outline', this._t('ym_check'), { quiet: true, busy: this._busy.ym_check })}${this._button('ym_ask', 'mdi:content-save-outline', this._t('ym_apply'), { primary: true, disabled: !canApply })}</div>`
       : '';
-    var foot = `<div class="ymfoot">${this._button('ym_export', 'mdi:download', this._t('ym_export'), { quiet: true })}${this._button('ym_import', 'mdi:upload', this._t('ym_import'), { quiet: true })}<span class="srcsub">${shEsc(this._t('ym_file_note'))}</span></div>`;
-    return `<section class="ymstack">${head}${notes}<textarea class="ymtext" data-draft="yaml_text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${shEsc(this._t('ym_title'))}">${shEsc(text)}</textarea>${found}${bar}${foot}</section>`;
+    return `<section class="ymstack">${head}${notes}<textarea class="ymtext" data-draft="yaml_text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${shEsc(this._t('ym_title'))}">${shEsc(text)}</textarea>${found}${bar}</section>`;
   },
 
   // A module's settings in the column beside its tab (4.36.0), as the mockup: what is set now, read only, each under

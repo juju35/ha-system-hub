@@ -784,12 +784,13 @@ test('the YAML tab: the document read, checked before it is applied, what is wro
   // As House Rules: the source pill, the editor, no bar while nothing is edited
   assert.match(html, /class="pill srcpill grey">Saved by Home Assistant</);
   assert.doesNotMatch(html, /class="savebar"/);
-  // Its own tab, after Settings; every other tab's header has the YAML pill
+  // Its own tab, before Settings; no YAML pill in the headers any more (as House Rules), Export and Import beside Copy
   assert.deepEqual([...p._tabs()].slice(-2), ['yaml', 'settings']);
-  assert.doesNotMatch(p._banner(), /data-action="go_yaml"/);
   p._tab = 'logs';
-  assert.match(p._banner(), /<button class="shyaml" data-action="go_yaml"[^>]*>YAML · in sync<\/button>/);
+  assert.doesNotMatch(p._banner(), /data-action="go_yaml"/);
   p._tab = 'yaml';
+  assert.match(html, /class="ymhead"[\s\S]*?data-action="ym_copy"[\s\S]*?data-action="ym_export"[\s\S]*?data-action="ym_import"[\s\S]*?<\/div><textarea/);
+  assert.doesNotMatch(html, /ymfoot/);
   p._draft.yaml_text = 'logs:\n  threshold: 12\n';
   // Edited: the bar of the changes, Apply off until a check finds changes
   assert.match(p._content(), /class="savebar"[\s\S]*?1 lines edited[\s\S]*?data-action="ym_ask"[^>]*disabled/);

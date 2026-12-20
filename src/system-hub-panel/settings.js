@@ -599,9 +599,9 @@ SystemHubPanel.STYLE += `
     .srcnote.bad { background:color-mix(in srgb, var(--error-color, #db4437) 14%, transparent); color:var(--error-color, #db4437); }
     /* YAML as House Rules: one line, the editor, what the check found, the bar of the changes, Export and Import */
     .ymstack { display:flex; flex-direction:column; gap:16px; }
-    .ymhead, .ymfoot { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .ymhead { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
     .ymhead .srcsub { flex:1 1 300px; font-size:13px; line-height:18px; }
-    .ymstack .ymtext { min-height:calc(100vh - 340px); background:var(--card-background-color, #fff); }
+    .ymstack .ymtext { min-height:calc(100vh - 260px); background:var(--card-background-color, #fff); }
     .ymchange code { font:12.5px var(--code-font-family, ui-monospace, monospace); }
     .ymstack > .savebar { margin-top:0; }
 `;
