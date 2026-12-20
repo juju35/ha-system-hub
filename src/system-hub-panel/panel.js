@@ -739,11 +739,19 @@ export class SystemHubPanel extends HTMLElement {
     this._idleRender();
   }
 
-  // Drawn again, unless a settings form is open: left as it is, what is being typed included
+  // Drawn again, unless a form is open: left as it is, what is being typed and an open picker list included (a form
+  // moved to a new place by the drawing closes or empties its picker's list, #320)
   _idleRender() {
     // The YAML being edited too: drawn again only on what is done there
-    if ((this._tab === 'settings' && (this._cfg?.flow || this._drag)) || this._tab === 'yaml') return;
+    if (this._formOpen() || this._tab === 'yaml') return;
     this._render();
+  }
+
+  // A form of the tab shown is open: a module's settings, a plug (Settings → Plugs), a temporary exclusion (Silent devices)
+  _formOpen() {
+    if (this._tab === 'settings') return Boolean(this._cfg?.flow || this._drag || (this._pw && this._pw.edit !== null));
+    if (this._tab === 'silent') return Boolean(this._wtState?.exAdd);
+    return false;
   }
 
   _tabs() {

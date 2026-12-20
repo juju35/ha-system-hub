@@ -4413,3 +4413,22 @@ test('house troubleshoot, reach: the device itself on the local network, answere
   await p._tsClick({ dataset: { device: 'd2', step: 'reach' } }, 'ts_run');
   assert.deepEqual(sent[0], { type: 'system_hub/troubleshoot_run', device_id: 'd2', step: 'reach' });
 });
+
+test('an open plug or exclusion form is not drawn again by the refresh, so its picker list stays (#320)', () => {
+  let drawn = 0;
+  const settings = panel({ loaded: true }, 'settings');
+  settings._render = () => drawn++;
+  settings._idleRender();
+  assert.equal(drawn, 1);
+  settings._pwState().edit = 'new';
+  settings._idleRender();
+  assert.equal(drawn, 1);
+  settings._pwState().edit = null;
+  settings._idleRender();
+  assert.equal(drawn, 2);
+  const silent = panel({ loaded: true }, 'silent');
+  silent._render = () => drawn++;
+  silent._wt().exAdd = true;
+  silent._idleRender();
+  assert.equal(drawn, 2);
+});
