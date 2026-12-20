@@ -4751,7 +4751,10 @@
         "bu_bp_inputs": "Inputs added: {added} · removed: {removed}",
         "bu_bp_update": "Update…",
         "bu_bp_confirm": "Replace {path} with its source's version? The automations and scripts using it read the new version at their next reload.",
-        "bu_bp_saved": "{path} updated."
+        "bu_bp_saved": "{path} updated.",
+        "eh_f_prerelease": "Pre-releases only",
+        "eh_f_idle": "Stopped, started by hand",
+        "eh_dont_flag": "Don't flag again"
       }
     },
     "battery_type": {

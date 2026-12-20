@@ -4751,7 +4751,10 @@
         "bu_bp_inputs": "Eingaben hinzugefügt: {added} · entfernt: {removed}",
         "bu_bp_update": "Aktualisieren…",
         "bu_bp_confirm": "{path} durch die Version seiner Quelle ersetzen? Automationen und Skripte, die ihn nutzen, lesen die neue Version beim nächsten Neuladen.",
-        "bu_bp_saved": "{path} aktualisiert."
+        "bu_bp_saved": "{path} aktualisiert.",
+        "eh_f_prerelease": "Nur Vorabversionen",
+        "eh_f_idle": "Gestoppt, manueller Start",
+        "eh_dont_flag": "Nicht mehr melden"
       }
     },
     "battery_type": {

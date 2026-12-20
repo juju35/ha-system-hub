@@ -4751,7 +4751,10 @@
         "bu_bp_inputs": "Dodati ulazi: {added} · uklonjeni: {removed}",
         "bu_bp_update": "Ažuriraj…",
         "bu_bp_confirm": "Zameniti {path} verzijom sa izvora? Automatizacije i skripte koje ga koriste čitaju novu verziju pri sledećem ponovnom učitavanju.",
-        "bu_bp_saved": "{path} ažuriran."
+        "bu_bp_saved": "{path} ažuriran.",
+        "eh_f_prerelease": "Samo prethodna izdanja",
+        "eh_f_idle": "Zaustavljen, ručno pokretanje",
+        "eh_dont_flag": "Ne prijavljuj više"
       }
     },
     "battery_type": {

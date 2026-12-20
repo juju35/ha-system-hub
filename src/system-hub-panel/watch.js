@@ -212,6 +212,17 @@ export var SH_WATCH_METHODS = {
     if (this.isConnected && this._tab === 'marketplace') this._render();
   },
 
+  // On an update's card: the findings of its extension not marked checked, with "Don't flag again"
+  _ehBadges(u) {
+    var items = this._wt().health?.items || [];
+    var repo = /^https:\/\/github\.com\/([^/]+\/[^/#?]+)/i.exec(u.release_url || '')?.[1]?.toLowerCase();
+    var i = items.find((x) => !x.checked && ((repo && x.name.toLowerCase() === repo) || (x.kind === 'addon' && x.title === u.title)));
+    if (!i) return '';
+    var tone = i.severe ? 'bad' : 'warn';
+    var pills = i.findings.map((f) => `<span class="pill ${tone}">${shEsc(this._t(`eh_f_${f}`))}</span>`).join('');
+    return `<div class="bcpill wtpills">${pills}${this._button('eh_check', 'mdi:bell-off-outline', this._t('eh_dont_flag'), { quiet: true, busy: this._busy[`eh:${i.name}`], data: { name: i.name, findings: JSON.stringify(i.findings), checked: '1' } })}</div>`;
+  },
+
   _ehRow(i) {
     var tone = i.checked ? '' : i.severe ? 'bad' : 'warn';
     var pills = i.findings.map((f) => `<span class="pill ${tone}">${shEsc(this._t(`eh_f_${f}`))}</span>`).join('');

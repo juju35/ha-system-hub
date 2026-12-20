@@ -4751,7 +4751,10 @@
         "bu_bp_inputs": "Pievienotās ievades: {added} · noņemtās: {removed}",
         "bu_bp_update": "Atjaunināt…",
         "bu_bp_confirm": "Aizstāt {path} ar avota versiju? Automatizācijas un skripti, kas to izmanto, nolasīs jauno versiju nākamajā pārlādē.",
-        "bu_bp_saved": "{path} atjaunināts."
+        "bu_bp_saved": "{path} atjaunināts.",
+        "eh_f_prerelease": "Tikai pirmsizlaides",
+        "eh_f_idle": "Apturēts, manuāla palaišana",
+        "eh_dont_flag": "Vairs neziņot"
       }
     },
     "battery_type": {

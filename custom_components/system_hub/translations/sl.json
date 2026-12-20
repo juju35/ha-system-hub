@@ -4751,7 +4751,10 @@
         "bu_bp_inputs": "Dodani vnosi: {added} · odstranjeni: {removed}",
         "bu_bp_update": "Posodobi…",
         "bu_bp_confirm": "Zamenjati {path} z različico vira? Avtomatizacije in skripte, ki ga uporabljajo, preberejo novo različico ob naslednjem ponovnem nalaganju.",
-        "bu_bp_saved": "{path} posodobljen."
+        "bu_bp_saved": "{path} posodobljen.",
+        "eh_f_prerelease": "Samo predizdaje",
+        "eh_f_idle": "Ustavljen, ročni zagon",
+        "eh_dont_flag": "Ne opozarjaj več"
       }
     },
     "battery_type": {

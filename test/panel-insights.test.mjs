@@ -1326,3 +1326,13 @@ test('updates: the blueprint check compares the inputs with the source, then sav
   assert.deepEqual(plain(calls.at(-1)), { type: 'blueprint/save', domain: 'automation', path: 'me/motion.yaml', yaml: 'blueprint: new', source_url: 'https://x/m.yaml', allow_override: true });
   assert.equal(p._bp.found.length, 0);
 });
+
+test('updates: a Marketplace card carries the findings of its extension, with "Don\'t flag again"', () => {
+  const p = panel({}, 'marketplace');
+  p._busy = {};
+  p._watch = { health: { items: [{ name: 'me/beta-card', title: 'Beta card', kind: 'repository', findings: ['prerelease'], severe: false, checked: false }] } };
+  p._wt = () => p._watch;
+  const html = p._ehBadges({ release_url: 'https://github.com/me/beta-card/releases/tag/v0.2.0b1', title: 'Beta card' });
+  assert.match(html, /Pre-releases only[\s\S]*?data-action="eh_check"[\s\S]*?Don&#39;t flag again|Pre-releases only[\s\S]*?Don't flag again/);
+  assert.equal(p._ehBadges({ release_url: 'https://github.com/me/other/releases', title: 'Other' }), '');
+});

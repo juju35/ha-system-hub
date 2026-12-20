@@ -3462,7 +3462,7 @@ export class SystemHubPanel extends HTMLElement {
         ${change ? `<span class="pill ${tone}">${shEsc(this._t(`mk_${change}`))}</span>` : ''}</div>
       <div class="mkver"><span class="muted">${shEsc(u.installed || '—')}</span><ha-icon icon="mdi:arrow-right"></ha-icon><b>${shEsc(u.latest || '—')}</b></div>
       ${typeof notes === 'string' && notes ? `<div class="s mknotes">${shEsc(notes)}</div>` : ''}
-      ${breaking.pill ? `<div class="bcpill">${breaking.pill}</div>` : ''}${breaking.body}
+      ${breaking.pill ? `<div class="bcpill">${breaking.pill}</div>` : ''}${breaking.body}${this._ehBadges(u)}
       ${restart ? `<div class="mkrestart"><ha-icon icon="mdi:restart"></ha-icon>${shEsc(this._t(restart))}</div>` : ''}
       ${this._confirm === `upd:${u.entity_id}` ? `<div class="s" role="alert">${shEsc(this._t('upd_confirm', { name: u.title, version: u.latest || '' }))}</div>` : ''}
       <div class="actions">${link}<span class="grow"></span>${status}${install}</div>${bar}</ha-card>`;

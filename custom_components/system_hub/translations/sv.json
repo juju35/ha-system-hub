@@ -4751,7 +4751,10 @@
         "bu_bp_inputs": "Indata tillagda: {added} · borttagna: {removed}",
         "bu_bp_update": "Uppdatera…",
         "bu_bp_confirm": "Ersätta {path} med källans version? Automationer och skript som använder den läser den nya versionen vid nästa omladdning.",
-        "bu_bp_saved": "{path} uppdaterad."
+        "bu_bp_saved": "{path} uppdaterad.",
+        "eh_f_prerelease": "Endast förhandsversioner",
+        "eh_f_idle": "Stoppad, manuell start",
+        "eh_dont_flag": "Flagga inte igen"
       }
     },
     "battery_type": {

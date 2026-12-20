@@ -4751,7 +4751,10 @@
         "bu_bp_inputs": "Invoer toegevoegd: {added} · verwijderd: {removed}",
         "bu_bp_update": "Bijwerken…",
         "bu_bp_confirm": "{path} vervangen door de versie van zijn bron? Automatiseringen en scripts die hem gebruiken lezen de nieuwe versie bij hun volgende herlaad.",
-        "bu_bp_saved": "{path} bijgewerkt."
+        "bu_bp_saved": "{path} bijgewerkt.",
+        "eh_f_prerelease": "Alleen pre-releases",
+        "eh_f_idle": "Gestopt, handmatig starten",
+        "eh_dont_flag": "Niet meer melden"
       }
     },
     "battery_type": {

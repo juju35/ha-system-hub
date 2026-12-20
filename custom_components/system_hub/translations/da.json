@@ -4751,7 +4751,10 @@
         "bu_bp_inputs": "Input tilføjet: {added} · fjernet: {removed}",
         "bu_bp_update": "Opdater…",
         "bu_bp_confirm": "Erstat {path} med kildens version? Automatiseringer og scripts, der bruger den, læser den nye version ved næste genindlæsning.",
-        "bu_bp_saved": "{path} opdateret."
+        "bu_bp_saved": "{path} opdateret.",
+        "eh_f_prerelease": "Kun forhåndsudgivelser",
+        "eh_f_idle": "Stoppet, manuel start",
+        "eh_dont_flag": "Marker ikke igen"
       }
     },
     "battery_type": {

@@ -4751,7 +4751,10 @@
         "bu_bp_inputs": "Hozzáadott bemenetek: {added} · eltávolítva: {removed}",
         "bu_bp_update": "Frissítés…",
         "bu_bp_confirm": "Lecseréli a(z) {path} fájlt a forrás verziójára? Az ezt használó automatizálások és szkriptek a következő újratöltéskor olvassák az új verziót.",
-        "bu_bp_saved": "{path} frissítve."
+        "bu_bp_saved": "{path} frissítve.",
+        "eh_f_prerelease": "Csak előzetes kiadások",
+        "eh_f_idle": "Leállítva, kézi indítás",
+        "eh_dont_flag": "Ne jelezze többé"
       }
     },
     "battery_type": {

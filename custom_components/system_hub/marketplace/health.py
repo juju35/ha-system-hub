@@ -3,9 +3,10 @@
 Read only, from what the Marketplace and the Supervisor already know: no request to GitHub of its own. A repository is
 flagged when it is archived, removed from the store (or on its list of removals for security), stale (no commit for
 the days set, 365 by default), installed from a branch (no release), or when it needs a newer Home Assistant than the
-one running. An add-on is flagged when it is deprecated, no longer offered for this system, or its store repository is
-gone. Marking one as checked hides it until its findings change (`checked_extensions` in the options:
-"<name>|<findings>").
+one running, or when it has published only pre-releases (read from the releases the Marketplace already fetched). An
+add-on is flagged when it is deprecated, no longer offered for this system, its store repository is gone, or it sits
+stopped and is started by hand (installed and never kept running). Marking one as checked hides it until its findings
+change (`checked_extensions` in the options: "<name>|<findings>").
 """
 
 from __future__ import annotations
@@ -38,8 +39,22 @@ NEEDS_HA: Final = "needs_ha"
 DEPRECATED: Final = "deprecated"
 NOT_OFFERED: Final = "not_offered"
 STORE_GONE: Final = "store_gone"
+PRERELEASE: Final = "prerelease"
+IDLE: Final = "idle"
 # Most serious first: a repository's status is its first finding's
-ORDER: Final = (SECURITY, REMOVED, ARCHIVED, DEPRECATED, NOT_OFFERED, STORE_GONE, NEEDS_HA, STALE, BRANCH)
+ORDER: Final = (
+    SECURITY,
+    REMOVED,
+    ARCHIVED,
+    DEPRECATED,
+    NOT_OFFERED,
+    STORE_GONE,
+    NEEDS_HA,
+    STALE,
+    PRERELEASE,
+    BRANCH,
+    IDLE,
+)
 SEVERE: Final = frozenset({SECURITY, REMOVED, ARCHIVED, DEPRECATED, NOT_OFFERED, STORE_GONE})
 
 
@@ -91,6 +106,16 @@ def _needs(required: Any) -> str | None:
         return None
 
 
+def _only_prereleases(repo: Any) -> bool:
+    """Releases the Marketplace already holds, every one a pre-release (no request of its own)."""
+    objects = getattr(getattr(repo, "releases", None), "objects", None) or []
+    try:
+        flags = [bool(getattr(r, "prerelease", False)) for r in objects]
+    except TypeError:
+        return False
+    return bool(flags) and all(flags)
+
+
 def repository_findings(marketplace: Any, repo: Any, stale_days: int, now: datetime) -> dict[str, Any] | None:
     """A repository with what is wrong with it, else None."""
     data = repo.data
@@ -116,6 +141,8 @@ def repository_findings(marketplace: Any, repo: Any, stale_days: int, now: datet
     default = getattr(data, "default_branch", None)
     if getattr(data, "releases", True) is False or (default and getattr(data, "selected_tag", None) == default):
         findings.append(BRANCH)
+    if _only_prereleases(repo):
+        findings.append(PRERELEASE)
     if needed := _needs(getattr(data, "homeassistant", None)):
         findings.append(NEEDS_HA)
         details["homeassistant"] = needed
@@ -161,6 +188,11 @@ async def _addon_findings(hass: HomeAssistant) -> list[dict[str, Any]]:
         repository = str(getattr(item, "repository", "") or "")
         if repository and repository not in {"core", "local"} and repositories and repository not in repositories:
             findings.append(STORE_GONE)
+        # Stopped and started by hand: installed, never kept running
+        state = str(getattr(getattr(info, "state", None), "value", getattr(info, "state", ""))).lower()
+        boot = str(getattr(getattr(info, "boot", None), "value", getattr(info, "boot", ""))).lower()
+        if state in {"stopped", "unknown"} and boot == "manual":
+            findings.append(IDLE)
         if findings:
             found.append(
                 {

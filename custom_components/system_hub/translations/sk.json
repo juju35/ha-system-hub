@@ -4751,7 +4751,10 @@
         "bu_bp_inputs": "Pridané vstupy: {added} · odobrané: {removed}",
         "bu_bp_update": "Aktualizovať…",
         "bu_bp_confirm": "Nahradiť {path} verziou zo zdroja? Automatizácie a skripty, ktoré ho používajú, načítajú novú verziu pri ďalšom opätovnom načítaní.",
-        "bu_bp_saved": "{path} aktualizovaný."
+        "bu_bp_saved": "{path} aktualizovaný.",
+        "eh_f_prerelease": "Iba predbežné verzie",
+        "eh_f_idle": "Zastavený, ručné spustenie",
+        "eh_dont_flag": "Už neupozorňovať"
       }
     },
     "battery_type": {

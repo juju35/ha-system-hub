@@ -4751,7 +4751,10 @@
         "bu_bp_inputs": "Intrări adăugate: {added} · eliminate: {removed}",
         "bu_bp_update": "Actualizează…",
         "bu_bp_confirm": "Înlocuiți {path} cu versiunea sursei? Automatizările și scripturile care îl folosesc citesc noua versiune la următoarea reîncărcare.",
-        "bu_bp_saved": "{path} actualizat."
+        "bu_bp_saved": "{path} actualizat.",
+        "eh_f_prerelease": "Doar versiuni preliminare",
+        "eh_f_idle": "Oprit, pornire manuală",
+        "eh_dont_flag": "Nu mai semnala"
       }
     },
     "battery_type": {
