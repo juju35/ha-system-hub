@@ -2414,7 +2414,7 @@
     "report_trend_faults": "кварови {was} → {now}",
     "report_trend_recovery": "опоравак {was} → {now} %",
     "report_trend_repairs": "отворене поправке {was} → {now}",
-    "quiet_digest_title": "System Hub: упозорења задржана током ноћи ({count})"
+    "quiet_digest_title": "System Hub: упозорења задржана током тихих сати ({count})"
   },
   "exceptions": {
     "not_loaded": {

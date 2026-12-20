@@ -80,6 +80,10 @@ def holds(hass: HomeAssistant, kind: str) -> bool:
     return not (_options(hass)[CONF_ERRORS] and alerts.ALERTS[kind][1] == "error")
 
 
+def _is_error(kind: Any) -> bool:
+    return kind in alerts.ALERTS and alerts.ALERTS[kind][1] == "error"
+
+
 class QuietHours:
     """The alerts held, sent as one message per set of notify actions when the window ends."""
 
@@ -113,18 +117,26 @@ class QuietHours:
     def hold(self, kind: str, services: list[str], title: str, message: str, subject: str | None) -> None:
         module = alerts.ALERTS[kind][0]
         key = f"{module}:{subject if subject is not None else kind}"
-        self.held = [h for h in self.held if h.get("key") != key or h.get("services") != services]
+        services = list(services)
+        same = [h for h in self.held if h.get("key") == key and h.get("services") == services]
+        # How many times this same alert came (a container down then back is one "back", not two)
+        count = sum(int(h.get("count", 1)) for h in same if h.get("kind") == kind) + 1
+        self.held = [h for h in self.held if h not in same]
         self.held.append(
             {
                 "key": key,
                 "kind": kind,
-                "services": list(services),
+                "services": services,
                 "title": title,
                 "message": message,
+                "count": count,
                 "at": dt_util.utcnow().isoformat(),
             }
         )
-        self.held = self.held[-MAX_HELD:]
+        # Full: the oldest that isn't an error goes first, so a burst of warnings can't push out a container down
+        while len(self.held) > MAX_HELD:
+            drop = next((h for h in self.held if not _is_error(h.get("kind"))), self.held[0])
+            self.held.remove(drop)
         self._save()
 
     async def async_flush(self) -> None:
@@ -135,7 +147,7 @@ class QuietHours:
             return
         strings = await async_get_translations(self.hass, self.hass.config.language, "common", [DOMAIN])
         title = strings.get(
-            f"component.{DOMAIN}.common.quiet_digest_title", "System Hub: alerts held overnight ({count})"
+            f"component.{DOMAIN}.common.quiet_digest_title", "System Hub: alerts held during the quiet hours ({count})"
         )
         groups: dict[tuple[str, ...], list[dict[str, Any]]] = {}
         for item in held:
@@ -145,7 +157,9 @@ class QuietHours:
             for item in items:
                 at = dt_util.parse_datetime(item.get("at") or "")
                 stamp = dt_util.as_local(at).strftime("%H:%M") if at else ""
-                lines.append(f"{stamp} · {item['title']}: {item['message']}".strip(" ·"))
+                times = int(item.get("count", 1))
+                repeat = f" (×{times})" if times > 1 else ""
+                lines.append(f"{stamp} · {item['title']}: {item['message']}{repeat}".strip(" ·"))
             try:
                 heading = title.format(count=len(items))
             except (KeyError, IndexError, ValueError):

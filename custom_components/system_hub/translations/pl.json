@@ -2414,7 +2414,7 @@
     "report_trend_faults": "awarie {was} → {now}",
     "report_trend_recovery": "przywracanie {was} → {now} %",
     "report_trend_repairs": "otwarte naprawy {was} → {now}",
-    "quiet_digest_title": "System Hub: alerty wstrzymane w nocy ({count})"
+    "quiet_digest_title": "System Hub: alerty wstrzymane w godzinach ciszy ({count})"
   },
   "exceptions": {
     "not_loaded": {

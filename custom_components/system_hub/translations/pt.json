@@ -2414,7 +2414,7 @@
     "report_trend_faults": "falhas {was} → {now}",
     "report_trend_recovery": "recuperação {was} → {now} %",
     "report_trend_repairs": "reparações abertas {was} → {now}",
-    "quiet_digest_title": "System Hub: alertas retidos esta noite ({count})"
+    "quiet_digest_title": "System Hub: alertas retidos durante as horas de silêncio ({count})"
   },
   "exceptions": {
     "not_loaded": {

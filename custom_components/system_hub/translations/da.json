@@ -2414,7 +2414,7 @@
     "report_trend_faults": "fejl {was} → {now}",
     "report_trend_recovery": "genopretning {was} → {now} %",
     "report_trend_repairs": "åbne reparationer {was} → {now}",
-    "quiet_digest_title": "System Hub: advarsler holdt tilbage i nat ({count})"
+    "quiet_digest_title": "System Hub: advarsler holdt tilbage i de stille timer ({count})"
   },
   "exceptions": {
     "not_loaded": {

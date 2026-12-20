@@ -2414,7 +2414,7 @@
     "report_trend_faults": "kļūmes {was} → {now}",
     "report_trend_recovery": "atjaunošana {was} → {now} %",
     "report_trend_repairs": "atvērtie labojumi {was} → {now}",
-    "quiet_digest_title": "System Hub: naktī aizturētie brīdinājumi ({count})"
+    "quiet_digest_title": "System Hub: klusajās stundās aizturētie brīdinājumi ({count})"
   },
   "exceptions": {
     "not_loaded": {

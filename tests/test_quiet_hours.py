@@ -71,7 +71,7 @@ async def test_held_at_night_sent_as_one_in_the_morning(hass: HomeAssistant, fre
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert len(calls) == 1
-    assert calls[0].data["title"] == "System Hub: alerts held overnight (2)"
+    assert calls[0].data["title"] == "System Hub: alerts held during the quiet hours (2)"
     assert (
         calls[0].data["message"]
         == "23:00 · Integration reloaded: Hue is back.\n23:00 · Container back: Mosquitto runs again."
@@ -81,6 +81,34 @@ async def test_held_at_night_sent_as_one_in_the_morning(hass: HomeAssistant, fre
     # During the day: sent at once
     await send(hass, "containers_down", [PHONE], "Container stopped", "Mosquitto is stopped.", subject="Mosquitto")
     assert calls[-1].data["title"] == "Container stopped"
+
+
+async def test_a_burst_of_refusals_keeps_the_errors(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """Refused logins from many addresses are one line (the latest, counted); a full queue drops warnings first."""
+    calls = async_mock_service(hass, "notify", "mobile_app_phone")
+    _at(freezer, "2026-12-20 23:00:00")
+    await _setup(hass, NIGHT)
+    send = quiet_hours.async_mobile
+    await send(hass, "containers_down", [PHONE], "Container stopped", "Mosquitto is stopped.", subject="Mosquitto")
+    for n in range(quiet_hours.MAX_HELD + 10):
+        await send(hass, "security_refused", [PHONE], "Login refused", f"From 10.0.0.{n}.")
+    held = quiet_hours.get(hass).held
+    assert [h["title"] for h in held] == ["Container stopped", "Login refused"]
+    assert held[1]["count"] == quiet_hours.MAX_HELD + 10
+    # Many warnings: the oldest warnings go, never the error
+    for n in range(quiet_hours.MAX_HELD + 5):
+        await send(hass, "batteries_reminder", [PHONE], "Batteries", "Low.", subject=f"b{n}")
+    held = quiet_hours.get(hass).held
+    assert len(held) == quiet_hours.MAX_HELD
+    assert {"Container stopped", "Login refused"} <= {h["title"] for h in held}
+
+    _at(freezer, "2026-12-21 07:00:30")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert (
+        f"Login refused: From 10.0.0.{quiet_hours.MAX_HELD + 9}. (×{quiet_hours.MAX_HELD + 10})"
+        in (calls[0].data["message"])
+    )
 
 
 async def test_errors_through_and_channel_off(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
@@ -103,11 +131,19 @@ async def test_event_says_quiet(hass: HomeAssistant, freezer: FrozenDateTimeFact
     _at(freezer, "2026-12-20 23:00:00")
     await _setup(hass, NIGHT)
     events = async_capture_events(hass, alerts.EVENT_ALERT)
-    alerts.async_fire(hass, "containers_down", "t", "m")
+    alerts.async_fire(hass, "containers_down", "t", "m", notify_services=[PHONE])
     await hass.async_block_till_done()
     assert events[-1].data["quiet"] is True
-    _at(freezer, "2026-12-21 12:00:00")
+    assert "notify_services" not in events[-1].data
+    # No notify action, or a kind without a mobile channel: nothing waits for the phone
     alerts.async_fire(hass, "containers_down", "t", "m")
+    await hass.async_block_till_done()
+    assert events[-1].data["quiet"] is False
+    alerts.async_fire(hass, "cleanup_appeared", "t", "m", notify_services=[PHONE])
+    await hass.async_block_till_done()
+    assert events[-1].data["quiet"] is False
+    _at(freezer, "2026-12-21 12:00:00")
+    alerts.async_fire(hass, "containers_down", "t", "m", notify_services=[PHONE])
     await hass.async_block_till_done()
     assert events[-1].data["quiet"] is False
 
@@ -154,7 +190,7 @@ async def test_settings_commands(hass: HomeAssistant, hass_ws_client, freezer: F
     await client.send_json_auto_id({"type": "system_hub/quiet_hours_save", "enabled": False})
     result = (await client.receive_json())["result"]
     assert result["held"] == 0
-    assert calls[-1].data["title"] == "System Hub: alerts held overnight (1)"
+    assert calls[-1].data["title"] == "System Hub: alerts held during the quiet hours (1)"
 
     await client.send_json_auto_id({"type": "system_hub/quiet_hours_save", "start": "25:00"})
     assert (await client.receive_json())["success"] is False

@@ -703,7 +703,9 @@ class BatteryMonitor:
             return
         mobile = True
         if reminder:
-            alerts.async_fire(self.hass, "batteries_reminder", title, message, count=count)
+            alerts.async_fire(
+                self.hass, "batteries_reminder", title, message, notify_services=self.notify_services, count=count
+            )
             persistent = alerts.wants(self.hass, "batteries_reminder", alerts.PERSISTENT)
             mobile = alerts.wants(self.hass, "batteries_reminder", alerts.MOBILE)
         if persistent:
