@@ -34,7 +34,7 @@ from .const import (
 )
 from .logs import debug, sources
 from .marketplace.breaking import async_breaking_changes
-from .orphans import helpers_review, lifecycle
+from .orphans import dashboards_review, helpers_review, lifecycle
 from .orphans.broken import async_broken_references
 from .orphans.const import CONF_IGNORED_LEFTOVERS, CONF_IGNORED_REFERENCES
 from .orphans.inventory import InventoryError, async_inventory, async_remove
@@ -347,10 +347,34 @@ async def _cleanup_call(
         result = run()
         if hasattr(result, "__await__"):
             result = await result
-    except helpers_review.HelpersError as err:
+    except (helpers_review.HelpersError, dashboards_review.DashboardsError) as err:
         connection.send_error(msg["id"], err.code, err.code)
         return
     connection.send_result(msg["id"], result)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/dashboards_review"})
+@websocket_api.async_response
+async def ws_dashboards_review(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The dashboard resources with their cards, missing local pictures, public files of www/, restore points."""
+    await _cleanup_call(hass, connection, msg, lambda: dashboards_review.async_review(hass))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/dashboards_resource_remove", vol.Required("resource_id"): str}
+)
+@websocket_api.async_response
+async def ws_dashboards_resource_remove(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """A card resource no card uses removed, checked again first."""
+    await _cleanup_call(
+        hass, connection, msg, lambda: dashboards_review.async_remove_resource(hass, msg["resource_id"])
+    )
 
 
 @websocket_api.require_admin
@@ -1014,6 +1038,8 @@ async def ws_startup_ack(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 
 COMMANDS = (
+    ws_dashboards_review,
+    ws_dashboards_resource_remove,
     ws_helpers_review,
     ws_helpers_preview,
     ws_helpers_replace,

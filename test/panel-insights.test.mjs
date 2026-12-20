@@ -783,7 +783,7 @@ test('the YAML tab: the document read, checked before it is applied, what is wro
   assert.match(html, /<textarea class="ymtext" data-draft="yaml_text"[^>]*>logs:\n {2}threshold: 10\n<\/textarea>/);
   assert.match(html, /As saved/);
   // Its own tab, after Settings; every other tab's header has the YAML pill
-  assert.deepEqual([...p._tabs()].slice(-2), ['settings', 'yaml']);
+  assert.deepEqual([...p._tabs()].slice(-2), ['yaml', 'settings']);
   assert.doesNotMatch(p._banner(), /data-action="go_yaml"/);
   p._tab = 'logs';
   assert.match(p._banner(), /<button class="shyaml" data-action="go_yaml"[^>]*>YAML · in sync<\/button>/);
@@ -1243,4 +1243,40 @@ test('cleanup, helpers: the most serious first, the chain of sources, a source c
   p._in.hrv.data = data;
   await p._hrvClick({ dataset: { key: 'e2' } }, 'hr_drop');
   assert.deepEqual(sent.at(-1), { type: 'system_hub/helpers_drop', entry_id: 'e2', gone: ['light.b'] });
+});
+
+test('cleanup, dashboards: resources with their cards, an unused one removed after asking, public files, restore points', async () => {
+  const p = panel({ modules: ['orphans'], tabs: ['orphans'], orphans: { broken: 0, leftovers: 0 } }, 'orphans', []);
+  p._render = () => {};
+  p._rfView = 'dashboards';
+  const data = {
+    resources: [
+      { id: 'r3', url: '/local/mini-graph-card.js', name: 'mini-graph-card', uses: [], cards: 0, verdict: 'unused', removable: true },
+      { id: 'r1', url: '/hacsfiles/button-card/button-card.js', name: 'button-card', uses: [{ dashboard: 'Home', path: '/lovelace', cards: 14 }], cards: 14, verdict: 'used', removable: false },
+    ],
+    missing: [{ url: '/local/icons/pump.svg', dashboard: 'Garage', path: '/garage' }],
+    public: [{ path: 'bills.pdf', url: '/local/bills.pdf', size: 1200 }],
+    public_complete: true,
+    restore_points: [{ id: 'p1', at: Date.now() / 1000 - 60, old: 'sensor.a', new: 'sensor.b', items: [{ kind: 'dashboard', id: 'lovelace', name: 'Home' }] }],
+    unreadable: [],
+  };
+  p._in = { dbr: { data, at: Date.now() } };
+  const html = p._content();
+  assert.match(html, /data-view="dashboards"[^>]*aria-pressed="true"/);
+  assert.match(html, /mini-graph-card\.js[\s\S]*?No card uses it[\s\S]*?data-action="dr_ask" data-id="r3"/);
+  assert.match(html, /button-card\.js[\s\S]*?14 cards: Home \(14\)/);
+  assert.match(html, /pump\.svg[\s\S]*?Named by the dashboard Garage/);
+  assert.match(html, /www\/bills\.pdf/);
+  assert.match(html, /Restore points[\s\S]*?Home[\s\S]*?sensor\.a → sensor\.b[\s\S]*?data-action="dr_restore" data-id="p1"/);
+  await p._dbrClick({ dataset: { id: 'r3' } }, 'dr_ask');
+  assert.match(p._content(), /Remove the resource \/local\/mini-graph-card\.js\?/);
+  const sent = [];
+  p._hass.callWS = async (msg) => {
+    sent.push(JSON.parse(JSON.stringify(msg)));
+    return msg.type === 'system_hub/repair_undo' ? { done: [{}], changed: [] } : data;
+  };
+  await p._dbrClick({ dataset: { id: 'r3' } }, 'dr_remove');
+  assert.deepEqual(sent[0], { type: 'system_hub/dashboards_resource_remove', resource_id: 'r3' });
+  await p._dbrClick({ dataset: { id: 'p1' } }, 'dr_restore');
+  assert.deepEqual(sent[1], { type: 'system_hub/repair_undo', repair: 'p1' });
 });

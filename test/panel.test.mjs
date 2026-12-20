@@ -76,7 +76,7 @@ test('every string the panel uses is in the translations', () => {
 
 test('tabs: System, the modules turned on in the order chosen, Settings last', () => {
   const p = panel({ loaded: true, modules: ['batteries', 'watchdog'], tabs: ['batteries', 'system', 'containers', 'watchdog'] });
-  assert.deepEqual([...p._tabs()], ['batteries', 'system', 'watchdog', 'settings', 'yaml']);
+  assert.deepEqual([...p._tabs()], ['batteries', 'system', 'watchdog', 'yaml', 'settings']);
   assert.deepEqual([...panel({ loaded: false })._tabs()], ['system', 'settings']);
 });
 
@@ -646,7 +646,7 @@ test('automations tab: failures and unavailable linked entities found by the mod
     },
   };
   const p = panel(state, 'automations');
-  assert.deepEqual([...p._tabs()], ['system', 'automations', 'settings', 'yaml']);
+  assert.deepEqual([...p._tabs()], ['system', 'automations', 'yaml', 'settings']);
   const html = p._content();
   assert.match(html, /Failed automations/);
   assert.match(html, /&#60;light.hall&#62;/);
@@ -1339,7 +1339,7 @@ test('groups: Status, the groups with a module turned on, Settings; the modules 
     batteries: { batteries: [] },
   };
   const p = panel(state, 'automations');
-  assert.deepEqual([...p._groups()], ['status', 'system', 'reliability', 'devices', 'settings', 'yaml']);
+  assert.deepEqual([...p._groups()], ['status', 'system', 'reliability', 'devices', 'yaml', 'settings']);
   assert.equal(p._groupName('reliability'), 'Reliability');
   assert.equal(p._groupName('system'), 'System');
   assert.equal(p._tabName('system'), 'Resources');
@@ -1552,7 +1552,7 @@ test('tabs: none before the state is read, then the first of the configured orde
   p._tab = null;
   assert.deepEqual([...p._tabs()], []);
   p._state = { loaded: true, modules: ['watchdog'], tabs: ['status', 'system', 'watchdog'] };
-  assert.deepEqual([...p._tabs()], ['status', 'system', 'watchdog', 'settings', 'yaml']);
+  assert.deepEqual([...p._tabs()], ['status', 'system', 'watchdog', 'yaml', 'settings']);
   // What _render does with no tab picked yet
   if (!p._tabs().includes(p._tab)) p._tab = p._tabs()[0];
   assert.equal(p._tab, 'status');
@@ -3174,7 +3174,7 @@ test('host health: a tab beside Resources with the Supervisor only, its codes in
   };
   const state = { loaded: true, modules: [], tabs: ['status', 'system'], system: [], host };
   const p = panel(state, 'system_host');
-  assert.deepEqual([...p._tabs()], ['status', 'system', 'system_host', 'settings', 'yaml']);
+  assert.deepEqual([...p._tabs()], ['status', 'system', 'system_host', 'yaml', 'settings']);
   const html = p._hostHealth();
   assert.match(html, /Unsupported: software running outside the add-ons/);
   // A code System Hub does not know: shown as it is
@@ -3209,7 +3209,7 @@ test('configuration: automations not loaded with their error, integrations in tr
   };
   const state = { loaded: true, modules: ['logs'], tabs: ['status', 'logs'], logs: { error_threshold: 10 }, configuration };
   const p = panel(state, 'configuration');
-  assert.deepEqual([...p._tabs()], ['status', 'logs', 'configuration', 'settings', 'yaml']);
+  assert.deepEqual([...p._tabs()], ['status', 'logs', 'configuration', 'yaml', 'settings']);
   const html = p._configHealth();
   assert.match(html, /Wake up[\s\S]*?<code>extra keys not allowed/);
   assert.match(html, /href="\/config\/automation\/edit\/wake"/);

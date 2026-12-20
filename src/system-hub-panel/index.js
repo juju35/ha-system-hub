@@ -18,6 +18,7 @@ import "./recorder-stats.js";
 import "./usage.js";
 import "./inventory.js";
 import "./helpers-review.js";
+import "./dashboards-review.js";
 import "./house.js";
 import "./house-redundancy.js";
 import "./house-inventory.js";

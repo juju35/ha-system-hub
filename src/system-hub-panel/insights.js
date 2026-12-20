@@ -135,7 +135,7 @@ export var SH_INSIGHTS_METHODS = {
     return `<div class="btabs nviews" role="group">${tab('orphans', this._t('rf_view_orphans'))}${tab('refs', count ? `${this._t('rf_view_refs')} · ${count}` : this._t('rf_view_refs'))}${tab(
       'leftovers',
       left ? `${this._t('lo_view')} · ${left}` : this._t('lo_view'),
-    )}${tab('usage', this._t('uu_view'))}${tab('inventory', this._t('iv_view'))}${tab('helpers', this._t('hr_view'))}</div>`;
+    )}${tab('usage', this._t('uu_view'))}${tab('inventory', this._t('iv_view'))}${tab('helpers', this._t('hr_view'))}${tab('dashboards', this._t('dr_view'))}</div>`;
   },
 
   _references() {

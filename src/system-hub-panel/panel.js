@@ -754,7 +754,7 @@ export class SystemHubPanel extends HTMLElement {
     var shown = shGroupTabs([...(this._state.tabs || []), ...(this._state.configuration ? ['configuration'] : []), ...(this._state.house ? ['house'] : []), ...(this._state.outages ? ['outages'] : [])]).filter((t) => ['status', 'system', 'configuration', 'house', 'outages'].includes(t) || modules.includes(t));
     // A module whose sections are sub-tabs: its sub-tabs in its place; Host health right after Resources, with the
     // Supervisor only
-    return [...shown.flatMap((t) => SH_SUBTABS[t] || (t === 'system' && this._state.host ? ['system', 'system_host'] : [t])), 'settings', 'yaml'];
+    return [...shown.flatMap((t) => SH_SUBTABS[t] || (t === 'system' && this._state.host ? ['system', 'system_host'] : [t])), 'yaml', 'settings'];
   }
 
   // The tabs under the toolbar: Status, the groups with a tab shown, Settings
@@ -1213,7 +1213,7 @@ export class SystemHubPanel extends HTMLElement {
       batteries: () => this._batteries(),
       git_sync: () => this._gitSync(),
       automations: () => this._automations(),
-      orphans: () => (this._rfView === 'refs' ? this._references() : this._rfView === 'leftovers' ? this._leftovers() : this._rfView === 'usage' ? this._uuView() : this._rfView === 'inventory' ? this._ivView() : this._rfView === 'helpers' ? this._hrvView() : this._orphans()),
+      orphans: () => (this._rfView === 'refs' ? this._references() : this._rfView === 'leftovers' ? this._leftovers() : this._rfView === 'usage' ? this._uuView() : this._rfView === 'inventory' ? this._ivView() : this._rfView === 'helpers' ? this._hrvView() : this._rfView === 'dashboards' ? this._dbrView() : this._orphans()),
       startup: () => this._startup(),
       settings: () => this._settings(),
       yaml: () => this._ymView(),
@@ -4026,6 +4026,7 @@ export class SystemHubPanel extends HTMLElement {
     if (action.startsWith('uu_') && this._uuClick(button, action) !== false) return;
     if (action.startsWith('iv_') && this._ivClick(button, action) !== false) return;
     if (action.startsWith('hr_') && this._hrvClick(button, action) !== false) return;
+    if (action.startsWith('dr_') && this._dbrClick(button, action) !== false) return;
     if (/^(mt|rf|ai|fw|rp|su|os|hh|ch|au)_/.test(action) && this._inClick(button, action) !== false) return;
     if (action.startsWith('hs_') && this._hsClick(button, action) !== false) return;
     if ((action.startsWith('cfg_') || action.startsWith('open_settings') || action === 'set_view') && this._cfgClick(button)) return;
