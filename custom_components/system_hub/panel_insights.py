@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Awaitable, Callable
-from typing import Any
+from typing import Any, Final
 
 import voluptuous as vol
 from homeassistant.components import websocket_api
@@ -34,6 +34,7 @@ from .const import (
     MODULE_WATCHDOG,
 )
 from .logs import debug, sources
+from .marketplace import blueprints as blueprints_module
 from .marketplace.breaking import async_breaking_changes
 from .orphans import dashboards_review, helpers_review, lifecycle
 from .orphans.broken import async_broken_references
@@ -352,6 +353,91 @@ async def _cleanup_call(
         connection.send_error(msg["id"], err.code, err.code)
         return
     connection.send_result(msg["id"], result)
+
+
+# The blueprint a command acts on
+BLUEPRINT_TARGET: Final = {
+    vol.Required("domain"): vol.In(blueprints_module.DOMAINS),
+    vol.Required("path"): vol.All(str, vol.Length(min=6, max=255)),
+}
+
+
+async def _blueprint_call(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any], run: Any
+) -> None:
+    """A blueprint command (Updates or Cleanup tab): refused when both modules are off, its refusal code sent as the
+    error."""
+    entry = _entry(hass)
+    if entry is None or not (_module_on(entry, MODULE_MARKETPLACE) or _module_on(entry, MODULE_ORPHANS)):
+        _not_on(connection, msg, MODULE_MARKETPLACE)
+        return
+    try:
+        connection.send_result(msg["id"], await run())
+    except blueprints_module.BlueprintError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/blueprint_update",
+        **BLUEPRINT_TARGET,
+        vol.Required("previewed"): vol.All(str, vol.Length(max=blueprints_module.MAX_RAW)),
+    }
+)
+@websocket_api.async_response
+async def ws_blueprint_update(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """A blueprint replaced by its source's version, only the one previewed, a copy kept."""
+    await _blueprint_call(
+        hass,
+        connection,
+        msg,
+        lambda: blueprints_module.async_update(hass, msg["domain"], msg["path"], msg["previewed"]),
+    )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/blueprint_keep",
+        **BLUEPRINT_TARGET,
+    }
+)
+@websocket_api.async_response
+async def ws_blueprint_keep(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """A copy of a blueprint kept before its removal."""
+    await _blueprint_call(hass, connection, msg, lambda: blueprints_module.async_keep(hass, msg["domain"], msg["path"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/blueprint_backups"})
+@websocket_api.async_response
+async def ws_blueprint_backups(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The copies of the blueprints replaced."""
+    await _blueprint_call(hass, connection, msg, lambda: blueprints_module.async_backups(hass))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/blueprint_restore",
+        **BLUEPRINT_TARGET,
+    }
+)
+@websocket_api.async_response
+async def ws_blueprint_restore(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The copy of a blueprint put back."""
+    await _blueprint_call(
+        hass, connection, msg, lambda: blueprints_module.async_restore(hass, msg["domain"], msg["path"])
+    )
 
 
 @websocket_api.require_admin
@@ -791,7 +877,7 @@ async def ws_mqtt_retained_clear(
     """Clears retained messages, only among those of the last preview of the same filter."""
 
     async def _clear() -> dict[str, Any]:
-        return {"cleared": await sources.async_clear_retained(hass, msg["topic"], msg["topics"])}
+        return await sources.async_clear_retained(hass, msg["topic"], msg["topics"])
 
     await _debug(hass, connection, msg, _clear)
 
@@ -1051,6 +1137,10 @@ async def ws_startup_ack(hass: HomeAssistant, connection: websocket_api.ActiveCo
 
 
 COMMANDS = (
+    ws_blueprint_update,
+    ws_blueprint_backups,
+    ws_blueprint_keep,
+    ws_blueprint_restore,
     ws_health_events,
     ws_dashboards_review,
     ws_dashboards_resource_remove,

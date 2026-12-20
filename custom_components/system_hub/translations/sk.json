@@ -4814,7 +4814,15 @@
         "rp_trend_worse": "horšie",
         "rp_tr_faults": "Výpadky",
         "rp_tr_recovery": "Obnova Sentinel",
-        "rp_tr_repairs": "Otvorené opravy"
+        "rp_tr_repairs": "Otvorené opravy",
+        "dbg_ret_failed": "Nevymazané (odmietnuté brokerom): {names}.",
+        "bu_bp_copy_kept": "Kópia aktuálneho sa uchová na obnovenie.",
+        "bu_bp_restore": "Obnoviť",
+        "bu_bp_restore_confirm": "Vrátiť kópiu {path} uchovanú {when}? Automatizácie a skripty, ktoré ho používajú, sa s ňou znova načítajú.",
+        "bu_bp_copy": "Kópia uchovaná {when}, pred aktualizáciou",
+        "bu_bp_restored": "{path} obnovený.",
+        "bu_bp_changed_since": "Zdroj sa od kontroly zmenil: nič sa nezapísalo. Skontrolujte znova.",
+        "hr_reload_failed": "{name}: uložené, ale opätovné načítanie zlyhalo. Načítajte ho znova zo stránky integrácie."
       }
     },
     "battery_type": {

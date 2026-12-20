@@ -100,7 +100,8 @@ export var SH_HELPERS_METHODS = {
     else return false;
     if (answer) {
       this._in.hrv = { ...this._in.hrv, data: answer, at: Date.now() };
-      this._messages.hrv = { tone: 'good', text: this._t('hr_done', { name: item.title }) };
+      // Saved but not reloaded: said, with where to reload it
+      this._messages.hrv = answer.reload_failed ? { tone: 'bad', text: this._t('hr_reload_failed', { name: item.title }) } : { tone: 'good', text: this._t('hr_done', { name: item.title }) };
       this._hrvOpen = null;
       this._hrvCheck = null;
     }

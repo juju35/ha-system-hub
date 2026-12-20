@@ -4814,7 +4814,15 @@
         "rp_trend_worse": "pior",
         "rp_tr_faults": "Falhas",
         "rp_tr_recovery": "Recuperação do Sentinel",
-        "rp_tr_repairs": "Reparos abertos"
+        "rp_tr_repairs": "Reparos abertos",
+        "dbg_ret_failed": "Não apagados (recusados pelo broker): {names}.",
+        "bu_bp_copy_kept": "Uma cópia do atual é guardada, para restaurá-lo.",
+        "bu_bp_restore": "Restaurar",
+        "bu_bp_restore_confirm": "Recolocar a cópia de {path} guardada {when}? As automações e scripts que o usam são recarregados com ela.",
+        "bu_bp_copy": "Cópia guardada {when}, antes da atualização",
+        "bu_bp_restored": "{path} restaurado.",
+        "bu_bp_changed_since": "A origem mudou desde a verificação: nada foi escrito. Verifique de novo.",
+        "hr_reload_failed": "{name}: salvo, mas o recarregamento falhou. Recarregue-o na página da integração."
       }
     },
     "battery_type": {

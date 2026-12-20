@@ -184,7 +184,10 @@ export var SH_DEBUG_METHODS = {
       if (!shown?.messages.length) return true;
       return this._dbgRetCall('dbg_ret_clear', { type: 'system_hub/mqtt_retained_clear', topic: shown.filter, topics: shown.messages.map((m) => m.topic) }).then((answer) => {
         if (answer) {
-          this._messages.dbg_ret = { tone: 'good', text: this._t('dbg_ret_cleared', { n: answer.cleared.length }) };
+          // A topic the broker refused is said; the others are cleared all the same
+          this._messages.dbg_ret = answer.failed?.length
+            ? { tone: 'bad', text: `${this._t('dbg_ret_cleared', { n: answer.cleared.length })} ${this._t('dbg_ret_failed', { names: answer.failed.join(', ') })}` }
+            : { tone: 'good', text: this._t('dbg_ret_cleared', { n: answer.cleared.length }) };
           this._dbgRet = { ...shown, messages: shown.messages.filter((m) => !answer.cleared.includes(m.topic)) };
         }
         this._dbgRetAsk = false;

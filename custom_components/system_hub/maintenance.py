@@ -132,9 +132,14 @@ class Maintenance:
         on = on[: max(0, MAX_PAUSED - len(self.paused))]
         if not on:
             return
-        await self.hass.services.async_call(
-            "automation", "turn_off", {"entity_id": on, "stop_actions": False}, blocking=True
-        )
+        try:
+            await self.hass.services.async_call(
+                "automation", "turn_off", {"entity_id": on, "stop_actions": False}, blocking=True
+            )
+        except Exception:  # noqa: BLE001 - a part turned off: those are kept to be turned on again, the rest said
+            done = [i for i in on if (s := self.hass.states.get(i)) and s.state == STATE_OFF]
+            _LOGGER.warning("Could not pause every automation for the maintenance: %s", sorted(set(on) - set(done)))
+            on = done
         self.paused += on
 
     async def _async_resume(self) -> None:

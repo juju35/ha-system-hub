@@ -4814,7 +4814,15 @@
         "rp_trend_worse": "gorzej",
         "rp_tr_faults": "Awarie",
         "rp_tr_recovery": "Przywracanie Sentinel",
-        "rp_tr_repairs": "Otwarte naprawy"
+        "rp_tr_repairs": "Otwarte naprawy",
+        "dbg_ret_failed": "Nie wyczyszczono (odrzucone przez brokera): {names}.",
+        "bu_bp_copy_kept": "Kopia obecnej wersji jest zachowywana, by ją przywrócić.",
+        "bu_bp_restore": "Przywróć",
+        "bu_bp_restore_confirm": "Przywrócić kopię {path} zachowaną {when}? Automatyzacje i skrypty, które go używają, zostaną z nią przeładowane.",
+        "bu_bp_copy": "Kopia zachowana {when}, przed aktualizacją",
+        "bu_bp_restored": "Przywrócono {path}.",
+        "bu_bp_changed_since": "Źródło zmieniło się od sprawdzenia: nic nie zapisano. Sprawdź ponownie.",
+        "hr_reload_failed": "{name}: zapisano, ale przeładowanie się nie powiodło. Przeładuj go ze strony integracji."
       }
     },
     "battery_type": {

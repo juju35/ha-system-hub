@@ -1156,7 +1156,7 @@ test('cleanup, inventory: usages first, evidence per item, a removal confirmed t
   const sent = [];
   p._hass.callWS = async (msg) => {
     sent.push(JSON.parse(JSON.stringify(msg)));
-    if (msg.type === 'blueprint/delete') return null;
+    if (msg.type === 'blueprint/delete' || msg.type === 'system_hub/blueprint_keep') return null;
     return { ...data, items: data.items.slice(1) };
   };
   await p._ivClick({ dataset: { key: 'floor:attic' } }, 'iv_remove');
@@ -1164,6 +1164,7 @@ test('cleanup, inventory: usages first, evidence per item, a removal confirmed t
   assert.match(p._content(), /“Attic” removed/);
   await p._ivClick({ dataset: { key: 'blueprint:automation/homeassistant/motion_light.yaml' } }, 'iv_remove');
   assert.deepEqual(sent.slice(1), [
+    { type: 'system_hub/blueprint_keep', domain: 'automation', path: 'homeassistant/motion_light.yaml' },
     { type: 'blueprint/delete', domain: 'automation', path: 'homeassistant/motion_light.yaml' },
     { type: 'system_hub/inventory', force: true },
   ]);
@@ -1319,12 +1320,20 @@ test('updates: the blueprint check compares the inputs with the source, then sav
   await p._buClick({ dataset: {} }, 'bu_bp_check');
   assert.equal(p._bp.checked, 1);
   assert.deepEqual(plain(p._bp.found[0].added), ['delay']);
-  assert.ok(!calls.some((c) => c.type === 'blueprint/save'));
+  assert.ok(!calls.some((c) => c.type === 'system_hub/blueprint_update'));
   await p._buClick({ dataset: { n: '0' } }, 'bu_bp_ask');
   assert.match(p._buBlueprints(), /Replace me\/motion\.yaml/);
   await p._buClick({ dataset: { n: '0' } }, 'bu_bp_save');
-  assert.deepEqual(plain(calls.at(-1)), { type: 'blueprint/save', domain: 'automation', path: 'me/motion.yaml', yaml: 'blueprint: new', source_url: 'https://x/m.yaml', allow_override: true });
+  assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/blueprint_update', domain: 'automation', path: 'me/motion.yaml', previewed: 'blueprint: new' });
   assert.equal(p._bp.found.length, 0);
+  // The copy kept, put back only once asked
+  p._bpBackups = [{ domain: 'automation', path: 'me/motion.yaml', at: new Date().toISOString() }];
+  assert.match(p._buBlueprints(), /Copy kept[\s\S]*?data-action="bu_bp_restore_ask"/);
+  await p._buClick({ dataset: { key: 'automation/me/motion.yaml' } }, 'bu_bp_restore_ask');
+  assert.match(p._buBlueprints(), /Put back the copy of me\/motion\.yaml/);
+  await p._buClick({ dataset: { key: 'automation/me/motion.yaml' } }, 'bu_bp_restore');
+  assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/blueprint_restore', domain: 'automation', path: 'me/motion.yaml' });
+  assert.equal(p._bpBackups.length, 0);
 });
 
 test('updates: a Marketplace card carries the findings of its extension, with "Don\'t flag again"', () => {
@@ -1405,4 +1414,17 @@ test('settings: the weekly report shows the 8-week trend of outages, recovery an
   assert.match(html, /Sentinel recovery[\s\S]*?85 · 92 %[\s\S]*?better/);
   assert.match(html, /Open repairs[\s\S]*?1 · 3[\s\S]*?worse/);
   assert.equal(p._rpTrend([]), '');
+});
+
+test('statistics: a recorder older than 2025.11 gets no unit class (its schema refuses the key)', async () => {
+  const p = panel({ modules: ['database'] }, 'database');
+  p._render = () => {};
+  const sent = [];
+  p._hass.callWS = async (msg) => sent.push(plain(msg));
+  p._rsIssue = () => ({ data: { state_unit: 'W', metadata_unit: 'kW' } });
+  p._rsLoad = async () => {};
+  p._rs = { data: { statistics: [{ statistic_id: 'sensor.papp', energy: false }] } };
+  p._rsFix = { id: 'sensor.papp', step: 4, exported: true };
+  await p._rsApply();
+  assert.deepEqual(sent.find((m) => m.type === 'recorder/update_statistics_metadata'), { type: 'recorder/update_statistics_metadata', statistic_id: 'sensor.papp', unit_of_measurement: 'W' });
 });

@@ -4814,7 +4814,15 @@
         "rp_trend_worse": "værre",
         "rp_tr_faults": "Nedbrud",
         "rp_tr_recovery": "Sentinel-genopretning",
-        "rp_tr_repairs": "Åbne reparationer"
+        "rp_tr_repairs": "Åbne reparationer",
+        "dbg_ret_failed": "Ikke ryddet (afvist af broker): {names}.",
+        "bu_bp_copy_kept": "En kopi af den nuværende gemmes, så den kan gendannes.",
+        "bu_bp_restore": "Gendan",
+        "bu_bp_restore_confirm": "Læg kopien af {path} fra {when} tilbage? Automatiseringer og scripts, der bruger den, genindlæses med den.",
+        "bu_bp_copy": "Kopi gemt {when}, før opdateringen",
+        "bu_bp_restored": "{path} gendannet.",
+        "bu_bp_changed_since": "Kilden er ændret siden tjekket: intet skrevet. Tjek igen.",
+        "hr_reload_failed": "{name}: gemt, men genindlæsningen fejlede. Genindlæs den fra integrationens side."
       }
     },
     "battery_type": {

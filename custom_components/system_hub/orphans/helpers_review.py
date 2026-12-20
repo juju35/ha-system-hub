@@ -196,8 +196,7 @@ async def async_replace_source(hass: HomeAssistant, entry_id: str, old: str, new
     if not preview_source(hass, entry_id, new)["fits"]:
         raise HelpersError("not_compatible")
     hass.config_entries.async_update_entry(entry, options={**entry.options, key: new})
-    await hass.config_entries.async_reload(entry_id)
-    return async_review(hass)
+    return await _async_reload(hass, entry_id)
 
 
 async def async_drop_members(hass: HomeAssistant, entry_id: str, gone: list[str]) -> dict[str, Any]:
@@ -214,5 +213,13 @@ async def async_drop_members(hass: HomeAssistant, entry_id: str, gone: list[str]
     if not kept:
         raise HelpersError("would_be_empty")
     hass.config_entries.async_update_entry(entry, options={**entry.options, key: kept})
-    await hass.config_entries.async_reload(entry_id)
-    return async_review(hass)
+    return await _async_reload(hass, entry_id)
+
+
+async def _async_reload(hass: HomeAssistant, entry_id: str) -> dict[str, Any]:
+    """The helper reloaded with its new options, then the new review; a reload that fails is said, the options kept."""
+    try:
+        reloaded = await hass.config_entries.async_reload(entry_id)
+    except Exception:  # noqa: BLE001 - saved but not reloaded: the panel says to reload it from its page
+        reloaded = False
+    return {**async_review(hass), "reload_failed": reloaded is False}

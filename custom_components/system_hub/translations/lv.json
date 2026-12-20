@@ -4814,7 +4814,15 @@
         "rp_trend_worse": "sliktāk",
         "rp_tr_faults": "Atteices",
         "rp_tr_recovery": "Sentinel atjaunošana",
-        "rp_tr_repairs": "Atvērtie labojumi"
+        "rp_tr_repairs": "Atvērtie labojumi",
+        "dbg_ret_failed": "Nav notīrīti (brokeris atteica): {names}.",
+        "bu_bp_copy_kept": "Pašreizējā kopija tiek saglabāta atjaunošanai.",
+        "bu_bp_restore": "Atjaunot",
+        "bu_bp_restore_confirm": "Atlikt atpakaļ {path} kopiju, kas saglabāta {when}? To izmantojošās automatizācijas un skripti tiek pārlādēti.",
+        "bu_bp_copy": "Kopija saglabāta {when}, pirms atjaunināšanas",
+        "bu_bp_restored": "{path} atjaunots.",
+        "bu_bp_changed_since": "Avots mainījās kopš pārbaudes: nekas nav ierakstīts. Pārbaudiet vēlreiz.",
+        "hr_reload_failed": "{name}: saglabāts, bet pārlāde neizdevās. Pārlādējiet to no integrācijas lapas."
       }
     },
     "battery_type": {

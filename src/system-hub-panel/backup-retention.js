@@ -4,7 +4,8 @@
 // a manual backup (Home Assistant's retention only deletes automatic ones).
 // Maintenance → Updates: before installing a batch, what to know — the breaking changes of Core that concern this
 // instance, the Marketplace updates that need a newer Home Assistant (installed after Core), and the blueprints with a
-// newer version at their source (blueprint/import reads it without saving; blueprint/save writes it once confirmed).
+// newer version at their source (blueprint/import reads it without saving; system_hub/blueprint_update writes it once
+// confirmed, only if the source still gives what was previewed, keeping a copy that Restore puts back).
 import { shErr, shEsc } from "./core.js";
 import { SystemHubPanel } from "./panel.js";
 
@@ -68,6 +69,30 @@ export var SH_RETENTION_METHODS = {
   },
 
   _buBlueprints() {
+    return this._buBlueprintRows() + this._buBackups();
+  },
+
+  // The copies of the blueprints replaced, each with Restore (asked first)
+  _buBackups() {
+    if (this._bpBackups === undefined && this._hass?.callWS) {
+      this._bpBackups = null;
+      this._hass.callWS({ type: 'system_hub/blueprint_backups' }).then((list) => {
+        this._bpBackups = Array.isArray(list) ? list : [];
+        this._render();
+      }).catch(() => { this._bpBackups = []; });
+    }
+    return (this._bpBackups || [])
+      .map((b) => {
+        var key = `${b.domain}/${b.path}`;
+        var ask = this._bpRestore === key
+          ? `<div class="note warn loask" role="alertdialog"><ha-icon icon="mdi:alert-outline"></ha-icon><span class="grow">${shEsc(this._t('bu_bp_restore_confirm', { path: b.path, when: this._rel(b.at) }))}</span>${this._button('bu_bp_restore', 'mdi:backup-restore', this._t('bu_bp_restore'), { danger: true, data: { key }, busy: this._busy.bu_bp_restore })}${this._button('bu_bp_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>`
+          : '';
+        return this._inRow('mdi:backup-restore', `<code>${shEsc(b.path)}</code>`, shEsc(this._t('bu_bp_copy', { when: this._rel(b.at) })), '', this._button('bu_bp_restore_ask', 'mdi:backup-restore', this._t('bu_bp_restore'), { quiet: true, data: { key } })) + ask;
+      })
+      .join('');
+  },
+
+  _buBlueprintRows() {
     var bp = this._bp;
     if (!bp?.done) return this._inRow('mdi:floor-plan', shEsc(this._t('bu_bp')), shEsc(this._t('bu_bp_hint')), '', this._button('bu_bp_check', 'mdi:magnify', this._t('bu_bp_check'), { quiet: true, busy: bp?.busy }));
     if (!bp.found.length) return this._inRow('mdi:floor-plan', shEsc(this._t('bu_bp')), shEsc(this._t('bu_bp_none', { n: bp.checked })), 'good');
@@ -75,7 +100,7 @@ export var SH_RETENTION_METHODS = {
       .map((b, n) => {
         var open = this._bpOpen === n;
         var diff = open ? `<div class="scnote">${shEsc(this._t('bu_bp_inputs', { added: b.added.join(', ') || '—', removed: b.removed.join(', ') || '—' }))}</div>` : '';
-        var ask = this._bpAsk === n ? `<div class="note warn loask" role="alertdialog"><ha-icon icon="mdi:alert-outline"></ha-icon><span class="grow">${shEsc(this._t('bu_bp_confirm', { path: b.path }))}</span>${this._button('bu_bp_save', 'mdi:download', this._t('bu_bp_update'), { danger: true, data: { n }, busy: this._busy.bu_bp_save })}${this._button('bu_bp_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>` : '';
+        var ask = this._bpAsk === n ? `<div class="note warn loask" role="alertdialog"><ha-icon icon="mdi:alert-outline"></ha-icon><span class="grow">${shEsc(`${this._t('bu_bp_confirm', { path: b.path })} ${this._t('bu_bp_copy_kept')}`)}</span>${this._button('bu_bp_save', 'mdi:download', this._t('bu_bp_update'), { danger: true, data: { n }, busy: this._busy.bu_bp_save })}${this._button('bu_bp_cancel', 'mdi:close', this._t('cancel'), { quiet: true })}</div>` : '';
         var end = `${this._inPill(this._t('bu_bp_new'), 'info')}${this._button('bu_bp_diff', 'mdi:compare-horizontal', this._t('bu_bp_compare'), { quiet: true, data: { n } })}${this._button('bu_bp_ask', 'mdi:download', this._t('bu_bp_update'), { quiet: true, data: { n } })}`;
         return this._inRow('mdi:floor-plan', `<code>${shEsc(b.path)}</code>`, shEsc(this._t('bu_bp_changed', { added: b.added.length, removed: b.removed.length })), 'info', end) + diff + ask;
       })
@@ -102,7 +127,7 @@ export var SH_RETENTION_METHODS = {
         var added = next.filter((k) => !mine.includes(k));
         var removed = mine.filter((k) => !next.includes(k));
         if (added.length || removed.length || (theirs.description || '') !== (meta.description || '')) {
-          found.push({ domain, path, url: meta.source_url, raw: remote.raw_data, added, removed });
+          found.push({ domain, path, raw: remote.raw_data, added, removed });
         }
       }
     }
@@ -119,22 +144,47 @@ export var SH_RETENTION_METHODS = {
     }
     if (action === 'bu_bp_ask' || action === 'bu_bp_cancel') {
       this._bpAsk = action === 'bu_bp_ask' ? n : null;
+      this._bpRestore = null;
       return this._render();
     }
+    if (action === 'bu_bp_restore_ask') {
+      this._bpRestore = button.dataset.key;
+      return this._render();
+    }
+    if (action === 'bu_bp_restore') return this._buRestore(button.dataset.key);
     if (action !== 'bu_bp_save') return false;
     var b = this._bp?.found?.[n];
     if (!b) return this._render();
     this._busy.bu_bp_save = true;
     this._render();
     try {
-      await this._hass.callWS({ type: 'blueprint/save', domain: b.domain, path: b.path, yaml: b.raw, source_url: b.url, allow_override: true });
+      await this._hass.callWS({ type: 'system_hub/blueprint_update', domain: b.domain, path: b.path, previewed: b.raw });
       this._bp.found = this._bp.found.filter((x) => x !== b);
+      this._bpBackups = undefined;
       this._messages.bu = { tone: 'good', text: this._t('bu_bp_saved', { path: b.path }) };
     } catch (err) {
-      this._messages.bu = { tone: 'bad', text: this._t('failed', { error: shErr(err) }) };
+      // Changed at its source since the check: checked again rather than written
+      this._messages.bu = { tone: 'bad', text: err?.code === 'changed' ? this._t('bu_bp_changed_since') : this._t('failed', { error: shErr(err) }) };
     }
     this._bpAsk = null;
     delete this._busy.bu_bp_save;
+    return this._render();
+  },
+
+  async _buRestore(key) {
+    var b = (this._bpBackups || []).find((x) => `${x.domain}/${x.path}` === key);
+    if (!b || this._busy.bu_bp_restore) return this._render();
+    this._busy.bu_bp_restore = true;
+    this._render();
+    try {
+      await this._hass.callWS({ type: 'system_hub/blueprint_restore', domain: b.domain, path: b.path });
+      this._bpBackups = this._bpBackups.filter((x) => x !== b);
+      this._messages.bu = { tone: 'good', text: this._t('bu_bp_restored', { path: b.path }) };
+    } catch (err) {
+      this._messages.bu = { tone: 'bad', text: this._t('failed', { error: shErr(err) }) };
+    }
+    this._bpRestore = null;
+    delete this._busy.bu_bp_restore;
     return this._render();
   },
 };

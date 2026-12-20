@@ -4814,7 +4814,15 @@
         "rp_trend_worse": "slabše",
         "rp_tr_faults": "Izpadi",
         "rp_tr_recovery": "Obnova Sentinel",
-        "rp_tr_repairs": "Odprta popravila"
+        "rp_tr_repairs": "Odprta popravila",
+        "dbg_ret_failed": "Ni počiščeno (zavrnil posrednik): {names}.",
+        "bu_bp_copy_kept": "Kopija trenutnega se ohrani za obnovitev.",
+        "bu_bp_restore": "Obnovi",
+        "bu_bp_restore_confirm": "Vrniti kopijo {path}, shranjeno {when}? Avtomatizacije in skripte, ki ga uporabljajo, se z njo znova naložijo.",
+        "bu_bp_copy": "Kopija shranjena {when}, pred posodobitvijo",
+        "bu_bp_restored": "{path} obnovljen.",
+        "bu_bp_changed_since": "Vir se je od preverjanja spremenil: nič ni zapisano. Preverite znova.",
+        "hr_reload_failed": "{name}: shranjeno, a ponovno nalaganje ni uspelo. Znova ga naložite s strani integracije."
       }
     },
     "battery_type": {

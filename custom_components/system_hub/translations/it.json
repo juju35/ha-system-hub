@@ -4814,7 +4814,15 @@
         "rp_trend_worse": "peggio",
         "rp_tr_faults": "Guasti",
         "rp_tr_recovery": "Recupero Sentinel",
-        "rp_tr_repairs": "Riparazioni aperte"
+        "rp_tr_repairs": "Riparazioni aperte",
+        "dbg_ret_failed": "Non cancellati (rifiutati dal broker): {names}.",
+        "bu_bp_copy_kept": "Una copia dell'attuale è conservata per ripristinarlo.",
+        "bu_bp_restore": "Ripristina",
+        "bu_bp_restore_confirm": "Rimettere la copia di {path} conservata {when}? Le automazioni e gli script che lo usano vengono ricaricati.",
+        "bu_bp_copy": "Copia conservata {when}, prima dell'aggiornamento",
+        "bu_bp_restored": "{path} ripristinato.",
+        "bu_bp_changed_since": "La sua origine è cambiata dal controllo: nulla scritto. Controlla di nuovo.",
+        "hr_reload_failed": "{name}: salvato, ma il ricaricamento non è riuscito. Ricaricalo dalla pagina della sua integrazione."
       }
     },
     "battery_type": {

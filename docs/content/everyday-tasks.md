@@ -24,7 +24,7 @@ The Marketplace is checked on the server every 24 h; **Check for updates** check
 > [!TIP]
 > Before updating Home Assistant, look at its card: **Breaking changes for you** lists the changes of the new version that concern the integrations you use. Fix them first, or right after the update.
 
-**Before updating**, above the updates, gathers what to know first: those breaking changes, and the Marketplace updates that need a newer Home Assistant (install them after Core). Click **Blueprints → Check** to compare each imported blueprint with its source, **Compare** to see the inputs added or removed, then **Update…** to take the new version.
+**Before updating**, above the updates, gathers what to know first: those breaking changes, and the Marketplace updates that need a newer Home Assistant (install them after Core). Click **Blueprints → Check** to compare each imported blueprint with its source, **Compare** to see the inputs added or removed, then **Update…** to take the new version. A copy of the old one is kept: **Restore**, under the blueprints, puts it back.
 
 ## Keep a good backup
 
@@ -250,7 +250,7 @@ The parts **Recurring faults**, **High-impact dependencies**, **Lingering repair
    **Hide** silences a finding for 1, 7 or 30 days or until it changes, ignores it for good, or excludes it with a rule (a label, a type, a source like `automation.test_*`). **Hidden** lists what is hidden and why, with **Show**, and the rules.
 5. Switch to **Leftovers**: dashboard resources whose file is gone or loaded twice (with Repairs confirmation for duplicate pairs), files of `www/` nothing names and custom integrations nothing sets up. Tick the files and **Delete the selection**, or **Remove** / **Ignore** each item: System Hub asks before anything goes.
 6. Switch to **Without observed use**: helpers, scripts, scenes and groups nothing is seen to use. *Unused* only when every source was read in full; *To check* says why (a template, an area target, a YAML file, a source not read in full, a recent item). Open a row for **Where we looked**, then **Open** it to remove it from its editor, or **Mark as checked**.
-7. Switch to **Inventory**: empty floors and areas, labels on nothing, unused blueprints, customizations of an entity gone, integrations without a device or an entity, and areas without sensor. **Usages** on top shows the empty labels, blueprints and integrations at a glance. **Remove…** appears only for an item nothing names, and asks first.
+7. Switch to **Inventory**: empty floors and areas, labels on nothing, unused blueprints, customizations of an entity gone, integrations without a device or an entity, and areas without sensor. **Usages** on top shows the empty labels, blueprints and integrations at a glance. **Remove…** appears only for an item nothing names, and asks first; a blueprint removed keeps a copy, restored from **Updates → Before updating**.
 
 > [!EXAMPLE]
 > A floor *Attic* created for a test holds no area: *Looked for in 12 YAML files and 3 dashboards · no reference*. **Remove…**, then **Remove**: it is gone, and so is its row.

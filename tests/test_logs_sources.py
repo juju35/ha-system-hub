@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
@@ -111,12 +112,24 @@ async def test_mqtt_session_and_retained(hass: HomeAssistant, mqtt_mock):
     assert [m["topic"] for m in preview["messages"]] == ["zigbee2mqtt/old_plug"]
     mqtt_mock.async_publish.reset_mock()
     cleared = await sources.async_clear_retained(hass, "zigbee2mqtt/#", ["zigbee2mqtt/old_plug", "zigbee2mqtt/other"])
-    assert cleared == ["zigbee2mqtt/old_plug"]
+    assert cleared == {"cleared": ["zigbee2mqtt/old_plug"], "failed": []}
     mqtt_mock.async_publish.assert_called_once()
     # Topic, empty payload, QoS 0, retained (later versions add keywords)
     assert mqtt_mock.async_publish.call_args.args[:4] == ("zigbee2mqtt/old_plug", "", 0, True)
     with pytest.raises(debug.DebugError, match="preview_first"):
         await sources.async_clear_retained(hass, "other/#", ["x"])
+    # A topic the broker refuses is said, without stopping the others
+    hass.data[sources.DATA_RETAINED]["topics"] = {"a/1", "a/2"}
+    hass.data[sources.DATA_RETAINED]["filter"] = "a/#"
+
+    async def refuse_first(topic, *_args):
+        if topic == "a/1":
+            raise HomeAssistantError("refused")
+
+    mqtt_mock.async_publish.side_effect = refuse_first
+    assert await sources.async_clear_retained(hass, "a/#", ["a/1", "a/2"]) == {"cleared": ["a/2"], "failed": ["a/1"]}
+    mqtt_mock.async_publish.side_effect = None
+    hass.data[sources.DATA_RETAINED]["filter"] = "zigbee2mqtt/#"
     # A preview too old: asked for again
     hass.data[sources.DATA_RETAINED]["at"] -= sources.RETAINED_VALID * 2
     with pytest.raises(debug.DebugError, match="preview_first"):

@@ -4814,7 +4814,15 @@
         "rp_trend_worse": "sämre",
         "rp_tr_faults": "Avbrott",
         "rp_tr_recovery": "Sentinel-återställning",
-        "rp_tr_repairs": "Öppna reparationer"
+        "rp_tr_repairs": "Öppna reparationer",
+        "dbg_ret_failed": "Inte rensade (nekade av brokern): {names}.",
+        "bu_bp_copy_kept": "En kopia av den nuvarande sparas, för att återställa den.",
+        "bu_bp_restore": "Återställ",
+        "bu_bp_restore_confirm": "Lägga tillbaka kopian av {path} från {when}? Automationer och skript som använder den laddas om med den.",
+        "bu_bp_copy": "Kopia sparad {when}, före uppdateringen",
+        "bu_bp_restored": "{path} återställd.",
+        "bu_bp_changed_since": "Källan har ändrats sedan kontrollen: inget skrivet. Kontrollera igen.",
+        "hr_reload_failed": "{name}: sparad, men omladdningen misslyckades. Ladda om den från integrationens sida."
       }
     },
     "battery_type": {

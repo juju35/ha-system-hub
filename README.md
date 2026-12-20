@@ -698,7 +698,7 @@ Every update in one tab (formerly Marketplace Refresh):
 - **Home Assistant** (Core, Supervisor, OS), **Add-ons**, **Devices and services** (firmware…) and **Marketplace** repositories, each with its logo, versions and release notes
 - **Install** per update, **Update all** for everything (Core last, as it restarts), optionally after a backup, with the progress of each install
 - A server-side check of the Marketplace at the interval you choose, with the GitHub requests left
-- **Before updating**, above the updates: Core's breaking changes that concern this installation, the Marketplace updates that need a newer Home Assistant than the one running (install them after Core), and **Blueprints → Check**: each blueprint imported from a source is compared with the version at its source (one request per blueprint, nothing saved), the inputs added and removed shown by **Compare**; **Update…** replaces it with that version once confirmed (Home Assistant's own blueprint command), the automations and scripts using it reading it at their next reload
+- **Before updating**, above the updates: Core's breaking changes that concern this installation, the Marketplace updates that need a newer Home Assistant than the one running (install them after Core), and **Blueprints → Check**: each blueprint imported from a source is compared with the version at its source (one request per blueprint, nothing saved), the inputs added and removed shown by **Compare**; **Update…** replaces it with that version once confirmed, only if the source still gives what **Compare** showed, keeping a copy of the old one (`.storage/system_hub_blueprints/`); Home Assistant reloads the automations and scripts using it. **Restore**, under the blueprints, puts a copy back (a blueprint removed from Cleanup → Inventory keeps one too)
 - **Breaking changes**: Home Assistant Core's card reads the release notes of the new version (once per version) and lists the *Backward-incompatible changes* of the integrations set up here, the others only counted; **Update all** says so before installing. Not for a patch release (2026.12.0 → 2026.12.1); when several releases are skipped, only the latest one's notes are read, and the card says so. A Marketplace or device update whose notes speak of a breaking change is flagged
 
 | Setting | Default | Description |
@@ -1074,7 +1074,7 @@ Filter by reason; open a row for **Where we looked**: each source, complete or n
 | Floor | it holds no area | *Unused* when nothing names it: **Remove…** |
 | Area | it holds no device and no entity | *Unused* when nothing names it: **Remove…** |
 | Label | it is on no entity, device or area | *Unused* when nothing names it: **Remove…** |
-| Blueprint | no automation or script uses it (Home Assistant's own count) | *Unused* when no YAML file names its path either: **Remove…**, through Home Assistant's own command, which refuses one in use |
+| Blueprint | no automation or script uses it (Home Assistant's own count) | *Unused* when no YAML file names its path either: **Remove…**, through Home Assistant's own command, which refuses one in use, after a copy is kept (**Restore** in Updates → Before updating) |
 | Customization | `customize:` names an entity that no longer exists | *Obsolete*, with the file that holds it: fix it there |
 | Integration | it has no device and no entity | *To check* (it may offer actions alone): a link to its page |
 | Area without sensor | it holds devices but no temperature, humidity or motion sensor | information only |
@@ -1339,6 +1339,30 @@ System Hub weekly report · 2026-12-06
 🟢 Sentinel recovery: 12 of 13 (92 %)
 Since last week: faults 8 → 6
 ```
+
+## Requirements, permissions and recovery
+
+Every command of the panel needs an **administrator** (the cards read their module's state only). Home Assistant 2024.12 or later; a tool whose source is missing says so and stays read only, and a list read from an incomplete source never calls anything *unused*. What the tools of 5.0.0 need, and how to undo what they write:
+
+| Tool | Needs | Without it, or with partial data | Writes, and how to undo |
+|---|---|---|---|
+| Database → Energy | the Energy dashboard set up, the recorder | a source with no statistics is named, nothing is computed for it | nothing |
+| Database → Statistics | the recorder | the unit class is sent only from Home Assistant 2025.11 (older ones refuse it) | the unit's **name** only, after the CSV export: the values are untouched, and the CSV is the record of them |
+| Logs → Debug sessions, ESPHome and MQTT | a connected ESPHome device, the MQTT integration | a device that drops is subscribed again when it comes back | retained messages cleared, only among those previewed in the last 10 minutes; a topic the broker refuses is named, the others still cleared. Copy a payload from the preview if you may need it: most devices publish their retained state again at their next update |
+| Security → Access review | the Security module | the first review only records the addresses seen; the next ones compare | **Revoke…** says what it stops; a revoked session or token can't be brought back (sign in again, or create a new token) |
+| Reliability → Voice assistants | Assist | a pipeline whose engine is gone is flagged | nothing: a tested sentence is never carried out |
+| Troubleshoot: Zigbee, Reach | ZHA; a device with a local address | no ping or reach offered when the device has no means of its own | **Reconfigure** sets the device's bindings and reporting again (asked first); nothing stored |
+| Connections → Single points of failure | ZHA or Zigbee2MQTT neighbor tables | Z-Wave, Thread, a router with no usable link: *not enough evidence* | nothing |
+| Cleanup → Without observed use | — | an incomplete source makes every item *to check* | nothing |
+| Cleanup → Inventory | — | *unused* only on complete sources | a floor, area or label removed after a fresh scan (create it again to undo: its id changes); a blueprint removed after a copy is kept, **Restore** in Updates → Before updating |
+| Cleanup → Helpers | helpers set up in the UI | a helper written in YAML is not listed | the helper's options, the helper read again first; a reload that fails is said (options saved: reload it from its integration's page); change the source back in the helper's options |
+| Cleanup → Dashboards | — | a resource that defines no card, or one written in YAML, is never removable | a resource removed after a fresh check; add its URL back in Settings → Dashboards → Resources |
+| Backups → Retention | Home Assistant 2025.1 (its backup settings) | not shown on an older Home Assistant | nothing (**Back up now** is Home Assistant's) |
+| Updates → Before updating, Blueprints | the Updates module; a blueprint imported from a URL | a source that can't be read is skipped; a source changed since the check writes nothing | the blueprint, with a copy of the old one kept (`.storage/system_hub_blueprints/`): **Restore** puts it back |
+| Extension health | the Marketplace; the Supervisor for add-ons | only what they already hold is read (no GitHub request) | the *checked* mark (**Show again** undoes it) |
+| Maintenance mode, paused automations | — | an automation that couldn't be turned off is left out and logged | automations turned off, turned on again at the end (after a restart too), only those still off |
+| Settings → Events | — | the counts restart with Home Assistant | a new automation, removed from Home Assistant's automation editor |
+| Weekly report, new parts | the recorder (outages), the Sentinel (recovery) | a part with nothing to read is left out | its 8-week trend (`.storage/system_hub.report_trend`) |
 
 ## Lovelace cards
 

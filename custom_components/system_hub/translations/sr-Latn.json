@@ -4814,7 +4814,15 @@
         "rp_trend_worse": "lošije",
         "rp_tr_faults": "Kvarovi",
         "rp_tr_recovery": "Oporavak Sentinel-a",
-        "rp_tr_repairs": "Otvorene popravke"
+        "rp_tr_repairs": "Otvorene popravke",
+        "dbg_ret_failed": "Nisu obrisane (odbio broker): {names}.",
+        "bu_bp_copy_kept": "Kopija trenutnog se čuva, radi vraćanja.",
+        "bu_bp_restore": "Vrati",
+        "bu_bp_restore_confirm": "Vratiti kopiju {path} sačuvanu {when}? Automatizacije i skripte koje ga koriste se ponovo učitavaju.",
+        "bu_bp_copy": "Kopija sačuvana {when}, pre ažuriranja",
+        "bu_bp_restored": "{path} vraćen.",
+        "bu_bp_changed_since": "Izvor se promenio od provere: ništa nije upisano. Proverite ponovo.",
+        "hr_reload_failed": "{name}: sačuvano, ali ponovno učitavanje nije uspelo. Ponovo ga učitajte sa stranice integracije."
       }
     },
     "battery_type": {

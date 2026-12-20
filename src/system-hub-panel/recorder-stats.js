@@ -3,7 +3,7 @@
 // state class gone. A statistic whose unit changed opens the correction assistant, step by step: the range (its whole
 // history: Home Assistant converts all of it), the preview (rows rewritten, factor), the export (its hourly values as
 // a CSV, required before applying) and the apply, through the recorder's own command: the unit renamed, with its unit
-// class (recorder/update_statistics_metadata). Home Assistant only reports a unit change it cannot convert (it
+// class when the check gives one (recorder/update_statistics_metadata). Home Assistant only reports a unit change it cannot convert (it
 // converts the others by itself), so the values are never converted here. A statistic the Energy settings name, or that another source imported, is
 // never changed here.
 import { shBytes, shErr, shEsc } from "./core.js";
@@ -131,7 +131,10 @@ export var SH_RECORDER_STATS_METHODS = {
       if (!s || !issue || s.energy) throw new Error(this._t('rs_changed_meanwhile'));
       var from = issue.data?.metadata_unit;
       var to = issue.data?.state_unit;
-      await this._hass.callWS({ type: 'recorder/update_statistics_metadata', statistic_id: id, unit_class: issue.data?.state_unit_class ?? null, unit_of_measurement: to ?? null });
+      // The unit class only when Home Assistant's check gives one (2025.11+): an older recorder refuses the key
+      var meta = { type: 'recorder/update_statistics_metadata', statistic_id: id, unit_of_measurement: to ?? null };
+      if (issue.data && 'state_unit_class' in issue.data) meta.unit_class = issue.data.state_unit_class ?? null;
+      await this._hass.callWS(meta);
       await this._hass.callWS({ type: 'recorder/update_statistics_issues' }).catch(() => null);
       this._messages.rs = { tone: 'good', text: this._t('rs_done', { id }) };
       this._rsFix = null;

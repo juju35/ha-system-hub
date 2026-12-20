@@ -191,6 +191,6 @@ Start with the gateway relationships already available in House and the measurem
 
 ### Completion criteria
 
-- [ ] For each feature, document the supported Home Assistant versions, permissions and behavior with missing or partial data.
-- [ ] Add regression tests, translated panel text and user documentation. Test diagnostic paths without real device actions.
-- [ ] For changes to stored data, require an administrator, preview the exact scope, revalidate before writing and report partial failures. Document recovery steps.
+- [x] For each feature, document the supported Home Assistant versions, permissions and behavior with missing or partial data. Done for the 5.0.0 tools: README → *Requirements, permissions and recovery*; checked against Home Assistant 2024.12 (the unit class of a statistic is sent only from 2025.11, the backup retention needs 2025.1).
+- [x] Add regression tests, translated panel text and user documentation. Test diagnostic paths without real device actions. Done for the 5.0.0 tools: Python and panel tests per tool (devices, the broker and the blueprint sources mocked), 23 languages, the user guide.
+- [x] For changes to stored data, require an administrator, preview the exact scope, revalidate before writing and report partial failures. Document recovery steps. Done for the 5.0.0 tools: every command is admin-only (but the cards' read-only list of stoppable processes); a blueprint updated or removed keeps a copy with **Restore**, and the source is read again before writing; retained messages, paused automations and helper reloads report a partial failure; recovery per tool in the README.

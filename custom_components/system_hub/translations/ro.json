@@ -4814,7 +4814,15 @@
         "rp_trend_worse": "mai rău",
         "rp_tr_faults": "Defecte",
         "rp_tr_recovery": "Recuperare Sentinel",
-        "rp_tr_repairs": "Reparații deschise"
+        "rp_tr_repairs": "Reparații deschise",
+        "dbg_ret_failed": "Neșterse (refuzate de broker): {names}.",
+        "bu_bp_copy_kept": "Se păstrează o copie a celui actual, pentru restaurare.",
+        "bu_bp_restore": "Restaurează",
+        "bu_bp_restore_confirm": "Puneți înapoi copia {path} păstrată {when}? Automatizările și scripturile care îl folosesc se reîncarcă.",
+        "bu_bp_copy": "Copie păstrată {when}, înainte de actualizare",
+        "bu_bp_restored": "{path} restaurat.",
+        "bu_bp_changed_since": "Sursa s-a schimbat de la verificare: nimic scris. Verificați din nou.",
+        "hr_reload_failed": "{name}: salvat, dar reîncărcarea a eșuat. Reîncărcați-l din pagina integrării."
       }
     },
     "battery_type": {

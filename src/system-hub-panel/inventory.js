@@ -3,7 +3,8 @@
 // empty floors and areas, labels on nothing, customizations of an entity gone, unused blueprints, integrations without
 // a device or an entity, areas without sensor. Each row says where its id was looked for; "Remove…" only for an
 // unused floor, area or label (system_hub/inventory_remove checks it again) or blueprint (Home Assistant's own
-// blueprint/delete, which refuses one in use), confirmed first. Nothing else is changed here.
+// blueprint/delete, which refuses one in use, after a copy kept by system_hub/blueprint_keep that Updates → Before
+// updating can restore), confirmed first. Nothing else is changed here.
 import { shErr, shEsc } from "./core.js";
 import { SystemHubPanel } from "./panel.js";
 
@@ -103,6 +104,8 @@ export var SH_INVENTORY_METHODS = {
     var answer;
     try {
       if (item.kind === 'blueprint') {
+        // A copy first, put back from Updates → Before updating → Restore; no copy, no removal
+        await this._hass.callWS({ type: 'system_hub/blueprint_keep', domain: item.detail.domain, path: item.detail.path });
         await this._hass.callWS({ type: 'blueprint/delete', domain: item.detail.domain, path: item.detail.path });
         // Removed: a review that fails to load again only drops its row until the next scan
         answer = await this._hass.callWS({ type: 'system_hub/inventory', force: true }).catch(() => ({ ...this._in.iv.data, items: this._in.iv.data.items.filter((i) => i !== item) }));

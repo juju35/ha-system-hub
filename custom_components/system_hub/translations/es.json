@@ -4814,7 +4814,15 @@
         "rp_trend_worse": "peor",
         "rp_tr_faults": "Caídas",
         "rp_tr_recovery": "Recuperación de Sentinel",
-        "rp_tr_repairs": "Reparaciones abiertas"
+        "rp_tr_repairs": "Reparaciones abiertas",
+        "dbg_ret_failed": "No borrados (rechazados por el broker): {names}.",
+        "bu_bp_copy_kept": "Se guarda una copia del actual para restaurarlo.",
+        "bu_bp_restore": "Restaurar",
+        "bu_bp_restore_confirm": "¿Volver a poner la copia de {path} guardada {when}? Las automatizaciones y scripts que lo usan se recargan con ella.",
+        "bu_bp_copy": "Copia guardada {when}, antes de su actualización",
+        "bu_bp_restored": "{path} restaurado.",
+        "bu_bp_changed_since": "Su origen cambió desde la comprobación: no se escribió nada. Vuelve a comprobar.",
+        "hr_reload_failed": "{name}: guardado, pero su recarga falló. Recárgalo desde la página de su integración."
       }
     },
     "battery_type": {

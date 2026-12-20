@@ -57,8 +57,10 @@ async def test_members_dropped_in_order(hass: HomeAssistant):
     hass.states.async_set("light.a", "on")
     hass.states.async_set("light.c", "on")
     group = _helper(hass, "group", "Lounge", {"entities": ["light.a", "light.b", "light.c"]}, "light.lounge")
-    with patch.object(hass.config_entries, "async_reload", return_value=True):
-        await helpers_review.async_drop_members(hass, group.entry_id, ["light.b", "light.a"])
+    # Saved, then a reload that fails: said, the options kept
+    with patch.object(hass.config_entries, "async_reload", side_effect=RuntimeError("boom")):
+        result = await helpers_review.async_drop_members(hass, group.entry_id, ["light.b", "light.a"])
+    assert result["reload_failed"] is True
     assert group.options["entities"] == ["light.a", "light.c"]
     lonely = _helper(hass, "group", "Gone", {"entities": ["light.x"]}, "light.gone")
     with pytest.raises(helpers_review.HelpersError, match="would_be_empty"):

@@ -257,8 +257,9 @@ async def async_retained(hass: HomeAssistant, topic: str) -> dict[str, Any]:
     return {"filter": topic, "messages": topics, "truncated": len(found) >= MAX_RETAINED}
 
 
-async def async_clear_retained(hass: HomeAssistant, topic: str, topics: list[str]) -> list[str]:
-    """Clears the retained messages asked for, only among those of the last preview of the same filter."""
+async def async_clear_retained(hass: HomeAssistant, topic: str, topics: list[str]) -> dict[str, list[str]]:
+    """Clears the retained messages asked for, only among those of the last preview of the same filter: those cleared
+    and those that failed (a publish refused stops nothing; the others are still cleared)."""
     if not _mqtt_ready(hass):
         raise debug.DebugError("not_found")
     last = hass.data.get(DATA_RETAINED)
@@ -266,11 +267,16 @@ async def async_clear_retained(hass: HomeAssistant, topic: str, topics: list[str
         raise debug.DebugError("preview_first")
     from homeassistant.components import mqtt  # noqa: PLC0415
 
-    cleared = []
+    cleared, failed = [], []
     for name in dict.fromkeys(topics):
         if name not in last["topics"]:
             continue
-        await mqtt.async_publish(hass, name, "", qos=0, retain=True)
+        try:
+            await mqtt.async_publish(hass, name, "", qos=0, retain=True)
+        except Exception:  # noqa: BLE001 - one topic refused: said, the others still cleared
+            _LOGGER.warning("Could not clear the retained message of %s", name, exc_info=True)
+            failed.append(name)
+            continue
         cleared.append(name)
     last["topics"] -= set(cleared)
-    return cleared
+    return {"cleared": cleared, "failed": failed}

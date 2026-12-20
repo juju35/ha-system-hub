@@ -4814,7 +4814,15 @@
         "rp_trend_worse": "rosszabb",
         "rp_tr_faults": "Kiesések",
         "rp_tr_recovery": "Sentinel helyreállítás",
-        "rp_tr_repairs": "Nyitott javítások"
+        "rp_tr_repairs": "Nyitott javítások",
+        "dbg_ret_failed": "Nem törölve (a bróker elutasította): {names}.",
+        "bu_bp_copy_kept": "A jelenlegiről másolat készül a visszaállításhoz.",
+        "bu_bp_restore": "Visszaállítás",
+        "bu_bp_restore_confirm": "Visszateszi a(z) {path} {when} megőrzött másolatát? Az ezt használó automatizálások és szkriptek újratöltődnek vele.",
+        "bu_bp_copy": "Másolat megőrizve {when}, a frissítés előtt",
+        "bu_bp_restored": "{path} visszaállítva.",
+        "bu_bp_changed_since": "A forrás megváltozott az ellenőrzés óta: semmi sem íródott. Ellenőrizze újra.",
+        "hr_reload_failed": "{name}: mentve, de az újratöltés sikertelen. Töltse újra az integráció oldaláról."
       }
     },
     "battery_type": {

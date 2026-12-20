@@ -4814,7 +4814,15 @@
         "rp_trend_worse": "slechter",
         "rp_tr_faults": "Storingen",
         "rp_tr_recovery": "Sentinel-herstel",
-        "rp_tr_repairs": "Open reparaties"
+        "rp_tr_repairs": "Open reparaties",
+        "dbg_ret_failed": "Niet gewist (geweigerd door de broker): {names}.",
+        "bu_bp_copy_kept": "Een kopie van de huidige wordt bewaard om hem terug te zetten.",
+        "bu_bp_restore": "Terugzetten",
+        "bu_bp_restore_confirm": "De kopie van {path} van {when} terugzetten? De automatiseringen en scripts die hem gebruiken worden ermee herladen.",
+        "bu_bp_copy": "Kopie bewaard {when}, vóór de update",
+        "bu_bp_restored": "{path} teruggezet.",
+        "bu_bp_changed_since": "De bron is sinds de controle veranderd: niets geschreven. Controleer opnieuw.",
+        "hr_reload_failed": "{name}: opgeslagen, maar herladen mislukte. Herlaad het vanaf de pagina van de integratie."
       }
     },
     "battery_type": {

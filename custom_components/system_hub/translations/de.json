@@ -4814,7 +4814,15 @@
         "rp_trend_worse": "schlechter",
         "rp_tr_faults": "Ausfälle",
         "rp_tr_recovery": "Sentinel-Wiederherstellung",
-        "rp_tr_repairs": "Offene Reparaturen"
+        "rp_tr_repairs": "Offene Reparaturen",
+        "dbg_ret_failed": "Nicht gelöscht (vom Broker abgelehnt): {names}.",
+        "bu_bp_copy_kept": "Eine Kopie des aktuellen wird zum Wiederherstellen aufbewahrt.",
+        "bu_bp_restore": "Wiederherstellen",
+        "bu_bp_restore_confirm": "Die {when} aufbewahrte Kopie von {path} zurücklegen? Die Automationen und Skripte, die ihn nutzen, werden damit neu geladen.",
+        "bu_bp_copy": "Kopie {when} aufbewahrt, vor dem Update",
+        "bu_bp_restored": "{path} wiederhergestellt.",
+        "bu_bp_changed_since": "Die Quelle hat sich seit der Prüfung geändert: nichts geschrieben. Erneut prüfen.",
+        "hr_reload_failed": "{name}: gespeichert, aber das Neuladen ist fehlgeschlagen. Laden Sie es auf der Seite seiner Integration neu."
       }
     },
     "battery_type": {

@@ -82,3 +82,20 @@ async def test_paused_kept_across_a_restart(hass: HomeAssistant, hass_storage) -
     await hass.async_block_till_done()
     assert calls["turn_on"][0].data["entity_id"] == ["automation.a"]
     assert maintenance.paused == []
+
+
+async def test_pause_that_fails_halfway_keeps_what_it_turned_off(hass: HomeAssistant) -> None:
+    _house(hass)
+
+    async def turn_off(call: ServiceCall) -> None:
+        hass.states.async_set("automation.a", "off")
+        raise RuntimeError("b refused")
+
+    hass.services.async_register("automation", "turn_off", turn_off)
+    hass.services.async_register("automation", "turn_on", lambda call: None)
+    maintenance = await maintenance_module.async_setup(hass)
+    await maintenance.async_start(30, "", {"labels": ["zigbee"], "areas": ["garage"]})
+    # The maintenance starts all the same, and a (the one turned off) comes back at its end
+    assert maintenance.is_on
+    assert maintenance.paused == ["automation.a"]
+    await maintenance.async_stop()

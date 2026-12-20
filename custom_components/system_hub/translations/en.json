@@ -4814,7 +4814,15 @@
         "rp_trend_worse": "worse",
         "rp_tr_faults": "Outages",
         "rp_tr_recovery": "Sentinel recovery",
-        "rp_tr_repairs": "Open repairs"
+        "rp_tr_repairs": "Open repairs",
+        "dbg_ret_failed": "Not cleared (refused by the broker): {names}.",
+        "bu_bp_copy_kept": "A copy of the current one is kept, to restore it.",
+        "bu_bp_restore": "Restore",
+        "bu_bp_restore_confirm": "Put back the copy of {path} kept {when}? The automations and scripts using it reload with it.",
+        "bu_bp_copy": "Copy kept {when}, before its update",
+        "bu_bp_restored": "{path} restored.",
+        "bu_bp_changed_since": "Its source changed since the check: nothing written. Check again.",
+        "hr_reload_failed": "{name}: saved, but its reload failed. Reload it from its integration's page."
       }
     },
     "battery_type": {
