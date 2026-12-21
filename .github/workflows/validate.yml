@@ -70,8 +70,14 @@ jobs:
           npm install --no-save --no-package-lock acorn@8.19.0
           node scripts/build-frontend.mjs
 
+      # Install with the package constraints of the Home Assistant release that gets resolved, so that its
+      # transitive libraries (habluetooth, bleak…) are the versions that release ships, not the latest on PyPI.
       - name: Install dependencies
-        run: pip install -r requirements_test.txt
+        run: |
+          pip install --dry-run --quiet --report /tmp/resolve.json -r requirements_test.txt
+          HA=$(python -c 'import json; print(next(p["metadata"]["version"] for p in json.load(open("/tmp/resolve.json"))["install"] if p["metadata"]["name"].lower() == "homeassistant"))')
+          curl -fsSL "https://raw.githubusercontent.com/home-assistant/core/$HA/homeassistant/package_constraints.txt" -o /tmp/ha-constraints.txt
+          pip install -r requirements_test.txt -c /tmp/ha-constraints.txt
 
       - name: Home Assistant version
         run: python -c 'from homeassistant.const import __version__; print(f"::notice::Home Assistant {__version__}")'
