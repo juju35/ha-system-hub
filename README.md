@@ -691,6 +691,8 @@ A tab of the Reliability group, nothing to turn on: what Home Assistant could no
 
 An automation or script not loaded, a sign-in expired, a failed or not loaded integration need action on the Status tab; the others are to watch. Disabled integrations and ignored discoveries are left out. The Sentinel still reloads the integrations whose entities are all unavailable.
 
+When the Watchdog is enabled, **Reliability → Configuration** hides **Retrying** from the list, counts and badges for domains in `watchdog.ignored_integrations` and individual entries in `watchdog.ignored_entries`. Home Assistant keeps trying to reconnect. Sign-in requests and other errors remain visible.
+
 **Voice assistants**, below, when Assist is set up: each pipeline (the preferred one marked) with its speech-to-text, conversation and text-to-speech engines — **missing** when the entity is gone or unavailable — its language, and how many of its last 10 runs ended in an error (from Home Assistant's own pipeline debug). **Test a sentence** says what Assist would understand — the intent, its slots and the entities aimed at — through Home Assistant's sentence debug, in the language of the preferred pipeline, **without carrying it out**. Read only.
 
 ### Updates
