@@ -1,3 +1,4 @@
 pytest-homeassistant-custom-component
 home-assistant-frontend
 ruamel.yaml==0.19.1
+habluetooth<10
