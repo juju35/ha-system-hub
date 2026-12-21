@@ -77,9 +77,7 @@ async def test_watchdog_ignored_retries(hass: HomeAssistant) -> None:
     for entry in (tv, bridge):
         entry.add_to_hass(hass)
         entry.mock_state(hass, ConfigEntryState.SETUP_RETRY)
-    watchdog = IntegrationWatchdog(
-        hass, [tv.domain], timedelta(minutes=5), 3, ignored_entries=[bridge.entry_id]
-    )
+    watchdog = IntegrationWatchdog(hass, [tv.domain], timedelta(minutes=5), 3, ignored_entries=[bridge.entry_id])
     assert config_health.async_state(hass, watchdog)["tone"] == "good"
     assert len(config_health.async_state(hass)["integrations"]) == 2
     other.add_to_hass(hass)
@@ -87,3 +85,33 @@ async def test_watchdog_ignored_retries(hass: HomeAssistant) -> None:
     state = config_health.async_state(hass, watchdog)
     assert [i["entry_id"] for i in state["integrations"]] == [other.entry_id]
     assert state["tone"] == "warn"
+
+
+async def test_panel_watchdog_exclusions(hass: HomeAssistant, hass_ws_client) -> None:
+    assert await async_setup_component(hass, "frontend", {})
+    tv = MockConfigEntry(domain="androidtv_remote", title="TV")
+    bridge = MockConfigEntry(domain="hue", title="Bridge")
+    for entry in (tv, bridge):
+        entry.add_to_hass(hass)
+        entry.mock_state(hass, ConfigEntryState.SETUP_RETRY)
+    hub = MockConfigEntry(
+        domain=DOMAIN,
+        options={
+            CONF_MODULES: ["watchdog"],
+            "watchdog": {"ignored_integrations": [tv.domain], "ignored_entries": [bridge.entry_id]},
+        },
+    )
+    hub.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(hub.entry_id)
+    await hass.async_block_till_done()
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "system_hub/state"})
+    configuration = (await client.receive_json())["result"]["configuration"]
+    assert configuration["integrations"] == []
+    assert configuration["tone"] == "good"
+
+    bridge.mock_state(hass, ConfigEntryState.SETUP_ERROR)
+    await client.send_json_auto_id({"type": "system_hub/state"})
+    configuration = (await client.receive_json())["result"]["configuration"]
+    assert [(i["entry_id"], i["problem"]) for i in configuration["integrations"]] == [(bridge.entry_id, "setup_error")]
+    assert configuration["tone"] == "bad"

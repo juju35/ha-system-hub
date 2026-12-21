@@ -39,6 +39,8 @@ The setup ticks every module that can run on your installation. You can keep the
 | **Automations** | Automations that haven't run for 60 days; why one didn't run, a dry run of what it would do now, a check of what is written so that it silently does nothing; the automations whose runs fail and the entities they use that stay unavailable, with two sensors and, if you want, a repair for each | on |
 | **Configuration** | Automations and scripts Home Assistant could not load, with the error; integrations to sign in again, retrying, failed or not loaded; the voice assistants' engines and recent failures, with a sentence tester that runs nothing | always |
 
+When the Watchdog is enabled, **Reliability → Configuration** hides **Retrying** from the list, counts and badges for domains in `watchdog.ignored_integrations` and individual entries in `watchdog.ignored_entries`. Home Assistant keeps trying to reconnect. Sign-in requests and other errors remain visible.
+
 ## Maintenance
 
 | Module | What it does for you | Default |
