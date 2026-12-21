@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from unittest.mock import patch
 
 from homeassistant.config_entries import ConfigEntryDisabler, ConfigEntryState
@@ -11,6 +12,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.system_hub import config_health
 from custom_components.system_hub.const import CONF_MODULES, DOMAIN
+from custom_components.system_hub.watchdog.core import IntegrationWatchdog
 
 
 async def test_configuration(hass: HomeAssistant, hass_ws_client) -> None:
@@ -47,13 +49,15 @@ async def test_configuration(hass: HomeAssistant, hass_ws_client) -> None:
     problems = {i["title"]: (i["problem"], i["reason"]) for i in state["integrations"]}
     assert problems == {"Tuya": ("retrying", "Timeout connecting"), "Broken": ("setup_error", None)}
     assert state["tone"] == "bad"
+    watchdog = IntegrationWatchdog(hass, ["tuya", "broken"], timedelta(minutes=5), 3)
+    assert [i["problem"] for i in config_health.async_state(hass, watchdog)["integrations"]] == ["setup_error"]
     # A reauthentication waiting comes first
     with patch.object(
         MockConfigEntry,
         "async_get_active_flows",
         lambda self, _hass, sources: iter([{"flow_id": "x"}] if self is retrying else []),
     ):
-        assert config_health.async_state(hass)["integrations"][0] == {
+        assert config_health.async_state(hass, watchdog)["integrations"][0] == {
             "entry_id": retrying.entry_id,
             "domain": "tuya",
             "title": "Tuya",
@@ -64,3 +68,22 @@ async def test_configuration(hass: HomeAssistant, hass_ws_client) -> None:
     await client.send_json_auto_id({"type": "system_hub/state"})
     result = (await client.receive_json())["result"]
     assert [a["name"] for a in result["configuration"]["automations"]] == ["Wake up"]
+
+
+async def test_watchdog_ignored_retries(hass: HomeAssistant) -> None:
+    tv = MockConfigEntry(domain="androidtv_remote", title="TV")
+    bridge = MockConfigEntry(domain="hue", title="Bridge")
+    other = MockConfigEntry(domain="hue", title="Other bridge")
+    for entry in (tv, bridge):
+        entry.add_to_hass(hass)
+        entry.mock_state(hass, ConfigEntryState.SETUP_RETRY)
+    watchdog = IntegrationWatchdog(
+        hass, [tv.domain], timedelta(minutes=5), 3, ignored_entries=[bridge.entry_id]
+    )
+    assert config_health.async_state(hass, watchdog)["tone"] == "good"
+    assert len(config_health.async_state(hass)["integrations"]) == 2
+    other.add_to_hass(hass)
+    other.mock_state(hass, ConfigEntryState.SETUP_RETRY)
+    state = config_health.async_state(hass, watchdog)
+    assert [i["entry_id"] for i in state["integrations"]] == [other.entry_id]
+    assert state["tone"] == "warn"

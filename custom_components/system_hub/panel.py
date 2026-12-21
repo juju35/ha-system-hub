@@ -684,7 +684,7 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         # The Supervisor's resolution center and the host's vitals (None without the Supervisor)
         "host": host_module.async_state(hass),
         # What Home Assistant could not load or set up: automations, scripts, integrations
-        "configuration": config_health.async_state(hass),
+        "configuration": config_health.async_state(hass, data.watchdog),
         # Devices → House: read on demand (system_hub/house); always there
         "house": True,
         # Reliability → Outages: read on demand (system_hub/outages); always there

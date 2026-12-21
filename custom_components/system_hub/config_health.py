@@ -18,6 +18,7 @@ from homeassistant.config_entries import SOURCE_IGNORE, SOURCE_REAUTH, ConfigEnt
 from homeassistant.core import CoreState, HomeAssistant, callback
 
 from .const import DOMAIN
+from .watchdog.core import IntegrationWatchdog
 
 # The states of a config entry that say something went wrong, and what the tab calls them
 ENTRY_PROBLEMS: Final = {
@@ -51,7 +52,7 @@ def _not_loaded(hass: HomeAssistant, domain: str) -> list[dict[str, Any]]:
     return sorted(found, key=lambda a: str(a["name"]).casefold())
 
 
-def _integrations(hass: HomeAssistant) -> list[dict[str, Any]]:
+def _integrations(hass: HomeAssistant, watchdog: IntegrationWatchdog | None) -> list[dict[str, Any]]:
     found = []
     running = hass.state is CoreState.running
     for entry in hass.config_entries.async_entries():
@@ -65,6 +66,13 @@ def _integrations(hass: HomeAssistant) -> list[dict[str, Any]]:
             problem = ENTRY_PROBLEMS[entry.state]
         elif running and entry.state is ConfigEntryState.NOT_LOADED and entry.domain not in hass.config.components:
             problem = "not_loaded"
+        # Devices intentionally offline may retry indefinitely. Keep actionable errors visible.
+        if (
+            problem == "retrying"
+            and watchdog is not None
+            and (entry.domain in watchdog.ignored or entry.entry_id in watchdog.ignored_entries)
+        ):
+            continue
         if problem is None:
             continue
         found.append(
@@ -81,11 +89,11 @@ def _integrations(hass: HomeAssistant) -> list[dict[str, Any]]:
 
 
 @callback
-def async_state(hass: HomeAssistant) -> dict[str, Any]:
+def async_state(hass: HomeAssistant, watchdog: IntegrationWatchdog | None = None) -> dict[str, Any]:
     """What could not be loaded or set up, for the panel's state."""
     automations = _not_loaded(hass, "automation")
     scripts = _not_loaded(hass, "script")
-    integrations = _integrations(hass)
+    integrations = _integrations(hass, watchdog)
     bad = automations or scripts or any(i["problem"] in ("reauth", "setup_error", "not_loaded") for i in integrations)
     return {
         "automations": automations,
