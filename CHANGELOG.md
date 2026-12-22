@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.4.1 - 2026-12-22
+
+### Fixes
+- **Batteries**: the charge of a home storage worked out by an integration (Energy Hub's battery fleet, *Unknown* without a storage) is no longer listed as a battery to replace.
+
 ## 5.4.0 - 2026-12-22
 
 ### Features
