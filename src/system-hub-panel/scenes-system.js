@@ -126,11 +126,11 @@ export var SH_SCENES_SYSTEM = (({ K, TONE, R, C, F, L, T, G, A, led, grad, glow,
     const cren = (x, w, y) => { let o = ""; for (let i = 0; i < w; i += 9) o += R(x + i, y - 5, 5.4, 6, a); return o; };
     const wallS = (x, y, w, k) => R(x, y, w, 80 - y, k) + R(x, y, w, 80 - y, `url(#${u})`);
     s.push(st, wallS(182, 38, 200, b), cren(182, 200, 38), wallS(196, 20, 34, a), wallS(330, 20, 34, a), R(192, 16, 42, 6, a), R(326, 16, 42, 6, a), cren(192, 42, 16), cren(326, 42, 16), wallS(238, 28, 84, a), cren(238, 84, 28));
-    [[213, 1], [347, 1]].forEach(([x]) => s.push(L(`M${x} 11V-3`, dk, 1.4), `<g transform="translate(${x} -2)"><path d="M0 0H18L13 4L18 8H0Z" fill="${c}"/></g>`, F(`M${x - 3.5} 42V32a3.500 3.500 0 0 1 7 0V42Z`, n ? "#ffd86b" : "#3b4760")));
+    for (const x of [213, 347]) s.push(L(`M${x} 11V-3`, dk, 1.4), `<g transform="translate(${x} -2)"><path d="M0 0H18L13 4L18 8H0Z" fill="${c}"/></g>`, F(`M${x - 3.5} 42V32a3.500 3.500 0 0 1 7 0V42Z`, n ? "#ffd86b" : "#3b4760"));
     // The gate and its portcullis
     s.push(F("M258 80V54a22 22 0 0 1 44 0V80Z", dk), F("M262 80V54a18 18 0 0 1 36 0V80Z", "#231a16"), L("M268 80V43M274 80V38M280 80V36M286 80V38M292 80V43M262 50H298M262 60H298M262 70H298", n ? "#8a95a8" : "#5c6878", 2.2));
     s.push(F("M280 34l9 3.400v6.600c0 6 -4 9.800 -9 12c-5 -2.200 -9 -6 -9 -12v-6.600Z", c, 'stroke="#fff" stroke-width="1.400"'), t === "bad" ? L("M277 42l6 6M283 42l-6 6", "#fff", 1.9) : t === "warn" ? L("M280 40v6M280 49.500v.1", "#fff", 2) : L("M276.500 45l2.600 2.700l4.600 -5.200", "#fff", 1.9));
-    [250, 310].forEach(x => s.push(glow(x, 48, 15, 15, "#ffb545", n ? 0.9 : 0.5), R(x - 1, 50, 2, 9, "#4a3222"), A("sk-glow", F(`M${x} 41q5 5 2.500 9h-5q-2.500 -4 2.500 -9Z`, "#ff9a1f"))));
+    for (const x of [250, 310]) s.push(glow(x, 48, 15, 15, "#ffb545", n ? 0.9 : 0.5), R(x - 1, 50, 2, 9, "#4a3222"), A("sk-glow", F(`M${x} 41q5 5 2.500 9h-5q-2.500 -4 2.500 -9Z`, "#ff9a1f")));
     // The visitors turned away
     if (t !== "good") { const bot = (x, k) => shade(x, 80, 8) + R(x - 6, 66, 12, 11, "#2b3344", 2.5) + R(x - 7, 55, 14, 10, "#2b3344", 3) + led(x - 2.8, 60, k, "sk-blink", 1.5) + led(x + 2.8, 60, k, "sk-blink", 1.5) + L(`M${x} 55v-4M${x - 4} 77v3M${x + 4} 77v3`, "#2b3344", 1.8) + C(x, 50, 1.6, k); const L2 = t === "bad" ? [110, 134, 158] : [150]; s.push(L2.map(x => bot(x, "#ff5b5b")).join(""), L("M176 44Q188 56 178 68", c, 2.4), L("M183 40Q197 56 185 72", c, 2, 'opacity=".5"'), t === "bad" ? mark(134, 36, "bad", x.count > 99 ? "99+" : x.count || "") : ""); }
     s.push(K.tree(384, 80, 0.95, n), K.bush(236, 80, 0.8, n), K.bush(326, 80, 0.8, n));
