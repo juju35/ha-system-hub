@@ -1,195 +1,67 @@
 // ── The headers' scenes: Status, System and Security ──
-import { shEsc } from "./core.js";
 import { SH_KIT } from "./scene-kit.js";
 
-export var SH_SCENES_SYSTEM = (({ K, TONE, R, C, F, L, T, G, A, led, grad, glow, shade, mark, sky, wallpaper, skirt, hillsW, starsW }) => {
-  const GOOD = TONE.good;
-  const ok = t => t === "good" || t === "info" || t === "idle";
+export var SH_SCENES_SYSTEM = (({ K, TONE, R, C, F, L, T, G, A, led, grad, glow, shade, mark, ok, outside, I, colors, card, table, ring, mono, cal, server, say, tally }) => {
   const S = {};
-  // A text of the scene: an escaped value of the state, cut to what its place holds
-  const say = (v, max) => { const s = String(v ?? ""); return shEsc(s.length > max ? `${s.slice(0, max - 1)}…` : s); };
-  // ── Status: the control room, the house and its weather behind the window ──
-  S.status = { bg: n => wallpaper(...(n ? ["#1b2436", "#101725"] : ["#dfe8f3", "#c3d1e2"]), "", n), fl: "tiles", f: (n, t, x) => {
-    const c = TONE[t], g5 = x.groups || [], sc = x.score ?? 100, s = [], u = K.uid(), ct = n ? (t === "bad" ? "rainn" : "night") : t === "bad" ? "rain" : "day", fr = n ? "#3d4b62" : "#fff";
-    const [d, f] = grad(...(n ? ["#14233f", "#3a5a88"] : { good: ["#7fc8f5", "#e6f5fd"], warn: ["#a9bfd3", "#fbe3c0"], bad: ["#5f6d82", "#aab2be"] }[ok(t) ? "good" : t]));
-    // The window
-    s.push(`<defs><clipPath id="${u}"><rect x="62" y="5" width="126" height="58"/></clipPath></defs>`, R(58, 1, 134, 66, fr, 2), `<g clip-path="url(#${u})">`, d + R(62, 5, 126, 58, f));
-    s.push(t === "bad" ? "" : n ? K.moon(166, 17, 5.5) : K.sun(166, 18, 6.5), F("M62 50Q90 42 124 48T188 44V63H62Z", n ? "#214454" : "#bfe3b4"), F("M62 57Q100 50 140 55T188 53V63H62Z", n ? "#22503d" : "#8fcb70"));
-    s.push(K.tree(76, 61, 0.85, n), K.tree(174, 61, 0.95, n), K.house(124, 61, 0.066, { n, lit: n || t === "bad", pv: 4 }), A("sk-drift", K.cloud(86, 17, 0.5, ct) + (ok(t) ? "" : K.cloud(152, 19, 0.75, ct) + K.cloud(116, 13, 0.6, ct))));
-    if (t === "bad") s.push(L("M80 26l-3 8M92 26l-3 8M112 24l-3 8M142 28l-3 8M166 28l-3 8M178 30l-3 8", "#dbe8f5", 1.1), A("sk-blink", F("M157 27l-7 12h5l-3 10l11 -14h-6l4 -8Z", "#ffe066")));
-    s.push("</g>", L("M104 5V63M146 5V63", fr, 2.2), R(56, 65, 138, 3, n ? "#55647c" : "#dfe6ee", 1));
-    // The screen: the score, a line per group
-    s.push(glow(268, 34, 104, 58, c, n ? 0.5 : 0.38), R(202, 1, 134, 61, n ? "#2a3548" : "#4a586e", 4), R(206, 5, 126, 53, "#0e1826", 2));
-    s.push(C(235, 31, 19, "none", 'stroke="#22334b" stroke-width="6.500"'), `<circle cx="235" cy="31" r="19" fill="none" stroke="${c}" stroke-width="6.500" stroke-linecap="round" stroke-dasharray="${(119.4 * sc / 100).toFixed(1)} 200" transform="rotate(-90 235 31)"/>`, T(235, 36.4, 15, "#fff", sc));
-    g5.forEach((g, i) => { const y = 12 + i * 9.6; s.push(led(268, y, TONE[g], g === "bad" ? "sk-blink" : "", 2.7), R(275, y - 2, 51, 4, "#22334b", 2), R(275, y - 2, { good: 49, info: 49, warn: 35, bad: 19 }[g] ?? 49, 4, TONE[g], 2)); });
-    // The desk
-    const [d1, f1] = grad(...(n ? ["#3d4b62", "#28344a"] : ["#8294ab", "#5d7089"]));
-    s.push(d1 + F("M206 67H332L342 73V80H196V73Z", f1), R(198, 72, 142, 1.4, "#fff", 0, 'opacity=".25"'), [204, 226, 296, 318].map((x, i) => R(x, 74, 16, 4, "#1c2738", 1) + led(x + 4, 76, i % 2 ? "#3aa0ff" : GOOD) + led(x + 9, 76, i === 2 ? c : "#ffb020")).join(""));
-    // The beacon
-    s.push(R(364, 40, 5, 40, n ? "#4a5668" : "#7a8799"), R(357, 76, 19, 4, n ? "#4a5668" : "#7a8799", 1), ok(t) ? "" : A("sk-blink", F("M366 30L340 16V44ZM367 30L396 16V44Z", c, 'opacity=".34"')), R(358, 37, 17, 4, "#2a3240", 1), F("M360 37V30a6.500 6.500 0 0 1 13 0V37Z", c), R(363, 27, 2.4, 7, "#fff", 1.2, 'opacity=".6"'), G(394, 80, 0.95, K.plant(0, 0, 1, n)));
-    return s.join("");
-  }};
-  // ── Resources: the machine room ──
-  S.system = { bg: n => wallpaper(...(n ? ["#2b2a33", "#1d1e28"] : ["#f3e2d6", "#e2c6b4"]), "brick", n), fl: "concrete", f: (n, t, x) => {
-    const c = TONE[t], s = [], pipe = n ? "#6e7c90" : "#8fa0b3", pd = n ? "#4c586a" : "#6c7e92";
-    s.push(L("M20 9H330Q340 9 340 19V34", pipe, 6), L("M20 7.500H330", "#fff", 1.2, 'opacity=".45"'), [70, 130, 190, 250].map(q => R(q + 2, 4, 5, 10, pd, 1)).join(""));
-    // One dial per value read, its green, amber and red arcs from the module's thresholds
-    (x.gauges || []).slice(0, 4).forEach(({ label, value, unit, warn, bad, tone }, i) => {
-      const cx = 92 + i * 52, y = 42, at = (p) => ((-210 + 2.4 * Math.max(0, Math.min(100, p))) * Math.PI) / 180;
-      const pt = (p, r) => `${(cx + Math.cos(at(p)) * r).toFixed(1)} ${(y + Math.sin(at(p)) * r).toFixed(1)}`;
-      s.push(L(`M${cx} 12V22`, pipe, 5), tone === "good" ? "" : glow(cx, y, 32, 32, TONE[tone], 0.55), C(cx, y, 22.5, n ? "#8a6a34" : "#c99a4a"), C(cx, y, 19.6, n ? "#dfe5ec" : "#fff"));
-      for (const [from, to, k] of [[0, warn - 1.5, GOOD], [warn, bad - 1.5, TONE.warn], [bad, 100, TONE.bad]]) if (to > from) s.push(L(`M${pt(from, 15.6)}A15.600 15.600 0 ${to - from > 75 ? 1 : 0} 1 ${pt(to, 15.6)}`, k, 3));
-      s.push(L(`M${cx} ${y}L${pt(value, 12.5)}`, "#1d2a3c", 2, tone === "bad" ? 'class="sk-glow"' : ""), C(cx, y, 2.4, "#1d2a3c"), T(cx, y + 13.5, 6, "#33445a", `${Math.round(value)}${unit}`), R(cx - 17, 67, 34, 9, n ? "#39465a" : "#33445a", 2), T(cx, 73.8, 6.6, "#fff", say(label, 7)));
-    });
-    // The processor and its fan
-    const [d, f] = grad(...(n ? ["#46546c", "#2e3a4e"] : ["#5f7a9c", "#41597a"]));
-    s.push(shade(346, 80, 38), d + R(314, 32, 64, 48, f, 3), [36, 44, 52, 60, 68].map(y => R(308, y, 7, 4, "#d9b45a", 1) + R(377, y, 7, 4, "#d9b45a", 1)).join(""), C(346, 55, 20, "#16202f"), `<g class="${ok(t) ? "sk-spin" : "sk-fast"}">` + C(346, 55, 18, "#16202f") + [0, 60, 120, 180, 240, 300].map(a => `<path transform="rotate(${a} 346 55)" d="M346 55Q340 43 347 38Q356 42 346 55Z" fill="${n ? "#8fa3bd" : "#c9d8ea"}"/>`).join("") + "</g>", C(346, 55, 4, c), led(319, 37, c, ok(t) ? "" : "sk-blink", 2));
-    if (!ok(t)) s.push(A("sk-float", L("M326 28q-4 -5 0 -9t0 -9M344 28q-4 -5 0 -9t0 -9M362 28q-4 -5 0 -9t0 -9", t === "bad" ? "#ff7a5a" : n ? "#d6dee9" : "#fff", 2.4, 'opacity=".85"')));
-    return s.join("");
-  }};
-  // ── Host health: the sickroom ──
-  S.system_host = { bg: n => wallpaper(...(n ? ["#1e3038", "#15222b"] : ["#e3f5f2", "#c4e5e0"]), "tile", n) + R(0, 56, 900, 24, n ? "#1c4a49" : "#8fd0c6", 0, 'opacity=".55"'), fl: "tiles", f: (n, t, x) => {
-    const c = TONE[t], s = [], w = n ? "#c9d3de" : "#fff", e = n ? "#8492a4" : "#b9c6d2";
-    // The medicine cabinet
-    s.push(R(70, 8, 38, 34, w, 2, `stroke="${e}"`), R(74, 12, 30, 26, n ? "#23404a" : "#d9f1f5", 1), R(74, 24.5, 30, 1.6, e), F("M86 14h6v3.500h3.500v0V22H92v0h-6v0h-3.500v-4.500H86Z", "#2f9e44"), [[77, "#f08c00"], [83, "#1c7ed6"], [89, "#e64980"], [96, "#2f9e44"]].map(([x, k]) => R(x, 29, 4.4, 8, k, 1) + R(x + 0.8, 27.4, 2.8, 2, "#fff")).join(""));
-    // The drip
-    s.push(L("M130 80V10H142", e, 2), L("M122 80H138", e, 2.4), R(138, 11, 10, 15, n ? "#7fc4d8" : "#bfe8f4", 2, `stroke="${e}" stroke-width=".8"`), R(138, 19, 10, 7, "#4db6d8", 2), L("M143 26Q143 44 164 50", "#4db6d8", 1.2, 'class="sk-dash"'));
-    // The bed and the mini PC
-    s.push(shade(210, 80, 56), L("M166 66V80M254 66V80M166 74H254", e, 2.4), R(156, 60, 108, 7, w, 3, `stroke="${e}" stroke-width=".8"`), R(156, 55, 30, 7, n ? "#a9c7cf" : "#d5eef0", 3));
-    const [d, f] = grad(...(n ? ["#516078", "#333f54"] : ["#5d7390", "#3e526d"]));
-    s.push(d + R(172, 33, 74, 27, f, 4), R(178, 39, 34, 3, "#1b2738", 1.5), R(178, 45, 34, 3, "#1b2738", 1.5), R(178, 51, 22, 5, "#1b2738", 1), led(238, 40, c, ok(t) ? "" : "sk-blink", 2.2), led(231, 40, GOOD), C(222, 49, 1.3, "#1b2738"), C(234, 49, 1.3, "#1b2738"), L(ok(t) ? "M224 53q4 3 8 0" : "M224 55q4 -3 8 0", "#1b2738", 1.3), C(222, 49, 0.1, "#fff"));
-    if (!ok(t)) s.push(`<g transform="rotate(-18 184 34)">${R(172, 30, 24, 8, "#f3c9a0", 4)}${R(180, 30, 8, 8, "#e4ad7c")}</g>`, L("M242 47l14 -10", "#fff", 3), L("M243 46l9 -6.500", TONE.bad, 1.4), C(257, 36, 2.4, "#fff"));
-    s.push(L("M182 33Q176 12 196 14Q212 17 206 33", n ? "#8e9db3" : "#33465e", 2.2), C(206, 37, 4.6, n ? "#c3ccd8" : "#dfe6ee", 'stroke="#7c8b9d"'), C(206, 37, 1.8, "#7c8b9d"));
-    // The monitor on its trolley
-    s.push(shade(322, 80, 30), L("M322 58V74M304 74H340", e, 3), C(306, 77.5, 2.5, "#33465e"), C(338, 77.5, 2.5, "#33465e"), R(284, 8, 76, 50, w, 4, `stroke="${e}"`), R(289, 13, 66, 34, "#0d1d26", 2), L({ good: "M291 32H304l3 -5l4 14l5 -24l5 21l3 -6h28", warn: "M291 32H300l3 -5l4 12l4 -20l4 17l3 -4h6l3 -5l4 12l4 -20l4 17l3 -4h9", bad: "M291 34h8l3 -16l5 24l4 -20l3 14l4 -22l5 26l4 -12h26" }[ok(t) ? "good" : t], c, 2, 'class="sk-glow"'), T(345, 23, 8, c, { good: "OK", warn: "!", bad: "!!" }[t] || "OK"), led(292, 52, GOOD), led(298, 52, "#ffb020"), R(330, 50, 22, 4, e, 2));
-    s.push(R(376, 26, 14, 20, w, 2, `stroke="${e}"`), R(376, 26, 14, 5, TONE.idle, 1), L("M379 35h8M379 38h8M379 41h5", e, 1.1));
-    return s.join("");
-  }};
-  // ── Containers: the harbour ──
-  S.containers = { bg: n => (n ? sky("#122140", "#2f527c") + starsW : sky("#8fcdf5", "#e9f6fd")) + F("M0 62H900V81H0Z", n ? "#14385f" : "#4ea6d9") + L("M30 70q5 -3 10 0t10 0M190 72q5 -3 10 0t10 0M330 68q5 -3 10 0t10 0", "#fff", 1, 'opacity=".5"'), fl: "sea", f: (n, t, x) => {
-    const c = TONE[t], s = [];
-    s.push(n ? K.moon(76, 15, 6) : K.sun(76, 17, 7), A("sk-drift", K.cloud(118, 18, 0.65, n ? "night" : "day") + K.cloud(262, 14, 0.5, n ? "night" : "day")));
-    s.push(n ? "" : L("M150 30q3 -3 5 0q2 -3 5 0M166 24q2.500 -2.500 4 0q2 -2.500 4 0", "#4a6076", 1.2));
-    const box = (x, y, k, o = "") => { const w = 26, h = 11.5; return `<g ${o}>${R(x, y, w, h, k, 0.8)}${L([4, 8, 12, 16, 20].map(i => `M${x + i} ${y + 2}v${h - 4}`).join(""), "#000", 1, 'opacity=".2"')}${R(x, y, w, 1.4, "#fff", 0, 'opacity=".35"')}</g>`; };
-    const col = n ? ["#a83b32", "#1f6aa5", "#c2831a", "#2f7d4a", "#5d4a9c"] : ["#e2503f", "#2a8bd6", "#f5a623", "#3aa65d", "#7a62c9"];
-    // The ship
-    s.push(A("sk-float", box(94, 37, col[1]) + box(121, 37, col[3]) + box(148, 37, col[0]) + box(94, 25, col[2]) + box(121, 25, col[4]) + R(180, 20, 20, 29, n ? "#c3ccd8" : "#fff", 1) + R(178, 18, 24, 4, n ? "#8593a5" : "#dbe4ec", 1) + [183, 189, 195].map(x => R(x, 25, 4, 4, n ? "#ffd86b" : "#3a87b5")).join("") + [183, 189, 195].map(x => R(x, 34, 4, 4, n ? "#ffd86b" : "#3a87b5")).join("") + R(187, 8, 6, 11, "#e03131") + R(187, 8, 6, 3, "#22303f") + F("M80 48.500H212L202 76H94Q84 68 80 48.500Z", n ? "#22364f" : "#24486e") + F("M86.500 66H205.500L202 76H94Q89 72 86.500 66Z", n ? "#8f2d25" : "#c8392c") + C(94, 56, 2, "#fff", 'opacity=".8"')));
-    // The quay and its stack
-    s.push(R(232, 66, 200, 24, n ? "#3b444f" : "#a3adb7"), R(232, 66, 200, 2.4, n ? "#5a6572" : "#cfd6dc"), [246, 280, 314, 348, 382].map(x => R(x, 72, 12, 9, "#20262e", 3)).join(""));
-    s.push(box(318, 54.5, col[1]) + box(345, 54.5, col[2]) + box(372, 54.5, col[3]) + box(331, 43, col[4]) + box(358, 43, col[0]) + box(345, 31.5, col[3]));
-    // The gantry crane
-    const y = n ? "#c98a12" : "#f5b301", yd = n ? "#93640b" : "#c98a00";
-    s.push(L("M254 66L262 8M302 66L294 8", y, 4), L("M257 44H299M259 28H297M257 44L297 28M299 44L259 28", yd, 1.6), R(150, 5, 168, 5, y, 1), L("M278 -4L170 6M278 -4L312 6", yd, 1.4), R(268, 10, 14, 9, n ? "#c3ccd8" : "#fff", 1), R(270, 12, 6, 4, "#3a87b5"));
-    s.push(R(218, 9, 12, 4, "#33415a", 1), `<g class="sk-sway">` + L("M220 13V26M228 13V26", "#33415a", 1) + R(212, 25, 24, 2.4, "#33415a") + box(211, 27, ok(t) ? col[2] : c) + "</g>");
-    if (!ok(t)) s.push(mark(238, 27, t, t === "warn" ? "↑" : ""));
-    return s.join("");
-  }};
-  // ── Database: the archives ──
-  S.database = { bg: n => wallpaper(...(n ? ["#2a2430", "#1c1822"] : ["#f1e6d3", "#dfcba9"]), "", n), fl: "dark", f: (n, t, x) => {
-    const c = TONE[t], s = [], w = n ? "#5e4532" : "#a9764a", wd = n ? "#3f2d20" : "#7d5432", bk = ["#c0453a", "#2f6fb3", "#d9982b", "#3f8f5a", "#7459b0", "#cf6a3c"];
-    const shelfU = (x, W) => { let o = R(x, 2, W, 78, wd, 1) + R(x + 3, 5, W - 6, 72, n ? "#2a1e16" : "#5f3d24"); [0, 1, 2].forEach(r => { const y = 5 + r * 24; let q = x + 5, i = r * 3 + (x % 5); while (q < x + W - 11) { const k = i++ % 6, bw = [5, 4, 6, 5, 7, 4][k], bh = [17, 14, 18, 15, 16, 19][k]; if (k === 4) { o += R(q, y + 21 - 13, 13, 13, n ? "#9a8058" : "#d9b683", 1) + R(q + 3.5, y + 13, 6, 2.6, "#fff", 0.5); q += 14.5; } else { o += R(q, y + 21 - bh, bw, bh, bk[(k + r) % 6], 0.6, n ? 'opacity=".75"' : "") + R(q + 1, y + 24 - bh, bw - 2, 1.2, "#fff", 0, 'opacity=".5"'); q += bw + 0.7; } } o += R(x, y + 21, W, 3.4, w); }); return o; };
-    s.push(shelfU(66, 82), shelfU(150, 64));
-    s.push(L("M176 80L190 4M190 80L204 4", n ? "#8a6a42" : "#e0ae6a", 2.4), L([14, 26, 38, 50, 62, 74].map(y => { const k = (80 - y) / 76 * 14; return `M${176 + k} ${y}H${190 + k}`; }).join(""), n ? "#8a6a42" : "#e0ae6a", 2));
-    // The cylinders
-    s.push(glow(278, 42, 62, 48, t === "good" ? "#3aa0ff" : c, 0.45), shade(278, 80, 40));
-    [0, 1, 2].forEach(i => { const y = 74 - i * 21, k = i === 2 && t !== "good" ? [c, "#c96f00", "#ffd08a"] : n ? ["#2f7fd1", "#1b508c", "#6fb1ee"] : ["#3b97ea", "#1f69b8", "#9fd0fb"], [d, f] = grad(k[0], k[1], 1); s.push(d + F(`M246 ${y - 16}V${y}a32 7 0 0 0 64 0V${y - 16}Z`, f), `<ellipse cx="278" cy="${y - 16}" rx="32" ry="7" fill="${k[2]}"/>`, `<ellipse cx="278" cy="${y - 16}" rx="25" ry="4.600" fill="${k[0]}" opacity=".55"/>`, led(296, y - 3, "#fff", i === 0 ? "sk-blink" : "", 1.8), led(302, y - 4, "#9dffb0", "", 1.8)); });
-    // The lamp, the table, the cards
-    s.push(L("M340 0V12", n ? "#6b7585" : "#4a4238", 1.4), F("M328 20Q328 11 340 11T352 20Z", n ? "#2f7d5a" : "#2f8f63"), glow(340, 34, 42, 30, "#ffd873", n ? 0.6 : 0.5), C(340, 21, 3, "#fff3b0"));
-    s.push(R(320, 56, 62, 4, w, 1), L("M326 60V80M376 60V80", wd, 3), R(328, 47, 18, 9, n ? "#9a8058" : "#d9b683", 1), L("M331 47v-3h4v3M337 47v-4h4v4", "#fff", 1.6), R(334, 50.5, 6, 2.4, "#fff"));
-    const N = t === "good" ? 2 : 8; s.push(Array.from({ length: N }, (_, i) => R(354 + (i % 3) - 1, 53.6 - i * 3, 20, 2.6, i % 2 ? "#fff" : n ? "#c3cad4" : "#e7edf3", 0.5, 'stroke="#8b98a8" stroke-width=".3"')).join(""));
-    if (t !== "good") s.push(mark(364, 22, t, "↑"));
-    return s.join("");
-  }};
-  // ── Startup: the launch pad ──
-  S.startup = { bg: n => (n ? sky("#0c1530", "#3a2f63") + starsW : sky("#6fb4ec", "#ffe3c9")) + F("M0 72Q150 62 320 69T900 64V81H0Z", n ? "#2a2c4d" : "#d9a978"), fl: "concrete", f: (n, t, x) => {
-    const c = TONE[t], s = [], st = n ? "#8593a8" : "#6b7c90";
-    s.push(n ? K.moon(80, 17, 6) : K.sun(80, 20, 7, "#ff9a3c"), A("sk-drift", K.cloud(114, 28, 0.6, n ? "night" : "warm") + K.cloud(330, 14, 0.55, n ? "night" : "warm")));
-    // The service tower
-    s.push(R(196, 4, 4, 76, "#d9480f"), R(220, 4, 4, 76, "#d9480f"), L([6, 20, 34, 48, 62].map(y => `M198 ${y}L222 ${y + 14}M222 ${y}L198 ${y + 14}M198 ${y}H222`).join(""), n ? "#a23c12" : "#f06a2a", 1.6), L("M209 4V-4", st, 1.4), led(209, 1, TONE.bad, "sk-blink", 2), R(222, 24, 22, 3.4, st), R(222, 46, 20, 3.4, st));
-    // The smoke
-    s.push(A("sk-float", [[232, 77, 9], [246, 80, 11], [262, 82, 12], [280, 80, 12], [296, 78, 9], [308, 81, 7], [220, 81, 6]].map(([x, y, r]) => C(x, y, r, n ? "#77809c" : "#fff", 'opacity=".95"')).join("") + [[240, 82, 8], [270, 84, 9], [290, 84, 8]].map(([x, y, r]) => C(x, y, r, n ? "#5d6684" : "#dbe3ea")).join("")));
-    // The rocket
-    const [d, f] = grad("#ffffff", n ? "#aab4c6" : "#cfd9e4", 1);
-    s.push(A("sk-glow", F("M257 66Q264 84 271 66Z", "#ffb020") + F("M260 66Q264 77 268 66Z", "#fff3b0")), d + F("M250 58V28Q250 12 264 4Q278 12 278 28V58Z", f), F("M253.500 16Q258 7.500 264 4Q270 7.500 274.500 16Z", "#e03131"), F("M250 44L240 58V66L250 60ZM278 44L288 58V66L278 60Z", "#e03131"), R(254, 58, 20, 6, "#33415a", 1), C(264, 28, 6.4, "#33415a"), C(264, 28, 4.6, "#6cc4f5"), L("M261 27a3.400 3.400 0 0 1 3 -2.600", "#fff", 1.2), R(250, 41, 28, 3.4, "#1c7ed6"));
-    // How long the startup took
-    s.push(L("M326 46V80M362 46V80", st, 3), R(312, 24, 66, 30, "#141c2b", 3, `stroke="${st}" stroke-width="1.600"`), T(345, 45, String(x.text || "").length > 5 ? 13 : 17, c === TONE.good ? "#5fe08a" : "#ffb020", say(x.text || "—", 6), 'font-family="Roboto Mono,ui-monospace,monospace"'));
-    s.push(...["bad", "warn", "good"].map((g, i) => led(388, 28 + i * 9, g === t ? TONE[g] : "#47526a", "", 3.4)));
-    s.push(R(120, 58, 50, 22, n ? "#4a5670" : "#eef2f6", 1), F("M116 58H174L168 51H122Z", n ? "#39445a" : "#8b9bb0"), [126, 138, 150].map(x => R(x, 63, 8, 6, n ? "#ffd86b" : "#7fbfe8")).join(""), R(161, 66, 6, 14, "#55657d"), L("M145 51V38", st, 1.4), F("M136 40Q145 48 154 40Z", n ? "#a9b4c6" : "#fff", `stroke="${st}"`));
-    if (t === "warn") s.push(mark(300, 40, "warn"));
-    return s.join("");
-  }};
-  // ── Logins: the castle gate ──
-  S.security = { bg: n => (n ? sky("#121c38", "#374a75") + starsW : sky("#93cdf3", "#eef8fd")) + hillsW(n), fl: "grass", f: (n, t, x) => {
-    const c = TONE[t], s = [], a = n ? "#6a7488" : "#c3cad3", b = n ? "#545d70" : "#a9b2bd", dk = n ? "#3a4254" : "#7e8896", u = K.uid();
-    s.push(n ? K.moon(72, 16, 6) : K.sun(72, 18, 7), A("sk-drift", K.cloud(110, 22, 0.6, n ? "night" : "day") + K.cloud(388, 18, 0.6, n ? "night" : "day")));
-    const st = `<defs><pattern id="${u}" width="16" height="10" patternUnits="userSpaceOnUse"><path d="M0 .5H16M0 5.500H16M4 .5V5.500M12 5.500V10.500" stroke="#26303f" stroke-width=".7" opacity=".28" fill="none"/></pattern></defs>`;
-    const cren = (x, w, y) => { let o = ""; for (let i = 0; i < w; i += 9) o += R(x + i, y - 5, 5.4, 6, a); return o; };
-    const wallS = (x, y, w, k) => R(x, y, w, 80 - y, k) + R(x, y, w, 80 - y, `url(#${u})`);
-    s.push(st, wallS(182, 38, 200, b), cren(182, 200, 38), wallS(196, 20, 34, a), wallS(330, 20, 34, a), R(192, 16, 42, 6, a), R(326, 16, 42, 6, a), cren(192, 42, 16), cren(326, 42, 16), wallS(238, 28, 84, a), cren(238, 84, 28));
-    for (const x of [213, 347]) s.push(L(`M${x} 11V-3`, dk, 1.4), `<g transform="translate(${x} -2)"><path d="M0 0H18L13 4L18 8H0Z" fill="${c}"/></g>`, F(`M${x - 3.5} 42V32a3.500 3.500 0 0 1 7 0V42Z`, n ? "#ffd86b" : "#3b4760"));
-    // The gate and its portcullis
-    s.push(F("M258 80V54a22 22 0 0 1 44 0V80Z", dk), F("M262 80V54a18 18 0 0 1 36 0V80Z", "#231a16"), L("M268 80V43M274 80V38M280 80V36M286 80V38M292 80V43M262 50H298M262 60H298M262 70H298", n ? "#8a95a8" : "#5c6878", 2.2));
-    s.push(F("M280 34l9 3.400v6.600c0 6 -4 9.800 -9 12c-5 -2.200 -9 -6 -9 -12v-6.600Z", c, 'stroke="#fff" stroke-width="1.400"'), t === "bad" ? L("M277 42l6 6M283 42l-6 6", "#fff", 1.9) : t === "warn" ? L("M280 40v6M280 49.500v.1", "#fff", 2) : L("M276.500 45l2.600 2.700l4.600 -5.200", "#fff", 1.9));
-    for (const x of [250, 310]) s.push(glow(x, 48, 15, 15, "#ffb545", n ? 0.9 : 0.5), R(x - 1, 50, 2, 9, "#4a3222"), A("sk-glow", F(`M${x} 41q5 5 2.500 9h-5q-2.500 -4 2.500 -9Z`, "#ff9a1f")));
-    // The visitors turned away
-    if (t !== "good") { const bot = (x, k) => shade(x, 80, 8) + R(x - 6, 66, 12, 11, "#2b3344", 2.5) + R(x - 7, 55, 14, 10, "#2b3344", 3) + led(x - 2.8, 60, k, "sk-blink", 1.5) + led(x + 2.8, 60, k, "sk-blink", 1.5) + L(`M${x} 55v-4M${x - 4} 77v3M${x + 4} 77v3`, "#2b3344", 1.8) + C(x, 50, 1.6, k); const L2 = t === "bad" ? [110, 134, 158] : [150]; s.push(L2.map(x => bot(x, "#ff5b5b")).join(""), L("M176 44Q188 56 178 68", c, 2.4), L("M183 40Q197 56 185 72", c, 2, 'opacity=".5"'), t === "bad" ? mark(134, 36, "bad", x.count > 99 ? "99+" : x.count || "") : ""); }
-    s.push(K.tree(384, 80, 0.95, n), K.bush(236, 80, 0.8, n), K.bush(326, 80, 0.8, n));
-    return s.join("");
-  }};
-  // ── Accounts: the reception desk and its keys ──
-  S.security_accounts = { bg: n => wallpaper(...(n ? ["#33232c", "#21171f"] : ["#fbe4dc", "#f0c9bd"]), "stripe", n), fl: "dark", f: (n, t, x) => {
-    const c = TONE[t], s = [], w = n ? "#6e4b32" : "#a8683b", wd = n ? "#482f1f" : "#7a4726";
-    s.push(R(84, 5, 168, 52, wd, 3), R(88, 9, 160, 44, n ? "#3b2719" : "#c98f5c", 1.5));
-    const key = (x, y, k, cls) => L(`M${x - 5} ${y}H${x + 5}`, "#e7c25a", 2) + `<g class="${cls}">` + C(x, y + 5, 3.3, "none", 'stroke="#e7c25a" stroke-width="2"') + L(`M${x} ${y + 8}V${y + 16}M${x} ${y + 13}h3M${x} ${y + 16}h3`, "#e7c25a", 2) + R(x - 9, y + 4, 5, 9, k, 1) + "</g>";
-    const tags = ["#2f80ed", "#2f9e44", "#e64980", "#7c4ddb", "#0c8577", "#f08c00"];
-    for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) { const x = 103 + i * 26, y = 13 + r * 21; if (r === 1 && i === 4 && t !== "good") { s.push(glow(x, y + 8, 18, 14, c, 0.9), key(x, y, c, "sk-sway")); continue; } if (r === 0 && i === 2) { s.push(L(`M${x - 5} ${y}H${x + 5}`, "#e7c25a", 2)); continue; } s.push(key(x, y, tags[(i + r) % 6], "")); }
-    // The badges
-    const id = (x, k, hair, bad) => R(x, 9, 24, 32, n ? "#cfd6df" : "#fff", 2.5, 'stroke="#9aa7b6" stroke-width=".7"') + R(x, 9, 24, 7, k, 2) + C(x + 12, 23.5, 4.4, "#f0bf98") + F(`M${x + 7.4} 22.500a4.600 4.600 0 0 1 9.200 0q-4.600 -2.500 -9.200 0Z`, hair) + F(`M${x + 5} 34Q${x + 5} 28 ${x + 12} 28T${x + 19} 34Z`, k) + L(`M${x + 6} 37.500h12`, "#9aa7b6", 1.4) + (bad ? mark(x + 23, 11, t, "", 5.4) : "");
-    s.push(id(270, "#1c7ed6", "#4a3222"), id(300, "#2f9e44", "#d39a4a"), id(330, t === "good" ? "#7c4ddb" : c, "#22262e", t !== "good"));
-    // The counter
-    const [d, f] = grad(w, wd);
-    s.push(d + R(74, 62, 298, 18, f), R(68, 58, 310, 5, n ? "#8d6343" : "#d69a63", 1.5), [100, 160, 220, 280, 340].map(x => R(x - 22, 66, 44, 11, "#000", 1.5, 'opacity=".13"')).join(""));
-    s.push(F("M118 58a10 9 0 0 1 20 0Z", "#f2c94c"), R(115, 56.4, 26, 2.2, "#a97b1e", 1), C(128, 48, 1.7, "#a97b1e"), L("M121 54a7 6 0 0 1 4 -4", "#fff", 1.3));
-    s.push(F("M176 57L180 49H204L206 57Z", n ? "#c9d1db" : "#fff", 'stroke="#8b98a8" stroke-width=".6"'), F("M206 57L204 49H228L234 57Z", n ? "#b4bdc9" : "#eef2f6", 'stroke="#8b98a8" stroke-width=".6"'), L("M183 52h17M182 54.500h17M209 52h16M210 54.500h17", "#7f8ea0", 0.8), L("M226 54L240 44", "#1c7ed6", 1.8));
-    s.push(L("M354 57V46", "#b98a2e", 2), F("M343 47L348 33H360L365 47Z", n ? "#ffd98a" : "#fff0c4", 'stroke="#d9ac4c" stroke-width=".7"'), A("sk-glow", glow(354, 48, 34, 26, "#ffcf66", n ? 0.55 : 0.25)), R(347, 56, 14, 2.4, "#b98a2e", 1), G(392, 80, 1.3, K.plant(0, 0, 1, n)));
-    return s.join("");
-  }};
-  // ── Add-ons and config: the vault ──
-  S.security_system = { bg: n => wallpaper(...(n ? ["#262f3d", "#1a212c"] : ["#dde3ea", "#bcc6d1"]), "stone", n), fl: "concrete", f: (n, t, x) => {
-    const c = TONE[t], s = [], m1 = n ? "#8b98ab" : "#dfe6ed", m2 = n ? "#566277" : "#98a6b6", dk = n ? "#2e3848" : "#5d6b7d";
-    // The boxes, one per add-on
-    s.push(R(72, 8, 130, 66, dk, 2));
-    const pz = "M-5 -5H-1.600a1.900 1.900 0 1 1 3.200 0H5V-1.600a1.900 1.900 0 1 1 0 3.200V5H-5Z", pc = ["#2f80ed", "#f08c00", "#2f9e44", "#e64980", "#7c4ddb", "#0c8577", "#d9480f", "#1c9bd1"];
-    for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { const x = 76 + i * 31, y = 11 + r * 21, k = r * 4 + i, op = t !== "good" && k === 6; if (op) s.push(R(x, y, 29, 19, "#141b26", 1), glow(x + 14, y + 10, 20, 14, c, 0.9), G(x + 14, y + 10, 1.05, F(pz, c)), F(`M${x} ${y}L${x - 9} ${y + 4}V${y + 22}L${x} ${y + 19}Z`, m1)); else s.push(R(x, y, 29, 19, m1, 1), R(x, y, 29, 1.4, "#fff", 0, 'opacity=".5"'), G(x + 10, y + 10, 0.85, F(pz, pc[k % 8])), C(x + 23, y + 10, 2, dk), R(x + 22.4, y + 10, 1.2, 4, dk)); }
-    // The round door
-    const [d, f] = grad(m1, m2);
-    s.push(R(222, 0, 126, 80, m2), R(226, 0, 118, 80, dk), C(285, 42, 38, "#141b26"), glow(285, 42, 60, 48, c, 0.5));
-    const door = d + C(285, 42, 35, m2) + C(285, 42, 32.5, f) + C(285, 42, 24, "none", `stroke="${m2}" stroke-width="2"`) + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<circle transform="rotate(${a} 285 42)" cx="313.500" cy="42" r="2" fill="${dk}"/>`).join("") + `<g class="sk-spin">${C(285, 42, 13, "none", `stroke="${dk}" stroke-width="3"`)}${L("M285 25V59M268 42H302M273 30L297 54M297 30L273 54", dk, 2.6)}</g>` + C(285, 42, 5.5, c) + C(285, 42, 2.4, "#fff");
-    s.push(door, R(316, 28, 8, 8, dk, 1), R(316, 48, 8, 8, dk, 1), [14, 40, 66].map(y => R(341, y - 4, 10, 9, m1, 1.5)).join(""));
-    // The keypad and its light
-    s.push(R(362, 28, 20, 30, m1, 2.5, `stroke="${m2}"`), R(365, 31, 14, 7, "#10202c", 1), T(372, 36.9, 5.4, c, t === "good" ? "OK" : "!!"), [0, 1, 2].map(r => [0, 1, 2].map(i => R(365.5 + i * 4.8, 41 + r * 5, 3.6, 3.4, dk, 0.8)).join("")).join(""), led(372, 14, c, ok(t) ? "" : "sk-blink", 4), ok(t) ? "" : glow(372, 14, 22, 18, c, 0.8), R(366, 17, 12, 3, dk, 1));
-    if (t !== "good") s.push(mark(174, 16, t));
-    return s.join("");
-  }};
-  // ── Outbound: the ground station ──
-  S.security_outbound = { bg: n => (n ? sky("#0b1330", "#35356b") + starsW : sky("#5f9fe0", "#dcecfb")) + F("M0 74Q120 60 250 70T500 60T900 68V81H0Z", n ? "#27405a" : "#7fb89a"), fl: "grass", f: (n, t, x) => {
-    const c = TONE[t], s = [], me = n ? "#c3ccda" : "#fff", ed = n ? "#7d8aa0" : "#8fa1b5";
-    s.push(A("sk-drift", K.cloud(170, 14, 0.5, n ? "night" : "day")));
-    // The globe
-    const [d, f] = grad(...(n ? ["#2f7fc4", "#17406f"] : ["#5cc0f5", "#1f7fc9"])), u = K.uid(), gr = n ? "#3f9a62" : "#5cc06d";
-    s.push(glow(322, 38, 58, 54, "#8fd0ff", 0.5), d + C(322, 38, 33, f), `<defs><clipPath id="${u}"><circle cx="322" cy="38" r="33"/></clipPath></defs><g clip-path="url(#${u})">`, F("M296 12q14 -6 22 2q6 8 -2 14q-4 8 -12 6q-8 -4 -12 -10ZM306 40q10 -4 16 4q4 10 -4 18q-4 10 -8 12q-6 -14 -8 -22ZM332 14q14 -8 26 4v18q-10 6 -14 -2q-12 -4 -12 -20ZM338 44q10 -4 16 4q0 14 -8 18q-10 -4 -8 -22Z", gr), L("M289 38H355M294 22H350M294 54H350M322 5V71", "#fff", 0.6, 'opacity=".35"'), `<ellipse cx="322" cy="38" rx="16" ry="33" fill="none" stroke="#fff" stroke-width=".6" opacity=".35"/></g>`, L("M298 20a29 29 0 0 1 12 -11", "#fff", 2, 'opacity=".7"'));
-    // The dish
-    s.push(shade(152, 80, 24), F("M138 80L146 56H156L166 80Z", ed), L("M150 58L156 80M144 70H161", n ? "#5c6980" : "#6c7e92", 1.6), `<g transform="rotate(38 152 46)">` + F("M126 40a26 26 0 0 0 52 0Z", me, `stroke="${ed}"`) + `<ellipse cx="152" cy="40" rx="26" ry="6" fill="${n ? "#93a0b5" : "#dbe5ee"}" stroke="${ed}"/>` + L("M136 40L152 18L168 40", ed, 1.4) + C(152, 17, 3, "#e03131") + "</g>");
-    // The satellite
-    s.push(A("sk-float", `<g transform="translate(232 12) rotate(-16)">${R(-22, -5, 14, 10, "#2f6fd1", 1, 'stroke="#bcd3f5" stroke-width=".7"')}${R(8, -5, 14, 10, "#2f6fd1", 1, 'stroke="#bcd3f5" stroke-width=".7"')}${L("M-15 -5V5M15 -5V5M-8 0H8", "#bcd3f5", 0.8)}${R(-5, -6, 10, 12, "#f0c04a", 1.5)}${C(0, 8, 2.4, me)}</g>`));
-    // The house and its links
-    s.push(K.house(92, 80, 0.043, { n, lit: true, pv: 0 }), K.bush(118, 80, 0.7, n), K.tree(64, 80, 0.75, n));
-    const arc = (p, k, w = 2) => L(p, k, w, 'class="sk-dash"');
-    s.push(arc("M172 32Q206 2 226 14", n ? "#9fd8ff" : "#fff"), arc("M240 14Q280 2 306 22", n ? "#9fd8ff" : "#fff"), arc("M242 18Q290 12 344 22", "#5fe08a"), arc("M176 40Q240 34 312 50", t === "good" ? "#5fe08a" : c, 2.4));
-    s.push(...[[306, 22, GOOD], [344, 22, GOOD], [312, 50, t === "good" ? GOOD : c]].map(([x, y, k]) => C(x, y, 5, k, 'opacity=".3" class="sk-glow"') + C(x, y, 2.6, k, 'stroke="#fff" stroke-width=".9"')));
-    if (t !== "good") s.push(mark(262, 46, t, "?"));
-    s.push(L("M384 80V34M378 80L384 52L390 80M380 66h8", ed, 1.6), led(384, 32, TONE.bad, "sk-blink", 2.2), K.bush(366, 80, 0.8, n));
-    return s.join("");
-  }};
+  const GAUGE_ICONS = { cpu: "chip", ram: "memory", temperature: "thermometer", disk: "harddisk" };
+  // ── Status: the house and its weather, the score, the five groups ──
+  S.status = { bg: outside, f: (n, t, x) => { const c = TONE[t], p = colors(n), s = [], ct = n ? "night" : t === "bad" ? "rain" : "day", sc = x.score ?? 100, g = x.groups || [];
+    s.push(t === "bad" ? "" : n ? K.moon(176, 17, 7) : K.sun(176, 19, 9), A("sk-drift", K.cloud(34, 20, 0.85, ct) + (ok(t) ? K.cloud(216, 26, 0.5, ct) : K.cloud(172, 20, 1.05, ct) + K.cloud(100, 14, 0.7, ct))));
+    if (t === "bad") s.push(L("M24 34l-4 11M42 34l-4 11M160 36l-4 11M192 36l-4 11", "#e3edf7", 1.5), A("sk-blink", F("M180 30l-9 15h6l-4 13l14 -18h-7l5 -10Z", "#ffe066")));
+    s.push(K.tree(20, 80, 1.15, n), K.house(98, 80, 0.103, { n, lit: n || t === "bad", pv: 4 }), K.bush(44, 80, 1, n), K.tree(172, 80, 1.25, n));
+    s.push(glow(262, 40, 62, 50, c, 0.35), C(262, 40, 35, p.card, `stroke="${p.edge}"`), ring(262, 40, 27, sc, c, 8, n ? "#1c273a" : "#e6ebf2"), T(262, 47, 20, p.ink, sc));
+    [["chip", "#1c7ed6"], ["shieldLock", "#e03131"], ["pulse", "#f08c00"], ["wrench", "#0ca678"], ["devices", "#5c940d"]].slice(0, g.length || 5).forEach(([m, k], i) => { const x = 316 + i * 48, st = g[i] || "good"; s.push(card(n, x, 19, 40, 46, 8, st === "good" ? "" : TONE[st]), C(x + 20, 38, 13, k, 'opacity=".16"'), I(m, x + 20, 38, 18, n ? "#fff" : k), R(x + 9, 56, 22, 3.6, TONE[st], 1.8), st === "good" ? "" : mark(x + 38, 20, st, "", 5.6)); });
+    return s.join(""); } };
+  // ── Resources: a dial per value read ──
+  S.system = { g: "sys", f: (n, t, x) => { const c = TONE[t], p = colors(n), s = [];
+    s.push(server(n, 14, 8, 74, 72, 5, c, !ok(t)));
+    (x.gauges || []).slice(0, 4).forEach(({ key, label, value, unit, tone }, i) => { const cx = 146 + i * 84, v = Math.max(1, Math.min(100, value)), g = tone === "warn" || tone === "bad" ? tone : "good", arc = `M${cx - 24} 52A26 26 0 1 1 ${cx + 24} 52`; s.push(g === "good" ? "" : glow(cx, 42, 46, 46, TONE[g], 0.5), card(n, cx - 37, 6, 74, 70, 10, g === "good" ? "" : TONE[g]), L(arc, n ? "#1c273a" : "#e6ebf2", 7), L(arc, TONE[g], 7, `pathLength="100" stroke-dasharray="${v} 200"`), I(GAUGE_ICONS[key], cx, 32, 17, n ? "#a8c8f0" : "#3b6ea8"), T(cx, 54, 13, p.ink, Math.round(value) + unit), T(cx, 69, 7.4, n ? "#a9b7ca" : "#5b6b80", say(label, 12))); });
+    s.push(C(488, 43, 33, n ? "#2a3950" : "#cfdcec"), C(488, 43, 29, p.scr), `<g class="${ok(t) ? "sk-spin" : "sk-fast"}">${C(488, 43, 26, "none")}${[0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a} 488 43)" d="M488 43Q474 28 486 18Q504 22 488 43Z" fill="${n ? "#7f9cc4" : "#9fc4ee"}"/>`).join("")}</g>`, C(488, 43, 6.5, c)); return s.join(""); } };
+  // ── Host health ──
+  S.system_host = { g: "sys", f: (n, t, x) => { const c = TONE[t], p = colors(n), s = [];
+    s.push(table(n, 20, 210)); const [d, f] = grad(n ? "#4a5c7a" : "#6f8bb0", n ? "#34435c" : "#4c678c");
+    s.push(d + R(56, 22, 132, 40, f, 8), R(66, 33, 46, 4, "#13202f", 2, 'opacity=".55"'), R(66, 42, 46, 4, "#13202f", 2, 'opacity=".55"'), R(66, 51, 28, 4, "#13202f", 2, 'opacity=".55"'), led(178, 32, c, ok(t) ? "" : "sk-blink", 3), led(168, 32, "#5fe08a", "", 3), I("heartPulse", 142, 43, 26, n ? "#fff" : "#fff"));
+    s.push(L("M76 22Q70 2 92 3Q112 4 108 20", p.ink, 3), C(108, 25, 7, p.metal, `stroke="${p.metal2}" stroke-width="2"`));
+    s.push(card(n, 264, 5, 158, 62, 7), R(270, 11, 146, 50, p.scr, 4), L({ warn: "M274 40h20l6 -9l8 22l8 -34l7 28l6 -7h18l6 -9l8 22l8 -34l7 28l6 -7h26", bad: "M274 44h14l7 -28l9 40l8 -34l7 26l8 -36l9 42l8 -24l7 14h61" }[t] || "M274 40h34l6 -9l8 24l9 -38l8 31l6 -8h66", c, 2.8, 'class="sk-glow"'), R(334, 67, 18, 8, p.metal2), R(312, 75, 62, 5, p.metal2, 2.5));
+    s.push(shade(470, 80, 14), R(462, 8, 16, 56, p.card, 8, `stroke="${p.edge}"`), C(470, 66, 12, c), R(466.5, ({ warn: 28, bad: 16 }[t] ?? 40), 7, 30, c, 3.5), [18, 28, 38, 48].map(y => L(`M482 ${y}h7`, p.ink, 1.6)).join(""), mark(518, 38, t, "", 13)); return s.join(""); } };
+  // ── Containers: the stack ──
+  const box = (x, y, w, h, k, i, st, n) => R(x, y, w, h, k, 3) + Array.from({ length: 7 }, (_, j) => L(`M${x + 6 + j * (w - 12) / 6} ${y + 5}V${y + h - 5}`, "#000", 2, 'opacity=".13"')).join("") + R(x, y, w, 3, "#fff", 1.5, 'opacity=".35"') + R(x + w / 2 - 11, y + h / 2 - 10, 22, 20, "#fff", 4, 'opacity=".94"') + I(i, x + w / 2, y + h / 2, 15, k) + led(x + w - 8, y + 8, st, st === "#5fe08a" && x % 208 !== 12 ? "" : "sk-blink", 3);
+  S.containers = { g: "sys", f: (n, t, x) => { const s = [shade(274, 80, 250)], down = tally(x.count), k = n ? ["#2467a8", "#23845f", "#b9791a", "#6a53b4", "#a8453b"] : ["#2f86dd", "#2fa877", "#f0a02c", "#8268d8", "#dd5c4f"], ic = ["homeAssistant", "cog", "accessPoint", "cctv", "database", "music", "zigbee", "fileCode", "chartLine", "shieldCheck"];
+    for (let i = 0; i < 10; i++) { const r = i < 5 ? 1 : 0, x = 12 + (i % 5) * 104 + (r ? 0 : 0), y = r ? 43 : 4, st = i === 7 && !ok(t); s.push(st && t === "bad" ? box(x, y, 98, 36, n ? "#4a5567" : "#a3adba", ic[i], TONE.bad, n) : box(x, y, 98, 36, k[(i * 2 + (r ? 0 : 1)) % 5], ic[i], "#5fe08a", n), st ? mark(x + 90, y + 8, t, down, 9) : ""); } return s.join(""); } };
+  // ── Database ──
+  S.database = { g: "sys", f: (n, t, x) => { const c = TONE[t], p = colors(n), s = [shade(66, 80, 52)];
+    [0, 1, 2].forEach(i => { const y = 70 - i * 21, h = i === 2 && !ok(t) ? [c, "#ffc979"] : n ? ["#2f7fd1", "#74b4ef"] : ["#3b97ea", "#a9d5fb"]; s.push(F(`M20 ${y - 15}V${y}a46 9 0 0 0 92 0V${y - 15}Z`, h[0]), `<ellipse cx="66" cy="${y - 15}" rx="46" ry="9" fill="${h[1]}"/>`, led(92, y - 1, "#fff", "", 2.4), led(101, y - 3, "#9dffb0", i === 0 ? "sk-blink" : "", 2.4)); });
+    s.push(card(n, 150, 6, 166, 68, 8), R(150, 6, 166, 15, n ? "#3a4a66" : "#dfeaf7", 8), R(150, 14, 166, 7, n ? "#3a4a66" : "#dfeaf7"), L("M206 21V74M262 21V74M150 38.500H316M150 56H316", p.line, 1.2)); [0, 1, 2].forEach(r => { [0, 1, 2].forEach(k => { s.push(R(158 + k * 56, 27.5 + r * 17.5, [34, 26, 38][(k + r) % 3], 4.6, k === 0 ? "#4c9be8" : p.line, 2.3)); }); }); [0, 1, 2].forEach(k => { s.push(R(158 + k * 56, 11.5, 28, 4.6, n ? "#8fb6e6" : "#6c8fb8", 2.3)); });
+    s.push(card(n, 340, 6, 118, 68, 8)); [16, 20, 25, 29, 36, 44].forEach((h, i) => { s.push(R(352 + i * 16, 66 - h * (ok(t) ? 0.6 : 1), 11, h * (ok(t) ? 0.6 : 1), i === 5 ? c : n ? "#3f6ea6" : "#9cc6f0", 2.5)); }); if (!ok(t)) s.push(L("M346 19H452", TONE.bad, 1.6, 'stroke-dasharray="4 4"'));
+    s.push(cal(n, 482, 14, 56, 58, say(x.days, 3), "#1c7ed6", "calendarClock")); return s.join(""); } };
+  // ── Startup ──
+  S.startup = { g: "sys", f: (n, t, x) => { const c = TONE[t], p = colors(n), s = [];
+    s.push(shade(60, 80, 34), R(53, 0, 14, 9, p.metal2, 3), R(83, 9, 12, 8, p.metal2, 3, 'transform="rotate(42 89 13)"'), C(60, 43, 35, n ? "#8593a9" : "#5a7ba6"), C(60, 43, 29, n ? "#1a2637" : "#fff"), ring(60, 43, 23, ok(t) ? 60 : 82, c, 5, n ? "#2b3a52" : "#e6ebf2"), T(60, 47.6, String(x.text || "").length > 4 ? 11 : 15, p.ink, x.text ? say(x.text, 7) : "—"));
+    s.push(card(n, 124, 5, 290, 70, 8)); [["zigbee", 0, 38, 0], ["cloudOutline", 26, 60, 0], ["hexagonMultiple", 40, ok(t) ? 74 : 142, 1], ["routerWireless", 86, 52, 0]].forEach(([m, x, w, slow], i) => { const y = 12 + i * 15.5, k = slow && !ok(t) ? c : n ? "#4a8fdd" : "#5aa3ee"; s.push(I(m, 138, y + 5.5, 12, slow && !ok(t) ? c : p.ink), R(152, y + 1, 252, 9, n ? "#1c273a" : "#eef2f7", 4.5), R(152 + x, y + 1, w + 30, 9, k, 4.5)); });
+    s.push(L(`M${ok(t) ? 352 : 376} 10V70`, c, 2, 'stroke-dasharray="4 3"'), C(482, 42, 34, c, 'opacity=".16" class="sk-glow"'), C(482, 42, 27, p.card, `stroke="${p.edge}"`), I("power", 482, 42, 34, c)); return s.join(""); } };
+  // ── Security · Logins ──
+  const globe = (n, x, y, r) => { const [d, f] = grad(n ? "#2f7fc4" : "#5cc0f5", n ? "#17406f" : "#1f7fc9"); return d + C(x, y, r, f) + I("earth", x, y, r * 2.38, n ? "#4bab70" : "#7fdc8f"); };
+  const wallB = (n, x, w) => { const k = n ? "#8b4a3c" : "#d6705a", k2 = n ? "#6f392e" : "#bf5a45", s = [shade(x + w / 2, 80, w / 2 + 4), R(x, 8, w, 72, n ? "#54291f" : "#a84c39", 2)]; for (let r = 0; r < 6; r++) for (let i = -1; i < 3; i++) { const bw = w / 2 - 1.5, bx = x + 1 + i * (bw + 1.5) + (r % 2 ? bw / 2 : 0), a = Math.max(x + 1, bx), b = Math.min(x + w - 1, bx + bw); if (b > a + 2) s.push(R(a, 9.5 + r * 11.8, b - a, 10.4, (r + i) % 2 ? k : k2, 1.2)); } return s.join(""); };
+  S.security = { g: "sec", f: (n, t, x) => { const c = TONE[t], p = colors(n), s = [globe(n, 50, 42, 34)];
+    [[20, "bad"], [42, t === "bad" ? "bad" : "good"], [64, "good"]].forEach(([y, g], i) => { const stop = (t === "bad" && i < 2) || (t === "warn" && i === 0), k = stop ? TONE[t] : p.good; s.push(L(`M${92 + (i === 1 ? 4 : 0)} ${y}H${stop ? 196 : 206}`, k, 3, 'class="sk-dash"'), stop ? I("closeCircle", 194, y, 17, k) : ""); if (!stop) s.push(L(`M262 ${y}H318`, k, 3, 'class="sk-dash"'), L(`M313 ${y - 5}l6 5l-6 5`, k, 3)); });
+    s.push(wallB(n, 208, 52), F("M234 20l17 6v13c0 12 -8 19 -17 23c-9 -4 -17 -11 -17 -23v-13Z", c, `stroke="#fff" stroke-width="2.500"`), I(ok(t) ? "checkBold" : t === "warn" ? "exclamationThick" : "lock", 234, 40, 19, "#fff"));
+    s.push(card(n, 336, 4, 104, 72, 8), C(388, 22, 11, n ? "#4a5c7a" : "#dbe4ef"), I("account", 388, 22, 16, p.ink), R(350, 38, 76, 10, n ? "#1c273a" : "#eef2f7", 3), R(350, 52, 76, 10, n ? "#1c273a" : "#eef2f7", 3), R(355, 41.5, 36, 3, p.line, 1.5), [0, 1, 2, 3, 4, 5].map(i => C(357 + i * 7, 57, 2, p.ink)).join(""), R(372, 66, 32, 6, "#1c7ed6", 3));
+    s.push(K.house(502, 80, 0.094, { n, lit: true, pv: 0 })); return s.join(""); } };
+  // ── Security · Accounts ──
+  S.security_accounts = { g: "sec", f: (n, t, x) => { const c = TONE[t], p = colors(n), s = [];
+    [["#1c7ed6", "#4a3222"], ["#2f9e44", "#d39a4a"], ["#7048e8", "#22262e"], ["#f08c00", "#8a4a22"]].forEach(([k, h], i) => { const x = 10 + i * 78, w = i === 2 && !ok(t); s.push(card(n, x, 5, 68, 70, 8, w ? c : ""), F(`M${x + 1} 20V13a7 7 0 0 1 7 -7H${x + 60}a7 7 0 0 1 7 7V20Z`, k), C(x + 34, 33, 10.5, "#f2c39c"), F(`M${x + 23} 32a11 11 0 0 1 22 0q-11 -7 -22 0Z`, h), F(`M${x + 17} 58Q${x + 17} 46 ${x + 34} 46T${x + 51} 58Z`, k), R(x + 14, 64, 40, 4, p.line, 2), w ? mark(x + 62, 9, t, "", 8) : I("shieldCheck", x + 58, 58, 15, p.good)); });
+    s.push(L("M352 41H420M404 41V53M416 41V56", n ? "#c9973a" : "#e0a93a", 7), C(346, 41, 16, "none", `stroke="${n ? "#c9973a" : "#e0a93a"}" stroke-width="8"`));
+    s.push(shade(486, 80, 26), R(462, 2, 48, 78, n ? "#0c1420" : "#26344a", 8), R(466, 8, 40, 64, n ? "#1d2b42" : "#f4f8fd", 4), I("shieldKey", 486, 25, 24, "#e03131"), R(470, 42, 32, 13, n ? "#2f4263" : "#dce8f6", 3), T(486, 51.6, 8.4, p.ink, "482 915"), R(474, 60, 24, 6, p.good, 3, 'class="sk-glow"')); return s.join(""); } };
+  // ── Security · Add-ons & config ──
+  const PZ = "M-15 -15H-5a5.700 5.700 0 1 1 9.600 0H15V-5a5.700 5.700 0 1 1 0 9.600V15H-15Z";
+  S.security_system = { g: "sec", f: (n, t, x) => { const c = TONE[t], p = colors(n), s = [], k = ["#1c7ed6", "#f08c00", "#0ca678", "#7048e8", "#e64980"];
+    k.forEach((q, i) => { const x = 34 + i * 60, w = i === 3 && t === "bad"; s.push(shade(x, 80, 20), G(x, 58, 1.35, F(PZ, w ? c : q)), G(x, 58, 1, I("shield", 0, 0, 22, "#fff")), I(w ? "lockOpenVariant" : "checkBold", x, 57.5, 11, w ? c : q), w ? mark(x + 20, 24, "bad", "", 8) : ""); });
+    s.push(card(n, 342, 3, 118, 74, 7), R(342, 3, 118, 13, n ? "#3a4a66" : "#e9eef5", 7), [0, 1, 2].map(i => C(351 + i * 8, 9.5, 2.3, ["#ff6b6b", "#ffd43b", "#51cf66"][i])).join(""), R(352, 24, 30, 4, "#7048e8", 2), R(386, 24, 44, 4, p.line, 2), R(352, 34, 40, 4, "#7048e8", 2)); const open = t === "warn" || t === "bad"; s.push(open ? R(350, 42, 102, 13, c, 3, 'opacity=".22"') : "", R(352, 46.5, 34, 4, "#e64980", 2), open ? T(418, 51.6, 8, n ? "#ffc9a0" : "#a33", "pass1234", mono) : [0, 1, 2, 3, 4, 5].map(i => C(396 + i * 8, 48.5, 2.4, p.ink)).join(""), R(352, 60, 26, 4, "#7048e8", 2), R(382, 60, 56, 4, p.line, 2));
+    s.push(C(508, 42, 32, c, 'opacity=".15" class="sk-glow"'), I(ok(t) ? "shieldCheck" : "shieldAlert", 508, 42, 58, c)); return s.join(""); } };
+  // ── Security · Outbound ──
+  S.security_outbound = { g: "sec", f: (n, t, x) => { const c = TONE[t], p = colors(n), s = [K.house(66, 80, 0.112, { n, lit: true, pv: 0 }), C(170, 42, 21, p.card, `stroke="${p.edge}"`), I("routerWireless", 170, 42, 27, "#1c7ed6"), L("M124 50Q136 42 146 42", p.good, 3, 'class="sk-dash"')];
+    [["weatherPartlyCloudy", "#f59f00", 274, 18, "good"], ["github", p.ink, 274, 62, "good"], ["cloud", "#339af0", 382, 18, "good"], ["help", c, 382, 62, t]].forEach(([m, k, x, y, g]) => { s.push(L(`M192 42Q${(192 + x) / 2} ${y} ${x - 18} ${y}`, g === "good" ? p.good : TONE[g], 3, 'class="sk-dash"')); });
+    [["weatherPartlyCloudy", "#f59f00", 274, 18, "good"], ["homeAssistant", "#18bcf2", 274, 62, "good"], ["cloud", "#339af0", 382, 18, "good"], [ok(t) ? "server" : "help", ok(t) ? "#7048e8" : c, 382, 62, t]].forEach(([m, k, x, y, g]) => { s.push(C(x, y, 17, p.card, `stroke="${g === "good" ? p.edge : TONE[g]}" stroke-width="${g === "good" ? 1 : 2.5}"`), I(m, x, y, 21, k)); });
+    s.push(globe(n, 492, 42, 34)); return s.join(""); } };
   return S;
 })(SH_KIT);

@@ -335,7 +335,7 @@ The sidebar entry carries a badge with the number of points to check, in the Sta
 <details>
 <summary>Animated headers</summary>
 
-Each tab and sub-tab opens on a place of its own — a control room for Status, a machine room with the real CPU, RAM, temperature and disk values, a harbour, a castle gate, a guard dog… — that follows its status, with a night picture in the dark theme.
+Each tab and sub-tab opens on a few objects of its own — the house, the score and a tile per group for Status, dials with the real CPU, RAM, temperature and disk values, a stack of containers, the lowest batteries, the boxes waiting for an update… — that follow its status, on a wall in the colour of its group, with a night picture in the dark theme.
 
 | Header | Light | Dark |
 |---|---|---|

@@ -7,14 +7,16 @@ import { shScene } from "./illustrated-header.js";
 export var SH_BANNER_STYLE = `
     .shtop { display:flex; flex-direction:column; gap:12px; }
     .shbanner { position:relative; height:90px; overflow:hidden; color:#1d2733; background:var(--sh-wall); --sh-sub:#4a5a6c; container-type:inline-size; }
+    /* The scene takes what the name and its status leave it */
+    .shscene, .shhead { --sh-w:clamp(0px, 100cqw - 500px, 560px); }
     .shbanner.night { color:#fff; --sh-sub:rgba(255,255,255,.78); }
     .shback { position:absolute; right:0; bottom:0; display:block; overflow:visible; }
     /* The text side of the wall, paler (darker at night) up to the scene */
-    .shveil { position:absolute; left:0; top:0; bottom:10px; width:max(320px, 62%); background:linear-gradient(90deg, rgba(255,255,255,.62) 55%, rgba(255,255,255,0)); }
+    .shveil { position:absolute; left:0; top:0; bottom:10px; width:max(320px, 52%); background:linear-gradient(90deg, rgba(255,255,255,.62) 55%, rgba(255,255,255,0)); }
     .night .shveil { background:linear-gradient(90deg, rgba(12,20,36,.55) 55%, rgba(12,20,36,0)); }
-    .shscene { position:absolute; right:58px; bottom:0; height:90px; width:min(370px, 44%); font-family:Roboto,sans-serif;
-               -webkit-mask-image:linear-gradient(90deg, transparent, #000 26px); mask-image:linear-gradient(90deg, transparent, #000 26px); }
-    .shhead { position:absolute; z-index:1; left:0; top:0; bottom:10px; right:calc(min(370px, 44%) + 66px); padding:6px 12px; box-sizing:border-box;
+    /* Standing on the floor (10 px), drawn whole at any width */
+    .shscene { position:absolute; right:58px; bottom:10px; height:80px; width:var(--sh-w); overflow:visible; font-family:Roboto,sans-serif; }
+    .shhead { position:absolute; z-index:1; left:0; top:0; bottom:10px; right:calc(var(--sh-w) + 66px); padding:6px 12px; box-sizing:border-box;
               display:flex; align-items:center; gap:10px; min-width:0; }
     .shbadge { width:40px; height:40px; flex:none; border-radius:50%; display:grid; place-items:center; --mdc-icon-size:24px; color:var(--tone);
                background:rgba(255,255,255,.62); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--tone) 24%, transparent); }
@@ -48,22 +50,20 @@ export var SH_BANNER_STYLE = `
     .shscene .sk-float { animation:sk-float 3.4s ease-in-out infinite; }
     .shscene .sk-drift { animation:sk-drift 9s ease-in-out infinite alternate; }
     .shscene .sk-ride { animation:sk-ride 5s ease-in-out infinite alternate; }
-    .shscene .sk-dash { stroke-dasharray:3 4; animation:sk-dash 1.4s linear infinite; }
+    .shscene .sk-dash { stroke-dasharray:4 6; animation:sk-dash 1.6s linear infinite; }
     .shscene :is(.sk-pulse, .sk-spin, .sk-rev, .sk-fast) { transform-box:fill-box; transform-origin:center; }
     .shscene .sk-pulse { animation:sk-pulse 1.8s ease-in-out infinite; }
     .shscene .sk-spin { animation:sk-spin 8s linear infinite; }
     .shscene .sk-rev { animation:sk-spin 6s linear infinite reverse; }
     .shscene .sk-fast { animation:sk-spin 1.8s linear infinite; }
-    .shscene .sk-sway { transform-box:fill-box; transform-origin:50% 0; animation:sk-sway 3.6s ease-in-out infinite; }
     @keyframes sk-blink { 50% { opacity:.25; } }
     @keyframes sk-glow { 50% { opacity:.45; } }
     @keyframes sk-float { 50% { transform:translateY(-3px); } }
     @keyframes sk-drift { to { transform:translateX(10px); } }
-    @keyframes sk-ride { to { transform:translateX(5px); } }
-    @keyframes sk-dash { to { stroke-dashoffset:-14; } }
+    @keyframes sk-ride { to { transform:translateX(6px); } }
+    @keyframes sk-dash { to { stroke-dashoffset:-20; } }
     @keyframes sk-pulse { 50% { transform:scale(1.12); } }
     @keyframes sk-spin { to { transform:rotate(360deg); } }
-    @keyframes sk-sway { 0%, 100% { transform:rotate(-5deg); } 50% { transform:rotate(5deg); } }
     @media (prefers-reduced-motion: reduce) { .shscene * { animation:none !important; } }
     /* The cards' charter, as the mockups: the tab's header card holds what opens it; tiles and rows are filled and
        rounded (tile B: a round icon, tinted unless all is well), an alert's row tinted and outlined; pill buttons;
@@ -465,7 +465,7 @@ export var SH_BANNER_METHODS = {
       if (!pill) pill = `${score} / 100`;
       sub = this._stMeta().join(' · ');
       dots = areas.map(([t, [areaTone]]) => `<span class="shdot ${areaTone}" title="${shEsc(this._tabName(t))}"></span>`).join('');
-      // The worst tone of each group of modules: the lines of the screen
+      // The worst tone of each group of modules: the tiles of the scene
       var worst = (list) => (list.includes('bad') ? 'bad' : list.includes('warn') ? 'warn' : list.includes('info') ? 'info' : 'good');
       extra = { score, groups: Object.keys(SH_GROUPS).map((g) => worst(areas.filter(([t]) => shGroupOf(t) === g).map(([, a]) => a[0]))) };
     } else if (tab === 'settings') {
@@ -490,7 +490,7 @@ export var SH_BANNER_METHODS = {
       if (tab === 'marketplace') {
         var mk = this._state.marketplace || {};
         // Installs running (the tab's Update all, or the Marketplace's): which one of how many as the pill, the
-        // delivery truck at the shelves
+        // scene's arrow turning
         var run = this._updRunNow() || (mk.installing_updates || mk.backing_up ? this._mkRunNow(mk) : null);
         if (run) {
           tone = 'info';
@@ -508,7 +508,7 @@ export var SH_BANNER_METHODS = {
     var scene = shScene(section ? shown : tab, tone, night, extra, over.tab ? 'd' : 'p');
     return `<div class="shbanner ${tone}${night ? ' night' : ''}" style="--sh-wall:${scene.wall}">
       <svg class="shback" width="2700" height="90" viewBox="-1800 0 2700 90" aria-hidden="true" focusable="false">${scene.back}</svg><div class="shveil"></div>
-      <svg class="shscene" viewBox="36 0 370 90" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">${scene.front}</svg>
+      <svg class="shscene" viewBox="0 0 560 80" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">${scene.front}</svg>
       <div class="shzooms">${buttons}</div>
       <div class="shhead"><span class="shbadge" aria-hidden="true"><ha-icon icon="${(section && SH_SUBTAB_ICONS[shown]) || SH_MODULE_ICONS[tab] || SH_MODULE_ICONS.status}"></ha-icon></span>
         <div class="shtitles"><div class="shtrow"><span class="shtitle">${shEsc(title)}</span>${pill ? `<span class="shpill">${shEsc(pill)}</span>` : ''}</div>
@@ -524,17 +524,18 @@ export var SH_BANNER_METHODS = {
       var read = (key) => shNum(sensors.find((x) => x.key === key)?.state);
       var disks = shDisks(sensors).map((d) => shNum(d.state)).filter((v) => v !== null);
       var gauges = [
-        ['cpu', 'CPU', read('processor_use'), ' %'],
-        ['ram', 'RAM', read('memory_use_percent'), ' %'],
-        ['temperature', '°C', read('processor_temperature'), '°'],
-        ['disk', this._t('disk'), disks.length ? Math.max(...disks) : null, ' %'],
+        ['cpu', 'CPU', read('processor_use'), '%'],
+        ['ram', 'RAM', read('memory_use_percent'), '%'],
+        ['temperature', this._t('temperature'), read('processor_temperature'), '°'],
+        ['disk', this._t('disk'), disks.length ? Math.max(...disks) : null, '%'],
       ];
       return {
         gauges: gauges
           .filter(([, , v]) => v !== null)
-          .map(([key, label, value, unit]) => ({ label, value, unit, warn: th[key][0], bad: th[key][1], tone: shTone(value, th[key][0], th[key][1]) })),
+          .map(([key, label, value, unit]) => ({ key, label, value, unit, tone: shTone(value, th[key][0], th[key][1]) })),
       };
     }
+    if (tab === 'database') return { days: s.database?.keep_days ?? this._db?.data?.keep_days };
     if (tab === 'startup') return { text: s.startup?.last?.duration != null ? pill : '' };
     if (tab === 'automations') return { count: s.automations?.failures?.length || s.automations?.linked?.length || 0 };
     if (tab === 'backups') return { failing: Boolean(this._bkSummary?.()?.failing?.length) };

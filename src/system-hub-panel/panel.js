@@ -42,7 +42,7 @@ export class SystemHubPanel extends HTMLElement {
             --tone-good: var(--success-color, #43a047); --tone-warn: var(--warning-color, #ffa600); --tone-bad: var(--error-color, #db4437); }
     /* The top bar: the tab's illustrated banner, full width, the menu button before its icon */
     .topbar:empty { display:none; }
-    .topbar .shhead { padding-left:4px; gap:6px; right:calc(min(370px, 44%) + var(--acts) - 4px); }
+    .topbar .shhead { padding-left:4px; gap:6px; right:calc(var(--sh-w) + var(--acts) - 4px); }
     .topbar .bmenu { flex:none; color:inherit; }
     /* As the other ha-* panels: the title at 20 px, the buttons as frosted rounds at the right, centred on the wall, the
        scene left of them */
@@ -53,7 +53,7 @@ export class SystemHubPanel extends HTMLElement {
     .topbar .shzooms { top:calc((100% - 10px) / 2 - 17px); right:12px; gap:6px; }
     .topbar .shzoom { width:34px; height:34px; --mdc-icon-size:20px; }
     .topbar .shzoom:hover { background:rgba(255,255,255,.82); }
-    @container (max-width:560px) { .topbar .shscene { display:none; } .topbar .shveil { width:100%; } .topbar .shhead { right:var(--acts); } }
+    @container (max-width:720px) { .topbar .shscene { display:none; } .topbar .shveil { width:100%; } .topbar .shhead { right:var(--acts); } }
     /* The tabs under it, on the page's background */
     .tabsbar { display:flex; background:var(--primary-background-color); color:var(--primary-text-color); position:sticky; top:0; z-index:2;
                border-bottom:1px solid var(--divider-color, rgba(127,127,127,.2)); }

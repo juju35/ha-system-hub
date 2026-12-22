@@ -2828,9 +2828,9 @@ test('header: each tab opens on its illustrated banner, its status as the pill, 
   };
   const p = panel(state, 'status');
   let html = p._banner();
-  // The Status tab: the score and a line per group on its screen, the points as its pill
+  // The Status tab: the score and a tile per group beside the house, the points as its pill
   const { tone, score, counts } = p._stTone();
-  assert.match(html, new RegExp(`class="shbanner ${tone}" style="--sh-wall:#dfe8f3"`));
+  assert.match(html, new RegExp(`class="shbanner ${tone}" style="--sh-wall:#[0-9a-f]{6}"`));
   assert.match(html, new RegExp(`>${score}</text>`));
   const points = counts.bad + counts.warn + counts.info;
   assert.match(html, new RegExp(`<span class="shtitle">${points} points? to check</span>`));
@@ -2856,21 +2856,21 @@ test('header: each tab opens on its illustrated banner, its status as the pill, 
   // The dark theme: the night picture
   p._hass.themes = { darkMode: true };
   p._tab = 'system';
-  assert.match(p._banner(), /class="shbanner \w+ night" style="--sh-wall:#2b2a33"/);
+  assert.match(p._banner(), /class="shbanner \w+ night" style="--sh-wall:#1a2840"/);
   // Resources: a dial per value read
-  assert.match(p._banner(), />14 %<\/text>/);
-  // The Updates tab installing: which one of how many as its pill, the delivery truck at the shelves
+  assert.match(p._banner(), />14%<\/text>/);
+  // The Updates tab installing: which one of how many as its pill, its arrow turns
   p._hass.themes = {};
   p._tab = 'marketplace';
   state.marketplace = { list: [{ entity_id: 'update.a', title: 'A' }], installing_updates: true, installing: ['update.b'], install_total: 4, install_done: 1, install_current: 'Bubble Card' };
   html = p._banner();
   assert.match(html, /class="shbanner info"/);
   assert.match(html, /class="shpill">Installing 2 \/ 4: Bubble Card</);
-  assert.match(html, /class="sk-ride"/);
+  assert.match(html, /class="sk-fast"/);
   state.marketplace = { ...state.marketplace, backing_up: true };
   assert.match(p._banner(), /class="shpill">Backing up Home Assistant…</);
   state.marketplace = { list: [{ entity_id: 'update.a', title: 'A' }] };
-  assert.doesNotMatch(p._banner(), /sk-ride|Installing/);
+  assert.doesNotMatch(p._banner(), /sk-fast|Installing/);
   // The header: the banner then the sub-tabs; nothing before the state is read
   p._tab = 'system';
   assert.match(p._top(), /^<div class="shtop"><div class="shbanner[\s\S]*<nav class="subtabs"[\s\S]*<\/nav><\/div>$/);

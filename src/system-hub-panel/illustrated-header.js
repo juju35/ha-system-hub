@@ -1,7 +1,7 @@
 // ── Illustrated header ─────────────────────────────────────────────────────────────────────────────────────────────
 // Each tab opens on a 90 px header drawn like the ha-* cards': the tab's icon, its name and its status pill, and at the
-// right a place of its own (scenes-system.js, scenes-modules.js) that follows its status. Two pictures: the backdrop and
-// its floor over the whole width, anchored at the right and mirrored to the left as far as the header goes, then the
+// right a few objects of its own (scenes-system.js, scenes-modules.js) that follow its status, on a wall in the colour of
+// its group. Two pictures: the wall and its floor over the whole width, anchored at the right and mirrored to the left as far as the header goes, then the
 // scene. Night with Home Assistant's dark theme. Nothing moves with prefers-reduced-motion.
 import { SH_KIT } from "./scene-kit.js";
 import { SH_SCENES_SYSTEM } from "./scenes-system.js";
@@ -15,7 +15,7 @@ export var SH_SCENES = { ...SH_SCENES_SYSTEM, ...SH_SCENES_MODULES };
 export function shScene(name, tone, night, extra = {}, where = 'p') {
   var scene = SH_SCENES[name] || SH_SCENES.status;
   SH_KIT.reset(`${where}-${name}`);
-  var back = scene.bg(night, tone) + SH_KIT.floor[scene.fl](night);
+  var back = (scene.bg || SH_KIT.room(scene.g))(night, tone);
   var id = `sk-${where}-${name}-back`;
   return {
     // The colour at the top of the backdrop: the header's own, above it on a tall header

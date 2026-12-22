@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.5.0 - 2026-12-22
+
+### Features
+- **Headers**: the header of every tab is drawn again, with a few large objects that say what the tab is about on a wall in the colour of its group: blue for System, red for Security, amber for Reliability, mint for Maintenance, green for Devices, purple for YAML and Settings. Status shows the house and its weather, the score and a tile per group; Resources a dial per value; Batteries the lowest levels; Updates the boxes waiting. On a phone with the tall header, the picture takes the whole width.
+
 ## 5.4.1 - 2026-12-22
 
 ### Fixes
