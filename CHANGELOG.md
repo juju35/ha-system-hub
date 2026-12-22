@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.6.2 - 2026-12-22
+
+### Fixes
+- **Updates**: installing a Marketplace update reads its repository again first, so a version released since the last check is the one installed, instead of the one seen then and a second update right after. This needs a GitHub account connected to the Marketplace.
+
 ## 5.6.1 - 2026-12-22
 
 ### Fixes

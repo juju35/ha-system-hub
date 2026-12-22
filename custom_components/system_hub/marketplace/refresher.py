@@ -543,6 +543,8 @@ class MarketplaceRefresher:
             # One at a time: the Marketplace writes its data after each install.
             while self.installing:
                 entity_id = self.installing[0]
+                if self._pending_update(entity_id) is not None:
+                    await self._async_read_latest(entity_id)
                 state = self._pending_update(entity_id)
                 if state is not None:
                     await self._async_install_one(entity_id, state.attributes.get("title") or state.name, context)
@@ -556,6 +558,21 @@ class MarketplaceRefresher:
             # A check due meanwhile runs now; not after an unload, which cancels this task.
             if self.on_install_done is not None and not _cancelling():
                 self.on_install_done()
+
+    async def _async_read_latest(self, entity_id: str) -> None:
+        """Read the repository again right before installing it: a version released since the last check is the one
+        installed, not the one seen then. Whatever goes wrong here, the update known is installed."""
+        try:
+            marketplace = _marketplace(self.hass)
+            if not marketplace.github_connected:
+                return
+            entry = er.async_get(self.hass).async_get(entity_id)
+            for repo in marketplace.repositories.list_installed:
+                if entry is not None and str(repo.data.id) == str(entry.unique_id):
+                    await self._async_check_targets({entity_id: repo})
+                    break
+        except Exception as err:  # noqa: BLE001 - only a refresh, the install goes on
+            _LOGGER.debug("Could not read %s again before installing it: %s", entity_id, err)
 
     async def _async_install_one(self, entity_id: str, name: str, context: Context | None) -> None:
         """Install one update, again after INSTALL_RETRY_DELAYS when it fails; the last error goes to install_failed."""
