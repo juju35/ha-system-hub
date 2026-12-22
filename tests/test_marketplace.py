@@ -1371,3 +1371,43 @@ async def test_update_installed_outside_a_check_is_counted_at_once(hass, fake_ma
     hass.states.async_set(one.entity_id, "off", {"installed_version": "v1.23.0", "latest_version": "v1.23.0"})
     await hass.async_block_till_done()
     assert hass.states.get(STATUS).attributes["updates"] == 0
+
+
+async def test_install_reads_the_repository_again_first(hass, fake_marketplace):
+    """A version released since the last check is known by the time the update is installed."""
+    await _setup(hass)
+    parcel = fake_marketplace.repositories.list_installed[1]
+    entity_id = _marketplace_update_entity(hass, parcel)
+    hass.states.async_set(entity_id, "on", {"latest_version": "v1.1.0"})
+    order: list[str] = []
+
+    async def refresh(**_kwargs) -> None:
+        order.append("refresh")
+        hass.states.async_set(entity_id, "on", {"latest_version": "v1.2.0"})
+
+    async def install(call) -> None:
+        order.append(hass.states.get(call.data["entity_id"]).attributes["latest_version"])
+        hass.states.async_set(entity_id, "off")
+
+    parcel.update_repository.side_effect = refresh
+    hass.services.async_register("update", "install", install)
+    await hass.services.async_call(DOMAIN, "marketplace_install_updates", {"wait": True}, blocking=True)
+    assert order == ["refresh", "v1.2.0"]
+    # The other repositories are left alone
+    fake_marketplace.repositories.list_installed[0].update_repository.assert_not_awaited()
+
+
+async def test_install_goes_on_when_the_repository_cannot_be_read(hass, fake_marketplace):
+    await _setup(hass)
+    parcel = fake_marketplace.repositories.list_installed[1]
+    entity_id = _marketplace_update_entity(hass, parcel)
+    calls = _fake_update_install(hass)
+    # GitHub down, then not connected: the update known is installed
+    parcel.update_repository.side_effect = RuntimeError("GitHub down")
+    hass.states.async_set(entity_id, "on")
+    await hass.services.async_call(DOMAIN, "marketplace_install_updates", {"wait": True}, blocking=True)
+    fake_marketplace.github_connected = False
+    hass.states.async_set(entity_id, "on")
+    await hass.services.async_call(DOMAIN, "marketplace_install_updates", {"wait": True}, blocking=True)
+    assert calls == [entity_id, entity_id]
+    parcel.update_repository.assert_awaited_once()
