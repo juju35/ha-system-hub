@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.6.1 - 2026-12-22
+
+### Fixes
+- **Updates**: the logos of the updates no longer blink each time the tab is refreshed, nor during an install.
+
 ## 5.6.0 - 2026-12-22
 
 ### Features

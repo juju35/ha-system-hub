@@ -4531,3 +4531,30 @@ test('house: a crowded floor over several rows, the basement in the ground, ever
   p._draft.house_style = 'cabin';
   assert.match(p._settingsHouse(), /data-value="cabin" aria-pressed="true"/);
 });
+
+test('updates: the logos stay the same elements from one drawing to the next', () => {
+  const p = panel({}, 'marketplace');
+  const draw = (...htmls) => {
+    const shown = [];
+    const logos = htmls.map((outerHTML, i) => {
+      const el = { outerHTML, replaceWith: (other) => (shown[i] = other) };
+      shown[i] = el;
+      return el;
+    });
+    p._mkKeepLogos({ querySelectorAll: () => logos });
+    return shown;
+  };
+  const first = draw('<a>', '<a>', '<b>');
+  // A picture that didn't load is marked as broken after its drawing: kept so
+  first[2].outerHTML = '<b broken>';
+  const second = draw('<b>', '<a>', '<a>', '<c>');
+  assert.equal(second[0], first[2]);
+  assert.equal(second[1], first[0]);
+  assert.equal(second[2], first[1]);
+  assert.equal(draw('<c>')[0], second[3]);
+  // Another tab shown in between: drawn anew
+  p._tab = 'system';
+  p._mkKeepLogos({});
+  p._tab = 'marketplace';
+  assert.notEqual(draw('<c>')[0], second[3]);
+});

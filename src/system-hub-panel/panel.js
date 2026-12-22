@@ -1122,6 +1122,7 @@ export class SystemHubPanel extends HTMLElement {
         }
       }
     }
+    this._mkKeepLogos(main);
     this._mountBanner(main);
     var netSvg = main.querySelector('svg.nsvg');
     if (netSvg) this._slFixZoom(netSvg);
@@ -3490,6 +3491,22 @@ export class SystemHubPanel extends HTMLElement {
       ${restart ? `<div class="mkrestart"><ha-icon icon="mdi:restart"></ha-icon>${shEsc(this._t(restart))}</div>` : ''}
       ${this._confirm === `upd:${u.entity_id}` ? `<div class="s" role="alert">${shEsc(this._t('upd_confirm', { name: u.title, version: u.latest || '' }))}</div>` : ''}
       <div class="actions">${link}<span class="grow"></span>${status}${install}</div>${bar}</ha-card>`;
+  }
+
+  // The logos of the updates stay the same elements from one drawing to the next: drawn anew, each picture was loaded
+  // again and blinked at every read of the state (every 2 seconds during an install)
+  _mkKeepLogos(main) {
+    var before = this._mkLogos;
+    this._mkLogos = new Map();
+    if (this._tab !== 'marketplace') return;
+    for (var logo of [...main.querySelectorAll('.mktop > .mklogos, .mktop > .mklogo')]) {
+      // Its HTML as drawn, before a picture that doesn't load marks it as broken; several updates can share one
+      var key = logo.outerHTML;
+      var kept = before?.get(key)?.shift();
+      if (kept) logo.replaceWith(kept);
+      if (!this._mkLogos.has(key)) this._mkLogos.set(key, []);
+      this._mkLogos.get(key).push(kept || logo);
+    }
   }
 
   // A brand image of Home Assistant (/api/brands/…) needs its access token, read once (brands/access_token)
