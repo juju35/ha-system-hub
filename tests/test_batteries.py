@@ -119,6 +119,23 @@ async def test_discovery(hass: HomeAssistant) -> None:
     assert hass.states.get(LOW).state == "3"
 
 
+async def test_service_device_left_out(hass: HomeAssistant) -> None:
+    """The charge of a home storage, worked out by an integration on its service device, is no battery to replace."""
+    add_battery(hass, "Door", "15")
+    fleet = add_battery(hass, "Energy Hub", "unknown", platform="energy_hub")
+    device_id = er.async_get(hass).async_get(fleet).device_id
+    dr.async_get(hass).async_update_device(device_id, entry_type=dr.DeviceEntryType.SERVICE)
+
+    await _setup(hass)
+    assert [b["name"] for b in _batteries(hass)] == ["Door"]
+    assert hass.states.get(LOW).attributes["unavailable"] == 0
+
+    # Read later on (a storage added), still not one
+    hass.states.async_set(fleet, "12", {"device_class": "battery"})
+    await _settle(hass)
+    assert [b["name"] for b in _batteries(hass)] == ["Door"]
+
+
 async def test_batteries_without_level(hass: HomeAssistant) -> None:
     """#202 (Tado X): a binary sensor `off` and a "normal" state are fine; `on` and "low" are low; a level wins."""
     # A binary sensor off, alone
