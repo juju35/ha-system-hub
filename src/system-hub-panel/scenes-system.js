@@ -151,7 +151,7 @@ export var SH_SCENES_SYSTEM = (({ K, TONE, R, C, F, L, T, G, A, led, grad, glow,
     s.push(d + R(74, 62, 298, 18, f), R(68, 58, 310, 5, n ? "#8d6343" : "#d69a63", 1.5), [100, 160, 220, 280, 340].map(x => R(x - 22, 66, 44, 11, "#000", 1.5, 'opacity=".13"')).join(""));
     s.push(F("M118 58a10 9 0 0 1 20 0Z", "#f2c94c"), R(115, 56.4, 26, 2.2, "#a97b1e", 1), C(128, 48, 1.7, "#a97b1e"), L("M121 54a7 6 0 0 1 4 -4", "#fff", 1.3));
     s.push(F("M176 57L180 49H204L206 57Z", n ? "#c9d1db" : "#fff", 'stroke="#8b98a8" stroke-width=".6"'), F("M206 57L204 49H228L234 57Z", n ? "#b4bdc9" : "#eef2f6", 'stroke="#8b98a8" stroke-width=".6"'), L("M183 52h17M182 54.500h17M209 52h16M210 54.500h17", "#7f8ea0", 0.8), L("M226 54L240 44", "#1c7ed6", 1.8));
-    s.push(L("M354 57V46", "#b98a2e", 2), F("M343 47L348 33H360L365 47Z", n ? "#ffd98a" : "#fff0c4", 'stroke="#d9ac4c" stroke-width=".7"'), glow(354, 48, 34, 26, "#ffcf66", n ? 0.55 : 0.25), R(347, 56, 14, 2.4, "#b98a2e", 1), G(392, 80, 1.3, K.plant(0, 0, 1, n)));
+    s.push(L("M354 57V46", "#b98a2e", 2), F("M343 47L348 33H360L365 47Z", n ? "#ffd98a" : "#fff0c4", 'stroke="#d9ac4c" stroke-width=".7"'), A("sk-glow", glow(354, 48, 34, 26, "#ffcf66", n ? 0.55 : 0.25)), R(347, 56, 14, 2.4, "#b98a2e", 1), G(392, 80, 1.3, K.plant(0, 0, 1, n)));
     return s.join("");
   }};
   // ── Add-ons and config: the vault ──

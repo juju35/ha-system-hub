@@ -2889,6 +2889,8 @@ test('header: every tab has a scene of its own, each state drawn, its ids unique
         const { wall, back, front } = shScene(tab, tone, night);
         const svg = back + front;
         assert.match(wall, /^#[0-9a-f]{6}$/i);
+        // Something moves in each: the captures record it as a GIF
+        assert.match(front, /class="sk-/, `${tab} ${tone}: still`);
         assert.doesNotMatch(svg, /undefined|NaN|\[object/, `${tab} ${tone}`);
         const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
         assert.equal(new Set(ids).size, ids.length, `${tab} ${tone}: ids`);
