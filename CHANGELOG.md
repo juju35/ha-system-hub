@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.3.1 - 2026-12-22
+
+### Fixes
+- **Silent devices**: an ESPHome device connected to Home Assistant is no longer silent because none of its entities reported for a day. A Bluetooth proxy with only buttons and a firmware update counts as heard for as long as its API connection is up (#327).
+
 ## 5.3.0 - 2026-12-22
 
 ### Features

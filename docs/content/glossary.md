@@ -18,7 +18,7 @@ subtitle: The words of this guide and of the panel, in plain language.
 | **Sentinel** | The module that reloads an integration whose entities are all unavailable. | Your weather integration reloaded at 03:15 |
 | **Power cycle** | Turning a device's smart plug off and on again, for a device that only comes back once unplugged. | The Wi-Fi box restarted by its plug |
 | **Powered off** | A device on a plug you switched off on purpose (**Settings → Plugs**): expected to be unavailable, so not reloaded, not silent and not reported. | The TV while its plug is off |
-| **Silent device** | A Zigbee, Z-Wave, Matter, ESPHome or Bluetooth device not heard from for 24 h. | A door sensor with a dead battery |
+| **Silent device** | A Zigbee, Z-Wave, Matter, ESPHome or Bluetooth device not heard from for 24 h. An ESPHome device connected to Home Assistant is never silent. | A door sensor with a dead battery |
 | **Repair** | A message in **Settings → Repairs** of Home Assistant when something needs you. | An integration that would not come back after 3 reloads |
 | **Purge** | Deletes old files from the folders you choose, every night. | Files older than 30 days in `mcp_backups` |
 | **Versioning** | Saves your configuration in a Git repository every hour when something changed. | A history of every change of `automations.yaml` |

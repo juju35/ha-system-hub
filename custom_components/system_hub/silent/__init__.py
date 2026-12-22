@@ -12,6 +12,9 @@ did not change) or one of its entities last reported, and it is silent once Home
 longer counts it present AND it was not heard within the hours set — a sleepy device (a button, a door sensor that
 advertises only when used) or one also reached over the network (a mower) drops out of Home Assistant's presence
 within minutes without being silent. With no signal entity, its RSSI is its last advertisement's.
+
+An ESPHome device whose API connection is up is heard now, whatever its entities last reported: a Bluetooth proxy may
+have nothing but buttons and an update. Without the connection (offline, or in deep sleep), its entities decide.
 Nothing is stored: everything is read from the registries and the states when the panel asks. No entities of its own.
 """
 
@@ -21,6 +24,7 @@ from datetime import datetime, timedelta
 from math import isfinite
 from typing import Any, Final
 
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import area_registry as ar
@@ -62,6 +66,17 @@ def connectivity_down(hass: HomeAssistant, items: list[er.RegistryEntry]) -> dat
             changed = state.last_changed
             earliest = changed if earliest is None else min(earliest, changed)
     return earliest
+
+
+def esphome_connected(hass: HomeAssistant, items: list[er.RegistryEntry]) -> bool:
+    """Whether the ESPHome integration's API connection to the device of these entities is up."""
+    for entry_id in {i.config_entry_id for i in items if i.platform == "esphome" and i.config_entry_id}:
+        entry = hass.config_entries.async_get_entry(entry_id)
+        if entry is None or entry.state is not ConfigEntryState.LOADED:
+            continue
+        if getattr(getattr(entry, "runtime_data", None), "available", False) is True:
+            return True
+    return False
 
 
 def settings(options: Any) -> dict[str, Any]:
@@ -185,6 +200,8 @@ def silent_state(hass: HomeAssistant, options: Any, powered: dict[str, dict[str,
         if (conn_down := connectivity_down(hass, items)) is not None:
             unavailable = True
             last = min(last, conn_down)
+        elif esphome_connected(hass, chosen_items):
+            last, unavailable = now, False
         on_battery, level = _battery(hass, items)
         # On a plug switched off on purpose: listed apart, never silent
         plug = powered.get(device_id)
