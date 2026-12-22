@@ -2,6 +2,7 @@
 
 A battery is a `sensor` with the `battery` device class (level in %) or a `binary_sensor` with the
 `battery` device class (`on` = low). A device with several of them is listed once, with its level sensor.
+A service device (the charge of a home storage worked out by an integration) has no battery to replace: left out.
 A battery needs attention when it is *low* (below the threshold) or *unavailable* (`unavailable` /
 `unknown`, often a dead battery), and becomes *due* once it has needed attention for the configured
 duration: the due batteries are the ones notified.
@@ -485,6 +486,9 @@ class BatteryMonitor:
                 continue
             entry = entities.async_get(state.entity_id)
             if self._ignored(state.entity_id, entry):
+                continue
+            owner = devices.async_get(entry.device_id) if entry and entry.device_id else None
+            if owner is not None and owner.entry_type is dr.DeviceEntryType.SERVICE:
                 continue
             key = (entry.device_id if entry and entry.device_id else None) or state.entity_id
             current = chosen.get(key)
