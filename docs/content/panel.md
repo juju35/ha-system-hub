@@ -10,10 +10,10 @@ subtitle: A tour of the System Hub page in the sidebar.
 
 ## The header
 
-Each tab opens on a picture of its own that follows its status: the name and its status on the left, a small scene on the right. On Status, the screen shows the score and one line per group, and the weather outside the window follows it — sunny when all is well, a storm when something needs action. On a phone, the scene shows with **Settings** → **Display** → **Header on phones** → **Tall**.
+Each tab opens on a picture of its own that follows its status: the name and its status on the left, a few objects on the right. The wall takes the colour of the group: blue for System, red for Security, amber for Reliability, mint for Maintenance, green for Devices. On Status, you see your house, the score and one tile per group, and the weather follows it — sunny when all is well, a storm when something needs action. On a phone, the picture shows with **Settings** → **Display** → **Header on phones** → **Tall**.
 
 > [!EXAMPLE]
-> The Sentinel's dog barks at a plug: an integration is unavailable. Once everything is back, it sits quietly by its kennel.
+> On the Batteries tab, two of the five batteries blink with their level: those are the ones to replace. Once they are, all five are green.
 
 ## Status: start here
 

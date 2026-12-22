@@ -38,6 +38,7 @@ import "./lifecycle.js";
 import "./troubleshoot.js";
 import "./logs-debug.js";
 import "./status.js";
+import "./scene-icons.js";
 import "./scene-kit.js";
 import "./scenes-system.js";
 import "./scenes-modules.js";
