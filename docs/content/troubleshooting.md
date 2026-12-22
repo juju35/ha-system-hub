@@ -48,9 +48,13 @@ Look at the file the row names. A *Backup copy* (Zigbee2MQTT writes `configurati
 
 Ignored in System Hub, it is drawn dashed grey and not counted: its integration ignored in the Cleanup or Sentinel settings, its entry in the Sentinel's, or the device in Silent devices. Ignored only elsewhere (in Home Assistant, say), it still counts: add it to one of those settings.
 
-## The House plan shows the rooms side by side
+## The House plan shows all the rooms on one level
 
 No floor is set up yet: add floors in **Settings → Areas, labels & zones** and put each area on its floor, and the plan draws the house.
+
+## A room of the House plan has the wrong furniture, or almost none
+
+The furniture follows the name of the area (*Kitchen*, *Bathroom*, *Garage*…), else its icon. A room called *Blue room* gets a sideboard and a plant: give its area an icon in **Settings → Areas, labels & zones**, a bed for example, and it becomes a bedroom.
 
 ## An integration misbehaves and its maintainer asks for a debug log
 

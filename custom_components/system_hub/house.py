@@ -29,6 +29,7 @@ from homeassistant.loader import async_get_loaded_integration
 from .const import DOMAIN, MODULE_BATTERIES, MODULE_ORPHANS, MODULE_SILENT, MODULE_WATCHDOG
 from .house_devices import device_details, merge_twins, server_ip, tracker_index, yaml_entities
 from .house_network import router_links
+from .house_rooms import room_kind
 from .orphans.references import (
     _ref,
     async_dashboards,
@@ -85,7 +86,8 @@ KINDS: Final = (
 )
 
 
-def _kind(entries: list[er.RegistryEntry], hass: HomeAssistant) -> str:
+def _kind(entries: list[er.RegistryEntry], hass: HomeAssistant) -> tuple[str, str | None]:
+    """What a device is, and the entity that says how it does (the lamp of a light, else its first main one)."""
     found = []
     for entry in entries:
         state = hass.states.get(entry.entity_id)
@@ -94,11 +96,14 @@ def _kind(entries: list[er.RegistryEntry], hass: HomeAssistant) -> str:
             or entry.original_device_class
             or (state.attributes.get("device_class") if state else None)
         )
-        found.append((entry.domain, device_class))
+        found.append((entry.domain, device_class, entry))
     for domain, device_class, kind in KINDS:
-        if any(d == domain and (device_class is None or c == device_class) for d, c in found):
-            return kind
-    return "device"
+        mine = [e for d, c, e in found if d == domain and (device_class is None or c == device_class)]
+        if mine:
+            # A button only says when it was last pressed
+            main = next((e for e in mine if e.entity_category is None), mine[0])
+            return kind, None if domain == "button" else main.entity_id
+    return "device", None
 
 
 def _ignored(hass: HomeAssistant) -> dict[str, set[str]]:
@@ -255,6 +260,7 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
         manufacturer = device_attr(devices, device, "manufacturer")
         model_name = device_attr(devices, device, "model")
         sw_version = device_attr(devices, device, "sw_version")
+        kind, main_entity = _kind(enabled, hass)
         details = device_details(
             hass,
             device,
@@ -297,7 +303,9 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
                 "area_id": area_id,
                 # Drawn in the area of all its entities, the device itself has none: Put away confirms it
                 "area_inferred": inferred,
-                "kind": _kind(enabled, hass),
+                "kind": kind,
+                # Its state is shown beside its name in the room
+                "entity": main_entity,
                 "status": status,
                 "hub": device.id in parents,
                 "battery": level,
@@ -335,7 +343,13 @@ def async_house(hass: HomeAssistant, refresh_token_id: str | None = None) -> dic
     areas = ar.async_get(hass)
 
     def area_dict(area: ar.AreaEntry) -> dict[str, Any]:
-        return {"id": area.id, "name": area.name, "icon": area.icon, "devices": by_area.get(area.id, [])}
+        return {
+            "id": area.id,
+            "name": area.name,
+            "icon": area.icon,
+            "kind": room_kind(area.name, area.icon),
+            "devices": by_area.get(area.id, []),
+        }
 
     floors = sorted(fr.async_get(hass).async_list_floors(), key=lambda f: -(f.level if f.level is not None else -999))
     result_floors = []

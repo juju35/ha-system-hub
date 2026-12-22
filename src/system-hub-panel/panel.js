@@ -3,6 +3,7 @@ import { SH_AUTO_MAX, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, S
 import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shMatterLinks, shNetBox, shNetForce, shNetHealth, shNetTree, shSignal, shSpark, shTipPlace, shTone, shZ2mGraph, shZhaGraph, shZuiNetworks, shZwaveGraph, shZwKey } from "./network-graphs.js";
 import { SH_BUTTONS, SH_DEFAULT_SHORTCUTS, SH_HIDE_BAR_KEY, SH_SHORTCUTS } from "./diff-dialog.js";
 import { SH_BUCKETS, SH_COLORS, SH_ORPHANS_STYLE, SH_THRESHOLDS, SH_VIRTUAL_IF, shArea, shBuckets, shDiskPct, shDisks, shIface, shMount, shNiceMax, shPoints, shProcess, shRate, shRound } from "./monitor-helpers.js";
+import { SH_HOUSE_STYLES } from "./house-plan.js";
 import { systemHubPanelFold } from "./fold.js";
 import { SYSTEM_HUB_PHONE_CSS } from "./phone.js";
 import { SH_BANNER_STYLE } from "./banner-style.js";
@@ -635,9 +636,15 @@ export class SystemHubPanel extends HTMLElement {
     }, SH_REFRESH_MS);
     if (this._hass && this._state) this._load();
     document.addEventListener?.('visibilitychange', this._onVisible);
+    // Devices → House fits as many rooms in a row as the page is wide
+    if (globalThis.ResizeObserver) {
+      this._sized ??= new ResizeObserver(() => this._hsResized());
+      this._sized.observe(this);
+    }
   }
 
   disconnectedCallback() {
+    this._sized?.disconnect();
     clearInterval(this._timer);
     this._fold?.detach();
     this._fold = null;
@@ -848,6 +855,7 @@ export class SystemHubPanel extends HTMLElement {
     this._slLabels = true;
     this._hsFolded = null;
     this._hsPick = null;
+    this._hsOpen = null;
     this._slTreeOpen = false;
     this._battView = 'level';
     this._periods = {};
@@ -976,6 +984,10 @@ export class SystemHubPanel extends HTMLElement {
       }
       if (ev.key === 'Escape' && this._hsPick) {
         this._hsPick = null;
+        return this._render();
+      }
+      if (ev.key === 'Escape' && this._hsOpen) {
+        this._hsOpen = null;
         return this._render();
       }
       if (ev.key === 'Escape' && this._pk) {
@@ -3931,7 +3943,7 @@ export class SystemHubPanel extends HTMLElement {
   // Settings: the modules turned on, and the order of the tabs
   _settings() {
     var modules = this._draft.modules || this._state.modules || [];
-    var changed = Boolean(this._draft.modules || this._draft.tabs || this._draft.hide_header || this._draft.phone_header || this._draft.shortcuts || this._draft.buttons);
+    var changed = Boolean(this._draft.modules || this._draft.tabs || this._draft.hide_header || this._draft.phone_header || this._draft.house_style || this._draft.shortcuts || this._draft.buttons);
     var view = this._setView || 'modules';
     var body =
       view === 'notifications'
@@ -3969,7 +3981,7 @@ export class SystemHubPanel extends HTMLElement {
     return `<section class="cfgcard"><div class="cfgsec cfggroup"><ha-icon icon="mdi:monitor-dashboard"></ha-icon><span class="grow">${shEsc(this._t('settings_display'))}</span></div>
       <div class="cfglist"><div class="row cfgrow cfgdisplay"><span class="cfgpad"></span><ha-icon icon="mdi:dock-top"></ha-icon>
         <div class="who"><div class="n">${shEsc(this._t('hide_header'))}</div><div class="s">${shEsc(hint)}</div></div></div>
-        <div class="segs cfgsegs" role="group" aria-label="${shEsc(this._t('hide_header'))}">${choices}</div>${this._settingsPhone()}${this._settingsShortcuts()}${this._settingsButtons()}</div></section>`;
+        <div class="segs cfgsegs" role="group" aria-label="${shEsc(this._t('hide_header'))}">${choices}</div>${this._settingsPhone()}${this._settingsHouse()}${this._settingsShortcuts()}${this._settingsButtons()}</div></section>`;
   }
 
   // Settings → Display: the header on phones, 90 px or 118 px with the scene under the title
@@ -3980,6 +3992,14 @@ export class SystemHubPanel extends HTMLElement {
         <div class="segs cfgsegs" role="group" aria-label="${shEsc(this._t('phone_header'))}">${['normal', 'tall']
           .map((value) => `<button class="seg${value === size ? ' active' : ''}" data-action="phone_header" data-value="${value}" aria-pressed="${value === size}">${shEsc(this._t(`phone_${value}`))}</button>`)
           .join('')}</div>`;
+  }
+
+  // Settings → Display: the house Devices → House draws
+  _settingsHouse() {
+    var style = this._draft.house_style || this._hsStyle();
+    return `<div class="row cfgrow cfgdisplay"><span class="cfgpad"></span><ha-icon icon="mdi:home-variant-outline"></ha-icon>
+        <div class="who"><div class="n">${shEsc(this._t('house_style'))}</div></div></div>
+        <div class="segs cfgsegs" role="group" aria-label="${shEsc(this._t('house_style'))}">${SH_HOUSE_STYLES.map((value) => `<button class="seg${value === style ? ' active' : ''}" data-action="house_style" data-value="${value}" aria-pressed="${value === style}">${shEsc(this._t(`house_${value}`))}</button>`).join('')}</div>`;
   }
 
   // Settings → Display: the System tab's buttons (#146), each turned on or off; the reboot with the Supervisor only
@@ -4134,12 +4154,7 @@ export class SystemHubPanel extends HTMLElement {
     }
     if (action === 'save') return this._save();
     if (action === 'discard') {
-      this._draft.modules = null;
-      this._draft.tabs = null;
-      this._draft.hide_header = null;
-      this._draft.phone_header = null;
-      this._draft.shortcuts = null;
-      this._draft.buttons = null;
+      this._clearDraft();
       return this._render();
     }
     if (action === 'ha_button') {
@@ -4154,6 +4169,11 @@ export class SystemHubPanel extends HTMLElement {
       var scNow = this._draft.shortcuts || scSaved;
       var scNext = Object.keys(SH_SHORTCUTS).filter((k) => (k === button.dataset.value ? !scNow.includes(k) : scNow.includes(k)));
       this._draft.shortcuts = scNext.join() === scSaved.join() ? null : scNext;
+      return this._render();
+    }
+    if (action === 'house_style') {
+      var houseValue = button.dataset.value;
+      this._draft.house_style = houseValue === this._hsStyle() ? null : houseValue;
       return this._render();
     }
     if (action === 'phone_header') {
@@ -4499,6 +4519,11 @@ export class SystemHubPanel extends HTMLElement {
     return message;
   }
 
+  // The choices of the settings neither saved nor kept
+  _clearDraft() {
+    for (const key of ['modules', 'tabs', 'hide_header', 'phone_header', 'house_style', 'shortcuts', 'buttons']) this._draft[key] = null;
+  }
+
   async _save() {
     this._busy.save = true;
     this._render();
@@ -4507,6 +4532,7 @@ export class SystemHubPanel extends HTMLElement {
     if (this._draft.tabs) msg.tabs = this._draft.tabs;
     if (this._draft.hide_header) msg.hide_header = this._draft.hide_header;
     if (this._draft.phone_header) msg.phone_header = this._draft.phone_header;
+    if (this._draft.house_style) msg.house_style = this._draft.house_style;
     if (this._draft.shortcuts) msg.shortcuts = this._draft.shortcuts;
     if (this._draft.buttons) msg.buttons = this._draft.buttons;
     delete this._messages.save;
@@ -4514,12 +4540,7 @@ export class SystemHubPanel extends HTMLElement {
       await this._hass.callWS(msg);
       // The entry reloads with the new modules: the button spins until they are read
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      this._draft.modules = null;
-      this._draft.tabs = null;
-      this._draft.hide_header = null;
-      this._draft.phone_header = null;
-      this._draft.shortcuts = null;
-      this._draft.buttons = null;
+      this._clearDraft();
       await this._load();
       this._toast(this._t('saved'));
     } catch (err) {

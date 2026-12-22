@@ -6,7 +6,7 @@ from typing import Final
 
 DOMAIN: Final = "system_hub"
 # Same as manifest.json: the frontend URLs carry it, so that browsers load a new release.
-VERSION: Final = "5.5.0"
+VERSION: Final = "5.6.0"
 
 # Options: the modules turned on, then one dict of settings per module ({"watchdog": {...}}).
 CONF_MODULES: Final = "modules"
@@ -57,6 +57,9 @@ HIDE_HEADER_CHOICES: Final = (HIDE_HEADER_OFF, "all", "non_admin")
 # Panel: its header on phones, "normal" (90 px) or "tall" (118 px, the scene under the title).
 CONF_PHONE_HEADER: Final = "phone_header"
 PHONE_HEADERS: Final = ("normal", "tall")
+# The house drawn by Devices → House
+CONF_HOUSE_STYLE: Final = "house_style"
+HOUSE_STYLES: Final = ("country", "modern", "apartment", "chalet", "coastal", "cabin")
 # Panel: the shortcuts shown next to the restart buttons of the System tab, in this order (#144).
 CONF_SHORTCUTS: Final = "shortcuts"
 SHORTCUTS: Final = ("file_editor", "marketplace", "settings", "integrations", "logs", "developer_tools")

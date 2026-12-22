@@ -3436,8 +3436,8 @@ test('house: the plan by floor and room, a floor zoomed, the list of what to wat
     hs: {
       at: Date.now(),
       data: {
-        floors: [{ id: 'up', name: 'Upstairs', areas: [{ id: 'hall', name: 'Hall', icon: null, devices: [dev('a', 'Hall plug', 'hub'), dev('b', 'Hall bulb', 'unreachable', { via: 'a', kind: 'light' })] }] }],
-        loose: [{ id: 'garden', name: 'Garden', icon: null, devices: [dev('c', 'Rain sensor', 'battery', { battery: 9, area_id: 'garden' }), dev('e', 'Pump', 'ok', { area_id: 'garden', area_inferred: true })] }],
+        floors: [{ id: 'up', name: 'Upstairs', areas: [{ id: 'hall', name: 'Hall', icon: null, kind: 'hall', devices: [dev('a', 'Hall plug', 'hub'), dev('b', 'Hall bulb', 'unreachable', { via: 'a', kind: 'light', entity: 'light.hall' })] }] }],
+        loose: [{ id: 'garden', name: 'Garden', icon: null, kind: 'terrace', devices: [dev('c', 'Rain sensor', 'battery', { battery: 9, area_id: 'garden' }), dev('e', 'Pump', 'ok', { area_id: 'garden', area_inferred: true })] }],
         no_area: [dev('d', 'Phone', 'ok', { area_id: null, kind: 'phone' })],
         counts: { floors: 1, areas: 2, devices: 4, entities: 4, hubs: 1, unreachable: 1, battery: 1, no_area: 1 },
       },
@@ -3447,14 +3447,29 @@ test('house: the plan by floor and room, a floor zoomed, the list of what to wat
   let html = p._content();
   assert.match(html, /Upstairs[\s\S]*?Hall[\s\S]*?Unreachable : Hall bulb/);
   assert.match(html, /Whole house · 4/);
-  assert.match(html, /Hall<\/span><span class="muted">2</);
+  assert.match(html, /<b>Hall<\/b><span>2</);
+  assert.match(html, /class="hsroom bad"[^>]*data-action="hs_room" data-id="hall"/);
+  assert.match(html, /class="hsgarden"[\s\S]*?Garden/);
   assert.match(html, /No area · 1/);
   // The devices with no area on one line: no mark for each, Put away opens the list of them alone
   assert.doesNotMatch(html.match(/<div class="hsnone">[\s\S]*?<\/div>/)[0], /hsmark/);
   assert.match(html, /data-action="hs_view"[^>]*data-only="none"/);
   p._hsZoom = 'up';
   html = p._content();
-  assert.match(html, /hschip[\s\S]*?Hall bulb[\s\S]*?Unreachable/);
+  assert.match(html, /class="hsrcard"[\s\S]*?class="hstile bad"[\s\S]*?Hall bulb[\s\S]*?Unreachable/);
+  // A room picked: all its devices in a window; one picked there takes its place, and gives it back once closed
+  p._hsZoom = '';
+  p._hsClick({ dataset: { id: 'hall' } }, 'hs_room');
+  html = p._content();
+  assert.match(html, /class="hsrdlg" role="dialog"[\s\S]*?Upstairs · 2 devices[\s\S]*?Hall plug/);
+  p._hsClick({ dataset: { id: 'a' } }, 'hs_pick');
+  html = p._content();
+  assert.doesNotMatch(html, /hsrdlg/);
+  assert.match(html, /<div class="ha-backdrop" data-action="hs_close"><\/div><div class="hsdlg" role="dialog"/);
+  p._hsClick({ dataset: {} }, 'hs_close');
+  assert.match(p._content(), /hsrdlg/);
+  p._hsClick({ dataset: {} }, 'hs_room_close');
+  assert.doesNotMatch(p._content(), /hsrdlg/);
   p._hsView = 'list';
   html = p._content();
   assert.match(html, /4 of 5/);
@@ -4487,4 +4502,32 @@ test('an open plug or exclusion form is not drawn again by the refresh, so its p
   silent._wt().exAdd = true;
   silent._idleRender();
   assert.equal(drawn, 2);
+});
+
+test('house: a crowded floor over several rows, the basement in the ground, every style drawn with ids of its own', () => {
+  const p = panel({ loaded: true, modules: [], tabs: [], house: true }, 'house');
+  const kinds = ['living', 'kitchen', 'bedroom', 'kids', 'bathroom', 'toilet', 'office', 'hall', 'garage', 'cellar', 'terrace', 'plain'];
+  const area = (kind) => ({ id: kind, name: kind, kind, devices: [{ id: `${kind}_light`, name: 'Light', kind: 'light', status: 'ok', entity: 'light.x' }] });
+  const floors = [
+    { id: 'up', name: 'Up', level: 0, areas: kinds.slice(0, 9).map(area) },
+    { id: 'low', name: 'Low', level: -1, areas: kinds.slice(9).map(area) },
+  ];
+  const levels = p._hsLevels(floors, 4);
+  assert.deepEqual(levels.map((l) => l.areas.length), [3, 3, 3, 3]);
+  assert.deepEqual(levels.map((l) => l.under), [false, false, false, true]);
+  assert.deepEqual(p._hsLevels(floors.toReversed(), 4).map((l) => l.under), [false, false, false, false]);
+  for (const style of ['country', 'modern', 'apartment', 'chalet', 'coastal', 'cabin', 'castle']) {
+    p._state.house_style = style;
+    const html = p._hsCut(floors, '');
+    assert.equal(html.match(/class="hsroom/g).length, 12, style);
+    assert.doesNotMatch(html, /NaN|undefined/, style);
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+    for (const id of new Set([...html.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]))) assert.ok(ids.includes(id), `${style}: ${id}`);
+  }
+  // The style picked in Settings → Display
+  p._render = () => {};
+  p._state.house_style = 'country';
+  assert.match(p._settingsHouse(), /data-value="country" aria-pressed="true"/);
+  p._draft.house_style = 'cabin';
+  assert.match(p._settingsHouse(), /data-value="cabin" aria-pressed="true"/);
 });
