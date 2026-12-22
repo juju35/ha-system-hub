@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from types import SimpleNamespace
 
 from freezegun.api import FrozenDateTimeFactory
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -130,3 +132,41 @@ async def test_connectivity_sensor_marks_device_silent(hass: HomeAssistant) -> N
     assert by_name["esp_link"]["silent"] and by_name["esp_link"]["unavailable"]
     assert by_name["relay_status"]["silent"] and by_name["relay_status"]["unavailable"]
     assert "link" not in by_name
+
+
+async def test_connected_esphome_device_is_not_silent(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """A Bluetooth proxy has no entity that reports: its API connection says whether it is online (#327)."""
+    owners = {}
+    for name in ("proxy", "asleep"):
+        owner = MockConfigEntry(domain="esphome")
+        owner.add_to_hass(hass)
+        owner.mock_state(hass, ConfigEntryState.LOADED)
+        owner.runtime_data = SimpleNamespace(available=name == "proxy")
+        owners[name] = owner
+        device = dr.async_get(hass).async_get_or_create(
+            config_entry_id=owner.entry_id, identifiers={("esphome", name)}, name=name
+        )
+        button = er.async_get(hass).async_get_or_create(
+            "button",
+            "esphome",
+            f"{name}_reset",
+            suggested_object_id=f"{name}_reset",
+            device_id=device.id,
+            config_entry=owner,
+        )
+        hass.states.async_set(button.entity_id, "unknown")
+    freezer.tick(timedelta(hours=25))
+    state = silent_state(hass, {})
+    assert state["tracked"] == 2
+    # Not connected, its entities decide, as before
+    assert [r["name"] for r in state["devices"]] == ["asleep"]
+    assert state["devices"][0]["silent"]
+    # The connection lost, then the entry not loaded: silent too
+    owners["proxy"].runtime_data.available = False
+    assert {r["name"] for r in silent_state(hass, {})["devices"]} == {"proxy", "asleep"}
+    owners["proxy"].runtime_data.available = True
+    owners["proxy"].mock_state(hass, ConfigEntryState.SETUP_RETRY)
+    assert {r["name"] for r in silent_state(hass, {})["devices"]} == {"proxy", "asleep"}
+    # Unloaded for real at the end of the test otherwise
+    for owner in owners.values():
+        owner.mock_state(hass, ConfigEntryState.NOT_LOADED)
