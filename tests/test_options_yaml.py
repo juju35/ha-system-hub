@@ -58,6 +58,8 @@ def test_refusals():
     assert codes("hide_header: sometimes\n") == [("hide_header", "unknown_value")]
     assert codes("phone_header: huge\n") == [("phone_header", "unknown_value")]
     assert options_yaml.check("phone_header: tall\n", OPTIONS, TABS)[1] == []
+    assert codes("house_style: castle\n") == [("house_style", "unknown_value")]
+    assert options_yaml.check("house_style: chalet\n", OPTIONS, TABS)[1] == []
     # Versioning turned on here needs its repository, set in its own settings first
     assert codes("modules: [logs, git_sync]\ngit_sync:\n  repo_path: ''\n") == [
         ("modules", "git_sync_needs_repository")

@@ -154,23 +154,6 @@ export var SH_BANNER_STYLE = `
     /* The device's sheet in the column beside the plan, as the mockup: a card, not a dialog */
     .hsdlg.hsside { position:static; z-index:auto; transform:none; width:auto; max-height:none; border-radius:var(--ha-card-border-radius, 12px);
                     box-shadow:var(--ha-card-box-shadow, none); }
-    .hsroof { position:relative; height:72px; margin:0 -10px; }
-    .hsroof > svg:first-of-type { position:absolute; inset:0; width:100%; height:100%; display:block; }
-    .hsrfill { fill:#d9785a; } .hsrtile { stroke:#e99a7f; stroke-width:3; vector-effect:non-scaling-stroke; fill:none; }
-    .hsredge { fill:none; stroke:#b45c40; stroke-width:6; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
-    .hschim { position:absolute; left:70%; top:8px; width:26px; height:44px; background:#b9886a; }
-    .hschim::before { content:""; position:absolute; left:-4px; right:-4px; top:-6px; height:8px; border-radius:2px; background:#8f6249; }
-    .hsrwin { position:absolute; left:50%; top:34px; width:26px; height:26px; transform:translateX(-50%); }
-    .hsrwin circle { fill:#fffaf3; stroke:#b45c40; stroke-width:2.5; } .hsrwin path { stroke:#b45c40; stroke-width:2; }
-    .hshouse { border:6px solid #c98d5f; border-top-width:0; background:color-mix(in srgb, #c98d5f 14%, var(--card-background-color)); }
-    .hsfloor { display:grid; grid-template-columns:120px minmax(0, 1fr); border-top:6px solid #c98d5f; }
-    .hsfname { font:inherit; text-align:left; border:0; background:none; color:var(--primary-text-color); cursor:pointer; padding:12px; display:flex; flex-direction:column; justify-content:center; gap:2px; }
-    .hsfname .muted { font-size:12px; }
-    .hsrooms { display:flex; flex-wrap:wrap; gap:10px; padding:10px; }
-    .hsroom { flex:1 1 200px; min-width:0; border-radius:12px; padding:10px 12px; background:var(--card-background-color); border:1px solid var(--divider-color); }
-    .hsroom.bad, .hsroom.warn { background:color-mix(in srgb, var(--tone) 8%, var(--card-background-color)); border-color:color-mix(in srgb, var(--tone) 35%, transparent); }
-    .hsrhead { display:flex; align-items:center; gap:8px; font-weight:500; } .hsrhead ha-icon { --mdc-icon-size:18px; color:var(--secondary-text-color); }
-    .hsprob { font-size:12px; color:var(--tone-text, var(--tone)); margin:4px 0 0; }
     .hsmarks { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; }
     .hsmark { border:0; background:none; padding:0; cursor:pointer; border-radius:50%; }
     .hsdot { position:relative; flex:none; display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; box-sizing:border-box;
@@ -181,13 +164,9 @@ export var SH_BANNER_STYLE = `
     .hsdot.battery { border:2px solid var(--tone); color:var(--tone); background:color-mix(in srgb, var(--tone) 14%, var(--card-background-color)); }
     .hsdot.ignored { border:1.5px dashed var(--secondary-text-color); color:var(--secondary-text-color); }
     .hsdot.disabled { border:1.5px dotted var(--secondary-text-color); color:var(--secondary-text-color); opacity:.75; }
-    .hsdot.picked, .hschip.picked .hsdot { background:var(--primary-color); color:var(--text-primary-color, #fff); border-color:var(--primary-color); }
+    .hsdot.picked { background:var(--primary-color); color:var(--text-primary-color, #fff); border-color:var(--primary-color); }
     .hsbadge { position:absolute; top:-5px; right:-5px; width:16px; height:16px; border-radius:50%; font-size:11px; font-weight:700; line-height:16px; text-align:center; color:#fff; background:var(--tone); }
-    .hschip { font:inherit; display:inline-flex; align-items:center; gap:8px; cursor:pointer; padding:4px 12px 4px 4px; border-radius:24px; border:1px solid var(--divider-color); background:var(--card-background-color); color:var(--primary-text-color); text-align:left; }
-    .hschip .who { display:flex; flex-direction:column; } .hschip .s { font-size:11px; color:var(--secondary-text-color); }
-    .hshouse.zoomed { border-top-width:6px; } .hshead { display:flex; justify-content:space-between; gap:8px; margin:0 0 10px; }
-    .hsout { margin-top:8px; display:grid; grid-template-columns:120px minmax(0, 1fr); border-radius:0 0 12px 12px; background:color-mix(in srgb, var(--tone-good) 14%, var(--card-background-color)); }
-    .hsout.zoomed { display:block; border-radius:12px; }
+    .hshead { display:flex; justify-content:space-between; gap:8px; margin:0 0 10px; }
     .hsnone { margin-top:14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; border:2px dashed var(--divider-color); border-radius:12px; padding:8px 12px; }
     .hsnone > ha-icon { color:var(--secondary-text-color); --mdc-icon-size:20px; } .hsnonehint { font-size:13px; min-width:0; }
     .hslegend { display:flex; flex-wrap:wrap; gap:14px; margin-top:14px; font-size:13px; } .hsleg { display:inline-flex; align-items:center; gap:6px; }
@@ -241,7 +220,6 @@ export var SH_BANNER_STYLE = `
     .hsgalitem img { width:100%; height:100%; object-fit:cover; display:block; }
     .hsgalitem .hsx { position:absolute; top:4px; right:4px; width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,.6); color:#fff; border:0; display:grid; place-items:center; cursor:pointer; }
     .hsiprow { margin-top:4px; border-radius:10px; } .hskid { padding-left:16px; color:var(--secondary-text-color); }
-    @media (max-width: 600px) { .hsfloor, .hsout { grid-template-columns:minmax(0, 1fr); } .hsfname { flex-direction:row; justify-content:space-between; } }
     .list .item > input[type='checkbox'] { width:20px; height:20px; flex:none; accent-color:var(--primary-color); }
     .stgain { flex:none; font-size:13px; font-weight:500; padding:3px 9px; border-radius:10px; color:var(--success-color, #2e7d32); background:color-mix(in srgb, var(--success-color, #2e7d32) 14%, transparent); white-space:nowrap; }
     /* Status, as its mockup: the score card and the areas to handle first, beside them what System Hub did and what

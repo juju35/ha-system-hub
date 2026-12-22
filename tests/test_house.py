@@ -5,6 +5,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
@@ -15,6 +16,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.system_hub import house
 from custom_components.system_hub.const import CONF_MODULES, DOMAIN
+from custom_components.system_hub.house_rooms import room_kind
 
 
 async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
@@ -126,7 +128,11 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     assert kitchen_devices["Leak sensor"]["battery"] == 12
     assert kitchen_devices["Kettle"]["area_inferred"] is True
     assert kitchen_devices["Leak sensor"]["area_inferred"] is False
+    assert hall_devices["Hall bulb"]["entity"] == light.entity_id
+    assert result["floors"][0]["areas"][0]["kind"] == "hall"
+    assert result["floors"][1]["areas"][0]["kind"] == "kitchen"
     assert [a["name"] for a in result["loose"]] == ["Garden"]
+    assert result["loose"][0]["kind"] == "terrace"
     assert sorted(d["name"] for d in result["no_area"]) == ["Cloud plug", "Phone", "Tablet"]
     # Unreachable but its integration ignored: drawn apart, not counted; a battery not followed: not low
     statuses = {d["name"]: d["status"] for d in result["no_area"]}
@@ -401,3 +407,20 @@ async def test_merge_weak_and_mac_twins(hass: HomeAssistant) -> None:
     assert row["ip"] == "192.168.1.99"
     assert row["internet_switch"] == inet.entity_id
     assert set(row["domains"]) == {"mqtt", "fritz"}
+
+
+@pytest.mark.parametrize(
+    ("name", "icon", "kind"),
+    [
+        ("Salon", None, "living"),
+        ("Salle de bain", None, "bathroom"),
+        ("Chambre", "mdi:teddy-bear", "kids"),
+        ("Küche", None, "kitchen"),
+        ("Blue room", "mdi:bed-outline", "bedroom"),
+        ("Emma's room", None, "bedroom"),
+        ("Blue room", None, "plain"),
+    ],
+)
+def test_room_kind(name: str, icon: str | None, kind: str) -> None:
+    """What a room is: its name in any language, else its area's icon."""
+    assert room_kind(name, icon) == kind

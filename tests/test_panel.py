@@ -260,6 +260,11 @@ async def test_update_settings_hides_the_top_bar(hass: HomeAssistant, hass_ws_cl
     assert entry.options[CONF_MODULES] == ["watchdog"]
     await client.send_json_auto_id({"type": "system_hub/update_settings", "hide_header": "sometimes"})
     assert (await client.receive_json())["success"] is False
+    await client.send_json_auto_id({"type": "system_hub/update_settings", "house_style": "castle"})
+    assert not (await client.receive_json())["success"]
+    await client.send_json_auto_id({"type": "system_hub/update_settings", "house_style": "chalet"})
+    assert (await client.receive_json())["result"]["house_style"] == "chalet"
+    assert entry.options["house_style"] == "chalet"
     await client.send_json_auto_id({"type": "system_hub/update_settings", "phone_header": "tall"})
     assert (await client.receive_json())["result"]["phone_header"] == "tall"
     await hass.async_block_till_done()

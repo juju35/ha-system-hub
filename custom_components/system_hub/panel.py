@@ -29,6 +29,7 @@ from .const import (
     CONF_BACKUP_MAX_AGE,
     CONF_BUTTONS,
     CONF_HIDE_HEADER,
+    CONF_HOUSE_STYLE,
     CONF_MODULES,
     CONF_PHONE_HEADER,
     CONF_SHORTCUTS,
@@ -40,6 +41,7 @@ from .const import (
     DOMAIN,
     HIDE_HEADER_CHOICES,
     HIDE_HEADER_OFF,
+    HOUSE_STYLES,
     MODULE_AUTOMATIONS,
     MODULE_BACKUPS,
     MODULE_DATABASE,
@@ -239,6 +241,12 @@ def phone_header(options: dict[str, Any]) -> str:
     """The panel's header on phones: normal (the default) or tall."""
     value = options.get(CONF_PHONE_HEADER)
     return value if value in PHONE_HEADERS else PHONE_HEADERS[0]
+
+
+def house_style(options: dict[str, Any]) -> str:
+    """The house drawn by Devices → House: the country house by default."""
+    value = options.get(CONF_HOUSE_STYLE)
+    return value if value in HOUSE_STYLES else HOUSE_STYLES[0]
 
 
 def buttons(options: dict[str, Any]) -> list[str]:
@@ -681,6 +689,7 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         "tabs": tab_order(dict(entry.options)),
         "hide_header": hide_header(dict(entry.options)),
         "phone_header": phone_header(dict(entry.options)),
+        "house_style": house_style(dict(entry.options)),
         "shortcuts": shortcuts(dict(entry.options)),
         "buttons": buttons(dict(entry.options)),
         "git_sync_configured": data.git_sync is not None,
@@ -770,6 +779,7 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         vol.Optional("tabs"): [vol.In(TABS)],
         vol.Optional("hide_header"): vol.In(HIDE_HEADER_CHOICES),
         vol.Optional("phone_header"): vol.In(PHONE_HEADERS),
+        vol.Optional("house_style"): vol.In(HOUSE_STYLES),
         vol.Optional("shortcuts"): [vol.In(SHORTCUTS)],
         vol.Optional("buttons"): [vol.In(BUTTONS)],
     }
@@ -798,6 +808,8 @@ async def ws_update_settings(
         options[CONF_HIDE_HEADER] = msg["hide_header"]
     if "phone_header" in msg:
         options[CONF_PHONE_HEADER] = msg["phone_header"]
+    if "house_style" in msg:
+        options[CONF_HOUSE_STYLE] = msg["house_style"]
     if "shortcuts" in msg:
         options[CONF_SHORTCUTS] = [s for s in SHORTCUTS if s in msg["shortcuts"]]
     if "buttons" in msg:
@@ -810,6 +822,7 @@ async def ws_update_settings(
             "tabs": tab_order(options),
             "hide_header": hide_header(options),
             "phone_header": phone_header(options),
+            "house_style": house_style(options),
             "shortcuts": shortcuts(options),
             "buttons": buttons(options),
         },

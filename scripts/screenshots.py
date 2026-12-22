@@ -2077,9 +2077,10 @@ def mock_house():
 
     def dev(name, kind, status="ok", battery=None, via=None, integration="zha", entities=2, hub=False):
         return {
-            "id": f"d{next(n)}",
+            "id": (ident := f"d{next(n)}"),
             "name": name,
             "kind": kind,
+            "entity": f"mock.{ident}",
             "status": status,
             "hub": hub or status == "hub",
             "battery": battery,
@@ -2093,7 +2094,12 @@ def mock_house():
     def area(area_id, name, icon, devices):
         for d in devices:
             d["area_id"] = area_id
-        return {"id": area_id, "name": name, "icon": icon, "devices": devices}
+        # What is wrong first, as the integration sends them
+        devices.sort(key=lambda d: ["unreachable", "battery", "hub", "ok", "disabled"].index(d["status"]))
+        kind = {"living_room": "living", "hallway": "hall", "entrance": "hall", "garden": "terrace"}.get(
+            area_id, area_id
+        )
+        return {"id": area_id, "name": name, "icon": icon, "kind": kind, "devices": devices}
 
     coordinator = dev("Zigbee coordinator", "device", "hub", integration="zha", entities=1)
     plug = dev("Hallway plug", "plug", "hub", via=coordinator["id"])
@@ -3015,6 +3021,9 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
     el.narrow = narrow;
     el.route = { path: `/${tab}` };
     const light = (name) => ({ state: "on", attributes: { friendly_name: name } });
+    const house = state.house_info.floors.flatMap((f) => f.areas).concat(state.house_info.loose).flatMap((a) => a.devices);
+    const said = { cover: "open", thermostat: "20.5 °C", thermometer: "21.3 °C", motion: "clear", tv: "playing", speaker: "idle", camera: "recording",
+                   leak: "dry", smoke: "clear", lock: "locked", door: "closed", mower: "docked", sensor: "0 mm", light: "on", plug: "on" };
     el.hass = {
         // The Fix dialog lists the lights that can take the gone one's place
         ...(view === "fix" ? { states: {
@@ -3022,6 +3031,11 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
             "light.living_room_floor_lamp": light("Living room floor lamp"),
             "light.kitchen": light("Kitchen"),
         } } : {}),
+        // The House tab: what each device's main entity says, in its room's window
+        ...(tab === "house" ? {
+            states: Object.fromEntries(house.map((d) => [d.entity, { entity_id: d.entity, state: said[d.kind] || "on", attributes: {} }])),
+            formatEntityState: (s) => s.state[0].toUpperCase() + s.state.slice(1),
+        } : {}),
         language: "en",
         locale: { language: "en" },
         user: { is_admin: true },
@@ -3159,6 +3173,7 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                 ],
             } } };
         }
+        if (view === "room") el._hsOpen = "living_room";
         if (view === "device") el._hsPick = state.house_device.id;
         if (view === "connections") {
             const [bedroom, office] = state.house_info.floors[0].areas;
@@ -3347,6 +3362,8 @@ SHOTS = [
     {"file": "panel-outages-dark", "theme": "dark", "tab": "outages"},
     {"file": "panel-house", "theme": "light", "tab": "house"},
     {"file": "panel-house-dark", "theme": "dark", "tab": "house"},
+    {"file": "panel-house-room", "theme": "light", "tab": "house", "view": "room"},
+    {"file": "panel-house-room-dark", "theme": "dark", "tab": "house", "view": "room"},
     {"file": "panel-house-device", "theme": "light", "tab": "house", "view": "device"},
     {"file": "panel-house-device-dark", "theme": "dark", "tab": "house", "view": "device"},
     {"file": "panel-house-list", "theme": "light", "tab": "house", "view": "list"},
@@ -3828,8 +3845,8 @@ def main():
                 capture(page, out / f"{shot['file']}.png", clip=clip, animations="disabled")
                 page.close()
                 continue
-            if shot.get("view") == "fix":
-                # The Fix dialog covers the window: the capture is the window.
+            if shot.get("view") == "fix" or (shot["tab"] == "house" and shot.get("view") in ("room", "device")):
+                # The dialog covers the window: the capture is the window.
                 page.set_viewport_size({"width": width, "height": 760})
                 page.wait_for_timeout(300)
                 capture(page, out / f"{shot['file']}.png", animations="disabled")

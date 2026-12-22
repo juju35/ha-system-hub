@@ -19,12 +19,14 @@ from .const import (
     BUTTONS,
     CONF_BUTTONS,
     CONF_HIDE_HEADER,
+    CONF_HOUSE_STYLE,
     CONF_MODULES,
     CONF_PHONE_HEADER,
     CONF_SHORTCUTS,
     CONF_TABS,
     DOMAIN,
     HIDE_HEADER_CHOICES,
+    HOUSE_STYLES,
     MODULE_GIT_SYNC,
     MODULES,
     PHONE_HEADERS,
@@ -45,6 +47,7 @@ TOP_KEYS: Final = frozenset(
         CONF_TABS,
         CONF_HIDE_HEADER,
         CONF_PHONE_HEADER,
+        CONF_HOUSE_STYLE,
         CONF_SHORTCUTS,
         CONF_BUTTONS,
         "notifications",
@@ -192,6 +195,8 @@ def validate(doc: Any, options: dict[str, Any], tabs: tuple[str, ...]) -> tuple[
         errors.append({"path": CONF_HIDE_HEADER, "code": "unknown_value", "detail": str(doc[CONF_HIDE_HEADER])})
     if CONF_PHONE_HEADER in doc and doc[CONF_PHONE_HEADER] not in PHONE_HEADERS:
         errors.append({"path": CONF_PHONE_HEADER, "code": "unknown_value", "detail": str(doc[CONF_PHONE_HEADER])})
+    if CONF_HOUSE_STYLE in doc and doc[CONF_HOUSE_STYLE] not in HOUSE_STYLES:
+        errors.append({"path": CONF_HOUSE_STYLE, "code": "unknown_value", "detail": str(doc[CONF_HOUSE_STYLE])})
     new = unmask(doc, dict(options))
     git = new.get(MODULE_GIT_SYNC)
     turned_on = MODULE_GIT_SYNC in (new.get(CONF_MODULES) or []) and MODULE_GIT_SYNC not in (

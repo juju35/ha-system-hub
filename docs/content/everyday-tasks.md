@@ -276,8 +276,8 @@ The parts **Recurring faults**, **High-impact dependencies**, **Lingering repair
 ## See the house and what depends on a device
 
 1. Open **Devices → House**: the floors, the rooms and their devices. A dashed mark with a cross is unreachable, a dashed grey one unreachable but ignored (its integration ignored in the Cleanup or Sentinel settings), a dot is a low battery, a double ring is a hub.
-2. Pick a floor to zoom in, or **List** to see only what needs a look.
-3. Pick a device: its sheet, beside the plan, says what is wrong, lists its entities with their state, how it connects, what uses it and, for a hub, **Potential impact** with **Show branch** to isolate that gateway and its descendants across rooms.
+2. Pick a room, or its **+3**, to see all its devices with their state. Pick a floor's name to see its rooms in large, or **List** to see only what needs a look.
+3. Pick a device: its sheet says what is wrong, lists its entities with their state, how it connects, what uses it and, for a hub, **Potential impact** with **Show branch** to isolate that gateway and its descendants across rooms.
    **Troubleshoot** checks that device alone: **Ping** for Matter, Z-Wave and Zigbee, otherwise **Reach** (a connection to its own address on the local network, when it has one) and **Refresh**. **Interview again**, **Re-interview**, **Reconfigure** (Zigbee) or **Reload the integration** go deeper, asked for first; a reload that would also restart other devices is not offered. The last outcomes stay under the buttons.
 4. The devices with no area fit on one line under the plan: **Put away** lists them, each with the room to put it in.
 5. Open **Inventory** to browse the sortable full-house table (devices, channels, YAML entities and server IP), customize Display or Printout columns, toggle IP/MAC blur, export CSV or print A4 PDF, and attach notes, photos, files, links, or AI-found manuals to any device.
@@ -294,6 +294,8 @@ The parts **Recurring faults**, **High-impact dependencies**, **Lingering repair
 > A Zigbee plug is unavailable. **Ping** under **Troubleshoot** asks the plug itself; *no answer* means it is really off the network. Once it answers again, **Reconfigure** sets up its reporting again, so its power readings come back. No reload is offered: it would restart the whole Zigbee network.
 
 ![House tab](shot:panel-house|760)
+
+![All the devices of a room](shot:panel-house-room|760)
 
 ![A device's sheet](shot:panel-house-device|560)
 

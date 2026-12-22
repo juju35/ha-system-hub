@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.6.0 - 2026-12-22
+
+### Features
+- **House**: the plan is a house cut open, each room with its furniture, its name, its first problem in words and its devices; a room is lit when one of its lights is on.
+- **House**: pick a room, or its **+N**, to see all its devices with their state in a window drawn as that room; pick a floor's name to see its rooms in large.
+- **Settings → Display**: **House style** chooses the house drawn: Country house, Modern house, Apartment, Chalet, Seaside house or Cabin.
+
 ## 5.5.0 - 2026-12-22
 
 ### Features

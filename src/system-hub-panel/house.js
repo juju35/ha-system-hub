@@ -1,4 +1,4 @@
-// Devices → House: the home drawn floor by floor (Plan, a floor zoomed with its chips), or as a list (List), each
+// Devices → House: the home drawn room by room (Plan: house-plan.js), or as a list (List), each
 // device a round mark by what it is and how it does: unreachable (dashed, a cross), battery low (a dot), hub (double
 // ring), disabled (dotted). A device picked shows how it connects, what uses it, and what depends on it. The devices
 // with no area are Put away (Ranger) from a list of the areas. Read from system_hub/house, at most once a minute.
@@ -32,7 +32,7 @@ export var SH_HOUSE_KIND_ICONS = {
   sensor: 'mdi:leak',
   device: 'mdi:chip',
 };
-var SH_HOUSE_TONES = { unknown: 'info', unreachable: 'bad', battery: 'warn', hub: 'info', ok: '', ignored: '', disabled: '' };
+export var SH_HOUSE_TONES = { unknown: 'info', unreachable: 'bad', battery: 'warn', hub: 'info', ok: '', ignored: '', disabled: '' };
 
 export var SH_HOUSE_METHODS = {
   // "1 device" / "{n} devices": the key's _one string for one
@@ -58,64 +58,14 @@ export var SH_HOUSE_METHODS = {
     return !q || [dev.name, dev.integration, area?.name].some((s) => s && s.toLowerCase().includes(q));
   },
 
-  _hsMark(dev, withName = false) {
+  _hsMark(dev) {
     var tone = SH_HOUSE_TONES[dev.status];
     var badge = dev.status === 'unreachable' ? '<span class="hsbadge bad">×</span>' : dev.status === 'battery' ? '<span class="hsbadge warn">!</span>' : dev.status === 'unknown' ? '<span class="hsbadge">?</span>' : '';
     var picked = this._hsPick === dev.id ? ' picked' : '';
     var status = this._t(`hs_status_${dev.status}`);
     var label = `${dev.name} · ${status}`;
     var mark = `<span class="hsdot ${dev.status}${tone ? ` ${tone}` : ''}${picked}"><ha-icon icon="${SH_HOUSE_KIND_ICONS[dev.kind] || 'mdi:chip'}"></ha-icon>${badge}</span>`;
-    if (!withName) return `<button class="hsmark" data-action="hs_pick" data-id="${shEsc(dev.id)}" title="${shEsc(label)}" aria-label="${shEsc(label)}">${mark}</button>`;
-    var sub = dev.status === 'battery' && typeof dev.battery === 'number' ? this._t('hs_battery_at', { n: Math.round(dev.battery) }) : dev.status === 'ok' ? '' : status;
-    return `<button class="hschip${picked}" data-action="hs_pick" data-id="${shEsc(dev.id)}" aria-label="${shEsc(label)}">${mark}<span class="who"><span class="n">${shEsc(dev.name)}</span>${sub ? `<span class="s">${shEsc(sub)}</span>` : ''}</span></button>`;
-  },
-
-  // A room: its name, its count, the first problem in words, its devices (marks, or chips when zoomed)
-  _hsRoom(area, zoomed) {
-    var devices = area.devices.filter((dev) => this._hsMatch(dev, area));
-    var worst = devices.find((dev) => dev.status === 'unreachable') || devices.find((dev) => dev.status === 'battery');
-    var tone = worst ? SH_HOUSE_TONES[worst.status] : '';
-    var problem = worst ? `<div class="hsprob">${shEsc(this._t(`hs_status_${worst.status}`))} : ${shEsc(worst.name)}</div>` : '';
-    var count = zoomed ? this._hsN('hs_n_devices', devices.length) : String(devices.length);
-    var marks = devices.map((dev) => this._hsMark(dev, zoomed)).join('');
-    return `<div class="hsroom${tone ? ` ${tone}` : ''}"><div class="hsrhead"><ha-icon icon="${shEsc(area.icon || 'mdi:texture-box')}"></ha-icon><span class="grow">${shEsc(area.name)}</span><span class="muted">${shEsc(count)}</span></div>${problem}<div class="hsmarks">${marks || `<span class="muted">${shEsc(this._t('hs_room_empty'))}</span>`}</div></div>`;
-  },
-
-  _hsPlan(d) {
-    var zoom = this._hsZoom;
-    var floor = zoom && zoom !== '_loose' ? d.floors.find((f) => f.id === zoom) : null;
-    if (floor) {
-      var n = floor.areas.reduce((sum, a) => sum + a.devices.length, 0);
-      return `<div class="hshead"><b>${shEsc(floor.name)}</b><span class="muted">${shEsc(this._t('hs_floor_sum', { rooms: floor.areas.length, n }))}</span></div>
-        <div class="hshouse zoomed"><div class="hsrooms">${floor.areas.map((a) => this._hsRoom(a, true)).join('') || `<span class="muted">${shEsc(this._t('hs_floor_empty'))}</span>`}</div></div>`;
-    }
-    if (zoom === '_loose') return `<div class="hsout zoomed"><div class="hsrooms">${d.loose.map((a) => this._hsRoom(a, true)).join('')}</div></div>`;
-    var floors = d.floors
-      .map((f) => {
-        var n = f.areas.reduce((sum, a) => sum + a.devices.length, 0);
-        return `<div class="hsfloor"><button class="hsfname" data-action="hs_zoom" data-id="${shEsc(f.id)}"><b>${shEsc(f.name)}</b><span class="muted">${shEsc(this._hsN('hs_n_devices', n))}</span></button>
-          <div class="hsrooms">${f.areas.map((a) => this._hsRoom(a, false)).join('') || `<span class="muted">${shEsc(this._t('hs_floor_empty'))}</span>`}</div></div>`;
-      })
-      .join('');
-    // The roof, as the mockup: tiled, its ridge outlined, a chimney and a round window under the ridge
-    var roof = `<div class="hsroof" aria-hidden="true"><span class="hschim"></span><svg viewBox="0 0 640 96" preserveAspectRatio="none">
-      <path d="M0 96 L320 8 L640 96 Z" class="hsrfill"/><path d="M70 76 L570 76 M140 57 L500 57 M210 38 L430 38" class="hsrtile"/>
-      <path d="M0 96 L320 8 L640 96" class="hsredge"/></svg><svg class="hsrwin" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12"/><path d="M15 4 V26 M4 15 H26"/></svg></div>`;
-    var house = d.floors.length ? `${roof}<div class="hshouse">${floors}</div>` : '';
-    var loose = d.loose.length ? `<div class="hsout"><button class="hsfname" data-action="hs_zoom" data-id="_loose"><b>${shEsc(this._t(d.floors.length ? 'hs_outside' : 'hs_rooms'))}</b></button><div class="hsrooms">${d.loose.map((a) => this._hsRoom(a, false)).join('')}</div></div>` : '';
-    var nowhere = d.no_area.filter((dev) => this._hsMatch(dev, null));
-    // The devices with no area: one line — how many, those with a problem in words, Put away (the list, where each
-    // has its row); the marks of a whole house that is not set up yet would fill the screen
-    var count = (status) => nowhere.filter((dev) => dev.status === status).length;
-    var parts = ['unreachable', 'battery']
-      .filter((status) => count(status))
-      .map((status) => this._inPill(`${count(status)} · ${this._t(`hs_status_${status}`)}`, SH_HOUSE_TONES[status]))
-      .join('');
-    var none = nowhere.length
-      ? `<div class="hsnone"><ha-icon icon="mdi:map-marker-question-outline"></ha-icon><b>${shEsc(this._t('hs_no_area_n', { n: nowhere.length }))}</b>${parts}<span class="grow muted hsnonehint">${shEsc(this._t('hs_no_area_hint'))}</span>${this._button('hs_view', 'mdi:map-marker-outline', this._t('hs_put_away'), { quiet: true, data: { view: 'list', watch: '', only: 'none' } })}</div>`
-      : '';
-    var hint = d.floors.length ? `<div class="scnote">${shEsc(this._t('hs_plan_hint'))}</div>` : `<div class="scnote">${shEsc(this._t('hs_no_floor'))}</div>`;
-    return `${hint}${house}${loose}${none}`;
+    return `<button class="hsmark" data-action="hs_pick" data-id="${shEsc(dev.id)}" title="${shEsc(label)}" aria-label="${shEsc(label)}">${mark}</button>`;
   },
 
   // The areas to put a device in; one only deduced from its entities comes first, to confirm it in the registry
@@ -945,9 +895,12 @@ export var SH_HOUSE_METHODS = {
     var chips = view === 'plan' && (d.floors.length > 1 || (d.floors.length && d.loose.length))
       ? `<div class="actions hschips">${chip('', this._t('hs_whole_house', { n: c.devices }), !zoom)}${d.floors.map((f) => chip(f.id, `${f.name} · ${floorN(f)}`, zoom === f.id)).join('')}${d.loose.length ? chip('_loose', `${this._t('hs_outside')} · ${d.loose.reduce((s, a) => s + a.devices.length, 0)}`, zoom === '_loose') : ''}</div>`
       : '';
+    var plan = view === 'plan';
+    // The plan takes the whole width: a device's sheet opens over it
+    var over = plan || this._narrow;
     var main = exploring ? this._hsDependencies() : view === 'connections' ? this._hsConnections(d) : view === 'inventory' ? this._hsInventory(d) : view === 'list' ? this._hsList(d) : this._hsPlan(d);
-    return `<div class="tiles">${tiles.join('')}</div><div class="actions hstools"><div class="hssegs" role="group">${seg}</div>${search}</div>${chips}${this._message('hs')}
-      ${this._split(`<ha-card class="list hsmain">${main}${view === 'plan' ? this._hsLegend() : ''}</ha-card>`, this._narrow ? '' : this._hsDialog(true))}${this._narrow ? this._hsDialog() : ''}${this._invSubDialog()}`;
+    return `<div class="tiles hssum">${tiles.join('')}</div><div class="actions hstools"><div class="hssegs" role="group">${seg}</div>${search}</div>${chips}${this._message('hs')}
+      ${this._split(`<ha-card class="list hsmain">${main}${plan ? this._hsLegend() : ''}</ha-card>`, over ? '' : this._hsDialog(true))}${over ? this._hsDialog() : ''}${plan ? this._hsRoomDialog(d) : ''}${this._invSubDialog()}`;
   },
 
   _hsLegend() {
@@ -1010,14 +963,21 @@ export var SH_HOUSE_METHODS = {
       if (!this._hsFolded.delete(data.id)) this._hsFolded.add(data.id);
     } else if (action === 'hs_view') {
       this._hsView = data.view;
+      this._hsOpen = null;
       this._hsTrail = [];
       this._hsPreviewMode = 'links';
       this._hsDepLimit = 40;
       if (data.watch !== undefined) this._hsWatch = true;
       // Put away from the plan: the list of the devices with no area alone
       this._hsOnly = data.only || null;
+    } else if (action === 'hs_room') {
+      this._hsOpen = data.id;
+      this._hsPick = null;
+    } else if (action === 'hs_room_close') {
+      this._hsOpen = null;
     } else if (action === 'hs_zoom') {
       this._hsZoom = data.id || '';
+      this._hsOpen = null;
       this._hsView = 'plan';
     } else if (action === 'hs_pick') {
       this._hsPick = this._hsPick === data.id ? null : data.id;
