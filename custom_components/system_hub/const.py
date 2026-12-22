@@ -6,7 +6,7 @@ from typing import Final
 
 DOMAIN: Final = "system_hub"
 # Same as manifest.json: the frontend URLs carry it, so that browsers load a new release.
-VERSION: Final = "5.2.0"
+VERSION: Final = "5.3.0"
 
 # Options: the modules turned on, then one dict of settings per module ({"watchdog": {...}}).
 CONF_MODULES: Final = "modules"
@@ -54,6 +54,9 @@ CONF_TABS: Final = "tabs"
 CONF_HIDE_HEADER: Final = "hide_header"
 HIDE_HEADER_OFF: Final = "off"
 HIDE_HEADER_CHOICES: Final = (HIDE_HEADER_OFF, "all", "non_admin")
+# Panel: its header on phones, "normal" (90 px) or "tall" (118 px, the scene under the title).
+CONF_PHONE_HEADER: Final = "phone_header"
+PHONE_HEADERS: Final = ("normal", "tall")
 # Panel: the shortcuts shown next to the restart buttons of the System tab, in this order (#144).
 CONF_SHORTCUTS: Final = "shortcuts"
 SHORTCUTS: Final = ("file_editor", "marketplace", "settings", "integrations", "logs", "developer_tools")

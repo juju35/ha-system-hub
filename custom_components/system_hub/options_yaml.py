@@ -20,12 +20,14 @@ from .const import (
     CONF_BUTTONS,
     CONF_HIDE_HEADER,
     CONF_MODULES,
+    CONF_PHONE_HEADER,
     CONF_SHORTCUTS,
     CONF_TABS,
     DOMAIN,
     HIDE_HEADER_CHOICES,
     MODULE_GIT_SYNC,
     MODULES,
+    PHONE_HEADERS,
     SHORTCUTS,
 )
 
@@ -38,7 +40,16 @@ SECRET_KEYS: Final = frozenset(
 # The keys of the top level, besides the modules' own settings
 # The alert channels and the quiet hours (5.1.0) are top-level keys too, even before anything is saved there
 TOP_KEYS: Final = frozenset(
-    {CONF_MODULES, CONF_TABS, CONF_HIDE_HEADER, CONF_SHORTCUTS, CONF_BUTTONS, "notifications", "quiet_hours"}
+    {
+        CONF_MODULES,
+        CONF_TABS,
+        CONF_HIDE_HEADER,
+        CONF_PHONE_HEADER,
+        CONF_SHORTCUTS,
+        CONF_BUTTONS,
+        "notifications",
+        "quiet_hours",
+    }
 )
 MAX_SIZE: Final = 200_000
 
@@ -179,6 +190,8 @@ def validate(doc: Any, options: dict[str, Any], tabs: tuple[str, ...]) -> tuple[
     _choices(doc, CONF_BUTTONS, BUTTONS, errors)
     if CONF_HIDE_HEADER in doc and doc[CONF_HIDE_HEADER] not in HIDE_HEADER_CHOICES:
         errors.append({"path": CONF_HIDE_HEADER, "code": "unknown_value", "detail": str(doc[CONF_HIDE_HEADER])})
+    if CONF_PHONE_HEADER in doc and doc[CONF_PHONE_HEADER] not in PHONE_HEADERS:
+        errors.append({"path": CONF_PHONE_HEADER, "code": "unknown_value", "detail": str(doc[CONF_PHONE_HEADER])})
     new = unmask(doc, dict(options))
     git = new.get(MODULE_GIT_SYNC)
     turned_on = MODULE_GIT_SYNC in (new.get(CONF_MODULES) or []) and MODULE_GIT_SYNC not in (
