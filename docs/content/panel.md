@@ -8,6 +8,13 @@ subtitle: A tour of the System Hub page in the sidebar.
 > [!SUMMARY]
 > Open **Status** first: the score and what to fix, the most urgent first. Each **View** button takes you to the right tab.
 
+## The header
+
+Each tab opens on a picture of its own that follows its status: the name and its status on the left, a small scene on the right. On Status, the screen shows the score and one line per group, and the weather outside the window follows it — sunny when all is well, a storm when something needs action. On a phone, the scene shows with **Settings** → **Display** → **Header on phones** → **Tall**.
+
+> [!EXAMPLE]
+> The Sentinel's dog barks at a plug: an integration is unavailable. Once everything is back, it sits quietly by its kennel.
+
 ## Status: start here
 
 The score starts at 100 and loses **15** per area needing action, **5** per area to watch and **1** per area with something to know. Three things cap it at **60** whatever else passes: a failed backup, a disk nearly full and passwords written in clear — a red band names them, with the score you would have without them. Under **To handle first**, every area that is not fine is listed with the points you win by fixing it (*+15 pts*), the biggest gain first, each with **View** to open its tab. Beside them, **Last 24 hours** lists what System Hub did — the Sentinel's reloads, the automatic backup, the night's purge — and **In progress** what runs now, such as a debug session; a **Suggestion** points at the device that fills the database the most. A single integration the Sentinel gave up on gets **Try again** right on its row. Under them, each group has its card with its score (*90/100*) as a bar in the group's colour, and a line per area. The same count shows as a badge on the sidebar entry — green, amber or red.

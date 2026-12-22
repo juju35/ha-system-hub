@@ -31,8 +31,8 @@ const context = {
   clearTimeout() {},
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth, shRedundancy };`, context);
-const { SystemHubPanel, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth, shRedundancy } = context.panel;
+vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, SH_SCENES, shScene, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth, shRedundancy };`, context);
+const { SystemHubPanel, SH_SCENES, shScene, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth, shRedundancy } = context.panel;
 
 // The strings as Home Assistant's localize returns them from the integration's English translations
 function localize(key, vars = {}) {
@@ -2828,15 +2828,16 @@ test('header: each tab opens on its illustrated banner, its status as the pill, 
   };
   const p = panel(state, 'status');
   let html = p._banner();
-  // The Status tab: the overall tone on the wall, the score and a line per group on its screen, the points as its pill
+  // The Status tab: the score and a line per group on its screen, the points as its pill
   const { tone, score, counts } = p._stTone();
-  assert.match(html, new RegExp(`class="shbanner ${tone}" style="--sh-wall:${tone === 'good' ? '#eef1f6' : 'color-mix'}`));
+  assert.match(html, new RegExp(`class="shbanner ${tone}" style="--sh-wall:#dfe8f3"`));
   assert.match(html, new RegExp(`>${score}</text>`));
   const points = counts.bad + counts.warn + counts.info;
   assert.match(html, new RegExp(`<span class="shtitle">${points} points? to check</span>`));
   // One dot per area under the title
   assert.equal([...html.matchAll(/class="shdot /g)].length, counts.bad + counts.warn + counts.info + counts.good);
-  assert.match(html, /class="shground g-parquet"/);
+  // The backdrop, mirrored to the left for a wide page, then the scene
+  assert.match(html, /<svg class="shback"[\s\S]*<use href="#sk-p-status-back" transform="scale\(-1 1\)"\/>[\s\S]*<svg class="shscene"/);
   // Refresh as a round button in the banner's corner, as the mockups
   assert.match(html, /<div class="shzooms"><button class="shzoom" data-action="reload"/);
   // A module's tab: its Status area
@@ -2855,7 +2856,9 @@ test('header: each tab opens on its illustrated banner, its status as the pill, 
   // The dark theme: the night picture
   p._hass.themes = { darkMode: true };
   p._tab = 'system';
-  assert.match(p._banner(), /class="shbanner \w+ night" style="--sh-wall:#262c3a"/);
+  assert.match(p._banner(), /class="shbanner \w+ night" style="--sh-wall:#2b2a33"/);
+  // Resources: a dial per value read
+  assert.match(p._banner(), />14 %<\/text>/);
   // The Updates tab installing: which one of how many as its pill, the delivery truck at the shelves
   p._hass.themes = {};
   p._tab = 'marketplace';
@@ -2863,15 +2866,68 @@ test('header: each tab opens on its illustrated banner, its status as the pill, 
   html = p._banner();
   assert.match(html, /class="shbanner info"/);
   assert.match(html, /class="shpill">Installing 2 \/ 4: Bubble Card</);
-  assert.match(html, /class="sh-drive"/);
+  assert.match(html, /class="sk-ride"/);
   state.marketplace = { ...state.marketplace, backing_up: true };
   assert.match(p._banner(), /class="shpill">Backing up Home Assistant…</);
   state.marketplace = { list: [{ entity_id: 'update.a', title: 'A' }] };
-  assert.doesNotMatch(p._banner(), /sh-drive|Installing/);
+  assert.doesNotMatch(p._banner(), /sk-ride|Installing/);
   // The header: the banner then the sub-tabs; nothing before the state is read
   p._tab = 'system';
   assert.match(p._top(), /^<div class="shtop"><div class="shbanner[\s\S]*<nav class="subtabs"[\s\S]*<\/nav><\/div>$/);
   assert.equal(panel(null)._top(), '');
+});
+
+test('header: every tab has a scene of its own, each state drawn, its ids unique and the same at each drawing', () => {
+  const p = panel({ loaded: true, modules: [], tabs: [] });
+  p._tab = 'settings';
+  const fronts = new Set();
+  const tabs = ['status', 'system', 'system_host', 'containers', 'database', 'startup', 'security', 'security_accounts', 'security_system', 'security_outbound', 'logs', 'watchdog', 'outages', 'automations', 'configuration', 'marketplace', 'backups', 'purge', 'git_sync', 'silent', 'batteries', 'orphans', 'house', 'yaml', 'settings'];
+  assert.deepEqual(Object.keys(SH_SCENES).sort(), [...tabs].sort());
+  for (const tab of tabs) {
+    for (const tone of ['good', 'info', 'warn', 'bad', 'idle']) {
+      for (const night of [false, true]) {
+        const { wall, back, front } = shScene(tab, tone, night);
+        const svg = back + front;
+        assert.match(wall, /^#[0-9a-f]{6}$/i);
+        // Something moves in each: the captures record it as a GIF
+        assert.match(front, /class="sk-/, `${tab} ${tone}: still`);
+        assert.doesNotMatch(svg, /undefined|NaN|\[object/, `${tab} ${tone}`);
+        const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+        assert.equal(new Set(ids).size, ids.length, `${tab} ${tone}: ids`);
+        for (const [, id] of svg.matchAll(/(?:url\(|href=")#([^)"]+)/g)) assert.ok(ids.includes(id), `${tab}: ${id}`);
+        assert.equal(shScene(tab, tone, night).front, front);
+        if (tone === 'warn' && !night) fronts.add(front);
+      }
+    }
+  }
+  assert.equal(fronts.size, tabs.length);
+  // Two headers in the same page (the diff viewer's) share no id; a value of the state is escaped
+  assert.doesNotMatch(shScene('git_sync', 'good', false, {}, 'd').back, /sk-p-/);
+  assert.doesNotMatch(shScene('git_sync', 'good', false, { branch: '<b>x' }).front, /<b>/);
+});
+
+test('header: the batteries scene keeps the lowest in the middle, the outages one says what is still offline', () => {
+  const p = panel({ loaded: true, modules: ['batteries'], tabs: ['batteries'], batteries: { batteries: [{ level: '90' }, { level: '8', low: true }, { level: '50' }, { low: true }, { level: '70' }, { level: '95' }] } }, 'batteries');
+  assert.deepEqual([...p._sceneExtra('batteries').levels].map((b) => b.v), [95, 90, 8, 70, 8]);
+  assert.equal(p._ouArea(), null);
+  p._in = { ou: { data: { available: true, days: 7, incidents: [{ kind: 'single', ongoing: true }, { kind: 'shared' }, { kind: 'powered_off' }] } } };
+  assert.equal(p._ouArea()[0], 'bad');
+  p._in.ou.data.incidents.shift();
+  assert.equal(p._ouArea()[0], 'warn');
+  p._in.ou.data.incidents = [];
+  assert.equal(p._ouArea()[0], 'good');
+});
+
+test('header: a sub-tab of Security has its own name, status and icon', () => {
+  const p = panel({ loaded: true, modules: ['security'], tabs: ['security'], security: {} }, 'security_accounts');
+  p._sc = { data: { users: [{ admin: true, active: true, mfa: false }], tokens: [] } };
+  let html = p._banner();
+  assert.match(html, /class="shbanner warn"/);
+  assert.match(html, /<span class="shtitle">Accounts<\/span><span class="shpill">1 admins without 2FA</);
+  assert.match(html, /icon="mdi:account-key-outline"/);
+  p._tab = 'security_outbound';
+  html = p._banner();
+  assert.match(html, /class="shbanner good"/);
 });
 
 test('two columns: the main cards, and beside them the column when it has something', () => {

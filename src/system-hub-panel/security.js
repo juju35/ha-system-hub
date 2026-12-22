@@ -113,6 +113,28 @@ export var SH_SECURITY_METHODS = {
     return tone(s.refused.length + s.bans.length + s.certsBad.length, (s.http ? 1 : 0) + s.certsWarn.length);
   },
 
+  // The header of a sub-tab of Security: its tone, its pill, its line and what its scene shows
+  _scSection(sub) {
+    var s = this._state.security && this._scSummary();
+    if (!s) return null;
+    var n = (key, list) => (list.length ? this._t(key, { n: list.length }) : '');
+    var tone = this._scSubTone(sub);
+    var refused = s.refused.reduce((sum, r) => sum + r.day, 0);
+    var points = {
+      security_accounts: [n('sc_n_no_mfa', s.noMfa), n('sc_n_unused', s.unused)],
+      security_system: [n('sc_n_unprotected', s.unprotected), n('sc_n_in_clear', s.clear)],
+      security_outbound: [s.obNew ? this._t('sc_n_outbound_new', { n: s.obNew }) : ''],
+      security: [
+        refused ? this._t('sc_n_refused', { n: refused }) : '',
+        n('sc_n_points', s.bans),
+        s.http ? this._t('sc_https_no') : '',
+        s.certsBad.length ? n('ce_n_expired', s.certsBad) : n('ce_n_soon', s.certsWarn),
+      ],
+    }[sub].filter(Boolean);
+    var addresses = sub === 'security' ? s.refused.slice(0, 2).map((r) => `${r.ip} ×${r.day}`) : [];
+    return [tone, points[0] || this._t('sc_all_good'), [...addresses, ...points.slice(1)].join(' · '), { count: refused || s.bans.length }];
+  },
+
   // Security, by sub-tab: Logins (refused logins, exposure), Accounts (accounts, long-lived tokens with Revoke),
   // Add-ons & config (add-ons, credentials in clear), Outbound (the hosts contacted by integration). Each opens on its
   // tiles, then Scan now and Configure

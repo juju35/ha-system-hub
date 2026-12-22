@@ -1,20 +1,20 @@
-import { SH_GROUPS, SH_MODULE_ICONS, shEsc, shGroupOf, shTabBase } from "./core.js";
+import { SH_GROUPS, SH_MODULE_ICONS, SH_SUBTABS, SH_SUBTAB_ICONS, shEsc, shGroupOf, shNum, shTabBase } from "./core.js";
+import { SH_THRESHOLDS, shDisks } from "./monitor-helpers.js";
+import { shBytes, shTone } from "./network-graphs.js";
 import { SystemHubPanel } from "./panel.js";
-import { SH_DECOR, SH_TONE_HEX, SH_WALLS, shDecor, shScene } from "./illustrated-header.js";
+import { shScene } from "./illustrated-header.js";
 
 export var SH_BANNER_STYLE = `
     .shtop { display:flex; flex-direction:column; gap:12px; }
     .shbanner { position:relative; height:90px; overflow:hidden; color:#1d2733; background:var(--sh-wall); --sh-sub:#4a5a6c; container-type:inline-size; }
     .shbanner.night { color:#fff; --sh-sub:rgba(255,255,255,.78); }
-    .shscene { position:absolute; right:62px; bottom:10px; height:80px; width:min(360px, 44%); }
-    .shground { position:absolute; left:0; right:0; bottom:0; height:10px; }
-    .g-parquet { background:repeating-linear-gradient(90deg, #c99a6b 0 38px, #b98a5c 38px 40px); box-shadow:inset 0 2px 0 #a97c50; }
-    .night .g-parquet { background:repeating-linear-gradient(90deg, #4a3a2c 0 38px, #3e3024 38px 40px); box-shadow:inset 0 2px 0 #5c4836; }
-    .g-tiles { background:repeating-linear-gradient(90deg, #d9dfe3 0 18px, #c6cdd2 18px 19px); box-shadow:inset 0 2px 0 #b8c0c6; }
-    .night .g-tiles { background:repeating-linear-gradient(90deg, #3a4250 0 18px, #2e3542 18px 19px); box-shadow:inset 0 2px 0 #4a5262; }
-    .g-concrete { background:#9aa1a9; box-shadow:inset 0 2px 0 #b5bbc2; }
-    .night .g-concrete { background:#2c323b; box-shadow:inset 0 2px 0 #3a414c; }
-    .shhead { position:absolute; z-index:1; left:0; top:0; bottom:10px; right:calc(min(360px, 44%) + 66px); padding:6px 12px; box-sizing:border-box;
+    .shback { position:absolute; right:0; bottom:0; display:block; overflow:visible; }
+    /* The text side of the wall, paler (darker at night) up to the scene */
+    .shveil { position:absolute; left:0; top:0; bottom:10px; width:max(320px, 62%); background:linear-gradient(90deg, rgba(255,255,255,.62) 55%, rgba(255,255,255,0)); }
+    .night .shveil { background:linear-gradient(90deg, rgba(12,20,36,.55) 55%, rgba(12,20,36,0)); }
+    .shscene { position:absolute; right:58px; bottom:0; height:90px; width:min(370px, 44%); font-family:Roboto,sans-serif;
+               -webkit-mask-image:linear-gradient(90deg, transparent, #000 26px); mask-image:linear-gradient(90deg, transparent, #000 26px); }
+    .shhead { position:absolute; z-index:1; left:0; top:0; bottom:10px; right:calc(min(370px, 44%) + 66px); padding:6px 12px; box-sizing:border-box;
               display:flex; align-items:center; gap:10px; min-width:0; }
     .shbadge { width:40px; height:40px; flex:none; border-radius:50%; display:grid; place-items:center; --mdc-icon-size:24px; color:var(--tone);
                background:rgba(255,255,255,.62); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--tone) 24%, transparent); }
@@ -43,30 +43,27 @@ export var SH_BANNER_STYLE = `
     .shtop .subtab.active { color:var(--primary-text-color); border-color:color-mix(in srgb, var(--primary-color) 45%, transparent);
                             background:color-mix(in srgb, var(--primary-color) 13%, var(--card-background-color, #fff)); }
     .shtop .subdot { width:7px; height:7px; }
-    .shscene .sh-blink { animation:sh-bl 1.2s steps(2) infinite; }
-    .shscene .sh-fade { animation:sh-bl 1.6s ease-in-out infinite; }
-    .shscene .sh-leaf { transform-box:fill-box; transform-origin:50% 100%; animation:sh-sway 4s ease-in-out infinite; }
-    .shscene .sh-up { animation:sh-up 1.4s ease-in-out infinite; }
-    .shscene .sh-cloud { animation:sh-drift 4s ease-in-out infinite alternate; }
-    .shscene .sh-pir { opacity:.14; animation:sh-pir 2s ease-in-out infinite; }
-    .shscene .sh-glow { animation:sh-glow 3s ease-in-out infinite; }
-    .shscene .sh-float, .shscene .sh-dust { animation:sh-float 3s ease-in-out infinite; }
-    .shscene .sh-drive { animation:sh-drive 2s ease-in-out infinite; }
-    .shscene :is(.sh-spin, .sh-rot, .sh-rot-rev, .sh-rot-fast, .sh-ping) { transform-box:fill-box; transform-origin:center; }
-    .shscene .sh-spin { animation:sh-spin 1.6s linear infinite; }
-    .shscene .sh-rot { animation:sh-spin 9s linear infinite; }
-    .shscene .sh-rot-rev { animation:sh-spin 6s linear infinite reverse; }
-    .shscene .sh-rot-fast { animation:sh-spin 1.4s linear infinite; }
-    .shscene .sh-ping { animation:sh-ping 2s ease-out infinite; }
-    @keyframes sh-bl { 50% { opacity:.2; } }
-    @keyframes sh-sway { 0%, 100% { transform:rotate(-4deg); } 50% { transform:rotate(4deg); } }
-    @keyframes sh-up { 50% { transform:translateY(-2px); } }
-    @keyframes sh-drift { to { transform:translateX(4px); } }
-    @keyframes sh-pir { 0%, 100% { opacity:.06; } 50% { opacity:.18; } }
-    @keyframes sh-glow { 50% { opacity:.06; } }
-    @keyframes sh-float { 50% { transform:translateY(-3px); } }
-    @keyframes sh-drive { 0%, 100% { transform:translateX(2px); } 50% { transform:translate(-2px, -.5px); } }
-    @keyframes sh-ping { from { transform:scale(1); opacity:.9; } to { transform:scale(2.6); opacity:0; } }
+    .shscene .sk-blink { animation:sk-blink 1.2s steps(2) infinite; }
+    .shscene .sk-glow { animation:sk-glow 2.6s ease-in-out infinite; }
+    .shscene .sk-float { animation:sk-float 3.4s ease-in-out infinite; }
+    .shscene .sk-drift { animation:sk-drift 9s ease-in-out infinite alternate; }
+    .shscene .sk-ride { animation:sk-ride 5s ease-in-out infinite alternate; }
+    .shscene .sk-dash { stroke-dasharray:3 4; animation:sk-dash 1.4s linear infinite; }
+    .shscene :is(.sk-pulse, .sk-spin, .sk-rev, .sk-fast) { transform-box:fill-box; transform-origin:center; }
+    .shscene .sk-pulse { animation:sk-pulse 1.8s ease-in-out infinite; }
+    .shscene .sk-spin { animation:sk-spin 8s linear infinite; }
+    .shscene .sk-rev { animation:sk-spin 6s linear infinite reverse; }
+    .shscene .sk-fast { animation:sk-spin 1.8s linear infinite; }
+    .shscene .sk-sway { transform-box:fill-box; transform-origin:50% 0; animation:sk-sway 3.6s ease-in-out infinite; }
+    @keyframes sk-blink { 50% { opacity:.25; } }
+    @keyframes sk-glow { 50% { opacity:.45; } }
+    @keyframes sk-float { 50% { transform:translateY(-3px); } }
+    @keyframes sk-drift { to { transform:translateX(10px); } }
+    @keyframes sk-ride { to { transform:translateX(5px); } }
+    @keyframes sk-dash { to { stroke-dashoffset:-14; } }
+    @keyframes sk-pulse { 50% { transform:scale(1.12); } }
+    @keyframes sk-spin { to { transform:rotate(360deg); } }
+    @keyframes sk-sway { 0%, 100% { transform:rotate(-5deg); } 50% { transform:rotate(5deg); } }
     @media (prefers-reduced-motion: reduce) { .shscene * { animation:none !important; } }
     /* The cards' charter, as the mockups: the tab's header card holds what opens it; tiles and rows are filled and
        rounded (tile B: a round icon, tinted unless all is well), an alert's row tinted and outlined; pill buttons;
@@ -440,8 +437,10 @@ export var SH_BANNER_METHODS = {
   // diff viewer's header is Versioning's)
   _banner(over = {}) {
     if (!this._state?.loaded) return '';
-    // A sub-tab (a module's section): its module's header
-    var tab = shTabBase(over.tab || this._tab);
+    // A sub-tab (a module's section): its own name, status and scene
+    var shown = over.tab || this._tab;
+    var tab = shTabBase(shown);
+    var section = Boolean(SH_SUBTABS[tab]);
     var night = Boolean(this._hass?.themes?.darkMode);
     var tone = 'good';
     var pill = '';
@@ -481,6 +480,10 @@ export var SH_BANNER_METHODS = {
       tone = 'idle';
       pill = this._ymPill();
       sub = this._t('ym_sub');
+    } else if (tab === 'outages') {
+      [tone, pill, sub] = this._ouArea() || [tone, pill, sub];
+    } else if (section) {
+      [tone, pill, sub, extra] = this._scSection(shown) || [tone, pill, sub, extra];
     } else {
       var area = this._stArea(tab);
       if (area) [tone, pill, sub] = area;
@@ -495,28 +498,68 @@ export var SH_BANNER_METHODS = {
         }
         extra = { installing: Boolean(run), count: (mk.list || []).length + (this._state.system_updates?.available || []).length };
       }
-      if (tab === 'purge') extra = { count: this._pgSummary?.()?.old || 0 };
-      if (tab === 'backups') extra = { failing: Boolean(this._bkSummary?.()?.failing?.length) };
+      extra = { ...extra, ...this._sceneExtra(tab, pill) };
     }
-    // The YAML tab in the settings' room
-    var room = tab === 'yaml' ? 'settings' : tab;
-    var [day, dark, floor] = SH_WALLS[room] || SH_WALLS.status;
-    var hex = SH_TONE_HEX[tone] || SH_TONE_HEX.good;
-    // The Status tab: its wall takes a little of the overall tone
-    var wall = night ? dark : day;
-    if (tab === 'status' && tone !== 'good') wall = `color-mix(in srgb, ${hex} ${night ? 14 : 9}%, ${wall})`;
-    var title = over.title || (tab === 'status' ? statusTitle : this._tabName(tab));
+    if (tab === 'settings') extra = { modules: all.map((t) => on.includes(t)) };
+    var title = over.title || (tab === 'status' ? statusTitle : section ? this._t(`sub_${shown}`) : this._tabName(tab));
     if (over.pill !== undefined) pill = over.pill;
     if (over.sub !== undefined) sub = over.sub;
     var buttons = over.buttons ?? `<button class="shzoom" data-action="reload" title="${shEsc(this._t('refresh'))}" aria-label="${shEsc(this._t('refresh'))}"><ha-icon icon="mdi:refresh"></ha-icon></button>`;
-    var scene = `${shDecor(SH_DECOR[room] || 'A', night)}<g transform="translate(160 0)">${shScene(room, tone, night, extra)}</g>`;
-    return `<div class="shbanner ${tone}${night ? ' night' : ''}" style="--sh-wall:${wall}">
-      <svg class="shscene" viewBox="0 0 360 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">${scene}</svg>
-      <div class="shground g-${floor}"></div>
+    var scene = shScene(section ? shown : tab, tone, night, extra, over.tab ? 'd' : 'p');
+    return `<div class="shbanner ${tone}${night ? ' night' : ''}" style="--sh-wall:${scene.wall}">
+      <svg class="shback" width="2700" height="90" viewBox="-1800 0 2700 90" aria-hidden="true" focusable="false">${scene.back}</svg><div class="shveil"></div>
+      <svg class="shscene" viewBox="36 0 370 90" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">${scene.front}</svg>
       <div class="shzooms">${buttons}</div>
-      <div class="shhead"><span class="shbadge" aria-hidden="true"><ha-icon icon="${SH_MODULE_ICONS[tab] || SH_MODULE_ICONS.status}"></ha-icon></span>
+      <div class="shhead"><span class="shbadge" aria-hidden="true"><ha-icon icon="${(section && SH_SUBTAB_ICONS[shown]) || SH_MODULE_ICONS[tab] || SH_MODULE_ICONS.status}"></ha-icon></span>
         <div class="shtitles"><div class="shtrow"><span class="shtitle">${shEsc(title)}</span>${pill ? `<span class="shpill">${shEsc(pill)}</span>` : ''}</div>
           ${sub || dots ? `<span class="shsub">${shEsc(sub)}${dots ? `<span class="shdots">${dots}</span>` : ''}</span>` : ''}</div></div></div>`;
+  },
+
+  // What a module's scene shows of its state: the values of the dials, the counts on the badges, the levels…
+  _sceneExtra(tab, pill) {
+    var s = this._state;
+    if (tab === 'system') {
+      var sensors = s.system || [];
+      var th = { ...SH_THRESHOLDS, ...(s.thresholds || {}) };
+      var read = (key) => shNum(sensors.find((x) => x.key === key)?.state);
+      var disks = shDisks(sensors).map((d) => shNum(d.state)).filter((v) => v !== null);
+      var gauges = [
+        ['cpu', 'CPU', read('processor_use'), ' %'],
+        ['ram', 'RAM', read('memory_use_percent'), ' %'],
+        ['temperature', '°C', read('processor_temperature'), '°'],
+        ['disk', this._t('disk'), disks.length ? Math.max(...disks) : null, ' %'],
+      ];
+      return {
+        gauges: gauges
+          .filter(([, , v]) => v !== null)
+          .map(([key, label, value, unit]) => ({ label, value, unit, warn: th[key][0], bad: th[key][1], tone: shTone(value, th[key][0], th[key][1]) })),
+      };
+    }
+    if (tab === 'startup') return { text: s.startup?.last?.duration != null ? pill : '' };
+    if (tab === 'automations') return { count: s.automations?.failures?.length || s.automations?.linked?.length || 0 };
+    if (tab === 'backups') return { failing: Boolean(this._bkSummary?.()?.failing?.length) };
+    if (tab === 'purge') {
+      var pg = s.purge || {};
+      return { count: this._pgSummary?.()?.old || 0, days: pg.max_age ?? 30, errors: pg.last_errors || 0, freed: pg.last_bytes ? shBytes(pg.last_bytes) : '' };
+    }
+    if (tab === 'git_sync') {
+      var git = s.git_sync || {};
+      return { branch: git.branch, count: git.changed || git.ahead || git.behind || 0, ahead: git.changed ? 0 : git.ahead || 0 };
+    }
+    if (tab === 'orphans') {
+      var orph = s.orphans || {};
+      return { count: orph.broken || (orph.total ?? Object.values(orph.counts || {}).reduce((a, b) => a + b, 0)) || orph.devices || orph.leftovers || 0 };
+    }
+    if (tab === 'batteries') {
+      // Five batteries: the lowest in the middle, the next one at the right, the fullest around them
+      var all = (s.batteries?.batteries || [])
+        .map((b) => ({ low: Boolean(b.low), level: shNum(b.level) }))
+        .map((b) => ({ low: b.low, v: b.level ?? (b.low ? 8 : 90), text: b.level === null ? '' : String(Math.round(b.level)) }))
+        .sort((a, b) => Number(b.low) - Number(a.low) || a.v - b.v);
+      var high = all.slice(2).reverse();
+      return { levels: [high[0], high[1], all[0], high[2], all[1]].filter(Boolean) };
+    }
+    return {};
   },
 };
 Object.assign(SystemHubPanel.prototype, SH_BANNER_METHODS);

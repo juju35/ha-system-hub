@@ -42,12 +42,15 @@ export const SYSTEM_HUB_PHONE_CSS = `
   .topbar .shhead { top:var(--ph-t,0px); left:var(--ph-l,0px); }
   .topbar .shzooms { top:calc(var(--ph-t,0px) + 23px); right:calc(12px + var(--ph-r,0px)); }
   @media (max-width:600px) { .topbar .shhead { right:calc(var(--acts) + var(--ph-r,0px)); container:sh-head / inline-size; }
-    .topbar .shtrow { flex-wrap:nowrap; } .topbar .shtitle { flex:none; } .topbar .shpill { flex:0 1 auto; min-width:0; display:block; }
+    .topbar .shtrow { flex-wrap:nowrap; } .topbar .shtitle { flex:none; max-width:calc(100% - 31px); } .topbar .shtitle:only-child { max-width:100%; }
+    .topbar .shpill { flex:0 1 auto; min-width:23px; box-sizing:border-box; display:block; }
+    /* The band along the top of a wall would cross the title of a taller header */
+    .topbar .sk-top { display:none; }
     .topbar .shpill::before { display:inline-block; margin-inline-end:4px; } }
   /* A status capsule takes the side: the name keeps the place of the round picture */
   @container sh-head (max-width:230px) { .topbar .shbadge { display:none; } }
   :host([ph-tall]) .topbar .shbanner { height:calc(118px + var(--ph-t,0px)); }
   :host([ph-tall]) .topbar .shhead { bottom:48px; }
   :host([ph-tall]) .topbar .shzooms { top:calc(var(--ph-t,0px) + 18px); }
-  :host([ph-tall]) .topbar .shscene { display:block; right:calc(8px + var(--ph-r,0px)); width:261px; height:58px; }
+  :host([ph-tall]) .topbar .shscene { display:block; right:calc(8px + var(--ph-r,0px)); width:247px; height:60px; }
 `;

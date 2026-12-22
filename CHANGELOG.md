@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.4.0 - 2026-12-22
+
+### Features
+- **Headers**: every tab and sub-tab has a place of its own, drawn over the whole width of the header and following its status: a control room for Status (the score, a line per group, and the house outside with its weather), a machine room for Resources (dials at the real values, against the module's thresholds), a sickroom, a harbour, archives, a launch pad, a castle gate, a reception desk, a vault, a ground station, a detective's office, a guard dog, a street, an assembly line, an architect's studio, a shop, a mountain shelter, a paper shredder, a metro station, a bedroom, a charging station, an attic, a house cut open, a blackboard and a workshop.
+- **Security**: the header of each sub-tab shows its own name, icon and status instead of the module's.
+- **Outages**: the header says how many outages are still going on, else the incidents of the last days.
+
+### Fixes
+- Host health, Startup, Outages, Configuration, House and YAML no longer show the workbench of Settings in their header.
+- On a phone, a long tab name no longer pushes its status under the header's buttons.
+
 ## 5.3.1 - 2026-12-22
 
 ### Fixes
