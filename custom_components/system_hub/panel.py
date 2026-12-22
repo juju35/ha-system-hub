@@ -30,6 +30,7 @@ from .const import (
     CONF_BUTTONS,
     CONF_HIDE_HEADER,
     CONF_MODULES,
+    CONF_PHONE_HEADER,
     CONF_SHORTCUTS,
     CONF_SYSTEM,
     CONF_TABS,
@@ -50,6 +51,7 @@ from .const import (
     MODULE_SILENT,
     MODULES,
     PANEL_PATH,
+    PHONE_HEADERS,
     SHORTCUTS,
     SOURCE_PANEL,
     TAB_STATUS,
@@ -231,6 +233,12 @@ def hide_header(options: dict[str, Any]) -> str:
     """Who the panel's top bar is hidden for: off (no one, the default), all, or non_admin."""
     value = options.get(CONF_HIDE_HEADER)
     return value if value in HIDE_HEADER_CHOICES else HIDE_HEADER_OFF
+
+
+def phone_header(options: dict[str, Any]) -> str:
+    """The panel's header on phones: normal (the default) or tall."""
+    value = options.get(CONF_PHONE_HEADER)
+    return value if value in PHONE_HEADERS else PHONE_HEADERS[0]
 
 
 def buttons(options: dict[str, Any]) -> list[str]:
@@ -672,6 +680,7 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         "modules": enabled_modules(entry),
         "tabs": tab_order(dict(entry.options)),
         "hide_header": hide_header(dict(entry.options)),
+        "phone_header": phone_header(dict(entry.options)),
         "shortcuts": shortcuts(dict(entry.options)),
         "buttons": buttons(dict(entry.options)),
         "git_sync_configured": data.git_sync is not None,
@@ -760,6 +769,7 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         vol.Optional("modules"): [vol.In(MODULES)],
         vol.Optional("tabs"): [vol.In(TABS)],
         vol.Optional("hide_header"): vol.In(HIDE_HEADER_CHOICES),
+        vol.Optional("phone_header"): vol.In(PHONE_HEADERS),
         vol.Optional("shortcuts"): [vol.In(SHORTCUTS)],
         vol.Optional("buttons"): [vol.In(BUTTONS)],
     }
@@ -786,6 +796,8 @@ async def ws_update_settings(
         options[CONF_TABS] = tab_order({CONF_TABS: msg["tabs"]})
     if "hide_header" in msg:
         options[CONF_HIDE_HEADER] = msg["hide_header"]
+    if "phone_header" in msg:
+        options[CONF_PHONE_HEADER] = msg["phone_header"]
     if "shortcuts" in msg:
         options[CONF_SHORTCUTS] = [s for s in SHORTCUTS if s in msg["shortcuts"]]
     if "buttons" in msg:
@@ -797,6 +809,7 @@ async def ws_update_settings(
             "modules": options.get(CONF_MODULES),
             "tabs": tab_order(options),
             "hide_header": hide_header(options),
+            "phone_header": phone_header(options),
             "shortcuts": shortcuts(options),
             "buttons": buttons(options),
         },

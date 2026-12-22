@@ -3453,6 +3453,9 @@ SHOTS = [
     ),
     {"file": "panel-phone", "theme": "light", "tab": "system", "phone": True},
     {"file": "panel-phone-dark", "theme": "dark", "tab": "system", "phone": True},
+    # With the tall header (Settings > Display > Header on phones): the top of the page
+    {"file": "phone-tall", "theme": "light", "tab": "system", "phone": True, "tall": True},
+    {"file": "phone-tall-dark", "theme": "dark", "tab": "system", "phone": True, "tall": True},
 ]
 
 
@@ -3738,6 +3741,7 @@ def main():
             shown = scored_state(shown) if shot.get("scored") else shown
             shown = installing_state(shown) if shot.get("installing") else shown
             shown = maintenance_state(shown) if shot.get("maintenance") else shown
+            shown = {**shown, "phone_header": "tall"} if shot.get("tall") else shown
             page.evaluate(
                 MOUNT,
                 [
@@ -3787,6 +3791,11 @@ def main():
             if shot.get("orphans_confirm"):
                 page.evaluate(ORPHANS_CONFIRM)
                 page.wait_for_timeout(200)
+            if shot.get("tall"):
+                clip = {"x": 0, "y": 0, "width": width, "height": 520}
+                capture(page, out / f"{shot['file']}.png", clip=clip, animations="disabled")
+                page.close()
+                continue
             if shot.get("view") == "fix":
                 # The Fix dialog covers the window: the capture is the window.
                 page.set_viewport_size({"width": width, "height": 760})

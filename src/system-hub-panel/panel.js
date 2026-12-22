@@ -4,6 +4,7 @@ import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shMatterLinks, s
 import { SH_BUTTONS, SH_DEFAULT_SHORTCUTS, SH_HIDE_BAR_KEY, SH_SHORTCUTS } from "./diff-dialog.js";
 import { SH_BUCKETS, SH_COLORS, SH_ORPHANS_STYLE, SH_THRESHOLDS, SH_VIRTUAL_IF, shArea, shBuckets, shDiskPct, shDisks, shIface, shMount, shNiceMax, shPoints, shProcess, shRate, shRound } from "./monitor-helpers.js";
 import { systemHubPanelFold } from "./fold.js";
+import { SYSTEM_HUB_PHONE_CSS } from "./phone.js";
 import { SH_BANNER_STYLE } from "./banner-style.js";
 
 // Contrast (ha-* charter: soft-shadowed cards): the cards stand out from the page and their rows from the cards, in a
@@ -596,6 +597,7 @@ export class SystemHubPanel extends HTMLElement {
       }
     }
     this.toggleAttribute('hide-bar', hidden);
+    this._phone?.();
   }
 
   set panel(panel) {
@@ -921,7 +923,7 @@ export class SystemHubPanel extends HTMLElement {
   _renderShell() {
     var root = this.shadowRoot;
     if (root.querySelector('.tabsbar')) return;
-    root.innerHTML = `<style>${SystemHubPanel.STYLE}</style>
+    root.innerHTML = `<style>${SystemHubPanel.STYLE}${SYSTEM_HUB_PHONE_CSS}</style>
       <header class="topbar"></header><ha-menu-button class="bmenu" hidden></ha-menu-button>
       <div class="tabsbar"><ha-menu-button class="tabmenu"></ha-menu-button><nav class="tabs" role="tablist"></nav></div>
       <main></main>`;
@@ -3932,7 +3934,7 @@ export class SystemHubPanel extends HTMLElement {
   // Settings: the modules turned on, and the order of the tabs
   _settings() {
     var modules = this._draft.modules || this._state.modules || [];
-    var changed = Boolean(this._draft.modules || this._draft.tabs || this._draft.hide_header || this._draft.shortcuts || this._draft.buttons);
+    var changed = Boolean(this._draft.modules || this._draft.tabs || this._draft.hide_header || this._draft.phone_header || this._draft.shortcuts || this._draft.buttons);
     var view = this._setView || 'modules';
     var body =
       view === 'notifications'
@@ -3970,7 +3972,17 @@ export class SystemHubPanel extends HTMLElement {
     return `<section class="cfgcard"><div class="cfgsec cfggroup"><ha-icon icon="mdi:monitor-dashboard"></ha-icon><span class="grow">${shEsc(this._t('settings_display'))}</span></div>
       <div class="cfglist"><div class="row cfgrow cfgdisplay"><span class="cfgpad"></span><ha-icon icon="mdi:dock-top"></ha-icon>
         <div class="who"><div class="n">${shEsc(this._t('hide_header'))}</div><div class="s">${shEsc(hint)}</div></div></div>
-        <div class="segs cfgsegs" role="group" aria-label="${shEsc(this._t('hide_header'))}">${choices}</div>${this._settingsShortcuts()}${this._settingsButtons()}</div></section>`;
+        <div class="segs cfgsegs" role="group" aria-label="${shEsc(this._t('hide_header'))}">${choices}</div>${this._settingsPhone()}${this._settingsShortcuts()}${this._settingsButtons()}</div></section>`;
+  }
+
+  // Settings → Display: the header on phones, 90 px or 118 px with the scene under the title
+  _settingsPhone() {
+    var size = this._draft.phone_header || this._state.phone_header || 'normal';
+    return `<div class="row cfgrow cfgdisplay"><span class="cfgpad"></span><ha-icon icon="mdi:cellphone"></ha-icon>
+        <div class="who"><div class="n">${shEsc(this._t('phone_header'))}</div></div></div>
+        <div class="segs cfgsegs" role="group" aria-label="${shEsc(this._t('phone_header'))}">${['normal', 'tall']
+          .map((value) => `<button class="seg${value === size ? ' active' : ''}" data-action="phone_header" data-value="${value}" aria-pressed="${value === size}">${shEsc(this._t(`phone_${value}`))}</button>`)
+          .join('')}</div>`;
   }
 
   // Settings → Display: the System tab's buttons (#146), each turned on or off; the reboot with the Supervisor only
@@ -4128,6 +4140,7 @@ export class SystemHubPanel extends HTMLElement {
       this._draft.modules = null;
       this._draft.tabs = null;
       this._draft.hide_header = null;
+      this._draft.phone_header = null;
       this._draft.shortcuts = null;
       this._draft.buttons = null;
       return this._render();
@@ -4144,6 +4157,11 @@ export class SystemHubPanel extends HTMLElement {
       var scNow = this._draft.shortcuts || scSaved;
       var scNext = Object.keys(SH_SHORTCUTS).filter((k) => (k === button.dataset.value ? !scNow.includes(k) : scNow.includes(k)));
       this._draft.shortcuts = scNext.join() === scSaved.join() ? null : scNext;
+      return this._render();
+    }
+    if (action === 'phone_header') {
+      var phoneValue = button.dataset.value;
+      this._draft.phone_header = phoneValue === (this._state.phone_header || 'normal') ? null : phoneValue;
       return this._render();
     }
     if (action === 'hide_header') {
@@ -4491,6 +4509,7 @@ export class SystemHubPanel extends HTMLElement {
     if (this._draft.modules) msg.modules = this._draft.modules;
     if (this._draft.tabs) msg.tabs = this._draft.tabs;
     if (this._draft.hide_header) msg.hide_header = this._draft.hide_header;
+    if (this._draft.phone_header) msg.phone_header = this._draft.phone_header;
     if (this._draft.shortcuts) msg.shortcuts = this._draft.shortcuts;
     if (this._draft.buttons) msg.buttons = this._draft.buttons;
     delete this._messages.save;
@@ -4501,6 +4520,7 @@ export class SystemHubPanel extends HTMLElement {
       this._draft.modules = null;
       this._draft.tabs = null;
       this._draft.hide_header = null;
+      this._draft.phone_header = null;
       this._draft.shortcuts = null;
       this._draft.buttons = null;
       await this._load();

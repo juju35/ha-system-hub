@@ -161,7 +161,7 @@ The last tab of the panel, after YAML. Each sub-tab is made of cards as House Ru
 - **Plugs**: the smart plugs you switch off on purpose and the devices on each — see [Devices powered by a plug](#devices-powered-by-a-plug)
 - **Weekly report**: the [weekly report](#weekly-report)'s settings, each part with what it says now, and the notification as it would read, then **Send a preview** and **Save**; under them, the 8-week trend
 - **Events**: the [health events](#health-events), each kind with its limits and what it sent and held back over 24 h, and **New automation** from one
-- **Display**: **Hide the top bar** (for everyone or for non-admins only), the **Shortcuts** next to the restart buttons (File editor, Marketplace and Settings by default; also Integrations, Logs and Developer tools) and the **Buttons** shown (Reload configuration, Restart, Reboot the host)
+- **Display**: **Hide the top bar** (for everyone or for non-admins only), **Header on phones** (Normal, or Tall: 118 px, with the scene under the title and the buttons), the **Shortcuts** next to the restart buttons (File editor, Marketplace and Settings by default; also Integrations, Logs and Developer tools) and the **Buttons** shown (Reload configuration, Restart, Reboot the host)
 
 | Light | Dark |
 |---|---|
@@ -328,6 +328,7 @@ The sidebar entry carries a badge with the number of points to check, in the Sta
 | Cleanup | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans.png" alt="Cleanup tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-orphans-dark.png" alt="Cleanup tab, dark theme" width="400"> |
 | Maintenance mode | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-maintenance.png" alt="Maintenance mode band over the Status tab" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-maintenance-dark.png" alt="Maintenance mode band over the Status tab, dark theme" width="400"> |
 | On a phone | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-phone.png" alt="Panel on a phone" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/panel-phone-dark.png" alt="Panel on a phone, dark theme" width="300"> |
+| On a phone, tall header | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/phone-tall.png" alt="Panel on a phone" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/phone-tall-dark.png" alt="Panel on a phone, dark theme" width="300"> |
 
 </details>
 
