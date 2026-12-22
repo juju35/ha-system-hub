@@ -3279,6 +3279,14 @@ TABS = [
     "startup",
     "settings",
 ]
+# The tabs whose header is recorded besides those of TABS (named in full for scripts/check_screenshots.py)
+SCENE_TABS = {
+    "system_host": "header-system-host",
+    "outages": "header-outages",
+    "configuration": "header-configuration",
+    "house": "header-house",
+    "yaml": "header-yaml",
+}
 SHOTS = [
     *(
         {"file": f"panel-{tab.replace('_', '-')}{suffix}", "theme": theme, "tab": tab}
@@ -3362,8 +3370,9 @@ SHOTS = [
             "tab": tab,
             "gif": True,
             "automations": tab in ("status", "automations"),
+            "health_tabs": tab in ("system_host", "configuration"),
         }
-        for tab in (*TABS, "automations")
+        for tab in (*TABS, "automations", *SCENE_TABS)
         for theme, suffix in (("light", ""), ("dark", "-dark"))
     ),
     *(
@@ -3584,6 +3593,28 @@ def automations_state(state):
     }
 
 
+def health_tabs_state(state):
+    """Host health and Configuration, each with one point to watch (only in the captures of their headers)."""
+    host = {
+        "tone": "warn",
+        "unhealthy": [],
+        "unsupported": [],
+        "issues": [],
+        "suggestions": [],
+        "reboot": True,
+        "host": {"disk_life_time": 12},
+        "under_voltage": False,
+    }
+    blinds = {
+        "entity_id": "automation.evening_blinds",
+        "name": "Evening blinds",
+        "error": "Unknown device",
+        "edit": None,
+    }
+    configuration = {"tone": "warn", "automations": [blinds], "scripts": [], "integrations": []}
+    return {**state, "host": host, "configuration": configuration}
+
+
 def checking_state(state):
     """The Marketplace check running: 17 of 42 repositories checked in 40 seconds, one failed."""
     running = {**state["marketplace"], "state": "running", "done": 17, "total": 42, "failed": ["Weather Radar Card"]}
@@ -3740,6 +3771,7 @@ def main():
             shown = fine_state(shown) if shot.get("fine") else shown
             shown = scored_state(shown) if shot.get("scored") else shown
             shown = installing_state(shown) if shot.get("installing") else shown
+            shown = health_tabs_state(shown) if shot.get("health_tabs") else shown
             shown = maintenance_state(shown) if shot.get("maintenance") else shown
             shown = {**shown, "phone_header": "tall"} if shot.get("tall") else shown
             page.evaluate(

@@ -36,6 +36,17 @@ export var SH_OUTAGES_METHODS = {
     return this._inPill(this._t('ou_recovered', { span: this._ouSpan(end / 1000) }), 'good');
   },
 
+  // The header of the tab, once the outages are read: the devices still offline, else the incidents of the last days
+  _ouArea() {
+    var d = this._in?.ou?.data;
+    if (!d?.available) return null;
+    var real = d.incidents.filter((i) => i.kind !== 'powered_off');
+    var ongoing = real.filter((i) => i.ongoing).length;
+    var incidents = `${this._t('ou_tile_incidents', { days: d.days })} : ${real.length}`;
+    if (ongoing) return ['bad', `${this._t('ou_tile_ongoing')} · ${ongoing}`, incidents];
+    return real.length ? ['warn', incidents, ''] : ['good', this._t('st_all_good'), this._t('ou_none', { days: d.days })];
+  },
+
   _outages() {
     this._inLoad('ou', { type: 'system_hub/outages' }, 300000, false, 'outages');
     var cur = this._in?.ou;
