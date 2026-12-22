@@ -35,7 +35,7 @@ export function shbScene(scene, tone, n) {
   var dim = n ? '#2e3a4e' : '#dfe6ef';
   var cell = n ? '#8fa3c4' : '#5f6b7a';
   var at = (x, y, body, s) => `<g transform="translate(${x} ${y})${s ? ` scale(${s})` : ''}">${body}</g>`;
-  var tile = (w, h, inner, stroke) => `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${Math.min(5, h / 4)}" fill="${face}" stroke="${stroke || edge}"/>${inner || ''}`;
+  var tile = (w, h, inner, stroke) => `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${Math.min(5, h / 4)}" fill="${face}" stroke="${stroke || edge}"/><path d="M${3 - w / 2} ${h / 2 - 2}h${w - 6}" stroke="${edge}" opacity=".46"/>${inner || ''}`;
   var icon = (d, col, size) => `<path transform="translate(${-size / 2} ${-size / 2}) scale(${size / 24})" d="${d}" fill="${col}"/>`;
   var led = (x, y, col, blink) => `<circle${blink ? ' class="shb-blink"' : ''} cx="${x}" cy="${y}" r="1.5" fill="${col}"/>`;
   var links = (...l) => `<g stroke="${line}" stroke-width="1" stroke-dasharray="2 2">${l.map(([a, b, x, y]) => `<line x1="${a}" y1="${b}" x2="${x}" y2="${y}"/>`).join('')}</g>`;

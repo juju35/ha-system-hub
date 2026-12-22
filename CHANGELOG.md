@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.2.0 - 2026-12-22
+
+### Features
+- Add detail to the system illustrations in the illustrated header.
+
 ## 5.1.3 - 2026-12-21
 
 ### Fixes
