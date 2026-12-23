@@ -136,6 +136,7 @@ During the window, alerts for your phone wait. At its end they arrive as **one m
    secrets.yaml
    .storage/
    .cloud/
+   .gh/
    .ssh/
    *.db*
    *.log*

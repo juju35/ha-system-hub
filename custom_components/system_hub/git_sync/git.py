@@ -24,6 +24,7 @@ from .const import (
     DIFF_MAX_FILES,
     FETCH_TIMEOUT,
     GIT_TIMEOUT,
+    GITIGNORE_IF_PRESENT,
     GITIGNORE_REQUIRED,
     SENSITIVE_FOLDERS,
     SENSITIVE_NAMES,
@@ -390,9 +391,14 @@ class GitRepo:
         return status
 
     async def gitignore_missing(self) -> list[str]:
-        """Return the .gitignore lines needed so that secrets.yaml and .storage are never committed."""
+        """Return the .gitignore lines needed so that secrets and sign-ins are never committed."""
         missing = []
-        for probe, line in GITIGNORE_REQUIRED:
+        present = [
+            (probe, line)
+            for probe, line in GITIGNORE_IF_PRESENT
+            if await asyncio.to_thread(Path(self.path, line).is_dir)
+        ]
+        for probe, line in (*GITIGNORE_REQUIRED, *present):
             # --no-index: the rules count, even for a file already tracked.
             code, _ = await self.run("check-ignore", "--no-index", "-q", probe, check=False)
             if code == 1:

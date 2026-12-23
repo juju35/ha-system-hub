@@ -518,6 +518,15 @@ def test_redact_secrets_forms(line: str, expected: str) -> None:
         (".storage/auth", True),
         (".storage/lovelace.dashboard", True),
         (".ssh/id_ed25519", True),
+        (".cloud/production_auth.json", True),
+        (".gh/config/hosts.yml", True),
+        ("keys/id_ed25519", True),
+        ("secrets.yaml.bak", True),
+        ("certs/client.p12", True),
+        (".env", True),
+        (".git-credentials", True),
+        (".github/workflows/check.yml", False),
+        ("cloud/notes.yaml", False),
         ("certs/server.pem", True),
         ("certs/private.key", True),
         ("id_rsa.pub", True),
@@ -551,6 +560,17 @@ async def test_preview_changes_keeps_the_index(repo: Path) -> None:
     (repo / "configuration.yaml").write_text("default_config:\nlogger:\n", encoding="utf-8")
     assert sorted(await git_repo.preview_changes()) == [("A", "secrets.yaml"), ("M", "configuration.yaml")]
     assert git(repo, "diff", "--cached", "--name-only").strip() == ""
+
+
+async def test_gitignore_missing_asks_for_the_sign_ins_present(repo: Path) -> None:
+    git_repo = _repo(repo)
+    (repo / ".gitignore").write_text("secrets.yaml\n.storage/\n", encoding="utf-8")
+    assert await git_repo.gitignore_missing() == []
+    (repo / ".cloud").mkdir()
+    (repo / ".gh").mkdir()
+    assert await git_repo.gitignore_missing() == [".cloud/", ".gh/"]
+    (repo / ".gitignore").write_text("secrets.yaml\n.storage/\n.cloud/\n.gh/\n", encoding="utf-8")
+    assert await git_repo.gitignore_missing() == []
 
 
 async def test_gitignore_missing_and_append(repo: Path) -> None:
