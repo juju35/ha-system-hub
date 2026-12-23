@@ -2674,7 +2674,7 @@
         "step": {
           "confirm": {
             "title": "Pridať chýbajúce riadky do .gitignore",
-            "description": "Bez týchto riadkov by Verziovanie commitoval a odoslal heslá, tokeny a úložisko overovania Home Assistant:\n\n{lines}\n\nOdošli, aby sa pripojili do {repo}/.gitignore. Súbor, ktorý sa už sleduje, zostane sledovaný: odstráň ho z repozitára príkazom `git rm -r --cached secrets.yaml .storage` (súbory zostanú na disku)."
+            "description": "Bez týchto riadkov by Verziovanie commitoval a odoslal heslá, tokeny a úložisko overovania Home Assistant:\n\n{lines}\n\nOdošli, aby sa pripojili do {repo}/.gitignore. Súbor, ktorý sa už sleduje, zostane sledovaný: odstráň ho z repozitára príkazom `git rm -r --cached --ignore-unmatch secrets.yaml .storage .cloud .gh` (súbory zostanú na disku)."
           }
         },
         "abort": {

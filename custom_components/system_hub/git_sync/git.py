@@ -28,6 +28,7 @@ from .const import (
     GITIGNORE_REQUIRED,
     SENSITIVE_FOLDERS,
     SENSITIVE_NAMES,
+    SHAREABLE_NAMES,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -88,6 +89,8 @@ def is_sensitive(path: str) -> bool:
     parts = path.split("/")
     if any(part in SENSITIVE_FOLDERS for part in parts[:-1]):
         return True
+    if any(fnmatch.fnmatch(parts[-1], pattern) for pattern in SHAREABLE_NAMES):
+        return False
     return any(fnmatch.fnmatch(parts[-1], pattern) for pattern in SENSITIVE_NAMES)
 
 

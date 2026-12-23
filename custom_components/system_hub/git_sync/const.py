@@ -111,6 +111,8 @@ SENSITIVE_NAMES: Final = (
     ".git-credentials",
     "*.log",
 )
+# Templates of these files, made to be shared ("secrets.yaml.example"): committed.
+SHAREABLE_NAMES: Final = ("*.example", "*.sample", "*.template")
 SENSITIVE_FOLDERS: Final = (".storage", ".ssh", ".cloud", ".gh")
 # What .gitignore must exclude: (a path to test with `git check-ignore`, the line suggested when it is not).
 GITIGNORE_REQUIRED: Final = (("secrets.yaml", "secrets.yaml"), (".storage/core.config", ".storage/"))

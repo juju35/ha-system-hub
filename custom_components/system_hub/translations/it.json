@@ -2674,7 +2674,7 @@
         "step": {
           "confirm": {
             "title": "Aggiungi le righe mancanti al .gitignore",
-            "description": "Senza queste righe, Versionamento farebbe commit e push delle password, dei token e dell'archivio di autenticazione di Home Assistant:\n\n{lines}\n\nInvia per aggiungerle a {repo}/.gitignore. Un file già tracciato resta tracciato: rimuovilo dal repository con `git rm -r --cached secrets.yaml .storage` (i file restano sul disco)."
+            "description": "Senza queste righe, Versionamento farebbe commit e push delle password, dei token e dell'archivio di autenticazione di Home Assistant:\n\n{lines}\n\nInvia per aggiungerle a {repo}/.gitignore. Un file già tracciato resta tracciato: rimuovilo dal repository con `git rm -r --cached --ignore-unmatch secrets.yaml .storage .cloud .gh` (i file restano sul disco)."
           }
         },
         "abort": {
