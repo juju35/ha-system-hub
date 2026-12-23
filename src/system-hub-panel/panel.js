@@ -1436,19 +1436,25 @@ export class SystemHubPanel extends HTMLElement {
       tiles.push(this._tile('mdi:backup-restore', shEsc(summary.lastOk ? this._rel(summary.lastOk) : this._t('never')), summary.failed ? this._t('backup_failed') : this._t('last_backup'), summary.tone, { entity: selectedBackup.entity }));
     } else if (lastOk || nextBackup) {
       var okAt = Date.parse(lastOk?.state);
+      var autoAt = okAt;
+      // The newest complete backup when it is not an automatic one (#347)
+      var latest = this._bkLatest();
+      var manual = Boolean(latest && !latest.automatic && !(Date.parse(latest.last) <= okAt));
+      if (manual) okAt = Date.parse(latest.last);
       var tryAt = Date.parse(lastTry?.state);
-      var failed = !Number.isNaN(tryAt) && (Number.isNaN(okAt) || tryAt > okAt + 60000);
+      var failed = !Number.isNaN(tryAt) && (Number.isNaN(autoAt) || tryAt > autoAt + 60000);
       var age = Number.isNaN(okAt) ? null : (Date.now() - okAt) / 86400000;
       var tone = failed || age === null || age > 7 ? 'bad' : age > 2 ? 'warn' : 'good';
       var running = manager && manager.state !== 'idle';
       tiles.push(
-        this._tile('mdi:backup-restore', shEsc(Number.isNaN(okAt) ? this._t('never') : this._rel(lastOk.state)), failed ? this._t('backup_failed') : this._t('last_backup'), tone, {
+        this._tile('mdi:backup-restore', shEsc(Number.isNaN(okAt) ? this._t('never') : this._rel(new Date(okAt).toISOString())), failed ? this._t('backup_failed') : this._bkLabel(manual), tone, {
           entity: (lastOk || lastTry).entity_id,
         }),
       );
+      var nextAt = Number.isNaN(Date.parse(nextBackup?.state)) ? this._state.backups?.next || nextBackup?.state : nextBackup.state;
       if (nextBackup || running) {
         tiles.push(
-          this._tile('mdi:calendar-clock', shEsc(running ? this._t('backing_up') : this._rel(nextBackup.state)), this._t('next_backup'), running ? 'warn' : '', {
+          this._tile('mdi:calendar-clock', shEsc(running ? this._t('backing_up') : this._rel(nextAt)), this._t('next_backup'), running ? 'warn' : '', {
             entity: (nextBackup || manager).entity_id,
           }),
         );
@@ -2941,7 +2947,22 @@ export class SystemHubPanel extends HTMLElement {
     if (this._tab === 'backups') this._render();
   }
 
-  // The last automatic backups and the locations: from backup/info once read, else from the Backup sensors
+  // The newest complete backup (configuration and database, no location failed), whoever made it — by hand, an add-on, an
+  // automation (#347): from backup/info while it is fresh, else as the server last read it. { last, automatic } or null
+  _bkLatest() {
+    var known = this._state.backups?.latest || null;
+    var done = (this._bk?.info?.backups || []).filter((b) => b.homeassistant_included && b.database_included && !(b.failed_agent_ids || []).length && Object.keys(b.agents || {}).length && !Number.isNaN(Date.parse(b.date)));
+    if (!done.length) return known;
+    var top = done.reduce((a, b) => (Date.parse(b.date) > Date.parse(a.date) ? b : a));
+    return known && Date.parse(known.last) > Date.parse(top.date) ? known : { last: top.date, automatic: Boolean(top.with_automatic_settings) };
+  }
+
+  // "Last backup", with "Manual" when the newest one is not Home Assistant's automatic backup
+  _bkLabel(manual) {
+    return manual ? `${this._t('last_backup')} · ${this._t('bk_manual')}` : this._t('last_backup');
+  }
+
+  // The last backup and the locations: from backup/info once read, else from the Backup sensors
   _bkSummary() {
     var max = this._state.backups?.max_age ?? 3;
     var info = this._bk?.info;
@@ -2955,10 +2976,14 @@ export class SystemHubPanel extends HTMLElement {
     };
     var lastOk = stamp('last_completed_automatic_backup', 'backup_last_successful_automatic_backup');
     var lastTry = stamp('last_attempted_automatic_backup', 'backup_last_attempted_automatic_backup');
-    var next = stamp('next_automatic_backup', 'backup_next_scheduled_automatic_backup');
+    var next = stamp('next_automatic_backup', 'backup_next_scheduled_automatic_backup') || valid(this._state.backups?.next);
     var selected = this._state.backups?.selected;
-    if (!selected && !info && !lastOk && !lastTry && !next) return null;
+    var latest = this._bkLatest();
+    if (!selected && !info && !lastOk && !lastTry && !next && !latest) return null;
+    // A failed automatic backup stays a failure, whatever was backed up otherwise
     var failed = Boolean(lastTry && (!lastOk || Date.parse(lastTry) > Date.parse(lastOk)));
+    var manual = Boolean(latest && !latest.automatic && (!lastOk || Date.parse(latest.last) > Date.parse(lastOk)));
+    if (manual) lastOk = latest.last;
     var old = !lastOk || Date.now() - Date.parse(lastOk) > max * 86400000;
     var backups = [...(info?.backups || [])].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
     var names = Object.fromEntries((this._bk?.agents || []).map((a) => [a.agent_id, a.name || a.agent_id]));
@@ -2973,12 +2998,13 @@ export class SystemHubPanel extends HTMLElement {
     if (selected) {
       lastOk = selected.last;
       failed = selected.failed;
+      manual = false;
       old = !lastOk || Date.now() - Date.parse(lastOk) > max * 86400000;
       failing = [];
       if (selected.source !== 'both') next = null;
     }
     var tone = failed ? 'bad' : old || failing.length ? 'warn' : 'good';
-    return { max, lastOk, lastTry, next, failed, old, backups, agents, failing, tone };
+    return { max, lastOk, lastTry, next, failed, manual, old, backups, agents, failing, tone };
   }
 
   // The size of a backup: the largest copy among its locations
@@ -3001,7 +3027,7 @@ export class SystemHubPanel extends HTMLElement {
     var running = this._bk.info.state && this._bk.info.state !== 'idle';
     var okAgents = bk.agents.filter((a) => !a.failed).length;
     var tiles = [
-      this._tile('mdi:backup-restore', shEsc(bk.lastOk ? this._rel(bk.lastOk) : this._t('never')), bk.failed ? this._t('backup_failed') : this._t('last_backup'), bk.failed ? 'bad' : bk.old ? 'warn' : 'good'),
+      this._tile('mdi:backup-restore', shEsc(bk.lastOk ? this._rel(bk.lastOk) : this._t('never')), bk.failed ? this._t('backup_failed') : this._bkLabel(bk.manual), bk.failed ? 'bad' : bk.old ? 'warn' : 'good'),
       this._tile('mdi:calendar-clock', shEsc(running ? this._t('backing_up') : bk.next ? this._rel(bk.next) : '—'), this._t('next_backup'), running ? 'warn' : ''),
       this._tile('mdi:harddisk', shEsc(this._bkSize(bk.backups[0])), this._t('bk_size'), ''),
       this._tile('mdi:server-network', shEsc(this._t('bk_locations_ok', { ok: okAgents, total: bk.agents.length })), this._t('bk_locations'), bk.failing.length ? 'warn' : bk.agents.length ? 'good' : ''),

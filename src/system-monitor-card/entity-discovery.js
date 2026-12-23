@@ -488,11 +488,12 @@ export const dateOf = (s) => {
 };
 
 /**
- * Where the automatic backups stand: the entity to open, the level ("ok", "warn", "crit") and what to show. A backup
+ * Where the backups stand: the entity to open, the level ("ok", "warn", "crit") and what to show. A backup
  * older than `backup_warning` days is a warning, older than `backup_critical` days (or never made, or the last attempt
- * failed) is critical; one running is neither.
+ * failed) is critical; one running is neither. `source`, from System Hub (administrators): the source chosen there, else
+ * `latest`, the newest complete backup, which counts when it is newer than the last automatic one (#347).
  */
-export const backupStatus = (hass, config, b) => {
+export const backupStatus = (hass, config, b, source) => {
   if (b.source) {
     const last = b.last ? Date.parse(b.last) : null;
     const age = last === null ? null : (Date.now() - last) / 86400000;
@@ -500,12 +501,15 @@ export const backupStatus = (hass, config, b) => {
     return { id: b.entity, last, next: null, running: false, failed: b.failed, level: lvl };
   }
   const st = (k) => (b[k] ? hass.states[b[k]] : undefined);
-  const last = dateOf(st("last_successful_automatic_backup"));
+  const auto = dateOf(st("last_successful_automatic_backup"));
+  const latest = source?.latest?.last ? Date.parse(source.latest.last) : Number.NaN;
+  const last = latest > (auto ?? 0) ? latest : auto;
   const attempt = dateOf(st("last_attempted_automatic_backup"));
-  const next = dateOf(st("next_scheduled_automatic_backup"));
+  // Home Assistant's next automatic backup, else the Google Drive add-on's.
+  const next = dateOf(st("next_scheduled_automatic_backup")) ?? (source?.next ? Date.parse(source.next) : null);
   const running = ["create_backup", "receive_backup", "restore_backup"].includes(st("backup_manager_state")?.state);
   // An attempt more than a minute after the last success did not succeed (the success is stamped at its end).
-  const failed = !running && attempt !== null && (last === null || attempt - last > 60000);
+  const failed = !running && attempt !== null && (auto === null || attempt - auto > 60000);
   const days = last === null ? null : (Date.now() - last) / 86400000;
   const lvl = running ? "ok" : failed || last === null ? "crit" : level(days, threshold(config, "backup_warning"), threshold(config, "backup_critical"));
   return { id: b.last_successful_automatic_backup || b.next_scheduled_automatic_backup, last, next, running, failed, level: lvl };

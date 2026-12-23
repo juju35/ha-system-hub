@@ -24,7 +24,7 @@ from homeassistant.helpers import entity_registry as er
 from . import automations, config_health, house_docs, options_yaml, panel_insights
 from . import host as host_module
 from . import maintenance as maintenance_module
-from .backup_source import selected_backup
+from .backup_source import addon_next, selected_backup
 from .const import (
     BUTTONS,
     CONF_BACKUP_MAX_AGE,
@@ -705,7 +705,16 @@ def _git_sync(coordinator: Any) -> dict[str, Any]:
 def ws_backup_source(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Only expose backup information to the same administrators as the panel."""
     entry = _entry(hass)
-    connection.send_result(msg["id"], selected_backup(hass, entry.runtime_data.backup_options) if entry else None)
+    if entry is None:
+        connection.send_result(msg["id"], None)
+        return
+    data = entry.runtime_data
+    latest = data.latest_backup
+    selected = selected_backup(hass, data.backup_options, latest.last if latest else None)
+    if selected is None and latest is not None:
+        # No source chosen: Home Assistant's sensors, with the newest complete backup they leave out
+        selected = {"latest": latest.state(), "next": addon_next(hass)}
+    connection.send_result(msg["id"], selected)
 
 
 @websocket_api.websocket_command({vol.Required("type"): "system_hub/stoppable_processes"})
@@ -784,7 +793,12 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         backups = entry.options.get(MODULE_BACKUPS)
         max_age = backups.get(CONF_BACKUP_MAX_AGE) if isinstance(backups, dict) else None
         result["backups"] = {"max_age": int(max_age or DEFAULT_BACKUP_MAX_AGE)}
-        if selected := selected_backup(hass, backups if isinstance(backups, dict) else None):
+        latest = data.latest_backup
+        result["backups"]["latest"] = latest.state() if latest else None
+        result["backups"]["next"] = addon_next(hass)
+        if selected := selected_backup(
+            hass, backups if isinstance(backups, dict) else None, latest.last if latest else None
+        ):
             result["backups"]["selected"] = selected
     if MODULE_DATABASE in result["modules"]:
         # The tab asks for the database itself (system_hub/database); the state carries the setting

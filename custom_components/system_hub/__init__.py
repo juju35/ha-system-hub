@@ -43,6 +43,7 @@ from .automations.settings import Settings as AutomationSettings
 from .automations.takeover import async_take_over as async_take_over_automations
 from .automations.tracker import AutomationTracker
 from .automations.tracker import async_clear_issues as async_clear_automation_issues
+from .backup_source import LatestBackup
 from .batteries import async_disable_batteries, async_remove_batteries, async_setup_batteries
 from .batteries.const import ATTR_BATTERY_TYPE, ATTR_COUNT, ATTR_PATH, SERVICE_EXPORT, SERVICE_NOTIFY, SERVICE_SET_STOCK
 from .batteries.export import async_export
@@ -173,6 +174,8 @@ class SystemHubData:
     startup: StartupTracker | None = None
     # Always set up: the disk forecast of the System tab, the weekly report's schedule
     forecast: DiskForecast | None = None
+    # The newest complete backup, with the Backups module on
+    latest_backup: LatestBackup | None = None
     # The Automations module's settings when it is on (the weekly report reads its inactive automations)
     backup_options: dict[str, Any] | None = None
     automations_options: dict[str, Any] | None = None
@@ -701,6 +704,10 @@ async def _async_setup_rest(
     await data.forecast.async_start()
     entry.async_on_unload(data.forecast.async_stop)
     data.backup_options = module_options(entry, MODULE_BACKUPS) if MODULE_BACKUPS in modules else None
+    if MODULE_BACKUPS in modules:
+        data.latest_backup = LatestBackup(hass)
+        await data.latest_backup.async_start()
+        entry.async_on_unload(data.latest_backup.async_stop)
     data.automations_options = module_options(entry, MODULE_AUTOMATIONS) if MODULE_AUTOMATIONS in modules else None
     if data.automations_options is not None:
         plugs = powered_settings(entry.options)

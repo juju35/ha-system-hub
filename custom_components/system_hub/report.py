@@ -112,7 +112,8 @@ def _updates(hass: HomeAssistant, _data: Any) -> Line | None:
 def _backups(hass: HomeAssistant, _data: Any) -> Line | None:
     options = getattr(_data, "backup_options", None) or {}
     limit = options.get("max_age", BACKUP_DAYS)
-    if selected := selected_backup(hass, options):
+    latest = watch.last if (watch := getattr(_data, "latest_backup", None)) else None
+    if selected := selected_backup(hass, options, latest):
         when = dt_util.parse_datetime(selected["last"]) if selected["last"] else None
         if not when:
             return ("bad", "backups_none", {})
@@ -135,6 +136,8 @@ def _backups(hass: HomeAssistant, _data: Any) -> Line | None:
         return None
     state = hass.states.get(entry.entity_id)
     when = dt_util.parse_datetime(state.state) if state else None
+    # The newest complete backup, automatic or not (#347)
+    when = max((d for d in (when, latest) if d), default=None)
     if when is None:
         return ("bad", "backups_none", {})
     days = (dt_util.utcnow() - when).total_seconds() / 86400

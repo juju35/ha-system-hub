@@ -4,9 +4,11 @@ from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from custom_components.system_hub.backup_source import selected_backup
+from custom_components.system_hub import report
+from custom_components.system_hub.backup_source import LatestBackup, addon_next, selected_backup
 
 
 async def test_selected_backup(hass):
@@ -35,3 +37,102 @@ async def test_selected_backup(hass):
         hass.states.async_set(native, (now - timedelta(minutes=5)).isoformat())
         assert selected_backup(hass, opts)["entity"] == native
         assert selected_backup(hass, {**opts, "source": "proxmox"})["last"] is None
+
+
+def _backup(age: timedelta, **over):
+    values = {
+        "date": (dt_util.utcnow() - age).isoformat(),
+        "agents": {"hassio.local": object()},
+        "failed_agent_ids": [],
+        "homeassistant_included": True,
+        "database_included": True,
+        "with_automatic_settings": None,
+        **over,
+    }
+    return SimpleNamespace(**values)
+
+
+class _Manager:
+    def __init__(self, *backups) -> None:
+        self.backups = {str(i): b for i, b in enumerate(backups)}
+
+    async def async_get_backups(self):
+        return self.backups, {}
+
+
+async def test_latest_backup_any_origin(hass):
+    """The newest complete backup counts, an add-on's too; a partial, failed or future one does not (#347)."""
+    addon = _backup(timedelta(hours=6))
+    hass.data["backup"] = _Manager(
+        _backup(timedelta(days=30), with_automatic_settings=True),
+        addon,
+        _backup(timedelta(hours=1), database_included=False),
+        _backup(timedelta(hours=2), homeassistant_included=False),
+        _backup(timedelta(hours=3), failed_agent_ids=["cloud.cloud"]),
+        _backup(timedelta(hours=4), agents={}),
+        _backup(-timedelta(days=2)),
+    )
+    latest = LatestBackup(hass)
+    await latest.async_refresh()
+    assert latest.state() == {"last": addon.date, "automatic": False}
+
+    # A failed read keeps what is known; no complete backup left: nothing
+    with patch.object(_Manager, "async_get_backups", side_effect=RuntimeError):
+        await latest.async_refresh()
+    assert latest.last is not None
+    hass.data["backup"] = _Manager()
+    await latest.async_refresh()
+    assert latest.state() is None
+
+
+async def test_latest_backup_read_after_each_backup(hass):
+    """Read at the start, then when the backup manager is idle again; nothing once stopped."""
+    state = er.async_get(hass).async_get_or_create("sensor", "backup", "state", translation_key="backup_manager_state")
+    hass.data["backup"] = manager = _Manager()
+    latest = LatestBackup(hass)
+    await latest.async_start()
+    await hass.async_block_till_done()
+    assert latest.last is None
+    manager.backups["new"] = _backup(timedelta(minutes=1), with_automatic_settings=True)
+    hass.states.async_set(state.entity_id, "create_backup")
+    await hass.async_block_till_done()
+    assert latest.last is None
+    hass.states.async_set(state.entity_id, "idle")
+    await hass.async_block_till_done()
+    assert latest.automatic
+    latest.async_stop()
+    manager.backups.clear()
+    hass.states.async_set(state.entity_id, "create_backup")
+    hass.states.async_set(state.entity_id, "idle")
+    await hass.async_block_till_done()
+    assert latest.last is not None
+
+
+async def test_addon_next(hass):
+    """The add-on's next backup, only from its own state and only when it is to come (#347)."""
+    entity = "sensor.backup_state"
+    ahead = (dt_util.utcnow() + timedelta(hours=5)).isoformat()
+    assert addon_next(hass) is None
+    hass.states.async_set(entity, "backed_up", {"next_backup": ahead})
+    assert addon_next(hass) is None
+    hass.states.async_set(entity, "backed_up", {"next_backup": ahead, "backups_in_google_drive": 3})
+    assert addon_next(hass) == ahead
+    for value in (None, "soon", (dt_util.utcnow() - timedelta(hours=5)).isoformat()):
+        hass.states.async_set(entity, "backed_up", {"next_backup": value, "backups_in_google_drive": 3})
+        assert addon_next(hass) is None
+
+
+async def test_report_and_both_count_the_latest(hass):
+    """An old automatic backup and a recent complete one: the report is good, and "both" takes it."""
+    hass.config.components.add("backup")
+    native = er.async_get(hass).async_get_or_create(
+        "sensor", "backup", "ok", translation_key="last_successful_automatic_backup"
+    )
+    now = dt_util.utcnow()
+    hass.states.async_set(native.entity_id, (now - timedelta(days=30)).isoformat())
+    data = SimpleNamespace(backup_options={}, latest_backup=None)
+    assert report._backups(hass, data)[0] == "bad"
+    recent = now - timedelta(hours=6)
+    data.latest_backup = SimpleNamespace(last=recent)
+    assert report._backups(hass, data)[0] == "good"
+    assert selected_backup(hass, {"source": "both", "vm_backup": "sensor.vm"}, recent)["last"] == recent.isoformat()
