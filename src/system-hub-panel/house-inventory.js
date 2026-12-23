@@ -788,7 +788,7 @@ export var SH_HOUSE_INV_METHODS = {
     var printable = rows.map(({ dev, depth }, idx) => {
       var photosHtml = (docs.photos?.[dev.id] || [])
         .slice(0, 8)
-        .map((p) => `<img src="${String(p.url || '').startsWith('http') ? p.url : origin + p.url}">`)
+        .map((p) => `<img src="${shEsc(String(p.url || '').startsWith('http') ? p.url : origin + p.url)}">`)
         .join('');
       return {
         num: idx + 1,

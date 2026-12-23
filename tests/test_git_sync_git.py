@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shlex
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,7 @@ import pytest
 from custom_components.system_hub.git_sync.coordinator import sanitize_message
 from custom_components.system_hub.git_sync.export import export_dashboards
 from custom_components.system_hub.git_sync.git import (
+    GITHUB_HOSTS,
     GitError,
     GitRepo,
     GitStatus,
@@ -589,3 +591,14 @@ async def test_gitignore_missing_and_append(repo: Path) -> None:
         "*.log",
         "# Added by Git Sync: never commit secrets",
     ]
+
+
+async def test_github_is_checked_from_the_first_connection(tmp_path: Path) -> None:
+    """ssh reads both files: the servers met before, and GitHub's own keys."""
+    key = tmp_path / "my keys" / "id_ed25519"
+    repo = GitRepo(str(tmp_path), remote="origin", branch="", ssh_key=str(key), author_name="", author_email="")
+    command = shlex.split(repo._env()["GIT_SSH_COMMAND"])
+    option = next(part for part in command if part.startswith("UserKnownHostsFile="))
+    files = shlex.split(option.removeprefix("UserKnownHostsFile="))
+    assert files == [str(key.parent / "known_hosts"), str(GITHUB_HOSTS)]
+    assert all(line.startswith("github.com ") for line in GITHUB_HOSTS.read_text().splitlines())

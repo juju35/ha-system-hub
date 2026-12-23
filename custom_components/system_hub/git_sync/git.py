@@ -33,6 +33,10 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+# GitHub's published keys, so that its very first connection is checked too; the other servers are trusted when first
+# met, then remembered next to the key.
+GITHUB_HOSTS: Final = Path(__file__).with_name("known_hosts")
+
 # "scheme://user:password@host": the userinfo of a URL, e.g. an HTTPS remote carrying a token.
 _URL_USERINFO = re.compile(r"([a-zA-Z][a-zA-Z0-9+.-]*://)[^/@\s'\"]+@")
 
@@ -306,7 +310,7 @@ class GitRepo:
             env["GIT_SSH_COMMAND"] = (
                 f"ssh -i {shlex.quote(str(key))} -o IdentitiesOnly=yes "
                 f"-o StrictHostKeyChecking=accept-new -o BatchMode=yes "
-                f"-o UserKnownHostsFile={shlex.quote(str(known_hosts))}"
+                f"-o {shlex.quote(f'UserKnownHostsFile="{known_hosts}" "{GITHUB_HOSTS}"')}"
             )
         return env
 
