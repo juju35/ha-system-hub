@@ -817,6 +817,7 @@ Commits and pushes the configuration to a Git remote (GitHub, Gitea…), with co
    secrets.yaml
    .storage/
    .cloud/
+   .gh/
    .ssh/
    *.db*
    *.log*
@@ -849,9 +850,9 @@ Commits and pushes the configuration to a Git remote (GitHub, Gitea…), with co
 | Daily dashboard export | on, 08:00 | Export the dashboards every day, to `dashboards_export`, as JSON, YAML or both |
 | Export before each commit | off | Also export right before each commit |
 
-**Secret guard**: a commit is refused when it includes `secrets.yaml`, `.storage/`, `.ssh/`, keys (`*.pem`, `*.key`, `id_rsa*`), `known_devices.yaml`, the database or logs. In the diff sent to the AI task, secret values (`password`, `token`, `api_key`…) are replaced with `<redacted>`.
+**Secret guard**: a commit is refused when it includes `secrets.yaml`, `.storage/`, `.ssh/`, `.cloud/`, `.gh/`, keys (`*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ecdsa*`, `id_ed25519*`), `.env`, `.netrc`, `.git-credentials`, `known_devices.yaml`, the database or logs. In the diff sent to the AI task, secret values (`password`, `token`, `api_key`…) are replaced with `<redacted>`.
 
-**Repairs**: raised when the branch has diverged from the remote, is behind with *Pull before push* off, or when `.gitignore` doesn't exclude `secrets.yaml` and `.storage/` (**Fix** adds the lines).
+**Repairs**: raised when the branch has diverged from the remote, is behind with *Pull before push* off, or when `.gitignore` doesn't exclude `secrets.yaml` and `.storage/`, nor `.cloud/` and `.gh/` when they exist (**Fix** adds the lines).
 
 #### Entities, actions and events
 

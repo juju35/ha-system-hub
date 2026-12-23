@@ -2674,7 +2674,7 @@
         "step": {
           "confirm": {
             "title": "Ajouter les lignes manquantes au .gitignore",
-            "description": "Sans ces lignes, Versionnage commiterait et pousserait les mots de passe, les jetons et le stockage d'authentification de Home Assistant :\n\n{lines}\n\nValidez pour les ajouter à {repo}/.gitignore. Un fichier déjà suivi le reste : retirez-le du dépôt avec `git rm -r --cached secrets.yaml .storage` (les fichiers restent sur le disque)."
+            "description": "Sans ces lignes, Versionnage commiterait et pousserait les mots de passe, les jetons et le stockage d'authentification de Home Assistant :\n\n{lines}\n\nValidez pour les ajouter à {repo}/.gitignore. Un fichier déjà suivi le reste : retirez-le du dépôt avec `git rm -r --cached --ignore-unmatch secrets.yaml .storage .cloud .gh` (les fichiers restent sur le disque)."
           }
         },
         "abort": {

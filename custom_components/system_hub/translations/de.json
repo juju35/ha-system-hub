@@ -2674,7 +2674,7 @@
         "step": {
           "confirm": {
             "title": "Fehlende Zeilen zur .gitignore hinzufügen",
-            "description": "Ohne diese Zeilen würde Versionierung die Passwörter, Tokens und den Authentifizierungsspeicher von Home Assistant committen und pushen:\n\n{lines}\n\nAbsenden, um sie an {repo}/.gitignore anzuhängen. Eine bereits verfolgte Datei bleibt verfolgt: Entferne sie mit `git rm -r --cached secrets.yaml .storage` aus dem Repository (die Dateien bleiben auf der Festplatte)."
+            "description": "Ohne diese Zeilen würde Versionierung die Passwörter, Tokens und den Authentifizierungsspeicher von Home Assistant committen und pushen:\n\n{lines}\n\nAbsenden, um sie an {repo}/.gitignore anzuhängen. Eine bereits verfolgte Datei bleibt verfolgt: Entferne sie mit `git rm -r --cached --ignore-unmatch secrets.yaml .storage .cloud .gh` aus dem Repository (die Dateien bleiben auf der Festplatte)."
           }
         },
         "abort": {

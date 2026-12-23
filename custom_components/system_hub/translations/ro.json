@@ -2674,7 +2674,7 @@
         "step": {
           "confirm": {
             "title": "Adaugă liniile lipsă în .gitignore",
-            "description": "Fără aceste linii, Versionare ar face commit și push parolelor, token-urilor și stocării de autentificare din Home Assistant:\n\n{lines}\n\nTrimite pentru a le adăuga la {repo}/.gitignore. Un fișier deja urmărit rămâne urmărit: scoate-l din depozit cu `git rm -r --cached secrets.yaml .storage` (fișierele rămân pe disc)."
+            "description": "Fără aceste linii, Versionare ar face commit și push parolelor, token-urilor și stocării de autentificare din Home Assistant:\n\n{lines}\n\nTrimite pentru a le adăuga la {repo}/.gitignore. Un fișier deja urmărit rămâne urmărit: scoate-l din depozit cu `git rm -r --cached --ignore-unmatch secrets.yaml .storage .cloud .gh` (fișierele rămân pe disc)."
           }
         },
         "abort": {

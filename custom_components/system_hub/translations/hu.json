@@ -2674,7 +2674,7 @@
         "step": {
           "confirm": {
             "title": "A hiányzó sorok hozzáadása a .gitignore-hoz",
-            "description": "Ezek nélkül a sorok nélkül a Verziókezelés commitolná és pusholná a Home Assistant jelszavait, tokenjeit és hitelesítési tárolóját:\n\n{lines}\n\nKüldd el, hogy hozzáfűzze őket ehhez: {repo}/.gitignore. A már követett fájl követett marad: vedd ki a tárolóból a `git rm -r --cached secrets.yaml .storage` paranccsal (a fájlok a lemezen maradnak)."
+            "description": "Ezek nélkül a sorok nélkül a Verziókezelés commitolná és pusholná a Home Assistant jelszavait, tokenjeit és hitelesítési tárolóját:\n\n{lines}\n\nKüldd el, hogy hozzáfűzze őket ehhez: {repo}/.gitignore. A már követett fájl követett marad: vedd ki a tárolóból a `git rm -r --cached --ignore-unmatch secrets.yaml .storage .cloud .gh` paranccsal (a fájlok a lemezen maradnak)."
           }
         },
         "abort": {

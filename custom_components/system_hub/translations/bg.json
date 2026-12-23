@@ -2674,7 +2674,7 @@
         "step": {
           "confirm": {
             "title": "Добавяне на липсващите редове в .gitignore",
-            "description": "Без тези редове Версиониране би направил commit и push на паролите, токените и хранилището за удостоверяване на Home Assistant:\n\n{lines}\n\nИзпратете, за да ги добавите в {repo}/.gitignore. Файл, който вече се следи, остава следен: премахнете го от хранилището с `git rm -r --cached secrets.yaml .storage` (файловете остават на диска)."
+            "description": "Без тези редове Версиониране би направил commit и push на паролите, токените и хранилището за удостоверяване на Home Assistant:\n\n{lines}\n\nИзпратете, за да ги добавите в {repo}/.gitignore. Файл, който вече се следи, остава следен: премахнете го от хранилището с `git rm -r --cached --ignore-unmatch secrets.yaml .storage .cloud .gh` (файловете остават на диска)."
           }
         },
         "abort": {

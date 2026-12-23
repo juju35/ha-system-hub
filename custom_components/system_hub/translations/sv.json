@@ -2674,7 +2674,7 @@
         "step": {
           "confirm": {
             "title": "Lägg till de saknade raderna i .gitignore",
-            "description": "Utan dessa rader skulle Versionshantering committa och pusha lösenorden, token och autentiseringslagret i Home Assistant:\n\n{lines}\n\nSkicka för att lägga till dem i {repo}/.gitignore. En fil som redan spåras fortsätter att spåras: ta bort den från repositoryt med `git rm -r --cached secrets.yaml .storage` (filerna ligger kvar på disken)."
+            "description": "Utan dessa rader skulle Versionshantering committa och pusha lösenorden, token och autentiseringslagret i Home Assistant:\n\n{lines}\n\nSkicka för att lägga till dem i {repo}/.gitignore. En fil som redan spåras fortsätter att spåras: ta bort den från repositoryt med `git rm -r --cached --ignore-unmatch secrets.yaml .storage .cloud .gh` (filerna ligger kvar på disken)."
           }
         },
         "abort": {
