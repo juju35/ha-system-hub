@@ -4,9 +4,13 @@
 
 ### Features
 - **Updates**: an update can be ignored for good, with the crossed-out eye on its tile: an integration, a card, an add-on, a container… Each new version is then skipped in all of Home Assistant (Settings, dashboards, sensors), not only in System Hub, and this lasts across restarts. The updates ignored are listed at the bottom of the tab, with **Stop ignoring**, and in **Settings → Updates → Ignored updates** (`marketplace.ignored_updates` in YAML).
+- **Updates**: an ignored update is left out everywhere in System Hub: the counts, **Update all**, **Containers**, the weekly report and the `update` health events. It stays ignored when its entity is renamed.
+- **Updates**: **Stop ignoring** offers the current version again, unless you had skipped that version yourself in Home Assistant.
+- **Updates**: an add-on with **Auto update** on can't be skipped in Home Assistant: it is only left out of System Hub. With the **Updates** module turned off, new versions are no longer skipped.
 
 ### Fixes
 - **Versioning**: with an SSH key, GitHub's server is checked against its published keys from the first connection.
+- **House → Inventory**: the addresses of the photos are escaped when the inventory is printed.
 
 ## 5.6.3 - 2026-12-23
 
