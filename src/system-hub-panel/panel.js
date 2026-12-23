@@ -235,6 +235,7 @@ export class SystemHubPanel extends HTMLElement {
     .mkbar { position:absolute; left:0; right:0; bottom:0; height:3px; border-radius:0; }
     .mkbar > span { border-radius:0; }
     .mkpct { font-size:13px; font-weight:500; font-variant-numeric:tabular-nums; color:var(--primary-text-color); }
+    .mkver .mkpct { margin-left:auto; font-family:var(--ha-font-family-body, Roboto, sans-serif); white-space:nowrap; }
     .mkpct.muted { font-weight:400; color:var(--secondary-text-color); }
     .pill > ha-icon { --mdc-icon-size:14px; vertical-align:-2px; margin-right:2px; }
     .loading { display:flex; align-items:center; gap:10px; color:var(--secondary-text-color); --mdc-icon-size:20px; }
@@ -3447,7 +3448,8 @@ export class SystemHubPanel extends HTMLElement {
     var busy = u.installing || live.installing || this._busy[`${system ? 'upd' : 'mk'}_install:${u.entity_id}`];
     // Next in the Marketplace's queue (the first one is installing): waiting, not moving yet
     var queued = !system && !live.installing && (this._state.marketplace?.installing || []).indexOf(u.entity_id) > 0;
-    // The share done when its entity reports it (update_percentage), next to the button, and a thin bar along the card
+    // The share done when its entity reports it (update_percentage), at the end of the versions' row (the
+    // buttons' row has no room for it in every language), and a thin bar along the card
     var status = live.pct !== null ? `<span class="mkpct">${live.pct} %</span>` : queued ? `<span class="mkpct muted">${shEsc(this._t('mk_queued'))}</span>` : '';
     var bar = busy && !queued ? `<div class="pbar mkbar${live.pct === null ? ' busy' : ''}" aria-hidden="true"><span style="width:${live.pct ?? 30}%"></span></div>` : '';
     var restart = { core: 'upd_restart_core', supervisor: 'upd_restart_supervisor', os: 'upd_restart_os' }[u.kind];
@@ -3485,12 +3487,12 @@ export class SystemHubPanel extends HTMLElement {
     return `<ha-card class="mkcard link" data-more="${shEsc(u.entity_id)}">
       <div class="mktop">${logo}<div class="who"><div class="n">${shEsc(u.title)}</div><div class="s">${shEsc(system ? `${this._updKind(u.kind)} · ${u.entity_id}` : u.entity_id)}</div></div>
         ${change ? `<span class="pill ${tone}">${shEsc(this._t(`mk_${change}`))}</span>` : ''}</div>
-      <div class="mkver"><span class="muted">${shEsc(u.installed || '—')}</span><ha-icon icon="mdi:arrow-right"></ha-icon><b>${shEsc(u.latest || '—')}</b></div>
+      <div class="mkver"><span class="muted">${shEsc(u.installed || '—')}</span><ha-icon icon="mdi:arrow-right"></ha-icon><b>${shEsc(u.latest || '—')}</b>${status}</div>
       ${typeof notes === 'string' && notes ? `<div class="s mknotes">${shEsc(notes)}</div>` : ''}
       ${breaking.pill ? `<div class="bcpill">${breaking.pill}</div>` : ''}${breaking.body}${this._ehBadges(u)}
       ${restart ? `<div class="mkrestart"><ha-icon icon="mdi:restart"></ha-icon>${shEsc(this._t(restart))}</div>` : ''}
       ${this._confirm === `upd:${u.entity_id}` ? `<div class="s" role="alert">${shEsc(this._t('upd_confirm', { name: u.title, version: u.latest || '' }))}</div>` : ''}
-      <div class="actions">${link}<span class="grow"></span>${status}${install}</div>${bar}</ha-card>`;
+      <div class="actions">${link}<span class="grow"></span>${install}</div>${bar}</ha-card>`;
   }
 
   // The logos of the updates stay the same elements from one drawing to the next: drawn anew, each picture was loaded

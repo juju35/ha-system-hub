@@ -2717,6 +2717,8 @@ test('updates tab: install progress — backup, then "Installing n / total: name
   // On its card: the percentage next to the button and a bar along the card; the next one waits
   assert.match(p._mkCard(list[0]), /<span class="mkpct">70 %<\/span>.*<div class="pbar mkbar" aria-hidden="true"><span style="width:70%">/s);
   assert.match(p._mkCard({ ...list[1], installing: true }), /<span class="mkpct muted">Waiting<\/span>/);
+  // At the end of the versions' row, not among the buttons (no room for it there in French)
+  assert.match(p._mkCard({ ...list[1], installing: true }), /<\/b><span class="mkpct muted">Waiting<\/span><\/div>/);
   assert.doesNotMatch(p._mkCard({ ...list[1], installing: true }), /mkbar/);
   // Without update_percentage: a moving bar, no percentage
   p._hass.states = { 'update.espsomfy': { attributes: { in_progress: true } } };

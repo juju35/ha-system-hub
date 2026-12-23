@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.6.3 - 2026-12-23
+
+### Fixes
+- **Updates**: **Waiting** and the install percentage are shown at the end of the versions' row of an update's tile, instead of next to its buttons, where longer languages (French, German…) pushed the button to a line of its own.
+
 ## 5.6.2 - 2026-12-22
 
 ### Fixes
