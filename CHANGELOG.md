@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Versioning**: with an SSH key, GitHub's server is checked against its published keys from the first connection.
+
 ## 5.6.3 - 2026-12-23
 
 ### Fixes
