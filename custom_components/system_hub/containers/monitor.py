@@ -216,9 +216,13 @@ class ContainerMonitor:
         containers = [core, sup]
 
         async def plugin(name: str) -> Container | None:
-            info, stats = await asyncio.gather(_get(raw, f"{name}/info"), _get(raw, f"{name}/stats"))
-            if info is None:
+            info = await _get(raw, f"{name}/info")
+            # Disabled by the Supervisor (cli since Home Assistant OS 19, multicast on new installations): it still
+            # answers, without a version, but has no container. Its statistics are not asked for: each call would fail
+            # and log a warning in the Supervisor.
+            if info is None or not getattr(info, "version", None) or getattr(info, "enabled", True) is False:
                 return None
+            stats = await _get(raw, f"{name}/stats")
             container = _container(
                 name, PLUGINS[name], KIND_PLUGIN, STATE_STARTED if stats is not None else "unknown", info, stats
             )

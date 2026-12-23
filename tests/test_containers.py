@@ -389,3 +389,36 @@ async def test_docker_names_images_and_plugins(
     assert by_slug["core_mosquitto"]["image"] == "ghcr.io/example/core_mosquitto:1.0"
     assert by_slug["a0d7b954_vscode"]["boot"] == "manual"
     assert hass.states.get(RUNNING).attributes["total"] == 9
+
+
+class DisabledPluginsClient(RawClient):
+    """Home Assistant OS 19 on a new installation: cli and multicast are disabled, their information still answers."""
+
+    def __init__(self, fake: FakeSupervisor) -> None:
+        super().__init__(fake)
+        self.calls: list[str] = []
+
+    async def get(self, uri: str) -> SimpleNamespace:
+        self.calls.append(uri)
+        if uri == "cli/info":
+            return SimpleNamespace(data={"version": None, "version_latest": "2026.12.0", "update_available": False})
+        if uri == "multicast/info":
+            # Its version is still known when its removal did not finish
+            return SimpleNamespace(data={"version": "2026.10.0", "update_available": False, "enabled": False})
+        if uri in ("cli/stats", "multicast/stats"):
+            raise ConnectionError("plugin is disabled")
+        return await super().get(uri)
+
+
+async def test_disabled_plugins_are_left_out(hass: HomeAssistant, supervisor: FakeSupervisor) -> None:
+    client = supervisor.client
+    client._client = raw = DisabledPluginsClient(supervisor)
+    with patch("custom_components.system_hub.containers.monitor._client", side_effect=lambda _hass: client):
+        await _setup(hass)
+    slugs = {c["slug"] for c in hass.states.get(RUNNING).attributes["containers"]}
+    assert {"audio", "dns", "observer"} <= slugs
+    assert not {"cli", "multicast"} & slugs
+    assert not {"cli", "multicast"} & {c["slug"] for c in hass.states.get(DOWN).attributes["containers"]}
+    # A disabled plugin's statistics are not asked for
+    assert "audio/stats" in raw.calls
+    assert not {"cli/stats", "multicast/stats"} & set(raw.calls)
