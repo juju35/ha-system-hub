@@ -22,7 +22,7 @@ MAX_DOWN_DELAY: Final = 60
 KIND_CORE: Final = "core"
 KIND_SUPERVISOR: Final = "supervisor"
 KIND_ADDON: Final = "addon"
-# The Supervisor's plugins: containers of their own (hassio_audio, hassio_cli…), always running.
+# The Supervisor's plugins: containers of their own (hassio_audio, hassio_dns…), always running unless disabled.
 KIND_PLUGIN: Final = "plugin"
 PLUGINS: Final = {"audio": "Audio", "cli": "CLI", "dns": "DNS", "multicast": "Multicast", "observer": "Observer"}
 # Docker names: the add-ons' containers are app_<slug> since Supervisor 2026.07.4, addon_<slug> before.

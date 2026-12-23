@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.7.1 - 2026-12-23
+
+### Fixes
+- **Containers**: a plugin the Supervisor has disabled is no longer shown as down: **CLI** with Home Assistant OS 19, which runs the `ha` command on the host, and **Multicast** on new installations. Its statistics are no longer requested either, which logged a warning in the Supervisor at each refresh.
+
 ## 5.7.0 - 2026-12-23
 
 ### Features
