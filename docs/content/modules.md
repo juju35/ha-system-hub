@@ -46,7 +46,7 @@ When the Watchdog is enabled, **Reliability → Configuration** hides **Retrying
 | Module | What it does for you | Default |
 |---|---|---|
 | **Updates** | Every update in one place, with **Update all**, the breaking changes of a release that concern you, the blueprints with a newer version, and the health of your extensions | HA 2026.11+ |
-| **Backups** | Last and next backup (from Home Assistant or Proxmox VE), each location with what its retention deletes next, the last good copy, **Back up now** | on |
+| **Backups** | Last backup (from Home Assistant, automatic or not, or Proxmox VE) and next one, each location with what its retention deletes next, the last good copy, **Back up now** | on |
 | **Purge** | Deletes old files every night (`mcp_backups` by default) | off |
 | **Versioning** | Commits and pushes the configuration to Git, with AI commit messages | off |
 

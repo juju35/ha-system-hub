@@ -48,6 +48,20 @@ test("a failed last attempt or no backup at all is critical, a backup running is
   assert.equal(running.level, "ok");
 });
 
+test("the newest complete backup from System Hub counts when newer; a failed automatic one stays critical (#347)", () => {
+  const old = hassWith({ [LAST]: at(-24 * 30), [ATTEMPT]: at(-24 * 30) });
+  const source = { latest: { last: at(-6), automatic: false } };
+  const b = (hass, src) => lib.backupStatus(hass, {}, lib.discoverBackup(hass), src);
+  assert.equal(b(old).level, "crit");
+  assert.equal(b(old, source).level, "ok");
+  assert.equal(b(old, source).last, Date.parse(source.latest.last));
+  assert.equal(b(old, { latest: null }).level, "crit");
+  const unplanned = hassWith({ "sensor.backup_next_scheduled_automatic_backup": "unknown" });
+  assert.equal(b(unplanned, { next: at(5) }).next !== null, true);
+  assert.equal(b(unplanned).next, null);
+  assert.equal(b(hassWith({ [ATTEMPT]: at(-2) }), source).level, "crit");
+});
+
 test("the full card shows the backup in Storage, the mini card only when it needs attention", () => {
   const full = card(lib.SystemMonitorCard, hassWith())._storage(lib.discover(hassWith()));
   assert.match(full, /class="vol clickable backup ok" data-entity="sensor\.backup_last_successful_automatic_backup"/);

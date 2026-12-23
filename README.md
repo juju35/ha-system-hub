@@ -12,7 +12,9 @@
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/custom_components/system_hub/brand/icon.png" alt="System Hub" width="120"></p>
 
 <p align="center">
-  <a href="https://www.home-assistant.io/"><img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/homeassistant.png" alt="Home Assistant" width="64"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/homeassistant.png" alt="Home Assistant" width="64"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.proxmox.com/"><img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/proxmox.png" alt="Proxmox VE" width="64"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.google.com/drive/"><img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/google_drive.png" alt="Google Drive" width="64"></a>
 </p>
 
 Home Assistant integration that looks after your Home Assistant in one admin panel: resources, containers, database, security, logs, updates, backups, unavailable integrations, silent devices, batteries, Git versioning of the configuration and leftover entities. Each feature is a **module** you turn on or off, and each module comes with its own Lovelace card.
@@ -76,6 +78,8 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Supervisor](https://www.home-assistant.io/integrations/hassio/) | Containers module and the disk wear of the Resources tab (Home Assistant OS and Supervised installations) |
 | [Marketplace](https://www.home-assistant.io/integrations/marketplace/) | Updates module |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Backup](https://www.home-assistant.io/integrations/backup/) | Backups module |
+| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/proxmox.png" alt="" width="16"> [Proxmox VE](https://www.home-assistant.io/integrations/proxmoxve/) (optional) | Last backup of the virtual machine, in the Backups module |
+| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/google_drive.png" alt="" width="16"> [Home Assistant Google Drive Backup](https://github.com/sabeechen/hassio-google-drive-backup) (add-on, optional) | Its backups count in the Backups module, and its next one with its *backup state* sensor on |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Recorder](https://www.home-assistant.io/integrations/recorder/) (SQLite, MariaDB / MySQL or PostgreSQL) | Database module |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [System Log](https://www.home-assistant.io/integrations/system_log/) | Logs module |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/zha.png" alt="" width="16">&nbsp;<img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/mqtt.png" alt="" width="16">&nbsp;<img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/matter.png" alt="" width="16">&nbsp;<img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/esphome.png" alt="" width="16"> ZHA, MQTT (Zigbee2MQTT, Z-Wave JS UI), Z-Wave, Matter, ESPHome, deCONZ, Bluetooth | Silent devices module (the integrations followed can be chosen) |
@@ -780,13 +784,13 @@ actions:
 
 ### Backups
 
-Home Assistant's own backups at a glance: the last successful one (orange beyond 3 days by default, red when the last attempt failed), the next one, each location (local, network storage, cloud) with its last copy and errors, the last 30 days and the 10 latest backups. **Back up now** and **Backup settings**. The age is set in **Settings → Backups ⚙**.
+Home Assistant's own backups at a glance: the last one — the newest complete backup (Home Assistant and its database, no location failed), whether Home Assistant's automatic backup, one made by hand, an add-on or an automation made it (then marked **Manual**) — orange beyond 3 days by default, red when the last automatic attempt failed, the next one (Home Assistant's automatic backup, else the one of the Google Drive backup add-on, when its `enable_backup_state_sensor` option is on), each location (local, network storage, cloud) with its last copy and errors, the last 30 days and the 10 latest backups. **Back up now** and **Backup settings**. The age is set in **Settings → Backups ⚙**.
 
 **Retention**, beside the locations, is read from Home Assistant's own backup settings: per location, how many copies (or days) it keeps and what the next automatic backup will delete. The **last good copy** is the newest backup that is complete (Home Assistant and its database included) with no location failed: flagged when the next automatic backup would delete it, with **Back up now** to keep one, since the retention only ever deletes automatic backups (a manual one stays until you delete it).
 
 #### Choosing a backup source
 
-In Backups options, Home Assistant keeps the existing behavior. Proxmox VE uses the last successful backup timestamp of the specific VM that runs Home Assistant. Optionally select a binary status sensor whose on state means success. Both accepts either successful source. Automatic uses a recent VM backup only with an explicit sensor or a unique matching HAOS or Home Assistant guest. A node timestamp cannot establish that the VM was included.
+In Backups options, Home Assistant is the newest complete backup it lists, automatic or not. Proxmox VE uses the last successful backup timestamp of the specific VM that runs Home Assistant. Optionally select a binary status sensor whose on state means success. Both accepts either successful source. Automatic uses a recent VM backup only with an explicit sensor or a unique matching HAOS or Home Assistant guest. A node timestamp cannot establish that the VM was included.
 
 Status, the weekly report and the administrator's System Monitor cards use this selection. On **System → Host health**, the Supervisor's `no_current_backup` warning stays visible in detail while its health-score impact checks whether a recent backup already covers essential components. The Backup now action and pre-update backups still use Home Assistant.
 

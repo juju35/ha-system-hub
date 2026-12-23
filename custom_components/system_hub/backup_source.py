@@ -1,15 +1,107 @@
-"""Resolve a VM backup without attributing another guest's backup to Home Assistant."""
+"""The last backup: the newest complete one Home Assistant lists, whoever made it, or the VM's when chosen."""
 
-from datetime import timedelta
-from typing import Any
+import logging
+from collections.abc import Callable
+from datetime import datetime, timedelta
+from typing import Any, Final
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
+from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
+_LOGGER = logging.getLogger(__name__)
 
-def selected_backup(hass: HomeAssistant, options: dict[str, Any] | None) -> dict[str, Any] | None:
-    """Return a summary only for the opt-in policy. Native installations keep their existing sources."""
+# The backups are listed again this often, and after each backup of Home Assistant: every location is asked.
+REFRESH: Final = timedelta(hours=1)
+# The state the Google Drive backup add-on writes, told by the attribute only it has.
+ADDON_STATE: Final = "sensor.backup_state"
+ADDON_ATTR: Final = "backups_in_google_drive"
+
+
+def addon_next(hass: HomeAssistant) -> str | None:
+    """The next backup of the Google Drive add-on, whose schedule Home Assistant does not know (#347)."""
+    state = hass.states.get(ADDON_STATE)
+    if state is None or ADDON_ATTR not in state.attributes:
+        return None
+    date = dt_util.parse_datetime(str(state.attributes.get("next_backup")))
+    return date.isoformat() if date and date.tzinfo and date > dt_util.utcnow() else None
+
+
+class LatestBackup:
+    """The newest complete backup (configuration and database, no location failed), automatic or not: one made by hand,
+    by an add-on or an automation counts too, which Home Assistant's own sensors leave out (#347)."""
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        self.hass = hass
+        self.last: datetime | None = None
+        self.automatic = False
+        self._unsubs: list[Callable[[], None]] = []
+
+    async def async_start(self) -> None:
+        """Read once Home Assistant has started, every hour, and when its backup manager is done."""
+        self._unsubs.append(async_at_started(self.hass, self._async_started))
+
+    @callback
+    def async_stop(self) -> None:
+        while self._unsubs:
+            self._unsubs.pop()()
+
+    async def _async_started(self, _hass: HomeAssistant) -> None:
+        self._unsubs.append(async_track_time_interval(self.hass, self.async_refresh, REFRESH, cancel_on_shutdown=True))
+        manager = [
+            e.entity_id
+            for e in er.async_get(self.hass).entities.values()
+            if e.platform == "backup" and e.translation_key == "backup_manager_state"
+        ]
+        if manager:
+            self._unsubs.append(async_track_state_change_event(self.hass, manager, self._async_manager_changed))
+        await self.async_refresh()
+
+    async def _async_manager_changed(self, event: Event[EventStateChangedData]) -> None:
+        new = event.data["new_state"]
+        if new is not None and new.state == "idle":
+            await self.async_refresh()
+
+    async def async_refresh(self, _now: datetime | None = None) -> None:
+        # The backup integration keeps its manager under its domain (DATA_MANAGER = HassKey("backup")).
+        manager = self.hass.data.get("backup")
+        if manager is None or not hasattr(manager, "async_get_backups"):
+            return
+        try:
+            backups, _errors = await manager.async_get_backups()
+        except Exception:  # noqa: BLE001 - the last read stays; Home Assistant's own sensors still tell
+            _LOGGER.debug("Backups not read", exc_info=True)
+            return
+        found = [(date, b) for b in (backups or {}).values() if (date := _complete(b))]
+        if not found:
+            self.last, self.automatic = None, False
+            return
+        self.last, newest = max(found, key=lambda x: x[0])
+        self.automatic = bool(getattr(newest, "with_automatic_settings", False))
+
+    def state(self) -> dict[str, Any] | None:
+        return {"last": self.last.isoformat(), "automatic": self.automatic} if self.last else None
+
+
+def _complete(backup: Any) -> datetime | None:
+    """The date of a backup that is complete and stored somewhere, None for another."""
+    if not getattr(backup, "agents", None) or getattr(backup, "failed_agent_ids", None):
+        return None
+    if not getattr(backup, "homeassistant_included", False) or not getattr(backup, "database_included", False):
+        return None
+    date = dt_util.parse_datetime(str(getattr(backup, "date", "")))
+    if date is None:
+        return None
+    date = date if date.tzinfo else date.replace(tzinfo=dt_util.UTC)
+    return date if date <= dt_util.utcnow() else None
+
+
+def selected_backup(
+    hass: HomeAssistant, options: dict[str, Any] | None, latest: datetime | None = None
+) -> dict[str, Any] | None:
+    """Return a summary only for the opt-in policy. `latest`: Home Assistant's newest complete backup (LatestBackup)."""
     if not options or options.get("source") not in {"proxmox", "both", "auto"}:
         return None
     mode = options["source"]
@@ -42,6 +134,7 @@ def selected_backup(hass: HomeAssistant, options: dict[str, Any] | None) -> dict
     pve = stamp(vm)
     status = options.get("vm_status")
     failed = bool(status and not hass.states.is_state(status, "on"))
+    ha = max((d for d in (ha, latest) if d), default=None)
     recent = now - timedelta(days=options.get("max_age", 3))
     if mode == "auto" and (not pve or pve < recent or failed):
         return None

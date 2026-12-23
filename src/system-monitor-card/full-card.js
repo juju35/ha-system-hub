@@ -463,9 +463,9 @@ export class SystemMonitorCard extends SystemMonitorBase {
         <div class="row">${svgIcon(ICONS.database)}<span class="grow">${this._t("database")}</span></div>
         <div class="detail"><span>${fmtBytes(toBytes(this._s(db)), this._loc())}</span></div>
       </div>`);
-    const bk = this._config.show_backups !== false ? this._backupSource || discoverBackup(this._hass) : null;
+    const bk = this._config.show_backups !== false ? this._backupSource?.source ? this._backupSource : discoverBackup(this._hass) : null;
     if (bk) {
-      const b = backupStatus(this._hass, this._config, bk);
+      const b = backupStatus(this._hass, this._config, bk, this._backupSource);
       const loc = this._loc();
       const when = b.last === null ? this._t("backup_none") : fmtRelative(b.last, loc);
       const detail = b.running ? this._t("backup_running") : b.failed ? this._t("backup_failed") : b.next !== null ? this._t("backup_next").replace("{when}", fmtRelative(b.next, loc)) : "";

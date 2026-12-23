@@ -3595,6 +3595,34 @@ test('late state responses and errors cannot overwrite a newer panel snapshot', 
   assert.equal(p._error, null);
 });
 
+test('the last backup is the newest complete one, whoever made it; a failed automatic one stays a failure (#347)', async () => {
+  const iso = (hours) => new Date(Date.now() - hours * 3600000).toISOString();
+  const system = [{ key: 'backup_last_successful_automatic_backup', entity_id: 'sensor.ok', state: iso(24 * 300) }];
+  const p = panel({ loaded: true, modules: ['backups'], tabs: ['backups'], backups: { max_age: 3, latest: { last: iso(6), automatic: false } }, system }, 'backups');
+  p._render = () => {};
+  // From the server, before the tab is opened: Status
+  assert.equal(p._bkSummary().tone, 'good');
+  assert.equal(p._bkSummary().manual, true);
+  // The next one: the add-on's, without an automatic backup planned
+  assert.equal(p._bkSummary().next, null);
+  p._state.backups.next = iso(-5);
+  assert.equal(p._bkSummary().next, p._state.backups.next);
+  // From the list, once read: the incomplete ones left out
+  p._state.backups.latest = null;
+  const b = (hours, over) => ({ backup_id: String(hours), name: 'B', date: iso(hours), homeassistant_included: true, database_included: true, agents: { 'hassio.local': { size: 1 } }, ...over });
+  const info = { state: 'idle', last_completed_automatic_backup: iso(24 * 300), last_attempted_automatic_backup: iso(24 * 300), backups: [b(1, { database_included: false }), b(2, { failed_agent_ids: ['cloud.cloud'] }), b(6)] };
+  p._hass.callWS = async (msg) => (msg.type === 'backup/info' ? info : { agents: [] });
+  await p._bkLoad(true);
+  assert.equal(p._bkSummary().lastOk, info.backups[2].date);
+  assert.match(p._content(), /Last backup · Manual/);
+  assert.doesNotMatch(p._content(), /older than 3 days/);
+  info.last_attempted_automatic_backup = iso(3);
+  assert.equal(p._bkSummary().tone, 'bad');
+  // An automatic one, the newest: no mention
+  Object.assign(info, { last_completed_automatic_backup: iso(2.9), backups: [b(3, { with_automatic_settings: true })] });
+  assert.equal(p._bkSummary().manual, false);
+});
+
 test('Status uses the latest backup sensors after leaving Backups', async () => {
   const p = panel({}, 'status');
   const now = new Date().toISOString();
