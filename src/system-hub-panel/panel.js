@@ -199,6 +199,7 @@ export class SystemHubPanel extends HTMLElement {
     .bkday.bad { background:var(--tone-bad); }
     .mkrestart { display:flex; align-items:center; gap:6px; font-size:13px; --mdc-icon-size:16px;
                  color:color-mix(in srgb, var(--tone-warn) 50%, var(--primary-text-color)); }
+    .mktop > .icon-btn { flex:none; margin:-8px -8px -8px -4px; }
     .mkhead { display:flex; align-items:center; gap:14px; padding:14px 16px; flex-wrap:wrap; }
     .mkhead .who { flex:1; min-width:220px; }
     .mkhead .who .n { font-size:16px; font-weight:500; }
@@ -1999,6 +2000,7 @@ export class SystemHubPanel extends HTMLElement {
       ${cards ? `<div class="mkgrid">${cards}</div>` : ''}
       ${notInstalled && !installing ? `<ha-card class="list">${notInstalled}</ha-card>` : ''}
       ${failed && !running ? `<ha-card class="list">${failed}</ha-card>` : ''}
+      ${this._updIgnored()}
       ${this._ehSection()}`;
   }
 
@@ -3484,15 +3486,51 @@ export class SystemHubPanel extends HTMLElement {
     var link = /^https?:\/\//i.test(u.release_url || '')
       ? `<a class="act quiet" href="${shEsc(u.release_url)}" target="_blank" rel="noreferrer"><ha-icon icon="mdi:text-box-outline"></ha-icon>${shEsc(this._t('mk_notes'))}</a>`
       : `<button class="act quiet" data-more="${shEsc(u.entity_id)}"><ha-icon icon="mdi:text-box-outline"></ha-icon>${shEsc(this._t('mk_notes'))}</button>`;
+    // Ignored for good: this version and the next ones, in all of Home Assistant
+    var ignoring = this._busy[`upd_ignore:${u.entity_id}`];
+    var ignoreLabel = this._t('upd_ignore');
+    var ignore = `<button class="icon-btn" data-action="upd_ignore" data-entity="${shEsc(u.entity_id)}" data-ignore="true" title="${shEsc(ignoreLabel)}" aria-label="${shEsc(`${ignoreLabel} · ${u.title}`)}"${busy || ignoring ? ' disabled' : ''}><ha-icon${ignoring ? ' class="spin"' : ''} icon="${ignoring ? 'mdi:loading' : 'mdi:eye-off-outline'}"></ha-icon></button>`;
     return `<ha-card class="mkcard link" data-more="${shEsc(u.entity_id)}">
       <div class="mktop">${logo}<div class="who"><div class="n">${shEsc(u.title)}</div><div class="s">${shEsc(system ? `${this._updKind(u.kind)} · ${u.entity_id}` : u.entity_id)}</div></div>
-        ${change ? `<span class="pill ${tone}">${shEsc(this._t(`mk_${change}`))}</span>` : ''}</div>
+        ${change ? `<span class="pill ${tone}">${shEsc(this._t(`mk_${change}`))}</span>` : ''}${ignore}</div>
       <div class="mkver"><span class="muted">${shEsc(u.installed || '—')}</span><ha-icon icon="mdi:arrow-right"></ha-icon><b>${shEsc(u.latest || '—')}</b>${status}</div>
       ${typeof notes === 'string' && notes ? `<div class="s mknotes">${shEsc(notes)}</div>` : ''}
       ${breaking.pill ? `<div class="bcpill">${breaking.pill}</div>` : ''}${breaking.body}${this._ehBadges(u)}
       ${restart ? `<div class="mkrestart"><ha-icon icon="mdi:restart"></ha-icon>${shEsc(this._t(restart))}</div>` : ''}
       ${this._confirm === `upd:${u.entity_id}` ? `<div class="s" role="alert">${shEsc(this._t('upd_confirm', { name: u.title, version: u.latest || '' }))}</div>` : ''}
       <div class="actions">${link}<span class="grow"></span>${install}</div>${bar}</ha-card>`;
+  }
+
+  // The updates ignored for good, under the others: each can be offered again
+  _updIgnored() {
+    var list = this._state.ignored_updates || [];
+    if (!list.length) return this._message('upd_ignore');
+    var rows = list
+      .map((u) => {
+        var kind = u.kind === 'repository' ? this._t('upd_marketplace') : u.kind ? this._updKind(u.kind) : '';
+        var version = u.installed && u.latest && u.installed !== u.latest ? `${u.installed} → ${u.latest}` : u.installed || '';
+        var sub = [kind, version, u.entity_id].filter(Boolean).join(' · ') + (u.auto_update ? ` · ${this._t('upd_ignored_auto')}` : '');
+        var end = this._button('upd_ignore', 'mdi:eye-outline', this._t('sc_unignore'), { quiet: true, data: { entity: u.entity_id, ignore: 'false' }, busy: this._busy[`upd_ignore:${u.entity_id}`] });
+        return this._scRow('mdi:eye-off-outline', shEsc(u.title), shEsc(sub), '', end);
+      })
+      .join('');
+    return `${this._message('upd_ignore')}${this._scList('mdi:eye-off-outline', this._t('upd_ignored'), String(list.length), rows, shEsc(this._t('upd_ignored_note')))}`;
+  }
+
+  async _updIgnore(entityId, ignore) {
+    var key = `upd_ignore:${entityId}`;
+    this._busy[key] = true;
+    delete this._messages.upd_ignore;
+    this._render();
+    try {
+      await this._hass.callWS({ type: 'system_hub/updates_ignore', entity_id: entityId, ignore });
+      this._toast(this._t('done'));
+    } catch (err) {
+      this._messages.upd_ignore = { text: this._t('failed', { error: shErr(err) }), tone: 'bad' };
+    }
+    await this._load();
+    delete this._busy[key];
+    this._render();
   }
 
   // The logos of the updates stay the same elements from one drawing to the next: drawn anew, each picture was loaded
@@ -4317,6 +4355,7 @@ export class SystemHubPanel extends HTMLElement {
     }
     if (action === 'pg_purge') return this._pgPurge();
     if (action === 'bk_now') return this._run('create_automatic', 'bk', {}, () => this._bkLoad(true), 'backup', 'bk_now');
+    if (action === 'upd_ignore') return this._updIgnore(button.dataset.entity, button.dataset.ignore !== 'false');
     if (action === 'upd_backup') {
       this._updBackup = !(this._updBackup ?? Boolean(this._state.marketplace?.backup_before_install));
       return this._render();

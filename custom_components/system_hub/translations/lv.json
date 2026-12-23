@@ -264,12 +264,14 @@
         "data": {
           "scan_interval": "Pārbaudes intervāls",
           "backup_before_install": "Rezerves kopija pirms atjauninājumu instalēšanas",
-          "stale_days": "Pamests pēc"
+          "stale_days": "Pamests pēc",
+          "ignored_updates": "Ignorētie atjauninājumi"
         },
         "data_description": {
           "scan_interval": "Stundas starp divām automātiskām pārbaudēm. 0 izslēdz automātisko pārbaudi: izmantojiet pogu vai darbību.",
           "backup_before_install": "Pirms «Atjaunināt visu» (vai darbības bez backup) tiek izveidota Home Assistant automātiskā rezerves kopija ar iestatījumiem sadaļā Iestatījumi > Sistēma > Rezerves kopijas; ja tā neizdodas, nekas netiek instalēts.",
-          "stale_days": "Dienas bez commit, pēc kurām repozitorijs tiek rādīts kā pamests Paplašinājumu stāvoklī. 0: nekad."
+          "stale_days": "Dienas bez commit, pēc kurām repozitorijs tiek rādīts kā pamests Paplašinājumu stāvoklī. 0: nekad.",
+          "ignored_updates": "Vairs nekad netiek piedāvāti, neatkarīgi no versijas, visā Home Assistant: katra jaunā versija tiek izlaista. Noņemiet kādu, lai to atkal redzētu."
         }
       },
       "backups": {
@@ -3110,6 +3112,10 @@
         "bk_kept": "Saglabāti: {n}",
         "bk_read_failed": "Dublējumus neizdevās nolasīt: {error}",
         "upd_heading": "Home Assistant, papildinājumi un ierīces",
+        "upd_ignore": "Ignorēt pavisam",
+        "upd_ignored": "Ignorētie atjauninājumi",
+        "upd_ignored_note": "Katra jaunā versija tiek izlaista visā Home Assistant, ne tikai šeit. Nekas netiek instalēts.",
+        "upd_ignored_auto": "atjauninās pats: paslēpts tikai System Hub",
         "upd_device": "Ierīce",
         "mk_update_marketplace": "Atjaunināt Marketplace",
         "upd_available_detail": "Pieejami: {n} ({system} ārpus Marketplace, {marketplace} Marketplace)",

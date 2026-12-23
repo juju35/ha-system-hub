@@ -264,12 +264,14 @@
         "data": {
           "scan_interval": "Interval de verificare",
           "backup_before_install": "Copie de rezervă înainte de instalarea actualizărilor",
-          "stale_days": "Abandonat după"
+          "stale_days": "Abandonat după",
+          "ignored_updates": "Actualizări ignorate"
         },
         "data_description": {
           "scan_interval": "Ore între două verificări automate. 0 dezactivează verificarea automată: folosiți butonul sau acțiunea.",
           "backup_before_install": "Înainte de Actualizează tot (sau de acțiunea fără backup), creează copia de rezervă automată a Home Assistant, cu setările din Setări > Sistem > Copii de rezervă; dacă eșuează, nu se instalează nimic.",
-          "stale_days": "Zile fără commit după care un depozit apare ca abandonat în Starea extensiilor. 0: niciodată."
+          "stale_days": "Zile fără commit după care un depozit apare ca abandonat în Starea extensiilor. 0: niciodată.",
+          "ignored_updates": "Nu mai sunt propuse niciodată, indiferent de versiune, în tot Home Assistant: fiecare versiune nouă este omisă. Eliminați una pentru a o revedea."
         }
       },
       "backups": {
@@ -3110,6 +3112,10 @@
         "bk_kept": "{n} păstrate",
         "bk_read_failed": "Copiile nu au putut fi citite: {error}",
         "upd_heading": "Home Assistant, add-on-uri și dispozitive",
+        "upd_ignore": "Ignoră definitiv",
+        "upd_ignored": "Actualizări ignorate",
+        "upd_ignored_note": "Fiecare versiune nouă este omisă în tot Home Assistant, nu doar aici. Nu se instalează nimic.",
+        "upd_ignored_auto": "se actualizează singură: ascunsă doar în System Hub",
         "upd_device": "Dispozitiv",
         "mk_update_marketplace": "Actualizează Marketplace",
         "upd_available_detail": "Disponibile: {n} ({system} în afara Marketplace, {marketplace} Marketplace)",

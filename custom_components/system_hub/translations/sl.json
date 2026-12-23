@@ -264,12 +264,14 @@
         "data": {
           "scan_interval": "Interval preverjanja",
           "backup_before_install": "Varnostna kopija pred namestitvijo posodobitev",
-          "stale_days": "Zapuščeno po"
+          "stale_days": "Zapuščeno po",
+          "ignored_updates": "Prezrte posodobitve"
         },
         "data_description": {
           "scan_interval": "Število ur med dvema samodejnima preverjanjema. 0 izklopi samodejno preverjanje: uporabite gumb ali dejanje.",
           "backup_before_install": "Pred Posodobi vse (ali dejanjem brez backup) se ustvari samodejna varnostna kopija Home Assistant z nastavitvami v Nastavitve > Sistem > Varnostne kopije; če ne uspe, se nič ne namesti.",
-          "stale_days": "Dnevi brez commita, po katerih se repozitorij prikaže kot zapuščen v Stanju razširitev. 0: nikoli."
+          "stale_days": "Dnevi brez commita, po katerih se repozitorij prikaže kot zapuščen v Stanju razširitev. 0: nikoli.",
+          "ignored_updates": "Nikoli več ponujene, ne glede na različico, v celotnem Home Assistant: vsaka nova različica je preskočena. Odstranite eno, da jo znova vidite."
         }
       },
       "backups": {
@@ -3110,6 +3112,10 @@
         "bk_kept": "Ohranjenih: {n}",
         "bk_read_failed": "Kopij ni bilo mogoče prebrati: {error}",
         "upd_heading": "Home Assistant, dodatki in naprave",
+        "upd_ignore": "Trajno prezri",
+        "upd_ignored": "Prezrte posodobitve",
+        "upd_ignored_note": "Vsaka nova različica je preskočena v celotnem Home Assistant, ne samo tukaj. Nič se ne namesti.",
+        "upd_ignored_auto": "posodablja se sama: skrita samo v System Hub",
         "upd_device": "Naprava",
         "mk_update_marketplace": "Posodobi Marketplace",
         "upd_available_detail": "Na voljo: {n} ({system} zunaj Marketplace, {marketplace} iz Marketplace)",

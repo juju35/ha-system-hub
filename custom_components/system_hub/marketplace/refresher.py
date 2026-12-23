@@ -52,6 +52,7 @@ from .const import (
     STATE_IDLE,
     STATE_RUNNING,
 )
+from .ignored import IgnoredUpdates
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -155,6 +156,8 @@ class MarketplaceRefresher:
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, options: dict[str, Any]) -> None:
         self.hass = hass
         self.entry = entry
+        # The updates ignored for good
+        self.ignored = IgnoredUpdates(hass, entry, options)
         # The automatic check's interval this entry was set up with (hours, 0 = off).
         self.scan_interval = int(options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
         # Back up Home Assistant before installing updates, when the action doesn't say (the card's Update all).
@@ -625,6 +628,7 @@ class MarketplaceRefresher:
             for entry in registry.entities.values()
             if entry.platform == MARKETPLACE_DOMAIN
             and entry.domain == "update"
+            and entry.entity_id not in self.ignored.entities
             and (state := self.hass.states.get(entry.entity_id)) is not None
             and state.state == STATE_ON
         )
@@ -632,6 +636,12 @@ class MarketplaceRefresher:
             self.updates = count
             self._notify()
             self.entry.async_create_task(self.hass, self._async_save())
+
+    def _ignored_repositories(self) -> set[str]:
+        """The ids of the repositories whose update is ignored (their update entity's unique id)."""
+        registry = er.async_get(self.hass)
+        entries = (registry.async_get(entity_id) for entity_id in self.ignored.entities)
+        return {str(e.unique_id) for e in entries if e is not None and e.platform == MARKETPLACE_DOMAIN}
 
     async def async_read_github(self) -> None:
         """GitHub's account and requests left, read outside a check (after a restart, then now and then): free."""
@@ -720,7 +730,12 @@ class MarketplaceRefresher:
                 coordinator.async_update_listeners()
             # What the check spent: shown with the status.
             await self.async_read_rate_limit(marketplace)
-            pending = sorted(repo.data.full_name for repo in repositories if getattr(repo, "pending_update", False))
+            ignored = self._ignored_repositories()
+            pending = sorted(
+                repo.data.full_name
+                for repo in repositories
+                if getattr(repo, "pending_update", False) and str(repo.data.id) not in ignored
+            )
             self.updates = len(pending)
             self._fire_updates_found(pending)
             self.state = STATE_IDLE

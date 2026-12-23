@@ -776,6 +776,23 @@
         "name": "stale_days",
         "required": true,
         "default": 365
+      },
+      {
+        "selector": {
+          "entity": {
+            "domain": [
+              "update"
+            ],
+            "multiple": true,
+            "reorder": false
+          }
+        },
+        "name": "ignored_updates",
+        "description": {
+          "suggested_value": []
+        },
+        "required": false,
+        "optional": true
       }
     ],
     "errors": {},

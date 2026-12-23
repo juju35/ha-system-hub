@@ -264,12 +264,14 @@
         "data": {
           "scan_interval": "Check interval",
           "backup_before_install": "Back up before installing updates",
-          "stale_days": "Stale after"
+          "stale_days": "Stale after",
+          "ignored_updates": "Ignored updates"
         },
         "data_description": {
           "scan_interval": "Hours between two automatic checks. 0 turns the automatic check off: use the button or the action.",
           "backup_before_install": "Before Update all (or the action without backup), create Home Assistant's automatic backup, with its settings in Settings > System > Backups; if it fails, nothing is installed.",
-          "stale_days": "Days without a commit after which a repository shows as stale in Extension health. 0: never."
+          "stale_days": "Days without a commit after which a repository shows as stale in Extension health. 0: never.",
+          "ignored_updates": "Never offered again, whatever the version, in all of Home Assistant: each new version is skipped. Remove one to see it again."
         }
       },
       "backups": {
@@ -3110,6 +3112,10 @@
         "bk_kept": "{n} kept",
         "bk_read_failed": "The backups could not be read: {error}",
         "upd_heading": "Home Assistant, add-ons and devices",
+        "upd_ignore": "Ignore for good",
+        "upd_ignored": "Ignored updates",
+        "upd_ignored_note": "Each new version is skipped in all of Home Assistant, not only here. Nothing is installed.",
+        "upd_ignored_auto": "updates by itself: only left out of System Hub",
         "upd_device": "Device",
         "mk_update_marketplace": "Update the Marketplace",
         "upd_available_detail": "Available: {n} ({system} outside the Marketplace, {marketplace} Marketplace)",

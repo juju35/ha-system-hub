@@ -264,12 +264,14 @@
         "data": {
           "scan_interval": "Kontrolinterval",
           "backup_before_install": "Tag backup før installation af opdateringer",
-          "stale_days": "Forladt efter"
+          "stale_days": "Forladt efter",
+          "ignored_updates": "Ignorerede opdateringer"
         },
         "data_description": {
           "scan_interval": "Timer mellem to automatiske kontroller. 0 slår den automatiske kontrol fra: brug knappen eller handlingen.",
           "backup_before_install": "Før Opdater alle (eller handlingen uden backup) oprettes Home Assistants automatiske backup med indstillingerne i Indstillinger > System > Backups; mislykkes den, installeres intet.",
-          "stale_days": "Dage uden commit, hvorefter et arkiv vises som forladt i Udvidelsernes tilstand. 0: aldrig."
+          "stale_days": "Dage uden commit, hvorefter et arkiv vises som forladt i Udvidelsernes tilstand. 0: aldrig.",
+          "ignored_updates": "Tilbydes aldrig igen, uanset version, i hele Home Assistant: hver ny version springes over. Fjern en for at se den igen."
         }
       },
       "backups": {
@@ -3110,6 +3112,10 @@
         "bk_kept": "{n} gemt",
         "bk_read_failed": "Sikkerhedskopierne kunne ikke læses: {error}",
         "upd_heading": "Home Assistant, tilføjelser og enheder",
+        "upd_ignore": "Ignorer permanent",
+        "upd_ignored": "Ignorerede opdateringer",
+        "upd_ignored_note": "Hver ny version springes over i hele Home Assistant, ikke kun her. Intet installeres.",
+        "upd_ignored_auto": "opdaterer sig selv: kun skjult i System Hub",
         "upd_device": "Enhed",
         "mk_update_marketplace": "Opdater Marketplace",
         "upd_available_detail": "Tilgængelige: {n} ({system} uden for Marketplace, {marketplace} Marketplace)",

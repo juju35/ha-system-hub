@@ -14,6 +14,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .. import state_listener
+from . import ignored
 from .const import CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, STATE_ERROR
 from .refresher import STORAGE_KEY, STORAGE_VERSION, MarketplaceNotAvailableError, MarketplaceRefresher
 
@@ -31,6 +32,8 @@ async def async_setup_marketplace(
     """Load the last check and schedule the automatic one."""
     refresher = MarketplaceRefresher(hass, entry, options)
     await refresher.async_load()
+    # Before the count below follows the update entities: an ignored one is not counted
+    await refresher.ignored.async_setup()
 
     # GitHub's account and requests left are known before the first check after a restart, and kept up to date.
     async def read_github(_now: Any = None) -> None:
@@ -60,7 +63,8 @@ async def async_options_changed(refresher: MarketplaceRefresher, options: dict[s
 
 
 async def async_remove_marketplace(hass: HomeAssistant) -> None:
-    """The integration is removed: forget the last check."""
+    """The integration is removed: forget the last check and the versions skipped."""
+    await Store(hass, ignored.STORAGE_VERSION, ignored.STORAGE_KEY).async_remove()
     await Store(hass, STORAGE_VERSION, STORAGE_KEY).async_remove()
 
 

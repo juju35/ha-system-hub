@@ -707,6 +707,7 @@ Every update in one tab (formerly Marketplace Refresh):
 
 - **Home Assistant** (Core, Supervisor, OS), **Add-ons**, **Devices and services** (firmware…) and **Marketplace** repositories, each with its logo, versions and release notes
 - **Install** per update, **Update all** for everything (Core last, as it restarts), optionally after a backup, with the progress of each install
+- **Ignore for good** (the crossed-out eye of an update): its next versions too, in all of Home Assistant — see [Ignored updates](#ignored-updates)
 - A server-side check of the Marketplace at the interval you choose, with the GitHub requests left
 - **Before updating**, above the updates: Core's breaking changes that concern this installation, the Marketplace updates that need a newer Home Assistant than the one running (install them after Core), and **Blueprints → Check**: each blueprint imported from a source is compared with the version at its source (one request per blueprint, nothing saved), the inputs added and removed shown by **Compare**; **Update…** replaces it with that version once confirmed, only if the source still gives what **Compare** showed, keeping a copy of the old one (`.storage/system_hub_blueprints/`); Home Assistant reloads the automations and scripts using it. **Restore**, under the blueprints, puts a copy back (a blueprint removed from Cleanup → Inventory keeps one too)
 - **Breaking changes**: Home Assistant Core's card reads the release notes of the new version (once per version) and lists the *Backward-incompatible changes* of the integrations set up here, the others only counted; **Update all** says so before installing. Not for a patch release (2026.12.0 → 2026.12.1); when several releases are skipped, only the latest one's notes are read, and the card says so. A Marketplace or device update whose notes speak of a breaking change is flagged
@@ -716,6 +717,23 @@ Every update in one tab (formerly Marketplace Refresh):
 | Check interval | 24 h | Between two automatic checks, 1 to 168 h; `0` turns it off |
 | Back up before installing updates | off | Create Home Assistant's automatic backup first; nothing is installed if it fails |
 | Stale after | 365 d | Days without a commit after which a repository shows as stale in **Extension health**; `0`: never |
+| Ignored updates | none | The updates never offered again, whatever the version (`ignored_updates`, a list of `update` entities) |
+
+#### Ignored updates
+
+The crossed-out eye of an update ignores it for good: a Marketplace repository, an add-on, a container followed by an integration (Dockhand, Portainer…), a device. Home Assistant's own **Skip** only holds until the next version; System Hub skips each new version as soon as it is reported, so the update stays off **everywhere in Home Assistant**: Settings, dashboards, sensors, **Update all**. The list is saved in System Hub's options and lasts across restarts; an entity renamed stays ignored.
+
+They are listed under the updates: **Stop ignoring** offers the current version again. Or in YAML:
+
+```yaml
+marketplace:
+  ignored_updates:
+    - update.my_container_update
+```
+
+- When a new version appears, the entity is `on` for an instant before it is skipped: an automation triggered by `update` entities turning `on` can still run. Add a `for:` of a few seconds to its trigger.
+- An add-on with **Auto update** on can't be skipped in Home Assistant: it is only left out of System Hub.
+- With the **Updates** module turned off, new versions are no longer skipped.
 
 **Extension health**, under the updates, lists the extensions that look abandoned or no longer fit, the most serious first, read only from what the Marketplace and the Supervisor already know (no GitHub request of its own):
 
