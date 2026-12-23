@@ -2674,7 +2674,7 @@
         "step": {
           "confirm": {
             "title": "Dodaj manjkajoče vrstice v .gitignore",
-            "description": "Brez teh vrstic bi Upravljanje različic commital in poslal gesla, žetone in shrambo za preverjanje pristnosti Home Assistant:\n\n{lines}\n\nPošlji, da se dodajo v {repo}/.gitignore. Datoteka, ki je že sledena, ostane sledena: odstrani jo iz repozitorija z ukazom `git rm -r --cached secrets.yaml .storage` (datoteke ostanejo na disku)."
+            "description": "Brez teh vrstic bi Upravljanje različic commital in poslal gesla, žetone in shrambo za preverjanje pristnosti Home Assistant:\n\n{lines}\n\nPošlji, da se dodajo v {repo}/.gitignore. Datoteka, ki je že sledena, ostane sledena: odstrani jo iz repozitorija z ukazom `git rm -r --cached --ignore-unmatch secrets.yaml .storage .cloud .gh` (datoteke ostanejo na disku)."
           }
         },
         "abort": {

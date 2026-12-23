@@ -2674,7 +2674,7 @@
         "step": {
           "confirm": {
             "title": "Føj de manglende linjer til .gitignore",
-            "description": "Uden disse linjer ville Versionering committe og pushe adgangskoderne, tokens og godkendelseslageret i Home Assistant:\n\n{lines}\n\nIndsend for at tilføje dem til {repo}/.gitignore. En fil, der allerede spores, bliver ved med at blive sporet: fjern den fra repositoriet med `git rm -r --cached secrets.yaml .storage` (filerne bliver på disken)."
+            "description": "Uden disse linjer ville Versionering committe og pushe adgangskoderne, tokens og godkendelseslageret i Home Assistant:\n\n{lines}\n\nIndsend for at tilføje dem til {repo}/.gitignore. En fil, der allerede spores, bliver ved med at blive sporet: fjern den fra repositoriet med `git rm -r --cached --ignore-unmatch secrets.yaml .storage .cloud .gh` (filerne bliver på disken)."
           }
         },
         "abort": {

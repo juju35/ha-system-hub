@@ -95,16 +95,29 @@ STATUSES: Final = [STATUS_CLEAN, STATUS_DIRTY, STATUS_AHEAD, STATUS_ERROR, STATU
 # Files never committed nor sent to the AI task: fnmatch patterns on the file name, or folders anywhere in the path.
 SENSITIVE_NAMES: Final = (
     "secrets.yaml",
+    "secrets.yaml.*",
+    "secrets.yml",
     "known_devices.yaml",
     "home-assistant_v2.db*",
     "*.pem",
     "*.key",
+    "*.p12",
+    "*.pfx",
     "id_rsa*",
+    "id_ecdsa*",
+    "id_ed25519*",
+    ".env",
+    ".netrc",
+    ".git-credentials",
     "*.log",
 )
-SENSITIVE_FOLDERS: Final = (".storage", ".ssh")
+# Templates of these files, made to be shared ("secrets.yaml.example"): committed.
+SHAREABLE_NAMES: Final = ("*.example", "*.sample", "*.template")
+SENSITIVE_FOLDERS: Final = (".storage", ".ssh", ".cloud", ".gh")
 # What .gitignore must exclude: (a path to test with `git check-ignore`, the line suggested when it is not).
 GITIGNORE_REQUIRED: Final = (("secrets.yaml", "secrets.yaml"), (".storage/core.config", ".storage/"))
+# The same, only asked for when the folder exists: Home Assistant Cloud's session, the GitHub CLI's sign-in.
+GITIGNORE_IF_PRESENT: Final = ((".cloud/production_auth.json", ".cloud/"), (".gh/config/hosts.yml", ".gh/"))
 
 # Repairs issues, suffixed with the entry ID (and the id of a further repository)
 ISSUE_PUSH_BLOCKED: Final = "git_sync_push_blocked"

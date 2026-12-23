@@ -2674,7 +2674,7 @@
         "step": {
           "confirm": {
             "title": "Pievienot trūkstošās rindas .gitignore",
-            "description": "Bez šīm rindām Versiju pārvaldība veiktu commit un push Home Assistant parolēm, marķieriem un autentifikācijas krātuvei:\n\n{lines}\n\nIesniedziet, lai tās pievienotu {repo}/.gitignore. Jau izsekots fails paliek izsekots: izņemiet to no repozitorija ar `git rm -r --cached secrets.yaml .storage` (faili paliek diskā)."
+            "description": "Bez šīm rindām Versiju pārvaldība veiktu commit un push Home Assistant parolēm, marķieriem un autentifikācijas krātuvei:\n\n{lines}\n\nIesniedziet, lai tās pievienotu {repo}/.gitignore. Jau izsekots fails paliek izsekots: izņemiet to no repozitorija ar `git rm -r --cached --ignore-unmatch secrets.yaml .storage .cloud .gh` (faili paliek diskā)."
           }
         },
         "abort": {

@@ -2674,7 +2674,7 @@
         "step": {
           "confirm": {
             "title": "Ontbrekende regels aan .gitignore toevoegen",
-            "description": "Zonder deze regels zou Versiebeheer de wachtwoorden, de tokens en de authenticatieopslag van Home Assistant committen en pushen:\n\n{lines}\n\nVerstuur om ze aan {repo}/.gitignore toe te voegen. Een bestand dat al gevolgd wordt, blijft gevolgd: haal het uit de repository met `git rm -r --cached secrets.yaml .storage` (de bestanden blijven op de schijf)."
+            "description": "Zonder deze regels zou Versiebeheer de wachtwoorden, de tokens en de authenticatieopslag van Home Assistant committen en pushen:\n\n{lines}\n\nVerstuur om ze aan {repo}/.gitignore toe te voegen. Een bestand dat al gevolgd wordt, blijft gevolgd: haal het uit de repository met `git rm -r --cached --ignore-unmatch secrets.yaml .storage .cloud .gh` (de bestanden blijven op de schijf)."
           }
         },
         "abort": {

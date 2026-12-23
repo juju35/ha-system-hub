@@ -4,6 +4,7 @@
 
 ### Fixes
 - **Updates**: **Waiting** and the install percentage are shown at the end of the versions' row of an update's tile, instead of next to its buttons, where longer languages (French, German…) pushed the button to a line of its own.
+- **Versioning**: the secret guard covers more files: the `.cloud/` and `.gh/` folders, more private key formats, copies of `secrets.yaml`, `.env`, `.netrc` and `.git-credentials`. The `.gitignore` repair also asks for `.cloud/` and `.gh/` when these folders exist. A commit that contains one of these files is refused: add it to `.gitignore`.
 
 ## 5.6.2 - 2026-12-22
 

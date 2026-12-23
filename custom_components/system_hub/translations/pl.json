@@ -2674,7 +2674,7 @@
         "step": {
           "confirm": {
             "title": "Dodaj brakujące wiersze do .gitignore",
-            "description": "Bez tych wierszy Wersjonowanie zcommitowałby i wypchnął hasła, tokeny i magazyn uwierzytelniania Home Assistant:\n\n{lines}\n\nZatwierdź, aby dopisać je do {repo}/.gitignore. Plik już śledzony pozostaje śledzony: usuń go z repozytorium poleceniem `git rm -r --cached secrets.yaml .storage` (pliki zostają na dysku)."
+            "description": "Bez tych wierszy Wersjonowanie zcommitowałby i wypchnął hasła, tokeny i magazyn uwierzytelniania Home Assistant:\n\n{lines}\n\nZatwierdź, aby dopisać je do {repo}/.gitignore. Plik już śledzony pozostaje śledzony: usuń go z repozytorium poleceniem `git rm -r --cached --ignore-unmatch secrets.yaml .storage .cloud .gh` (pliki zostają na dysku)."
           }
         },
         "abort": {

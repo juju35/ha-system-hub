@@ -2674,7 +2674,7 @@
         "step": {
           "confirm": {
             "title": "Додај недостајуће редове у .gitignore",
-            "description": "Без ових редова Верзионисање би урадио commit и push лозинки, токена и складишта за аутентификацију Home Assistant-а:\n\n{lines}\n\nПошаљи да се додају у {repo}/.gitignore. Датотека која се већ прати остаје праћена: уклони је из репозиторијума командом `git rm -r --cached secrets.yaml .storage` (датотеке остају на диску)."
+            "description": "Без ових редова Верзионисање би урадио commit и push лозинки, токена и складишта за аутентификацију Home Assistant-а:\n\n{lines}\n\nПошаљи да се додају у {repo}/.gitignore. Датотека која се већ прати остаје праћена: уклони је из репозиторијума командом `git rm -r --cached --ignore-unmatch secrets.yaml .storage .cloud .gh` (датотеке остају на диску)."
           }
         },
         "abort": {

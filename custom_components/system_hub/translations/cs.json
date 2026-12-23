@@ -2674,7 +2674,7 @@
         "step": {
           "confirm": {
             "title": "Přidat chybějící řádky do .gitignore",
-            "description": "Bez těchto řádků by Verzování commitnul a odeslal hesla, tokeny a úložiště ověřování Home Assistant:\n\n{lines}\n\nOdešlete pro jejich připojení do {repo}/.gitignore. Soubor, který se už sleduje, zůstane sledovaný: odstraňte jej z repozitáře příkazem `git rm -r --cached secrets.yaml .storage` (soubory zůstanou na disku)."
+            "description": "Bez těchto řádků by Verzování commitnul a odeslal hesla, tokeny a úložiště ověřování Home Assistant:\n\n{lines}\n\nOdešlete pro jejich připojení do {repo}/.gitignore. Soubor, který se už sleduje, zůstane sledovaný: odstraňte jej z repozitáře příkazem `git rm -r --cached --ignore-unmatch secrets.yaml .storage .cloud .gh` (soubory zůstanou na disku)."
           }
         },
         "abort": {
