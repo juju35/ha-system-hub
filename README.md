@@ -76,7 +76,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
 | --- | --- |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [System Monitor](https://www.home-assistant.io/integrations/systemmonitor/) | Resources tab and System Monitor cards |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Supervisor](https://www.home-assistant.io/integrations/hassio/) | Containers module and the disk wear of the Resources tab (Home Assistant OS and Supervised installations) |
-| [Marketplace](https://www.home-assistant.io/integrations/marketplace/) | Updates module |
+| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Marketplace](https://www.home-assistant.io/integrations/marketplace/) | Updates module |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Backup](https://www.home-assistant.io/integrations/backup/) | Backups module |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/proxmox.png" alt="" width="16"> [Proxmox VE](https://www.home-assistant.io/integrations/proxmoxve/) (optional) | Last backup of the virtual machine, in the Backups module |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/google_drive.png" alt="" width="16"> [Home Assistant Google Drive Backup](https://github.com/sabeechen/hassio-google-drive-backup) (add-on, optional) | Its backups count in the Backups module, and its next one with its *backup state* sensor on |
@@ -86,7 +86,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Bluetooth](https://www.home-assistant.io/integrations/bluetooth/) (adapters and Bluetooth proxies) | Bluetooth network of the Silent devices module |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [File Size](https://www.home-assistant.io/integrations/filesize/) (optional) | Database size on the System Monitor cards |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [AI Task](https://www.home-assistant.io/integrations/ai_task/) | Commit messages of the Versioning module (optional) |
-| [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes) (custom integration, optional) | Battery types of the Batteries module |
+| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/battery_notes.png" alt="" width="16"> [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes) (custom integration, optional) | Battery types of the Batteries module |
 
 ## Prerequisites
 
