@@ -264,12 +264,14 @@
         "data": {
           "scan_interval": "Interval provere",
           "backup_before_install": "Rezervna kopija pre instaliranja ažuriranja",
-          "stale_days": "Zapušteno nakon"
+          "stale_days": "Zapušteno nakon",
+          "ignored_updates": "Ignorisana ažuriranja"
         },
         "data_description": {
           "scan_interval": "Broj sati između dve automatske provere. 0 isključuje automatsku proveru: koristite dugme ili akciju.",
           "backup_before_install": "Pre Ažuriraj sve (ili akcije bez backup) pravi se automatska rezervna kopija Home Assistant-a, sa podešavanjima iz Podešavanja > Sistem > Rezervne kopije; ako ne uspe, ništa se ne instalira.",
-          "stale_days": "Dani bez commit-a nakon kojih se repozitorijum prikazuje kao zapušten u Stanju proširenja. 0: nikad."
+          "stale_days": "Dani bez commit-a nakon kojih se repozitorijum prikazuje kao zapušten u Stanju proširenja. 0: nikad.",
+          "ignored_updates": "Nikada se više ne nude, bez obzira na verziju, u celom Home Assistant-u: svaka nova verzija se preskače. Uklonite neko da biste ga ponovo videli."
         }
       },
       "backups": {
@@ -3110,6 +3112,10 @@
         "bk_kept": "Sačuvano: {n}",
         "bk_read_failed": "Kopije nisu mogle da se pročitaju: {error}",
         "upd_heading": "Home Assistant, dodaci i uređaji",
+        "upd_ignore": "Trajno ignoriši",
+        "upd_ignored": "Ignorisana ažuriranja",
+        "upd_ignored_note": "Svaka nova verzija se preskače u celom Home Assistant-u, ne samo ovde. Ništa se ne instalira.",
+        "upd_ignored_auto": "ažurira se samo: skriveno samo u System Hub-u",
         "upd_device": "Uređaj",
         "mk_update_marketplace": "Ažuriraj Marketplace",
         "upd_available_detail": "Dostupno: {n} ({system} van Marketplace-a, {marketplace} iz Marketplace-a)",

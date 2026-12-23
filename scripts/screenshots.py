@@ -2630,6 +2630,17 @@ def mock_state():
             ],
             "up_to_date": {"system": 1, "addon": 10, "device": 23},
         },
+        # and the updates ignored for good, under them
+        "ignored_updates": [
+            {
+                "entity_id": "update.photo_database_container",
+                "title": "Photo database",
+                "installed": "16.4",
+                "latest": "18.1",
+                "kind": "device",
+                "auto_update": False,
+            },
+        ],
         "updates": [
             {
                 "key": "core",
@@ -3502,6 +3513,7 @@ def health_state(state):
         "watchdog",
         "marketplace",
         "system_updates",
+        "ignored_updates",
         "updates",
         "git_sync",
         "git_sync_diff",

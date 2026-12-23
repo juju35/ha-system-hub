@@ -502,6 +502,32 @@ test('updates tab: an update its integration cannot install is shown without Ins
   assert.deepEqual(calls, ['update.install update.plug']);
 });
 
+test('updates tab: an update ignored for good, listed apart and offered again', async () => {
+  const state = {
+    loaded: true,
+    modules: ['marketplace'],
+    tabs: ['marketplace'],
+    marketplace: { state: 'idle', list: [{ entity_id: 'update.mushroom', title: 'Mushroom', installed: '1', latest: '2' }] },
+    system_updates: { available: [{ entity_id: 'update.db', kind: 'device', title: 'DB', installed: '1', latest: '2' }], up_to_date: {} },
+    ignored_updates: [{ entity_id: 'update.old', title: 'Old <b>', installed: '1', latest: '3', kind: 'addon', auto_update: true }],
+  };
+  const p = panel(state, 'marketplace');
+  const html = p._content();
+  for (const id of ['mushroom', 'db']) assert.match(html, new RegExp(`data-action="upd_ignore" data-entity="update\\.${id}" data-ignore="true"`));
+  assert.match(html, /Ignored updates[\s\S]*Old &#60;b&#62;[\s\S]*1 → 3 · update\.old · updates by itself[\s\S]*data-entity="update\.old" data-ignore="false"/);
+  assert.match(html, /Update all \(2\)/);
+  p._render = () => {};
+  const calls = [];
+  p._hass.callWS = async (msg) => {
+    if (msg.type === 'system_hub/updates_ignore') calls.push([msg.entity_id, msg.ignore]);
+    return state;
+  };
+  const click = (dataset) => p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action: 'upd_ignore', ...dataset } } : null) } });
+  await click({ entity: 'update.db', ignore: 'true' });
+  await click({ entity: 'update.old', ignore: 'false' });
+  assert.equal(JSON.stringify(calls), JSON.stringify([['update.db', true], ['update.old', false]]));
+});
+
 test('marketplace tab: the progress of a check running', () => {
   const started = new Date(Date.now() - 40000).toISOString();
   const html = panel(

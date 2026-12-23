@@ -17,6 +17,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import __version__ as HA_VERSION
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
@@ -60,6 +61,7 @@ from .const import (
     TAB_SYSTEM,
     VERSION,
 )
+from .containers.const import SLUG_CORE, SLUG_SUPERVISOR
 from .containers.flow import stoppable_processes
 from .database import database_advice, database_state
 from .database import settings as database_settings
@@ -69,6 +71,7 @@ from .logs import CONF_IGNORED_MESSAGES
 from .logs import settings as logs_settings
 from .marketplace import refresher as refresher_module
 from .marketplace.health import CONF_CHECKED, async_extension_health, checked_key
+from .marketplace.ignored import is_ignored
 from .orphans import panel as orphans_panel
 from .orphans.broken import cached_count as references_count
 from .orphans.leftovers import cached_count as leftovers_count
@@ -167,6 +170,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, orphans_panel.ws_recycle_bin)
         websocket_api.async_register_command(hass, orphans_panel.ws_recycle_restore)
         websocket_api.async_register_command(hass, orphans_panel.ws_recycle_empty)
+        websocket_api.async_register_command(hass, ws_updates_ignore)
         websocket_api.async_register_command(hass, ws_silent_ignore)
         websocket_api.async_register_command(hass, ws_powered_save)
         websocket_api.async_register_command(hass, ws_expected_save)
@@ -361,6 +365,11 @@ HASSIO_KINDS = {
     "home_assistant_supervisor_version_latest": "supervisor",
     "home_assistant_os_version_latest": "os",
 }
+# The same, by the slug of their container
+CONTAINER_UPDATES = {
+    SLUG_CORE: "home_assistant_core_version_latest",
+    SLUG_SUPERVISOR: "home_assistant_supervisor_version_latest",
+}
 # Their order in the Updates tab, then the add-ons, then the devices and services
 UPDATE_KIND_ORDER = ("core", "supervisor", "os", "addon", "device")
 # UpdateEntityFeature.INSTALL: the integration can install the update (Pi-hole's only report one)
@@ -386,6 +395,37 @@ def _update(entity_id: str, state: Any) -> dict[str, Any]:
     }
 
 
+def _update_kind(entry: er.RegistryEntry) -> str:
+    """What an update outside the Marketplace is: core, supervisor, os, addon or device."""
+    return HASSIO_KINDS.get(entry.unique_id, "addon") if entry.platform == "hassio" else "device"
+
+
+def _ignored_updates(hass: HomeAssistant, entities: set[str]) -> list[dict[str, Any]]:
+    """The updates ignored for good, for the Updates tab's list: the ones gone from Home Assistant included."""
+    registry = er.async_get(hass)
+    found = []
+    for entity_id in entities:
+        entry = registry.async_get(entity_id)
+        state = hass.states.get(entity_id)
+        attrs = state.attributes if state else {}
+        found.append(
+            {
+                "entity_id": entity_id,
+                "title": _title(hass, entity_id),
+                "installed": attrs.get("installed_version"),
+                "latest": attrs.get("latest_version"),
+                "kind": "repository"
+                if entry and entry.platform in REPOSITORY_PLATFORMS
+                else _update_kind(entry)
+                if entry
+                else None,
+                # Updates by itself: Home Assistant can't skip its versions, only System Hub leaves it out
+                "auto_update": bool(attrs.get("auto_update")),
+            }
+        )
+    return sorted(found, key=lambda u: str(u["title"]).lower())
+
+
 def _system_updates(hass: HomeAssistant) -> dict[str, Any]:
     """Every update entity but the Marketplace's: Home Assistant (Core, Supervisor, OS), the add-ons, the devices and
     services (firmware of a Zigbee device, of an ESPHome node…). Those with an update, and how many are up to date."""
@@ -394,10 +434,12 @@ def _system_updates(hass: HomeAssistant) -> dict[str, Any]:
     for entry in er.async_get(hass).entities.values():
         if entry.domain != "update" or entry.platform in REPOSITORY_PLATFORMS or entry.disabled_by:
             continue
+        if is_ignored(hass, entry.entity_id):
+            continue
         state = hass.states.get(entry.entity_id)
         if state is None or state.state not in ("on", "off"):
             continue
-        kind = HASSIO_KINDS.get(entry.unique_id, "addon") if entry.platform == "hassio" else "device"
+        kind = _update_kind(entry)
         if state.state == "off":
             up_to_date[kind if kind in up_to_date else "system"] += 1
             continue
@@ -446,10 +488,18 @@ def _system(hass: HomeAssistant, stoppable: set[str] | None = None) -> list[dict
 
 
 def _containers(monitor: Any) -> dict[str, Any]:
+    registry = er.async_get(monitor.hass)
+    containers = [c.as_dict() for c in monitor.containers.values()]
+    for container in containers:
+        # An ignored update is not one here either (the Supervisor still says it is available)
+        unique_id = CONTAINER_UPDATES.get(container["slug"], f"{container['slug']}_version_latest")
+        entity_id = registry.async_get_entity_id("update", "hassio", unique_id)
+        if entity_id and is_ignored(monitor.hass, entity_id):
+            container["update_available"] = False
     return {
         "last_update": monitor.last_update.isoformat() if monitor.last_update else None,
         "error": monitor.error,
-        "containers": [c.as_dict() for c in monitor.containers.values()],
+        "containers": containers,
         "history": {slug: list(points) for slug, points in monitor.history.items()},
     }
 
@@ -560,7 +610,7 @@ def _marketplace_updates(hass: HomeAssistant, installing: list[str]) -> list[dic
     repositories = _marketplace_repositories(hass)
     updates = []
     for entry in er.async_get(hass).entities.values():
-        if entry.platform != "marketplace" or entry.domain != "update":
+        if entry.platform != "marketplace" or entry.domain != "update" or is_ignored(hass, entry.entity_id):
             continue
         state = hass.states.get(entry.entity_id)
         if state is None or state.state != "on":
@@ -720,6 +770,7 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
     if data.marketplace is not None:
         result["marketplace"] = _marketplace(data.marketplace)
         result["system_updates"] = _system_updates(hass)
+        result["ignored_updates"] = _ignored_updates(hass, data.marketplace.ignored.entities)
     if data.batteries is not None:
         result["batteries"] = _batteries(data.batteries)
     if data.git_sync is not None:
@@ -970,6 +1021,27 @@ def ws_expected_save(hass: HomeAssistant, connection: websocket_api.ActiveConnec
             hass, items, powered_off(hass, powered_settings(entry.options)), maintenance.is_on if maintenance else False
         ),
     )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/updates_ignore",
+        vol.Required("entity_id"): cv.entity_domain("update"),
+        vol.Optional("ignore", default=True): bool,
+    }
+)
+@callback
+def ws_updates_ignore(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """An update ignored for good (each new version skipped in Home Assistant), or offered again; without a reload."""
+    entry = _entry(hass)
+    if entry is None or (refresher := entry.runtime_data.marketplace) is None:
+        connection.send_error(msg["id"], "not_enabled", "The Updates module is not turned on")
+        return
+    ignored = refresher.ignored.async_ignore(msg["entity_id"], msg["ignore"])
+    # An entity already off (or that can't be skipped) doesn't change: counted again here
+    refresher.async_count_updates()
+    connection.send_result(msg["id"], {"ignored": ignored})
 
 
 @websocket_api.require_admin

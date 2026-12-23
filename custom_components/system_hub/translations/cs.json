@@ -264,12 +264,14 @@
         "data": {
           "scan_interval": "Interval kontroly",
           "backup_before_install": "Zálohovat před instalací aktualizací",
-          "stale_days": "Opuštěné po"
+          "stale_days": "Opuštěné po",
+          "ignored_updates": "Ignorované aktualizace"
         },
         "data_description": {
           "scan_interval": "Počet hodin mezi dvěma automatickými kontrolami. 0 vypne automatickou kontrolu: použijte tlačítko nebo akci.",
           "backup_before_install": "Před Aktualizovat vše (nebo akcí bez backup) se vytvoří automatická záloha Home Assistant s nastavením z Nastavení > Systém > Zálohy; pokud selže, nic se nenainstaluje.",
-          "stale_days": "Dny bez commitu, po kterých se repozitář zobrazí jako opuštěný ve Stavu rozšíření. 0: nikdy."
+          "stale_days": "Dny bez commitu, po kterých se repozitář zobrazí jako opuštěný ve Stavu rozšíření. 0: nikdy.",
+          "ignored_updates": "Už se nikdy nenabídnou, bez ohledu na verzi, v celém Home Assistant: každá nová verze se přeskočí. Odeberte položku, abyste ji znovu viděli."
         }
       },
       "backups": {
@@ -3110,6 +3112,10 @@
         "bk_kept": "Uchováno: {n}",
         "bk_read_failed": "Zálohy se nepodařilo načíst: {error}",
         "upd_heading": "Home Assistant, doplňky a zařízení",
+        "upd_ignore": "Ignorovat natrvalo",
+        "upd_ignored": "Ignorované aktualizace",
+        "upd_ignored_note": "Každá nová verze se přeskočí v celém Home Assistant, nejen zde. Nic se neinstaluje.",
+        "upd_ignored_auto": "aktualizuje se sama: skrytá jen v System Hub",
         "upd_device": "Zařízení",
         "mk_update_marketplace": "Aktualizovat Marketplace",
         "upd_available_detail": "Dostupné: {n} ({system} mimo Marketplace, {marketplace} z Marketplace)",

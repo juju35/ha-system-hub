@@ -26,6 +26,17 @@ The Marketplace is checked on the server every 24 h; **Check for updates** check
 
 **Before updating**, above the updates, gathers what to know first: those breaking changes, and the Marketplace updates that need a newer Home Assistant (install them after Core). Click **Blueprints → Check** to compare each imported blueprint with its source, **Compare** to see the inputs added or removed, then **Update…** to take the new version. A copy of the old one is kept: **Restore**, under the blueprints, puts it back.
 
+## Ignore an update for good
+
+1. Open **Maintenance → Updates** and click the **crossed-out eye** on the update's tile: this version and all the next ones are skipped, in Home Assistant's Settings and dashboards too, even after a restart.
+2. To change your mind, open **Ignored updates** at the bottom of the tab and click **Stop ignoring**.
+
+> [!EXAMPLE]
+> A database container must stay on its version: ignore its update, and it no longer counts among the updates waiting, nor in **Update all**.
+
+> [!NOTE]
+> An add-on that updates by itself can't be skipped in Home Assistant: it is only left out of System Hub.
+
 ## Keep a good backup
 
 1. Open **Maintenance → Backups**: **Retention** shows, for each location, what the next automatic backup will delete.

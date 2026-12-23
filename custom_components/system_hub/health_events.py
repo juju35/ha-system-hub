@@ -29,6 +29,7 @@ from homeassistant.util import dt as dt_util
 from . import alerts
 from . import maintenance as maintenance_module
 from .const import DOMAIN
+from .marketplace.ignored import is_ignored
 from .watchdog.const import EVENT_OUTAGE
 
 EVENT_HEALTH: Final = f"{DOMAIN}_health"
@@ -78,8 +79,13 @@ class HealthEvents:
             bus.async_listen(EVENT_OUTAGE, self._outage),
             bus.async_listen(alerts.EVENT_ALERT, self._alert),
             bus.async_listen(ir.EVENT_REPAIRS_ISSUE_REGISTRY_UPDATED, self._repair),
-            bus.async_listen(EVENT_STATE_CHANGED, self._update, event_filter=_update_filter),
+            bus.async_listen(EVENT_STATE_CHANGED, self._update, event_filter=self._update_wanted),
         ]
+
+    @callback
+    def _update_wanted(self, data: Any) -> bool:
+        """An update that becomes available, unless it is ignored (its new version is about to be skipped)."""
+        return _update_filter(data) and not is_ignored(self.hass, data["entity_id"])
 
     @callback
     def async_stop(self) -> None:

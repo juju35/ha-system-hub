@@ -264,12 +264,14 @@
         "data": {
           "scan_interval": "Controle-interval",
           "backup_before_install": "Back-up maken vóór het installeren van updates",
-          "stale_days": "Verouderd na"
+          "stale_days": "Verouderd na",
+          "ignored_updates": "Genegeerde updates"
         },
         "data_description": {
           "scan_interval": "Uren tussen twee automatische controles. 0 zet de automatische controle uit: gebruik de knop of de actie.",
           "backup_before_install": "Vóór Alles bijwerken (of de actie zonder backup) de automatische back-up van Home Assistant maken, met de instellingen onder Instellingen > Systeem > Back-ups; mislukt die, dan wordt niets geïnstalleerd.",
-          "stale_days": "Dagen zonder commit waarna een repository als verouderd verschijnt in Gezondheid van extensies. 0: nooit."
+          "stale_days": "Dagen zonder commit waarna een repository als verouderd verschijnt in Gezondheid van extensies. 0: nooit.",
+          "ignored_updates": "Worden nooit meer aangeboden, ongeacht de versie, in heel Home Assistant: elke nieuwe versie wordt overgeslagen. Verwijder er een om die weer te zien."
         }
       },
       "backups": {
@@ -3110,6 +3112,10 @@
         "bk_kept": "{n} bewaard",
         "bk_read_failed": "De back-ups konden niet worden gelezen: {error}",
         "upd_heading": "Home Assistant, add-ons en apparaten",
+        "upd_ignore": "Definitief negeren",
+        "upd_ignored": "Genegeerde updates",
+        "upd_ignored_note": "Elke nieuwe versie wordt in heel Home Assistant overgeslagen, niet alleen hier. Er wordt niets geïnstalleerd.",
+        "upd_ignored_auto": "werkt zichzelf bij: alleen verborgen in System Hub",
         "upd_device": "Apparaat",
         "mk_update_marketplace": "Marketplace bijwerken",
         "upd_available_detail": "Beschikbaar: {n} ({system} buiten de Marketplace, {marketplace} Marketplace)",

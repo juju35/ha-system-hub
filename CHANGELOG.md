@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 5.7.0 - 2026-12-23
+
+### Features
+- **Updates**: an update can be ignored for good, with the crossed-out eye on its tile: an integration, a card, an add-on, a container… Each new version is then skipped in all of Home Assistant (Settings, dashboards, sensors), not only in System Hub, and this lasts across restarts. The updates ignored are listed at the bottom of the tab, with **Stop ignoring**, and in **Settings → Updates → Ignored updates** (`marketplace.ignored_updates` in YAML).
 
 ### Fixes
 - **Versioning**: with an SSH key, GitHub's server is checked against its published keys from the first connection.

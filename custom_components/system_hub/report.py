@@ -28,6 +28,7 @@ from homeassistant.util import dt as dt_util
 from . import maintenance
 from .backup_source import selected_backup
 from .const import DOMAIN
+from .marketplace.ignored import is_ignored
 from .notify import async_send_notify
 
 _LOGGER = logging.getLogger(__name__)
@@ -101,7 +102,7 @@ Line = tuple[str, str, dict[str, Any]]
 
 
 def _updates(hass: HomeAssistant, _data: Any) -> Line | None:
-    pending = [s for s in hass.states.async_all("update") if s.state == "on"]
+    pending = [s for s in hass.states.async_all("update") if s.state == "on" and not is_ignored(hass, s.entity_id)]
     if not pending:
         return ("good", "updates_none", {})
     names = ", ".join(sorted(s.attributes.get("title") or s.name for s in pending)[:5])

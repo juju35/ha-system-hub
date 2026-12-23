@@ -264,12 +264,14 @@
         "data": {
           "scan_interval": "Kontrollintervall",
           "backup_before_install": "Säkerhetskopiera före installation av uppdateringar",
-          "stale_days": "Övergiven efter"
+          "stale_days": "Övergiven efter",
+          "ignored_updates": "Ignorerade uppdateringar"
         },
         "data_description": {
           "scan_interval": "Timmar mellan två automatiska kontroller. 0 stänger av den automatiska kontrollen: använd knappen eller åtgärden.",
           "backup_before_install": "Före Uppdatera alla (eller åtgärden utan backup) skapas Home Assistants automatiska säkerhetskopia med inställningarna i Inställningar > System > Säkerhetskopior; misslyckas den installeras inget.",
-          "stale_days": "Dagar utan commit efter vilka ett arkiv visas som övergivet i Tilläggens hälsa. 0: aldrig."
+          "stale_days": "Dagar utan commit efter vilka ett arkiv visas som övergivet i Tilläggens hälsa. 0: aldrig.",
+          "ignored_updates": "Erbjuds aldrig igen, oavsett version, i hela Home Assistant: varje ny version hoppas över. Ta bort en för att se den igen."
         }
       },
       "backups": {
@@ -3110,6 +3112,10 @@
         "bk_kept": "{n} sparade",
         "bk_read_failed": "Säkerhetskopiorna kunde inte läsas: {error}",
         "upd_heading": "Home Assistant, tillägg och enheter",
+        "upd_ignore": "Ignorera permanent",
+        "upd_ignored": "Ignorerade uppdateringar",
+        "upd_ignored_note": "Varje ny version hoppas över i hela Home Assistant, inte bara här. Inget installeras.",
+        "upd_ignored_auto": "uppdaterar sig själv: döljs bara i System Hub",
         "upd_device": "Enhet",
         "mk_update_marketplace": "Uppdatera Marketplace",
         "upd_available_detail": "Tillgängliga: {n} ({system} utanför Marketplace, {marketplace} Marketplace)",

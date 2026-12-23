@@ -264,12 +264,14 @@
         "data": {
           "scan_interval": "Ellenőrzési időköz",
           "backup_before_install": "Biztonsági mentés a frissítések telepítése előtt",
-          "stale_days": "Elhagyott ennyi után"
+          "stale_days": "Elhagyott ennyi után",
+          "ignored_updates": "Mellőzött frissítések"
         },
         "data_description": {
           "scan_interval": "Két automatikus ellenőrzés között eltelt órák száma. A 0 kikapcsolja az automatikus ellenőrzést: használja a gombot vagy a műveletet.",
           "backup_before_install": "Az Összes frissítése (vagy a backup nélküli művelet) előtt elkészül a Home Assistant automatikus biztonsági mentése a Beállítások > Rendszer > Biztonsági mentések beállításaival; ha nem sikerül, semmi sem települ.",
-          "stale_days": "Commit nélküli napok, amelyek után egy tároló elhagyottként jelenik meg a Bővítmények állapotában. 0: soha."
+          "stale_days": "Commit nélküli napok, amelyek után egy tároló elhagyottként jelenik meg a Bővítmények állapotában. 0: soha.",
+          "ignored_updates": "Soha többé nem jelennek meg, bármelyik verzióról van szó, az egész Home Assistantban: minden új verzió kimarad. Távolítson el egyet, hogy újra lássa."
         }
       },
       "backups": {
@@ -3110,6 +3112,10 @@
         "bk_kept": "{n} megőrizve",
         "bk_read_failed": "A mentések nem olvashatók: {error}",
         "upd_heading": "Home Assistant, kiegészítők és eszközök",
+        "upd_ignore": "Végleges mellőzés",
+        "upd_ignored": "Mellőzött frissítések",
+        "upd_ignored_note": "Minden új verzió kimarad az egész Home Assistantban, nem csak itt. Semmi sem települ.",
+        "upd_ignored_auto": "magától frissül: csak a System Hubban van elrejtve",
         "upd_device": "Eszköz",
         "mk_update_marketplace": "Marketplace frissítése",
         "upd_available_detail": "Elérhető: {n} ({system} a Marketplace-en kívül, {marketplace} Marketplace)",

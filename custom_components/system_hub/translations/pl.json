@@ -264,12 +264,14 @@
         "data": {
           "scan_interval": "Częstotliwość sprawdzania",
           "backup_before_install": "Kopia zapasowa przed instalacją aktualizacji",
-          "stale_days": "Porzucone po"
+          "stale_days": "Porzucone po",
+          "ignored_updates": "Ignorowane aktualizacje"
         },
         "data_description": {
           "scan_interval": "Liczba godzin między dwoma automatycznymi sprawdzeniami. 0 wyłącza automatyczne sprawdzanie: użyj przycisku lub akcji.",
           "backup_before_install": "Przed Aktualizuj wszystko (lub akcją bez backup) utwórz automatyczną kopię zapasową Home Assistant, z jej ustawieniami w Ustawienia > System > Kopie zapasowe; jeśli się nie powiedzie, nic nie zostanie zainstalowane.",
-          "stale_days": "Dni bez commitu, po których repozytorium pojawia się jako porzucone w Kondycji rozszerzeń. 0: nigdy."
+          "stale_days": "Dni bez commitu, po których repozytorium pojawia się jako porzucone w Kondycji rozszerzeń. 0: nigdy.",
+          "ignored_updates": "Nigdy więcej nie są proponowane, niezależnie od wersji, w całym Home Assistant: każda nowa wersja jest pomijana. Usuń pozycję, aby znów ją widzieć."
         }
       },
       "backups": {
@@ -3110,6 +3112,10 @@
         "bk_kept": "Zachowane: {n}",
         "bk_read_failed": "Nie udało się odczytać kopii: {error}",
         "upd_heading": "Home Assistant, dodatki i urządzenia",
+        "upd_ignore": "Ignoruj na stałe",
+        "upd_ignored": "Ignorowane aktualizacje",
+        "upd_ignored_note": "Każda nowa wersja jest pomijana w całym Home Assistant, nie tylko tutaj. Nic nie jest instalowane.",
+        "upd_ignored_auto": "aktualizuje się samo: ukryte tylko w System Hub",
         "upd_device": "Urządzenie",
         "mk_update_marketplace": "Aktualizuj Marketplace",
         "upd_available_detail": "Dostępne: {n} ({system} spoza Marketplace, {marketplace} z Marketplace)",

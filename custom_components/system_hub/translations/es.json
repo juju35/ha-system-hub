@@ -264,12 +264,14 @@
         "data": {
           "scan_interval": "Intervalo de comprobación",
           "backup_before_install": "Hacer copia de seguridad antes de instalar actualizaciones",
-          "stale_days": "Abandonado tras"
+          "stale_days": "Abandonado tras",
+          "ignored_updates": "Actualizaciones ignoradas"
         },
         "data_description": {
           "scan_interval": "Horas entre dos comprobaciones automáticas. 0 desactiva la comprobación automática: usa el botón o la acción.",
           "backup_before_install": "Antes de Actualizar todo (o de la acción sin backup), crear la copia de seguridad automática de Home Assistant, con sus ajustes de Ajustes > Sistema > Copias de seguridad; si falla, no se instala nada.",
-          "stale_days": "Días sin commit tras los cuales un repositorio aparece como abandonado en Salud de las extensiones. 0: nunca."
+          "stale_days": "Días sin commit tras los cuales un repositorio aparece como abandonado en Salud de las extensiones. 0: nunca.",
+          "ignored_updates": "No se vuelven a ofrecer, sea cual sea la versión, en todo Home Assistant: cada nueva versión se omite. Quite una para volver a verla."
         }
       },
       "backups": {
@@ -3110,6 +3112,10 @@
         "bk_kept": "{n} conservadas",
         "bk_read_failed": "No se pudieron leer las copias: {error}",
         "upd_heading": "Home Assistant, complementos y dispositivos",
+        "upd_ignore": "Ignorar definitivamente",
+        "upd_ignored": "Actualizaciones ignoradas",
+        "upd_ignored_note": "Cada nueva versión se omite en todo Home Assistant, no solo aquí. No se instala nada.",
+        "upd_ignored_auto": "se actualiza sola: solo se oculta en System Hub",
         "upd_device": "Dispositivo",
         "mk_update_marketplace": "Actualizar el Marketplace",
         "upd_available_detail": "Disponibles: {n} ({system} fuera del Marketplace, {marketplace} del Marketplace)",
