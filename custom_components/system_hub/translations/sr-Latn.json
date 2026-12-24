@@ -4791,6 +4791,7 @@
         "bx_title": "Rezervne kopije za brisanje: {n}",
         "bx_confirm": "Brišu se sa svih lokacija, bez mogućnosti vraćanja. Oslobađa se {size}.",
         "bx_lost": "Nijedna druga kopija ovo ne sadrži, biće izgubljeno: {names}",
+        "bx_unsure": "Instalirani dodaci nisu mogli da se pročitaju. Ako je neki deinstaliran, njegova poslednja kopija će uskoro nestati: {names}",
         "bx_foreign_warn": "Napravio ju je drugi Home Assistant, kome je možda još potrebna: {names}",
         "bx_kept": "Poslednja dobra kopija ostaje: {when}",
         "bx_final": "Obriši trajno",

@@ -4791,6 +4791,7 @@
         "bx_title": "Zu löschende Backups: {n}",
         "bx_confirm": "Sie werden an allen Speicherorten unwiderruflich gelöscht. {size} werden frei.",
         "bx_lost": "Kein anderes Backup enthält dies, es geht verloren: {names}",
+        "bx_unsure": "Die installierten Add-ons konnten nicht gelesen werden. Ist eines davon deinstalliert, verschwindet bald seine letzte Kopie: {names}",
         "bx_foreign_warn": "Von einem anderen Home Assistant erstellt, das es vielleicht noch braucht: {names}",
         "bx_kept": "Letzte gute Kopie bleibt: {when}",
         "bx_final": "Endgültig löschen",

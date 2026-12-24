@@ -150,7 +150,12 @@ async def test_database_outside_home_assistant(hass):
     for url, date in (("mysql://core-mariadb/ha", held.date), ("mysql://10.0.0.2/ha", without.date)):
         with patch(recorder, return_value=SimpleNamespace(db_url=url)):
             await latest.async_refresh()
-        assert latest.last.isoformat() == date
+            assert latest.last.isoformat() == date
+    # The add-on told from its address once the Supervisor has answered, without reading the backups again
+    with patch(recorder, return_value=SimpleNamespace(db_url="mysql://172.30.33.4/ha")):
+        assert latest.last.isoformat() == without.date
+        with patch("homeassistant.components.hassio.get_addons_info", return_value=infos):
+            assert latest.last.isoformat() == held.date
 
 
 async def test_latest_backup_read_after_each_backup(hass):
@@ -167,7 +172,7 @@ async def test_latest_backup_read_after_each_backup(hass):
     assert latest.last is None
     hass.states.async_set(state.entity_id, "idle")
     await hass.async_block_till_done()
-    assert latest.automatic
+    assert latest.state()["automatic"]
     latest.async_stop()
     manager.backups.clear()
     hass.states.async_set(state.entity_id, "create_backup")

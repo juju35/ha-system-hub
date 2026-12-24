@@ -4791,6 +4791,7 @@
         "bx_title": "Backups to delete: {n}",
         "bx_confirm": "Deleted from every location, with no way back. {size} freed.",
         "bx_lost": "No other backup holds this, it will be lost: {names}",
+        "bx_unsure": "The installed add-ons could not be read. If one of these is uninstalled, its last copy will soon be gone: {names}",
         "bx_foreign_warn": "Made by another Home Assistant, which may still need it: {names}",
         "bx_kept": "Last good copy kept: {when}",
         "bx_final": "Delete for good",

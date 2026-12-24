@@ -4791,6 +4791,7 @@
         "bx_title": "Copias que se eliminarán: {n}",
         "bx_confirm": "Se eliminan de todas las ubicaciones, sin vuelta atrás. {size} liberados.",
         "bx_lost": "Ninguna otra copia contiene esto, se perderá: {names}",
+        "bx_unsure": "No se pudieron leer los complementos instalados. Si alguno está desinstalado, su última copia desaparecerá pronto: {names}",
         "bx_foreign_warn": "Hecha por otro Home Assistant, que quizá aún la necesite: {names}",
         "bx_kept": "Se conserva la última copia buena: {when}",
         "bx_final": "Eliminar definitivamente",

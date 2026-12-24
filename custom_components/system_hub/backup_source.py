@@ -102,8 +102,7 @@ class LatestBackup:
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
-        self.last: datetime | None = None
-        self.automatic = False
+        self._backups: list[Any] = []
         self._unsubs: list[Callable[[], None]] = []
 
     async def async_start(self) -> None:
@@ -141,16 +140,25 @@ class LatestBackup:
         except Exception:  # noqa: BLE001 - the last read stays; Home Assistant's own sensors still tell
             _LOGGER.debug("Backups not read", exc_info=True)
             return
+        self._backups = list((backups or {}).values())
+
+    def _newest(self) -> tuple[datetime, bool] | None:
+        """Chosen when asked, not when read: where the database is may be known only once the Supervisor answered."""
         addon = database_addon(self.hass)
-        found = [(date, b) for b in (backups or {}).values() if (date := _complete(b, addon))]
+        found = [(date, b) for b in self._backups if (date := _complete(b, addon))]
         if not found:
-            self.last, self.automatic = None, False
-            return
-        self.last, newest = max(found, key=lambda x: x[0])
-        self.automatic = bool(getattr(newest, "with_automatic_settings", False))
+            return None
+        date, backup = max(found, key=lambda x: x[0])
+        return date, bool(getattr(backup, "with_automatic_settings", False))
+
+    @property
+    def last(self) -> datetime | None:
+        newest = self._newest()
+        return newest[0] if newest else None
 
     def state(self) -> dict[str, Any] | None:
-        return {"last": self.last.isoformat(), "automatic": self.automatic} if self.last else None
+        newest = self._newest()
+        return {"last": newest[0].isoformat(), "automatic": newest[1]} if newest else None
 
 
 def _complete(backup: Any, addon: str | None = None) -> datetime | None:

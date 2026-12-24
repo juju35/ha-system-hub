@@ -4791,6 +4791,7 @@
         "bx_title": "Sikkerhedskopier, der slettes: {n}",
         "bx_confirm": "De slettes fra alle placeringer og kan ikke gendannes. {size} frigøres.",
         "bx_lost": "Ingen anden sikkerhedskopi indeholder dette, det går tabt: {names}",
+        "bx_unsure": "De installerede tilføjelser kunne ikke læses. Er en af dem afinstalleret, forsvinder dens sidste kopi snart: {names}",
         "bx_foreign_warn": "Lavet af en anden Home Assistant, som måske stadig har brug for den: {names}",
         "bx_kept": "Sidste gode kopi beholdes: {when}",
         "bx_final": "Slet permanent",

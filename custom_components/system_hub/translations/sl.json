@@ -4791,6 +4791,7 @@
         "bx_title": "Varnostne kopije za izbris: {n}",
         "bx_confirm": "Izbrišejo se z vseh lokacij brez možnosti obnovitve. Sprosti se {size}.",
         "bx_lost": "Nobena druga kopija tega ne vsebuje, izgubljeno bo: {names}",
+        "bx_unsure": "Nameščenih dodatkov ni bilo mogoče prebrati. Če je kateri odstranjen, bo njegova zadnja kopija kmalu izginila: {names}",
         "bx_foreign_warn": "Naredil jo je drug Home Assistant, ki jo morda še potrebuje: {names}",
         "bx_kept": "Zadnja dobra kopija ostane: {when}",
         "bx_final": "Trajno izbriši",
