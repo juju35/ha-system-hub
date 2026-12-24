@@ -18,6 +18,8 @@ REFRESH: Final = timedelta(hours=1)
 # The state the Google Drive backup add-on writes, told by the attribute only it has.
 ADDON_STATE: Final = "sensor.backup_state"
 ADDON_ATTR: Final = "backups_in_google_drive"
+# The backup manager's states while it works.
+RUNNING: Final = ("create_backup", "receive_backup", "restore_backup")
 
 
 def addon_next(hass: HomeAssistant) -> str | None:
@@ -130,7 +132,10 @@ def selected_backup(
     ha_id = native.get("last_successful_automatic_backup")
     ha = stamp(ha_id)
     attempt = stamp(native.get("last_attempted_automatic_backup"))
-    ha_failed = bool(attempt and (not ha or attempt > ha + timedelta(minutes=1)))
+    # An attempt is stamped at its start, a success at its end: one still running has not failed
+    manager = hass.states.get(native.get("backup_manager_state") or "")
+    running = manager is not None and manager.state in RUNNING
+    ha_failed = bool(not running and attempt and (not ha or attempt > ha + timedelta(minutes=1)))
     pve = stamp(vm)
     status = options.get("vm_status")
     failed = bool(status and not hass.states.is_state(status, "on"))

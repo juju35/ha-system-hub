@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.7.3 - 2026-12-24
+
+### Fixes
+- **Backups**: a backup still running is no longer shown as failed in the **Status**, **Backups** and **System** tabs: Status says **Backing up…** until it ends.
+
 ## 5.7.2 - 2026-12-24
 
 ### Fixes

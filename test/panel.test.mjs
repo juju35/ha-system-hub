@@ -3623,6 +3623,33 @@ test('the last backup is the newest complete one, whoever made it; a failed auto
   assert.equal(p._bkSummary().manual, false);
 });
 
+test('a backup still running is not a failed one, from the sensors as from the list', () => {
+  const iso = (hours) => new Date(Date.now() - hours * 3600000).toISOString();
+  const manager = { key: 'backup_backup_manager_state', entity_id: 'sensor.manager', state: 'create_backup' };
+  const system = [
+    { key: 'backup_last_successful_automatic_backup', entity_id: 'sensor.ok', state: iso(22) },
+    { key: 'backup_last_attempted_automatic_backup', entity_id: 'sensor.try', state: iso(0.02) },
+    { key: 'backup_next_scheduled_automatic_backup', entity_id: 'sensor.next', state: iso(-1) },
+    manager,
+  ];
+  const p = panel({ loaded: true, modules: ['backups'], backups: { max_age: 3 }, system }, 'status');
+  assert.equal(p._bkSummary().failed, false);
+  assert.equal(p._stArea('backups')[0], 'good');
+  assert.match(p._stArea('backups')[2], /^Backing up/);
+  assert.doesNotMatch(p._system(), /Last backup failed/);
+  // Ended without a success: a failure
+  manager.state = 'idle';
+  assert.equal(p._bkSummary().failed, true);
+  assert.equal(p._stArea('backups')[0], 'bad');
+  assert.match(p._system(), /Last backup failed/);
+  // The list just read tells its own state, then the sensor does
+  const info = { state: 'create_backup', last_completed_automatic_backup: iso(22), last_attempted_automatic_backup: iso(0.02), backups: [] };
+  p._bk = { at: Date.now(), info, agents: [] };
+  assert.equal(p._bkSummary().failed, false);
+  p._bk.at -= 120000;
+  assert.equal(p._bkSummary().failed, true);
+});
+
 test('Status uses the latest backup sensors after leaving Backups', async () => {
   const p = panel({}, 'status');
   const now = new Date().toISOString();

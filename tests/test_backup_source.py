@@ -39,6 +39,21 @@ async def test_selected_backup(hass):
         assert selected_backup(hass, {**opts, "source": "proxmox"})["last"] is None
 
 
+async def test_a_running_backup_has_not_failed(hass):
+    """The attempt is stamped at the start, the success at the end: no failure in between."""
+    ids = {
+        key: er.async_get(hass).async_get_or_create("sensor", "backup", key, translation_key=key).entity_id
+        for key in ("last_successful_automatic_backup", "last_attempted_automatic_backup", "backup_manager_state")
+    }
+    now = dt_util.utcnow()
+    hass.states.async_set(ids["last_successful_automatic_backup"], (now - timedelta(hours=22)).isoformat())
+    hass.states.async_set(ids["last_attempted_automatic_backup"], (now - timedelta(minutes=1)).isoformat())
+    opts = {"source": "both", "vm_backup": "sensor.vm"}
+    for state, failed in (("create_backup", False), ("idle", True)):
+        hass.states.async_set(ids["backup_manager_state"], state)
+        assert selected_backup(hass, opts)["failed"] is failed
+
+
 def _backup(age: timedelta, **over):
     values = {
         "date": (dt_util.utcnow() - age).isoformat(),

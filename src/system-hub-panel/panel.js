@@ -1,5 +1,5 @@
 // ── End of the folded top bar ──
-import { SH_AUTO_MAX, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shDownloadCsv, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shPrintTable, shProject, shTabBase } from "./core.js";
+import { SH_AUTO_MAX, SH_BACKUP_RUNNING, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shDownloadCsv, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shPrintTable, shProject, shTabBase } from "./core.js";
 import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shMatterLinks, shNetBox, shNetForce, shNetHealth, shNetTree, shSignal, shSpark, shTipPlace, shTone, shZ2mGraph, shZhaGraph, shZuiNetworks, shZwaveGraph, shZwKey } from "./network-graphs.js";
 import { SH_BUTTONS, SH_DEFAULT_SHORTCUTS, SH_HIDE_BAR_KEY, SH_SHORTCUTS } from "./diff-dialog.js";
 import { SH_BUCKETS, SH_COLORS, SH_ORPHANS_STYLE, SH_THRESHOLDS, SH_VIRTUAL_IF, shArea, shBuckets, shDiskPct, shDisks, shIface, shMount, shNiceMax, shPoints, shProcess, shRate, shRound } from "./monitor-helpers.js";
@@ -1442,10 +1442,11 @@ export class SystemHubPanel extends HTMLElement {
       var manual = Boolean(latest && !latest.automatic && !(Date.parse(latest.last) <= okAt));
       if (manual) okAt = Date.parse(latest.last);
       var tryAt = Date.parse(lastTry?.state);
-      var failed = !Number.isNaN(tryAt) && (Number.isNaN(autoAt) || tryAt > autoAt + 60000);
+      var running = manager && SH_BACKUP_RUNNING.includes(manager.state);
+      // An attempt is stamped at its start, a success at its end: one still running has not failed
+      var failed = !running && !Number.isNaN(tryAt) && (Number.isNaN(autoAt) || tryAt > autoAt + 60000);
       var age = Number.isNaN(okAt) ? null : (Date.now() - okAt) / 86400000;
       var tone = failed || age === null || age > 7 ? 'bad' : age > 2 ? 'warn' : 'good';
-      var running = manager && manager.state !== 'idle';
       tiles.push(
         this._tile('mdi:backup-restore', shEsc(Number.isNaN(okAt) ? this._t('never') : this._rel(new Date(okAt).toISOString())), failed ? this._t('backup_failed') : this._bkLabel(manual), tone, {
           entity: (lastOk || lastTry).entity_id,
@@ -2980,8 +2981,12 @@ export class SystemHubPanel extends HTMLElement {
     var selected = this._state.backups?.selected;
     var latest = this._bkLatest();
     if (!selected && !info && !lastOk && !lastTry && !next && !latest) return null;
-    // A failed automatic backup stays a failure, whatever was backed up otherwise
-    var failed = Boolean(lastTry && (!lastOk || Date.parse(lastTry) > Date.parse(lastOk)));
+    // The manager's state, read from the same side as the dates: an attempt is stamped at its start, a success at its end
+    var manager = sensor('backup_backup_manager_state');
+    var fresh = info?.state && this._bk.at && Date.now() - this._bk.at < 60000;
+    var running = SH_BACKUP_RUNNING.includes(fresh ? info.state : manager || info?.state);
+    // A failed automatic backup stays a failure, whatever was backed up otherwise; one still running has not failed
+    var failed = Boolean(!running && lastTry && (!lastOk || Date.parse(lastTry) > Date.parse(lastOk)));
     var manual = Boolean(latest && !latest.automatic && (!lastOk || Date.parse(latest.last) > Date.parse(lastOk)));
     if (manual) lastOk = latest.last;
     var old = !lastOk || Date.now() - Date.parse(lastOk) > max * 86400000;
@@ -3004,7 +3009,7 @@ export class SystemHubPanel extends HTMLElement {
       if (selected.source !== 'both') next = null;
     }
     var tone = failed ? 'bad' : old || failing.length ? 'warn' : 'good';
-    return { max, lastOk, lastTry, next, failed, manual, old, backups, agents, failing, tone };
+    return { max, lastOk, lastTry, next, running, failed, manual, old, backups, agents, failing, tone };
   }
 
   // The size of a backup: the largest copy among its locations
