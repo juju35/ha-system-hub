@@ -1248,19 +1248,38 @@ def mock_backup_info():
                 "with_automatic_settings": True,
                 "failed_agent_ids": ["cloud.cloud"] if day < 5 else [],
                 "agents": agents,
+                "homeassistant_included": True,
+                "database_included": True,
+                "addons": [
+                    {"slug": "core_mosquitto", "name": "Mosquitto broker"},
+                    {"slug": "zigbee2mqtt", "name": "Zigbee2MQTT"},
+                ],
+                "folders": ["share", "ssl"],
             }
         )
-    backups.insert(
-        1,
-        {
-            "backup_id": "manual1",
-            "name": "Before Zigbee2MQTT 2.7.0",
-            "date": (now - timedelta(hours=15)).isoformat(),
-            "with_automatic_settings": False,
-            "failed_agent_ids": [],
-            "agents": {"backup.local": {"protected": True, "size": 325_000_000}},
-        },
-    )
+    # Outside the retention: one of each kind, the oldest replaced ones ticked beforehand
+    for backup_id, name, age, size, over in (
+        ("manual1", "Before Zigbee2MQTT 2.7.0", timedelta(hours=15), 325_000_000, {"addons": ["Zigbee2MQTT"]}),
+        ("manual2", "Before moving to the new disk", timedelta(days=19), 1_428_000_000, {"folders": ["media", "ssl"]}),
+        ("manual3", "Mosquitto broker 6.4.1", timedelta(days=48), 15_100_000, {"addons": ["Mosquitto broker"]}),
+        ("manual4", "Node-RED 18.1.0", timedelta(days=96), 457_000_000, {"addons": ["Node-RED"]}),
+        ("manual5", "Zigbee2MQTT 2.1.0", timedelta(days=210), 9_400_000, {"addons": ["Zigbee2MQTT"]}),
+    ):
+        slugs = {"Mosquitto broker": "core_mosquitto"}
+        backups.append(
+            {
+                "backup_id": backup_id,
+                "name": name,
+                "date": (now - age).isoformat(),
+                "with_automatic_settings": False,
+                "failed_agent_ids": [],
+                "homeassistant_included": "folders" in over,
+                "database_included": "folders" in over,
+                "addons": [{"slug": slugs.get(a, a.lower()), "name": a} for a in over.get("addons", [])],
+                "folders": over.get("folders", []),
+                "agents": {"backup.local": {"protected": True, "size": size}},
+            }
+        )
     last = backups[0]["date"]
     return {
         "state": "idle",
@@ -3055,7 +3074,7 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
         // The illustrated headers draw their night picture in Home Assistant's dark mode
         themes: { darkMode: dark },
         // ZHA loaded: the Silent devices tab's Zigbee view reads its mesh from zha/devices
-        config: { components: ["zha", "matter", "zwave_js", "bluetooth", "esphome"] },
+        config: { components: ["zha", "matter", "zwave_js", "bluetooth", "esphome", ...(tab === "backups" ? ["hassio"] : [])] },
         connection: {
             subscribeMessage: async (cb, msg) => {
                 if (msg.type === "zwave_js/subscribe_node_statistics") setTimeout(() => cb(state.zwave_stats[msg.device_id] || {}), 0);
@@ -3140,6 +3159,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                   ? state.bluetooth_info
                   : msg.type === "backup/info"
                   ? state.backup_info
+                  : msg.type === "supervisor/api"
+                  ? { addons: [{ slug: "core_mosquitto" }, { slug: "zigbee2mqtt" }] }
                   : msg.type === "backup/agents/info"
                   ? state.backup_agents
                   : msg.service === "git_sync_get_diff"

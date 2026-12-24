@@ -850,6 +850,11 @@ export class SystemHubPanel extends HTMLElement {
     this._loAsk = null;
     this._osSel = new Set();
     this._osAsk = false;
+    // Backups: the ticks as at first, no question, the view and the shortened list back
+    this._bxSel = null;
+    this._bxAsk = false;
+    this._bxView = null;
+    this._bxAll = false;
     this._mtForm = null;
     this._slSel = null;
     this._slOnly = false;
@@ -3027,7 +3032,8 @@ export class SystemHubPanel extends HTMLElement {
     return sizes.length ? shBytes(Math.max(...sizes)) : '—';
   }
 
-  // Backups: the last success, the next one, the size, each location and the last 30 days; Back up now
+  // Backups: the last success, the next one, the size, each location and the last 30 days; Back up now; the list and its
+  // cleanup in backup-cleanup.js
   _backups() {
     if (!this._bk?.info) {
       if (!this._bk) this._bkLoad();
@@ -3065,21 +3071,12 @@ export class SystemHubPanel extends HTMLElement {
       var cls = done.has(d.toDateString()) ? 'ok' : bk.failed && day(bk.lastTry) === d.toDateString() ? 'bad' : '';
       return `<span class="bkday ${cls}" title="${shEsc(d.toLocaleDateString(this._hass?.language))}"></span>`;
     }).join('');
-    var list = bk.backups
-      .slice(0, 10)
-      .map(
-        (b) => `<a class="item link" href="/config/backup/details/${encodeURIComponent(b.backup_id)}"><ha-icon icon="mdi:archive-outline"></ha-icon>
-        <div class="who"><div class="n">${shEsc(b.name || b.backup_id)}</div><div class="s">${shEsc(
-          [this._rel(b.date), this._t(b.with_automatic_settings ? 'bk_auto' : 'bk_manual'), Object.keys(b.agents || {}).map((id) => bk.agents.find((a) => a.id === id)?.name || id).join(', ')].join(' · '),
-        )}</div></div><span class="pill">${shEsc(this._bkSize(b))}</span></a>`,
-      )
-      .join('');
     const selected = this._state.backups?.selected;
     const sourceInfo = selected ? `<ha-card class="note">${selected.source === 'both' ? `Home Assistant · ${shEsc(selected.ha ? this._rel(selected.ha) : this._t('never'))}<br>` : ''}Proxmox VE · ${shEsc(selected.vm)} · ${shEsc(selected.pve ? this._rel(selected.pve) : this._t('never'))}</ha-card>` : '';
     // As the mockup: the backups, the locations and the last 30 days in the column beside them
     var side = `${agents ? `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:server-network"></ha-icon><span class="lname">${shEsc(this._t('bk_locations'))}</span></div>${agents}</ha-card>` : ''}${this._brCard(bk)}
       <ha-card class="block"><h2>${shEsc(this._t('bk_days'))}</h2><div class="bkdays" role="img" aria-label="${shEsc(this._t('bk_days'))}">${days}</div></ha-card>`;
-    var main = `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:archive-outline"></ha-icon><span class="lname">${shEsc(this._t('bk_list'))}</span><span class="muted">${bk.backups.length}</span></div>${list || `<div class="item"><div class="who"><div class="s">${shEsc(this._t('bk_none'))}</div></div></div>`}</ha-card>`;
+    var main = this._bxCard(bk);
     return `<div class="tiles">${tiles.join('')}</div>${actions}${sourceInfo}${this._split(main, `${side}${this._msCard('backups')}`)}`;
   }
 
@@ -4170,6 +4167,7 @@ export class SystemHubPanel extends HTMLElement {
     if (action.startsWith('iv_') && this._ivClick(button, action) !== false) return;
     if (action.startsWith('hr_') && this._hrvClick(button, action) !== false) return;
     if (action.startsWith('dr_') && this._dbrClick(button, action) !== false) return;
+    if (action.startsWith('bx_') && this._bxClick(button, action) !== false) return;
     if (action.startsWith('bu_') && this._buClick(button, action) !== false) return;
     if (action.startsWith('he_')) return this._heClick(button, action);
     if (/^(mt|rf|ai|fw|rp|su|os|hh|ch|au)_/.test(action) && this._inClick(button, action) !== false) return;

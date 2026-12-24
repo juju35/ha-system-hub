@@ -1639,7 +1639,11 @@ test('backups tab: the last success, the locations and their failures, the last 
   assert.match(html, /Cloud<\/div><div class="s">[^<]*Token expired/);
   assert.match(html, /1.00 GiB/);
   assert.equal((html.match(/class="bkday ok"/g) || []).length, 2);
-  assert.match(html, /href="\/config\/backup\/details\/a1"/);
+  // The list opens on what the retention never deletes; every backup with All
+  assert.match(html, /href="\/config\/backup\/details\/m1"/);
+  assert.doesNotMatch(html, /details\/a1"/);
+  p._bxView = 'all';
+  assert.match(p._content(), /href="\/config\/backup\/details\/a1"/);
   // Status: a location failing, the last backup recent
   const area = p._stArea('backups');
   assert.equal(area[0], 'warn');
@@ -3664,6 +3668,97 @@ test('a database in an add-on: complete with that add-on; on another server, the
   assert.equal(p._brPlan(p._bkSummary()).good, backups[0]);
   p._state.backups.database_addon = null;
   assert.equal(p._brPlan(p._bkSummary()).good, old);
+});
+
+function cleanup() {
+  const iso = (days) => new Date(Date.now() - days * 86400000).toISOString();
+  const addon = (slug, name) => ({ slug, name });
+  const MATTER = addon('core_matter', 'Matter Server');
+  const MEALIE = addon('x_mealie', 'Mealie');
+  const DB = addon('core_mariadb', 'MariaDB');
+  const b = (id, days, over) => ({ backup_id: id, name: id, date: iso(days), with_automatic_settings: false, homeassistant_included: false, database_included: false, addons: [], folders: [], agents: { local: { size: 1048576 } }, ...over });
+  const info = {
+    state: 'idle',
+    backups: [
+      b('fresh', 0.1, { addons: [MATTER] }),
+      b('auto', 1, { with_automatic_settings: true, homeassistant_included: true, addons: [MATTER, DB], folders: ['ssl'] }),
+      b('recent', 2, { addons: [MATTER] }),
+      b('full', 10, { homeassistant_included: true, database_included: true, addons: [MATTER, DB], folders: ['ssl', 'media'] }),
+      b('mealie', 90, { addons: [MEALIE], agents: { local: { size: 2097152 }, nas: { size: 2097152 } } }),
+      b('old', 200, { addons: [MATTER] }),
+    ],
+  };
+  const sent = [];
+  const p = panel({ loaded: true, modules: ['backups'], backups: { max_age: 3, database_addon: 'core_mariadb' } }, 'backups');
+  p._render = () => {};
+  p._bxAddons = { slugs: ['core_matter', 'core_mariadb'], at: Date.now() };
+  p._hass.config = { components: ['hassio'] };
+  p._hass.callWS = async (msg) => {
+    if (msg.type === 'backup/info') return JSON.parse(JSON.stringify(info));
+    if (msg.type === 'backup/agents/info') return { agents: [] };
+    sent.push(msg);
+    info.backups = info.backups.filter((x) => x.backup_id !== msg.backup_id);
+    return { agent_errors: {} };
+  };
+  const click = (action, data = {}) => p._bxClick({ dataset: data }, action);
+  return { p, info, sent, click, plan: () => p._bxPlan(p._bkSummary()) };
+}
+
+test('backups outside the retention: why each stays, the old replaced ones ticked, the last good copy locked', async () => {
+  const { p, info, click, plan } = cleanup();
+  await p._bkLoad(true);
+  assert.deepEqual(JSON.parse(JSON.stringify(plan().out.map((i) => [i.b.backup_id, i.kind]))), [['fresh', 'new'], ['recent', 'old'], ['full', 'uniq'], ['mealie', 'gone'], ['old', 'old']]);
+  let html = p._bxCard(p._bkSummary());
+  assert.match(html, /Outside retention · 5/);
+  assert.match(html, /1 selected · 1.00 MiB freed/);
+  assert.match(html, /data-id="old" checked/);
+  assert.doesNotMatch(html, /data-id="recent" checked/);
+  assert.match(html, /· media</);
+  // What only the ticked ones hold is said before anything is deleted, every location counted
+  click('bx_sel', { id: 'mealie' });
+  click('bx_ask');
+  html = p._bxCard(p._bkSummary());
+  assert.match(html, /will be lost: Mealie</);
+  assert.match(html, /5.00 MiB freed/);
+  // Without the Supervisor's list, an add-on missing is not said to be uninstalled
+  p._bxAddons.slugs = null;
+  assert.equal(plan().out[3].kind, 'uniq');
+  // No automatic backup: the newest complete one is locked, ticked or not
+  info.backups = info.backups.filter((b) => b.backup_id !== 'auto');
+  await p._bkLoad(true);
+  click('bx_sel', { id: 'full' });
+  assert.equal(plan().out.find((i) => i.b.backup_id === 'full').locked, true);
+  assert.ok(!p._bxPicked(plan()).some((i) => i.b.backup_id === 'full'));
+  assert.doesNotMatch(p._bxCard(p._bkSummary()), /data-id="full"/);
+});
+
+test('backups cleanup: only what was confirmed is deleted; a change since asks again', async () => {
+  const { p, info, sent, click, plan } = cleanup();
+  await p._bkLoad(true);
+  p._bxCard(p._bkSummary());
+  // The latest automatic backup gone since the question: the last copy of something may be ticked
+  click('bx_sel', { id: 'mealie' });
+  click('bx_ask');
+  info.backups = info.backups.filter((b) => b.backup_id !== 'old');
+  await click('bx_delete');
+  assert.equal(sent.length, 0);
+  assert.match(p._messages.bx.text, /changed/);
+  // A backup running: nothing deleted
+  info.state = 'create_backup';
+  await click('bx_delete');
+  assert.equal(sent.length, 0);
+  info.state = 'idle';
+  await p._bkLoad(true);
+  await click('bx_delete');
+  assert.deepEqual(JSON.parse(JSON.stringify(sent)), [{ type: 'backup/delete', backup_id: 'mealie' }]);
+  assert.equal(p._messages.bx.tone, 'good');
+  assert.ok(!plan().out.some((i) => i.b.backup_id === 'mealie'));
+  // A location that refuses: said, and the backup still ticked
+  p._hass.callWS = async (msg) => (msg.type === 'backup/info' ? info : msg.type === 'backup/delete' ? { agent_errors: { local: 'busy' } } : { agents: [] });
+  click('bx_sel', { id: 'recent' });
+  await click('bx_delete');
+  assert.match(p._messages.bx.text, /recent: local busy/);
+  assert.ok(p._bxSel.has('recent'));
 });
 
 test('Status uses the latest backup sensors after leaving Backups', async () => {

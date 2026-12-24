@@ -1,6 +1,9 @@
 # Changelog
 
-## 5.7.3 - 2026-12-24
+## 5.8.0 - 2026-12-24
+
+### Features
+- **Backups**: the list shows which backups Home Assistant's retention never deletes, and why each is still there: **Replaced** (all it holds is in the latest automatic backup), **Add-on uninstalled**, **Unique content** or **Not replaced yet**. Tick the ones to delete: the space freed is shown, and the confirmation names what no other backup holds. The last good copy can't be deleted, and nothing is deleted by itself.
 
 ### Fixes
 - **Backups**: a backup still running is no longer shown as failed in the **Status**, **Backups** and **System** tabs: Status says **Backing up…** until it ends.

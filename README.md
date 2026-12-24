@@ -57,7 +57,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
   - **Configuration**: the automations and scripts Home Assistant could not load, with their error, and the integrations to sign in again, retrying, failed or not loaded, and the health of the voice assistants with a sentence tester that runs nothing
 - **Maintenance** group
   - **Updates**: every update in one place — Core, Supervisor, OS, add-ons, firmware and Marketplace repositories — with **Update all**, a server-side Marketplace check, the **breaking changes** of a Home Assistant release that concern your integrations, and the **extension health** of repositories and add-ons
-  - **Backups**: last and next backup, each location, the last 30 days, **Back up now**
+  - **Backups**: last and next backup, each location, the last 30 days, **Back up now**, and the cleanup of the backups the retention never deletes
   - **Purge**: deletes old files every night in the folders you pick (`mcp_backups` by default)
   - **Versioning**: commits and pushes the configuration to Git, with AI commit messages, and exports the dashboards
 - **Devices** group
@@ -788,6 +788,17 @@ Home Assistant's own backups at a glance: the last one — the newest complete b
 
 **Retention**, beside the locations, is read from Home Assistant's own backup settings: per location, how many copies (or days) it keeps and what the next automatic backup will delete. The **last good copy** is the newest backup that is complete (Home Assistant and its database included; with the recorder on the MariaDB add-on, that add-on; on another server, which no backup of Home Assistant can hold, Home Assistant alone) with no location failed: flagged when the next automatic backup would delete it, with **Back up now** to keep one, since the retention only ever deletes automatic backups (a manual one stays until you delete it).
 
+**Outside retention**: Home Assistant's retention only deletes automatic backups, so those made by hand, before an add-on's update or by another tool pile up. The list opens on them (the filters show the automatic ones, or all), each compared with the latest automatic backup:
+
+| Shown as | Meaning |
+|---|---|
+| **Replaced** | all it holds is in the latest automatic backup, made since; ticked beforehand when older than 30 days |
+| **Add-on uninstalled** | it holds an add-on that is no longer installed (with the Supervisor), maybe its only copy |
+| **Unique content** | a folder, an add-on or Home Assistant itself is not in the latest automatic backup: its name is shown |
+| **Not replaced yet** | no automatic backup since |
+
+**Delete selection…** asks first, with the space freed and what no other backup holds, then deletes them from every location. The last good copy can't be ticked, automatic backups are left to the retention, and nothing is ever deleted on a schedule.
+
 #### Choosing a backup source
 
 In Backups options, Home Assistant is the newest complete backup it lists, automatic or not. Proxmox VE uses the last successful backup timestamp of the specific VM that runs Home Assistant. Optionally select a binary status sensor whose on state means success. Both accepts either successful source. Automatic uses a recent VM backup only with an explicit sensor or a unique matching HAOS or Home Assistant guest. A node timestamp cannot establish that the VM was included.
@@ -1392,6 +1403,7 @@ Every command of the panel needs an **administrator** (the cards read their modu
 | Cleanup → Helpers | helpers set up in the UI | a helper written in YAML is not listed | the helper's options, the helper read again first; a reload that fails is said (options saved: reload it from its integration's page); change the source back in the helper's options |
 | Cleanup → Dashboards | — | a resource that defines no card, or one written in YAML, is never removable | a resource removed after a fresh check; add its URL back in Settings → Dashboards → Resources |
 | Backups → Retention | Home Assistant 2025.1 (its backup settings) | not shown on an older Home Assistant | nothing (**Back up now** is Home Assistant's) |
+| Backups → Outside retention | the Backup integration; the Supervisor to know the add-ons installed | without the Supervisor's list, a missing add-on is *Unique content*; while a backup runs, nothing can be deleted | the backups ticked, deleted for good from every location: **no undo**. The list is read again first, and asked again if it changed |
 | Updates → Before updating, Blueprints | the Updates module; a blueprint imported from a URL | a source that can't be read is skipped; a source changed since the check writes nothing | the blueprint, with a copy of the old one kept (`.storage/system_hub_blueprints/`): **Restore** puts it back |
 | Extension health | the Marketplace; the Supervisor for add-ons | only what they already hold is read (no GitHub request) | the *checked* mark (**Show again** undoes it) |
 | Maintenance mode, paused automations | — | an automation that couldn't be turned off is left out and logged | automations turned off, turned on again at the end (after a restart too), only those still off |

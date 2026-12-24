@@ -100,6 +100,12 @@ export var SH_BANNER_STYLE = `
     .auform select { font:inherit; min-height:36px; padding:0 10px; border-radius:10px; border:1px solid var(--divider-color); background:var(--card-background-color); color:var(--primary-text-color); max-width:100%; }
     .loask { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 8px; }
     .lobar { margin:0 0 8px; }
+    .bxlink { color:inherit; text-decoration:none; } .bxlink:hover .n { text-decoration:underline; }
+    .bxsize { flex:none; min-width:66px; text-align:right; font-size:13px; font-weight:500; font-variant-numeric:tabular-nums; }
+    .bxbar { margin:8px 0; padding:8px 8px 8px 16px; border-radius:12px; background:color-mix(in srgb, var(--primary-color) 12%, transparent); }
+    .bxask { display:flex; flex-direction:column; gap:8px; margin:8px 0; } .bxask > span { overflow-wrap:anywhere; } .bxask > b { font-weight:500; font-size:16px; }
+    .bxlost { display:flex; align-items:flex-start; gap:8px; font-weight:500; } .bxlost ha-icon { flex:none; --mdc-icon-size:20px; }
+    @media (max-width: 600px) { .bxrow { flex-wrap:wrap; } .bxrow .who { flex:1 1 55%; } .bxrow .pill { margin-left:auto; } }
     /* House: the plan (floors under a roof, rooms, round marks), the list, the device picked beside */
     .hschoose { cursor:pointer; font:inherit; border:1px solid var(--divider-color); border-radius:50%; width:30px; height:30px; margin-inline-end:8px; background:transparent; color:var(--primary-color); }
     .hschoose[aria-pressed=true] { background:var(--primary-color); color:var(--text-primary-color,white); }
