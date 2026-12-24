@@ -1,16 +1,17 @@
 // Maintenance → Backups (5.8.0): the backups Home Assistant's retention never deletes (all but the automatic ones), why
 // each is still there, and their deletion once ticked and confirmed (backup/delete, from every location).
 // Replaced: all it holds is in the latest automatic backup, made since. An add-on no longer installed never counts as held
-// there: the next automatic backups won't have it, and the retention deletes the last one that does. Add-on uninstalled: what is missing there is
-// add-ons no longer installed. Unique content: something else is missing there. Not replaced yet: no automatic backup
-// since. The last good copy can't be ticked, and what no other backup holds is named before anything is deleted.
+// there: the next automatic backups won't have it, and the retention deletes the last one that does. Add-on uninstalled:
+// what is missing there is add-ons no longer installed. Unique content: something else is missing there. Not replaced
+// yet: no automatic backup since. Another Home Assistant: made by another instance that shares a location. The last good
+// copy can't be ticked, and what no other backup holds is named before anything is deleted.
 import { shErr, shEsc } from "./core.js";
 import { shBytes } from "./network-graphs.js";
 import { SystemHubPanel } from "./panel.js";
 
 export var SH_BX_OLD_DAYS = 30;
 export var SH_BX_SHOWN = 10;
-export var SH_BX_KINDS = { old: ['bx_old', 'good'], gone: ['bx_gone', 'warn'], uniq: ['bx_uniq', 'bad'], new: ['bx_new', ''], unknown: ['bk_manual', ''] };
+export var SH_BX_KINDS = { old: ['bx_old', 'good'], gone: ['bx_gone', 'warn'], uniq: ['bx_uniq', 'bad'], new: ['bx_new', ''], foreign: ['bx_foreign', 'warn'], unknown: ['bk_manual', ''] };
 
 export var SH_BACKUP_CLEANUP_METHODS = {
   // The add-ons installed (the Supervisor's list), read every 5 minutes at most; null when it can't be told
@@ -61,29 +62,30 @@ export var SH_BACKUP_CLEANUP_METHODS = {
       if (b.with_automatic_settings) return { b, auto: true };
       var parts = this._bxParts(b);
       var missing = Object.keys(parts).filter((k) => !(k in held) || this._bxGone(k));
-      var kind = !Object.keys(parts).length ? 'unknown' : !auto || Date.parse(auto.date) < Date.parse(b.date) ? 'new' : !missing.length ? 'old' : missing.every((k) => this._bxGone(k)) ? 'gone' : 'uniq';
+      var kind = this._bkForeign(b) ? 'foreign' : !Object.keys(parts).length ? 'unknown' : !auto || Date.parse(auto.date) < Date.parse(b.date) ? 'new' : !missing.length ? 'old' : missing.every((k) => this._bxGone(k)) ? 'gone' : 'uniq';
       return { b, auto: false, kind, missing: missing.map((k) => parts[k]), locked: b === good };
     });
     return { items, out: items.filter((i) => !i.auto), good };
   },
 
-  // What is ticked: at first, the replaced ones older than 30 days, once the add-ons installed are known (with the
+  // What is ticked: at first, the replaced ones older than 30 days that Home Assistant knows it made (not those of the
+  // Supervisor alone, which another machine may have left in a shared location), once the add-ons installed are known (with the
   // Supervisor): before, or without them, nothing says that an add-on is still backed up
   _bxPicked(plan) {
     var before = Date.now() - SH_BX_OLD_DAYS * 86400000;
     if (!this._bxSel && this._hass?.config?.components?.includes('hassio') && !this._bxAddons?.slugs) return [];
-    this._bxSel ??= new Set(plan.out.filter((i) => i.kind === 'old' && Date.parse(i.b.date) < before).map((i) => i.b.backup_id));
+    this._bxSel ??= new Set(plan.out.filter((i) => i.kind === 'old' && i.b.with_automatic_settings === false && Date.parse(i.b.date) < before).map((i) => i.b.backup_id));
     return plan.out.filter((i) => !i.locked && this._bxSel.has(i.b.backup_id));
   },
 
   // What only the ticked backups hold: gone with them. Of the automatic ones, only the latest counts, without the add-ons
-  // uninstalled: the retention soon deletes the rest
+  // uninstalled: the retention soon deletes the rest. Those of another Home Assistant replace none of ours
   _bxLost(plan, picked) {
     var auto = this._bxAuto(plan.items.map((i) => i.b));
-    var stays = plan.items.filter((i) => (i.auto ? i.b === auto : !picked.includes(i) && Object.keys(i.b.agents || {}).length));
+    var stays = plan.items.filter((i) => (i.auto ? i.b === auto : i.kind !== 'foreign' && !picked.includes(i) && Object.keys(i.b.agents || {}).length));
     var kept = new Set(stays.flatMap((i) => Object.keys(this._bxParts(i.b)).filter((k) => !i.auto || !this._bxGone(k))));
     var lost = {};
-    for (var i of picked) for (var [k, name] of Object.entries(this._bxParts(i.b))) if (!kept.has(k)) lost[k] = name;
+    for (var i of picked.filter((x) => x.kind !== 'foreign')) for (var [k, name] of Object.entries(this._bxParts(i.b))) if (!kept.has(k)) lost[k] = name;
     return Object.values(lost);
   },
 
@@ -135,11 +137,13 @@ export var SH_BACKUP_CLEANUP_METHODS = {
 
   _bxConfirm(plan, picked) {
     var lost = this._bxLost(plan, picked);
+    var foreign = picked.filter((i) => i.kind === 'foreign').map((i) => i.b.name || i.b.backup_id);
+    var warn = (key, names) => (names.length ? `<span class="bxlost"><ha-icon icon="mdi:alert-outline"></ha-icon>${shEsc(this._t(key, { names: names.join(', ') }))}</span>` : '');
     return `<div class="bxask" role="alertdialog" aria-label="${shEsc(this._t('bx_title', { n: picked.length }))}">
       <b>${shEsc(this._t('bx_title', { n: picked.length }))}</b>
       <span>${shEsc(picked.map((i) => i.b.name || i.b.backup_id).join(', '))}</span>
       <span>${shEsc(this._t('bx_confirm', { size: this._bxFreed(picked) }))}</span>
-      ${lost.length ? `<span class="bxlost"><ha-icon icon="mdi:alert-outline"></ha-icon>${shEsc(this._t('bx_lost', { names: lost.join(', ') }))}</span>` : ''}
+      ${warn('bx_lost', lost)}${warn('bx_foreign_warn', foreign)}
       ${plan.good ? `<span class="muted">${shEsc(this._t('bx_kept', { when: this._rel(plan.good.date) }))}</span>` : ''}
       <div class="actions">${this._message('bx')}<span class="grow"></span>${this._button('bx_cancel', 'mdi:close', this._t('cancel'), { quiet: true, disabled: this._busy.bx_delete })}${this._button('bx_delete', 'mdi:delete-outline', this._t('bx_final'), { danger: true })}</div></div>`;
   },
@@ -204,7 +208,8 @@ export var SH_BACKUP_CLEANUP_METHODS = {
         errors.push(`${b.name || b.backup_id}: ${shErr(err)}`);
       }
     }
-    this._messages.bx = errors.length ? { tone: 'bad', text: this._t('failed', { error: errors.join(' · ') }) } : { tone: 'good', text: this._t('bx_done', { n: done }) };
+    var said = [done || !errors.length ? this._t('bx_done', { n: done }) : '', errors.length ? this._t('failed', { error: errors.join(' · ') }) : ''];
+    this._messages.bx = { tone: errors.length ? 'bad' : 'good', text: said.filter(Boolean).join(' · ') };
     this._bxAsk = false;
     delete this._busy.bx_delete;
     await this._bkLoad(true);

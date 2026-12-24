@@ -26,7 +26,7 @@ export var SH_RETENTION_METHODS = {
   _brPlan(bk) {
     var r = this._br?.config?.retention || {};
     var auto = bk.backups.filter((b) => b.with_automatic_settings);
-    var good = bk.backups.find((b) => this._bkHasDb(b) && b.homeassistant_included !== false && !(b.failed_agent_ids || []).length);
+    var good = bk.backups.find((b) => !this._bkForeign(b) && this._bkHasDb(b) && b.homeassistant_included !== false && !(b.failed_agent_ids || []).length);
     var plans = bk.agents.map((a) => {
       var mine = auto.filter((b) => b.agents?.[a.id]);
       var going = [];

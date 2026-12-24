@@ -86,6 +86,7 @@ async def test_latest_backup_any_origin(hass):
         _backup(timedelta(hours=3), failed_agent_ids=["cloud.cloud"]),
         _backup(timedelta(hours=4), agents={}),
         _backup(-timedelta(days=2)),
+        _backup(timedelta(minutes=5), extra_metadata={"instance_id": "another"}),
     )
     latest = LatestBackup(hass)
     await latest.async_refresh()

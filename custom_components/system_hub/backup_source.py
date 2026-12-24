@@ -70,6 +70,14 @@ def _addon_at(hass: HomeAssistant, host: str, port: int | None) -> str:
     return next((slug for slug, info in addons.items() if port in (info.get("network") or {}).values()), "")
 
 
+def foreign(backup: Any) -> bool:
+    """Made by another Home Assistant that shares a location with this one: Home Assistant can't say whether it is
+    automatic, though the instance that made it is written in it. The Supervisor's and the add-ons' name none."""
+    if getattr(backup, "with_automatic_settings", None) is not None:
+        return False
+    return bool((getattr(backup, "extra_metadata", None) or {}).get("instance_id"))
+
+
 def _has_database(backup: Any, addon: str | None) -> bool:
     """Whether a backup holds the database: Home Assistant's file, or the add-on that keeps it."""
     if addon is None:
@@ -147,7 +155,7 @@ class LatestBackup:
 
 def _complete(backup: Any, addon: str | None = None) -> datetime | None:
     """The date of a backup that is complete and stored somewhere, None for another."""
-    if not getattr(backup, "agents", None) or getattr(backup, "failed_agent_ids", None):
+    if not getattr(backup, "agents", None) or getattr(backup, "failed_agent_ids", None) or foreign(backup):
         return None
     if not getattr(backup, "homeassistant_included", False) or not _has_database(backup, addon):
         return None

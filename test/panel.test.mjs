@@ -3767,6 +3767,29 @@ test('backups outside the retention: an add-on just uninstalled is not replaced,
   assert.deepEqual([...p._bxPicked(plan()).map((i) => i.b.backup_id)], ['old']);
 });
 
+test('backups outside the retention: those of another Home Assistant are neither ticked, nor ours', async () => {
+  const { p, info, click, plan } = cleanup();
+  const foreign = { with_automatic_settings: null, extra_metadata: { instance_id: 'other' } };
+  const auto = info.backups[1];
+  // Newer and complete, but not ours; an old replaced one, and one of the Supervisor alone
+  info.backups.unshift({ ...auto, ...foreign, backup_id: 'theirs', name: 'theirs', date: new Date().toISOString() });
+  info.backups.push({ ...info.backups.at(-1), ...foreign, backup_id: 'theirs2', name: 'theirs2' });
+  info.backups.push({ ...info.backups.at(-2), with_automatic_settings: null, extra_metadata: {}, backup_id: 'cli' });
+  await p._bkLoad(true);
+  const kinds = Object.fromEntries(plan().out.map((i) => [i.b.backup_id, i.kind]));
+  assert.equal(kinds.theirs, 'foreign');
+  assert.equal(kinds.theirs2, 'foreign');
+  assert.equal(kinds.cli, 'old');
+  assert.equal(plan().good.backup_id, 'auto');
+  assert.equal(p._bkLatest().last, auto.date);
+  assert.deepEqual([...p._bxPicked(plan()).map((i) => i.b.backup_id)], ['old']);
+  click('bx_sel', { id: 'theirs2' });
+  click('bx_ask');
+  const html = p._bxCard(p._bkSummary());
+  assert.match(html, /may still need it: theirs2</);
+  assert.doesNotMatch(html, /will be lost/);
+});
+
 test('a tick box keeps the focus on its own row after a render', () => {
   const attrs = { 'data-action': 'bx_sel', 'data-id': 'old' };
   assert.equal(shFocusSelector({ hasAttribute: (a) => a in attrs, getAttribute: (a) => attrs[a] }), '[data-action="bx_sel"][data-id="old"]');
@@ -3797,7 +3820,7 @@ test('backups cleanup: only what was confirmed is deleted; a change since asks a
   p._hass.callWS = async (msg) => (msg.type === 'backup/info' ? info : msg.type === 'backup/delete' ? { agent_errors: { local: 'busy' } } : { agents: [] });
   click('bx_sel', { id: 'recent' });
   await click('bx_delete');
-  assert.match(p._messages.bx.text, /recent: local busy/);
+  assert.match(p._messages.bx.text, /^Failed.*recent: local busy/);
   assert.ok(p._bxSel.has('recent'));
 });
 

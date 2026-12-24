@@ -49,7 +49,7 @@ The Marketplace is checked on the server every 24 h; **Check for updates** check
 ## Clean up old backups
 
 1. Open **Maintenance → Backups**: the list opens on **Outside retention**, the backups Home Assistant never deletes by itself.
-2. Read why each one is there: **Replaced** can go, **Add-on uninstalled** and **Unique content** may be the only copy of something. The old replaced ones are already ticked.
+2. Read why each one is there: **Replaced** can go, **Add-on uninstalled** and **Unique content** may be the only copy of something, **Another Home Assistant** belongs to another house that shares the location. The old replaced ones are already ticked.
 3. Click **Delete selection…**, read what would be lost, then **Delete for good**.
 
 > [!EXAMPLE]

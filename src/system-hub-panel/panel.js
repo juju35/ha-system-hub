@@ -2953,6 +2953,12 @@ export class SystemHubPanel extends HTMLElement {
     if (this._tab === 'backups') this._render();
   }
 
+  // Made by another Home Assistant, that shares a location with this one: Home Assistant can't say whether it is automatic
+  // (null) though the instance that made it is written in it. The Supervisor's and the add-ons' name none
+  _bkForeign(b) {
+    return typeof b.with_automatic_settings !== 'boolean' && Boolean(b.extra_metadata?.instance_id);
+  }
+
   // Whether a backup holds the database: Home Assistant's own file, else the add-on that keeps it (MariaDB); on another
   // server, none can and it is not asked
   _bkHasDb(b) {
@@ -2966,7 +2972,7 @@ export class SystemHubPanel extends HTMLElement {
   // automation (#347): from backup/info while it is fresh, else as the server last read it. { last, automatic } or null
   _bkLatest() {
     var known = this._state.backups?.latest || null;
-    var done = (this._bk?.info?.backups || []).filter((b) => b.homeassistant_included && this._bkHasDb(b) && !(b.failed_agent_ids || []).length && Object.keys(b.agents || {}).length && !Number.isNaN(Date.parse(b.date)));
+    var done = (this._bk?.info?.backups || []).filter((b) => b.homeassistant_included && !this._bkForeign(b) && this._bkHasDb(b) && !(b.failed_agent_ids || []).length && Object.keys(b.agents || {}).length && !Number.isNaN(Date.parse(b.date)));
     if (!done.length) return known;
     var top = done.reduce((a, b) => (Date.parse(b.date) > Date.parse(a.date) ? b : a));
     return known && Date.parse(known.last) > Date.parse(top.date) ? known : { last: top.date, automatic: Boolean(top.with_automatic_settings) };

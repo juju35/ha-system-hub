@@ -784,7 +784,7 @@ actions:
 
 ### Backups
 
-Home Assistant's own backups at a glance: the last one — the newest complete backup (Home Assistant and its database, no location failed), whether Home Assistant's automatic backup, one made by hand, an add-on or an automation made it (then marked **Manual**) — orange beyond 3 days by default, red when the last automatic attempt failed, the next one (Home Assistant's automatic backup, else the one of the Google Drive backup add-on, when its `enable_backup_state_sensor` option is on), each location (local, network storage, cloud) with its last copy and errors, the last 30 days and the 10 latest backups. **Back up now** and **Backup settings**. The age is set in **Settings → Backups ⚙**.
+Home Assistant's own backups at a glance: the last one — the newest complete backup (Home Assistant and its database, no location failed), whether Home Assistant's automatic backup, one made by hand, an add-on or an automation made it (then marked **Manual**) — orange beyond 3 days by default, red when the last automatic attempt failed, the next one (Home Assistant's automatic backup, else the one of the Google Drive backup add-on, when its `enable_backup_state_sensor` option is on), each location (local, network storage, cloud) with its last copy and errors, the last 30 days and the list of the backups. **Back up now** and **Backup settings**. The age is set in **Settings → Backups ⚙**.
 
 **Retention**, beside the locations, is read from Home Assistant's own backup settings: per location, how many copies (or days) it keeps and what the next automatic backup will delete. The **last good copy** is the newest backup that is complete (Home Assistant and its database included; with the recorder on the MariaDB add-on, that add-on; on another server, which no backup of Home Assistant can hold, Home Assistant alone) with no location failed: flagged when the next automatic backup would delete it, with **Back up now** to keep one, since the retention only ever deletes automatic backups (a manual one stays until you delete it).
 
@@ -792,10 +792,11 @@ Home Assistant's own backups at a glance: the last one — the newest complete b
 
 | Shown as | Meaning |
 |---|---|
-| **Replaced** | all it holds is in the latest automatic backup, made since, and its add-ons are still installed; ticked beforehand when older than 30 days |
+| **Replaced** | all it holds is in the latest automatic backup, made since, and its add-ons are still installed; ticked beforehand when older than 30 days and made by this Home Assistant |
 | **Add-on uninstalled** | it holds an add-on that is no longer installed (with the Supervisor), maybe its only copy |
 | **Unique content** | a folder, an add-on or Home Assistant itself is not in the latest automatic backup: its name is shown |
 | **Not replaced yet** | no automatic backup since |
+| **Another Home Assistant** | made by another instance that shares this location (a NAS, say), or by this one before it was reinstalled; never ticked beforehand, nor taken for the last backup or the last good copy |
 
 **Delete selection…** asks first, with the space freed and what no other backup holds, then deletes them from every location. The last good copy can't be ticked, automatic backups are left to the retention, and nothing is ever deleted on a schedule.
 

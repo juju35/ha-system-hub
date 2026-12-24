@@ -20,7 +20,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .backup_source import database_addon
+from .backup_source import database_addon, foreign
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -159,7 +159,7 @@ async def _manager_candidates(
     candidates: list[dict[str, Any]] = []
     db_outside = database_addon(hass) is not None
     for mb in (ha_backups or {}).values():
-        if not getattr(mb, "agents", None):
+        if not getattr(mb, "agents", None) or foreign(mb):
             continue
         dt = _parse_dt(getattr(mb, "date", None))
         if dt is None or dt < cutoff:
