@@ -1528,3 +1528,53 @@ test('security: the ESPHome nodes whose API is not encrypted', () => {
   assert.match(html, /Encrypted nodes · 1/);
   assert.equal(p._scEsphome({}), '');
 });
+
+test('#357: an unavailable linked entity ignored, listed apart and taken back', async () => {
+  const calls = [];
+  const automations = {
+    available: true,
+    failures: [],
+    linked: [{ entity_id: 'light.hall', name: 'Hall', unavailable_since: null, used_by: [] }],
+    linked_ignored: [{ entity_id: 'sensor.phone_next_alarm', name: '<b>Phone', unavailable_since: null }],
+  };
+  const p = panel({ modules: ['automations'], automations }, 'automations', calls);
+  p._render = () => {};
+  p._load = async () => {};
+  const html = p._content();
+  assert.match(html, /data-action="ai_link_ignore" data-entity="light.hall"/);
+  assert.match(html, /Linked entities ignored/);
+  assert.match(html, /data-action="ai_link_unignore" data-entity="sensor.phone_next_alarm"/);
+  assert.doesNotMatch(html, /<b>Phone/);
+  await p._inClick({ dataset: { entity: 'light.hall' } }, 'ai_link_ignore');
+  assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/linked_ignore', entity_id: 'light.hall', ignore: true });
+  await p._inClick({ dataset: { entity: 'sensor.phone_next_alarm' } }, 'ai_link_unignore');
+  assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/linked_ignore', entity_id: 'sensor.phone_next_alarm', ignore: false });
+  // Only ignored ones left: nothing to watch
+  automations.linked = [];
+  assert.equal(p._stArea('automations')[0], 'good');
+  automations.linked_ignored = [];
+  assert.doesNotMatch(p._content(), /Linked entities ignored/);
+});
+
+test('#355: a Supervisor issue always ignored, listed apart and taken back', async () => {
+  const calls = [];
+  const key = 'rpi_firmware_update_blocked|system|';
+  const host = { issues: [{ type: 'rpi_firmware_update_blocked', context: 'system', uuid: 'b', key, suggestions: [] }], ignored_issues: [], unhealthy: [], unsupported: [] };
+  const p = panel({ host }, 'system_host', calls);
+  p._render = () => {};
+  p._load = async () => {};
+  let html = p._hostHealth();
+  assert.match(html, /data-action="hh_dismiss"/);
+  assert.match(html, /data-action="hh_ignore" data-key="rpi_firmware_update_blocked\|system\|"/);
+  assert.doesNotMatch(html, /Ignored issues/);
+  await p._inClick({ dataset: { key } }, 'hh_ignore');
+  assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/host_ignore', key, ignore: true });
+  host.issues = [];
+  host.ignored_issues = [{ key, type: 'rpi_firmware_update_blocked', context: 'system', reference: '<i>x', raised: true }];
+  html = p._hostHealth();
+  assert.match(html, /Ignored issues/);
+  assert.match(html, /The Supervisor reports nothing/);
+  assert.doesNotMatch(html, /<i>x/);
+  await p._inClick({ dataset: { key } }, 'hh_unignore');
+  assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/host_ignore', key, ignore: false });
+});

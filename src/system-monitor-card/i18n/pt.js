@@ -102,6 +102,7 @@ export default {
   ha_invalid: "A configuração não é válida: corrija-a antes de reiniciar.",
   ha_restarting: "O Home Assistant está a reiniciar…",
   ha_rebooting: "O anfitrião está a reiniciar…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Editor de ficheiros",
   sc_marketplace: "Marketplace",
   sc_settings: "Definições",

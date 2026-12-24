@@ -481,8 +481,8 @@ class LinkedUnavailableSensor(AutomationsEntity, SensorEntity):
 
     @property
     def native_value(self) -> int:
-        return len(self.tracker.linked)
+        return len(self.tracker.listed_linked())
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"entities": list(self.tracker.linked.values())}
+        return {"entities": list(self.tracker.listed_linked().values())}

@@ -102,6 +102,7 @@ export default {
   ha_invalid: "De configuratie is ongeldig: corrigeer deze voor het herstarten.",
   ha_restarting: "Home Assistant wordt herstart…",
   ha_rebooting: "De host wordt herstart…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Bestandseditor",
   sc_marketplace: "Marketplace",
   sc_settings: "Instellingen",

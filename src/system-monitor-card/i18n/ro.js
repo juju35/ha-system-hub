@@ -102,6 +102,7 @@ export default {
   ha_invalid: "Configurația nu este validă: corectați-o înainte de repornire.",
   ha_restarting: "Home Assistant repornește…",
   ha_rebooting: "Gazda repornește…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Editor de fișiere",
   sc_marketplace: "Marketplace",
   sc_settings: "Setări",

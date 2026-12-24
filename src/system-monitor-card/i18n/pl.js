@@ -102,6 +102,7 @@ export default {
   ha_invalid: "Konfiguracja jest niepoprawna: popraw ją przed ponownym uruchomieniem.",
   ha_restarting: "Home Assistant uruchamia się ponownie…",
   ha_rebooting: "Host uruchamia się ponownie…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Edytor plików",
   sc_marketplace: "Marketplace",
   sc_settings: "Ustawienia",

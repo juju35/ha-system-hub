@@ -492,7 +492,7 @@ Read only.
 With the Supervisor only (Home Assistant OS, Supervised), a tab beside Resources, nothing to turn on: what the Supervisor's resolution center says is wrong, and the host's vitals.
 
 - **Unhealthy** (updates blocked) and **unsupported** reasons, each code in words (a code System Hub does not know is shown as it is)
-- **Issues** with the fixes the Supervisor suggests: **Apply** one, or **Dismiss** the issue. When the Supervisor flags `no_current_backup`, System Hub cross-checks recent backups against essential components (Home Assistant configuration, history/database, all installed add-ons, `share` and `ssl`): covered backups carry no health-score penalty, incomplete ones list what is missing, no recent backup is flagged as needing action, and **Apply: make a full backup** confirms upfront that the copy will not be encrypted and where Supervisor will save it
+- **Issues** with the fixes the Supervisor suggests: **Apply** one, or **Dismiss** the issue until the Supervisor raises it again. **Always ignore** remembers it (by its type, context and reference): it no longer counts in the state of the host and moves to **Ignored issues**, where **Stop ignoring** takes it back. When the Supervisor flags `no_current_backup`, System Hub cross-checks recent backups against essential components (Home Assistant configuration, history/database, all installed add-ons, `share` and `ssl`): covered backups carry no health-score penalty, incomplete ones list what is missing, no recent backup is flagged as needing action, and **Apply: make a full backup** confirms upfront that the copy will not be encrypted and where Supervisor will save it
 - **Host reboot pending** (asked by an update), with **Reboot the host**
 - **Disk wear** of the eMMC or SD card (to watch from 75 %, needing action from 90 %), the **clock** synchronised or not, and **under-voltage** when the Raspberry Pi power integration is set up
 
@@ -663,7 +663,7 @@ In **House**, a device's sheet shows its **Last 7 days**: disconnects, availabil
 
 **Failed automations**: at each run, System Hub reads the automation's trace once the run has ended and keeps the real failures — an error, a `stop` with `error: true`, a step that failed under `continue_on_error` — never a `condition` action not met, a run skipped by the automation's mode or one cancelled. Each with its error, the failed step, its failures in a row, **Trace**, **Edit** and **Clear**. An automation with several triggers is followed per trigger: a run that goes fine on one doesn't clear the failure of another. A run still waiting after a minute is not classified.
 
-**Unavailable linked entities**: the entities the automations, scripts and scenes use — those they reach through a device or an area target too, limited to the domain of the action (`light.turn_off` on an area reaches its lights only) — listed once `unavailable` for **Unavailable for** (15 minutes by default), with what uses them. `unknown` doesn't count; a template is never guessed. **Refresh** reads the entities used again (done by itself when the automations are reloaded, and every 20 minutes for the scripts).
+**Unavailable linked entities**: the entities the automations, scripts and scenes use — those they reach through a device or an area target too, limited to the domain of the action (`light.turn_off` on an area reaches its lights only) — listed once `unavailable` for **Unavailable for** (15 minutes by default), with what uses them. `unknown` doesn't count; a template is never guessed. **Refresh** reads the entities used again (done by itself when the automations are reloaded, and every 20 minutes for the scripts). **Ignore** is for an entity that is expected to be unavailable, such as a phone's next alarm when none is set: it is no longer counted (tab, Status, sensor, card, Repairs issues, events) and stays in **Linked entities ignored**, where **Stop ignoring** takes it back.
 
 Both lists live in memory: they start empty after a restart. An automation, an entity or a device can be left out for good (ignored devices, entities, labels), for one list only, or while a condition is not met (**Conditional labels**: a label tied to an entity and its states, such as `binary_sensor.home_occupied` in `on` — what carries the label is watched only while someone is home, and the automations with it are left alone for **Grace after a condition** once everyone is back).
 
@@ -685,6 +685,7 @@ Three cards follow, read on demand, nothing ever run:
 | Failures in a row, by entity | YAML (`light.garden: 3`): an automation using one of these entities needs that many (the highest wins) |
 | Automations not watched for failures | Their runs are not checked; the entities they use still are |
 | Ignored errors | A failure whose error contains one of these texts (case sensitive) is ignored, the others still count |
+| Linked entities ignored | Allowed to be unavailable: listed apart, never counted. **Ignore** in the tab adds one |
 | Conditional labels | YAML (`home: {entity_id: binary_sensor.home_occupied, states: [on]}`): what carries the label is watched only while the entity is in one of the states; an entity missing, unavailable or unknown counts as met |
 | Grace after a condition | 5 minutes by default: once a condition is met again, its automations are left alone this long (0: none) |
 | Repairs issue per failed automation | Off by default: one issue in **Settings → Repairs** per failed automation, gone once it runs fine again |
@@ -1524,7 +1525,7 @@ gauge_style: bar      # lines instead of rings
 | `show_history` | `true` | 24 h curve behind the gauges and network rates |
 | `show_actions` | `false` | **Reload configuration**, **Restart** and **Reboot the host**, each confirmed first, with round shortcuts before them |
 | `buttons` | `[reload, restart, reboot]` | YAML only: the buttons shown with `show_actions` |
-| `shortcuts` | `[file_editor, marketplace, settings]` | YAML only: also `integrations`, `logs`, `developer_tools` |
+| `shortcuts` | `[file_editor, marketplace, settings]` | YAML only: also `system_hub` (opens System Hub), `integrations`, `logs`, `developer_tools` |
 | `tap_action` | `more-info` | `none`: a click opens nothing |
 | `interface` | all physical interfaces | Network interface to show (`eth0`…) |
 | `gauge_style` | `ring` | `bar`: lines with bars, like the mini card |

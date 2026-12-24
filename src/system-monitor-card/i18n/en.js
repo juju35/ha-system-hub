@@ -102,6 +102,7 @@ export default {
   ha_invalid: "The configuration is invalid: fix it before restarting.",
   ha_restarting: "Home Assistant is restarting…",
   ha_rebooting: "The host is rebooting…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "File editor",
   sc_marketplace: "Marketplace",
   sc_settings: "Settings",

@@ -101,6 +101,7 @@ export default {
   ha_invalid: "La configuration n'est pas valide : corrigez-la avant de redémarrer.",
   ha_restarting: "Home Assistant redémarre…",
   ha_rebooting: "L'hôte redémarre…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Éditeur de fichiers",
   sc_marketplace: "Marketplace",
   sc_settings: "Paramètres",

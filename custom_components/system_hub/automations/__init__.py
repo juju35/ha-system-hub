@@ -160,6 +160,22 @@ def _kept(
     ]
 
 
+def _ignored_linked(hass: HomeAssistant, tracker: Any) -> list[dict[str, Any]]:
+    """The linked entities ignored, whether unavailable now (since when) or not."""
+    found = []
+    for entity_id in tracker.settings.ignored_linked:
+        known = hass.states.get(entity_id)
+        listed = tracker.linked.get(entity_id, {})
+        found.append(
+            {
+                "entity_id": entity_id,
+                "name": known.name if known else listed.get("name") or entity_id,
+                "unavailable_since": listed.get("unavailable_since"),
+            }
+        )
+    return sorted(found, key=lambda e: str(e["name"]).lower())
+
+
 def state(hass: HomeAssistant, options: dict[str, Any] | None = None, tracker: Any = None) -> dict[str, Any]:
     """What the Automations tab shows: the failed automations and the unavailable linked entities found, without the
     devices and entities the settings leave out, and the inactive automations."""
@@ -176,7 +192,7 @@ def state(hass: HomeAssistant, options: dict[str, Any] | None = None, tracker: A
     # Most recent first; an item without a time goes last.
     all_failures = [item for item in tracker.failed_automations().values() if item.get("entity_id")]
     kept_failures = _kept(hass, all_failures, devices, matcher)
-    all_linked = [item for item in tracker.linked.values() if item.get("entity_id")]
+    all_linked = [item for item in tracker.listed_linked().values() if item.get("entity_id")]
     kept_linked = _kept(hass, all_linked, devices, matcher)
     failures = sorted(
         (_failure(hass, item) for item in kept_failures),
@@ -197,6 +213,7 @@ def state(hass: HomeAssistant, options: dict[str, Any] | None = None, tracker: A
         "linked_na": False,
         "failures": failures,
         "linked": entities,
+        "linked_ignored": _ignored_linked(hass, tracker),
         # Left out by the settings since they were listed: Clear all then clears the failures listed only.
         "failures_hidden": len(all_failures) - len(kept_failures),
         "linked_hidden": len(all_linked) - len(kept_linked),

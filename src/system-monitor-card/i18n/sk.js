@@ -102,6 +102,7 @@ export default {
   ha_invalid: "Konfigurácia nie je platná: pred reštartom ju opravte.",
   ha_restarting: "Home Assistant sa reštartuje…",
   ha_rebooting: "Hostiteľ sa reštartuje…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Editor súborov",
   sc_marketplace: "Marketplace",
   sc_settings: "Nastavenia",

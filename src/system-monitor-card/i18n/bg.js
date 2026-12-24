@@ -102,6 +102,7 @@ export default {
   ha_invalid: "Конфигурацията не е валидна: коригирайте я преди рестартиране.",
   ha_restarting: "Home Assistant се рестартира…",
   ha_rebooting: "Хостът се рестартира…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Редактор на файлове",
   sc_marketplace: "Marketplace",
   sc_settings: "Настройки",

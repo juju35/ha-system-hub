@@ -16,12 +16,16 @@ from homeassistant.helpers import config_validation as cv
 from . import alerts as alerts_module
 from . import dependencies, house, outages, troubleshoot
 from . import health_events as health_events_module
+from . import host as host_module
 from . import maintenance as maintenance_module
 from . import quiet_hours as quiet_hours_module
 from . import report as report_module
 from .automations import insights as automation_insights
 from .automations.inactive import CONF_IGNORED_INACTIVE
+from .automations.settings import CONF_IGNORED_LINKED
 from .const import (
+    CONF_IGNORED_ISSUES,
+    CONF_SYSTEM,
     DOMAIN,
     MODULE_AUTOMATIONS,
     MODULE_BATTERIES,
@@ -918,6 +922,47 @@ def ws_automations_ignore(hass: HomeAssistant, connection: websocket_api.ActiveC
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/linked_ignore",
+        vol.Required("entity_id"): cv.entity_id,
+        vol.Optional("ignore", default=True): bool,
+    }
+)
+@callback
+def ws_linked_ignore(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """An entity allowed to be unavailable: no longer among the unavailable linked entities (or back in)."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_AUTOMATIONS):
+        _not_on(connection, msg, MODULE_AUTOMATIONS)
+        return
+    values = _toggle(hass, entry, MODULE_AUTOMATIONS, CONF_IGNORED_LINKED, msg["entity_id"], msg["ignore"])
+    if (tracker := entry.runtime_data.automations) is not None:
+        tracker.async_ignored_changed()
+    connection.send_result(msg["id"], {"ignored": values})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/host_ignore",
+        # type|context|reference, as host.issue_key writes it
+        vol.Required("key"): vol.All(str, vol.Length(max=300), vol.Match(r"^[a-z0-9_]+\|[a-z0-9_]*\|[^\r\n]*$")),
+        vol.Optional("ignore", default=True): bool,
+    }
+)
+@callback
+def ws_host_ignore(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """A Supervisor issue always ignored, even raised again under another uuid (or counted again)."""
+    entry = _entry(hass)
+    if entry is None or not host_module.available(hass):
+        connection.send_error(msg["id"], "not_supported", "No Supervisor")
+        return
+    _toggle(hass, entry, CONF_SYSTEM, CONF_IGNORED_ISSUES, msg["key"], msg["ignore"])
+    connection.send_result(msg["id"], host_module.async_state(hass))
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "system_hub/firmware"})
 @callback
 def ws_firmware(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -1236,6 +1281,8 @@ COMMANDS = (
     ws_leftovers_ignore,
     ws_forecast,
     ws_automations_ignore,
+    ws_linked_ignore,
+    ws_host_ignore,
     ws_automation_why,
     ws_automation_dry_run,
     ws_automation_audit,

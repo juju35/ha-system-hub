@@ -109,6 +109,8 @@ export var SH_BANNER_STYLE = `
     .bxask > * { overflow-wrap:anywhere; } .bxask > b { font-weight:500; font-size:18px; }
     .bxlost { display:flex; align-items:flex-start; gap:8px; padding:12px 14px; border-radius:10px; background:color-mix(in srgb, var(--tone-warn) 16%, transparent); font-weight:500; }
     .bxlost ha-icon { flex:none; --mdc-icon-size:20px; color:var(--tone-warn); }
+    .hhissues { display:contents; }
+    @media (max-width: 600px) { .hhissues .item { flex-wrap:wrap; row-gap:6px; } .hhissues .item .who { flex:1 1 60%; } .hhissues .item .who > :is(.n, .s) { white-space:normal; overflow-wrap:anywhere; } }
     @media (max-width: 600px) { .bxrow { flex-wrap:wrap; } .bxrow .who { flex:1 1 55%; } .bxrow .pill { margin-left:auto; } }
     /* House: the plan (floors under a roof, rooms, round marks), the list, the device picked beside */
     .hschoose { cursor:pointer; font:inherit; border:1px solid var(--divider-color); border-radius:50%; width:30px; height:30px; margin-inline-end:8px; background:transparent; color:var(--primary-color); }

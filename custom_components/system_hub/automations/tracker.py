@@ -109,7 +109,17 @@ class AutomationTracker:
                 found[entity_id] = info
         return found
 
+    def listed_linked(self) -> dict[str, dict[str, Any]]:
+        """The unavailable linked entities to act on: those ignored are followed too, but counted nowhere."""
+        ignored = self.settings.ignored_linked
+        return {entity_id: info for entity_id, info in self.linked.items() if entity_id not in ignored}
+
     # ----- listeners -----
+
+    @callback
+    def async_ignored_changed(self) -> None:
+        """An entity was ignored, or is no longer: the sensor, the Repairs issues and the events follow at once."""
+        self._changed()
 
     @callback
     def async_add_listener(self, update: Callable[[], None]) -> Callable[[], None]:
@@ -517,7 +527,7 @@ class AutomationTracker:
                 for entity_id, info in self.failed_automations().items():
                     wanted[f"{ISSUE_FAILED}:{entity_id}"] = (ISSUE_FAILED, self._failed_placeholders(info))
             if self.settings.repairs_linked:
-                for entity_id, info in self.linked.items():
+                for entity_id, info in self.listed_linked().items():
                     wanted[f"{ISSUE_LINKED}:{entity_id}"] = (ISSUE_LINKED, self._linked_placeholders(info))
             registry = ir.async_get(self.hass)
             for domain, issue_id in list(registry.issues):
@@ -600,12 +610,14 @@ class AutomationTracker:
                 EVENT_RECOVERED, {"entity_id": entity_id, "name": state.name if state else entity_id}
             )
         self._told_failed = current
-        now = set(self.linked)
+        now = set(self.listed_linked())
         for entity_id in now - self._told_linked:
             self.hass.bus.async_fire(
                 EVENT_UNAVAILABLE, {"entity_id": entity_id, "name": self.linked[entity_id]["name"]}
             )
         for entity_id in self._told_linked - now:
+            if entity_id in self.linked:
+                continue  # Ignored: still unavailable
             state = self.hass.states.get(entity_id)
             self.hass.bus.async_fire(
                 EVENT_AVAILABLE, {"entity_id": entity_id, "name": state.name if state else entity_id}

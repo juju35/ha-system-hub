@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.10.0 - 2026-12-24
+
+### Features
+- **Automations**: **Ignore** on each unavailable linked entity, for one that is expected to be unavailable (a phone's next alarm). It is no longer counted (tab, Status, sensor, card, Repairs issues, events) and stays in **Linked entities ignored**, with **Stop ignoring** (#357).
+- **Host health**: **Always ignore** on a Supervisor issue, beside **Dismiss**, for one that is raised again each time. It is no longer counted in the state of the host and stays in **Ignored issues**, with **Stop ignoring** (#355).
+- **System Monitor card**: the `system_hub` shortcut opens System Hub from the buttons of `show_actions` (#353).
+
 ## 5.9.1 - 2026-12-24
 
 ### Fixes

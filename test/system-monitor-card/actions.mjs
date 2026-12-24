@@ -168,3 +168,13 @@ test("show_actions: the buttons listed in `buttons` (#146), none with `[]` while
   c._config = { ...c._config, buttons: [], shortcuts: [] };
   assert.doesNotMatch(c._render(), /class="ha-acts"/);
 });
+
+test("show_actions: the shortcut to System Hub, when listed and its panel is there (#353)", () => {
+  const { c } = card();
+  c._hass.panels = { "system-hub": {}, config: {} };
+  assert.doesNotMatch(c._render(), /data-nav="\/system-hub"/);
+  c._config = { ...c._config, shortcuts: ["system_hub", "settings"] };
+  assert.match(c._render(), /<a class="ha-btn sc" href="\/system-hub" data-nav="\/system-hub" title="System Hub"/);
+  c._hass.panels = { config: {} };
+  assert.doesNotMatch(c._render(), /data-nav="\/system-hub"/);
+});
