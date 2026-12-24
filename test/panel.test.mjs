@@ -3718,6 +3718,9 @@ test('backups outside the retention: why each stays, the old replaced ones ticke
   click('bx_sel', { id: 'mealie' });
   click('bx_ask');
   html = p._bxCard(p._bkSummary());
+  // The question comes before the list, and the bar leaves its place
+  assert.ok(html.indexOf('class="bxask"') < html.indexOf('data-id="old"'));
+  assert.doesNotMatch(html, /bxbar/);
   assert.match(html, /will be lost: Mealie</);
   assert.match(html, /5.00 MiB freed/);
   // Without the Supervisor's list, an add-on missing is not said to be uninstalled

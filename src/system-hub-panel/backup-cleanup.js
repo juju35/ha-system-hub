@@ -95,7 +95,7 @@ export var SH_BACKUP_CLEANUP_METHODS = {
         var hint = this._t(i.auto ? 'bx_managed' : 'br_good');
         var box = i.auto || i.locked
           ? `<ha-icon icon="mdi:lock-outline" role="img" aria-label="${shEsc(hint)}" title="${shEsc(hint)}"></ha-icon>`
-          : `<input type="checkbox" data-action="bx_sel" data-id="${shEsc(i.b.backup_id)}"${picked.includes(i) ? ' checked' : ''}${this._busy.bx_delete ? ' disabled' : ''} aria-label="${shEsc(name)}"><ha-icon icon="mdi:archive-outline"></ha-icon>`;
+          : `<input type="checkbox" data-action="bx_sel" data-id="${shEsc(i.b.backup_id)}"${picked.includes(i) ? ' checked' : ''}${this._busy.bx_delete ? ' disabled' : ''} aria-label="${shEsc(name)}">`;
         var sub = [this._rel(i.b.date), where(i.b), i.kind === 'uniq' || i.kind === 'gone' ? i.missing.join(', ') : ''].filter(Boolean).join(' · ');
         return `<div class="item bxrow">${box}<a class="who bxlink" href="/config/backup/details/${encodeURIComponent(i.b.backup_id)}"><div class="n">${shEsc(name)}</div><div class="s" title="${shEsc(sub)}">${shEsc(sub)}</div></a>${this._inPill(this._t(why[0]), why[1])}<span class="bxsize">${shEsc(this._bkSize(i.b))}</span></div>`;
       })
@@ -104,21 +104,23 @@ export var SH_BACKUP_CLEANUP_METHODS = {
       ? `<div class="actions lobar">${['all', 'auto', 'out'].map((v) => `<button class="act quiet${v === view ? ' primary' : ''}" data-action="bx_view" data-view="${v}" aria-pressed="${v === view}">${shEsc(this._t(`bx_${v}`, { n: n[v] }))}</button>`).join('')}</div>`
       : '';
     var foot = more ? `<div class="actions lobar"><span class="grow"></span>${this._button('bx_more', 'mdi:chevron-down', this._t('bx_more', { n: shown.length }), { quiet: true })}</div>` : '';
-    if (n.out) foot += this._bxAsk && picked.length ? this._bxConfirm(plan, picked) : this._bxBar(picked);
-    else if (this._messages.bx) foot += `<div class="actions lobar">${this._message('bx')}</div>`;
-    return `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:archive-outline"></ha-icon><span class="lname">${shEsc(this._t('bk_list'))}</span><span class="muted">${n.all}</span></div>${chips}${
+    // The question at the top of the card, in place of the bar; what came of it at the same place
+    var ask = n.out && this._bxAsk && picked.length ? this._bxConfirm(plan, picked) : '';
+    if (n.out && !ask) foot += this._bxBar(picked);
+    var said = !ask && this._messages.bx ? `<div class="actions lobar">${this._message('bx')}</div>` : '';
+    return `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:archive-outline"></ha-icon><span class="lname">${shEsc(this._t('bk_list'))}</span><span class="muted">${n.all}</span></div>${ask}${chips}${said}${
       rows || `<div class="item"><div class="who"><div class="s">${shEsc(this._t('bk_none'))}</div></div></div>`
     }${foot}${n.out ? `<div class="scnote">${shEsc(this._t('bx_note'))}</div>` : ''}</ha-card>`;
   },
 
   _bxBar(picked) {
-    return `<div class="actions bxbar"><span>${shEsc(this._t('bx_selected', { n: picked.length, size: this._bxFreed(picked) }))}</span>${this._message('bx')}<span class="grow"></span>
+    return `<div class="actions bxbar"><span>${shEsc(this._t('bx_selected', { n: picked.length, size: this._bxFreed(picked) }))}</span><span class="grow"></span>
       ${this._button('bx_ask', 'mdi:delete-outline', this._t('bx_delete'), { danger: true, disabled: !picked.length || this._bxWorking() })}</div>`;
   },
 
   _bxConfirm(plan, picked) {
     var lost = this._bxLost(plan, picked);
-    return `<div class="note warn bxask" role="alertdialog" aria-label="${shEsc(this._t('bx_title', { n: picked.length }))}">
+    return `<div class="bxask" role="alertdialog" aria-label="${shEsc(this._t('bx_title', { n: picked.length }))}">
       <b>${shEsc(this._t('bx_title', { n: picked.length }))}</b>
       <span>${shEsc(picked.map((i) => i.b.name || i.b.backup_id).join(', '))}</span>
       <span>${shEsc(this._t('bx_confirm', { size: this._bxFreed(picked) }))}</span>
@@ -143,7 +145,14 @@ export var SH_BACKUP_CLEANUP_METHODS = {
       this._bxAsk = false;
     } else if (action === 'bx_ask' || action === 'bx_cancel') this._bxAsk = action === 'bx_ask';
     else return false;
-    return this._render();
+    this._render();
+    // Asked from the bottom of the list: the question brought into view, on its safe answer
+    if (action === 'bx_ask') {
+      var box = this.shadowRoot?.querySelector('.bxask');
+      box?.scrollIntoView({ block: 'center' });
+      box?.querySelector('[data-action="bx_cancel"]')?.focus({ preventScroll: true });
+    }
+    return undefined;
   },
 
   // What was confirmed, and nothing else: the backups are read again first, and asked again if the answer would change
