@@ -40,7 +40,7 @@ The Marketplace is checked on the server every 24 h; **Check for updates** check
 ## Keep a good backup
 
 1. Open **Maintenance → Backups**: **Retention** shows, for each location, what the next automatic backup will delete.
-2. Look at **Last good copy**: the newest complete backup, database included, with no location failed.
+2. Look at **Last good copy**: the newest complete backup, database included (the MariaDB add-on, if your history is there), with no location failed.
 3. Red means the next automatic backup would delete it: click **Back up now**. A manual backup is never deleted by the retention.
 
 > [!EXAMPLE]

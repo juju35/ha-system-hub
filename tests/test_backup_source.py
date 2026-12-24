@@ -8,7 +8,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from custom_components.system_hub import report
-from custom_components.system_hub.backup_source import LatestBackup, addon_next, selected_backup
+from custom_components.system_hub.backup_source import LatestBackup, addon_next, database_addon, selected_backup
 
 
 async def test_selected_backup(hass):
@@ -98,6 +98,35 @@ async def test_latest_backup_any_origin(hass):
     hass.data["backup"] = _Manager()
     await latest.async_refresh()
     assert latest.state() is None
+
+
+async def test_database_outside_home_assistant(hass):
+    """In an add-on, a backup with this add-on is complete; on another server, the configuration is enough."""
+    recorder = "homeassistant.components.recorder.get_instance"
+    assert database_addon(hass) is None
+    hass.config.components.add("hassio")
+    for url, addon in (
+        ("sqlite:////config/home-assistant_v2.db", None),
+        ("mysql://ha:p%23w@core-mariadb/homeassistant?charset=utf8mb4", "core_mariadb"),
+        ("mysql+pymysql://ha:pw@192.168.1.5:3306/ha", ""),
+        ("postgresql://ha:pw@nas/ha", ""),
+    ):
+        with patch(recorder, return_value=SimpleNamespace(db_url=url)):
+            assert database_addon(hass) == addon
+    held = _backup(timedelta(hours=5), database_included=False, addons=[SimpleNamespace(slug="core_mariadb")])
+    without = _backup(timedelta(hours=1), database_included=False)
+    failed = _backup(
+        timedelta(hours=2),
+        database_included=False,
+        addons=held.addons,
+        failed_addons=[SimpleNamespace(slug="core_mariadb")],
+    )
+    hass.data["backup"] = _Manager(held, without, failed)
+    latest = LatestBackup(hass)
+    for url, date in (("mysql://core-mariadb/ha", held.date), ("mysql://10.0.0.2/ha", without.date)):
+        with patch(recorder, return_value=SimpleNamespace(db_url=url)):
+            await latest.async_refresh()
+        assert latest.last.isoformat() == date
 
 
 async def test_latest_backup_read_after_each_backup(hass):

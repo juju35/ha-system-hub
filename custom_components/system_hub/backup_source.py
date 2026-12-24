@@ -1,6 +1,7 @@
 """The last backup: the newest complete one Home Assistant lists, whoever made it, or the VM's when chosen."""
 
 import logging
+import re
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Any, Final
@@ -20,6 +21,34 @@ ADDON_STATE: Final = "sensor.backup_state"
 ADDON_ATTR: Final = "backups_in_google_drive"
 # The backup manager's states while it works.
 RUNNING: Final = ("create_backup", "receive_backup", "restore_backup")
+
+# An add-on's host name once its dashes are underscores: its slug (core_mariadb, a0d7b954_…).
+ADDON_SLUG: Final = re.compile(r"(core|local|[0-9a-f]{8})_\w+")
+
+
+def database_addon(hass: HomeAssistant) -> str | None:
+    """Where the recorder's database is when it is not Home Assistant's own file: the slug of its add-on (MariaDB), or
+    "" for a server no backup of Home Assistant can hold. None for the file, which a backup includes or not."""
+    from homeassistant.components.recorder import get_instance  # noqa: PLC0415 - only with the recorder
+    from sqlalchemy.engine import make_url  # noqa: PLC0415
+
+    try:
+        url = make_url(str(get_instance(hass).db_url))
+    except Exception:  # noqa: BLE001 - no recorder, or a URL not understood: as Home Assistant's own file
+        return None
+    if url.get_backend_name() == "sqlite":
+        return None
+    slug = (url.host or "").replace("-", "_")
+    return slug if "hassio" in hass.config.components and ADDON_SLUG.fullmatch(slug) else ""
+
+
+def _has_database(backup: Any, addon: str | None) -> bool:
+    """Whether a backup holds the database: Home Assistant's file, or the add-on that keeps it."""
+    if addon is None:
+        return bool(getattr(backup, "database_included", False))
+    failed = {str(getattr(a, "slug", a)) for a in getattr(backup, "failed_addons", None) or []}
+    held = {str(getattr(a, "slug", a)) for a in getattr(backup, "addons", None) or []} - failed
+    return not addon or addon in held
 
 
 def addon_next(hass: HomeAssistant) -> str | None:
@@ -76,7 +105,8 @@ class LatestBackup:
         except Exception:  # noqa: BLE001 - the last read stays; Home Assistant's own sensors still tell
             _LOGGER.debug("Backups not read", exc_info=True)
             return
-        found = [(date, b) for b in (backups or {}).values() if (date := _complete(b))]
+        addon = database_addon(self.hass)
+        found = [(date, b) for b in (backups or {}).values() if (date := _complete(b, addon))]
         if not found:
             self.last, self.automatic = None, False
             return
@@ -87,11 +117,11 @@ class LatestBackup:
         return {"last": self.last.isoformat(), "automatic": self.automatic} if self.last else None
 
 
-def _complete(backup: Any) -> datetime | None:
+def _complete(backup: Any, addon: str | None = None) -> datetime | None:
     """The date of a backup that is complete and stored somewhere, None for another."""
     if not getattr(backup, "agents", None) or getattr(backup, "failed_agent_ids", None):
         return None
-    if not getattr(backup, "homeassistant_included", False) or not getattr(backup, "database_included", False):
+    if not getattr(backup, "homeassistant_included", False) or not _has_database(backup, addon):
         return None
     date = dt_util.parse_datetime(str(getattr(backup, "date", "")))
     if date is None:

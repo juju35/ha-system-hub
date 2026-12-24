@@ -3650,6 +3650,22 @@ test('a backup still running is not a failed one, from the sensors as from the l
   assert.equal(p._bkSummary().failed, true);
 });
 
+test('a database in an add-on: complete with that add-on; on another server, the configuration is enough', () => {
+  const iso = (hours) => new Date(Date.now() - hours * 3600000).toISOString();
+  const b = (hours, over) => ({ backup_id: String(hours), date: iso(hours), homeassistant_included: true, database_included: false, addons: [], agents: { 'hassio.local': { size: 1 } }, ...over });
+  const old = b(240, { database_included: true, addons: [{ slug: 'core_mariadb' }] });
+  const held = b(5, { addons: [{ slug: 'core_mariadb' }] });
+  const backups = [b(1), b(2, { addons: [{ slug: 'core_mariadb' }], failed_addons: [{ slug: 'core_mariadb' }] }), held, old];
+  const p = panel({ loaded: true, modules: ['backups'], backups: { max_age: 3, database_addon: 'core_mariadb' } }, 'backups');
+  p._bk = { at: Date.now(), info: { state: 'idle', backups }, agents: [] };
+  assert.equal(p._bkLatest().last, held.date);
+  assert.equal(p._brPlan(p._bkSummary()).good, held);
+  p._state.backups.database_addon = '';
+  assert.equal(p._brPlan(p._bkSummary()).good, backups[0]);
+  p._state.backups.database_addon = null;
+  assert.equal(p._brPlan(p._bkSummary()).good, old);
+});
+
 test('Status uses the latest backup sensors after leaving Backups', async () => {
   const p = panel({}, 'status');
   const now = new Date().toISOString();

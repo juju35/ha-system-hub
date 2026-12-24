@@ -2948,11 +2948,20 @@ export class SystemHubPanel extends HTMLElement {
     if (this._tab === 'backups') this._render();
   }
 
+  // Whether a backup holds the database: Home Assistant's own file, else the add-on that keeps it (MariaDB); on another
+  // server, none can and it is not asked
+  _bkHasDb(b) {
+    var addon = this._state.backups?.database_addon;
+    if (typeof addon !== 'string') return b.database_included !== false;
+    var has = (list) => (list || []).some((a) => (a?.slug || a) === addon);
+    return !addon || (has(b.addons) && !has(b.failed_addons));
+  }
+
   // The newest complete backup (configuration and database, no location failed), whoever made it — by hand, an add-on, an
   // automation (#347): from backup/info while it is fresh, else as the server last read it. { last, automatic } or null
   _bkLatest() {
     var known = this._state.backups?.latest || null;
-    var done = (this._bk?.info?.backups || []).filter((b) => b.homeassistant_included && b.database_included && !(b.failed_agent_ids || []).length && Object.keys(b.agents || {}).length && !Number.isNaN(Date.parse(b.date)));
+    var done = (this._bk?.info?.backups || []).filter((b) => b.homeassistant_included && this._bkHasDb(b) && !(b.failed_agent_ids || []).length && Object.keys(b.agents || {}).length && !Number.isNaN(Date.parse(b.date)));
     if (!done.length) return known;
     var top = done.reduce((a, b) => (Date.parse(b.date) > Date.parse(a.date) ? b : a));
     return known && Date.parse(known.last) > Date.parse(top.date) ? known : { last: top.date, automatic: Boolean(top.with_automatic_settings) };

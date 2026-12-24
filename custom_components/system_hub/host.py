@@ -20,6 +20,8 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
+from .backup_source import database_addon
+
 _LOGGER = logging.getLogger(__name__)
 
 CACHE_KEY: Final = "system_hub_host"
@@ -125,6 +127,9 @@ async def _inspect_supervisor_candidate(
     """Fetch full details for one Supervisor backup to resolve database inclusion."""
     if not candidate["has_ha"]:
         return _missing_items(False, False, candidate["folders"], candidate["addon_slugs"], required_addons)
+    # In an add-on, the database is checked with the add-ons; on another server, no backup holds it
+    if candidate.get("db_outside"):
+        return _missing_items(True, True, candidate["folders"], candidate["addon_slugs"], required_addons)
     has_db: bool | None = None
     try:
         details = await client.backups.backup_info(candidate["slug"])
@@ -152,6 +157,7 @@ async def _manager_candidates(
         _LOGGER.debug("Backup manager read failed", exc_info=True)
         return [], True
     candidates: list[dict[str, Any]] = []
+    db_outside = database_addon(hass) is not None
     for mb in (ha_backups or {}).values():
         if not getattr(mb, "agents", None):
             continue
@@ -161,7 +167,7 @@ async def _manager_candidates(
         failed_addons = {str(getattr(a, "slug", a)) for a in (getattr(mb, "failed_addons", None) or [])}
         failed_folders = {_value(f) for f in (getattr(mb, "failed_folders", None) or [])}
         has_ha = bool(getattr(mb, "homeassistant_included", False))
-        has_db = bool(getattr(mb, "database_included", False)) if has_ha else False
+        has_db = (db_outside or bool(getattr(mb, "database_included", False))) if has_ha else False
         addon_slugs = {str(getattr(a, "slug", a)) for a in (getattr(mb, "addons", None) or [])} - failed_addons
         folders = {_value(f) for f in (getattr(mb, "folders", None) or [])} - failed_folders
         missing, unverified = _missing_items(has_ha, has_db, folders, addon_slugs, required_addons)
@@ -205,6 +211,7 @@ async def _evaluate_backup_coverage(hass: HomeAssistant, client: Any) -> dict[st
 
     cutoff = dt_util.utcnow() - timedelta(days=days_until_stale)
     sup_candidates: list[dict[str, Any]] = []
+    db_outside = database_addon(hass) is not None
     if backups_info is not None:
         for b in getattr(backups_info, "backups", None) or []:
             loc = getattr(b, "location_attributes", None)
@@ -230,6 +237,7 @@ async def _evaluate_backup_coverage(hass: HomeAssistant, client: Any) -> dict[st
                     "addon_slugs": addon_slugs,
                     "folders": folders,
                     "prelim_missing": prelim_missing,
+                    "db_outside": db_outside,
                 }
             )
     sup_candidates.sort(key=lambda c: (len(c["prelim_missing"]), -c["dt"].timestamp()))
