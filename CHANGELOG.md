@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.7.2 - 2026-12-24
 
 ### Fixes
 - **Backups**: the last backup is now the newest complete one, whoever made it: a backup made by hand, by an add-on (Google Drive…) or an automation counts too, marked **Manual**. Only Home Assistant's automatic backups counted, so daily backups made otherwise were said to be old (#347). It applies to the Backups, Status and System tabs, the weekly report and, for administrators, the System Monitor cards. A failed automatic backup is still flagged.
