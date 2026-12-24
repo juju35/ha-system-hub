@@ -280,10 +280,11 @@
           "max_age": "Brīdināt pēc",
           "source": "Backup source",
           "vm_backup": "Last backup of the Home Assistant VM",
-          "vm_status": "VM backup successful (on = success)"
+          "vm_status": "VM dublējuma stāvoklis"
         },
         "data_description": {
-          "max_age": "Maximum age of a successful backup in days."
+          "max_age": "Maximum age of a successful backup in days.",
+          "vm_status": "Tiek atpazīts pats: ieslēgts = izdevies, vai ieslēgts = problēma sensoram ar klasi Problēma (Proxmox VE Backup status). Ja tukšs, tiek izmantots stāvoklis blakus izvēlētajam datumam, ja Proxmox VE tāds ir."
         }
       },
       "silent": {
@@ -3112,6 +3113,9 @@
         "bk_old": "Pēdējais veiksmīgais dublējums ir vecāks par {n} dienām.",
         "bk_failed_location": "Neizdevās",
         "bk_ok_location": "Atjaunināts",
+        "bk_sources": "Uzraudzītie dublējumi",
+        "bk_src_old": "Pārāk vecs",
+        "bk_src_unavailable": "Proxmox VE dublējumu sensori nav pieejami",
         "bk_kept": "Saglabāti: {n}",
         "bk_read_failed": "Dublējumus neizdevās nolasīt: {error}",
         "upd_heading": "Home Assistant, papildinājumi un ierīces",
@@ -5015,7 +5019,8 @@
       "options": {
         "ha": "Home Assistant",
         "proxmox": "Proxmox VE",
-        "both": "Both",
+        "both": "Abi, pietiek ar vienu",
+        "each": "Abi, katrs tiek uzraudzīts",
         "auto": "Automatic"
       }
     }

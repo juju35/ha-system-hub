@@ -280,10 +280,11 @@
           "max_age": "Advar efter",
           "source": "Backup source",
           "vm_backup": "Last backup of the Home Assistant VM",
-          "vm_status": "VM backup successful (on = success)"
+          "vm_status": "Status for VM'ens backup"
         },
         "data_description": {
-          "max_age": "Maximum age of a successful backup in days."
+          "max_age": "Maximum age of a successful backup in days.",
+          "vm_status": "Genkendes af sig selv: til = lykkedes, eller til = problem for en sensor i klassen Problem (Backup status fra Proxmox VE). Hvis tom, bruges status ved siden af den valgte dato, når Proxmox VE har en."
         }
       },
       "silent": {
@@ -3112,6 +3113,9 @@
         "bk_old": "Den seneste vellykkede sikkerhedskopi er ældre end {n} dage.",
         "bk_failed_location": "Mislykkedes",
         "bk_ok_location": "Opdateret",
+        "bk_sources": "Fulgte backupper",
+        "bk_src_old": "For gammel",
+        "bk_src_unavailable": "Proxmox VE's backupsensorer er utilgængelige",
         "bk_kept": "{n} gemt",
         "bk_read_failed": "Sikkerhedskopierne kunne ikke læses: {error}",
         "upd_heading": "Home Assistant, tilføjelser og enheder",
@@ -5015,7 +5019,8 @@
       "options": {
         "ha": "Home Assistant",
         "proxmox": "Proxmox VE",
-        "both": "Both",
+        "both": "Begge, én er nok",
+        "each": "Begge, hver følges",
         "auto": "Automatic"
       }
     }

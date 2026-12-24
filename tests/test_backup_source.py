@@ -1,11 +1,14 @@
 """Selection of HA and Proxmox backups."""
 
 from datetime import timedelta
+from functools import partial
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.system_hub import report
 from custom_components.system_hub.backup_source import LatestBackup, addon_next, database_addon, selected_backup
@@ -209,3 +212,64 @@ async def test_report_and_both_count_the_latest(hass):
     data.latest_backup = SimpleNamespace(last=recent)
     assert report._backups(hass, data)[0] == "good"
     assert selected_backup(hass, {"source": "both", "vm_backup": "sensor.vm"}, recent)["last"] == recent.isoformat()
+
+
+async def test_proxmox_verdict(hass):
+    """The integrations' status is a problem sensor, on after a failure; found beside the date when none is chosen."""
+    now = dt_util.utcnow()
+    config = MockConfigEntry(domain="proxmoxve")
+    config.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=config.entry_id, identifiers={("proxmoxve", "pve")})
+    add = partial(er.async_get(hass).async_get_or_create, platform="proxmoxve", device_id=device.id)
+    vm = add("sensor", unique_id="last", translation_key="node_backup_last_backup").entity_id
+    status = add("binary_sensor", unique_id="status", translation_key="node_backup_status").entity_id
+    date = (now - timedelta(hours=3)).isoformat()
+    opts = {"source": "proxmox", "vm_backup": vm, "max_age": 2}
+
+    def state(**over):
+        return selected_backup(hass, {**opts, **over})["state"]
+
+    hass.states.async_set(vm, date)
+    # The status sensor is disabled: the date only, or the verdict the custom integration writes on it
+    assert state() == "good"
+    hass.states.async_set(vm, date, {"status": "job errors"})
+    assert state() == "failed"
+    hass.states.async_set(vm, date, {"status": "OK"})
+    assert state() == "good"
+    for chosen in ({}, {"vm_status": status}):
+        for value, told in (("on", "failed"), ("off", "good")):
+            hass.states.async_set(status, value, {"device_class": "problem"})
+            assert state(**chosen) == told
+    # A sensor of one's own: on = success
+    for value, told in (("on", "good"), ("off", "failed"), ("unavailable", "unavailable")):
+        hass.states.async_set("binary_sensor.mine", value)
+        selected = selected_backup(hass, {**opts, "vm_status": "binary_sensor.mine"})
+        assert (selected["state"], selected["failed"]) == (told, told != "good")
+    hass.states.async_set(vm, (now - timedelta(days=3)).isoformat())
+    assert state() == "old"
+    hass.states.async_set(vm, "unknown")
+    assert state() == "never"
+    hass.states.async_set(vm, "unavailable")
+    assert state() == "unavailable"
+    assert state(vm_backup="sensor.gone") == "unavailable"
+
+
+async def test_each_source_followed(hass):
+    """One good source is enough with "both"; with "each", the worst one is told. Each has its own line."""
+    now = dt_util.utcnow()
+    vm, status = "sensor.vm", "binary_sensor.vm"
+    recent = now - timedelta(hours=6)
+    opts = {"vm_backup": vm, "vm_status": status, "max_age": 2}
+    hass.states.async_set(vm, (now - timedelta(hours=3)).isoformat())
+    hass.states.async_set(status, "off")
+    both = selected_backup(hass, {**opts, "source": "both"}, recent)
+    each = selected_backup(hass, {**opts, "source": "each"}, recent)
+    assert (both["state"], each["state"]) == ("good", "failed")
+    assert [(s["key"], s["state"]) for s in each["sources"]] == [("vm", "failed"), ("ha", "good")]
+    data = SimpleNamespace(backup_options={**opts, "source": "each"}, latest_backup=SimpleNamespace(last=recent))
+    assert report._backups(hass, data)[0] == "bad"
+    # Both good: the oldest one
+    hass.states.async_set(status, "on")
+    assert selected_backup(hass, {**opts, "source": "each"}, recent)["last"] == recent.isoformat()
+    # None of Home Assistant's: told, whatever the VM's
+    assert selected_backup(hass, {**opts, "source": "each"})["state"] == "never"

@@ -280,10 +280,11 @@
           "max_age": "Opozori po",
           "source": "Backup source",
           "vm_backup": "Last backup of the Home Assistant VM",
-          "vm_status": "VM backup successful (on = success)"
+          "vm_status": "Stanje varnostne kopije VM"
         },
         "data_description": {
-          "max_age": "Maximum age of a successful backup in days."
+          "max_age": "Maximum age of a successful backup in days.",
+          "vm_status": "Prepozna se samo: vklopljeno = uspeh, ali vklopljeno = težava pri senzorju razreda Težava (Backup status iz Proxmox VE). Če je prazno, se uporabi stanje ob izbranem datumu, kadar ga Proxmox VE ima."
         }
       },
       "silent": {
@@ -3112,6 +3113,9 @@
         "bk_old": "Zadnja uspešna kopija je starejša od {n} dni.",
         "bk_failed_location": "Neuspešno",
         "bk_ok_location": "Posodobljeno",
+        "bk_sources": "Spremljane kopije",
+        "bk_src_old": "Prestara",
+        "bk_src_unavailable": "Senzorji varnostnih kopij Proxmox VE niso na voljo",
         "bk_kept": "Ohranjenih: {n}",
         "bk_read_failed": "Kopij ni bilo mogoče prebrati: {error}",
         "upd_heading": "Home Assistant, dodatki in naprave",
@@ -5015,7 +5019,8 @@
       "options": {
         "ha": "Home Assistant",
         "proxmox": "Proxmox VE",
-        "both": "Both",
+        "both": "Obe, ena zadošča",
+        "each": "Obe, vsaka spremljana",
         "auto": "Automatic"
       }
     }

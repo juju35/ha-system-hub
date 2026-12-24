@@ -3627,6 +3627,32 @@ test('the last backup is the newest complete one, whoever made it; a failed auto
   assert.equal(p._bkSummary().manual, false);
 });
 
+test('each backup source followed has its line; a VM failure is not an attempt of Home Assistant (#356)', () => {
+  const iso = (hours) => new Date(Date.now() - hours * 3600000).toISOString();
+  const system = [
+    { key: 'backup_last_successful_automatic_backup', entity_id: 'sensor.ok', state: iso(22) },
+    { key: 'backup_last_attempted_automatic_backup', entity_id: 'sensor.try', state: iso(22) },
+  ];
+  const vm = { key: 'vm', entity: 'sensor.vm', last: iso(3), state: 'failed' };
+  const selected = { source: 'each', entity: 'sensor.vm', vm: 'sensor.vm', last: vm.last, failed: true, state: 'failed', sources: [vm, { key: 'ha', entity: 'sensor.ok', last: iso(22), state: 'good' }] };
+  const p = panel({ loaded: true, modules: ['backups'], tabs: ['backups'], backups: { max_age: 3, selected }, system }, 'backups');
+  p._bk = { at: Date.now(), agents: [], info: { state: 'idle', backups: [], last_completed_automatic_backup: iso(22), last_attempted_automatic_backup: iso(22) } };
+  const html = p._content();
+  assert.match(html, /Backups followed/);
+  assert.match(html, /class="item bad link" data-more="sensor\.vm"[\s\S]*?Proxmox VE[\s\S]*?>Failed</);
+  assert.match(html, /class="item good link" data-more="sensor\.ok"[\s\S]*?Home Assistant[\s\S]*?>Up to date</);
+  assert.doesNotMatch(html, /bkday bad/);
+  assert.equal(p._bkSummary().autoFailed, false);
+  assert.equal(p._stArea('backups')[0], 'bad');
+  Object.assign(selected, { state: 'unavailable' });
+  vm.state = 'unavailable';
+  assert.match(p._stArea('backups')[2], /Proxmox VE backup sensors unavailable/);
+  assert.match(p._content(), />Unavailable</);
+  // Home Assistant only: no such list
+  delete p._state.backups.selected;
+  assert.doesNotMatch(p._content(), /Backups followed/);
+});
+
 test('a backup still running is not a failed one, from the sensors as from the list', () => {
   const iso = (hours) => new Date(Date.now() - hours * 3600000).toISOString();
   const manager = { key: 'backup_backup_manager_state', entity_id: 'sensor.manager', state: 'create_backup' };

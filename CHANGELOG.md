@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.11.0 - 2026-12-25
+
+### Features
+- **Backups**: with a backup source other than Home Assistant, **Backups followed** has a line per source (Home Assistant, Proxmox VE) with its last backup, its age and whether it is up to date, too old, failed or unavailable. A click opens its sensor (#356).
+- **Backups**: new source **Both, each followed**: a problem on either one shows, where **Both, one is enough** (the former **Both**, unchanged) needs a single good backup (#356).
+
+### Fixes
+- **Backups**: the **Backup status** sensor of the Proxmox VE integrations is on when the backup failed: chosen as the status of the VM backup, it was read the other way round, a failure shown as a success. A sensor of the Problem class is now read as such.
+- **Backups**: without a status chosen, the last run of Proxmox VE counted as a success even when it failed: the status its integration has beside the date is now used.
+- **Backups**: Proxmox VE sensors that are unavailable are a problem, named as such, instead of a backup merely too old.
+- **Backups**, **Status**: a failed VM backup is no longer told as a failed attempt of Home Assistant in the last 30 days and the timeline.
+
 ## 5.10.0 - 2026-12-24
 
 ### Features

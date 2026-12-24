@@ -220,7 +220,7 @@ export var SH_STATUS_METHODS = {
       return [
         bk.tone,
         bk.lastOk ? this._t('bk_ago', { when: this._rel(bk.lastOk) }) : this._t('bk_none'),
-        join([bk.failed ? this._t('backup_failed') : '', ...bk.failing.map((a) => a.name), bk.running ? this._t('backing_up') : bk.next ? `${this._t('next_backup')} ${this._rel(bk.next)}` : '']),
+        join([bk.failed ? this._bkFailLabel(bk) : '', ...bk.failing.map((a) => a.name), bk.running ? this._t('backing_up') : bk.next ? `${this._t('next_backup')} ${this._rel(bk.next)}` : '']),
       ];
     }
     if (tab === 'purge') {
@@ -399,8 +399,8 @@ export var SH_STATUS_METHODS = {
     var bk = s.backups ? this._bkSummary() : null;
     var bkOk = recent(bk?.lastOk);
     var bkTry = recent(bk?.lastTry);
-    if (bk?.failed && bkTry !== null) items.push([bkTry, this._t('st_tl_backup_failed'), 'bad']);
-    else if (bkOk !== null) items.push([bkOk, this._t('st_tl_backup'), 'good']);
+    if (bk?.autoFailed && bkTry !== null) items.push([bkTry, this._t('st_tl_backup_failed'), 'bad']);
+    else if (bkOk !== null && !bk.failed) items.push([bkOk, this._t('st_tl_backup'), 'good']);
     var pg = s.purge;
     var pgAt = recent(pg?.last_run);
     if (pgAt !== null) {

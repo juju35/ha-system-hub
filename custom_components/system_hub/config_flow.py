@@ -686,7 +686,7 @@ class SystemHubOptionsFlow(OptionsFlow):
             values: dict[str, Any] = {CONF_BACKUP_MAX_AGE: int(user_input[CONF_BACKUP_MAX_AGE])}
             if user_input.get("source", "ha") != "ha":
                 values.update({k: user_input[k] for k in ("source", "vm_backup", "vm_status") if user_input.get(k)})
-            if values.get("source") not in ("proxmox", "both") or values.get("vm_backup"):
+            if values.get("source") not in ("proxmox", "both", "each") or values.get("vm_backup"):
                 return self._save(**{MODULE_BACKUPS: values})
         opts = user_input or self._module(MODULE_BACKUPS)
         current = opts.get(CONF_BACKUP_MAX_AGE, DEFAULT_BACKUP_MAX_AGE)
@@ -694,7 +694,7 @@ class SystemHubOptionsFlow(OptionsFlow):
             {
                 vol.Required("source", default=opts.get("source", "ha")): SelectSelector(
                     SelectSelectorConfig(
-                        options=["ha", "proxmox", "both", "auto"],
+                        options=["ha", "proxmox", "both", "each", "auto"],
                         translation_key="backup_source",
                         mode=SelectSelectorMode.LIST,
                     )

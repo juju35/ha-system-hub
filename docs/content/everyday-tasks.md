@@ -46,6 +46,20 @@ The Marketplace is checked on the server every 24 h; **Check for updates** check
 > [!EXAMPLE]
 > Local storage keeps 3 copies and the last two failed in the cloud: the good one is the oldest, and it goes next. **Back up now** keeps a fresh one before it does.
 
+## Follow the Proxmox VE backup too
+
+For a Home Assistant that runs in a virtual machine on Proxmox VE.
+
+1. On the node's device of the Proxmox VE integration, enable **Last backup** and **Backup status** (disabled by default).
+2. Open **Settings → Backups**, choose **Both, each followed**, then **Last backup** as the last backup of the VM, and save.
+3. Open **Maintenance → Backups**: **Backups followed** has a line for Home Assistant and one for Proxmox VE.
+
+> [!EXAMPLE]
+> Last night's Proxmox VE backup failed: its line is red and Status shows a problem, even with a good Home Assistant backup.
+
+> [!NOTE]
+> These sensors tell the node's last backup job, whichever machines it holds.
+
 ## Clean up old backups
 
 1. Open **Maintenance → Backups**: the list opens on **Outside retention**, the backups Home Assistant never deletes by itself.
