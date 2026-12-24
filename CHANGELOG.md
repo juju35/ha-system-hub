@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.9.1 - 2026-12-24
+
+### Fixes
+- **Panel**: the illustrated header follows a switch between the light and dark modes at once, a form being filled in included.
+
 ## 5.9.0 - 2026-12-24
 
 ### Features
