@@ -4791,6 +4791,7 @@
         "bx_title": "Törlendő biztonsági mentések: {n}",
         "bx_confirm": "Minden helyről törlődnek, visszaállítás nélkül. {size} szabadul fel.",
         "bx_lost": "Ezt egyetlen más mentés sem tartalmazza, elveszik: {names}",
+        "bx_unsure": "A telepített bővítményeket nem sikerült beolvasni. Ha valamelyik el van távolítva, az utolsó másolata hamarosan eltűnik: {names}",
         "bx_foreign_warn": "Egy másik Home Assistant készítette, amelynek még szüksége lehet rá: {names}",
         "bx_kept": "Az utolsó jó másolat megmarad: {when}",
         "bx_final": "Végleges törlés",

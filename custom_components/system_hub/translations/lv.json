@@ -4791,6 +4791,7 @@
         "bx_title": "Dzēšamās dublējumkopijas: {n}",
         "bx_confirm": "Tās tiek dzēstas no visām vietām bez iespējas atjaunot. Atbrīvosies {size}.",
         "bx_lost": "Neviena cita kopija to nesatur, tas tiks zaudēts: {names}",
+        "bx_unsure": "Instalētos papildinājumus neizdevās nolasīt. Ja kāds no tiem ir atinstalēts, tā pēdējā kopija drīz pazudīs: {names}",
         "bx_foreign_warn": "To izveidoja cits Home Assistant, kuram tā, iespējams, vēl ir vajadzīga: {names}",
         "bx_kept": "Pēdējā labā kopija paliek: {when}",
         "bx_final": "Dzēst neatgriezeniski",

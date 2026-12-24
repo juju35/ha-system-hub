@@ -4791,6 +4791,7 @@
         "bx_title": "Te verwijderen back-ups: {n}",
         "bx_confirm": "Ze worden van alle locaties verwijderd en zijn niet terug te halen. {size} komt vrij.",
         "bx_lost": "Geen andere back-up bevat dit, het gaat verloren: {names}",
+        "bx_unsure": "De geïnstalleerde add-ons konden niet worden gelezen. Is een hiervan verwijderd, dan verdwijnt binnenkort de laatste kopie: {names}",
         "bx_foreign_warn": "Gemaakt door een andere Home Assistant, die hem misschien nog nodig heeft: {names}",
         "bx_kept": "Laatste goede kopie blijft: {when}",
         "bx_final": "Definitief verwijderen",

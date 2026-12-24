@@ -4791,6 +4791,7 @@
         "bx_title": "Kopie do usunięcia: {n}",
         "bx_confirm": "Zostaną usunięte ze wszystkich lokalizacji, bez możliwości odzyskania. Zwolni się {size}.",
         "bx_lost": "Żadna inna kopia tego nie zawiera, zostanie utracone: {names}",
+        "bx_unsure": "Nie udało się odczytać zainstalowanych dodatków. Jeśli któryś jest odinstalowany, jego ostatnia kopia wkrótce zniknie: {names}",
         "bx_foreign_warn": "Utworzona przez inny Home Assistant, który może jej jeszcze potrzebować: {names}",
         "bx_kept": "Ostatnia dobra kopia zostaje: {when}",
         "bx_final": "Usuń trwale",

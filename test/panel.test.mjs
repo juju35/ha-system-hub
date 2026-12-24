@@ -3790,6 +3790,29 @@ test('backups outside the retention: those of another Home Assistant are neither
   assert.doesNotMatch(html, /will be lost/);
 });
 
+test('backups cleanup: the Supervisor not read, the add-ons to check are named', async () => {
+  const { p, info, click } = cleanup();
+  const html = () => p._bxCard(p._bkSummary());
+  info.backups = info.backups.filter((b) => ['auto', 'old', 'mealie'].includes(b.backup_id));
+  await p._bkLoad(true);
+  p._bxAddons.slugs = null;
+  click('bx_sel', { id: 'old' });
+  click('bx_ask');
+  assert.match(html(), /could not be read[^<]*: Matter Server</);
+  p._bxAddons.slugs = ['core_matter', 'core_mariadb'];
+  assert.doesNotMatch(html(), /could not be read/);
+  // Without the Supervisor there is no add-on to check
+  p._bxAddons.slugs = null;
+  p._hass.config.components = [];
+  assert.doesNotMatch(html(), /could not be read/);
+  // A read that fails is tried again after a minute, not five
+  p._hass.config.components = ['hassio'];
+  p._hass.callWS = async () => Promise.reject(new Error('no'));
+  p._bxAddons = null;
+  await p._bxLoad();
+  assert.ok(Date.now() - p._bxAddons.at >= 240000);
+});
+
 test('a tick box keeps the focus on its own row after a render', () => {
   const attrs = { 'data-action': 'bx_sel', 'data-id': 'old' };
   assert.equal(shFocusSelector({ hasAttribute: (a) => a in attrs, getAttribute: (a) => attrs[a] }), '[data-action="bx_sel"][data-id="old"]');

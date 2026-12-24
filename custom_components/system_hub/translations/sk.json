@@ -4791,6 +4791,7 @@
         "bx_title": "Zálohy na odstránenie: {n}",
         "bx_confirm": "Odstránia sa zo všetkých umiestnení bez možnosti obnovy. Uvoľní sa {size}.",
         "bx_lost": "Žiadna iná záloha toto neobsahuje, stratí sa: {names}",
+        "bx_unsure": "Nainštalované doplnky sa nepodarilo načítať. Ak je niektorý odinštalovaný, jeho posledná kópia čoskoro zmizne: {names}",
         "bx_foreign_warn": "Vytvoril ju iný Home Assistant, ktorý ju možno ešte potrebuje: {names}",
         "bx_kept": "Posledná dobrá kópia zostáva: {when}",
         "bx_final": "Natrvalo odstrániť",

@@ -14,7 +14,7 @@ export var SH_BX_SHOWN = 10;
 export var SH_BX_KINDS = { old: ['bx_old', 'good'], gone: ['bx_gone', 'warn'], uniq: ['bx_uniq', 'bad'], new: ['bx_new', ''], foreign: ['bx_foreign', 'warn'], unknown: ['bk_manual', ''] };
 
 export var SH_BACKUP_CLEANUP_METHODS = {
-  // The add-ons installed (the Supervisor's list), read every 5 minutes at most; null when it can't be told
+  // The add-ons installed (the Supervisor's list), read every 5 minutes at most, every minute while it can't be; null then
   async _bxLoad() {
     if (!this._hass?.config?.components?.includes('hassio') || (this._bxAddons && Date.now() - this._bxAddons.at < 300000)) return;
     this._bxAddons = { slugs: this._bxAddons?.slugs || null, at: Date.now() };
@@ -24,6 +24,7 @@ export var SH_BACKUP_CLEANUP_METHODS = {
     } catch (_err) {
       this._bxAddons.slugs = null;
     }
+    if (!this._bxAddons.slugs) this._bxAddons.at -= 240000;
     if (this._tab === 'backups') this._render();
   },
 
@@ -89,6 +90,18 @@ export var SH_BACKUP_CLEANUP_METHODS = {
     return Object.values(lost);
   },
 
+  // With the Supervisor's list not read: the add-ons of the ticked backups that only the latest automatic one holds too.
+  // Uninstalled, they would go with it
+  _bxUnsure(plan, picked) {
+    if (this._bxAddons?.slugs || !this._hass?.config?.components?.includes('hassio')) return [];
+    var stays = plan.out.filter((i) => i.kind !== 'foreign' && !picked.includes(i) && Object.keys(i.b.agents || {}).length);
+    var kept = new Set(stays.flatMap((i) => Object.keys(this._bxParts(i.b))));
+    var auto = this._bxAuto(plan.items.map((i) => i.b));
+    var held = auto ? this._bxParts(auto) : {};
+    var mine = Object.assign({}, ...picked.filter((i) => i.kind !== 'foreign').map((i) => this._bxParts(i.b)));
+    return Object.keys(mine).filter((k) => k.startsWith('addon:') && k in held && !kept.has(k)).map((k) => mine[k]);
+  },
+
   // The space given back, every location counted
   _bxFreed(picked) {
     return shBytes(picked.flatMap((i) => Object.values(i.b.agents || {})).reduce((sum, a) => sum + (a?.size || 0), 0));
@@ -143,7 +156,7 @@ export var SH_BACKUP_CLEANUP_METHODS = {
       <b>${shEsc(this._t('bx_title', { n: picked.length }))}</b>
       <span>${shEsc(picked.map((i) => i.b.name || i.b.backup_id).join(', '))}</span>
       <span>${shEsc(this._t('bx_confirm', { size: this._bxFreed(picked) }))}</span>
-      ${warn('bx_lost', lost)}${warn('bx_foreign_warn', foreign)}
+      ${warn('bx_lost', lost)}${warn('bx_unsure', this._bxUnsure(plan, picked))}${warn('bx_foreign_warn', foreign)}
       ${plan.good ? `<span class="muted">${shEsc(this._t('bx_kept', { when: this._rel(plan.good.date) }))}</span>` : ''}
       <div class="actions">${this._message('bx')}<span class="grow"></span>${this._button('bx_cancel', 'mdi:close', this._t('cancel'), { quiet: true, disabled: this._busy.bx_delete })}${this._button('bx_delete', 'mdi:delete-outline', this._t('bx_final'), { danger: true })}</div></div>`;
   },
@@ -180,7 +193,7 @@ export var SH_BACKUP_CLEANUP_METHODS = {
     var confirmed = () => {
       var plan = this._bxPlan(this._bkSummary());
       var picked = this._bxPicked(plan);
-      return { picked, key: JSON.stringify([picked.map((i) => i.b.backup_id).sort(), this._bxLost(plan, picked).sort()]) };
+      return { picked, key: JSON.stringify([picked.map((i) => i.b.backup_id).sort(), this._bxLost(plan, picked).sort(), this._bxUnsure(plan, picked).sort()]) };
     };
     var asked = confirmed();
     this._busy.bx_delete = true;
