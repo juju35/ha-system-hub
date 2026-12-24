@@ -8,7 +8,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from custom_components.system_hub import report
-from custom_components.system_hub.backup_source import LatestBackup, addon_next, selected_backup
+from custom_components.system_hub.backup_source import LatestBackup, addon_next, database_addon, selected_backup
 
 
 async def test_selected_backup(hass):
@@ -37,6 +37,21 @@ async def test_selected_backup(hass):
         hass.states.async_set(native, (now - timedelta(minutes=5)).isoformat())
         assert selected_backup(hass, opts)["entity"] == native
         assert selected_backup(hass, {**opts, "source": "proxmox"})["last"] is None
+
+
+async def test_a_running_backup_has_not_failed(hass):
+    """The attempt is stamped at the start, the success at the end: no failure in between."""
+    ids = {
+        key: er.async_get(hass).async_get_or_create("sensor", "backup", key, translation_key=key).entity_id
+        for key in ("last_successful_automatic_backup", "last_attempted_automatic_backup", "backup_manager_state")
+    }
+    now = dt_util.utcnow()
+    hass.states.async_set(ids["last_successful_automatic_backup"], (now - timedelta(hours=22)).isoformat())
+    hass.states.async_set(ids["last_attempted_automatic_backup"], (now - timedelta(minutes=1)).isoformat())
+    opts = {"source": "both", "vm_backup": "sensor.vm"}
+    for state, failed in (("create_backup", False), ("idle", True)):
+        hass.states.async_set(ids["backup_manager_state"], state)
+        assert selected_backup(hass, opts)["failed"] is failed
 
 
 def _backup(age: timedelta, **over):
@@ -71,6 +86,7 @@ async def test_latest_backup_any_origin(hass):
         _backup(timedelta(hours=3), failed_agent_ids=["cloud.cloud"]),
         _backup(timedelta(hours=4), agents={}),
         _backup(-timedelta(days=2)),
+        _backup(timedelta(minutes=5), extra_metadata={"instance_id": "another"}),
     )
     latest = LatestBackup(hass)
     await latest.async_refresh()
@@ -83,6 +99,58 @@ async def test_latest_backup_any_origin(hass):
     hass.data["backup"] = _Manager()
     await latest.async_refresh()
     assert latest.state() is None
+
+
+async def test_database_outside_home_assistant(hass):
+    """In an add-on, a backup with this add-on is complete; on another server, the configuration is enough."""
+    recorder = "homeassistant.components.recorder.get_instance"
+    assert database_addon(hass) is None
+    hass.config.components.add("hassio")
+    for url, addon in (
+        ("sqlite:////config/home-assistant_v2.db", None),
+        ("mysql://ha:p%23w@core-mariadb/homeassistant?charset=utf8mb4", "core_mariadb"),
+        ("mysql://ha:pw@core-mariadb.local.hass.io/ha", "core_mariadb"),
+        ("mysql+pymysql://ha:pw@192.168.1.5:3306/ha", ""),
+        ("postgresql://ha:pw@nas/ha", ""),
+    ):
+        with patch(recorder, return_value=SimpleNamespace(db_url=url)):
+            assert database_addon(hass) == addon
+    # By address: the add-on's own, or a port it publishes on this machine
+    hass.config.internal_url = "http://192.168.1.10:8123"
+    infos = {
+        "core_ssh": {"ip_address": "172.30.32.1", "network": {"22/tcp": 22}},
+        "core_stopped": None,
+        "core_mariadb": {"ip_address": "172.30.33.4", "network": {"3306/tcp": 3306}},
+        "a0d7b954_other": {"ip_address": "172.30.33.5", "network": None},
+    }
+    for url, addon in (
+        ("mysql://ha:pw@172.30.33.4/ha", "core_mariadb"),
+        ("mysql://ha:pw@192.168.1.10/ha", "core_mariadb"),
+        ("mysql://ha:pw@127.0.0.1:3306/ha", "core_mariadb"),
+        ("mysql://ha:pw@172.30.32.1/ha", "core_mariadb"),
+        ("mysql://ha:pw@192.168.1.10:3307/ha", ""),
+        ("mysql://ha:pw@192.168.1.5/ha", ""),
+        ("postgresql://ha:pw@192.168.1.10/ha", ""),
+    ):
+        with (
+            patch(recorder, return_value=SimpleNamespace(db_url=url)),
+            patch("homeassistant.components.hassio.get_addons_info", return_value=infos),
+        ):
+            assert database_addon(hass) == addon, url
+    held = _backup(timedelta(hours=5), database_included=False, addons=[SimpleNamespace(slug="core_mariadb")])
+    without = _backup(timedelta(hours=1), database_included=False)
+    failed = _backup(
+        timedelta(hours=2),
+        database_included=False,
+        addons=held.addons,
+        failed_addons=[SimpleNamespace(slug="core_mariadb")],
+    )
+    hass.data["backup"] = _Manager(held, without, failed)
+    latest = LatestBackup(hass)
+    for url, date in (("mysql://core-mariadb/ha", held.date), ("mysql://10.0.0.2/ha", without.date)):
+        with patch(recorder, return_value=SimpleNamespace(db_url=url)):
+            await latest.async_refresh()
+        assert latest.last.isoformat() == date
 
 
 async def test_latest_backup_read_after_each_backup(hass):

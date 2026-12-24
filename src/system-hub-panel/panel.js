@@ -1,5 +1,5 @@
 // ── End of the folded top bar ──
-import { SH_AUTO_MAX, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shDownloadCsv, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shPrintTable, shProject, shTabBase } from "./core.js";
+import { SH_AUTO_MAX, SH_BACKUP_RUNNING, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shDownloadCsv, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shPrintTable, shProject, shTabBase } from "./core.js";
 import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shMatterLinks, shNetBox, shNetForce, shNetHealth, shNetTree, shSignal, shSpark, shTipPlace, shTone, shZ2mGraph, shZhaGraph, shZuiNetworks, shZwaveGraph, shZwKey } from "./network-graphs.js";
 import { SH_BUTTONS, SH_DEFAULT_SHORTCUTS, SH_HIDE_BAR_KEY, SH_SHORTCUTS } from "./diff-dialog.js";
 import { SH_BUCKETS, SH_COLORS, SH_ORPHANS_STYLE, SH_THRESHOLDS, SH_VIRTUAL_IF, shArea, shBuckets, shDiskPct, shDisks, shIface, shMount, shNiceMax, shPoints, shProcess, shRate, shRound } from "./monitor-helpers.js";
@@ -850,6 +850,11 @@ export class SystemHubPanel extends HTMLElement {
     this._loAsk = null;
     this._osSel = new Set();
     this._osAsk = false;
+    // Backups: the ticks as at first, no question, the view and the shortened list back
+    this._bxSel = null;
+    this._bxAsk = false;
+    this._bxView = null;
+    this._bxAll = false;
     this._mtForm = null;
     this._slSel = null;
     this._slOnly = false;
@@ -1442,10 +1447,11 @@ export class SystemHubPanel extends HTMLElement {
       var manual = Boolean(latest && !latest.automatic && !(Date.parse(latest.last) <= okAt));
       if (manual) okAt = Date.parse(latest.last);
       var tryAt = Date.parse(lastTry?.state);
-      var failed = !Number.isNaN(tryAt) && (Number.isNaN(autoAt) || tryAt > autoAt + 60000);
+      var running = manager && SH_BACKUP_RUNNING.includes(manager.state);
+      // An attempt is stamped at its start, a success at its end: one still running has not failed
+      var failed = !running && !Number.isNaN(tryAt) && (Number.isNaN(autoAt) || tryAt > autoAt + 60000);
       var age = Number.isNaN(okAt) ? null : (Date.now() - okAt) / 86400000;
       var tone = failed || age === null || age > 7 ? 'bad' : age > 2 ? 'warn' : 'good';
-      var running = manager && manager.state !== 'idle';
       tiles.push(
         this._tile('mdi:backup-restore', shEsc(Number.isNaN(okAt) ? this._t('never') : this._rel(new Date(okAt).toISOString())), failed ? this._t('backup_failed') : this._bkLabel(manual), tone, {
           entity: (lastOk || lastTry).entity_id,
@@ -2947,11 +2953,26 @@ export class SystemHubPanel extends HTMLElement {
     if (this._tab === 'backups') this._render();
   }
 
+  // Made by another Home Assistant, that shares a location with this one: Home Assistant can't say whether it is automatic
+  // (null) though the instance that made it is written in it. The Supervisor's and the add-ons' name none
+  _bkForeign(b) {
+    return typeof b.with_automatic_settings !== 'boolean' && Boolean(b.extra_metadata?.instance_id);
+  }
+
+  // Whether a backup holds the database: Home Assistant's own file, else the add-on that keeps it (MariaDB); on another
+  // server, none can and it is not asked
+  _bkHasDb(b) {
+    var addon = this._state.backups?.database_addon;
+    if (typeof addon !== 'string') return b.database_included !== false;
+    var has = (list) => (list || []).some((a) => (a?.slug || a) === addon);
+    return !addon || (has(b.addons) && !has(b.failed_addons));
+  }
+
   // The newest complete backup (configuration and database, no location failed), whoever made it — by hand, an add-on, an
   // automation (#347): from backup/info while it is fresh, else as the server last read it. { last, automatic } or null
   _bkLatest() {
     var known = this._state.backups?.latest || null;
-    var done = (this._bk?.info?.backups || []).filter((b) => b.homeassistant_included && b.database_included && !(b.failed_agent_ids || []).length && Object.keys(b.agents || {}).length && !Number.isNaN(Date.parse(b.date)));
+    var done = (this._bk?.info?.backups || []).filter((b) => b.homeassistant_included && !this._bkForeign(b) && this._bkHasDb(b) && !(b.failed_agent_ids || []).length && Object.keys(b.agents || {}).length && !Number.isNaN(Date.parse(b.date)));
     if (!done.length) return known;
     var top = done.reduce((a, b) => (Date.parse(b.date) > Date.parse(a.date) ? b : a));
     return known && Date.parse(known.last) > Date.parse(top.date) ? known : { last: top.date, automatic: Boolean(top.with_automatic_settings) };
@@ -2980,8 +3001,12 @@ export class SystemHubPanel extends HTMLElement {
     var selected = this._state.backups?.selected;
     var latest = this._bkLatest();
     if (!selected && !info && !lastOk && !lastTry && !next && !latest) return null;
-    // A failed automatic backup stays a failure, whatever was backed up otherwise
-    var failed = Boolean(lastTry && (!lastOk || Date.parse(lastTry) > Date.parse(lastOk)));
+    // The manager's state, read from the same side as the dates: an attempt is stamped at its start, a success at its end
+    var manager = sensor('backup_backup_manager_state');
+    var fresh = info?.state && this._bk.at && Date.now() - this._bk.at < 60000;
+    var running = SH_BACKUP_RUNNING.includes(fresh ? info.state : manager || info?.state);
+    // A failed automatic backup stays a failure, whatever was backed up otherwise; one still running has not failed
+    var failed = Boolean(!running && lastTry && (!lastOk || Date.parse(lastTry) > Date.parse(lastOk)));
     var manual = Boolean(latest && !latest.automatic && (!lastOk || Date.parse(latest.last) > Date.parse(lastOk)));
     if (manual) lastOk = latest.last;
     var old = !lastOk || Date.now() - Date.parse(lastOk) > max * 86400000;
@@ -3001,10 +3026,14 @@ export class SystemHubPanel extends HTMLElement {
       manual = false;
       old = !lastOk || Date.now() - Date.parse(lastOk) > max * 86400000;
       failing = [];
-      if (selected.source !== 'both') next = null;
+      // The virtual machine's backups only: Home Assistant's own one, running or next, is not the one followed
+      if (selected.source !== 'both') {
+        next = null;
+        running = false;
+      }
     }
     var tone = failed ? 'bad' : old || failing.length ? 'warn' : 'good';
-    return { max, lastOk, lastTry, next, failed, manual, old, backups, agents, failing, tone };
+    return { max, lastOk, lastTry, next, running, failed, manual, old, backups, agents, failing, tone };
   }
 
   // The size of a backup: the largest copy among its locations
@@ -3013,7 +3042,8 @@ export class SystemHubPanel extends HTMLElement {
     return sizes.length ? shBytes(Math.max(...sizes)) : '—';
   }
 
-  // Backups: the last success, the next one, the size, each location and the last 30 days; Back up now
+  // Backups: the last success, the next one, the size, each location and the last 30 days; Back up now; the list and its
+  // cleanup in backup-cleanup.js
   _backups() {
     if (!this._bk?.info) {
       if (!this._bk) this._bkLoad();
@@ -3051,21 +3081,12 @@ export class SystemHubPanel extends HTMLElement {
       var cls = done.has(d.toDateString()) ? 'ok' : bk.failed && day(bk.lastTry) === d.toDateString() ? 'bad' : '';
       return `<span class="bkday ${cls}" title="${shEsc(d.toLocaleDateString(this._hass?.language))}"></span>`;
     }).join('');
-    var list = bk.backups
-      .slice(0, 10)
-      .map(
-        (b) => `<a class="item link" href="/config/backup/details/${encodeURIComponent(b.backup_id)}"><ha-icon icon="mdi:archive-outline"></ha-icon>
-        <div class="who"><div class="n">${shEsc(b.name || b.backup_id)}</div><div class="s">${shEsc(
-          [this._rel(b.date), this._t(b.with_automatic_settings ? 'bk_auto' : 'bk_manual'), Object.keys(b.agents || {}).map((id) => bk.agents.find((a) => a.id === id)?.name || id).join(', ')].join(' · '),
-        )}</div></div><span class="pill">${shEsc(this._bkSize(b))}</span></a>`,
-      )
-      .join('');
     const selected = this._state.backups?.selected;
     const sourceInfo = selected ? `<ha-card class="note">${selected.source === 'both' ? `Home Assistant · ${shEsc(selected.ha ? this._rel(selected.ha) : this._t('never'))}<br>` : ''}Proxmox VE · ${shEsc(selected.vm)} · ${shEsc(selected.pve ? this._rel(selected.pve) : this._t('never'))}</ha-card>` : '';
     // As the mockup: the backups, the locations and the last 30 days in the column beside them
     var side = `${agents ? `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:server-network"></ha-icon><span class="lname">${shEsc(this._t('bk_locations'))}</span></div>${agents}</ha-card>` : ''}${this._brCard(bk)}
       <ha-card class="block"><h2>${shEsc(this._t('bk_days'))}</h2><div class="bkdays" role="img" aria-label="${shEsc(this._t('bk_days'))}">${days}</div></ha-card>`;
-    var main = `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:archive-outline"></ha-icon><span class="lname">${shEsc(this._t('bk_list'))}</span><span class="muted">${bk.backups.length}</span></div>${list || `<div class="item"><div class="who"><div class="s">${shEsc(this._t('bk_none'))}</div></div></div>`}</ha-card>`;
+    var main = this._bxCard(bk);
     return `<div class="tiles">${tiles.join('')}</div>${actions}${sourceInfo}${this._split(main, `${side}${this._msCard('backups')}`)}`;
   }
 
@@ -4156,6 +4177,7 @@ export class SystemHubPanel extends HTMLElement {
     if (action.startsWith('iv_') && this._ivClick(button, action) !== false) return;
     if (action.startsWith('hr_') && this._hrvClick(button, action) !== false) return;
     if (action.startsWith('dr_') && this._dbrClick(button, action) !== false) return;
+    if (action.startsWith('bx_') && this._bxClick(button, action) !== false) return;
     if (action.startsWith('bu_') && this._buClick(button, action) !== false) return;
     if (action.startsWith('he_')) return this._heClick(button, action);
     if (/^(mt|rf|ai|fw|rp|su|os|hh|ch|au)_/.test(action) && this._inClick(button, action) !== false) return;

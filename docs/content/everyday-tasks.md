@@ -40,11 +40,23 @@ The Marketplace is checked on the server every 24 h; **Check for updates** check
 ## Keep a good backup
 
 1. Open **Maintenance → Backups**: **Retention** shows, for each location, what the next automatic backup will delete.
-2. Look at **Last good copy**: the newest complete backup, database included, with no location failed.
+2. Look at **Last good copy**: the newest complete backup, database included (the MariaDB add-on, if your history is there), with no location failed.
 3. Red means the next automatic backup would delete it: click **Back up now**. A manual backup is never deleted by the retention.
 
 > [!EXAMPLE]
 > Local storage keeps 3 copies and the last two failed in the cloud: the good one is the oldest, and it goes next. **Back up now** keeps a fresh one before it does.
+
+## Clean up old backups
+
+1. Open **Maintenance → Backups**: the list opens on **Outside retention**, the backups Home Assistant never deletes by itself.
+2. Read why each one is there: **Replaced** can go, **Add-on uninstalled** and **Unique content** may be the only copy of something, **Another Home Assistant** belongs to another house that shares the location. The old replaced ones are already ticked.
+3. Click **Delete selection…**, read what would be lost, then **Delete for good**.
+
+> [!EXAMPLE]
+> A backup made before an add-on's update a year ago is **Replaced**: last night's automatic backup holds that add-on too.
+
+> [!WARNING]
+> A deleted backup can't be brought back. The last good copy is locked, so it can't be deleted by mistake.
 
 ## Spot abandoned extensions
 

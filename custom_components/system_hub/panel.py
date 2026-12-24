@@ -24,7 +24,7 @@ from homeassistant.helpers import entity_registry as er
 from . import automations, config_health, house_docs, options_yaml, panel_insights
 from . import host as host_module
 from . import maintenance as maintenance_module
-from .backup_source import addon_next, selected_backup
+from .backup_source import addon_next, database_addon, selected_backup
 from .const import (
     BUTTONS,
     CONF_BACKUP_MAX_AGE,
@@ -796,6 +796,8 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         latest = data.latest_backup
         result["backups"]["latest"] = latest.state() if latest else None
         result["backups"]["next"] = addon_next(hass)
+        # The database outside Home Assistant's file: its add-on's slug, "" for another server
+        result["backups"]["database_addon"] = database_addon(hass)
         if selected := selected_backup(
             hass, backups if isinstance(backups, dict) else None, latest.last if latest else None
         ):

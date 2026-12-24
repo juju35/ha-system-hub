@@ -324,3 +324,17 @@ async def test_backup_cross_check_levels(hass: HomeAssistant) -> None:
     assert data["backup_check"]["status"] == "covered"
     assert data["backup_check"]["backup_name"] == "Cloud nightly"
     assert host.summary(data)["tone"] == "good"
+
+    # 6. The database in an add-on: Home Assistant's own file left out is not a gap, for either source
+    client = _backup_client(
+        backups=[covered_backup],
+        addons=addons,
+        details_by_slug={"bk_auto": SimpleNamespace(homeassistant_exclude_database=True)},
+    )
+    for addon, status in (("core_mariadb", "covered"), (None, "partial")):
+        with (
+            patch.object(host, "_client", return_value=client),
+            patch.object(host, "database_addon", return_value=addon),
+        ):
+            data = await host.async_refresh(hass)
+        assert data["backup_check"]["status"] == status

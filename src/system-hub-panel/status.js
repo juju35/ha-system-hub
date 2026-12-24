@@ -220,7 +220,7 @@ export var SH_STATUS_METHODS = {
       return [
         bk.tone,
         bk.lastOk ? this._t('bk_ago', { when: this._rel(bk.lastOk) }) : this._t('bk_none'),
-        join([bk.failed ? this._t('backup_failed') : '', ...bk.failing.map((a) => a.name), bk.next ? `${this._t('next_backup')} ${this._rel(bk.next)}` : '']),
+        join([bk.failed ? this._t('backup_failed') : '', ...bk.failing.map((a) => a.name), bk.running ? this._t('backing_up') : bk.next ? `${this._t('next_backup')} ${this._rel(bk.next)}` : '']),
       ];
     }
     if (tab === 'purge') {

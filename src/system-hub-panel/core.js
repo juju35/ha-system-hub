@@ -13,7 +13,9 @@
  *
  * https://github.com/juju35/ha-system-hub
  */
-export var SYSTEM_HUB_PANEL_VERSION = '5.7.2';
+export var SYSTEM_HUB_PANEL_VERSION = '5.8.0';
+// The backup manager's states while it works
+export var SH_BACKUP_RUNNING = ['create_backup', 'receive_backup', 'restore_backup'];
 export var SH_DOMAIN = 'system_hub';
 export var SH_REFRESH_MS = 10000;
 // A state that could not be read (Home Assistant restarting, connection lost): read again after
@@ -218,7 +220,7 @@ export function shHue(name) {
 
 // A selector finding the same button or row again once the panel is drawn anew (null when nothing names it)
 export function shFocusSelector(el) {
-  var attrs = ['data-subtab', 'data-action', 'data-more', 'data-entity', 'data-act', 'data-tab-move', 'data-dir', 'data-view', 'data-chart', 'data-hours', 'data-kind'];
+  var attrs = ['data-subtab', 'data-action', 'data-id', 'data-more', 'data-entity', 'data-act', 'data-tab-move', 'data-dir', 'data-view', 'data-chart', 'data-hours', 'data-kind'];
   var esc = (v) => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&'));
   var parts = attrs.filter((a) => el.hasAttribute?.(a)).map((a) => `[${a}="${esc(el.getAttribute(a))}"]`);
   return parts.length ? parts.join('') : null;

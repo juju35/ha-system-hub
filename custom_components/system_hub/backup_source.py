@@ -1,6 +1,7 @@
 """The last backup: the newest complete one Home Assistant lists, whoever made it, or the VM's when chosen."""
 
 import logging
+import re
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Any, Final
@@ -10,6 +11,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
 from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
+from yarl import URL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -18,6 +20,71 @@ REFRESH: Final = timedelta(hours=1)
 # The state the Google Drive backup add-on writes, told by the attribute only it has.
 ADDON_STATE: Final = "sensor.backup_state"
 ADDON_ATTR: Final = "backups_in_google_drive"
+# The backup manager's states while it works.
+RUNNING: Final = ("create_backup", "receive_backup", "restore_backup")
+
+# The port of a database server when its URL names none.
+DATABASE_PORTS: Final = {"mysql": 3306, "mariadb": 3306, "postgresql": 5432}
+# An add-on's host name once its dashes are underscores: its slug (core_mariadb, a0d7b954_…).
+ADDON_SLUG: Final = re.compile(r"(core|local|[0-9a-f]{8})_\w+")
+
+
+def database_addon(hass: HomeAssistant) -> str | None:
+    """Where the recorder's database is when it is not Home Assistant's own file: the slug of its add-on (MariaDB), or
+    "" for a server no backup of Home Assistant can hold. None for the file, which a backup includes or not."""
+    try:
+        from homeassistant.components.recorder import get_instance  # noqa: PLC0415 - only with the recorder
+        from sqlalchemy.engine import make_url  # noqa: PLC0415 - installed with it
+
+        url = make_url(str(get_instance(hass).db_url))
+    except Exception:  # noqa: BLE001 - no recorder, or a URL not understood: as Home Assistant's own file
+        return None
+    if url.get_backend_name() == "sqlite":
+        return None
+    if "hassio" not in hass.config.components:
+        return ""
+    slug = (url.host or "").removesuffix(".local.hass.io").replace("-", "_")
+    if ADDON_SLUG.fullmatch(slug):
+        return slug
+    return _addon_at(hass, url.host or "localhost", url.port or DATABASE_PORTS.get(url.get_backend_name()))
+
+
+def _addon_at(hass: HomeAssistant, host: str, port: int | None) -> str:
+    """The add-on that answers at an address: its own, or a port it publishes on this machine. "" for none."""
+    try:
+        from homeassistant.components.hassio import get_addons_info  # noqa: PLC0415 - only with the Supervisor
+
+        addons = {slug: info for slug, info in (get_addons_info(hass) or {}).items() if info}
+    except Exception:  # noqa: BLE001 - the Supervisor not read yet
+        return ""
+    here = {"localhost", "127.0.0.1", "172.30.32.1", "homeassistant", "homeassistant.local"}
+    if api := hass.config.api:
+        here.add(api.local_ip)
+    if hass.config.internal_url:
+        here.add(URL(hass.config.internal_url).host or "")
+    # An add-on on the host's network has this machine's address: only a port tells which one answers there
+    if host not in here:
+        return next((slug for slug, info in addons.items() if str(info.get("ip_address")) == host), "")
+    if port is None:
+        return ""
+    return next((slug for slug, info in addons.items() if port in (info.get("network") or {}).values()), "")
+
+
+def foreign(backup: Any) -> bool:
+    """Made by another Home Assistant that shares a location with this one: Home Assistant can't say whether it is
+    automatic, though the instance that made it is written in it. The Supervisor's and the add-ons' name none."""
+    if getattr(backup, "with_automatic_settings", None) is not None:
+        return False
+    return bool((getattr(backup, "extra_metadata", None) or {}).get("instance_id"))
+
+
+def _has_database(backup: Any, addon: str | None) -> bool:
+    """Whether a backup holds the database: Home Assistant's file, or the add-on that keeps it."""
+    if addon is None:
+        return bool(getattr(backup, "database_included", False))
+    failed = {str(getattr(a, "slug", a)) for a in getattr(backup, "failed_addons", None) or []}
+    held = {str(getattr(a, "slug", a)) for a in getattr(backup, "addons", None) or []} - failed
+    return not addon or addon in held
 
 
 def addon_next(hass: HomeAssistant) -> str | None:
@@ -74,7 +141,8 @@ class LatestBackup:
         except Exception:  # noqa: BLE001 - the last read stays; Home Assistant's own sensors still tell
             _LOGGER.debug("Backups not read", exc_info=True)
             return
-        found = [(date, b) for b in (backups or {}).values() if (date := _complete(b))]
+        addon = database_addon(self.hass)
+        found = [(date, b) for b in (backups or {}).values() if (date := _complete(b, addon))]
         if not found:
             self.last, self.automatic = None, False
             return
@@ -85,11 +153,11 @@ class LatestBackup:
         return {"last": self.last.isoformat(), "automatic": self.automatic} if self.last else None
 
 
-def _complete(backup: Any) -> datetime | None:
+def _complete(backup: Any, addon: str | None = None) -> datetime | None:
     """The date of a backup that is complete and stored somewhere, None for another."""
-    if not getattr(backup, "agents", None) or getattr(backup, "failed_agent_ids", None):
+    if not getattr(backup, "agents", None) or getattr(backup, "failed_agent_ids", None) or foreign(backup):
         return None
-    if not getattr(backup, "homeassistant_included", False) or not getattr(backup, "database_included", False):
+    if not getattr(backup, "homeassistant_included", False) or not _has_database(backup, addon):
         return None
     date = dt_util.parse_datetime(str(getattr(backup, "date", "")))
     if date is None:
@@ -130,7 +198,10 @@ def selected_backup(
     ha_id = native.get("last_successful_automatic_backup")
     ha = stamp(ha_id)
     attempt = stamp(native.get("last_attempted_automatic_backup"))
-    ha_failed = bool(attempt and (not ha or attempt > ha + timedelta(minutes=1)))
+    # An attempt is stamped at its start, a success at its end: one still running has not failed
+    manager = hass.states.get(native.get("backup_manager_state") or "")
+    running = manager is not None and manager.state in RUNNING
+    ha_failed = bool(not running and attempt and (not ha or attempt > ha + timedelta(minutes=1)))
     pve = stamp(vm)
     status = options.get("vm_status")
     failed = bool(status and not hass.states.is_state(status, "on"))
