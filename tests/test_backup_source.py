@@ -114,6 +114,28 @@ async def test_database_outside_home_assistant(hass):
     ):
         with patch(recorder, return_value=SimpleNamespace(db_url=url)):
             assert database_addon(hass) == addon
+    # By address: the add-on's own, or a port it publishes on this machine
+    hass.config.internal_url = "http://192.168.1.10:8123"
+    infos = {
+        "core_ssh": {"ip_address": "172.30.32.1", "network": {"22/tcp": 22}},
+        "core_stopped": None,
+        "core_mariadb": {"ip_address": "172.30.33.4", "network": {"3306/tcp": 3306}},
+        "a0d7b954_other": {"ip_address": "172.30.33.5", "network": None},
+    }
+    for url, addon in (
+        ("mysql://ha:pw@172.30.33.4/ha", "core_mariadb"),
+        ("mysql://ha:pw@192.168.1.10/ha", "core_mariadb"),
+        ("mysql://ha:pw@127.0.0.1:3306/ha", "core_mariadb"),
+        ("mysql://ha:pw@172.30.32.1/ha", "core_mariadb"),
+        ("mysql://ha:pw@192.168.1.10:3307/ha", ""),
+        ("mysql://ha:pw@192.168.1.5/ha", ""),
+        ("postgresql://ha:pw@192.168.1.10/ha", ""),
+    ):
+        with (
+            patch(recorder, return_value=SimpleNamespace(db_url=url)),
+            patch("homeassistant.components.hassio.get_addons_info", return_value=infos),
+        ):
+            assert database_addon(hass) == addon, url
     held = _backup(timedelta(hours=5), database_included=False, addons=[SimpleNamespace(slug="core_mariadb")])
     without = _backup(timedelta(hours=1), database_included=False)
     failed = _backup(

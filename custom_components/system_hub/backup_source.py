@@ -11,6 +11,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
 from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
+from yarl import URL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -22,6 +23,8 @@ ADDON_ATTR: Final = "backups_in_google_drive"
 # The backup manager's states while it works.
 RUNNING: Final = ("create_backup", "receive_backup", "restore_backup")
 
+# The port of a database server when its URL names none.
+DATABASE_PORTS: Final = {"mysql": 3306, "mariadb": 3306, "postgresql": 5432}
 # An add-on's host name once its dashes are underscores: its slug (core_mariadb, a0d7b954_…).
 ADDON_SLUG: Final = re.compile(r"(core|local|[0-9a-f]{8})_\w+")
 
@@ -38,8 +41,33 @@ def database_addon(hass: HomeAssistant) -> str | None:
         return None
     if url.get_backend_name() == "sqlite":
         return None
+    if "hassio" not in hass.config.components:
+        return ""
     slug = (url.host or "").removesuffix(".local.hass.io").replace("-", "_")
-    return slug if "hassio" in hass.config.components and ADDON_SLUG.fullmatch(slug) else ""
+    if ADDON_SLUG.fullmatch(slug):
+        return slug
+    return _addon_at(hass, url.host or "localhost", url.port or DATABASE_PORTS.get(url.get_backend_name()))
+
+
+def _addon_at(hass: HomeAssistant, host: str, port: int | None) -> str:
+    """The add-on that answers at an address: its own, or a port it publishes on this machine. "" for none."""
+    try:
+        from homeassistant.components.hassio import get_addons_info  # noqa: PLC0415 - only with the Supervisor
+
+        addons = {slug: info for slug, info in (get_addons_info(hass) or {}).items() if info}
+    except Exception:  # noqa: BLE001 - the Supervisor not read yet
+        return ""
+    here = {"localhost", "127.0.0.1", "172.30.32.1", "homeassistant", "homeassistant.local"}
+    if api := hass.config.api:
+        here.add(api.local_ip)
+    if hass.config.internal_url:
+        here.add(URL(hass.config.internal_url).host or "")
+    # An add-on on the host's network has this machine's address: only a port tells which one answers there
+    if host not in here:
+        return next((slug for slug, info in addons.items() if str(info.get("ip_address")) == host), "")
+    if port is None:
+        return ""
+    return next((slug for slug, info in addons.items() if port in (info.get("network") or {}).values()), "")
 
 
 def _has_database(backup: Any, addon: str | None) -> bool:

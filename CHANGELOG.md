@@ -8,7 +8,7 @@
 ### Fixes
 - **Lists with tick boxes**: with the keyboard, the focus stays on the box just ticked instead of going back to the first one.
 - **Backups**: a backup still running is no longer shown as failed in the **Status**, **Backups** and **System** tabs: Status says **Backing up…** until it ends.
-- **Backups**: with the recorder's database in the MariaDB add-on (or another add-on), a backup that holds this add-on is complete: only Home Assistant's own database file counted, so the **Last good copy** was an old backup, or none. With a database on another server, which no backup of Home Assistant can hold, the configuration is enough. **Host health** checks the same.
+- **Backups**: with the recorder's database in the MariaDB add-on (or another add-on, reached by its name or by its address), a backup that holds this add-on is complete: only Home Assistant's own database file counted, so the **Last good copy** was an old backup, or none. With a database on another server, which no backup of Home Assistant can hold, the configuration is enough. **Host health** checks the same.
 
 ## 5.7.2 - 2026-12-24
 
