@@ -4921,7 +4921,8 @@
         "es_api_note": "Додајте api: encryption: key: у његов YAML, па га поново инсталирајте.",
         "es_pw_note": "Замените лозинку кључем за шифровање у његовом YAML-у.",
         "es_api_title": "API ESPHome чворова",
-        "es_api_ok": "Шифровани чворови · {n}"
+        "es_api_ok": "Шифровани чворови · {n}",
+        "es_h_updates_s": "{names}: укључите ентитет ажурирања уређаја или ажурирајте из Device Builder-а"
       }
     },
     "battery_type": {

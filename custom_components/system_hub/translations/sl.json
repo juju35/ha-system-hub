@@ -4921,7 +4921,8 @@
         "es_api_note": "Dodajte api: encryption: key: v njegov YAML in ga znova namestite.",
         "es_pw_note": "Zamenjajte geslo s šifrirnim ključem v njegovem YAML.",
         "es_api_title": "API vozlišč ESPHome",
-        "es_api_ok": "Šifrirana vozlišča · {n}"
+        "es_api_ok": "Šifrirana vozlišča · {n}",
+        "es_h_updates_s": "{names}: vklopite entiteto za posodobitev naprave ali posodobite iz Device Builder"
       }
     },
     "battery_type": {

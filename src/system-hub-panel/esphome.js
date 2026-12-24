@@ -49,6 +49,10 @@ export var SH_ESPHOME_METHODS = {
     var slots = having('slots');
     var weak = having('weak');
     var updates = having('update');
+    // Installed from the Firmware view when its update entity is on; Home Assistant adds the one of Device Builder off
+    var ready = updates.filter((n) => n.installable);
+    var off = updates.filter((n) => !n.installable);
+    var updatesSub = [names(ready), off.length ? this._t('es_h_updates_s', { names: names(off) }) : ''].filter(Boolean).join(' · ');
     var config = having('config');
     var bluetooth = this._slNets().includes('bluetooth');
     var rows = [
@@ -56,7 +60,7 @@ export var SH_ESPHOME_METHODS = {
       builder && !builder.available && this._inRow('mdi:alert-circle-outline', shEsc(this._t('es_h_builder')), shEsc(this._t('es_h_builder_s')), 'warn'),
       slots.length && this._inRow('mdi:bluetooth', shEsc(this._t('es_h_slots', { n: slots.length })), shEsc(names(slots)), 'warn', bluetooth ? view('bluetooth', 'mdi:bluetooth') : ''),
       weak.length && this._inRow('mdi:wifi-strength-1-alert', shEsc(this._t('sl_h_weak_devices', { n: weak.length })), shEsc(weak.map((n) => `${n.name} (${this._esSignal(n)})`).join(' · ')), 'warn', see(weak)),
-      updates.length && this._inRow('mdi:package-up', shEsc(this._t('es_h_updates', { n: updates.length })), shEsc(names(updates)), 'info', view('firmware', 'mdi:chip')),
+      updates.length && this._inRow('mdi:package-up', shEsc(this._t('es_h_updates', { n: updates.length })), shEsc(updatesSub), 'info', ready.length ? view('firmware', 'mdi:chip') : see(updates)),
       config.length && this._inRow('mdi:file-document-outline', shEsc(this._t('es_h_config', { n: config.length })), shEsc(`${names(config)} · ${this._t('es_h_config_s')}`), 'info', see(config)),
     ].filter(Boolean);
     return this._scList('mdi:heart-pulse', this._t('es_health'), rows.length ? String(rows.length) : '', rows.join('') || this._inRow('mdi:check-circle-outline', shEsc(this._t('sl_h_ok')), '', 'good'));
@@ -93,8 +97,8 @@ export var SH_ESPHOME_METHODS = {
       .map((key) => `<button class="seg${key === filter ? ' active' : ''}" data-action="es_filter" data-value="${key}" aria-pressed="${key === filter}">${shEsc(this._t(labels[key]))} <span class="muted">${nodes.filter(tests[key]).length}</span></button>`)
       .join('');
     var tiles = nodes.filter(tests[filter]).map((n) => this._esTile(n)).join('');
-    var body = `<div class="segs scsegs fwnets" role="group">${chips}</div><div class="estiles">${tiles}</div>`;
-    return this._scList('mdi:chip', this._t('es_nodes'), String(nodes.length), tiles ? body : `<div class="segs scsegs fwnets" role="group">${chips}</div>${this._inRow('mdi:check-circle-outline', shEsc(this._t('sl_h_ok')), '', 'good')}`, shEsc(this._t('es_note')));
+    var body = `<div class="segs scsegs esfilter" role="group">${chips}</div><div class="estiles">${tiles}</div>`;
+    return this._scList('mdi:chip', this._t('es_nodes'), String(nodes.length), tiles ? body : `<div class="segs scsegs esfilter" role="group">${chips}</div>${this._inRow('mdi:check-circle-outline', shEsc(this._t('sl_h_ok')), '', 'good')}`, shEsc(this._t('es_note')));
   },
 
   _esTile(n) {
@@ -165,6 +169,7 @@ export var SH_ESPHOME_METHODS = {
 Object.assign(SystemHubPanel.prototype, SH_ESPHOME_METHODS);
 
 SystemHubPanel.STYLE += `
+    .esfilter { align-self:flex-start; margin:0 0 6px; }
     .estiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 260px), 1fr)); grid-auto-flow:row dense; gap:12px; }
     .estile { display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:12px 14px; border:2px solid transparent; border-radius:14px; background:var(--secondary-background-color);
       color:var(--primary-text-color); font:inherit; text-align:left; cursor:pointer; min-width:0; }

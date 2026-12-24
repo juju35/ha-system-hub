@@ -4921,7 +4921,8 @@
         "es_api_note": "Добавете api: encryption: key: в неговия YAML и го инсталирайте отново.",
         "es_pw_note": "Заменете паролата с ключ за криптиране в неговия YAML.",
         "es_api_title": "API на възлите ESPHome",
-        "es_api_ok": "Криптирани възли · {n}"
+        "es_api_ok": "Криптирани възли · {n}",
+        "es_h_updates_s": "{names}: включете обекта за обновяване на устройството или обновете от Device Builder"
       }
     },
     "battery_type": {

@@ -4921,7 +4921,8 @@
         "es_api_note": "Adja hozzá az api: encryption: key: részt a YAML-hoz, majd telepítse újra.",
         "es_pw_note": "Cserélje le a jelszót titkosítási kulcsra a YAML-ban.",
         "es_api_title": "Az ESPHome csomópontok API-ja",
-        "es_api_ok": "Titkosított csomópontok · {n}"
+        "es_api_ok": "Titkosított csomópontok · {n}",
+        "es_h_updates_s": "{names}: kapcsolja be az eszköz frissítési entitását, vagy frissítsen a Device Builderből"
       }
     },
     "battery_type": {

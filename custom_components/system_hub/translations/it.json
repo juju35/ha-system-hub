@@ -4921,7 +4921,8 @@
         "es_api_note": "Aggiungi api: encryption: key: al suo YAML, poi reinstallalo.",
         "es_pw_note": "Sostituisci la password con una chiave di cifratura nel suo YAML.",
         "es_api_title": "API dei nodi ESPHome",
-        "es_api_ok": "Nodi cifrati · {n}"
+        "es_api_ok": "Nodi cifrati · {n}",
+        "es_h_updates_s": "{names}: attiva l'entità di aggiornamento del dispositivo o aggiorna da Device Builder"
       }
     },
     "battery_type": {

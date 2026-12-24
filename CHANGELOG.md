@@ -8,6 +8,8 @@
 
 ### Fixes
 - **Silent devices**, **House**: a connected ESPHome device is no longer silent or unreachable because one of its own connectivity sensors is off (a router or a server it watches).
+- **Silent devices**, **House**: the signal of an ESPHome device is its Wi-Fi's, no longer the one it measures of another device (a beacon).
+- **Panel**: with the keyboard, the focus stays on the filter or the node chosen when the tab refreshes.
 - **Silent devices**: an ESPHome device in deep sleep is silent only beyond **Silent after**, no longer as soon as its entities are unavailable.
 
 ## 5.8.0 - 2026-12-24

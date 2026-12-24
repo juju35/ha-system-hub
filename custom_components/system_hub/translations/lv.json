@@ -4921,7 +4921,8 @@
         "es_api_note": "Pievienojiet api: encryption: key: tā YAML un instalējiet to vēlreiz.",
         "es_pw_note": "Aizstājiet paroli ar šifrēšanas atslēgu tā YAML.",
         "es_api_title": "ESPHome mezglu API",
-        "es_api_ok": "Šifrēti mezgli · {n}"
+        "es_api_ok": "Šifrēti mezgli · {n}",
+        "es_h_updates_s": "{names}: ieslēdziet ierīces atjaunināšanas entītiju vai atjauniniet no Device Builder"
       }
     },
     "battery_type": {

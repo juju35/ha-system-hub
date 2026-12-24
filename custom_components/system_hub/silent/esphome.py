@@ -18,7 +18,7 @@ from typing import Any, Final
 
 from awesomeversion import AwesomeVersion, AwesomeVersionException
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import area_registry as ar
@@ -27,7 +27,16 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import DurationConverter
 
-from . import CONF_IGNORED_DEVICES, CONF_MAINS_HOURS, device_signal, esphome_connected, esphome_sleeps, settings
+from . import (
+    CONF_BATTERY_HOURS,
+    CONF_IGNORED_DEVICES,
+    CONF_MAINS_HOURS,
+    device_battery,
+    device_signal,
+    esphome_connected,
+    esphome_sleeps,
+    settings,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -129,19 +138,39 @@ def _compiled(value: str | None) -> str | None:
     return text
 
 
+def _uptime_sensors(hass: HomeAssistant, items: list[er.RegistryEntry]) -> list[er.RegistryEntry]:
+    """The node's uptime sensor: the ones named so, else its only diagnostic sensor that can be one, whatever its name
+    (a duration that only grows, or a time)."""
+    timed = [
+        i
+        for i in items
+        if i.domain == "sensor"
+        and i.platform == DOMAIN
+        and not i.disabled_by
+        and (i.device_class or i.original_device_class) in ("duration", "timestamp")
+    ]
+    # Not the entity id: it starts with the device's name
+    if named := [i for i in timed if "uptime" in f"{i.original_name or ''} {i.unique_id}".lower()]:
+        return named
+    likely = [
+        i
+        for i in timed
+        if i.entity_category is EntityCategory.DIAGNOSTIC
+        and (
+            (i.device_class or i.original_device_class) == "timestamp"
+            or ((state := hass.states.get(i.entity_id)) and state.attributes.get("state_class") == "total_increasing")
+        )
+    ]
+    return likely if len(likely) == 1 else []
+
+
 def _up_since(hass: HomeAssistant, items: list[er.RegistryEntry]) -> str | None:
     """Since when the node runs, from its uptime sensor (a duration, or the time it started)."""
-    for item in items:
-        if item.domain != "sensor" or item.platform != DOMAIN or item.disabled_by:
-            continue
-        kind = item.device_class or item.original_device_class
-        words = f"{item.entity_id} {item.unique_id} {item.original_name or ''}".lower()
-        if kind not in ("duration", "timestamp") or "uptime" not in words:
-            continue
+    for item in _uptime_sensors(hass, items):
         state = hass.states.get(item.entity_id)
         if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
             continue
-        if kind == "timestamp":
+        if (item.device_class or item.original_device_class) == "timestamp":
             started = dt_util.parse_datetime(state.state)
         else:
             try:
@@ -202,7 +231,6 @@ def esphome_state(
     chosen = settings(options)
     powered = powered or {}
     ignored = set(chosen[CONF_IGNORED_DEVICES])
-    asleep_for = timedelta(hours=chosen[CONF_MAINS_HOURS])
     devices, entities, areas = dr.async_get(hass), er.async_get(hass), ar.async_get(hass)
     dashboard = _dashboard(hass)
     configured = getattr(dashboard, "data", None) or {}
@@ -222,11 +250,13 @@ def esphome_state(
         own = [i for i in items if i.device_id == device.id] if device is not None else items
         plug = powered.get(device.id) if device else None
         heard = _heard(hass, items)
+        # The hours the list of the silent devices gives it
+        hours = chosen[CONF_BATTERY_HOURS if device_battery(hass, own)[0] else CONF_MAINS_HOURS]
         if esphome_connected(hass, items) or getattr(data, "available", False) is True:
             state = "online"
         elif plug is not None:
             state = "powered_off"
-        elif esphome_sleeps(data) and (heard is None or now - heard <= asleep_for):
+        elif esphome_sleeps(data) and (heard is None or now - heard <= timedelta(hours=hours)):
             state = "asleep"
         else:
             state = "offline"
@@ -263,6 +293,8 @@ def esphome_state(
                 "signal": signal,
                 "up_since": _up_since(hass, own) if online else None,
                 "update": update,
+                # Its update entity is off by default: without it, the Firmware view has nothing to install
+                "installable": has_update,
                 "api": api_security(entry),
                 # Device Builder: None when it can't be told; missing only counts for a node nothing else updates
                 "configured": bool(built) if configured and name else None,

@@ -4921,7 +4921,8 @@
         "es_api_note": "Ajoutez api: encryption: key: à son YAML, puis réinstallez-le.",
         "es_pw_note": "Remplacez le mot de passe par une clé de chiffrement dans son YAML.",
         "es_api_title": "API des nœuds ESPHome",
-        "es_api_ok": "Nœuds chiffrés · {n}"
+        "es_api_ok": "Nœuds chiffrés · {n}",
+        "es_h_updates_s": "{names} : activez l'entité de mise à jour de l'appareil, ou passez par Device Builder"
       }
     },
     "battery_type": {

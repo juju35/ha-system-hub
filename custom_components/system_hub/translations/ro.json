@@ -4921,7 +4921,8 @@
         "es_api_note": "Adăugați api: encryption: key: în YAML-ul său, apoi instalați-l din nou.",
         "es_pw_note": "Înlocuiți parola cu o cheie de criptare în YAML-ul său.",
         "es_api_title": "API-ul nodurilor ESPHome",
-        "es_api_ok": "Noduri criptate · {n}"
+        "es_api_ok": "Noduri criptate · {n}",
+        "es_h_updates_s": "{names}: activați entitatea de actualizare a dispozitivului sau actualizați din Device Builder"
       }
     },
     "battery_type": {

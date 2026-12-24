@@ -4921,7 +4921,8 @@
         "es_api_note": "Dodaj api: encryption: key: do jego YAML i zainstaluj ponownie.",
         "es_pw_note": "Zastąp hasło kluczem szyfrowania w jego YAML.",
         "es_api_title": "API węzłów ESPHome",
-        "es_api_ok": "Szyfrowane węzły · {n}"
+        "es_api_ok": "Szyfrowane węzły · {n}",
+        "es_h_updates_s": "{names}: włącz encję aktualizacji urządzenia lub zaktualizuj z Device Builder"
       }
     },
     "battery_type": {

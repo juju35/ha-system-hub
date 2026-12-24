@@ -1599,6 +1599,7 @@ def mock_esphome():
             "api": "encrypted",
             "configured": True,
             "updatable": True,
+            "installable": True,
             **more,
         }
 

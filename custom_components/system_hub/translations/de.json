@@ -4921,7 +4921,8 @@
         "es_api_note": "Fügen Sie api: encryption: key: in das YAML ein und installieren Sie es neu.",
         "es_pw_note": "Ersetzen Sie das Passwort im YAML durch einen Verschlüsselungsschlüssel.",
         "es_api_title": "API der ESPHome-Knoten",
-        "es_api_ok": "Verschlüsselte Knoten · {n}"
+        "es_api_ok": "Verschlüsselte Knoten · {n}",
+        "es_h_updates_s": "{names}: Update-Entität des Geräts aktivieren oder über den Device Builder aktualisieren"
       }
     },
     "battery_type": {

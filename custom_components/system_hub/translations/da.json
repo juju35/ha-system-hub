@@ -4921,7 +4921,8 @@
         "es_api_note": "Tilføj api: encryption: key: til dens YAML, og installer den igen.",
         "es_pw_note": "Erstat adgangskoden med en krypteringsnøgle i dens YAML.",
         "es_api_title": "API for ESPHome-noderne",
-        "es_api_ok": "Krypterede noder · {n}"
+        "es_api_ok": "Krypterede noder · {n}",
+        "es_h_updates_s": "{names}: slå enhedens opdateringsentitet til, eller opdater fra Device Builder"
       }
     },
     "battery_type": {

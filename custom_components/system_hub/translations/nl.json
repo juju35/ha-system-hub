@@ -4921,7 +4921,8 @@
         "es_api_note": "Voeg api: encryption: key: toe aan de YAML en installeer opnieuw.",
         "es_pw_note": "Vervang het wachtwoord in de YAML door een versleutelingssleutel.",
         "es_api_title": "API van de ESPHome-nodes",
-        "es_api_ok": "Versleutelde nodes · {n}"
+        "es_api_ok": "Versleutelde nodes · {n}",
+        "es_h_updates_s": "{names}: zet de update-entiteit van het apparaat aan of werk bij via Device Builder"
       }
     },
     "battery_type": {

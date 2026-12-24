@@ -21,12 +21,13 @@ Nothing is stored: everything is read from the registries and the states when th
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta
 from math import isfinite
 from typing import Any, Final
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.const import STATE_UNAVAILABLE, EntityCategory
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
@@ -49,13 +50,15 @@ WEAK_LQI: Final = 50
 WEAK_RSSI: Final = -80
 LQI_KEYS: Final = ("lqi", "linkquality", "link_quality")
 _STATUS_SUFFIX: Final = "_status"
+_WIFI: Final = re.compile(r"wi[-_ ]?fi|wlan", re.IGNORECASE)
 
 
 def connectivity_down(hass: HomeAssistant, items: list[er.RegistryEntry]) -> datetime | None:
     """Earliest change timestamp if an integration's own connectivity status sensor says 'off'.
 
-    Not for an ESPHome device whose API connection is up: it answers, such a sensor tells of something it watches."""
-    if esphome_connected(hass, items):
+    Not for an ESPHome device whose API connection is up, or down because it sleeps: such a sensor tells of something
+    it watches."""
+    if esphome_connected(hass, items) or _deep_sleeper(hass, items):
         return None
     earliest: datetime | None = None
     for item in items:
@@ -120,10 +123,28 @@ def _number(state: State | None) -> float | None:
         return None
 
 
+def _without_foreign_signals(items: list[er.RegistryEntry]) -> list[er.RegistryEntry]:
+    """The entities, less the signals an ESPHome device measures of others (a beacon, a LoRa node): kept, its Wi-Fi
+    sensor, known by its name, else by being its only diagnostic signal."""
+    measured = [
+        i
+        for i in items
+        if i.platform == "esphome"
+        and i.domain == "sensor"
+        and (i.device_class or i.original_device_class) == "signal_strength"
+    ]
+    # Not the entity id: it starts with the device's name
+    own = [i for i in measured if _WIFI.search(f"{i.original_name or ''} {i.unique_id}")]
+    if not own and len(measured) == 1 and measured[0].entity_category is EntityCategory.DIAGNOSTIC:
+        own = measured
+    return [i for i in items if i.platform != "esphome" or i in own[:1]]
+
+
 def device_signal(
     hass: HomeAssistant, items: list[er.RegistryEntry], *, details: bool = False
 ) -> dict[str, Any] | None:
     """The device's LQI, else its RSSI, with whether it is weak."""
+    items = _without_foreign_signals(items)
     suffixes = tuple(f"_{k}" for k in LQI_KEYS)
     lqi = [i for i in items if (i.translation_key or "").lower() in LQI_KEYS or i.entity_id.endswith(suffixes)]
     rssi = [i for i in items if (i.device_class or i.original_device_class) == "signal_strength"]
@@ -147,7 +168,7 @@ def device_signal(
     return None
 
 
-def _battery(hass: HomeAssistant, items: list[er.RegistryEntry]) -> tuple[bool, float | None]:
+def device_battery(hass: HomeAssistant, items: list[er.RegistryEntry]) -> tuple[bool, float | None]:
     """Whether the device runs on a battery (it has a battery entity), and its level."""
     on_battery = False
     for item in items:
@@ -225,7 +246,7 @@ def silent_state(hass: HomeAssistant, options: Any, powered: dict[str, dict[str,
         elif unavailable and _deep_sleeper(hass, chosen_items):
             # Asleep: silent once not heard within the hours set, not as soon as its entities are unavailable
             unavailable = False
-        on_battery, level = _battery(hass, items)
+        on_battery, level = device_battery(hass, items)
         # On a plug switched off on purpose: listed apart, never silent
         plug = powered.get(device_id)
         powered_count += plug is not None

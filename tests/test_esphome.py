@@ -11,6 +11,7 @@ from unittest.mock import patch
 import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -20,6 +21,7 @@ from custom_components.system_hub import house
 from custom_components.system_hub.const import CONF_MODULES, DOMAIN
 from custom_components.system_hub.silent import silent_state
 from custom_components.system_hub.silent.esphome import _compiled, esphome_api, esphome_state
+from custom_components.system_hub.silent.firmware import firmware_state
 
 DASHBOARD = "custom_components.system_hub.silent.esphome._dashboard"
 
@@ -53,7 +55,7 @@ def nodes(hass: HomeAssistant):
         entry.mock_state(hass, ConfigEntryState.NOT_LOADED)
 
 
-def _entity(hass, entry, domain, key, state, attrs=None, device_class=None):
+def _entity(hass, entry, domain, key, state, attrs=None, device_class=None, **more):
     [device] = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     item = er.async_get(hass).async_get_or_create(
         domain,
@@ -63,6 +65,7 @@ def _entity(hass, entry, domain, key, state, attrs=None, device_class=None):
         device_id=device.id,
         config_entry=entry,
         original_device_class=device_class,
+        **more,
     )
     hass.states.async_set(item.entity_id, state, attrs or {})
     return device.id
@@ -185,3 +188,67 @@ async def test_command(hass: HomeAssistant, hass_ws_client, nodes) -> None:
     await client.send_json_auto_id({"type": "system_hub/esphome"})
     answer = await client.receive_json()
     assert [n["name"] for n in answer["result"]["nodes"]] == ["proxy"]
+
+
+async def test_update_entity_off_by_default(hass: HomeAssistant, nodes) -> None:
+    """Home Assistant adds Device Builder's update entity turned off: the update is told, the Firmware view has none."""
+    late = nodes("late", esphome_version="2026.9.1")
+    _entity(hass, late, "update", "fw", "on", None, None, disabled_by=er.RegistryEntryDisabler.INTEGRATION)
+    hass.states.async_remove("update.late_fw")
+    built = {"late": {"current_version": "2026.12.1"}}
+    with patch(DASHBOARD, return_value=SimpleNamespace(data=built, last_update_success=True)):
+        row = _by_name(esphome_state(hass, {}))["late"]
+    assert row["update"]["latest"] == "2026.12.1"
+    assert not row["installable"]
+    assert firmware_state(hass)["updates"] == []
+
+
+async def test_signal_is_the_nodes_own(hass: HomeAssistant, nodes) -> None:
+    """A proxy measures beacons: only its Wi-Fi sensor tells its signal, in the view and in the list."""
+    dbm = {"unit_of_measurement": "dBm"}
+    proxy = nodes("proxy")
+    _entity(hass, proxy, "sensor", "beacon", "-95", dbm, "signal_strength")
+    assert _by_name(esphome_state(hass, {}))["proxy"]["signal"] is None
+    assert silent_state(hass, {})["devices"] == []
+    _entity(hass, proxy, "sensor", "wifi_signal", "-50", dbm, "signal_strength")
+    assert _by_name(esphome_state(hass, {}))["proxy"]["signal"]["value"] == -50
+    # Named otherwise, its only diagnostic signal is its own
+    other = nodes("other")
+    _entity(
+        hass, other, "sensor", "puissance", "-84", dbm, "signal_strength", entity_category=EntityCategory.DIAGNOSTIC
+    )
+    assert _by_name(esphome_state(hass, {}))["other"]["signal"]["weak"]
+
+
+async def test_uptime_whatever_its_name(hass: HomeAssistant, nodes) -> None:
+    node = nodes("node")
+    grows = {"unit_of_measurement": "s", "state_class": "total_increasing"}
+    diagnostic = {"entity_category": EntityCategory.DIAGNOSTIC}
+    _entity(hass, node, "sensor", "cycle", "40", {"unit_of_measurement": "s"}, "duration", **diagnostic)
+    assert _by_name(esphome_state(hass, {}))["node"]["up_since"] is None
+    _entity(hass, node, "sensor", "fonctionnement", "3600", grows, "duration", **diagnostic)
+    assert _by_name(esphome_state(hass, {}))["node"]["up_since"]
+    # Two that could be it: none is guessed
+    _entity(hass, node, "sensor", "pompe", "60", grows, "duration", **diagnostic)
+    assert _by_name(esphome_state(hass, {}))["node"]["up_since"] is None
+
+
+async def test_battery_sleeper_has_the_hours_of_the_list(
+    hass: HomeAssistant, nodes, freezer: FrozenDateTimeFactory
+) -> None:
+    sleeper = nodes("sleeper", available=False, has_deep_sleep=True)
+    _entity(hass, sleeper, "sensor", "battery", "unavailable", None, "battery")
+    hours = {"battery_hours": 48, "mains_hours": 24}
+    freezer.tick(timedelta(hours=30))
+    assert _by_name(esphome_state(hass, hours))["sleeper"]["state"] == "asleep"
+    assert silent_state(hass, hours)["devices"] == []
+    freezer.tick(timedelta(hours=20))
+    assert _by_name(esphome_state(hass, hours))["sleeper"]["state"] == "offline"
+    assert silent_state(hass, hours)["devices"][0]["silent"]
+
+
+async def test_sleeper_watching_a_router(hass: HomeAssistant, nodes) -> None:
+    sleeper = nodes("sleeper", available=False, has_deep_sleep=True)
+    _entity(hass, sleeper, "binary_sensor", "router", "off", None, "connectivity")
+    assert _by_name(esphome_state(hass, {}))["sleeper"]["state"] == "asleep"
+    assert silent_state(hass, {})["devices"] == []

@@ -4921,7 +4921,8 @@
         "es_api_note": "Přidejte api: encryption: key: do jeho YAML a znovu ho nainstalujte.",
         "es_pw_note": "Nahraďte heslo šifrovacím klíčem v jeho YAML.",
         "es_api_title": "API uzlů ESPHome",
-        "es_api_ok": "Šifrované uzly · {n}"
+        "es_api_ok": "Šifrované uzly · {n}",
+        "es_h_updates_s": "{names}: zapněte entitu aktualizace zařízení nebo aktualizujte z Device Builder"
       }
     },
     "battery_type": {

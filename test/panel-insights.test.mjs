@@ -1464,7 +1464,7 @@ test('silent devices: the ESPHome view, its health, its filters and the details 
   const calls = [];
   const p = panel({ modules: ['silent', 'logs'], tabs: ['silent', 'logs'], silent: { devices: [], integrations: [] } }, 'silent', calls);
   p._hass.config = { components: ['esphome', 'bluetooth'] };
-  const node = (id, more) => ({ entry_id: id, device_id: `d-${id}`, name: `Node ${id}`, area: null, state: 'online', heard: new Date().toISOString(), ignored: false, hardware: 'Espressif esp32', version: '2026.12.1', compiled: null, project: '', roles: [], deep_sleep: false, sub_devices: 0, slots: null, signal: null, up_since: null, update: null, api: 'encrypted', configured: true, updatable: true, ...more });
+  const node = (id, more) => ({ entry_id: id, device_id: `d-${id}`, name: `Node ${id}`, area: null, state: 'online', heard: new Date().toISOString(), ignored: false, hardware: 'Espressif esp32', version: '2026.12.1', compiled: null, project: '', roles: [], deep_sleep: false, sub_devices: 0, slots: null, signal: null, up_since: null, update: null, api: 'encrypted', configured: true, updatable: true, installable: true, ...more });
   const data = {
     builder: { available: true, version: '2026.12.1' },
     nodes: [
@@ -1491,6 +1491,13 @@ test('silent devices: the ESPHome view, its health, its filters and the details 
   assert.match(html, /without a Device Builder configuration · 1/);
   assert.match(html, /Device Builder 2026\.12\.1/);
   assert.match(html, /12 days/);
+  assert.match(html, /data-action="sl_view" data-view="firmware"[^>]*>\s*<ha-icon/);
+  // Its update entity turned off, as Home Assistant adds it: the Firmware view would be empty, the way to it is said
+  data.nodes[4].installable = false;
+  const row = p._esHealth(data.nodes, data.builder);
+  assert.doesNotMatch(row, /data-view="firmware"/);
+  assert.match(row, /Node late: turn on the device/);
+  data.nodes[4].installable = true;
   assert.doesNotMatch(html, /<b>x/);
   assert.doesNotMatch(html, /esdetail/);
   // The offline node is found from its finding, its details unfolded
