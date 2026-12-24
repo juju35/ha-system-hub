@@ -160,3 +160,25 @@ test('extension health: open first, checked folded, check sends the findings', a
   assert.deepEqual(sent, { type: 'system_hub/extension_check', name: 'someone/abandoned', findings: ['archived', 'stale'], checked: true });
   assert.equal(p._wt().health.items[0].checked, true);
 });
+
+test('light / dark: the panel is drawn again, not under an open form', () => {
+  const { p } = panel();
+  const hass = (darkMode) => ({ ...p._hass, themes: { darkMode } });
+  let renders = 0;
+  p.classList = { toggle() {} };
+  p._render = () => renders++;
+  p._start = () => {};
+  p._hass = hass(false);
+  p._tab = 'system';
+  p.hass = hass(false);
+  assert.equal(renders, 0);
+  p.hass = hass(true);
+  assert.equal(renders, 1);
+  // A form open: the page stays, the banner is looked for where _mountBanner puts it
+  const asked = [];
+  p.shadowRoot = { querySelector: (sel) => asked.push(sel) && null };
+  p._formOpen = () => true;
+  p.hass = hass(false);
+  assert.equal(renders, 1);
+  assert.deepEqual(asked, ['.topbar > .shbanner']);
+});

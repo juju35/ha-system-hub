@@ -527,13 +527,34 @@ export class SystemHubPanel extends HTMLElement {
       hass.connection.addEventListener?.('ready', () => this.isConnected && this._load());
     }
     var language = this._hass?.language;
+    var themed = Boolean(hass?.themes?.darkMode) !== Boolean(this._hass?.themes?.darkMode);
     this._hass = hass;
     this._menus?.forEach((menu) => {
       menu.hass = hass;
     });
     if (first) this._start();
     else if (hass.language !== language) this._loadStrings();
-    else this._updLiveChanged();
+    else {
+      if (themed) this._followTheme();
+      this._updLiveChanged();
+    }
+  }
+
+  // Switched between light and dark: drawn again, or the header's picture alone where a form is open (see _idleRender)
+  _followTheme() {
+    if (this._headless || !this._state?.loaded) return;
+    if (!this._formOpen() && this._tab !== 'yaml') {
+      this._render();
+      return;
+    }
+    var shown = this.shadowRoot?.querySelector('.topbar > .shbanner');
+    if (!shown) return;
+    var box = document.createElement('template');
+    box.innerHTML = this._banner();
+    var fresh = box.content.querySelector('.shbanner');
+    shown.className = fresh.className;
+    shown.setAttribute('style', fresh.getAttribute('style'));
+    for (var part of ['.shback', '.shscene']) shown.querySelector(part)?.replaceWith(fresh.querySelector(part));
   }
 
   // The Updates tab shown: drawn again when an update starts, moves on (update_percentage) or ends, between two reads
