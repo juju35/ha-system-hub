@@ -30,6 +30,7 @@ from .settings import (
     CONF_EXCLUDED_LABELS,
     CONF_GRACE,
     CONF_IGNORED_ERRORS,
+    CONF_IGNORED_LINKED,
     CONF_NOT_FAILURES,
     CONF_NOT_SOURCES,
     CONF_REPAIRS_FAILED,
@@ -81,6 +82,9 @@ def settings_schema(current: dict[str, Any]) -> vol.Schema:
             vol.Required(CONF_GRACE, default=int(read.grace)): _box(0, 240, "min"),
             vol.Required(CONF_REPAIRS_FAILED, default=read.repairs_failed): BooleanSelector(),
             vol.Required(CONF_REPAIRS_LINKED, default=read.repairs_linked): BooleanSelector(),
+            vol.Optional(
+                CONF_IGNORED_LINKED, description={"suggested_value": sorted(read.ignored_linked)}
+            ): EntitySelector(EntitySelectorConfig(multiple=True)),
             vol.Required(CONF_INACTIVE_DAYS, default=inactive_days(current)): _box(1, 3650, "d"),
             vol.Optional(CONF_IGNORED_INACTIVE, description={"suggested_value": ignored(current)}): EntitySelector(
                 EntitySelectorConfig(domain="automation", multiple=True)
@@ -106,6 +110,7 @@ def settings_options(user_input: dict[str, Any]) -> dict[str, Any]:
         CONF_GRACE: int(read.grace),
         CONF_REPAIRS_FAILED: read.repairs_failed,
         CONF_REPAIRS_LINKED: read.repairs_linked,
+        CONF_IGNORED_LINKED: sorted(read.ignored_linked),
         CONF_INACTIVE_DAYS: inactive_days(user_input),
         CONF_IGNORED_INACTIVE: _values(user_input.get(CONF_IGNORED_INACTIVE)),
     }

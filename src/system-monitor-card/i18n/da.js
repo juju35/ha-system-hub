@@ -102,6 +102,7 @@ export default {
   ha_invalid: "Konfigurationen er ugyldig: ret den før genstart.",
   ha_restarting: "Home Assistant genstarter…",
   ha_rebooting: "Værten genstarter…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Fileditor",
   sc_marketplace: "Marketplace",
   sc_settings: "Indstillinger",

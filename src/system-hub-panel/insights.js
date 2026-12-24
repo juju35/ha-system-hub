@@ -434,7 +434,7 @@ export var SH_INSIGHTS_METHODS = {
             sub = this._t('hh_backup_hint');
           }
         }
-        var end = pill + i.suggestions.map(fix).join('') + this._button('hh_dismiss', 'mdi:eye-off-outline', this._t('hh_dismiss'), { quiet: true, data: { uuid: i.uuid }, busy: this._busy[`hh_dismiss:${i.uuid}`] });
+        var end = pill + i.suggestions.map(fix).join('') + this._button('hh_dismiss', 'mdi:eye-off-outline', this._t('hh_dismiss'), { quiet: true, data: { uuid: i.uuid }, busy: this._busy[`hh_dismiss:${i.uuid}`] }) + this._button('hh_ignore', 'mdi:eye-off-outline', this._t('hh_always_ignore'), { quiet: true, data: { key: i.key }, busy: this._busy[`hh_ignore:${i.key}`] });
         var row = this._inRow(icon, shEsc(this._hhWords('issue', i.type)), shEsc(sub), tone, end);
         var full = i.suggestions.find((s) => s.type === 'create_full_backup' && this._confirm === `hh_apply:${s.uuid}`);
         if (!full) return row;
@@ -444,7 +444,18 @@ export var SH_INSIGHTS_METHODS = {
         return `${row}${confirm}`;
       }),
     ];
-    var supervisor = this._scList('mdi:lifebuoy', this._t('hh_supervisor'), String(rows.length), rows.join('') || this._inRow('mdi:check-circle-outline', '', shEsc(this._t('hh_none'))), shEsc(this._t('hh_note')));
+    var supervisor = this._scList('mdi:lifebuoy', this._t('hh_supervisor'), String(rows.length), rows.length ? `<div class="hhissues">${rows.join('')}</div>` : this._inRow('mdi:check-circle-outline', '', shEsc(this._t('hh_none'))), shEsc(this._t('hh_note')));
+    // Always ignored: listed apart, even while the Supervisor does not raise them
+    var ignored = (h.ignored_issues || []).map((i) =>
+      this._inRow(
+        'mdi:eye-off-outline',
+        shEsc(this._hhWords('issue', i.type)),
+        shEsc([i.context, i.reference].filter(Boolean).join(' · ')),
+        '',
+        this._button('hh_unignore', 'mdi:eye-outline', this._t('sc_unignore'), { quiet: true, data: { key: i.key }, busy: this._busy[`hh_unignore:${i.key}`] }),
+      ),
+    );
+    if (ignored.length) supervisor += this._scList('mdi:eye-off-outline', this._t('hh_ignored'), String(ignored.length), `<div class="hhissues">${ignored.join('')}</div>`, shEsc(this._t('hh_ignored_note')));
     var ok = (good) => this._inPill(this._t(good ? 'st_all_good' : 'hh_to_watch'), good ? 'good' : 'warn');
     var vitals = [
       h.reboot
@@ -1113,6 +1124,9 @@ export var SH_INSIGHTS_METHODS = {
         return call(`hh_apply:${data.uuid}`, { type: 'system_hub/host_fix', action: 'apply', uuid: data.uuid }, () => this._load());
       case 'hh_dismiss':
         return call(`${action}:${data.uuid}`, { type: 'system_hub/host_fix', action: 'dismiss', uuid: data.uuid }, () => this._load());
+      case 'hh_ignore':
+      case 'hh_unignore':
+        return call(`${action}:${data.key}`, { type: 'system_hub/host_ignore', key: data.key, ignore: action === 'hh_ignore' }, () => this._load());
       case 'os_sel':
         this._osSel ??= new Set();
         if (this._osSel.has(data.id)) this._osSel.delete(data.id);
@@ -1179,6 +1193,9 @@ export var SH_INSIGHTS_METHODS = {
         return call(`rf_ignore:${data.key}`, { type: 'system_hub/references_ignore', key: data.key }, () => this._inLoad('rf', { type: 'system_hub/references' }, 0, true, 'orphans'));
       case 'ai_ignore':
         return call(`ai_ignore:${data.entity}`, { type: 'system_hub/automations_ignore', entity_id: data.entity }, () => this._load());
+      case 'ai_link_ignore':
+      case 'ai_link_unignore':
+        return call(`${action}:${data.entity}`, { type: 'system_hub/linked_ignore', entity_id: data.entity, ignore: action === 'ai_link_ignore' }, () => this._load());
       case 'ai_disable':
         return call(`ai_disable:${data.entity}`, { domain: 'automation', service: 'turn_off', data: { entity_id: data.entity } }, () => this._load());
       case 'fw_refresh':

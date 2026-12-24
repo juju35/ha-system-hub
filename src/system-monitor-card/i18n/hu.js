@@ -102,6 +102,7 @@ export default {
   ha_invalid: "A konfiguráció érvénytelen: javítsa ki újraindítás előtt.",
   ha_restarting: "A Home Assistant újraindul…",
   ha_rebooting: "A gazdagép újraindul…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Fájlszerkesztő",
   sc_marketplace: "Marketplace",
   sc_settings: "Beállítások",

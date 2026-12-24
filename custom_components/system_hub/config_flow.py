@@ -32,6 +32,7 @@ from .batteries.const import CONF_BATTERY_MODELS, CONF_BATTERY_TYPES
 from .const import (
     BACKUP_DOMAIN,
     CONF_BACKUP_MAX_AGE,
+    CONF_IGNORED_ISSUES,
     CONF_MODULES,
     CONF_STOPPABLE_PROCESSES,
     CONF_SYSTEM,
@@ -281,8 +282,10 @@ class SystemHubOptionsFlow(OptionsFlow):
                     errors[f"{key}_critical"] = "critical_below_warning"
             if not errors:
                 # The processes that may be stopped, chosen here in 1.0.3, are kept until saved in Containers & process
-                legacy = self._module(CONF_SYSTEM).get(CONF_STOPPABLE_PROCESSES)
-                return self._save(**{CONF_SYSTEM: values | ({CONF_STOPPABLE_PROCESSES: legacy} if legacy else {})})
+                # and the issues ignored from Host health, which this form does not show
+                saved = self._module(CONF_SYSTEM)
+                kept = {key: saved[key] for key in (CONF_STOPPABLE_PROCESSES, CONF_IGNORED_ISSUES) if saved.get(key)}
+                return self._save(**{CONF_SYSTEM: values | kept})
         current = self._module(CONF_SYSTEM)
         fields: dict[Any, Any] = {}
         for key, (warn, crit) in DEFAULT_THRESHOLDS.items():

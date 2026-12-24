@@ -3746,6 +3746,13 @@ def automations_state(state):
         "linked_na": False,
         "failures": failures,
         "linked": linked,
+        "linked_ignored": [
+            {
+                "entity_id": "sensor.phone_next_alarm",
+                "name": "Phone next alarm",
+                "unavailable_since": "2026-11-09T22:30:00+01:00",
+            }
+        ],
         "automations": 48,
         "inactive": mock_inactive(),
     }

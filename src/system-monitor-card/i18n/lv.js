@@ -102,6 +102,7 @@ export default {
   ha_invalid: "Konfigurācija nav derīga: izlabojiet to pirms restartēšanas.",
   ha_restarting: "Home Assistant restartējas…",
   ha_rebooting: "Resursdators tiek restartēts…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Failu redaktors",
   sc_marketplace: "Marketplace",
   sc_settings: "Iestatījumi",

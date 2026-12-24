@@ -101,6 +101,7 @@ export default {
   ha_invalid: "Die Konfiguration ist ungültig: Bitte vor dem Neustart korrigieren.",
   ha_restarting: "Home Assistant wird neu gestartet…",
   ha_rebooting: "Der Host wird neu gestartet…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Datei-Editor",
   sc_marketplace: "Marketplace",
   sc_settings: "Einstellungen",

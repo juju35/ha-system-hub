@@ -102,6 +102,7 @@ export default {
   ha_invalid: "Конфигурација није исправна: исправите је пре поновног покретања.",
   ha_restarting: "Home Assistant се поново покреће…",
   ha_rebooting: "Хост се рестартује…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Уређивач датотека",
   sc_marketplace: "Marketplace",
   sc_settings: "Подешавања",

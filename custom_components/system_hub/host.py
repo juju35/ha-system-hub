@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from typing import Any, Final
 
@@ -21,6 +22,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .backup_source import database_addon, foreign
+from .const import CONF_IGNORED_ISSUES, CONF_SYSTEM, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -369,6 +371,32 @@ async def _read(hass: HomeAssistant) -> dict[str, Any]:
     }
 
 
+def issue_key(issue: dict[str, Any]) -> str:
+    """What an issue is remembered by: its uuid changes each time the Supervisor raises it again."""
+    return "|".join(str(issue.get(part) or "") for part in ("type", "context", "reference"))
+
+
+def ignored_issues(options: Mapping[str, Any]) -> list[str]:
+    """The issues always ignored, as type|context|reference."""
+    system = options.get(CONF_SYSTEM)
+    value = system.get(CONF_IGNORED_ISSUES) if isinstance(system, Mapping) else None
+    return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
+
+
+def without_ignored(data: dict[str, Any], keys: list[str]) -> dict[str, Any]:
+    """The issues always ignored listed apart, raised by the Supervisor now or not, and counted nowhere."""
+    issues = data.get("issues") or []
+    raised = {issue_key(i) for i in issues}
+    ignored = []
+    for key in keys:
+        kind, context, reference = (*key.split("|", 2), "", "")[:3]
+        ignored.append(
+            {"key": key, "type": kind, "context": context, "reference": reference or None, "raised": key in raised}
+        )
+    kept = [{**i, "key": issue_key(i)} for i in issues if issue_key(i) not in keys]
+    return {**data, "issues": kept, "ignored_issues": ignored}
+
+
 def summary(data: dict[str, Any]) -> dict[str, Any]:
     """The tone of the host: unhealthy or no recent backup needs action; unsupported, an issue (unless backup is
     covered), a reboot, a clock adrift or under-voltage is to watch."""
@@ -436,7 +464,9 @@ def async_state(hass: HomeAssistant) -> dict[str, Any] | None:
         hass.async_create_background_task(_refresh(), "system_hub host health")
     if data is None:
         return {"available": True, "loading": True}
-    result = {**data, "under_voltage": _under_voltage(hass)}
+    entry = next(iter(hass.config_entries.async_entries(DOMAIN)), None)
+    keys = ignored_issues(entry.options) if entry else []
+    result = {**without_ignored(data, keys), "under_voltage": _under_voltage(hass)}
     return {**result, **summary(result)}
 
 

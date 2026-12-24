@@ -6,8 +6,9 @@ from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events
 
 from custom_components.system_hub.const import CONF_MODULES, DOMAIN
 
@@ -44,9 +45,9 @@ LINKED = [
 ]
 
 
-async def _setup(hass: HomeAssistant, modules: list[str]) -> MockConfigEntry:
+async def _setup(hass: HomeAssistant, modules: list[str], options: dict | None = None) -> MockConfigEntry:
     assert await async_setup_component(hass, "frontend", {})
-    entry = MockConfigEntry(domain=DOMAIN, title="System Hub", options={CONF_MODULES: modules})
+    entry = MockConfigEntry(domain=DOMAIN, title="System Hub", options={CONF_MODULES: modules, **(options or {})})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -112,6 +113,50 @@ async def test_failures_and_linked_entities(hass: HomeAssistant, hass_ws_client)
         "unavailable_since": "2026-11-09T12:00:00+00:00",
         "used_by": [{"entity_id": "automation.lights", "name": "Lights", "edit": "/config/automation/edit/1700000000"}],
     }
+
+
+async def test_linked_entity_ignored(hass: HomeAssistant, hass_ws_client) -> None:
+    """Ignored (#357): counted nowhere, kept apart, taken back at once since it is still followed."""
+    entry = await _setup(hass, ["automations"], {"automations": {"repairs_linked": True}})
+    _monitor(hass, entry)
+    tracker = entry.runtime_data.automations
+    tracker.failures.clear()
+    for entity_id, info in tracker.linked.items():
+        info.setdefault("name", entity_id)
+    tracker.async_ignored_changed()
+    events = [async_capture_events(hass, f"system_hub_linked_{kind}") for kind in ("unavailable", "available")]
+    sensor = "sensor.system_hub_automations_unavailable_linked_entities"
+    issue = ("system_hub", "linked_unavailable:light.hall")
+    ws = await hass_ws_client(hass)
+
+    async def ignore(on: bool) -> list[str]:
+        await ws.send_json_auto_id({"type": "system_hub/linked_ignore", "entity_id": "light.hall", "ignore": on})
+        result = (await ws.receive_json())["result"]["ignored"]
+        await hass.async_block_till_done()
+        return result
+
+    await hass.async_block_till_done()
+    assert hass.states.get(sensor).state == "2"
+    assert issue in ir.async_get(hass).issues
+    assert await ignore(True) == ["light.hall"]
+    assert entry.options["automations"]["ignored_linked"] == ["light.hall"]
+    data = (await _state(hass, hass_ws_client))["automations"]
+    assert [e["entity_id"] for e in data["linked"]] == ["switch.pump"]
+    assert data["linked_ignored"] == [
+        {"entity_id": "light.hall", "name": "Hall", "unavailable_since": "2026-11-09T12:00:00+00:00"}
+    ]
+    assert hass.states.get(sensor).state == "1"
+    assert issue not in ir.async_get(hass).issues
+    # Ignored is not back: no event says so
+    assert events[1] == []
+    assert await ignore(False) == []
+    data = (await _state(hass, hass_ws_client))["automations"]
+    assert [e["entity_id"] for e in data["linked"]] == ["switch.pump", "light.hall"]
+    assert data["linked_ignored"] == []
+    assert hass.states.get(sensor).state == "2"
+    # Not an entity id: refused
+    await ws.send_json_auto_id({"type": "system_hub/linked_ignore", "entity_id": "<b>"})
+    assert (await ws.receive_json())["error"]["code"] == "invalid_format"
 
 
 async def test_nothing_found_yet(hass: HomeAssistant, hass_ws_client) -> None:
@@ -219,6 +264,7 @@ async def test_settings_form(hass: HomeAssistant) -> None:
         "condition_grace_minutes": 5,
         "repairs_failed": False,
         "repairs_linked": False,
+        "ignored_linked": [],
         "inactive_days": 60,
         "ignored_inactive": [],
     }

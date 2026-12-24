@@ -4515,7 +4515,7 @@ export class SystemHubPanel extends HTMLElement {
       ${this._message('auto')}${this._configure()}</div>
       ${this._split(
         `${this._autoSection('failed', 'mdi:robot-confused-outline', this._t('auto_failed'), failures, (f) => this._autoFailure(f))}
-      ${this._autoSection('linked', 'mdi:link-variant-off', this._t('auto_linked'), linked, (e) => this._autoLinked(e))}
+      ${this._autoSection('linked', 'mdi:link-variant-off', this._t('auto_linked'), linked, (e) => this._autoLinked(e))}${this._autoIgnored(data.linked_ignored || [])}
       ${this._aiSection()}${insights[1]}`,
         insights[0],
       )}`;
@@ -4567,7 +4567,23 @@ export class SystemHubPanel extends HTMLElement {
       .join(' ');
     return `<div class="item warn link" data-more="${shEsc(e.entity_id)}"><ha-icon icon="mdi:link-variant-off"></ha-icon>
       <div class="who"><div class="n">${shEsc(e.name)}</div><div class="s">${shEsc(e.entity_id)} · ${shEsc(this._t('unavailable_since', { date: this._ago(e.unavailable_since) }))}</div>
-        ${used ? `<div class="s wrap">${shEsc(this._t('auto_used_by'))} ${used}</div>` : ''}</div></div>`;
+        ${used ? `<div class="s wrap">${shEsc(this._t('auto_used_by'))} ${used}</div>` : ''}
+        <div class="actions">${this._button('ai_link_ignore', 'mdi:eye-off-outline', this._t('sc_ignore'), { quiet: true, data: { entity: e.entity_id }, busy: this._busy[`ai_link_ignore:${e.entity_id}`] })}</div></div></div>`;
+  }
+
+  // The linked entities allowed to be unavailable: counted nowhere, kept here to be taken back
+  _autoIgnored(items) {
+    if (!items.length) return '';
+    var rows = items.map((e) =>
+      this._scRow(
+        'mdi:eye-off-outline',
+        shEsc(e.name),
+        shEsc([e.entity_id, e.unavailable_since ? this._t('unavailable_since', { date: this._ago(e.unavailable_since) }) : ''].filter(Boolean).join(' · ')),
+        '',
+        this._button('ai_link_unignore', 'mdi:eye-outline', this._t('sc_unignore'), { quiet: true, data: { entity: e.entity_id }, busy: this._busy[`ai_link_unignore:${e.entity_id}`] }),
+      ),
+    );
+    return this._scList('mdi:eye-off-outline', this._t('auto_linked_ignored'), String(items.length), rows.join(''));
   }
 
   // The Automations tab's buttons: the module's actions (Clear asks first), the folds and "Show more"

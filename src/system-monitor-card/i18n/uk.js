@@ -102,6 +102,7 @@ export default {
   ha_invalid: "Конфігурація некоректна: виправте її перед перезапуском.",
   ha_restarting: "Home Assistant перезапускається…",
   ha_rebooting: "Хост перезавантажується…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Редактор файлів",
   sc_marketplace: "Marketplace",
   sc_settings: "Налаштування",

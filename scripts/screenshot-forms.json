@@ -1714,6 +1714,20 @@
       },
       {
         "selector": {
+          "entity": {
+            "multiple": true,
+            "reorder": false
+          }
+        },
+        "name": "ignored_linked",
+        "description": {
+          "suggested_value": []
+        },
+        "required": false,
+        "optional": true
+      },
+      {
+        "selector": {
           "number": {
             "min": 1.0,
             "max": 3650.0,

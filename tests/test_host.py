@@ -95,6 +95,71 @@ async def test_host_health(hass: HomeAssistant, hass_ws_client) -> None:
         assert result["unhealthy"] == []
 
 
+async def test_always_ignored_issue(hass: HomeAssistant, hass_ws_client) -> None:
+    """Remembered by its type, context and reference (#355): the uuid changes each time it is raised again."""
+    await _setup(hass)
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    client = _client()
+    info = client.resolution.info.return_value
+    info.unhealthy, info.unsupported = [], []
+    client.host.info.return_value.disk_life_time = None
+    client.host.info.return_value.dt_synchronized = True
+
+    def raised(uuid: UUID, kind: str = "rpi_firmware_update_blocked") -> SimpleNamespace:
+        return SimpleNamespace(uuid=uuid, type=kind, context="system", reference=None)
+
+    info.issues = [raised(ISSUE)]
+    key = "rpi_firmware_update_blocked|system|"
+    hass.config.components.add("hassio")
+    with patch.object(host, "_client", return_value=client):
+        ws = await hass_ws_client(hass)
+
+        async def ask(**msg) -> dict:
+            await ws.send_json_auto_id(msg)
+            return await ws.receive_json()
+
+        data = (await ask(type="system_hub/host"))["result"]
+        assert (data["tone"], data["issues"][0]["key"], data["ignored_issues"]) == ("warn", key, [])
+        data = (await ask(type="system_hub/host_ignore", key=key))["result"]
+        assert (data["tone"], data["issues"]) == ("good", [])
+        ignored = {"key": key, "type": "rpi_firmware_update_blocked", "context": "system", "reference": None}
+        assert data["ignored_issues"] == [{**ignored, "raised": True}]
+        assert entry.options["system"]["ignored_issues"] == [key]
+        # Raised again under another uuid: still ignored; another issue counts
+        info.issues = [raised(FIX), raised(ISSUE, "free_space")]
+        data = (await ask(type="system_hub/host"))["result"]
+        assert [i["type"] for i in data["issues"]] == ["free_space"]
+        assert data["tone"] == "warn"
+        # The thresholds saved from the settings keep the list
+        flow = await hass.config_entries.options.async_init(entry.entry_id)
+        flow = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "system"})
+        form = flow["data_schema"]({})
+        await hass.config_entries.options.async_configure(flow["flow_id"], form)
+        await hass.async_block_till_done()
+        assert entry.options["system"]["ignored_issues"] == [key]
+        # Taken back, even while not raised
+        info.issues = []
+        data = (await ask(type="system_hub/host"))["result"]
+        assert data["ignored_issues"] == [{**ignored, "raised": False}]
+        data = (await ask(type="system_hub/host_ignore", key=key, ignore=False))["result"]
+        assert data["ignored_issues"] == []
+        assert (await ask(type="system_hub/host_ignore", key="<b>"))["error"]["code"] == "invalid_format"
+
+
+def test_ignored_issues_read_from_the_options() -> None:
+    assert host.ignored_issues({}) == []
+    assert host.ignored_issues({"system": {"ignored_issues": "x"}}) == []
+    # Written by hand in YAML, without the reference; one add-on's issue does not hide another's
+    found = host.without_ignored(
+        {"issues": [{"type": "boot_fail", "context": "addon", "reference": "a"}]}, ["free_space", "boot_fail|addon|b"]
+    )
+    assert [i["reference"] for i in found["issues"]] == ["a"]
+    assert [(i["type"], i["context"], i["reference"]) for i in found["ignored_issues"]] == [
+        ("free_space", "", None),
+        ("boot_fail", "addon", "b"),
+    ]
+
+
 async def test_no_supervisor(hass: HomeAssistant, hass_ws_client) -> None:
     await _setup(hass)
     ws = await hass_ws_client(hass)

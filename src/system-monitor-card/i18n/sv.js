@@ -102,6 +102,7 @@ export default {
   ha_invalid: "Konfigurationen är ogiltig: rätta den innan omstart.",
   ha_restarting: "Home Assistant startar om…",
   ha_rebooting: "Värden startar om…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Filredigerare",
   sc_marketplace: "Marketplace",
   sc_settings: "Inställningar",

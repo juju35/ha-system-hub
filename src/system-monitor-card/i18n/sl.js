@@ -102,6 +102,7 @@ export default {
   ha_invalid: "Konfiguracija ni veljavna: popravite jo pred ponovnim zagonom.",
   ha_restarting: "Home Assistant se znova zaganja…",
   ha_rebooting: "Gostitelj se znova zaganja…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Urejevalnik datotek",
   sc_marketplace: "Marketplace",
   sc_settings: "Nastavitve",

@@ -102,6 +102,7 @@ export default {
   ha_invalid: "Οι ρυθμίσεις δεν είναι έγκυρες: διορθώστε τες πριν από την επανεκκίνηση.",
   ha_restarting: "Το Home Assistant επανεκκινείται…",
   ha_rebooting: "Ο κεντρικός υπολογιστής επανεκκινείται…",
+  sc_system_hub: "System Hub",
   sc_file_editor: "Επεξεργαστής αρχείων",
   sc_marketplace: "Marketplace",
   sc_settings: "Ρυθμίσεις",
