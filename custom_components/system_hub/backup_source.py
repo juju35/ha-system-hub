@@ -29,16 +29,16 @@ ADDON_SLUG: Final = re.compile(r"(core|local|[0-9a-f]{8})_\w+")
 def database_addon(hass: HomeAssistant) -> str | None:
     """Where the recorder's database is when it is not Home Assistant's own file: the slug of its add-on (MariaDB), or
     "" for a server no backup of Home Assistant can hold. None for the file, which a backup includes or not."""
-    from homeassistant.components.recorder import get_instance  # noqa: PLC0415 - only with the recorder
-    from sqlalchemy.engine import make_url  # noqa: PLC0415
-
     try:
+        from homeassistant.components.recorder import get_instance  # noqa: PLC0415 - only with the recorder
+        from sqlalchemy.engine import make_url  # noqa: PLC0415 - installed with it
+
         url = make_url(str(get_instance(hass).db_url))
     except Exception:  # noqa: BLE001 - no recorder, or a URL not understood: as Home Assistant's own file
         return None
     if url.get_backend_name() == "sqlite":
         return None
-    slug = (url.host or "").replace("-", "_")
+    slug = (url.host or "").removesuffix(".local.hass.io").replace("-", "_")
     return slug if "hassio" in hass.config.components and ADDON_SLUG.fullmatch(slug) else ""
 
 

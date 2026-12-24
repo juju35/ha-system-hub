@@ -108,6 +108,7 @@ async def test_database_outside_home_assistant(hass):
     for url, addon in (
         ("sqlite:////config/home-assistant_v2.db", None),
         ("mysql://ha:p%23w@core-mariadb/homeassistant?charset=utf8mb4", "core_mariadb"),
+        ("mysql://ha:pw@core-mariadb.local.hass.io/ha", "core_mariadb"),
         ("mysql+pymysql://ha:pw@192.168.1.5:3306/ha", ""),
         ("postgresql://ha:pw@nas/ha", ""),
     ):

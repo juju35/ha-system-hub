@@ -1,6 +1,7 @@
 // Maintenance → Backups (5.8.0): the backups Home Assistant's retention never deletes (all but the automatic ones), why
 // each is still there, and their deletion once ticked and confirmed (backup/delete, from every location).
-// Replaced: all it holds is in the latest automatic backup, made since. Add-on uninstalled: what is missing there is
+// Replaced: all it holds is in the latest automatic backup, made since. An add-on no longer installed never counts as held
+// there: the next automatic backups won't have it, and the retention deletes the last one that does. Add-on uninstalled: what is missing there is
 // add-ons no longer installed. Unique content: something else is missing there. Not replaced yet: no automatic backup
 // since. The last good copy can't be ticked, and what no other backup holds is named before anything is deleted.
 import { shErr, shEsc } from "./core.js";
@@ -25,6 +26,17 @@ export var SH_BACKUP_CLEANUP_METHODS = {
     if (this._tab === 'backups') this._render();
   },
 
+  // Whether an add-on of a backup (its key) is known to be uninstalled
+  _bxGone(key) {
+    var slugs = this._bxAddons?.slugs;
+    return Boolean(slugs && key.startsWith('addon:') && !slugs.includes(key.slice(6)));
+  },
+
+  // The latest automatic backup, the only one of them the retention keeps for sure
+  _bxAuto(backups) {
+    return backups.find((b) => b.with_automatic_settings && Object.keys(b.agents || {}).length);
+  },
+
   // What a backup holds, by key: { key: name }; what failed in it is not held
   _bxParts(b) {
     var parts = {};
@@ -42,31 +54,34 @@ export var SH_BACKUP_CLEANUP_METHODS = {
   // The backups with, for each one outside the retention, its kind, what the latest automatic one lacks, and whether it
   // may be deleted
   _bxPlan(bk) {
-    var auto = bk.backups.find((b) => b.with_automatic_settings && Object.keys(b.agents || {}).length);
+    var auto = this._bxAuto(bk.backups);
     var held = auto ? this._bxParts(auto) : {};
     var good = this._brPlan(bk).good;
-    var installed = this._bxAddons?.slugs;
     var items = bk.backups.map((b) => {
       if (b.with_automatic_settings) return { b, auto: true };
       var parts = this._bxParts(b);
-      var missing = Object.keys(parts).filter((k) => !(k in held));
-      var gone = (k) => k.startsWith('addon:') && installed && !installed.includes(k.slice(6));
-      var kind = !Object.keys(parts).length ? 'unknown' : !auto || Date.parse(auto.date) < Date.parse(b.date) ? 'new' : !missing.length ? 'old' : missing.every(gone) ? 'gone' : 'uniq';
+      var missing = Object.keys(parts).filter((k) => !(k in held) || this._bxGone(k));
+      var kind = !Object.keys(parts).length ? 'unknown' : !auto || Date.parse(auto.date) < Date.parse(b.date) ? 'new' : !missing.length ? 'old' : missing.every((k) => this._bxGone(k)) ? 'gone' : 'uniq';
       return { b, auto: false, kind, missing: missing.map((k) => parts[k]), locked: b === good };
     });
     return { items, out: items.filter((i) => !i.auto), good };
   },
 
-  // What is ticked: at first, the replaced ones older than 30 days
+  // What is ticked: at first, the replaced ones older than 30 days, once the add-ons installed are known (with the
+  // Supervisor): before, or without them, nothing says that an add-on is still backed up
   _bxPicked(plan) {
     var before = Date.now() - SH_BX_OLD_DAYS * 86400000;
+    if (!this._bxSel && this._hass?.config?.components?.includes('hassio') && !this._bxAddons?.slugs) return [];
     this._bxSel ??= new Set(plan.out.filter((i) => i.kind === 'old' && Date.parse(i.b.date) < before).map((i) => i.b.backup_id));
     return plan.out.filter((i) => !i.locked && this._bxSel.has(i.b.backup_id));
   },
 
-  // What only the ticked backups hold: gone with them
+  // What only the ticked backups hold: gone with them. Of the automatic ones, only the latest counts, without the add-ons
+  // uninstalled: the retention soon deletes the rest
   _bxLost(plan, picked) {
-    var kept = new Set(plan.items.filter((i) => !picked.includes(i) && Object.keys(i.b.agents || {}).length).flatMap((i) => Object.keys(this._bxParts(i.b))));
+    var auto = this._bxAuto(plan.items.map((i) => i.b));
+    var stays = plan.items.filter((i) => (i.auto ? i.b === auto : !picked.includes(i) && Object.keys(i.b.agents || {}).length));
+    var kept = new Set(stays.flatMap((i) => Object.keys(this._bxParts(i.b)).filter((k) => !i.auto || !this._bxGone(k))));
     var lost = {};
     for (var i of picked) for (var [k, name] of Object.entries(this._bxParts(i.b))) if (!kept.has(k)) lost[k] = name;
     return Object.values(lost);

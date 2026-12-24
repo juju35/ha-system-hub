@@ -6,6 +6,7 @@
 - **Backups**: the list shows which backups Home Assistant's retention never deletes, and why each is still there: **Replaced** (all it holds is in the latest automatic backup), **Add-on uninstalled**, **Unique content** or **Not replaced yet**. Tick the ones to delete: the space freed is shown, and the confirmation names what no other backup holds. The last good copy can't be deleted, and nothing is deleted by itself.
 
 ### Fixes
+- **Lists with tick boxes**: with the keyboard, the focus stays on the box just ticked instead of going back to the first one.
 - **Backups**: a backup still running is no longer shown as failed in the **Status**, **Backups** and **System** tabs: Status says **Backing up…** until it ends.
 - **Backups**: with the recorder's database in the MariaDB add-on (or another add-on), a backup that holds this add-on is complete: only Home Assistant's own database file counted, so the **Last good copy** was an old backup, or none. With a database on another server, which no backup of Home Assistant can hold, the configuration is enough. **Host health** checks the same.
 

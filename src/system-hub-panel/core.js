@@ -220,7 +220,7 @@ export function shHue(name) {
 
 // A selector finding the same button or row again once the panel is drawn anew (null when nothing names it)
 export function shFocusSelector(el) {
-  var attrs = ['data-subtab', 'data-action', 'data-more', 'data-entity', 'data-act', 'data-tab-move', 'data-dir', 'data-view', 'data-chart', 'data-hours', 'data-kind'];
+  var attrs = ['data-subtab', 'data-action', 'data-id', 'data-more', 'data-entity', 'data-act', 'data-tab-move', 'data-dir', 'data-view', 'data-chart', 'data-hours', 'data-kind'];
   var esc = (v) => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&'));
   var parts = attrs.filter((a) => el.hasAttribute?.(a)).map((a) => `[${a}="${esc(el.getAttribute(a))}"]`);
   return parts.length ? parts.join('') : null;

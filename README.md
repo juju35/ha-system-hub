@@ -792,7 +792,7 @@ Home Assistant's own backups at a glance: the last one — the newest complete b
 
 | Shown as | Meaning |
 |---|---|
-| **Replaced** | all it holds is in the latest automatic backup, made since; ticked beforehand when older than 30 days |
+| **Replaced** | all it holds is in the latest automatic backup, made since, and its add-ons are still installed; ticked beforehand when older than 30 days |
 | **Add-on uninstalled** | it holds an add-on that is no longer installed (with the Supervisor), maybe its only copy |
 | **Unique content** | a folder, an add-on or Home Assistant itself is not in the latest automatic backup: its name is shown |
 | **Not replaced yet** | no automatic backup since |

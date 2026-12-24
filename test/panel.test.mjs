@@ -31,8 +31,8 @@ const context = {
   clearTimeout() {},
 };
 vm.createContext(context);
-vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, SH_SCENES, shScene, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth, shRedundancy };`, context);
-const { SystemHubPanel, SH_SCENES, shScene, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth, shRedundancy } = context.panel;
+vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, SH_SCENES, shScene, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth, shRedundancy, shFocusSelector };`, context);
+const { SystemHubPanel, SH_SCENES, shScene, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth, shRedundancy, shFocusSelector } = context.panel;
 
 // The strings as Home Assistant's localize returns them from the integration's English translations
 function localize(key, vars = {}) {
@@ -3641,6 +3641,10 @@ test('a backup still running is not a failed one, from the sensors as from the l
   assert.equal(p._stArea('backups')[0], 'good');
   assert.match(p._stArea('backups')[2], /^Backing up/);
   assert.doesNotMatch(p._system(), /Last backup failed/);
+  // Only the virtual machine followed: Home Assistant's own backup is not announced
+  p._state.backups.selected = { source: 'proxmox', last: iso(3), failed: false };
+  assert.equal(p._bkSummary().running, false);
+  delete p._state.backups.selected;
   // Ended without a success: a failure
   manager.state = 'idle';
   assert.equal(p._bkSummary().failed, true);
@@ -3733,6 +3737,39 @@ test('backups outside the retention: why each stays, the old replaced ones ticke
   assert.equal(plan().out.find((i) => i.b.backup_id === 'full').locked, true);
   assert.ok(!p._bxPicked(plan()).some((i) => i.b.backup_id === 'full'));
   assert.doesNotMatch(p._bxCard(p._bkSummary()), /data-id="full"/);
+});
+
+test('backups outside the retention: an add-on just uninstalled is not replaced, though the last automatic one has it', async () => {
+  const { p, info, plan } = cleanup();
+  const auto = info.backups[1];
+  auto.addons.push({ slug: 'x_mealie', name: 'Mealie' });
+  await p._bkLoad(true);
+  const mealie = () => plan().out.find((i) => i.b.backup_id === 'mealie');
+  const lost = () => {
+    const now = plan();
+    return [...p._bxLost(now, now.out.filter((i) => i.b.backup_id === 'mealie'))];
+  };
+  assert.equal(mealie().kind, 'gone');
+  assert.deepEqual(lost(), ['Mealie']);
+  // Installed, it is replaced; held by an older automatic backup only, it is lost
+  p._bxAddons.slugs.push('x_mealie');
+  assert.equal(mealie().kind, 'old');
+  assert.deepEqual(lost(), []);
+  info.backups.splice(2, 0, { ...auto, backup_id: 'auto2', date: new Date(Date.now() - 1.5 * 86400000).toISOString() });
+  auto.addons = auto.addons.filter((a) => a.slug !== 'x_mealie');
+  await p._bkLoad(true);
+  assert.deepEqual(lost(), ['Mealie']);
+  // The add-ons installed not read yet: nothing ticked beforehand
+  p._bxSel = null;
+  p._bxAddons = { slugs: null, at: Date.now() };
+  assert.equal(p._bxPicked(plan()).length, 0);
+  p._bxAddons.slugs = ['core_matter', 'core_mariadb'];
+  assert.deepEqual([...p._bxPicked(plan()).map((i) => i.b.backup_id)], ['old']);
+});
+
+test('a tick box keeps the focus on its own row after a render', () => {
+  const attrs = { 'data-action': 'bx_sel', 'data-id': 'old' };
+  assert.equal(shFocusSelector({ hasAttribute: (a) => a in attrs, getAttribute: (a) => attrs[a] }), '[data-action="bx_sel"][data-id="old"]');
 });
 
 test('backups cleanup: only what was confirmed is deleted; a change since asks again', async () => {

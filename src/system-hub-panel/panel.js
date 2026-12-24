@@ -3020,7 +3020,11 @@ export class SystemHubPanel extends HTMLElement {
       manual = false;
       old = !lastOk || Date.now() - Date.parse(lastOk) > max * 86400000;
       failing = [];
-      if (selected.source !== 'both') next = null;
+      // The virtual machine's backups only: Home Assistant's own one, running or next, is not the one followed
+      if (selected.source !== 'both') {
+        next = null;
+        running = false;
+      }
     }
     var tone = failed ? 'bad' : old || failing.length ? 'warn' : 'good';
     return { max, lastOk, lastTry, next, running, failed, manual, old, backups, agents, failing, tone };
