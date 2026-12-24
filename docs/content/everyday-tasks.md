@@ -194,6 +194,18 @@ Then it commits every hour when something changed. With an AI Task entity, the c
 
 ![Zigbee network map](shot:panel-silent-zigbee|760)
 
+## Check your ESPHome nodes
+
+1. Open **Devices → Silent devices → ESPHome**: **ESPHome health** lists what to look at first (a node offline, a Bluetooth proxy without a free slot, a weak signal, an update).
+2. Click a node for its board, compile date, API protection and Device Builder configuration; **Follow its logs** opens a debug session on it.
+3. In **Security → Add-ons & config**, see the nodes whose API is not encrypted.
+
+> [!TIP]
+> Add the `wifi_signal` and `uptime` sensors to a node's YAML to see its signal and how long it has been running.
+
+> [!EXAMPLE]
+> The Bluetooth thermometers of the living room drop out. The **Living room proxy** shows 3/3 slots: every connection is taken, add a second proxy nearby.
+
 ## Check the security of the instance
 
 1. Open the **Security** tab: refused logins, accounts without 2FA, unused tokens, unprotected add-ons, passwords in clear. In **Accounts**, the sessions of each account show what is signed in and from where: **Sign out** an old phone, or **Sign out the others** of an account. **Access review**, above them, flags a session used from an address never seen, the entities the voice assistants can control, a new phone and a sign-in an integration asks again; **Revoke…** says what it stops before asking, **It's me** keeps the address.

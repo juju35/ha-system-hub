@@ -829,6 +829,9 @@ export class SystemHubPanel extends HTMLElement {
     this._draft = {};
     this._messages = {};
     this._confirm = null;
+    // The ESPHome view: the node unfolded and the filter
+    this._esPick = null;
+    this._esFilter = null;
     this._haCheck = null;
     // Database: devices ticked and unfolded
     this._dbSel = null;
@@ -2167,6 +2170,7 @@ export class SystemHubPanel extends HTMLElement {
       `<button class="btab${v === view ? ' on' : ''}" data-action="sl_view" data-view="${v}" aria-pressed="${v === view}">${shEsc(label)}</button>`;
     var views = `<div class="btabs nviews" role="group">${vtab('list', this._t('sl_view_list'))}${nets.map((v) => vtab(v, this._t(`sl_view_${v}`))).join('')}${vtab('firmware', this._t('fw_view'))}</div>`;
     if (view === 'firmware') return this._firmware(views);
+    if (view === 'esphome') return views + this._esphome();
     if (view !== 'list') return views + this._slNetwork(view);
     return this._silentList(views);
   }
@@ -2259,6 +2263,7 @@ export class SystemHubPanel extends HTMLElement {
     if (has(([dom, id]) => shZwKey(dom, id))) nets.push('zwave');
     if (has(([dom]) => dom === 'matter')) nets.push('matter');
     if ((this._hass?.config?.components || []).includes('bluetooth')) nets.push('bluetooth');
+    if ((this._hass?.config?.components || []).includes('esphome')) nets.push('esphome');
     return nets;
   }
 
@@ -4190,6 +4195,7 @@ export class SystemHubPanel extends HTMLElement {
     if (action.startsWith('fx_') && this._fxClick(button, action) !== false) return;
     if (action.startsWith('lc_') && this._lcClick(button, action) !== false) return;
     if (action.startsWith('ts_') && this._tsClick(button, action) !== false) return;
+    if (action.startsWith('es_') && this._esClick(button, action) !== false) return;
     if (action.startsWith('dbg_') && this._dbgClick(button, action) !== false) return;
     if (action.startsWith('ym_') && this._ymClick(action, button) !== false) return;
     if (action.startsWith('sc_')) {

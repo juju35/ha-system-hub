@@ -634,6 +634,11 @@ def mock_security():
                 for i in range(11)
             ),
         ],
+        "esphome": [
+            {"device_id": "es4", "name": "Kitchen voice", "api": "plain"},
+            {"device_id": "es2", "name": "Gate relay", "api": "password"},
+            *({"device_id": f"es{i}", "name": f"Node {i}", "api": "encrypted"} for i in range(5, 10)),
+        ],
         "config": [
             {"file": "configuration.yaml", "line": 142, "key": "password"},
             {"file": "packages/weather.yaml", "line": 18, "key": "api_key"},
@@ -1564,6 +1569,107 @@ def mock_repair_preview():
     }
 
 
+def mock_esphome():
+    """What system_hub/esphome answers: a garage proxy offline, a proxy without a free slot, a weak signal, two updates,
+    a node without a Device Builder configuration and a greenhouse sensor asleep."""
+    now = datetime.fromisoformat(NOW)
+    ago = lambda **kw: (now - timedelta(**kw)).isoformat()  # noqa: E731
+
+    def node(key, name, board, **more):
+        return {
+            "entry_id": key,
+            "device_id": key,
+            "name": name,
+            "area": None,
+            "state": "online",
+            "heard": ago(minutes=1),
+            "ignored": False,
+            "loaded": True,
+            "hardware": f"Espressif {board}",
+            "version": "2026.10.3",
+            "compiled": "2026-10-28T18:20:00",
+            "project": "",
+            "roles": [],
+            "deep_sleep": False,
+            "sub_devices": 0,
+            "slots": None,
+            "signal": None,
+            "up_since": None,
+            "update": None,
+            "api": "encrypted",
+            "configured": True,
+            "updatable": True,
+            **more,
+        }
+
+    signal = lambda value: {"kind": "rssi", "value": value, "weak": value < -80}  # noqa: E731
+    late = lambda installed: {"entity_id": None, "installed": installed, "latest": "2026.10.3"}  # noqa: E731
+    return {
+        "builder": {"available": True, "version": "2026.10.3"},
+        "nodes": [
+            node(
+                "es1",
+                "Garage proxy",
+                "esp32dev",
+                area="Garage",
+                state="offline",
+                heard=ago(hours=2),
+                version="2026.7.1",
+                roles=["bluetooth"],
+                update=late("2026.7.1"),
+            ),
+            node(
+                "es2",
+                "Gate relay",
+                "esp01_1m",
+                signal=signal(-74),
+                api="password",
+                configured=False,
+                updatable=False,
+            ),
+            node(
+                "es3",
+                "Heat pump gateway",
+                "esp32-s3-devkitc-1",
+                version="2026.8.2",
+                update=late("2026.8.2"),
+                signal=signal(-84),
+                up_since=ago(days=3, hours=1),
+                sub_devices=2,
+            ),
+            node(
+                "es4",
+                "Kitchen voice",
+                "esp32-s3-devkitc-1",
+                area="Kitchen",
+                roles=["voice"],
+                signal=signal(-61),
+                up_since=ago(days=5, hours=2),
+                api="plain",
+            ),
+            node(
+                "es5",
+                "Living room proxy",
+                "esp32-c3-devkitm-1",
+                area="Living room",
+                roles=["bluetooth"],
+                slots={"used": 3, "total": 3},
+                signal=signal(-58),
+                up_since=ago(days=12, hours=4),
+            ),
+            node("es6", "Z-Wave antenna", "esp32-s3-devkitc-1", roles=["zwave"], up_since=ago(days=21, hours=3)),
+            node(
+                "es7",
+                "Greenhouse sensor",
+                "esp32-c3-devkitm-1",
+                state="asleep",
+                deep_sleep=True,
+                heard=ago(minutes=12),
+            ),
+        ],
+    }
+
+
 def mock_firmware():
     """What system_hub/firmware answers: the coordinators, five devices with an update, battery ones last."""
     return {
@@ -2456,6 +2562,7 @@ def mock_state():
         "references_info": mock_references(),
         "repair_preview": mock_repair_preview(),
         "firmware_info": mock_firmware(),
+        "esphome_info": mock_esphome(),
         "report_info": mock_report(),
         "notifications_info": mock_notifications(),
         "breaking_info": mock_breaking(),
@@ -3117,6 +3224,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                   ? state.repair_preview
                   : msg.type === "system_hub/firmware"
                   ? state.firmware_info
+                  : msg.type === "system_hub/esphome"
+                  ? state.esphome_info
                   : msg.type === "system_hub/report"
                   ? state.report_info
                   : msg.type === "system_hub/notifications"
@@ -3233,6 +3342,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
     }
     // The Bluetooth view with who hears whom unfolded under the map
     if (view === "bluetooth") el._slTreeOpen = true;
+    // The ESPHome view with the details of a node unfolded
+    else if (view === "esphome") el._esPick = "es5";
     else if (view) el._battView = view;
     document.getElementById("root").appendChild(el);
 }"""
@@ -3365,6 +3476,8 @@ SHOTS = [
     {"file": "panel-maintenance-dark", "theme": "dark", "tab": "status", "maintenance": True, "scored": True},
     {"file": "panel-silent-bluetooth", "theme": "light", "tab": "silent", "view": "bluetooth"},
     {"file": "panel-silent-bluetooth-dark", "theme": "dark", "tab": "silent", "view": "bluetooth"},
+    {"file": "panel-silent-esphome", "theme": "light", "tab": "silent", "view": "esphome"},
+    {"file": "panel-silent-esphome-dark", "theme": "dark", "tab": "silent", "view": "esphome"},
     {"file": "panel-marketplace-checking", "theme": "light", "tab": "marketplace", "checking": True},
     {"file": "panel-marketplace-checking-dark", "theme": "dark", "tab": "marketplace", "checking": True},
     {"file": "panel-git-sync-diff", "theme": "light", "tab": "git_sync", "diff": True},

@@ -14,7 +14,8 @@ advertises only when used) or one also reached over the network (a mower) drops 
 within minutes without being silent. With no signal entity, its RSSI is its last advertisement's.
 
 An ESPHome device whose API connection is up is heard now, whatever its entities last reported: a Bluetooth proxy may
-have nothing but buttons and an update. Without the connection (offline, or in deep sleep), its entities decide.
+have nothing but buttons and an update. Without the connection, its entities decide; one that goes to deep sleep is only
+silent beyond the hours set.
 Nothing is stored: everything is read from the registries and the states when the panel asks. No entities of its own.
 """
 
@@ -51,7 +52,11 @@ _STATUS_SUFFIX: Final = "_status"
 
 
 def connectivity_down(hass: HomeAssistant, items: list[er.RegistryEntry]) -> datetime | None:
-    """Earliest change timestamp if an integration's own connectivity status sensor says 'off'."""
+    """Earliest change timestamp if an integration's own connectivity status sensor says 'off'.
+
+    Not for an ESPHome device whose API connection is up: it answers, such a sensor tells of something it watches."""
+    if esphome_connected(hass, items):
+        return None
     earliest: datetime | None = None
     for item in items:
         if item.disabled_by or item.domain != "binary_sensor":
@@ -77,6 +82,21 @@ def esphome_connected(hass: HomeAssistant, items: list[er.RegistryEntry]) -> boo
         if getattr(getattr(entry, "runtime_data", None), "available", False) is True:
             return True
     return False
+
+
+def esphome_sleeps(data: Any) -> bool:
+    """Whether an ESPHome device goes to deep sleep, from its entry's runtime data: without a connection is then
+    normal, for a while."""
+    return bool(getattr(getattr(data, "device_info", None), "has_deep_sleep", False))
+
+
+def _deep_sleeper(hass: HomeAssistant, items: list[er.RegistryEntry]) -> bool:
+    """Whether these entities are those of an ESPHome device that goes to deep sleep."""
+    entries = {i.config_entry_id for i in items if i.platform == "esphome" and i.config_entry_id}
+    return any(
+        entry is not None and entry.state is ConfigEntryState.LOADED and esphome_sleeps(entry.runtime_data)
+        for entry in map(hass.config_entries.async_get_entry, entries)
+    )
 
 
 def settings(options: Any) -> dict[str, Any]:
@@ -202,6 +222,9 @@ def silent_state(hass: HomeAssistant, options: Any, powered: dict[str, dict[str,
             last = min(last, conn_down)
         elif esphome_connected(hass, chosen_items):
             last, unavailable = now, False
+        elif unavailable and _deep_sleeper(hass, chosen_items):
+            # Asleep: silent once not heard within the hours set, not as soon as its entities are unavailable
+            unavailable = False
         on_battery, level = _battery(hass, items)
         # On a plug switched off on purpose: listed apart, never silent
         plug = powered.get(device_id)

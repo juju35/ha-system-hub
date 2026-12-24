@@ -1459,3 +1459,65 @@ test('the YAML tab: the plan lists the top-level keys, how many items a list hol
   assert.equal(area.scrollTop, 80);
   assert.equal(buttons[0].classList.on, true);
 });
+
+test('silent devices: the ESPHome view, its health, its filters and the details of a node', async () => {
+  const calls = [];
+  const p = panel({ modules: ['silent', 'logs'], tabs: ['silent', 'logs'], silent: { devices: [], integrations: [] } }, 'silent', calls);
+  p._hass.config = { components: ['esphome', 'bluetooth'] };
+  const node = (id, more) => ({ entry_id: id, device_id: `d-${id}`, name: `Node ${id}`, area: null, state: 'online', heard: new Date().toISOString(), ignored: false, hardware: 'Espressif esp32', version: '2026.12.1', compiled: null, project: '', roles: [], deep_sleep: false, sub_devices: 0, slots: null, signal: null, up_since: null, update: null, api: 'encrypted', configured: true, updatable: true, ...more });
+  const data = {
+    builder: { available: true, version: '2026.12.1' },
+    nodes: [
+      node('off', { state: 'offline' }),
+      node('muted', { state: 'offline', ignored: true }),
+      node('full', { roles: ['bluetooth'], slots: { used: 3, total: 3 }, up_since: new Date(Date.now() - 12.5 * 86400000).toISOString() }),
+      node('weak', { signal: { kind: 'rssi', value: -84, weak: true }, api: 'plain' }),
+      node('late', { update: { entity_id: null, installed: '2026.9.1', latest: '2026.12.1' } }),
+      node('foreign', { configured: false, updatable: false }),
+      node('<b>x', { state: 'asleep', deep_sleep: true }),
+    ],
+  };
+  p._answers = { 'system_hub/esphome': data };
+  p._slView = 'esphome';
+  p._render = () => {};
+  p._content();
+  await tick();
+  let html = p._content();
+  assert.match(html, /data-view="esphome" aria-pressed="true"/);
+  assert.match(html, /Nodes offline · 1/);
+  assert.match(html, /without a free slot · 1/);
+  assert.match(html, /weak signal · 1/);
+  assert.match(html, /Firmware updates available · 1/);
+  assert.match(html, /without a Device Builder configuration · 1/);
+  assert.match(html, /Device Builder 2026\.12\.1/);
+  assert.match(html, /12 days/);
+  assert.doesNotMatch(html, /<b>x/);
+  assert.doesNotMatch(html, /esdetail/);
+  // The offline node is found from its finding, its details unfolded
+  p._esClick({ dataset: { node: 'weak' } }, 'es_see');
+  html = p._content();
+  assert.match(html, /class="esdetail"/);
+  assert.match(html, /Not encrypted/);
+  assert.match(html, /No sensor/);
+  p._esClick({ dataset: { node: 'weak' } }, 'es_pick');
+  assert.doesNotMatch(p._content(), /esdetail/);
+  p._esClick({ dataset: { value: 'proxies' } }, 'es_filter');
+  assert.equal(p._content().match(/class="estile"/g).length, 1);
+  p._esClick({ dataset: { value: 'todo' } }, 'es_filter');
+  assert.equal(p._content().match(/class="estile"/g).length, 5);
+  data.builder = { available: false, version: null };
+  assert.match(p._content(), /Device Builder can&#39;t be reached|Device Builder can't be reached/);
+  // Its logs: Debug sessions on this device
+  p._goTab = (tab) => (p._tab = tab);
+  p._esClick({ dataset: { node: 'late' } }, 'es_logs');
+  assert.deepEqual([p._tab, p._dbgKind, p._draft.dbg_esp], ['logs', 'esphome', 'late']);
+});
+
+test('security: the ESPHome nodes whose API is not encrypted', () => {
+  const p = panel({ modules: ['security'] }, 'security');
+  const html = p._scEsphome({ esphome: [{ device_id: 'a', name: 'Voice', api: 'plain' }, { device_id: null, name: 'Gate', api: 'password' }, { device_id: 'c', name: 'Safe', api: 'encrypted' }] });
+  assert.match(html, /Voice · Not encrypted/);
+  assert.match(html, /Gate · Password, deprecated/);
+  assert.match(html, /Encrypted nodes · 1/);
+  assert.equal(p._scEsphome({}), '');
+});

@@ -13,7 +13,7 @@
  *
  * https://github.com/juju35/ha-system-hub
  */
-export var SYSTEM_HUB_PANEL_VERSION = '5.8.0';
+export var SYSTEM_HUB_PANEL_VERSION = '5.9.0';
 // The backup manager's states while it works
 export var SH_BACKUP_RUNNING = ['create_backup', 'receive_backup', 'restore_backup'];
 export var SH_DOMAIN = 'system_hub';

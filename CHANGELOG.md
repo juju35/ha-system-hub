@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.9.0 - 2026-12-24
+
+### Features
+- **Silent devices → ESPHome**: a view of the ESPHome nodes. **ESPHome health** lists what to look at first: nodes offline, Bluetooth proxies without a free slot, weak signals, firmware updates, nodes without a Device Builder configuration, Device Builder that can't be reached. Under it, every node with its state, role, version, signal and running time; a click unfolds its details, with **Follow its logs** and **Device**.
+- **Security → Add-ons & config**: the ESPHome nodes whose API is not encrypted, or still uses a password. Shown only: not counted in the Status.
+
+### Fixes
+- **Silent devices**, **House**: a connected ESPHome device is no longer silent or unreachable because one of its own connectivity sensors is off (a router or a server it watches).
+- **Silent devices**: an ESPHome device in deep sleep is silent only beyond **Silent after**, no longer as soon as its entities are unavailable.
+
 ## 5.8.0 - 2026-12-24
 
 ### Features

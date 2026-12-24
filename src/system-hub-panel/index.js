@@ -13,6 +13,7 @@ import "./security.js";
 import "./access-review.js";
 import "./purge.js";
 import "./insights.js";
+import "./esphome.js";
 import "./assist-health.js";
 import "./energy-quality.js";
 import "./recorder-stats.js";
