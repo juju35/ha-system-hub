@@ -314,9 +314,27 @@ export var SH_SECURITY_METHODS = {
     var tokensCard = (d.tokens || []).length ? this._scList('mdi:key-chain-variant', this._t('sc_tokens'), String(d.tokens.length), tokens, shEsc(this._t('sc_tokens_note'))) : '';
     // As the mockups: the main list, what goes with it in the column beside it
     if (sub === 'security_accounts') return `${tilesOf('mfa', 'tokens')}${actions}${this._split(`${this._acCard()}${accountsCard}${this._scSessions(d, pill)}`, tokensCard)}`;
-    if (sub === 'security_system') return `${tilesOf('addons', 'clear')}${actions}${addonsCard ? this._split(addonsCard, configCard) : configCard}`;
+    if (sub === 'security_system') return `${tilesOf('addons', 'clear')}${actions}${addonsCard ? this._split(addonsCard, `${configCard}${this._scEsphome(d)}`) : `${configCard}${this._scEsphome(d)}`}`;
     if (sub === 'security_outbound') return `${tilesOf('outbound')}${actions}${this._scOutbound(d.outbound, pill)}`;
     return `${tilesOf('refused', 'exposure')}${actions}${this._split(`${refusedCard}${this._ceCard(d)}`, this._scList('mdi:web', this._t('sc_exposure'), '', exposure))}`;
+  },
+
+  // How the API of each ESPHome node is protected: in clear, with a password, then how many are encrypted. Shown, not
+  // counted as a problem of the instance
+  _scEsphome(d) {
+    var nodes = d.esphome || [];
+    if (!nodes.length) return '';
+    var open = nodes.filter((n) => n.api !== 'encrypted');
+    var rows = open
+      .map((n) => {
+        var [label, note] = n.api === 'password' ? ['es_password', 'es_pw_note'] : ['es_plain', 'es_api_note'];
+        var link = n.device_id ? this._inLink(`/config/devices/device/${encodeURIComponent(n.device_id)}`, 'mdi:open-in-new', this._t('open_device')) : '';
+        return this._scRow('mdi:lock-open-variant-outline', shEsc(`${n.name} · ${this._t(label)}`), shEsc(this._t(note)), 'warn', link);
+      })
+      .join('');
+    var safe = nodes.length - open.length;
+    if (safe) rows += this._scRow('mdi:lock-check-outline', shEsc(this._t('es_api_ok', { n: safe })), '', 'good');
+    return this._scList('mdi:chip', this._t('es_api_title'), String(nodes.length), rows);
   },
 
   // The sessions of each account (apps and browsers signed in): what signed in, from where, when; each signed out

@@ -7,6 +7,7 @@
     "blueprint",
     "bluetooth",
     "energy",
+    "esphome",
     "hassio",
     "mqtt",
     "recorder",
@@ -38,5 +39,5 @@
     "ruamel.yaml==0.19.1"
   ],
   "single_config_entry": true,
-  "version": "5.8.0"
+  "version": "5.9.0"
 }

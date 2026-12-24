@@ -3816,6 +3816,11 @@ test('backups cleanup: the Supervisor not read, the add-ons to check are named',
 test('a tick box keeps the focus on its own row after a render', () => {
   const attrs = { 'data-action': 'bx_sel', 'data-id': 'old' };
   assert.equal(shFocusSelector({ hasAttribute: (a) => a in attrs, getAttribute: (a) => attrs[a] }), '[data-action="bx_sel"][data-id="old"]');
+  // The nodes and the filters of the ESPHome view, each its own
+  const node = { 'data-action': 'es_pick', 'data-node': 'n2' };
+  assert.equal(shFocusSelector({ hasAttribute: (a) => a in node, getAttribute: (a) => node[a] }), '[data-action="es_pick"][data-node="n2"]');
+  const chip = { 'data-action': 'es_filter', 'data-value': 'todo' };
+  assert.equal(shFocusSelector({ hasAttribute: (a) => a in chip, getAttribute: (a) => chip[a] }), '[data-action="es_filter"][data-value="todo"]');
 });
 
 test('backups cleanup: only what was confirmed is deleted; a change since asks again', async () => {

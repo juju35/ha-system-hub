@@ -47,6 +47,8 @@ from .orphans.leftovers import async_leftovers, async_remove_leftovers
 from .orphans.repair import RepairError, async_apply, async_preview, async_undo
 from .orphans.services import NO_RELOAD_KEY
 from .orphans.usage import async_mark, async_usage
+from .powered import powered_off, powered_settings
+from .silent.esphome import esphome_state
 from .silent.firmware import firmware_state
 
 CORE_UPDATE_IDS = ("update.home_assistant_core_update",)
@@ -928,6 +930,19 @@ def ws_firmware(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/esphome"})
+@callback
+def ws_esphome(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The ESPHome nodes and Device Builder (Silent devices tab)."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_SILENT):
+        _not_on(connection, msg, MODULE_SILENT)
+        return
+    off = powered_off(hass, powered_settings(entry.options))
+    connection.send_result(msg["id"], esphome_state(hass, entry.options.get(MODULE_SILENT), off))
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command(
     {
         vol.Required("type"): "system_hub/maintenance",
@@ -1237,6 +1252,7 @@ COMMANDS = (
     ws_debug_report,
     ws_dependencies,
     ws_firmware,
+    ws_esphome,
     ws_maintenance,
 )
 

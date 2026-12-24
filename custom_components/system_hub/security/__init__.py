@@ -27,6 +27,7 @@ from homeassistant.helpers.translation import async_get_translations
 
 from .. import alerts, quiet_hours
 from ..const import DOMAIN
+from ..silent.esphome import esphome_api
 from .certificates import CONF_CERT_DAYS, DEFAULT_CERT_DAYS, async_certificates
 from .certificates import tone as cert_tone
 from .outbound import OutboundMonitor
@@ -526,6 +527,8 @@ async def security_state(
         "tokens": tokens,
         "addons": addons,
         "config": _clear_ignored(cached["config"], ignored_clear),
+        # The ESPHome nodes and how their API is protected: shown, not counted as a problem of the instance
+        "esphome": esphome_api(hass),
         "scanned_at": cached["at"],
         "token_unused_days": chosen[CONF_TOKEN_DAYS],
         "certificates": [
