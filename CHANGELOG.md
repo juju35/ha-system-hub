@@ -8,6 +8,7 @@
 ### Fixes
 - **House**: the tab opens again with a device whose identifiers have more than two elements (ECHONET Lite) (#361). The troubleshooting of a Zigbee (ZHA) device accepts them too.
 - **Cleanup**: a device whose identifiers mix text and numbers can be kept in the recycle bin.
+- **Cards**: a `system-hub-card` whose module is turned off is freed from the browser's memory once it has left the page, as is its visual editor.
 
 ## 5.11.0 - 2026-12-25
 

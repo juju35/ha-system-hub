@@ -126,7 +126,9 @@ export class SystemHubCardEditorBase extends HTMLElement {
     var tag = SH_CARD_TAG(module, this.constructor.mini);
     var Card = customElements.get(tag);
     if (!Card) {
-      customElements.whenDefined(tag).then(() => this._mountInner());
+      // Never defined when the module is off: the editor must not be kept in memory by the wait
+      var ref = new WeakRef(this);
+      customElements.whenDefined(tag).then(() => ref.deref()?._mountInner());
       return;
     }
     if (this._innerModule !== module) {
