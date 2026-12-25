@@ -25,23 +25,25 @@ export class SystemHubCardBase extends HTMLElement {
     }
     if (this.shadowRoot) this.shadowRoot.innerHTML = '<slot></slot>';
     var tag = SH_CARD_TAG(module, this.constructor.mini);
-    var inner = { ...config };
-    delete inner.module;
-    var mount = (Card) => {
-      if (this._config?.module !== module) return;
-      if (!(this._inner instanceof Card)) {
-        this._inner = document.createElement(tag);
-        this.replaceChildren(this._inner);
-      }
-      this._inner.setConfig(inner);
-      if (this._hass) this._inner.hass = this._hass;
-    };
-    var Card = customElements.get(tag);
-    if (Card) mount(Card);
+    if (customElements.get(tag)) this._mountModule(module, tag);
     else {
-      customElements.whenDefined(tag).then(mount);
+      // The card of a module turned off never comes: its promise must not keep this one in memory once off the page.
+      var ref = new WeakRef(this);
+      customElements.whenDefined(tag).then(() => ref.deref()?._mountModule(module, tag));
       this._waitModule(module, tag);
     }
+  }
+
+  _mountModule(module, tag) {
+    if (this._config?.module !== module) return;
+    if (!(this._inner instanceof customElements.get(tag))) {
+      this._inner = document.createElement(tag);
+      this.replaceChildren(this._inner);
+    }
+    var inner = { ...this._config };
+    delete inner.module;
+    this._inner.setConfig(inner);
+    if (this._hass) this._inner.hass = this._hass;
   }
 
   // A module turned off: its card is not loaded on the dashboards (cards.py), so it never comes. Said so after a

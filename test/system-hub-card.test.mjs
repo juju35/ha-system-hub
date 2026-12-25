@@ -375,3 +375,36 @@ test('a module turned off: its card never loads, the card says so instead of an 
   later();
   assert.ok(card.children[0] instanceof registry.get('sh-batteries-card'));
 });
+
+test('a module whose card comes later: drawn with the options and hass of that moment, unless the module changed', async () => {
+  const { context, registry } = load();
+  const Inner = registry.get('sh-batteries-card');
+  registry.delete('sh-batteries-card');
+  let defined;
+  context.customElements.whenDefined = () => new Promise((resolve) => {
+    defined = resolve;
+  });
+  const make = () => {
+    const card = new (registry.get('system-hub-card'))();
+    card.replaceChildren = (inner) => {
+      card.child = inner;
+    };
+    card.setConfig({ module: 'batteries', title: 'Cells' });
+    return card;
+  };
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const card = make();
+  card.hass = hass;
+  registry.set('sh-batteries-card', Inner);
+  defined(Inner);
+  await settle();
+  assert.ok(card.child instanceof Inner);
+  assert.equal(card.child.hass, hass);
+  registry.delete('sh-batteries-card');
+  const other = make();
+  other._config = { module: 'watchdog' };
+  registry.set('sh-batteries-card', Inner);
+  defined(Inner);
+  await settle();
+  assert.equal(other.child, undefined);
+});
