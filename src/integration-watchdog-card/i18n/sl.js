@@ -1,5 +1,6 @@
 // IW_I18N — "sl"; a missing key falls back to English.
 export default {
+  open_panel: 'Odpri ploščo',
   title: 'Watchdog',
   all_ok: 'Vse je na voljo',
   unavailable_one: 'Ni na voljo: {n}',

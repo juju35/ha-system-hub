@@ -2,7 +2,7 @@ import { ICONS } from "./core.js";
 import { LEVEL_COLORS, esc, fmtLang, levelColor, svgIcon, t } from "./helpers.js";
 import { discover, fireMoreInfo, focusSelector, inertHtml, renderSignature, sameSignature, tapNone, updateStatus } from "./entity-discovery.js";
 import { BASE_STYLE, HIST_REFRESH, HIST_WINDOW, SM_PILL, statTime } from "./shared-styles.js";
-import { shBanner } from "./illustrated-header.js";
+import { shBanner, shbOpenPanel } from "./illustrated-header.js";
 import { holdUnderPress, keepsFocus, watchOutside } from "./zoomable-compact-card.js";
 
 export class SystemMonitorBase extends HTMLElement {
@@ -288,6 +288,7 @@ export class SystemMonitorBase extends HTMLElement {
           <div class="title-row"><div class="name">${esc(c.title || "Home Assistant")}</div>${chip}</div>
           <div class="sub" title="${esc(sub)}">${esc(sub)}</div>
         </div>
+        ${shbOpenPanel(this._hass, 'system', this._t('open_panel'))}
         ${aside}
       </div>`;
   }

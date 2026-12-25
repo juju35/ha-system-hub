@@ -1,5 +1,6 @@
 // BM_I18N — "ro"; a missing key falls back to English.
 export default {
+  open_panel: 'Deschide panoul',
   title: 'Baterii',
   all_ok: 'Totul este în regulă',
   low_one: '{n} scăzută',

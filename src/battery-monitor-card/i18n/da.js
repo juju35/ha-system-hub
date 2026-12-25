@@ -1,5 +1,6 @@
 // BM_I18N — "da"; a missing key falls back to English.
 export default {
+  open_panel: 'Åbn panelet',
   title: 'Batterier',
   all_ok: 'Alt er i orden',
   low_one: '{n} lavt',

@@ -1,5 +1,6 @@
 // BM_I18N — "el"; a missing key falls back to English.
 export default {
+  open_panel: 'Άνοιγμα πίνακα',
   title: 'Μπαταρίες',
   all_ok: 'Όλα εντάξει',
   low_one: '{n} χαμηλή',

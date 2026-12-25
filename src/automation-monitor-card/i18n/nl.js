@@ -1,5 +1,6 @@
 // STRINGS — "nl"; a missing key falls back to English.
 export default {
+  open_panel: "Paneel openen",
   failed_automations: "Mislukte automatiseringen",
   linked_unavailable: "Niet-beschikbare gekoppelde entiteiten",
   failed_short: "Mislukt",

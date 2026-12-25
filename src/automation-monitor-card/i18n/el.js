@@ -1,5 +1,6 @@
 // STRINGS — "el"; a missing key falls back to English.
 export default {
+  open_panel: "Άνοιγμα πίνακα",
   failed_automations: "Αυτοματισμοί που απέτυχαν",
   linked_unavailable: "Μη διαθέσιμες συνδεδεμένες οντότητες",
   failed_short: "Απέτυχαν",

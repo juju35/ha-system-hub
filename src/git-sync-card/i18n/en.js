@@ -1,5 +1,6 @@
 // GS_I18N — "en" (the source every other language follows).
 export default {
+  open_panel: 'Open the panel',
   title: 'Git Sync',
   clean: 'Up to date',
   dirty: 'Changes',

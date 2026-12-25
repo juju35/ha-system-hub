@@ -1,6 +1,6 @@
 import { HR_DOMAIN, HR_PREFIX, MR_RATE_LOW } from "./core.js";
 import { HR_DEFAULTS, HR_FOCUS, MR_PILL, hrDevices, hrEsc, hrLang, hrLocale, hrMarketplaceUpdates, hrPlural, hrSystemUpdates, hrT } from "./i18n-helpers.js";
-import { shBanner, shbIsNight } from "./illustrated-header.js";
+import { shBanner, shbIsNight, shbOpenPanel } from "./illustrated-header.js";
 
 export class MarketplaceRefreshCard extends HTMLElement {
   static getConfigElement() {
@@ -309,7 +309,7 @@ export class MarketplaceRefreshCard extends HTMLElement {
     // innerHTML replaces the focused element: give the focus back to its new copy afterwards, without scrolling the
     // page (a hass update re-renders the card while the user may have scrolled it out of view).
     const active = this.shadowRoot.activeElement;
-    const focusCls = ['check', 'install', 'confirm-yes', 'confirm-no'].find((k) => active?.classList?.contains(k));
+    const focusCls = ['open-panel', 'check', 'install', 'confirm-yes', 'confirm-no'].find((k) => active?.classList?.contains(k));
     const focus = focusCls || (active?.dataset?.id ? { id: active.dataset.id } : null);
     // The button is also unavailable while updates are installed: grey it out right away, without waiting for its state.
     this._busy = running || installing.length > 0 || buttonSt?.state === 'unavailable';
@@ -322,6 +322,7 @@ export class MarketplaceRefreshCard extends HTMLElement {
             <div class="title-row"><div class="title">${hrEsc(c.title || this._t('title'))}</div>${this._pill(unavailable ? this._t('unavailable') : this._status(st, running, a, total, failed, error, installing))}</div>
             ${subtitle ? `<div class="subtitle" title="${hrEsc(last ? this._absolute(last) : '')}">${hrEsc(subtitle)}</div>` : ''}
           </div>
+          ${shbOpenPanel(this._hass, 'marketplace', this._t('open_panel'))}
           ${this._checkButton(this._busy)}
         </div>
         ${this._confirm ? this._confirmBox(this._installable.length) : ''}
@@ -349,6 +350,7 @@ export class MarketplaceRefreshCard extends HTMLElement {
     const check = this.shadowRoot.querySelector('.check');
     check?.addEventListener('click', () => this._check());
     if (focus === 'check') check?.focus(HR_FOCUS);
+    if (focus === 'open-panel') this.shadowRoot.querySelector('.open-panel')?.focus(HR_FOCUS);
     const on = (cls, fn) => {
       const el = this.shadowRoot.querySelector(`.${cls}`);
       el?.addEventListener('click', fn);

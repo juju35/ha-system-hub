@@ -1,5 +1,6 @@
 // BM_I18N — "sk"; a missing key falls back to English.
 export default {
+  open_panel: 'Otvoriť panel',
   title: 'Batérie',
   all_ok: 'Všetko v poriadku',
   low_one: '{n} slabá',

@@ -1,5 +1,6 @@
 // BM_I18N — "lv"; a missing key falls back to English.
 export default {
+  open_panel: 'Atvērt paneli',
   title: 'Baterijas',
   all_ok: 'Viss kārtībā',
   low_one: '{n} izlādēta',

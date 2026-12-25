@@ -1,5 +1,6 @@
 // STRINGS — "ru"; a missing key falls back to English.
 export default {
+  open_panel: "Открыть панель",
   cpu: "CPU",
   ram: "RAM",
   disk: "Диск",

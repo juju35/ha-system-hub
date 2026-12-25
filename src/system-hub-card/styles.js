@@ -22,14 +22,19 @@ export var SH_HUB_STYLE = `
   .htext .who.pill-below > .dots { order:3; margin-top:2px; flex:0 1 auto; min-width:0; }
   /* A narrow card: no room for the picture beside the text, the background alone stays. */
   .banner { container:sh-banner / inline-size; }
-  @container sh-banner (max-width: 300px) { .sh-scene { display:none; } .htext { right:0; } }
+  @container sh-banner (max-width: 300px) { .sh-scene { display:none; } .htext { right:30px; } }
   .banner .chip { background:color-mix(in srgb, var(--c) 18%, rgba(255,255,255,.78)); color:color-mix(in srgb, var(--c) 45%, #0d2a45); }
   .banner.night .chip { background:color-mix(in srgb, var(--c) 30%, rgba(8,18,38,.55)); color:color-mix(in srgb, var(--c) 35%, #ffffff); }
   .body { padding:0 16px 14px; }
   /* The mini card's expand / collapse button: 24 px, round, smoked glass, in the banner's top right corner */
-  .banner > .zoom { color:#3b5b78; background:rgba(255,255,255,.55); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  .banner > :is(.zoom, .open-panel) { color:#3b5b78; background:rgba(255,255,255,.55); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
                     box-shadow:inset 0 0 0 1px rgba(0,0,0,.06); }
-  .banner.night > .zoom { color:rgba(255,255,255,.85); background:rgba(255,255,255,.12); }
+  .banner.night > :is(.zoom, .open-panel) { color:rgba(255,255,255,.85); background:rgba(255,255,255,.12); }
+  /* The button that opens the panel: at its left */
+  .open-panel:has(+ .zoom) { right:33px; }
+  /* The picture clear of the buttons: the score's ring is in its top right corner */
+  .banner:has(> .open-panel) .sh-scene { right:28px; }
+  .banner:has(> .zoom) .sh-scene { right:56px; }
   .banner:has(> .zoom) .htext { padding-right:30px; }
   .sh-blink { animation:sh-bl 1.2s steps(2) infinite; }
   .sh-gauge { animation:sh-bl 3s ease-in-out infinite; }
@@ -73,11 +78,11 @@ export var SH_CARD_STYLE = `
   .note { color:var(--secondary-text-color); }
   /* The mini card's expand / collapse button, top right in both views (smoked glass on the illustrated header) */
   ha-card:has(.zoom) { position:relative; }
-  .zoom { all:unset; position:absolute; z-index:2; top:5px; right:5px; width:24px; height:24px; border-radius:50%; display:grid;
+  .zoom, .open-panel { all:unset; position:absolute; z-index:2; top:5px; right:5px; width:24px; height:24px; border-radius:50%; display:grid;
           place-items:center; cursor:pointer; --mdc-icon-size:16px; color:var(--secondary-text-color);
           background:color-mix(in srgb, var(--secondary-text-color) 10%, transparent); }
-  .zoom:hover { color:var(--primary-text-color); }
-  .zoom:focus-visible { outline:2px solid var(--primary-color); outline-offset:2px; }
+  .zoom:hover, .open-panel:hover { color:var(--primary-text-color); }
+  .zoom:focus-visible, .open-panel:focus-visible { outline:2px solid var(--primary-color); outline-offset:2px; }
   ha-card.mini:has(> .zoom), .zoomed > .mini { padding-right:35px; }
   .zoomed { padding:0 0 14px; }
   .zoomed > .groups { padding:0 16px; }

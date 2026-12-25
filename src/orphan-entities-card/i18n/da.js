@@ -1,5 +1,6 @@
 // OE_I18N — "da"; a missing key falls back to English.
 export default {
+  open_panel: 'Åbn panelet',
   title: 'Orphan Entities',
   none: 'Ingen forældreløse',
   orphans_one: '{n} forældreløs',

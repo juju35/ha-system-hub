@@ -1,5 +1,6 @@
 // STRINGS — "sr-Latn"; a missing key falls back to English.
 export default {
+  open_panel: "Otvori panel",
   cpu: "CPU",
   ram: "RAM",
   disk: "Disk",

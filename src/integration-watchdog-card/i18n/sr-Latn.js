@@ -1,5 +1,6 @@
 // IW_I18N — "sr-Latn"; a missing key falls back to English.
 export default {
+  open_panel: 'Otvori panel',
   title: 'Watchdog',
   all_ok: 'Sve je dostupno',
   unavailable_one: '{n} nedostupna',

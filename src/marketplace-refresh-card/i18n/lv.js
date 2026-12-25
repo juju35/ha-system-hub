@@ -1,5 +1,6 @@
 // HR_I18N — "lv"; a missing key falls back to English.
 export default {
+  open_panel: 'Atvērt paneli',
   title: 'Marketplace atjauninājumi',
   up_to_date: 'Atjaunināts',
   updates_one: '{n} atjauninājums',

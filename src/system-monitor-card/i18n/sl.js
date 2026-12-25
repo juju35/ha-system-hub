@@ -1,5 +1,6 @@
 // STRINGS — "sl"; a missing key falls back to English.
 export default {
+  open_panel: "Odpri ploščo",
   cpu: "CPU",
   ram: "RAM",
   disk: "Disk",

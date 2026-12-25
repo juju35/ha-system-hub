@@ -220,8 +220,9 @@ export class SystemHubCardBase extends HTMLElement {
   // The illustrated header: the server icon in the overall tone, the text on the background at the left, the picture
   // at the right (each part in the tone of its area) and the floor under it. The whole banner opens the Status tab.
   _banner(status, head, extra = '') {
+    var open = shCardEsc(shCardT(this._hass, 'card_open_panel', 'Open the panel'));
     var night = shHubIsNight(this._hass, this._config);
     return `<div class="banner ${status.tone}${night ? ' night' : ''}" data-tab="status">${shHubScene(shHubTones(status), night)}<div class="ground"></div>
-      <div class="htext"><div class="hicon" title="System Hub"><ha-icon icon="mdi:nas"></ha-icon></div>${head}</div>${extra}</div>`;
+      <div class="htext"><div class="hicon" title="System Hub"><ha-icon icon="mdi:nas"></ha-icon></div>${head}</div><button class="open-panel" data-tab="status" title="${open}" aria-label="${open}"><ha-icon icon="mdi:open-in-new"></ha-icon></button>${extra}</div>`;
   }
 }

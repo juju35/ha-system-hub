@@ -3367,6 +3367,7 @@
         "card_theme_day": "Day",
         "card_theme_night": "Night",
         "card_zoom": "Detail button",
+        "card_open_panel": "Open the panel",
         "card_zoom_in": "Show details",
         "card_zoom_out": "Back to the compact view",
         "sc_allowed": "Allowed",

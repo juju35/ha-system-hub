@@ -1,5 +1,6 @@
 // HR_I18N — "fr"; a missing key falls back to English.
 export default {
+  open_panel: 'Ouvrir le panneau',
   title: 'Mises à jour Marketplace',
   up_to_date: 'À jour',
   updates_one: '{n} mise à jour',

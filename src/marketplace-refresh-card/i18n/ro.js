@@ -1,5 +1,6 @@
 // HR_I18N — "ro"; a missing key falls back to English.
 export default {
+  open_panel: 'Deschide panoul',
   title: 'Actualizări Marketplace',
   up_to_date: 'La zi',
   updates_one: '{n} actualizare',

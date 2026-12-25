@@ -5,7 +5,7 @@
 // does not fold it), and a scroll does not count (the browser cancels the pointer). Keyboard clicks still go through
 // the click event.
 import { iwEsc, iwHistoryKind, iwHistoryLabel } from "./i18n-helpers.js";
-import { shBanner } from "./illustrated-header.js";
+import { shBanner, shbOpenPanel } from "./illustrated-header.js";
 import { IntegrationWatchdogCard } from "./card.js";
 
 export const iwWatchOutside = (isOut, handler) => {
@@ -160,6 +160,7 @@ export class IntegrationWatchdogMiniCard extends IntegrationWatchdogCard {
           <div class="body">
             <div class="head">
               <div class="heading"><div class="title-row"><div class="title">${iwEsc(this._config.title || this._t('title'))}</div>${this._pill(this._status(st, items, givenUp, checking))}</div></div>
+              ${shbOpenPanel(this._hass, 'watchdog', this._t('open_panel'))}
               ${this._checkButton(checking)}
               ${this._headExtra()}
             </div>

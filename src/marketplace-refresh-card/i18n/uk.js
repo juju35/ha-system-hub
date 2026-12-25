@@ -1,5 +1,6 @@
 // HR_I18N — "uk"; a missing key falls back to English.
 export default {
+  open_panel: 'Відкрити панель',
   title: 'Оновлення Marketplace',
   up_to_date: 'Актуально',
   updates_one: '{n} оновлення',

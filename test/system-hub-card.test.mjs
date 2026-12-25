@@ -258,7 +258,7 @@ test('status mini card: the detail button shows the areas by group and back; a c
   await mini._read();
   let html = mini.shadowRoot.innerHTML;
   // Compact: the button in the banner's top right corner, no areas
-  assert.match(html, /class="banner warn" data-tab="status">[\s\S]*<\/div><button class="zoom" title="Show details" aria-label="Show details" aria-expanded="false"><ha-icon icon="mdi:arrow-expand"><\/ha-icon><\/button><\/div><\/ha-card>$/);
+  assert.match(html, /class="banner warn" data-tab="status">[\s\S]*<\/div><button class="open-panel" data-tab="status" title="Open the panel" aria-label="Open the panel"><ha-icon icon="mdi:open-in-new"><\/ha-icon><\/button><button class="zoom" title="Show details" aria-label="Show details" aria-expanded="false"><ha-icon icon="mdi:arrow-expand"><\/ha-icon><\/button><\/div><\/ha-card>$/);
   assert.doesNotMatch(html, /class="group"/);
   assert.equal(mini.getCardSize(), 1);
   // Zoomed: the full card's areas by group under the same header, the button to come back
@@ -293,9 +293,9 @@ test('status mini card: the detail button shows the areas by group and back; a c
 });
 
 test('the Status mini card zoom button: 24 px, round, top right, smoked glass on the illustrated header (ha-* charter)', () => {
-  assert.match(source, /\.zoom \{ all:unset; position:absolute; z-index:2; top:5px; right:5px; width:24px; height:24px; border-radius:50%;/);
-  assert.match(source, /\.banner > \.zoom \{[^}]*backdrop-filter:blur\(6px\)/);
-  assert.match(source, /\.banner\.night > \.zoom \{ color:rgba\(255,255,255,\.85\); background:rgba\(255,255,255,\.12\); \}/);
+  assert.match(source, /\.zoom, \.open-panel \{ all:unset; position:absolute; z-index:2; top:5px; right:5px; width:24px; height:24px; border-radius:50%;/);
+  assert.match(source, /\.banner > :is\(\.zoom, \.open-panel\) \{[^}]*backdrop-filter:blur\(6px\)/);
+  assert.match(source, /\.banner\.night > :is\(\.zoom, \.open-panel\) \{ color:rgba\(255,255,255,\.85\); background:rgba\(255,255,255,\.12\); \}/);
 });
 
 test('illustrated header: night from the theme or the option; each part in the tone of its area; classic header', async () => {

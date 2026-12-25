@@ -1,5 +1,6 @@
 // STRINGS — "hu"; a missing key falls back to English.
 export default {
+  open_panel: "Panel megnyitása",
   failed_automations: "Sikertelen automatizálások",
   linked_unavailable: "Nem elérhető kapcsolt entitások",
   failed_short: "Sikertelen",

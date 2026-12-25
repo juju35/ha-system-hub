@@ -1,5 +1,6 @@
 // OE_I18N — "sr-Latn"; a missing key falls back to English.
 export default {
+  open_panel: 'Otvori panel',
   title: 'Orphan Entities',
   none: 'Nema osiroćenih',
   orphans_one: '{n} osiroćen',

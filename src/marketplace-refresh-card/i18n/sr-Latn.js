@@ -1,5 +1,6 @@
 // HR_I18N — "sr-Latn"; a missing key falls back to English.
 export default {
+  open_panel: 'Otvori panel',
   title: 'Marketplace ažuriranja',
   up_to_date: 'Ažurirano',
   updates_one: '{n} ažuriranje',

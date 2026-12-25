@@ -121,7 +121,7 @@ SHOTS = [
 MOUNT = """([hass, dark, config]) => {
     const el = document.createElement("sh-marketplace-card");
     el.setConfig({ type: "custom:marketplace-refresh-card", ...config });
-    el.hass = { ...hass, themes: { darkMode: dark }, callService: async () => {} };
+    el.hass = { ...hass, panels: { "system-hub": {} }, themes: { darkMode: dark }, callService: async () => {} };
     document.getElementById("root").appendChild(el);
 }"""
 

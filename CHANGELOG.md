@@ -2,6 +2,9 @@
 
 ## 5.11.1 - 2026-12-25
 
+### Features
+- **Cards**: a round button at the top right of the header opens the panel on the tab of the module (Status, Resources, Security, Sentinel, Automations, Updates, Versioning, Batteries, Cleanup). Only the administrators see it, like the panel.
+
 ### Fixes
 - **House**: the tab opens again with a device whose identifiers have more than two elements (ECHONET Lite) (#361). The troubleshooting of a Zigbee (ZHA) device accepts them too.
 - **Cleanup**: a device whose identifiers mix text and numbers can be kept in the recycle bin.

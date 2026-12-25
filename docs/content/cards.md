@@ -20,6 +20,8 @@ module: status                     # status, system, security, watchdog, marketp
 
 A mini card has a detail button at the top right that opens the full card in place.
 
+On every card, the round button with an arrow at the top right opens the panel on the tab of the module. Only administrators see it, like the panel.
+
 > [!EXAMPLE]
 > On your home dashboard, a mini card with `module: status` shows the score and what needs a look; tap its detail button to see the full card.
 

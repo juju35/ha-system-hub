@@ -1,6 +1,6 @@
 import { BM_BANDS, BM_DEFAULTS, BM_FORECAST_DAYS, bmByForecast, bmDialogOpen, bmEsc, bmLang, bmT } from "./i18n-helpers.js";
 import { BM_PILL, bmAreaIcon, bmCandidates, bmFindButton, bmFocusKey, bmPick, bmTypeOf } from "./battery-types.js";
-import { shBanner, shbIsNight } from "./illustrated-header.js";
+import { shBanner, shbIsNight, shbOpenPanel } from "./illustrated-header.js";
 import { bmHoldUnderPress, bmKeepsFocus } from "./mini-card.js";
 
 export class BatteryMonitorCard extends HTMLElement {
@@ -259,6 +259,7 @@ export class BatteryMonitorCard extends HTMLElement {
         <div class="head">
           <div class="badge"><ha-icon icon="${level === 'ok' ? 'mdi:battery-check-outline' : 'mdi:battery-alert-variant-outline'}"></ha-icon></div>
           ${this._headMain(c.title || this._t('title'), status)}
+          ${shbOpenPanel(this._hass, 'batteries', this._t('open_panel'))}
           ${
             c.popup !== false && st && !compact
               ? `<button class="full" title="${bmEsc(this._t('popup_open'))}" aria-label="${bmEsc(this._t('popup_open'))}"><ha-icon icon="mdi:fullscreen"></ha-icon></button>`

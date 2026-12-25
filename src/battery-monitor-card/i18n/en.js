@@ -1,5 +1,6 @@
 // BM_I18N — "en" (the source every other language follows).
 export default {
+  open_panel: 'Open the panel',
   title: 'Batteries',
   all_ok: 'All good',
   low_one: '{n} low',

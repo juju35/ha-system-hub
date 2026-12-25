@@ -1,5 +1,6 @@
 // OE_I18N — "sl"; a missing key falls back to English.
 export default {
+  open_panel: 'Odpri ploščo',
   title: 'Orphan Entities',
   none: 'Ni osirotelih',
   orphans_one: '{n} osirotela',

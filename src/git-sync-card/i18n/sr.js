@@ -1,5 +1,6 @@
 // GS_I18N — "sr"; a missing key falls back to English.
 export default {
+  open_panel: 'Отвори панел',
   title: 'Git Sync',
   clean: 'Ажурирано',
   dirty: 'Измене',

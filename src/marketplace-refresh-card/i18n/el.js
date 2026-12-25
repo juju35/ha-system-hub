@@ -1,5 +1,6 @@
 // HR_I18N — "el"; a missing key falls back to English.
 export default {
+  open_panel: 'Άνοιγμα πίνακα',
   title: 'Ενημερώσεις Marketplace',
   up_to_date: 'Ενημερωμένο',
   updates_one: '{n} ενημέρωση',

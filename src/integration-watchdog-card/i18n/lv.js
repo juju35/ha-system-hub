@@ -1,5 +1,6 @@
 // IW_I18N — "lv"; a missing key falls back to English.
 export default {
+  open_panel: 'Atvērt paneli',
   title: 'Watchdog',
   all_ok: 'Viss ir pieejams',
   unavailable_one: 'Nav pieejamas: {n}',

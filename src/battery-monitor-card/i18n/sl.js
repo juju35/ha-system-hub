@@ -1,5 +1,6 @@
 // BM_I18N — "sl"; a missing key falls back to English.
 export default {
+  open_panel: 'Odpri ploščo',
   title: 'Baterije',
   all_ok: 'Vse je v redu',
   low_one: '{n} šibka',

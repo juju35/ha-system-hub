@@ -1,5 +1,6 @@
 // HR_I18N — "bg"; a missing key falls back to English.
 export default {
+  open_panel: 'Отвори панела',
   title: 'Актуализации на Marketplace',
   up_to_date: 'Актуално',
   updates_one: '{n} актуализация',

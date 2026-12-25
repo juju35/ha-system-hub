@@ -4,7 +4,7 @@
 // to the full card and back, as does a click anywhere else, unless it lands in a dialog opened from the card. A
 // reason's chip opens the full card filtered on that reason.
 import { OE_REASONS, OE_REASON_ICONS, oeEsc, oeKind } from "./i18n-helpers.js";
-import { shBanner } from "./illustrated-header.js";
+import { shBanner, shbOpenPanel } from "./illustrated-header.js";
 import { OrphanEntitiesCard, oeWatchOutside } from "./card.js";
 
 export class OrphanEntitiesMiniCard extends OrphanEntitiesCard {
@@ -83,6 +83,7 @@ export class OrphanEntitiesMiniCard extends OrphanEntitiesCard {
           <div class="body">
             <div class="head">
               <div class="heading"><div class="title-row"><div class="title">${oeEsc(this._config.title || this._t('title'))}</div>${this._pill(this._status(items, scanned))}</div></div>
+              ${shbOpenPanel(this._hass, 'orphans', this._t('open_panel'))}
               ${this._scanButton()}
               ${this._headExtra()}
             </div>

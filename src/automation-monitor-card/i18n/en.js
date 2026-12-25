@@ -1,5 +1,6 @@
 // STRINGS — "en" (the source every other language follows).
 export default {
+  open_panel: "Open the panel",
   failed_automations: "Failed automations",
   linked_unavailable: "Unavailable linked entities",
   failed_short: "Failed",

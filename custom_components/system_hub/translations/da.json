@@ -3367,6 +3367,7 @@
         "card_theme_day": "Dag",
         "card_theme_night": "Nat",
         "card_zoom": "Detaljeknap",
+        "card_open_panel": "Åbn panelet",
         "card_zoom_in": "Vis detaljer",
         "card_zoom_out": "Tilbage til kompakt visning",
         "sc_allowed": "Tilladt",

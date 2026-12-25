@@ -207,7 +207,7 @@ VIEWPORTS = {"card-git-sync-diff": (1000, 640), "card-git-sync-diff-phone": (390
 MOUNT = """([hass, dark, action, card]) => {
     const el = document.createElement(card);
     el.setConfig({ type: `custom:${card}` });
-    el.hass = { ...hass, themes: { darkMode: dark }, callService: async (d, s) => ({ response: s === "git_sync_get_diff" ? hass.diff : {} }) };
+    el.hass = { ...hass, panels: { "system-hub": {} }, themes: { darkMode: dark }, callService: async (d, s) => ({ response: s === "git_sync_get_diff" ? hass.diff : {} }) };
     document.getElementById("root").appendChild(el);
     if (action === "files") el.shadowRoot.querySelector(".toggle").click();
     if (action === "zoom") el.shadowRoot.querySelector(".zoom").click();

@@ -28,7 +28,7 @@ MOUNT = (
   const el = document.createElement(type);
   el.setConfig({ type: `custom:${type}` });
   el.hass = {
-    states, entities, language: "en", locale: { language: "en" }, user: { is_admin: true }, callService: () => {}, themes: { darkMode: dark },
+    states, entities, language: "en", locale: { language: "en" }, user: { is_admin: true }, callService: () => {}, panels: { "system-hub": {} }, themes: { darkMode: dark },
   };
   document.getElementById("root").appendChild(el);
 """

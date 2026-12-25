@@ -1,5 +1,6 @@
 // STRINGS — "bg"; a missing key falls back to English.
 export default {
+  open_panel: "Отвори панела",
   failed_automations: "Неуспешни автоматизации",
   linked_unavailable: "Недостъпни свързани обекти",
   failed_short: "Неуспешни",

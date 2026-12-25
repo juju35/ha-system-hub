@@ -1,5 +1,6 @@
 // STRINGS — "da"; a missing key falls back to English.
 export default {
+  open_panel: "Åbn panelet",
   cpu: "CPU",
   ram: "RAM",
   disk: "Disk",
