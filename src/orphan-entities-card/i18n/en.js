@@ -1,5 +1,6 @@
 // OE_I18N — "en" (the source every other language follows).
 export default {
+  open_panel: 'Open the panel',
   title: 'Orphan Entities',
   none: 'No orphan',
   orphans_one: '{n} orphan',

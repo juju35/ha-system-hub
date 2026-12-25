@@ -1,5 +1,6 @@
 // STRINGS — "ro"; a missing key falls back to English.
 export default {
+  open_panel: "Deschide panoul",
   failed_automations: "Automatizări eșuate",
   linked_unavailable: "Entități legate indisponibile",
   failed_short: "Eșuate",

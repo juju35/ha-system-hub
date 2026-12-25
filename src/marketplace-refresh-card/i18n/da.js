@@ -1,5 +1,6 @@
 // HR_I18N — "da"; a missing key falls back to English.
 export default {
+  open_panel: 'Åbn panelet',
   title: 'Marketplace-opdateringer',
   up_to_date: 'Opdateret',
   updates_one: '{n} opdatering',

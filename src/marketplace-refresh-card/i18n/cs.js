@@ -1,5 +1,6 @@
 // HR_I18N — "cs"; a missing key falls back to English.
 export default {
+  open_panel: 'Otevřít panel',
   title: 'Aktualizace Marketplace',
   up_to_date: 'Aktuální',
   updates_one: '{n} aktualizace',

@@ -1,5 +1,6 @@
 // IW_I18N — "en" (the source every other language follows).
 export default {
+  open_panel: 'Open the panel',
   title: 'Watchdog',
   all_ok: 'All available',
   unavailable_one: '{n} unavailable',

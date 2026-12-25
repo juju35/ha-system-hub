@@ -1,5 +1,6 @@
 // STRINGS — "lv"; a missing key falls back to English.
 export default {
+  open_panel: "Atvērt paneli",
   failed_automations: "Neizdevušās automatizācijas",
   linked_unavailable: "Nepieejamas saistītās vienības",
   failed_short: "Neizdevušās",

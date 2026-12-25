@@ -1,5 +1,6 @@
 // IW_I18N — "ru"; a missing key falls back to English.
 export default {
+  open_panel: 'Открыть панель',
   title: 'Watchdog',
   all_ok: 'Всё доступно',
   unavailable_one: 'Недоступно: {n}',

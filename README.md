@@ -1480,6 +1480,8 @@ type: custom:system-hub-card
 module: batteries
 ```
 
+The round button at the top right of the header opens the panel on the tab of the module (administrators, like the panel).
+
 **Options common to the cards** (every option is in the visual editor, except those marked YAML only):
 
 | Option | Default | Description |

@@ -1,5 +1,6 @@
 // IW_I18N — "hu"; a missing key falls back to English.
 export default {
+  open_panel: 'Panel megnyitása',
   title: 'Watchdog',
   all_ok: 'Minden elérhető',
   unavailable_one: '{n} nem elérhető',

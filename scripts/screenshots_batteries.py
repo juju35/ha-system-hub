@@ -202,7 +202,7 @@ def page_html(theme, width=WIDTH, padding=16):
 MOUNT = """([hass, config, view, tag, dark]) => {
     const el = document.createElement(tag);
     el.setConfig({ type: `custom:${tag}`, ...config });
-    el.hass = { ...hass, themes: { darkMode: dark }, callService: async () => {} };
+    el.hass = { ...hass, panels: { "system-hub": {} }, themes: { darkMode: dark }, callService: async () => {} };
     document.getElementById("root").appendChild(el);
     if (view) {
         el._view = view;

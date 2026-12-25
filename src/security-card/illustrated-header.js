@@ -136,9 +136,24 @@ export function shbClose(html, start) {
   return -1;
 }
 
+// The header's round button to the panel, on the card's tab: a link, first of the header's buttons. Nothing without the
+// panel: Home Assistant leaves out of `hass.panels` the ones the user cannot open (this one is for administrators).
+export function shbOpenPanel(hass, tab, label) {
+  if (!hass?.panels?.['system-hub']) return '';
+  return `<a class="open-panel" data-focus="open-panel" href="/system-hub/${tab}" title="${label}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z"/></svg></a>`;
+}
+export var SHB_OPEN_STYLE = `
+  .open-panel { flex:none; width:24px; height:24px; margin:-4px -4px -4px 0; border-radius:50%; display:grid; place-items:center;
+                color:var(--secondary-text-color); background:color-mix(in srgb, var(--secondary-text-color) 10%, transparent); }
+  .open-panel:hover { color:var(--primary-text-color); }
+  .open-panel:focus-visible { outline:2px solid var(--primary-color); outline-offset:1px; }
+  .open-panel svg { width:16px; height:16px; fill:currentColor; }
+`;
+
 // Wraps the card's header in the banner. o: { hass, config, scene, tone?, pad? } — pad: the card's padding ('12px' or
 // '12px 16px'), cancelled so that the banner runs edge to edge.
 export function shBanner(html, o) {
+  if (html.includes('class="open-panel"')) html += `<style>${SHB_OPEN_STYLE}</style>`;
   if (o.config?.illustration === false) return html;
   var card = /<ha-card\b[^>]*>/.exec(html);
   if (!card) return html;
@@ -192,6 +207,12 @@ export var SHB_STYLE = `
   .sh-banner :is(.head, .header, .mini) > :is(button, ha-icon-button):nth-last-of-type(2) { right:33px; }
   .sh-banner :is(.head, .header, .mini) > :is(button, ha-icon-button):nth-last-of-type(3) { right:61px; }
   .sh-banner.night :is(.head, .header, .mini) > :is(button, ha-icon-button) { background:rgba(255,255,255,.12) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.2) !important; color:#fff !important; fill:#fff !important; }
+  /* The link to the panel: at the left of the header's other buttons */
+  .sh-banner .open-panel { position:absolute; z-index:2; top:5px; right:5px; margin:0; color:#33506b; background:rgba(255,255,255,.55);
+               box-shadow:inset 0 0 0 1px rgba(255,255,255,.7); backdrop-filter:blur(4px); }
+  .sh-banner .open-panel:has(~ button) { right:33px; }
+  .sh-banner .open-panel:has(~ button ~ button) { right:61px; }
+  .sh-banner.night .open-panel { color:#fff; background:rgba(255,255,255,.12); box-shadow:inset 0 0 0 1px rgba(255,255,255,.2); }
   /* The chips on one line: one that does not fit wraps out of sight instead of being cut (the full view has them all);
      a single chip too long for the line ends in an ellipsis */
   .sh-banner .rs { flex-wrap:wrap !important; align-items:center; row-gap:40px !important; max-height:22px; overflow:hidden; margin-top:3px !important; }

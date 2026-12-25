@@ -1,5 +1,5 @@
 import { SC_DEFAULTS, SC_MAX_ITEMS, SC_PANEL, SC_PILL, SC_READ_MS, SC_TABS, scEsc, scLang, scLocale, scPoints, scT } from "./i18n-helpers.js";
-import { shBanner, shbIsNight } from "./illustrated-header.js";
+import { shBanner, shbIsNight, shbOpenPanel } from "./illustrated-header.js";
 import { scHoldUnderPress, scKeepsFocus } from "./mini-card.js";
 import { SC_I18N } from "./i18n/sc-i18n.js";
 
@@ -282,6 +282,7 @@ export class SecurityCard extends HTMLElement {
             <div class="title-row"><div class="title">${scEsc(c.title || this._t('title'))}</div>${this._pill(this._status(r, points, bad))}</div>
             ${subtitle ? `<div class="subtitle">${scEsc(subtitle)}</div>` : ''}
           </div>
+          ${shbOpenPanel(this._hass, 'security', this._t('open_panel'))}
           ${this._headExtra()}
         </div>
         ${body}

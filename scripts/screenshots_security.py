@@ -75,6 +75,7 @@ MOUNT = """async ([data, dark, card, zoom]) => {
     el.hass = {
       language: "en",
       locale: { language: "en" },
+      panels: { "system-hub": {} },
       themes: { darkMode: dark },
       user: { id: "admin", is_admin: true },
       states: {},

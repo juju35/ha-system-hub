@@ -1,5 +1,6 @@
 // STRINGS — "sk"; a missing key falls back to English.
 export default {
+  open_panel: "Otvoriť panel",
   failed_automations: "Neúspešné automatizácie",
   linked_unavailable: "Nedostupné prepojené entity",
   failed_short: "Neúspešné",

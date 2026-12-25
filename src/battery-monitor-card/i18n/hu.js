@@ -1,5 +1,6 @@
 // BM_I18N — "hu"; a missing key falls back to English.
 export default {
+  open_panel: 'Panel megnyitása',
   title: 'Elemek',
   all_ok: 'Minden rendben',
   low_one: '{n} gyenge',

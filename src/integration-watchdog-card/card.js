@@ -1,5 +1,5 @@
 import { IW_DEFAULTS, IW_MAX_HISTORY, IW_PILL, iwDevices, iwEsc, iwHistoryKind, iwHistoryLabel, iwLang, iwLatestPerIntegration, iwLocale, iwMinutes, iwPick, iwT } from "./i18n-helpers.js";
-import { shBanner, shbIsNight } from "./illustrated-header.js";
+import { shBanner, shbIsNight, shbOpenPanel } from "./illustrated-header.js";
 import { iwHoldUnderPress, iwKeepsFocus } from "./mini-card.js";
 import { IW_I18N } from "./i18n/iw-i18n.js";
 
@@ -281,6 +281,7 @@ export class IntegrationWatchdogCard extends HTMLElement {
             <div class="title-row"><div class="title">${iwEsc(c.title || this._t('title'))}</div>${this._pill(this._status(st, items, givenUp, checking))}</div>
             ${subtitle ? `<div class="subtitle" title="${iwEsc(checkedAt ? this._absolute(checkedAt) : '')}">${iwEsc(subtitle)}</div>` : ''}
           </div>
+          ${shbOpenPanel(this._hass, 'watchdog', this._t('open_panel'))}
           ${this._checkButton(checking)}
           ${this._headExtra()}
         </div>

@@ -129,7 +129,7 @@ SHOTS = [
 MOUNT = """([hass, dark, card, zoom]) => {
     const el = document.createElement(card);
     el.setConfig({ type: `custom:${card}` });
-    el.hass = { ...hass, themes: { darkMode: dark }, callService: async () => {} };
+    el.hass = { ...hass, panels: { "system-hub": {} }, themes: { darkMode: dark }, callService: async () => {} };
     document.getElementById("root").appendChild(el);
     // The mini card zoomed in: its detail button clicked with the mouse (no focus ring), the full card shown.
     if (zoom) el.shadowRoot.querySelector(".zoom").dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true, detail: 1 }));

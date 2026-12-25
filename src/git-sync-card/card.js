@@ -1,6 +1,6 @@
 import { GS_DOMAIN, GS_PREFIX } from "./core.js";
 import { GS_DEFAULTS, GS_FILES_SHOWN, GS_PILL, GS_STATUSES, gsDevices, gsEsc, gsHoldUnderPress, gsInDialog, gsKeepsFocus, gsLang, gsLocale, gsMinutes, gsN, gsPullable, gsRepo, gsT, gsWatchOutside } from "./i18n-helpers.js";
-import { shBanner, shbIsNight } from "./illustrated-header.js";
+import { shBanner, shbIsNight, shbOpenPanel } from "./illustrated-header.js";
 
 export class GitSyncCard extends HTMLElement {
   static getConfigElement() {
@@ -334,6 +334,7 @@ export class GitSyncCard extends HTMLElement {
     if (!el || !gsKeepsFocus(this, el)) return null;
     if (el.id) return `#${el.id}`;
     if (el.classList?.contains('zoom')) return '.zoom';
+    if (el.classList?.contains('open-panel')) return '.open-panel';
     if (el.classList?.contains('link')) return '.link';
     return el.classList?.contains('toggle') ? '.toggle' : null;
   }
@@ -529,6 +530,7 @@ export class GitSyncCard extends HTMLElement {
             <div class="title-row"><div class="title">${gsEsc(c.title || this._t('title'))}</div><span class="pill${busy ? ' busy' : ''}" title="${gsEsc(pillText)}" aria-label="${gsEsc(pillText)}"><span class="pill-text">${gsEsc(pillText)}</span></span></div>
             <div class="subtitle" title="${subtitle}">${subtitle}</div>
           </div>
+          ${shbOpenPanel(this._hass, 'git_sync', this._t('open_panel'))}
           ${this._zoomButton()}
         </div>
         ${body}

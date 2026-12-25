@@ -1,5 +1,6 @@
 // STRINGS — "en" (the source every other language follows).
 export default {
+  open_panel: "Open the panel",
   cpu: "CPU",
   ram: "RAM",
   disk: "Disk",

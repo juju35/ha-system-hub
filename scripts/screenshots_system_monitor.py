@@ -73,7 +73,7 @@ MOUNT = (
   el.hass = {
     states, entities, devices, callWS,
     panels: { core_configurator: {}, marketplace: {}, config: {}, "developer-tools": {} },
-    config: { version: "2026.10.2" }, language: "en", locale: { language: "en" }, user: { is_admin: true }, themes: { darkMode: dark },
+    config: { version: "2026.10.2" }, language: "en", locale: { language: "en" }, user: { is_admin: true }, panels: { "system-hub": {} }, themes: { darkMode: dark },
   };
   document.getElementById("root").appendChild(el);
 """

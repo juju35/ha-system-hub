@@ -1,5 +1,6 @@
 // BM_I18N — "bg"; a missing key falls back to English.
 export default {
+  open_panel: 'Отвори панела',
   title: 'Батерии',
   all_ok: 'Всичко е наред',
   low_one: '{n} изтощена',

@@ -1,5 +1,6 @@
 // GS_I18N — "lv"; a missing key falls back to English.
 export default {
+  open_panel: 'Atvērt paneli',
   title: 'Git Sync',
   clean: 'Aktuāls',
   dirty: 'Izmaiņas',

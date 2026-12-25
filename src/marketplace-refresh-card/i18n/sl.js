@@ -1,5 +1,6 @@
 // HR_I18N — "sl"; a missing key falls back to English.
 export default {
+  open_panel: 'Odpri ploščo',
   title: 'Posodobitve Marketplace',
   up_to_date: 'Posodobljeno',
   updates_one: '{n} posodobitev',

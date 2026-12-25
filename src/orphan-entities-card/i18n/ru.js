@@ -1,5 +1,6 @@
 // OE_I18N — "ru"; a missing key falls back to English.
 export default {
+  open_panel: 'Открыть панель',
   title: 'Orphan Entities',
   none: 'Нет осиротевших',
   orphans_one: '{n} осиротевший',

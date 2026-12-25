@@ -1,5 +1,6 @@
 // IW_I18N — "ro"; a missing key falls back to English.
 export default {
+  open_panel: 'Deschide panoul',
   title: 'Watchdog',
   all_ok: 'Totul este disponibil',
   unavailable_one: '{n} indisponibilă',

@@ -1,5 +1,6 @@
 // IW_I18N — "sr"; a missing key falls back to English.
 export default {
+  open_panel: 'Отвори панел',
   title: 'Watchdog',
   all_ok: 'Све је доступно',
   unavailable_one: '{n} недоступна',

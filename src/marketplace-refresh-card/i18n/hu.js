@@ -1,5 +1,6 @@
 // HR_I18N — "hu"; a missing key falls back to English.
 export default {
+  open_panel: 'Panel megnyitása',
   title: 'Marketplace-frissítések',
   up_to_date: 'Naprakész',
   updates_one: '{n} frissítés',

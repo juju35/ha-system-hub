@@ -1,5 +1,6 @@
 // OE_I18N — "hu"; a missing key falls back to English.
 export default {
+  open_panel: 'Panel megnyitása',
   title: 'Orphan Entities',
   none: 'Nincs árva',
   orphans_one: '{n} árva',

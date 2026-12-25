@@ -1,5 +1,6 @@
 // STRINGS — "de"; a missing key falls back to English.
 export default {
+  open_panel: "Panel öffnen",
   cpu: "CPU",
   ram: "RAM",
   disk: "Datenträger",

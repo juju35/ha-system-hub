@@ -1,5 +1,6 @@
 // IW_I18N — "nl"; a missing key falls back to English.
 export default {
+  open_panel: 'Paneel openen',
   title: 'Watchdog',
   all_ok: 'Alles beschikbaar',
   unavailable_one: '{n} niet beschikbaar',

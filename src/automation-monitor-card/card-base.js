@@ -2,7 +2,7 @@ import { ICONS, PLATFORM } from "./core.js";
 import { ago, byDateDesc, esc, morph, navigate, sameSig, svgIcon, t, valid } from "./helpers.js";
 import { automationCount, deviceOf, excludedDevices, excludedEntities, findSensors } from "./registry-based-resolution.js";
 import { AM_PILL, BASE_STYLE, CONFIRM_GUARD_MS, DIALOG_STYLE, watchOutside } from "./shared-styles.js";
-import { shBanner, shbIsNight } from "./illustrated-header.js";
+import { shBanner, shbIsNight, shbOpenPanel } from "./illustrated-header.js";
 
 export class AutomationMonitorBase extends HTMLElement {
   constructor() {
@@ -453,6 +453,7 @@ export class AutomationMonitorBase extends HTMLElement {
           )}"><span class="dot"></span><span class="txt">${esc(status.text)}</span></span></div>
           ${sub ? `<div class="sub" title="${esc(sub)}">${esc(sub)}</div>` : ""}
         </div>
+        ${shbOpenPanel(this._hass, 'automations', this._t('open_panel'))}
         ${
           this._admin
             ? `<button class="refresh ${this._refreshing ? "spin" : ""}" data-action="rebuild" title="${esc(`${this._t("rebuild")} · ${this._t("rebuild_title")}`)}" aria-label="${esc(this._t("rebuild"))}">${svgIcon(ICONS.refresh)}</button>`

@@ -1,5 +1,6 @@
 // BM_I18N — "fr"; a missing key falls back to English.
 export default {
+  open_panel: 'Ouvrir le panneau',
   title: 'Batteries',
   all_ok: 'Tout est bon',
   low_one: '{n} faible',

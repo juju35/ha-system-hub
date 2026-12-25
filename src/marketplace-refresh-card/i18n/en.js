@@ -1,5 +1,6 @@
 // HR_I18N — "en" (the source every other language follows).
 export default {
+  open_panel: 'Open the panel',
   title: 'Marketplace updates',
   up_to_date: 'Up to date',
   updates_one: '{n} update',

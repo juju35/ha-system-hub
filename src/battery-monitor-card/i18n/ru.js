@@ -1,5 +1,6 @@
 // BM_I18N — "ru"; a missing key falls back to English.
 export default {
+  open_panel: 'Открыть панель',
   title: 'Батареи',
   all_ok: 'Всё в порядке',
   low_one: '{n} разряжена',

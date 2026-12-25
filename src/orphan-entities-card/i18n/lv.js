@@ -1,5 +1,6 @@
 // OE_I18N — "lv"; a missing key falls back to English.
 export default {
+  open_panel: 'Atvērt paneli',
   title: 'Orphan Entities',
   none: 'Nav pamestu',
   orphans_one: '{n} pamesta',

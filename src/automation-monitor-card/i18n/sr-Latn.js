@@ -1,5 +1,6 @@
 // STRINGS — "sr-Latn"; a missing key falls back to English.
 export default {
+  open_panel: "Otvori panel",
   failed_automations: "Neuspele automatizacije",
   linked_unavailable: "Nedostupni povezani entiteti",
   failed_short: "Neuspele",

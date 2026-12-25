@@ -1,5 +1,6 @@
 // OE_I18N — "it"; a missing key falls back to English.
 export default {
+  open_panel: 'Apri il pannello',
   title: 'Orphan Entities',
   none: 'Nessuna orfana',
   orphans_one: '{n} orfana',

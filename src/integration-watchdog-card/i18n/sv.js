@@ -1,5 +1,6 @@
 // IW_I18N — "sv"; a missing key falls back to English.
 export default {
+  open_panel: 'Öppna panelen',
   title: 'Watchdog',
   all_ok: 'Allt är tillgängligt',
   unavailable_one: '{n} otillgänglig',

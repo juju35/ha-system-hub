@@ -1,6 +1,6 @@
 import { OE_DOMAIN } from "./core.js";
 import { OE_DEFAULTS, OE_MAX_ROWS, OE_PILL, OE_REASONS, OE_REASON_ICONS, OE_REF_ICONS, oeDevices, oeEsc, oeFilter, oeKind, oeLang, oeLocale, oeMinutes, oePick, oeT, oeUses } from "./i18n-helpers.js";
-import { shBanner, shbIsNight } from "./illustrated-header.js";
+import { shBanner, shbIsNight, shbOpenPanel } from "./illustrated-header.js";
 import { OrphanEntitiesMiniCard } from "./mini-card.js";
 import { OE_I18N } from "./i18n/oe-i18n.js";
 
@@ -357,6 +357,7 @@ export class OrphanEntitiesCard extends HTMLElement {
             <div class="title-row"><div class="title">${oeEsc(this._config.title || this._t('title'))}</div>${this._pill(this._status(items, scanned))}</div>
             ${subtitle ? `<div class="subtitle" title="${oeEsc(scannedAt ? this._absolute(scannedAt) : '')}">${oeEsc(subtitle)}</div>` : ''}
           </div>
+          ${shbOpenPanel(this._hass, 'orphans', this._t('open_panel'))}
           ${this._scanButton()}
           ${this._headExtra()}
         </div>`;
