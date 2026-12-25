@@ -705,7 +705,7 @@ test("hide_when_ok hides the cards while all is good, and tells Lovelace; never 
   ok["sensor.failed"] = { ...ok["sensor.failed"], state: "0", attributes: { automations: [] } };
   // The DOM patch is not stubbed: the visibility step of _update is run on its own.
   const make = (Card, config, states) => {
-    const el = new AutomationMonitorCard();
+    const el = new Card();
     el.events = [];
     el.dispatchEvent = (ev) => el.events.push(ev.type);
     el._config = config;
