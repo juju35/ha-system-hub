@@ -90,9 +90,9 @@ def _zwave_ping(hass: HomeAssistant, device_id: str) -> str | None:
 
 def _zha_ieee(device: dr.DeviceEntry) -> str | None:
     """The IEEE address ZHA knows the device by."""
-    for domain, value in device.identifiers:
-        if domain == "zha":
-            return str(value)
+    for domain, *rest in device.identifiers:
+        if domain == "zha" and rest:
+            return str(rest[0])
     return None
 
 

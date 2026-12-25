@@ -93,7 +93,7 @@ def _device(devices: dr.DeviceRegistry, device: Any) -> dict[str, Any]:
     return {
         "device_id": device.id,
         "config_entries": _entries(devices, device),
-        "identifiers": sorted([list(i) for i in attr("identifiers") or ()]),
+        "identifiers": sorted([list(i) for i in attr("identifiers") or ()], key=str),
         "connections": sorted([list(c) for c in attr("connections") or ()]),
         "manufacturer": attr("manufacturer"),
         "model": attr("model"),

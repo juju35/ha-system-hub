@@ -74,6 +74,18 @@ async def test_steps_per_integration(hass: HomeAssistant):
         troubleshoot.async_steps(hass, "nope")
 
 
+async def test_zha_address_beside_longer_identifiers(hass: HomeAssistant):
+    entry = MockConfigEntry(domain="zha")
+    entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={("other", "a", 1, 48, 1), ("zha", "00:11:22:33:44:55:66:77", 1)},
+        name="plug",
+    )
+    steps, _ = troubleshoot.async_steps(hass, device.id)
+    assert steps[0]["zha"] == {"ieee": "00:11:22:33:44:55:66:77"}
+
+
 async def test_refresh_reads_the_entities_again(hass: HomeAssistant):
     _, device, ids = _device(hass, "esphome", "plug", unique_ids=("power", "switch"))
     hass.states.async_set(ids[0], "unavailable")
