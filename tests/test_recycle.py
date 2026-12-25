@@ -92,6 +92,22 @@ async def test_restore_refuses_an_entity_registered_again(hass: HomeAssistant) -
     assert len(scanner.bin.items) == 1
 
 
+async def test_device_with_identifiers_of_mixed_types_is_kept_and_restored(hass: HomeAssistant) -> None:
+    acme = _integration(hass, "acme")
+    devices = dr.async_get(hass)
+    identifiers = {("acme", "hub", 1, 48, 1), ("acme", 7), ("acme", "hub", "a")}
+    device = devices.async_get_or_create(config_entry_id=acme.entry_id, identifiers=identifiers, name="Hub")
+    await _setup(hass)
+    scanner = _scanner(hass)
+    scanner.bin.async_keep_device(device, [])
+    [item] = scanner.bin.items
+    devices.async_remove_device(device.id)
+    await hass.async_block_till_done()
+    [done], failed = scanner.bin.async_restore([item["id"]])
+    assert failed == []
+    assert devices.async_get(done["device_id"]).identifiers == identifiers
+
+
 async def test_orphan_device_needs_an_entry_to_come_back(hass: HomeAssistant) -> None:
     acme = _integration(hass, "acme")
     devices = dr.async_get(hass)

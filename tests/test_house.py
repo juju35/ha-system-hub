@@ -221,6 +221,20 @@ async def test_entity_down_dated_by_cleanup(hass: HomeAssistant) -> None:
     assert detail["entity_list"][0]["since"] == hass.states.get(lamp.entity_id).last_changed.isoformat()
 
 
+async def test_house_identifiers_of_any_length(hass: HomeAssistant) -> None:
+    """ECHONET Lite identifies its devices with five elements (#361)."""
+    entry = MockConfigEntry(domain="echonetlite")
+    entry.add_to_hass(hass)
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={("echonetlite", "0000fe00000ef00100c0", 1, 48, 1), ("mqtt", "zigbee2mqtt_0x00158d0001", 2)},
+        name="Air conditioner",
+    )
+    [row] = house.async_house(hass)["no_area"]
+    assert row["name"] == "Air conditioner"
+    assert "Zigbee" in row["protocols"]
+
+
 async def test_house_signal_provenance(hass: HomeAssistant) -> None:
     entry = MockConfigEntry(domain="mqtt")
     entry.add_to_hass(hass)

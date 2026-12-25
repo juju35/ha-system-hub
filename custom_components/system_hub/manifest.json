@@ -39,5 +39,5 @@
     "ruamel.yaml==0.19.1"
   ],
   "single_config_entry": true,
-  "version": "5.11.0"
+  "version": "5.11.1"
 }

@@ -247,9 +247,11 @@ def _devices(hass: HomeAssistant) -> list[dict[str, Any]]:
         if attachment:
             protocols.add(attachment["protocol"])
         z2m = False
-        for domain, identifier in device.identifiers:
-            if domain != "mqtt":
+        # Some integrations use more than two elements (ECHONET Lite: five)
+        for domain, *rest in device.identifiers:
+            if domain != "mqtt" or not rest:
                 continue
+            identifier = rest[0]
             if re.fullmatch(r"zigbee2mqtt_0x[0-9a-f]+", str(identifier), re.IGNORECASE):
                 protocols.add("Zigbee")
                 z2m = True
