@@ -876,3 +876,18 @@ test("a press in the card released outside of it (a slider dragged out) does not
   assert.deepEqual({ ...el._folds }, { failed: true });
   el.disconnectedCallback();
 });
+
+test("a click on the button to the panel, stopped just after the popup closes or while it is open, does not load the page", () => {
+  const el = new AutomationMonitorCard();
+  let prevented = 0;
+  const press = () => el._onClick({ composedPath: () => [{ className: "open-panel", dataset: { focus: "open-panel" } }], stopPropagation() {}, preventDefault: () => prevented++ });
+  press();
+  assert.equal(prevented, 0, "in normal use, Home Assistant handles the link");
+  el._confirmClosedAt = Date.now();
+  press();
+  assert.equal(prevented, 1);
+  el._confirmClosedAt = 0;
+  el._confirm = {};
+  press();
+  assert.equal(prevented, 2);
+});
