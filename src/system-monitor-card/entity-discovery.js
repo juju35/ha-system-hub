@@ -498,7 +498,7 @@ export const backupStatus = (hass, config, b, source) => {
     const last = b.last ? Date.parse(b.last) : null;
     const age = last === null ? null : (Date.now() - last) / 86400000;
     const lvl = b.failed || age === null ? "crit" : level(age, threshold(config, "backup_warning"), threshold(config, "backup_critical"));
-    return { id: b.entity, last, next: null, running: false, failed: b.failed, level: lvl };
+    return { id: b.entity, last, next: null, running: false, failed: b.failed, unavailable: b.state === "unavailable", level: lvl };
   }
   const st = (k) => (b[k] ? hass.states[b[k]] : undefined);
   const auto = dateOf(st("last_successful_automatic_backup"));
@@ -512,7 +512,7 @@ export const backupStatus = (hass, config, b, source) => {
   const failed = !running && attempt !== null && (auto === null || attempt - auto > 60000);
   const days = last === null ? null : (Date.now() - last) / 86400000;
   const lvl = running ? "ok" : failed || last === null ? "crit" : level(days, threshold(config, "backup_warning"), threshold(config, "backup_critical"));
-  return { id: b.last_successful_automatic_backup || b.next_scheduled_automatic_backup, last, next, running, failed, level: lvl };
+  return { id: b.last_successful_automatic_backup || b.next_scheduled_automatic_backup, last, next, running, failed, unavailable: false, level: lvl };
 };
 
 /** Entity ids a card reads its states from: a change of any other state doesn't re-render it. */

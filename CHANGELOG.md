@@ -9,8 +9,9 @@
 ### Fixes
 - **Backups**: the **Backup status** sensor of the Proxmox VE integrations is on when the backup failed: chosen as the status of the VM backup, it was read the other way round, a failure shown as a success. A sensor of the Problem class is now read as such.
 - **Backups**: without a status chosen, the last run of Proxmox VE counted as a success even when it failed: the status its integration has beside the date is now used.
-- **Backups**: Proxmox VE sensors that are unavailable are a problem, named as such, instead of a backup merely too old.
-- **Backups**, **Status**: a failed VM backup is no longer told as a failed attempt of Home Assistant in the last 30 days and the timeline.
+- **Backups**, **weekly report**, **System Monitor cards**: Proxmox VE sensors that are unavailable are a problem, named as such, instead of a backup too old, failed or missing; they don't cap the score of the Status.
+- **Backups**, **Status**: a failed VM backup is no longer told as a failed attempt of Home Assistant in the last 30 days and the timeline, which tells the VM's backups under their own name.
+- **Backups**, **Status**: no backup at all is red, as in the weekly report and the cards, instead of orange.
 
 ## 5.10.0 - 2026-12-24
 

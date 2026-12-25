@@ -53,6 +53,7 @@ export default {
   backup: "Резервна копія",
   backup_none: "Копій ще немає",
   backup_failed: "Остання спроба не вдалася",
+  backup_unavailable: "Датчики резервних копій Proxmox VE недоступні",
   backup_running: "Створення копії…",
   backup_next: "Наступна {when}",
   show_backups: "Показувати резервні копії",

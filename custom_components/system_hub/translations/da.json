@@ -2389,6 +2389,7 @@
     "report_updates_none": "Alt er opdateret",
     "report_backups": "Seneste backup {when}",
     "report_backups_none": "Ingen vellykket automatisk backup",
+    "report_backups_unavailable": "Proxmox VE's backupsensorer er utilgængelige",
     "report_batteries": "{n} batterier lave: {names}",
     "report_batteries_none": "Intet batteri lavt",
     "report_security": "Afviste logins på 7 dage: {n}",

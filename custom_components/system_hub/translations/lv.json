@@ -2389,6 +2389,7 @@
     "report_updates_none": "Viss ir atjaunināts",
     "report_backups": "Pēdējā dublējumkopija {when}",
     "report_backups_none": "Nav veiksmīgas automātiskās dublējumkopijas",
+    "report_backups_unavailable": "Proxmox VE dublējumu sensori nav pieejami",
     "report_batteries": "Vājas baterijas ({n}): {names}",
     "report_batteries_none": "Nav vāju bateriju",
     "report_security": "Noraidītās pieteikšanās 7 dienās: {n}",

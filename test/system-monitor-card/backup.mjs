@@ -78,3 +78,17 @@ test("the full card shows the backup in Storage, the mini card only when it need
 test("a backup state change re-renders the card", () => {
   assert.ok(lib.trackedIds(hassWith()).includes(LAST));
 });
+
+test("Proxmox VE sensors that can't be read are told as such, not as a failed or missing backup", () => {
+  const source = { source: "proxmox", entity: "sensor.vm", last: null, failed: true, state: "unavailable" };
+  const full = card(lib.SystemMonitorCard, hassWith());
+  const mini = card(lib.SystemMonitorMiniCard, hassWith());
+  full._backupSource = source;
+  mini._backupSource = source;
+  for (const html of [full._storage(lib.discover(hassWith())), mini._compactRender()]) {
+    assert.match(html, /Proxmox VE backup sensors unavailable/);
+    assert.doesNotMatch(html, /Last attempt failed|No backup yet/);
+  }
+  full._backupSource = { ...source, last: at(-3), state: "failed" };
+  assert.match(full._storage(lib.discover(hassWith())), /Last attempt failed/);
+});

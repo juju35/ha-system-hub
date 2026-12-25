@@ -2389,6 +2389,7 @@
     "report_updates_none": "Všetko je aktuálne",
     "report_backups": "Posledná záloha {when}",
     "report_backups_none": "Žiadna úspešná automatická záloha",
+    "report_backups_unavailable": "Senzory záloh Proxmox VE nedostupné",
     "report_batteries": "Slabé batérie ({n}): {names}",
     "report_batteries_none": "Žiadna slabá batéria",
     "report_security": "Odmietnuté prihlásenia za 7 dní: {n}",

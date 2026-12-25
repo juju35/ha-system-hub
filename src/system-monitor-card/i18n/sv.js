@@ -53,6 +53,7 @@ export default {
   backup: "Säkerhetskopia",
   backup_none: "Ingen säkerhetskopia än",
   backup_failed: "Senaste försöket misslyckades",
+  backup_unavailable: "Proxmox VE:s säkerhetskopieringssensorer är otillgängliga",
   backup_running: "Säkerhetskopierar…",
   backup_next: "Nästa {when}",
   show_backups: "Visa säkerhetskopior",

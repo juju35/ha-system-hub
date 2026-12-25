@@ -2389,6 +2389,7 @@
     "report_updates_none": "Vse je posodobljeno",
     "report_backups": "Zadnja varnostna kopija {when}",
     "report_backups_none": "Ni uspešne samodejne varnostne kopije",
+    "report_backups_unavailable": "Senzorji varnostnih kopij Proxmox VE niso na voljo",
     "report_batteries": "Šibke baterije ({n}): {names}",
     "report_batteries_none": "Nobena baterija ni šibka",
     "report_security": "Zavrnjene prijave v 7 dneh: {n}",

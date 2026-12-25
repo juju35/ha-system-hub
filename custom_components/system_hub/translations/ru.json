@@ -2389,6 +2389,7 @@
     "report_updates_none": "Всё обновлено",
     "report_backups": "Последняя резервная копия {when}",
     "report_backups_none": "Нет успешной автоматической резервной копии",
+    "report_backups_unavailable": "Датчики резервных копий Proxmox VE недоступны",
     "report_batteries": "Разряженные батареи ({n}): {names}",
     "report_batteries_none": "Нет разряженных батарей",
     "report_security": "Отклонённые входы за 7 дней: {n}",

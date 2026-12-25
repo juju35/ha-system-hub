@@ -2389,6 +2389,7 @@
     "report_updates_none": "Alles is bijgewerkt",
     "report_backups": "Laatste back-up {when}",
     "report_backups_none": "Geen geslaagde automatische back-up",
+    "report_backups_unavailable": "Back-upsensoren van Proxmox VE niet beschikbaar",
     "report_batteries": "{n} batterijen bijna leeg: {names}",
     "report_batteries_none": "Geen batterij bijna leeg",
     "report_security": "Geweigerde aanmeldingen in 7 dagen: {n}",

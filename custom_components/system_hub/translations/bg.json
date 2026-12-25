@@ -2389,6 +2389,7 @@
     "report_updates_none": "Всичко е актуално",
     "report_backups": "Последно резервно копие {when}",
     "report_backups_none": "Няма успешно автоматично резервно копие",
+    "report_backups_unavailable": "Сензорите за архиви на Proxmox VE са недостъпни",
     "report_batteries": "Слаби батерии ({n}): {names}",
     "report_batteries_none": "Няма слаба батерия",
     "report_security": "Отказани влизания за 7 дни: {n}",

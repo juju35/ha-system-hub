@@ -2389,6 +2389,7 @@
     "report_updates_none": "Wszystko jest aktualne",
     "report_backups": "Ostatnia kopia zapasowa {when}",
     "report_backups_none": "Brak udanej automatycznej kopii zapasowej",
+    "report_backups_unavailable": "Czujniki kopii Proxmox VE niedostępne",
     "report_batteries": "Słabe baterie ({n}): {names}",
     "report_batteries_none": "Brak słabych baterii",
     "report_security": "Odrzucone logowania w 7 dni: {n}",

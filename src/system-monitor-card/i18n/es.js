@@ -52,6 +52,7 @@ export default {
   backup: "Copia de seguridad",
   backup_none: "Aún sin copia",
   backup_failed: "Último intento fallido",
+  backup_unavailable: "Sensores de copia de Proxmox VE no disponibles",
   backup_running: "Copiando…",
   backup_next: "Próxima {when}",
   show_backups: "Mostrar las copias de seguridad",

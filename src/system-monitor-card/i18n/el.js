@@ -53,6 +53,7 @@ export default {
   backup: "Αντίγραφο ασφαλείας",
   backup_none: "Δεν υπάρχει ακόμη αντίγραφο",
   backup_failed: "Η τελευταία προσπάθεια απέτυχε",
+  backup_unavailable: "Οι αισθητήρες αντιγράφων του Proxmox VE δεν είναι διαθέσιμοι",
   backup_running: "Δημιουργία αντιγράφου…",
   backup_next: "Επόμενο {when}",
   show_backups: "Εμφάνιση αντιγράφων ασφαλείας",

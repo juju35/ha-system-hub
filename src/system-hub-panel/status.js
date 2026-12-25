@@ -317,7 +317,9 @@ export var SH_STATUS_METHODS = {
   _stCaps() {
     var s = this._state;
     var caps = [];
-    if (s.backups && this._bkSummary()?.failed) caps.push(['backups', this._t('st_cap_backup')]);
+    var bk = s.backups ? this._bkSummary() : null;
+    // Proxmox VE's sensors that can't be read say nothing of the backup: shown, without a cap
+    if (bk?.failed && !bk.unavailable) caps.push(['backups', this._t('st_cap_backup')]);
     var th = { ...SH_THRESHOLDS, ...(s.thresholds || {}) };
     var disks = shDisks(s.system || []).map((d) => shNum(d.state)).filter((v) => v !== null);
     if ((disks.length && Math.max(...disks) >= th.disk[1]) || s.forecast?.tone === 'bad') caps.push(['system', this._t('st_cap_disk')]);
@@ -397,10 +399,20 @@ export var SH_STATUS_METHODS = {
       items.push([at, this._t(`st_tl_${h.kind}`, { name: h.title }), bad ? 'bad' : 'good']);
     }
     var bk = s.backups ? this._bkSummary() : null;
-    var bkOk = recent(bk?.lastOk);
-    var bkTry = recent(bk?.lastTry);
-    if (bk?.autoFailed && bkTry !== null) items.push([bkTry, this._t('st_tl_backup_failed'), 'bad']);
-    else if (bkOk !== null && !bk.failed) items.push([bkOk, this._t('st_tl_backup'), 'good']);
+    // Each source followed tells its own: Home Assistant's backup, the virtual machine's
+    var followed = s.backups?.selected?.sources;
+    var ha = followed ? followed.find((x) => x.key === 'ha') : { last: bk?.lastOk };
+    if (ha) {
+      var bkOk = recent(ha.last);
+      var bkTry = recent(bk?.lastTry);
+      if (bk?.autoFailed && bkTry !== null) items.push([bkTry, this._t('st_tl_backup_failed'), 'bad']);
+      else if (bkOk !== null) items.push([bkOk, this._t('st_tl_backup'), 'good']);
+    }
+    var vm = followed?.find((x) => x.key === 'vm');
+    var vmAt = recent(vm?.last);
+    if (vmAt !== null && vm.state !== 'unavailable') {
+      items.push([vmAt, `Proxmox VE · ${this._t(vm.state === 'failed' ? 'backup_failed' : 'last_backup')}`, vm.state === 'failed' ? 'bad' : 'good']);
+    }
     var pg = s.purge;
     var pgAt = recent(pg?.last_run);
     if (pgAt !== null) {

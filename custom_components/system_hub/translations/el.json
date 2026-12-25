@@ -2389,6 +2389,7 @@
     "report_updates_none": "Όλα είναι ενημερωμένα",
     "report_backups": "Τελευταίο αντίγραφο ασφαλείας {when}",
     "report_backups_none": "Κανένα επιτυχημένο αυτόματο αντίγραφο ασφαλείας",
+    "report_backups_unavailable": "Οι αισθητήρες αντιγράφων του Proxmox VE δεν είναι διαθέσιμοι",
     "report_batteries": "Αδύναμες μπαταρίες ({n}): {names}",
     "report_batteries_none": "Καμία αδύναμη μπαταρία",
     "report_security": "Απορριφθείσες συνδέσεις σε 7 ημέρες: {n}",

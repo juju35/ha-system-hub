@@ -53,6 +53,7 @@ export default {
   backup: "Rezervna kopija",
   backup_none: "Još nema kopije",
   backup_failed: "Poslednji pokušaj nije uspeo",
+  backup_unavailable: "Senzori rezervnih kopija Proxmox VE nedostupni",
   backup_running: "Pravljenje kopije…",
   backup_next: "Sledeća {when}",
   show_backups: "Prikaži rezervne kopije",

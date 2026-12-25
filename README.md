@@ -837,7 +837,7 @@ In **Settings → Backups**, choose the backups followed:
 | **Proxmox VE** | the last backup of the virtual machine that runs Home Assistant, from the timestamp sensor chosen |
 | **Both, one is enough** | the best of the two: a problem on one is not a problem while the other is good |
 | **Both, each followed** | the worst of the two: a problem on either one shows |
-| **Automatic** | the VM's backup while it is recent and good, else Home Assistant's; only with a sensor chosen, or a single `sensor.vm_…_last_backup` of a Home Assistant guest |
+| **Automatic** | the VM's backup while it is recent and good, else Home Assistant's. Choose the sensor: the integrations have none per VM, so without one only a single `sensor.vm_…_last_backup` you named for a Home Assistant guest is found |
 
 **Backups followed**, in the Backups tab, has a line per source: its last backup, its age, and whether it is up to date, too old, failed or unavailable.
 

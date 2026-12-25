@@ -3066,7 +3066,8 @@ export class SystemHubPanel extends HTMLElement {
         running = false;
       }
     }
-    var tone = failed ? 'bad' : old || failing.length ? 'warn' : 'good';
+    // Never backed up is as bad as a failure, as in the report and the cards; the first one may be running
+    var tone = failed || (!lastOk && !running) ? 'bad' : old || failing.length ? 'warn' : 'good';
     return { max, lastOk, lastTry, next, running, failed, autoFailed, unavailable: selected?.state === 'unavailable', manual, old, backups, agents, failing, tone };
   }
 
@@ -3077,7 +3078,7 @@ export class SystemHubPanel extends HTMLElement {
     var looks = {
       good: ['good', 'bk_ok_location'],
       old: ['warn', 'bk_src_old'],
-      never: ['warn', 'never'],
+      never: ['bad', 'never'],
       failed: ['bad', 'bk_failed_location'],
       unavailable: ['bad', 'pc_unavailable'],
     };
@@ -3114,12 +3115,12 @@ export class SystemHubPanel extends HTMLElement {
     var running = this._bk.info.state && this._bk.info.state !== 'idle';
     var okAgents = bk.agents.filter((a) => !a.failed).length;
     var tiles = [
-      this._tile('mdi:backup-restore', shEsc(bk.lastOk ? this._rel(bk.lastOk) : this._t('never')), bk.failed ? this._bkFailLabel(bk) : this._bkLabel(bk.manual), bk.failed ? 'bad' : bk.old ? 'warn' : 'good'),
+      this._tile('mdi:backup-restore', shEsc(bk.lastOk ? this._rel(bk.lastOk) : this._t('never')), bk.failed ? this._bkFailLabel(bk) : this._bkLabel(bk.manual), bk.failed || (!bk.lastOk && !bk.running) ? 'bad' : bk.old ? 'warn' : 'good'),
       this._tile('mdi:calendar-clock', shEsc(running ? this._t('backing_up') : bk.next ? this._rel(bk.next) : '—'), this._t('next_backup'), running ? 'warn' : ''),
       this._tile('mdi:harddisk', shEsc(this._bkSize(bk.backups[0])), this._t('bk_size'), ''),
       this._tile('mdi:server-network', shEsc(this._t('bk_locations_ok', { ok: okAgents, total: bk.agents.length })), this._t('bk_locations'), bk.failing.length ? 'warn' : bk.agents.length ? 'good' : ''),
     ];
-    var actions = `<div class="actions">${bk.old && !bk.failed ? `<span class="msg warn-text">${shEsc(this._t('bk_old', { n: bk.max }))}</span>` : ''}${this._message('bk')}
+    var actions = `<div class="actions">${bk.old && bk.lastOk && !bk.failed ? `<span class="msg warn-text">${shEsc(this._t('bk_old', { n: bk.max }))}</span>` : ''}${this._message('bk')}
       <span class="grow"></span>
       <a class="act quiet" href="/config/backup/settings"><ha-icon icon="mdi:cog-outline"></ha-icon>${shEsc(this._t('bk_settings'))}</a>
       ${this._button('bk_now', 'mdi:content-save-outline', this._t('bk_now'), { primary: true, busy: running || this._busy.bk_now })}</div>`;

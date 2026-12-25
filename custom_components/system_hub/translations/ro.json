@@ -2389,6 +2389,7 @@
     "report_updates_none": "Totul este actualizat",
     "report_backups": "Ultima copie de rezervă {when}",
     "report_backups_none": "Nicio copie de rezervă automată reușită",
+    "report_backups_unavailable": "Senzorii de copii Proxmox VE sunt indisponibili",
     "report_batteries": "{n} baterii descărcate: {names}",
     "report_batteries_none": "Nicio baterie descărcată",
     "report_security": "Autentificări refuzate în 7 zile: {n}",

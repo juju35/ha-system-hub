@@ -2389,6 +2389,7 @@
     "report_updates_none": "Све је ажурно",
     "report_backups": "Последња резервна копија {when}",
     "report_backups_none": "Нема успешне аутоматске резервне копије",
+    "report_backups_unavailable": "Сензори резервних копија Proxmox VE недоступни",
     "report_batteries": "Слабе батерије ({n}): {names}",
     "report_batteries_none": "Нема слабих батерија",
     "report_security": "Одбијене пријаве за 7 дана: {n}",

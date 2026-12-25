@@ -252,6 +252,8 @@ async def test_proxmox_verdict(hass):
     hass.states.async_set(vm, "unavailable")
     assert state() == "unavailable"
     assert state(vm_backup="sensor.gone") == "unavailable"
+    data = SimpleNamespace(backup_options=opts, latest_backup=None)
+    assert report._backups(hass, data) == ("bad", "backups_unavailable", {})
 
 
 async def test_each_source_followed(hass):

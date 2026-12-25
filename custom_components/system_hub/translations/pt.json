@@ -2389,6 +2389,7 @@
     "report_updates_none": "Tudo está atualizado",
     "report_backups": "Última cópia de segurança {when}",
     "report_backups_none": "Nenhuma cópia de segurança automática bem-sucedida",
+    "report_backups_unavailable": "Sensores de cópia do Proxmox VE indisponíveis",
     "report_batteries": "{n} pilhas fracas: {names}",
     "report_batteries_none": "Nenhuma pilha fraca",
     "report_security": "Inícios de sessão recusados em 7 dias: {n}",

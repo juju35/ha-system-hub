@@ -53,6 +53,7 @@ export default {
   backup: "Biztonsági mentés",
   backup_none: "Még nincs mentés",
   backup_failed: "Az utolsó kísérlet sikertelen",
+  backup_unavailable: "A Proxmox VE mentési érzékelői nem érhetők el",
   backup_running: "Mentés folyamatban…",
   backup_next: "Következő: {when}",
   show_backups: "Biztonsági mentések megjelenítése",

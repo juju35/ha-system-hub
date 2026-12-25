@@ -2389,6 +2389,7 @@
     "report_updates_none": "Alles ist aktuell",
     "report_backups": "Letzte Sicherung {when}",
     "report_backups_none": "Keine erfolgreiche automatische Sicherung",
+    "report_backups_unavailable": "Proxmox-VE-Sicherungssensoren nicht verfügbar",
     "report_batteries": "{n} Batterien schwach: {names}",
     "report_batteries_none": "Keine Batterie schwach",
     "report_security": "Abgelehnte Anmeldungen in 7 Tagen: {n}",

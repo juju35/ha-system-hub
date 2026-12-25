@@ -183,8 +183,8 @@ UNREAD: Final = frozenset({"unavailable", "unknown"})
 def _vm_failed(hass: HomeAssistant, vm: str | None, status: str | None) -> bool | None:
     """Whether the VM's last backup failed; None when the status chosen can't be read. A sensor of the "problem" class
     (the Proxmox VE integrations' Backup status) is on after a failure, another one after a success."""
-    entries = er.async_get(hass).entities
-    entry = entries.get(vm) if vm else None
+    registry = er.async_get(hass)
+    entry = registry.entities.get(vm) if vm else None
     pve = entry is not None and entry.platform in PVE_PLATFORMS
     chosen = bool(status)
     if not status and pve and entry.device_id:
@@ -192,9 +192,8 @@ def _vm_failed(hass: HomeAssistant, vm: str | None, status: str | None) -> bool 
         status = next(
             (
                 e.entity_id
-                for e in entries.values()
+                for e in er.async_entries_for_device(registry, entry.device_id)
                 if e.platform == entry.platform
-                and e.device_id == entry.device_id
                 and e.entity_id.startswith("binary_sensor.")
                 and e.translation_key in PVE_STATUS
             ),

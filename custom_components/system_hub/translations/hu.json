@@ -2389,6 +2389,7 @@
     "report_updates_none": "Minden naprakész",
     "report_backups": "Utolsó biztonsági mentés {when}",
     "report_backups_none": "Nincs sikeres automatikus biztonsági mentés",
+    "report_backups_unavailable": "A Proxmox VE mentési érzékelői nem érhetők el",
     "report_batteries": "Gyenge elemek ({n}): {names}",
     "report_batteries_none": "Nincs gyenge elem",
     "report_security": "Elutasított bejelentkezések 7 nap alatt: {n}",

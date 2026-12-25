@@ -2389,6 +2389,7 @@
     "report_updates_none": "Everything is up to date",
     "report_backups": "Last backup {when}",
     "report_backups_none": "No successful automatic backup",
+    "report_backups_unavailable": "Proxmox VE backup sensors unavailable",
     "report_batteries": "{n} batteries low: {names}",
     "report_batteries_none": "No battery low",
     "report_security": "Refused logins in 7 days: {n}",

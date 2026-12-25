@@ -3648,6 +3648,24 @@ test('each backup source followed has its line; a VM failure is not an attempt o
   vm.state = 'unavailable';
   assert.match(p._stArea('backups')[2], /Proxmox VE backup sensors unavailable/);
   assert.match(p._content(), />Unavailable</);
+  // Unavailable is not a failure: no cap on the score. Each source tells its own backup in the timeline
+  const told = () => Array.from(p._stLast24(), ([, text, tone]) => `${tone} ${text}`);
+  assert.equal(p._stCaps().length, 0);
+  assert.deepEqual(told(), ['good Automatic backup done']);
+  Object.assign(selected, { source: 'proxmox', failed: false, state: 'good', sources: [vm] });
+  vm.state = 'good';
+  system[1].state = iso(10);
+  p._bk.info.last_attempted_automatic_backup = iso(10);
+  assert.deepEqual(told(), ['good Proxmox VE · Last backup']);
+  Object.assign(selected, { failed: true, state: 'failed' });
+  vm.state = 'failed';
+  assert.deepEqual(told(), ['bad Proxmox VE · Last backup failed']);
+  assert.equal(p._stCaps().length, 1);
+  // Never backed up: red, without "older than"
+  Object.assign(selected, { last: null, failed: false, state: 'never' });
+  Object.assign(vm, { last: null, state: 'never' });
+  assert.equal(p._bkSummary().tone, 'bad');
+  assert.doesNotMatch(p._content(), /older than/);
   // Home Assistant only: no such list
   delete p._state.backups.selected;
   assert.doesNotMatch(p._content(), /Backups followed/);
