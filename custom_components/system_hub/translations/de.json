@@ -280,10 +280,11 @@
           "max_age": "Warnung nach",
           "source": "Backup source",
           "vm_backup": "Last backup of the Home Assistant VM",
-          "vm_status": "VM backup successful (on = success)"
+          "vm_status": "Status der VM-Sicherung"
         },
         "data_description": {
-          "max_age": "Maximum age of a successful backup in days."
+          "max_age": "Maximum age of a successful backup in days.",
+          "vm_status": "Wird selbst erkannt: an = Erfolg, oder an = Problem bei einem Sensor der Klasse Problem (Backup status von Proxmox VE). Leer gelassen wird der Status neben dem gewählten Datum verwendet, wenn Proxmox VE einen hat."
         }
       },
       "silent": {
@@ -2388,6 +2389,7 @@
     "report_updates_none": "Alles ist aktuell",
     "report_backups": "Letzte Sicherung {when}",
     "report_backups_none": "Keine erfolgreiche automatische Sicherung",
+    "report_backups_unavailable": "Proxmox-VE-Sicherungssensoren nicht verfügbar",
     "report_batteries": "{n} Batterien schwach: {names}",
     "report_batteries_none": "Keine Batterie schwach",
     "report_security": "Abgelehnte Anmeldungen in 7 Tagen: {n}",
@@ -3112,6 +3114,9 @@
         "bk_old": "Das letzte erfolgreiche Backup ist älter als {n} Tage.",
         "bk_failed_location": "Fehlgeschlagen",
         "bk_ok_location": "Aktuell",
+        "bk_sources": "Überwachte Sicherungen",
+        "bk_src_old": "Zu alt",
+        "bk_src_unavailable": "Proxmox-VE-Sicherungssensoren nicht verfügbar",
         "bk_kept": "{n} behalten",
         "bk_read_failed": "Die Backups konnten nicht gelesen werden: {error}",
         "upd_heading": "Home Assistant, Add-ons und Geräte",
@@ -5015,7 +5020,8 @@
       "options": {
         "ha": "Home Assistant",
         "proxmox": "Proxmox VE",
-        "both": "Both",
+        "both": "Beide, eine genügt",
+        "each": "Beide, jede überwacht",
         "auto": "Automatic"
       }
     }

@@ -280,10 +280,11 @@
           "max_age": "Upozorniť po",
           "source": "Backup source",
           "vm_backup": "Last backup of the Home Assistant VM",
-          "vm_status": "VM backup successful (on = success)"
+          "vm_status": "Stav zálohy VM"
         },
         "data_description": {
-          "max_age": "Maximum age of a successful backup in days."
+          "max_age": "Maximum age of a successful backup in days.",
+          "vm_status": "Rozpozná sa sám: zapnuté = úspech, alebo zapnuté = problém pri senzore triedy Problém (Backup status z Proxmox VE). Ak je prázdne, použije sa stav pri zvolenom dátume, keď ho Proxmox VE má."
         }
       },
       "silent": {
@@ -2388,6 +2389,7 @@
     "report_updates_none": "Všetko je aktuálne",
     "report_backups": "Posledná záloha {when}",
     "report_backups_none": "Žiadna úspešná automatická záloha",
+    "report_backups_unavailable": "Senzory záloh Proxmox VE nedostupné",
     "report_batteries": "Slabé batérie ({n}): {names}",
     "report_batteries_none": "Žiadna slabá batéria",
     "report_security": "Odmietnuté prihlásenia za 7 dní: {n}",
@@ -3112,6 +3114,9 @@
         "bk_old": "Posledná úspešná záloha je staršia ako {n} dní.",
         "bk_failed_location": "Zlyhala",
         "bk_ok_location": "Aktuálne",
+        "bk_sources": "Sledované zálohy",
+        "bk_src_old": "Príliš stará",
+        "bk_src_unavailable": "Senzory záloh Proxmox VE nedostupné",
         "bk_kept": "Uchované: {n}",
         "bk_read_failed": "Zálohy sa nepodarilo načítať: {error}",
         "upd_heading": "Home Assistant, doplnky a zariadenia",
@@ -5015,7 +5020,8 @@
       "options": {
         "ha": "Home Assistant",
         "proxmox": "Proxmox VE",
-        "both": "Both",
+        "both": "Obe, jedna stačí",
+        "each": "Obe, každá sledovaná",
         "auto": "Automatic"
       }
     }

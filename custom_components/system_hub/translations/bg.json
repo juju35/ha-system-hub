@@ -280,10 +280,11 @@
           "max_age": "Предупреждение след",
           "source": "Backup source",
           "vm_backup": "Last backup of the Home Assistant VM",
-          "vm_status": "VM backup successful (on = success)"
+          "vm_status": "Състояние на архива на VM"
         },
         "data_description": {
-          "max_age": "Maximum age of a successful backup in days."
+          "max_age": "Maximum age of a successful backup in days.",
+          "vm_status": "Разпознава се само: включено = успех, или включено = проблем за сензор от клас Проблем (Backup status от Proxmox VE). Ако е празно, се използва състоянието до избраната дата, когато Proxmox VE има такова."
         }
       },
       "silent": {
@@ -2388,6 +2389,7 @@
     "report_updates_none": "Всичко е актуално",
     "report_backups": "Последно резервно копие {when}",
     "report_backups_none": "Няма успешно автоматично резервно копие",
+    "report_backups_unavailable": "Сензорите за архиви на Proxmox VE са недостъпни",
     "report_batteries": "Слаби батерии ({n}): {names}",
     "report_batteries_none": "Няма слаба батерия",
     "report_security": "Отказани влизания за 7 дни: {n}",
@@ -3112,6 +3114,9 @@
         "bk_old": "Последното успешно копие е по-старо от {n} дни.",
         "bk_failed_location": "Неуспешно",
         "bk_ok_location": "Актуално",
+        "bk_sources": "Следени архиви",
+        "bk_src_old": "Твърде стар",
+        "bk_src_unavailable": "Сензорите за архиви на Proxmox VE са недостъпни",
         "bk_kept": "Запазени: {n}",
         "bk_read_failed": "Копията не можаха да бъдат прочетени: {error}",
         "upd_heading": "Home Assistant, добавки и устройства",
@@ -5015,7 +5020,8 @@
       "options": {
         "ha": "Home Assistant",
         "proxmox": "Proxmox VE",
-        "both": "Both",
+        "both": "И двата, един е достатъчен",
+        "each": "И двата, всеки се следи",
         "auto": "Automatic"
       }
     }

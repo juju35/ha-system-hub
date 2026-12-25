@@ -280,10 +280,11 @@
           "max_age": "Figyelmeztetés ennyi után",
           "source": "Backup source",
           "vm_backup": "Last backup of the Home Assistant VM",
-          "vm_status": "VM backup successful (on = success)"
+          "vm_status": "A VM mentésének állapota"
         },
         "data_description": {
-          "max_age": "Maximum age of a successful backup in days."
+          "max_age": "Maximum age of a successful backup in days.",
+          "vm_status": "Magától felismeri: be = sikeres, vagy be = probléma a Probléma osztályú érzékelőnél (a Proxmox VE Backup status érzékelője). Üresen hagyva a kiválasztott dátum melletti állapotot használja, ha a Proxmox VE-nek van."
         }
       },
       "silent": {
@@ -2388,6 +2389,7 @@
     "report_updates_none": "Minden naprakész",
     "report_backups": "Utolsó biztonsági mentés {when}",
     "report_backups_none": "Nincs sikeres automatikus biztonsági mentés",
+    "report_backups_unavailable": "A Proxmox VE mentési érzékelői nem érhetők el",
     "report_batteries": "Gyenge elemek ({n}): {names}",
     "report_batteries_none": "Nincs gyenge elem",
     "report_security": "Elutasított bejelentkezések 7 nap alatt: {n}",
@@ -3112,6 +3114,9 @@
         "bk_old": "Az utolsó sikeres mentés régebbi {n} napnál.",
         "bk_failed_location": "Sikertelen",
         "bk_ok_location": "Naprakész",
+        "bk_sources": "Követett mentések",
+        "bk_src_old": "Túl régi",
+        "bk_src_unavailable": "A Proxmox VE mentési érzékelői nem érhetők el",
         "bk_kept": "{n} megőrizve",
         "bk_read_failed": "A mentések nem olvashatók: {error}",
         "upd_heading": "Home Assistant, kiegészítők és eszközök",
@@ -5015,7 +5020,8 @@
       "options": {
         "ha": "Home Assistant",
         "proxmox": "Proxmox VE",
-        "both": "Both",
+        "both": "Mindkettő, egy is elég",
+        "each": "Mindkettő, külön követve",
         "auto": "Automatic"
       }
     }

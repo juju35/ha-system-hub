@@ -280,10 +280,11 @@
           "max_age": "Alerte après",
           "source": "Source à surveiller",
           "vm_backup": "Dernière sauvegarde de la VM Home Assistant",
-          "vm_status": "Sauvegarde VM réussie (on = succès)"
+          "vm_status": "État de la sauvegarde de la VM"
         },
         "data_description": {
-          "max_age": "Âge maximal en jours de la dernière sauvegarde réussie."
+          "max_age": "Âge maximal en jours de la dernière sauvegarde réussie.",
+          "vm_status": "Reconnu tout seul : on = succès, ou on = problème pour un capteur de classe Problème (Backup status de Proxmox VE). Laissé vide, l'état voisin de la date choisie est utilisé quand Proxmox VE en a un."
         }
       },
       "silent": {
@@ -2388,6 +2389,7 @@
     "report_updates_none": "Tout est à jour",
     "report_backups": "Dernière sauvegarde {when}",
     "report_backups_none": "Aucune sauvegarde automatique réussie",
+    "report_backups_unavailable": "Capteurs de sauvegarde Proxmox VE indisponibles",
     "report_batteries": "{n} piles faibles : {names}",
     "report_batteries_none": "Aucune pile faible",
     "report_security": "Connexions refusées sur 7 jours : {n}",
@@ -3112,6 +3114,9 @@
         "bk_old": "La dernière sauvegarde réussie date de plus de {n} jours.",
         "bk_failed_location": "En échec",
         "bk_ok_location": "À jour",
+        "bk_sources": "Sauvegardes suivies",
+        "bk_src_old": "Trop ancienne",
+        "bk_src_unavailable": "Capteurs de sauvegarde Proxmox VE indisponibles",
         "bk_kept": "{n} conservées",
         "bk_read_failed": "Les sauvegardes n'ont pas pu être lues : {error}",
         "upd_heading": "Home Assistant, add-ons et appareils",
@@ -5015,7 +5020,8 @@
       "options": {
         "ha": "Home Assistant",
         "proxmox": "Proxmox VE",
-        "both": "Les deux",
+        "both": "Les deux, une seule suffit",
+        "each": "Les deux, chacune suivie",
         "auto": "Automatique"
       }
     }

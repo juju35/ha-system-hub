@@ -280,10 +280,11 @@
           "max_age": "Avisar después de",
           "source": "Backup source",
           "vm_backup": "Last backup of the Home Assistant VM",
-          "vm_status": "VM backup successful (on = success)"
+          "vm_status": "Estado de la copia de la VM"
         },
         "data_description": {
-          "max_age": "Maximum age of a successful backup in days."
+          "max_age": "Maximum age of a successful backup in days.",
+          "vm_status": "Se reconoce solo: encendido = éxito, o encendido = problema en un sensor de clase Problema (Backup status de Proxmox VE). Si se deja vacío, se usa el estado junto a la fecha elegida cuando Proxmox VE tiene uno."
         }
       },
       "silent": {
@@ -2388,6 +2389,7 @@
     "report_updates_none": "Todo está al día",
     "report_backups": "Última copia {when}",
     "report_backups_none": "Ninguna copia automática correcta",
+    "report_backups_unavailable": "Sensores de copia de Proxmox VE no disponibles",
     "report_batteries": "{n} pilas bajas: {names}",
     "report_batteries_none": "Ninguna pila baja",
     "report_security": "Inicios de sesión rechazados en 7 días: {n}",
@@ -3112,6 +3114,9 @@
         "bk_old": "La última copia correcta tiene más de {n} días.",
         "bk_failed_location": "Fallida",
         "bk_ok_location": "Al día",
+        "bk_sources": "Copias vigiladas",
+        "bk_src_old": "Demasiado antigua",
+        "bk_src_unavailable": "Sensores de copia de Proxmox VE no disponibles",
         "bk_kept": "{n} conservadas",
         "bk_read_failed": "No se pudieron leer las copias: {error}",
         "upd_heading": "Home Assistant, complementos y dispositivos",
@@ -5015,7 +5020,8 @@
       "options": {
         "ha": "Home Assistant",
         "proxmox": "Proxmox VE",
-        "both": "Both",
+        "both": "Ambas, una basta",
+        "each": "Ambas, cada una vigilada",
         "auto": "Automatic"
       }
     }

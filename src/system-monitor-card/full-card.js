@@ -468,8 +468,8 @@ export class SystemMonitorCard extends SystemMonitorBase {
     if (bk) {
       const b = backupStatus(this._hass, this._config, bk, this._backupSource);
       const loc = this._loc();
-      const when = b.last === null ? this._t("backup_none") : fmtRelative(b.last, loc);
-      const detail = b.running ? this._t("backup_running") : b.failed ? this._t("backup_failed") : b.next !== null ? this._t("backup_next").replace("{when}", fmtRelative(b.next, loc)) : "";
+      const when = b.last === null ? (b.unavailable ? "" : this._t("backup_none")) : fmtRelative(b.last, loc);
+      const detail = b.running ? this._t("backup_running") : b.failed ? this._t(b.unavailable ? "backup_unavailable" : "backup_failed") : b.next !== null ? this._t("backup_next").replace("{when}", fmtRelative(b.next, loc)) : "";
       rows.push(`<div class="vol clickable backup ${b.level}" data-entity="${b.id}" role="button" tabindex="0">
         <div class="row">${svgIcon(ICONS.backup)}<span class="grow">${this._t("backup")}</span></div>
         <div class="detail">${detail ? `<span>${esc(detail)}</span>` : ""}<span class="when">${esc(when)}</span></div>

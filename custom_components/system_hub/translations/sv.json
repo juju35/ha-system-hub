@@ -280,10 +280,11 @@
           "max_age": "Varna efter",
           "source": "Backup source",
           "vm_backup": "Last backup of the Home Assistant VM",
-          "vm_status": "VM backup successful (on = success)"
+          "vm_status": "Status för VM:ens säkerhetskopia"
         },
         "data_description": {
-          "max_age": "Maximum age of a successful backup in days."
+          "max_age": "Maximum age of a successful backup in days.",
+          "vm_status": "Känns igen automatiskt: på = lyckades, eller på = problem för en sensor av klassen Problem (Backup status från Proxmox VE). Om tomt används statusen bredvid det valda datumet när Proxmox VE har en."
         }
       },
       "silent": {
@@ -2388,6 +2389,7 @@
     "report_updates_none": "Allt är uppdaterat",
     "report_backups": "Senaste säkerhetskopia {when}",
     "report_backups_none": "Ingen lyckad automatisk säkerhetskopia",
+    "report_backups_unavailable": "Proxmox VE:s säkerhetskopieringssensorer är otillgängliga",
     "report_batteries": "{n} batterier svaga: {names}",
     "report_batteries_none": "Inget batteri svagt",
     "report_security": "Nekade inloggningar på 7 dagar: {n}",
@@ -3112,6 +3114,9 @@
         "bk_old": "Den senaste lyckade säkerhetskopian är äldre än {n} dagar.",
         "bk_failed_location": "Misslyckades",
         "bk_ok_location": "Uppdaterad",
+        "bk_sources": "Säkerhetskopior som följs",
+        "bk_src_old": "För gammal",
+        "bk_src_unavailable": "Proxmox VE:s säkerhetskopieringssensorer är otillgängliga",
         "bk_kept": "{n} sparade",
         "bk_read_failed": "Säkerhetskopiorna kunde inte läsas: {error}",
         "upd_heading": "Home Assistant, tillägg och enheter",
@@ -5015,7 +5020,8 @@
       "options": {
         "ha": "Home Assistant",
         "proxmox": "Proxmox VE",
-        "both": "Both",
+        "both": "Båda, en räcker",
+        "each": "Båda, var och en följs",
         "auto": "Automatic"
       }
     }

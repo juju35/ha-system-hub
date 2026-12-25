@@ -174,11 +174,48 @@ def _complete(backup: Any, addon: str | None = None) -> datetime | None:
     return date if date <= dt_util.utcnow() else None
 
 
+# The Proxmox VE integrations, and the last run's verdict each has beside its date, on the same device: on = a problem.
+PVE_PLATFORMS: Final = frozenset({"proxmoxve", "proxmoxve_custom"})
+PVE_STATUS: Final = frozenset({"node_backup_status", "backup_status"})
+UNREAD: Final = frozenset({"unavailable", "unknown"})
+
+
+def _vm_failed(hass: HomeAssistant, vm: str | None, status: str | None) -> bool | None:
+    """Whether the VM's last backup failed; None when the status chosen can't be read. A sensor of the "problem" class
+    (the Proxmox VE integrations' Backup status) is on after a failure, another one after a success."""
+    registry = er.async_get(hass)
+    entry = registry.entities.get(vm) if vm else None
+    pve = entry is not None and entry.platform in PVE_PLATFORMS
+    chosen = bool(status)
+    if not status and pve and entry.device_id:
+        # None chosen: their date is the last run's, a failed one included, and the verdict is beside it
+        status = next(
+            (
+                e.entity_id
+                for e in er.async_entries_for_device(registry, entry.device_id)
+                if e.platform == entry.platform
+                and e.entity_id.startswith("binary_sensor.")
+                and e.translation_key in PVE_STATUS
+            ),
+            None,
+        )
+    state = hass.states.get(status) if status else None
+    if state is not None and state.state not in UNREAD:
+        return state.state == ("on" if state.attributes.get("device_class") == "problem" else "off")
+    if chosen:
+        return None
+    # The status sensor is disabled by default: the custom integration also writes the verdict on the date
+    date = hass.states.get(vm) if pve and vm else None
+    verdict = date.attributes.get("status") if date else None
+    return isinstance(verdict, str) and verdict != "OK"
+
+
 def selected_backup(
     hass: HomeAssistant, options: dict[str, Any] | None, latest: datetime | None = None
 ) -> dict[str, Any] | None:
-    """Return a summary only for the opt-in policy. `latest`: Home Assistant's newest complete backup (LatestBackup)."""
-    if not options or options.get("source") not in {"proxmox", "both", "auto"}:
+    """Return a summary only for the opt-in policy. `latest`: Home Assistant's newest complete backup (LatestBackup).
+    With "both", one good source is enough; with "each", the worst of the two is the one told."""
+    if not options or options.get("source") not in {"proxmox", "both", "each", "auto"}:
         return None
     mode = options["source"]
     vm = options.get("vm_backup")
@@ -187,7 +224,7 @@ def selected_backup(
         candidates = [
             e.entity_id
             for e in registry.values()
-            if e.platform in {"proxmoxve", "proxmoxve_custom"}
+            if e.platform in PVE_PLATFORMS
             and e.entity_id.startswith(("sensor.vm_", "sensor.qemu_"))
             and any(name in e.entity_id for name in ("_haos_", "_home_assistant_"))
             and e.entity_id.endswith("_last_backup")
@@ -211,22 +248,45 @@ def selected_backup(
     running = manager is not None and manager.state in RUNNING
     ha_failed = bool(not running and attempt and (not ha or attempt > ha + timedelta(minutes=1)))
     pve = stamp(vm)
-    status = options.get("vm_status")
-    failed = bool(status and not hass.states.is_state(status, "on"))
+    verdict = _vm_failed(hass, vm, options.get("vm_status"))
+    failed = verdict is not False
+    vm_state = hass.states.get(vm) if vm else None
+    unread = verdict is None or vm_state is None or vm_state.state == "unavailable"
     ha = max((d for d in (ha, latest) if d), default=None)
     recent = now - timedelta(days=options.get("max_age", 3))
     if mode == "auto" and (not pve or pve < recent or failed):
         return None
-    choices = [(pve, vm, failed)]
-    if mode == "both":
-        choices.append((ha, ha_id, ha_failed))
-    date, entity, error = max(choices, key=lambda x: (bool(x[0] and not x[2]), x[0] or now - timedelta(days=365000)))
+
+    def told(date: datetime | None, error: bool, unreadable: bool = False) -> str:
+        if unreadable:
+            return "unavailable"
+        return "failed" if error else "never" if not date else "old" if date < recent else "good"
+
+    choices = [("vm", pve, vm, failed or unread, told(pve, failed, unread))]
+    if mode in {"both", "each"}:
+        choices.append(("ha", ha, ha_id, ha_failed, told(ha, ha_failed)))
+    # The best one, or the worst with "each": a source that failed or has no date, then the oldest
+    pick = min if mode == "each" else max
+    _key, date, entity, error, state = pick(
+        choices, key=lambda x: (bool(x[1] and not x[3]), x[1] or now - timedelta(days=365000))
+    )
     return {
         "source": mode,
         "entity": entity or vm,
         "vm": vm,
         "last": date.isoformat() if date else None,
         "failed": error,
+        "state": state,
         "ha": ha.isoformat() if ha else None,
         "pve": pve.isoformat() if pve else None,
+        # Each source followed, on its own line in the panel
+        "sources": [
+            {
+                "key": key,
+                "entity": entity_id,
+                "last": when.isoformat() if when else None,
+                "state": how,
+            }
+            for key, when, entity_id, _error, how in choices
+        ],
     }

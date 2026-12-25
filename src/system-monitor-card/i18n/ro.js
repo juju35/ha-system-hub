@@ -53,6 +53,7 @@ export default {
   backup: "Copie de rezervă",
   backup_none: "Nicio copie încă",
   backup_failed: "Ultima încercare a eșuat",
+  backup_unavailable: "Senzorii de copii Proxmox VE sunt indisponibili",
   backup_running: "Se face copia…",
   backup_next: "Următoarea {when}",
   show_backups: "Afișează copiile de rezervă",

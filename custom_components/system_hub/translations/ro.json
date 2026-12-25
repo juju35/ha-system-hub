@@ -280,10 +280,11 @@
           "max_age": "Alertă după",
           "source": "Backup source",
           "vm_backup": "Last backup of the Home Assistant VM",
-          "vm_status": "VM backup successful (on = success)"
+          "vm_status": "Starea copiei VM-ului"
         },
         "data_description": {
-          "max_age": "Maximum age of a successful backup in days."
+          "max_age": "Maximum age of a successful backup in days.",
+          "vm_status": "Recunoscută automat: pornit = reușită, sau pornit = problemă pentru un senzor din clasa Problemă (Backup status din Proxmox VE). Dacă e gol, se folosește starea de lângă data aleasă când Proxmox VE are una."
         }
       },
       "silent": {
@@ -2388,6 +2389,7 @@
     "report_updates_none": "Totul este actualizat",
     "report_backups": "Ultima copie de rezervă {when}",
     "report_backups_none": "Nicio copie de rezervă automată reușită",
+    "report_backups_unavailable": "Senzorii de copii Proxmox VE sunt indisponibili",
     "report_batteries": "{n} baterii descărcate: {names}",
     "report_batteries_none": "Nicio baterie descărcată",
     "report_security": "Autentificări refuzate în 7 zile: {n}",
@@ -3112,6 +3114,9 @@
         "bk_old": "Ultima copie reușită este mai veche de {n} zile.",
         "bk_failed_location": "Eșuată",
         "bk_ok_location": "La zi",
+        "bk_sources": "Copii urmărite",
+        "bk_src_old": "Prea veche",
+        "bk_src_unavailable": "Senzorii de copii Proxmox VE sunt indisponibili",
         "bk_kept": "{n} păstrate",
         "bk_read_failed": "Copiile nu au putut fi citite: {error}",
         "upd_heading": "Home Assistant, add-on-uri și dispozitive",
@@ -5015,7 +5020,8 @@
       "options": {
         "ha": "Home Assistant",
         "proxmox": "Proxmox VE",
-        "both": "Both",
+        "both": "Ambele, una ajunge",
+        "each": "Ambele, fiecare urmărită",
         "auto": "Automatic"
       }
     }

@@ -114,6 +114,9 @@ def _backups(hass: HomeAssistant, _data: Any) -> Line | None:
     limit = options.get("max_age", BACKUP_DAYS)
     latest = watch.last if (watch := getattr(_data, "latest_backup", None)) else None
     if selected := selected_backup(hass, options, latest):
+        if selected["state"] == "unavailable":
+            # Nothing is known of this backup: neither missing nor failed
+            return ("bad", "backups_unavailable", {})
         when = dt_util.parse_datetime(selected["last"]) if selected["last"] else None
         if not when:
             return ("bad", "backups_none", {})

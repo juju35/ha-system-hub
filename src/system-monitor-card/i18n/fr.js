@@ -52,6 +52,7 @@ export default {
   backup: "Sauvegarde",
   backup_none: "Aucune sauvegarde",
   backup_failed: "Dernière tentative échouée",
+  backup_unavailable: "Capteurs de sauvegarde Proxmox VE indisponibles",
   backup_running: "Sauvegarde en cours…",
   backup_next: "Prochaine {when}",
   show_backups: "Afficher les sauvegardes",

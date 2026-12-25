@@ -280,10 +280,11 @@
           "max_age": "Предупреждать через",
           "source": "Backup source",
           "vm_backup": "Last backup of the Home Assistant VM",
-          "vm_status": "VM backup successful (on = success)"
+          "vm_status": "Состояние резервной копии ВМ"
         },
         "data_description": {
-          "max_age": "Maximum age of a successful backup in days."
+          "max_age": "Maximum age of a successful backup in days.",
+          "vm_status": "Определяется само: включено = успех, или включено = проблема для датчика класса «Проблема» (Backup status из Proxmox VE). Если пусто, используется состояние рядом с выбранной датой, когда оно есть в Proxmox VE."
         }
       },
       "silent": {
@@ -2388,6 +2389,7 @@
     "report_updates_none": "Всё обновлено",
     "report_backups": "Последняя резервная копия {when}",
     "report_backups_none": "Нет успешной автоматической резервной копии",
+    "report_backups_unavailable": "Датчики резервных копий Proxmox VE недоступны",
     "report_batteries": "Разряженные батареи ({n}): {names}",
     "report_batteries_none": "Нет разряженных батарей",
     "report_security": "Отклонённые входы за 7 дней: {n}",
@@ -3112,6 +3114,9 @@
         "bk_old": "Последней успешной копии больше {n} дн.",
         "bk_failed_location": "Ошибка",
         "bk_ok_location": "Актуально",
+        "bk_sources": "Отслеживаемые копии",
+        "bk_src_old": "Слишком старая",
+        "bk_src_unavailable": "Датчики резервных копий Proxmox VE недоступны",
         "bk_kept": "Сохранено: {n}",
         "bk_read_failed": "Не удалось прочитать копии: {error}",
         "upd_heading": "Home Assistant, дополнения и устройства",
@@ -5015,7 +5020,8 @@
       "options": {
         "ha": "Home Assistant",
         "proxmox": "Proxmox VE",
-        "both": "Both",
+        "both": "Обе, достаточно одной",
+        "each": "Обе, каждая отслеживается",
         "auto": "Automatic"
       }
     }

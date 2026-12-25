@@ -53,6 +53,7 @@ export default {
   backup: "Kopia zapasowa",
   backup_none: "Brak kopii",
   backup_failed: "Ostatnia próba nieudana",
+  backup_unavailable: "Czujniki kopii Proxmox VE niedostępne",
   backup_running: "Tworzenie kopii…",
   backup_next: "Następna {when}",
   show_backups: "Pokaż kopie zapasowe",

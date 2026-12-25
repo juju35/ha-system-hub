@@ -93,7 +93,7 @@ Home Assistant integration that looks after your Home Assistant in one admin pan
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Supervisor](https://www.home-assistant.io/integrations/hassio/) | Containers module and the disk wear of the Resources tab (Home Assistant OS and Supervised installations) |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Marketplace](https://www.home-assistant.io/integrations/marketplace/) | Updates module |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Backup](https://www.home-assistant.io/integrations/backup/) | Backups module |
-| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/proxmox.png" alt="" width="16"> [Proxmox VE](https://www.home-assistant.io/integrations/proxmoxve/) (optional) | Last backup of the virtual machine, in the Backups module |
+| <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/proxmox.png" alt="" width="16"> [Proxmox VE](https://www.home-assistant.io/integrations/proxmoxve/) (optional) | Last backup of the virtual machine and its status, in the Backups module |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/google_drive.png" alt="" width="16"> [Home Assistant Google Drive Backup](https://github.com/sabeechen/hassio-google-drive-backup) (add-on, optional) | Its backups count in the Backups module, and its next one with its *backup state* sensor on |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16">&nbsp;<img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/mariadb.png" alt="" width="16">&nbsp;<img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/postgresql.png" alt="" width="16"> [Recorder](https://www.home-assistant.io/integrations/recorder/) (SQLite, MariaDB / MySQL or PostgreSQL) | Database module |
 | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/images/home_assistant.png" alt="" width="16"> [Energy](https://www.home-assistant.io/integrations/energy/) (optional) | Energy view of the Database module: gaps and jumps in what the Energy dashboard reads |
@@ -829,7 +829,21 @@ Home Assistant's own backups at a glance: the last one — the newest complete b
 
 #### Choosing a backup source
 
-In Backups options, Home Assistant is the newest complete backup it lists, automatic or not. Proxmox VE uses the last successful backup timestamp of the specific VM that runs Home Assistant. Optionally select a binary status sensor whose on state means success. Both accepts either successful source. Automatic uses a recent VM backup only with an explicit sensor or a unique matching HAOS or Home Assistant guest. A node timestamp cannot establish that the VM was included.
+In **Settings → Backups**, choose the backups followed:
+
+| Source | What counts |
+|---|---|
+| **Home Assistant** (default) | the newest complete backup Home Assistant lists, automatic or not |
+| **Proxmox VE** | the last backup of the virtual machine that runs Home Assistant, from the timestamp sensor chosen |
+| **Both, one is enough** | the best of the two: a problem on one is not a problem while the other is good |
+| **Both, each followed** | the worst of the two: a problem on either one shows |
+| **Automatic** | the VM's backup while it is recent and good, else Home Assistant's. Choose the sensor: the integrations have none per VM, so without one only a single `sensor.vm_…_last_backup` you named for a Home Assistant guest is found |
+
+**Backups followed**, in the Backups tab, has a line per source: its last backup, its age, and whether it is up to date, too old, failed or unavailable.
+
+**VM backup status** is optional. A sensor of the *Problem* class is on after a failure, as the **Backup status** of the [Proxmox VE](https://www.home-assistant.io/integrations/proxmoxve/) and [Proxmox VE Custom](https://github.com/dougiteixeira/proxmoxve) integrations; any other one is on after a success. Left empty, the **Backup status** of the same node is used when the timestamp comes from one of these integrations.
+
+Both integrations have these sensors per **node**, disabled by default: enable **Last backup** and **Backup status** on the node's device. They tell the node's last backup job, which may not include the VM of Home Assistant: with several jobs, use a template sensor of your own for this VM.
 
 Status, the weekly report and the administrator's System Monitor cards use this selection. On **System → Host health**, the Supervisor's `no_current_backup` warning stays visible in detail while its health-score impact checks whether a recent backup already covers essential components. The Backup now action and pre-update backups still use Home Assistant.
 

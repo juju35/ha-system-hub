@@ -53,6 +53,7 @@ export default {
   backup: "Záloha",
   backup_none: "Zatiaľ bez zálohy",
   backup_failed: "Posledný pokus zlyhal",
+  backup_unavailable: "Senzory záloh Proxmox VE nedostupné",
   backup_running: "Zálohuje sa…",
   backup_next: "Ďalšia {when}",
   show_backups: "Zobraziť zálohy",

@@ -809,6 +809,7 @@
               "ha",
               "proxmox",
               "both",
+              "each",
               "auto"
             ],
             "translation_key": "backup_source",

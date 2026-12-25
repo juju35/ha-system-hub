@@ -53,6 +53,7 @@ export default {
   backup: "Back-up",
   backup_none: "Nog geen back-up",
   backup_failed: "Laatste poging mislukt",
+  backup_unavailable: "Back-upsensoren van Proxmox VE niet beschikbaar",
   backup_running: "Back-up bezig…",
   backup_next: "Volgende {when}",
   show_backups: "Back-ups tonen",

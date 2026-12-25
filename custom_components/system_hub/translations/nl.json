@@ -280,10 +280,11 @@
           "max_age": "Waarschuwen na",
           "source": "Backup source",
           "vm_backup": "Last backup of the Home Assistant VM",
-          "vm_status": "VM backup successful (on = success)"
+          "vm_status": "Status van de VM-back-up"
         },
         "data_description": {
-          "max_age": "Maximum age of a successful backup in days."
+          "max_age": "Maximum age of a successful backup in days.",
+          "vm_status": "Wordt vanzelf herkend: aan = geslaagd, of aan = probleem bij een sensor van de klasse Probleem (Backup status van Proxmox VE). Leeg gelaten wordt de status naast de gekozen datum gebruikt als Proxmox VE die heeft."
         }
       },
       "silent": {
@@ -2388,6 +2389,7 @@
     "report_updates_none": "Alles is bijgewerkt",
     "report_backups": "Laatste back-up {when}",
     "report_backups_none": "Geen geslaagde automatische back-up",
+    "report_backups_unavailable": "Back-upsensoren van Proxmox VE niet beschikbaar",
     "report_batteries": "{n} batterijen bijna leeg: {names}",
     "report_batteries_none": "Geen batterij bijna leeg",
     "report_security": "Geweigerde aanmeldingen in 7 dagen: {n}",
@@ -3112,6 +3114,9 @@
         "bk_old": "De laatste geslaagde back-up is ouder dan {n} dagen.",
         "bk_failed_location": "Mislukt",
         "bk_ok_location": "Bijgewerkt",
+        "bk_sources": "Gevolgde back-ups",
+        "bk_src_old": "Te oud",
+        "bk_src_unavailable": "Back-upsensoren van Proxmox VE niet beschikbaar",
         "bk_kept": "{n} bewaard",
         "bk_read_failed": "De back-ups konden niet worden gelezen: {error}",
         "upd_heading": "Home Assistant, add-ons en apparaten",
@@ -5015,7 +5020,8 @@
       "options": {
         "ha": "Home Assistant",
         "proxmox": "Proxmox VE",
-        "both": "Both",
+        "both": "Beide, één volstaat",
+        "each": "Beide, elk gevolgd",
         "auto": "Automatic"
       }
     }

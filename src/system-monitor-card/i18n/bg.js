@@ -53,6 +53,7 @@ export default {
   backup: "Резервно копие",
   backup_none: "Още няма копие",
   backup_failed: "Последният опит е неуспешен",
+  backup_unavailable: "Сензорите за архиви на Proxmox VE са недостъпни",
   backup_running: "Създава се копие…",
   backup_next: "Следващо {when}",
   show_backups: "Показване на резервните копия",

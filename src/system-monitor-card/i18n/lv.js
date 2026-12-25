@@ -53,6 +53,7 @@ export default {
   backup: "Rezerves kopija",
   backup_none: "Vēl nav kopijas",
   backup_failed: "Pēdējais mēģinājums neizdevās",
+  backup_unavailable: "Proxmox VE dublējumu sensori nav pieejami",
   backup_running: "Veido kopiju…",
   backup_next: "Nākamā {when}",
   show_backups: "Rādīt rezerves kopijas",

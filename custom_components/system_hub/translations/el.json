@@ -280,10 +280,11 @@
           "max_age": "Ειδοποίηση μετά από",
           "source": "Backup source",
           "vm_backup": "Last backup of the Home Assistant VM",
-          "vm_status": "VM backup successful (on = success)"
+          "vm_status": "Κατάσταση αντιγράφου της VM"
         },
         "data_description": {
-          "max_age": "Maximum age of a successful backup in days."
+          "max_age": "Maximum age of a successful backup in days.",
+          "vm_status": "Αναγνωρίζεται μόνη της: ενεργό = επιτυχία, ή ενεργό = πρόβλημα για αισθητήρα κλάσης Πρόβλημα (Backup status του Proxmox VE). Αν μείνει κενό, χρησιμοποιείται η κατάσταση δίπλα στην επιλεγμένη ημερομηνία, όταν το Proxmox VE έχει μία."
         }
       },
       "silent": {
@@ -2388,6 +2389,7 @@
     "report_updates_none": "Όλα είναι ενημερωμένα",
     "report_backups": "Τελευταίο αντίγραφο ασφαλείας {when}",
     "report_backups_none": "Κανένα επιτυχημένο αυτόματο αντίγραφο ασφαλείας",
+    "report_backups_unavailable": "Οι αισθητήρες αντιγράφων του Proxmox VE δεν είναι διαθέσιμοι",
     "report_batteries": "Αδύναμες μπαταρίες ({n}): {names}",
     "report_batteries_none": "Καμία αδύναμη μπαταρία",
     "report_security": "Απορριφθείσες συνδέσεις σε 7 ημέρες: {n}",
@@ -3112,6 +3114,9 @@
         "bk_old": "Το τελευταίο επιτυχές αντίγραφο είναι παλαιότερο από {n} ημέρες.",
         "bk_failed_location": "Απέτυχε",
         "bk_ok_location": "Ενημερωμένη",
+        "bk_sources": "Αντίγραφα που παρακολουθούνται",
+        "bk_src_old": "Πολύ παλιό",
+        "bk_src_unavailable": "Οι αισθητήρες αντιγράφων του Proxmox VE δεν είναι διαθέσιμοι",
         "bk_kept": "Διατηρούνται: {n}",
         "bk_read_failed": "Δεν ήταν δυνατή η ανάγνωση των αντιγράφων: {error}",
         "upd_heading": "Home Assistant, πρόσθετα και συσκευές",
@@ -5015,7 +5020,8 @@
       "options": {
         "ha": "Home Assistant",
         "proxmox": "Proxmox VE",
-        "both": "Both",
+        "both": "Και τα δύο, αρκεί ένα",
+        "each": "Και τα δύο, το καθένα παρακολουθείται",
         "auto": "Automatic"
       }
     }

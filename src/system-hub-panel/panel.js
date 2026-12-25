@@ -1462,7 +1462,7 @@ export class SystemHubPanel extends HTMLElement {
     var selectedBackup = this._state.backups?.selected;
     if (selectedBackup) {
       var summary = this._bkSummary();
-      tiles.push(this._tile('mdi:backup-restore', shEsc(summary.lastOk ? this._rel(summary.lastOk) : this._t('never')), summary.failed ? this._t('backup_failed') : this._t('last_backup'), summary.tone, { entity: selectedBackup.entity }));
+      tiles.push(this._tile('mdi:backup-restore', shEsc(summary.lastOk ? this._rel(summary.lastOk) : this._t('never')), summary.failed ? this._bkFailLabel(summary) : this._t('last_backup'), summary.tone, { entity: selectedBackup.entity }));
     } else if (lastOk || nextBackup) {
       var okAt = Date.parse(lastOk?.state);
       var autoAt = okAt;
@@ -3009,6 +3009,11 @@ export class SystemHubPanel extends HTMLElement {
     return manual ? `${this._t('last_backup')} · ${this._t('bk_manual')}` : this._t('last_backup');
   }
 
+  // Why the backup followed is a problem: a failure, or its Proxmox VE sensors that can't be read
+  _bkFailLabel(bk) {
+    return this._t(bk.unavailable ? 'bk_src_unavailable' : 'backup_failed');
+  }
+
   // The last backup and the locations: from backup/info once read, else from the Backup sensors
   _bkSummary() {
     var max = this._state.backups?.max_age ?? 3;
@@ -3033,6 +3038,8 @@ export class SystemHubPanel extends HTMLElement {
     var running = SH_BACKUP_RUNNING.includes(fresh ? info.state : manager || info?.state);
     // A failed automatic backup stays a failure, whatever was backed up otherwise; one still running has not failed
     var failed = Boolean(!running && lastTry && (!lastOk || Date.parse(lastTry) > Date.parse(lastOk)));
+    // Home Assistant's own attempt, whichever source is followed: the days and the timeline tell this one
+    var autoFailed = failed;
     var manual = Boolean(latest && !latest.automatic && (!lastOk || Date.parse(latest.last) > Date.parse(lastOk)));
     if (manual) lastOk = latest.last;
     var old = !lastOk || Date.now() - Date.parse(lastOk) > max * 86400000;
@@ -3051,15 +3058,40 @@ export class SystemHubPanel extends HTMLElement {
       failed = selected.failed;
       manual = false;
       old = !lastOk || Date.now() - Date.parse(lastOk) > max * 86400000;
-      failing = [];
+      // Each source followed: a location of Home Assistant's backups that fails counts too
+      if (selected.source !== 'each') failing = [];
       // The virtual machine's backups only: Home Assistant's own one, running or next, is not the one followed
-      if (selected.source !== 'both') {
+      if (!['both', 'each'].includes(selected.source)) {
         next = null;
         running = false;
       }
     }
-    var tone = failed ? 'bad' : old || failing.length ? 'warn' : 'good';
-    return { max, lastOk, lastTry, next, running, failed, manual, old, backups, agents, failing, tone };
+    // Never backed up is as bad as a failure, as in the report and the cards; the first one may be running
+    var tone = failed || (!lastOk && !running) ? 'bad' : old || failing.length ? 'warn' : 'good';
+    return { max, lastOk, lastTry, next, running, failed, autoFailed, unavailable: selected?.state === 'unavailable', manual, old, backups, agents, failing, tone };
+  }
+
+  // The backup sources followed (Settings → Backups), one line each: its last backup and how it stands
+  _bkSources() {
+    var sources = this._state.backups?.selected?.sources || [];
+    if (!sources.length) return '';
+    var looks = {
+      good: ['good', 'bk_ok_location'],
+      old: ['warn', 'bk_src_old'],
+      never: ['bad', 'never'],
+      failed: ['bad', 'bk_failed_location'],
+      unavailable: ['bad', 'pc_unavailable'],
+    };
+    var rows = sources.map((src) => {
+      var [tone, label] = looks[src.state] || looks.never;
+      var vm = src.key === 'vm';
+      var name = vm ? 'Proxmox VE' : 'Home Assistant';
+      var when = src.last ? `${this._rel(src.last)} · ${new Date(src.last).toLocaleString(this._hass?.language, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : this._t('never');
+      var sub = [src.state === 'unavailable' ? this._t('bk_src_unavailable') : '', when].filter(Boolean).join(' · ');
+      return `<div class="item ${tone}${src.entity ? ' link' : ''}"${src.entity ? ` data-more="${shEsc(src.entity)}"` : ''}><ha-icon icon="${vm ? 'mdi:server' : 'mdi:home-assistant'}"></ha-icon>
+        <div class="who"><div class="n">${name}</div><div class="s">${shEsc(sub)}</div></div><span class="pill ${tone}">${shEsc(this._t(label))}</span></div>`;
+    });
+    return `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:backup-restore"></ha-icon><span class="lname">${shEsc(this._t('bk_sources'))}</span></div>${rows.join('')}</ha-card>`;
   }
 
   // The size of a backup: the largest copy among its locations
@@ -3083,12 +3115,12 @@ export class SystemHubPanel extends HTMLElement {
     var running = this._bk.info.state && this._bk.info.state !== 'idle';
     var okAgents = bk.agents.filter((a) => !a.failed).length;
     var tiles = [
-      this._tile('mdi:backup-restore', shEsc(bk.lastOk ? this._rel(bk.lastOk) : this._t('never')), bk.failed ? this._t('backup_failed') : this._bkLabel(bk.manual), bk.failed ? 'bad' : bk.old ? 'warn' : 'good'),
+      this._tile('mdi:backup-restore', shEsc(bk.lastOk ? this._rel(bk.lastOk) : this._t('never')), bk.failed ? this._bkFailLabel(bk) : this._bkLabel(bk.manual), bk.failed || (!bk.lastOk && !bk.running) ? 'bad' : bk.old ? 'warn' : 'good'),
       this._tile('mdi:calendar-clock', shEsc(running ? this._t('backing_up') : bk.next ? this._rel(bk.next) : '—'), this._t('next_backup'), running ? 'warn' : ''),
       this._tile('mdi:harddisk', shEsc(this._bkSize(bk.backups[0])), this._t('bk_size'), ''),
       this._tile('mdi:server-network', shEsc(this._t('bk_locations_ok', { ok: okAgents, total: bk.agents.length })), this._t('bk_locations'), bk.failing.length ? 'warn' : bk.agents.length ? 'good' : ''),
     ];
-    var actions = `<div class="actions">${bk.old && !bk.failed ? `<span class="msg warn-text">${shEsc(this._t('bk_old', { n: bk.max }))}</span>` : ''}${this._message('bk')}
+    var actions = `<div class="actions">${bk.old && bk.lastOk && !bk.failed ? `<span class="msg warn-text">${shEsc(this._t('bk_old', { n: bk.max }))}</span>` : ''}${this._message('bk')}
       <span class="grow"></span>
       <a class="act quiet" href="/config/backup/settings"><ha-icon icon="mdi:cog-outline"></ha-icon>${shEsc(this._t('bk_settings'))}</a>
       ${this._button('bk_now', 'mdi:content-save-outline', this._t('bk_now'), { primary: true, busy: running || this._busy.bk_now })}</div>`;
@@ -3104,16 +3136,14 @@ export class SystemHubPanel extends HTMLElement {
     var done = new Set(bk.backups.map((b) => day(b.date)));
     var days = Array.from({ length: 30 }, (_v, i) => {
       var d = new Date(Date.now() - (29 - i) * 86400000);
-      var cls = done.has(d.toDateString()) ? 'ok' : bk.failed && day(bk.lastTry) === d.toDateString() ? 'bad' : '';
+      var cls = done.has(d.toDateString()) ? 'ok' : bk.autoFailed && day(bk.lastTry) === d.toDateString() ? 'bad' : '';
       return `<span class="bkday ${cls}" title="${shEsc(d.toLocaleDateString(this._hass?.language))}"></span>`;
     }).join('');
-    const selected = this._state.backups?.selected;
-    const sourceInfo = selected ? `<ha-card class="note">${selected.source === 'both' ? `Home Assistant · ${shEsc(selected.ha ? this._rel(selected.ha) : this._t('never'))}<br>` : ''}Proxmox VE · ${shEsc(selected.vm)} · ${shEsc(selected.pve ? this._rel(selected.pve) : this._t('never'))}</ha-card>` : '';
     // As the mockup: the backups, the locations and the last 30 days in the column beside them
-    var side = `${agents ? `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:server-network"></ha-icon><span class="lname">${shEsc(this._t('bk_locations'))}</span></div>${agents}</ha-card>` : ''}${this._brCard(bk)}
+    var side = `${this._bkSources()}${agents ? `<ha-card class="list"><div class="lhead"><ha-icon icon="mdi:server-network"></ha-icon><span class="lname">${shEsc(this._t('bk_locations'))}</span></div>${agents}</ha-card>` : ''}${this._brCard(bk)}
       <ha-card class="block"><h2>${shEsc(this._t('bk_days'))}</h2><div class="bkdays" role="img" aria-label="${shEsc(this._t('bk_days'))}">${days}</div></ha-card>`;
     var main = this._bxCard(bk);
-    return `<div class="tiles">${tiles.join('')}</div>${actions}${sourceInfo}${this._split(main, `${side}${this._msCard('backups')}`)}`;
+    return `<div class="tiles">${tiles.join('')}</div>${actions}${this._split(main, `${side}${this._msCard('backups')}`)}`;
   }
 
   // The recorder's database (system_hub/database): read every 5 minutes at most; the server counts the states once an
