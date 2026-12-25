@@ -297,11 +297,14 @@ export class AutomationMonitorBase extends HTMLElement {
     const el = ev.composedPath().find((n) => n.dataset && (n.dataset.entity || n.dataset.action || n.dataset.path));
     // Just closed: the rest of a double click on OK does nothing.
     if (!this._confirm && Date.now() - (this._confirmClosedAt ?? 0) < CONFIRM_GUARD_MS) {
+      // The button to the panel is a link: its click stopped here, the browser would load the whole page.
+      if (ev.composedPath().some((n) => n.className === "open-panel")) ev.preventDefault();
       ev.stopPropagation();
       return;
     }
     // Confirmation popup open: only its buttons and the backdrop itself (outside the dialog) act.
     if (this._confirm) {
+      if (ev.composedPath().some((n) => n.className === "open-panel")) ev.preventDefault();
       ev.stopPropagation();
       const action = el?.dataset.action;
       if (action === "confirm_ok") {
