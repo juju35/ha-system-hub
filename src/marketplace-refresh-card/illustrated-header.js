@@ -204,6 +204,9 @@ export var SHB_STYLE = `
                box-shadow:inset 0 0 0 1px rgba(255,255,255,.7); backdrop-filter:blur(4px); }
   .sh-banner .open-panel:has(~ button) { right:33px; }
   .sh-banner .open-panel:has(~ button ~ button) { right:61px; }
+  /* The text stops before the buttons */
+  .sh-banner:has(.open-panel ~ button) { padding-right:max(calc(min(200px, 62%) * .62), 65px); }
+  .sh-banner:has(.open-panel ~ button ~ button) { padding-right:max(calc(min(200px, 62%) * .62), 93px); }
   .sh-banner.night .open-panel { color:#fff; background:rgba(255,255,255,.12); box-shadow:inset 0 0 0 1px rgba(255,255,255,.2); }
   /* The chips on one line: one that does not fit wraps out of sight instead of being cut (the full view has them all);
      a single chip too long for the line ends in an ellipsis */
