@@ -845,7 +845,7 @@ export class SystemHubPanel extends HTMLElement {
       this._tab = chosen;
       this._render();
     }
-    if (focus) this.shadowRoot.querySelector(focus === 'sub' ? `[data-subtab="${chosen}"]` : `[data-group="${shGroupOf(chosen)}"]`)?.focus({ preventScroll: true });
+    if (focus) this._onceDrawn(() => this.shadowRoot.querySelector(focus === 'sub' ? `[data-subtab="${chosen}"]` : `[data-group="${shGroupOf(chosen)}"]`)?.focus({ preventScroll: true }));
   }
 
   // Another tab shown: what was typed, chosen, sorted, ticked, unfolded or asked in the one left goes, so that every tab
@@ -1197,19 +1197,29 @@ export class SystemHubPanel extends HTMLElement {
     var draw = (this._draw = {});
     globalThis.requestAnimationFrame?.(() => {
       if (draw !== this._draw) return;
-      var netSvg = main.querySelector('svg.nsvg');
-      if (netSvg) this._slFixZoom(netSvg);
-      this._hsFitMap(main);
-      for (var el of main.querySelectorAll('[data-scroll]')) {
-        var [left, top] = this._scrolls?.get(el.dataset.scroll) || [0, 0];
-        if (left) el.scrollLeft = left;
-        if (top) el.scrollTop = top;
+      var { _scrolls: scrolls, _refocus: refocus, _reveal: reveal } = this;
+      this._draw = this._scrolls = this._refocus = this._reveal = null;
+      try {
+        var netSvg = main.querySelector('svg.nsvg');
+        if (netSvg) this._slFixZoom(netSvg);
+        this._hsFitMap(main);
+        for (var el of main.querySelectorAll('[data-scroll]')) {
+          var [left, top] = scrolls?.get(el.dataset.scroll) || [0, 0];
+          if (left) el.scrollLeft = left;
+          if (top) el.scrollTop = top;
+        }
+      } finally {
+        if (main.style) main.style.minHeight = '';
+        if (reveal) reveal();
+        else if (!this.shadowRoot.activeElement) refocus?.();
       }
-      this._scrolls = null;
-      if (!this.shadowRoot.activeElement) this._refocus?.();
-      this._refocus = null;
-      if (main.style) main.style.minHeight = '';
     });
+  }
+
+  // Focuses or brings into view what was just drawn: once its card shows it, and rather than what had the focus before
+  _onceDrawn(reveal) {
+    if (this._draw && globalThis.requestAnimationFrame) this._reveal = reveal;
+    else reveal();
   }
 
   // The tab's banner goes up as the top bar, full width, the menu button before its icon; the header card keeps the

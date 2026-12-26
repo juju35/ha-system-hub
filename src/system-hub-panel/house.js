@@ -243,7 +243,7 @@ export var SH_HOUSE_METHODS = {
     // Only advance the device selection. Saving the actual rule always requires user input.
     cfg.data = { device_id: id };
     await this._cfgSubmit();
-    this.shadowRoot?.querySelector('[data-row-tab="watchdog"]')?.scrollIntoView({ block: 'center' });
+    this._onceDrawn(() => this.shadowRoot?.querySelector('[data-row-tab="watchdog"]')?.scrollIntoView({ block: 'center' }));
   },
 
   // Each room has a strip below each row of icons and a gutter on the right.
@@ -988,11 +988,13 @@ export var SH_HOUSE_METHODS = {
     } else return false;
     this._render();
     if (restore || action === 'hs_dep') {
-      var destination = restore
-        ? [...(this.shadowRoot?.querySelectorAll?.('.hsdep') || [])].find((item) => item.dataset.id === restore.id)
-        : this.shadowRoot?.querySelector?.('[data-action="hs_dep_back"]');
-      destination?.focus({ preventScroll: true });
-      destination?.scrollIntoView({ block: restore ? 'center' : 'nearest' });
+      this._onceDrawn(() => {
+        var destination = restore
+          ? [...(this.shadowRoot?.querySelectorAll?.('.hsdep') || [])].find((item) => item.dataset.id === restore.id)
+          : this.shadowRoot?.querySelector?.('[data-action="hs_dep_back"]');
+        destination?.focus({ preventScroll: true });
+        destination?.scrollIntoView({ block: restore ? 'center' : 'nearest' });
+      });
     }
     return true;
   },

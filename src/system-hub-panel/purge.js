@@ -203,7 +203,7 @@ export var SH_PURGE_METHODS = {
           <div class="pkaddr">${crumbs}</div>${pickHere}
           <label class="pksrch"><ha-icon icon="mdi:magnify"></ha-icon><input type="search" data-draft="pk_q" value="${shEsc(this._draft.pk_q || '')}" placeholder="${shEsc(this._t('pk_search'))}" aria-label="${shEsc(this._t('pk_search'))}"></label></div>
         <div class="pkbody"><nav class="pktree" data-scroll="pk_tree"><button class="pktn${pk.path ? '' : ' on'}" data-action="pk_go" data-path=""><span class="pkch"><ha-icon icon="mdi:chevron-down"></ha-icon></span><ha-icon class="pkfi" icon="mdi:home-assistant"></ha-icon><span class="pkn">config</span></button>${this._pkTree('', 1)}</nav>
-          <div class="pklist" data-scroll="${shEsc(`pk:${pk.path}`)}"><div class="pkth"><span></span><span>${shEsc(this._t('pk_name'))}</span><span>${shEsc(this._t('pk_content'))}</span><span class="pkmod">${shEsc(this._t('pk_modified'))}</span></div>${body}</div></div>
+          <div class="pklist" data-scroll="${shEsc(`pk:${pk.path}:${q}`)}"><div class="pkth"><span></span><span>${shEsc(this._t('pk_name'))}</span><span>${shEsc(this._t('pk_content'))}</span><span class="pkmod">${shEsc(this._t('pk_modified'))}</span></div>${body}</div></div>
         ${pk.error ? `<div class="pkerr msg bad" role="alert">${shEsc(pk.error)}</div>` : ''}
         <div class="pkft"><div class="pkchips">${chips}</div>
           ${this._button('pk_close', 'mdi:close', this._t('cancel'), { quiet: true })}${this._button('pk_apply', 'mdi:check', this._t('pk_use', { n: pk.selected.length }), { primary: true, busy: this._busy.pk_apply })}</div></div>`;

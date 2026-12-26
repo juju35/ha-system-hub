@@ -163,7 +163,7 @@ export var SH_SETTINGS_METHODS = {
     [groups[i], groups[j]] = [groups[j], groups[i]];
     this._draft.tabs = groups.flatMap((g) => tabs.filter((t) => shGroupOf(t) === g));
     this._render();
-    this.shadowRoot.querySelector(`[data-action="cfg_group"][data-group="${group}"][data-dir="${dir}"]:not([disabled])`)?.focus();
+    this._onceDrawn(() => this.shadowRoot.querySelector(`[data-action="cfg_group"][data-group="${group}"][data-dir="${dir}"]:not([disabled])`)?.focus());
   },
 
   // Dragging a row by its handle (mouse, finger, pen): the row follows among those turned on, the order is kept once
@@ -212,7 +212,7 @@ export var SH_SETTINGS_METHODS = {
       (t) => shGroupOf(t) === shGroupOf(tab) && (t === 'status' || t === 'system' || modules.includes(t)),
     );
     this._cfgMove(tab, enabled.indexOf(tab) + (ev.key === 'ArrowUp' ? -1 : 1));
-    this.shadowRoot.querySelector(`.dragh[data-tab="${tab}"]`)?.focus();
+    this._onceDrawn(() => this.shadowRoot.querySelector(`.dragh[data-tab="${tab}"]`)?.focus());
   },
 
   // An open section: the step's form, its further steps, Save

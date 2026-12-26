@@ -152,7 +152,7 @@ export var SH_ESPHOME_METHODS = {
       this._esPick = node;
       this._esFilter = null;
       this._render();
-      this.shadowRoot?.querySelector('.estile.on')?.scrollIntoView?.({ block: 'center' });
+      this._onceDrawn(() => this.shadowRoot?.querySelector('.estile.on')?.scrollIntoView?.({ block: 'center' }));
       return;
     }
     if (action === 'es_logs') {

@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.12.3 - 2026-12-26
+
+### Fixes
+- **Backups**: the question asked before backups are deleted comes into view again, with the focus on **Cancel**. Since 5.12.2 it could stay above the part of the list on screen.
+- **Panel**: the device picked, the way back in the dependencies, and the tabs and groups moved with the keyboard come into view, or get the focus, once they are drawn.
+- **Cleanup**: a search in the folder picker shows its results from the first one.
+
 ## 5.12.2 - 2026-12-26
 
 ### Fixes
