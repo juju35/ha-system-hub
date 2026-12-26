@@ -1,4 +1,4 @@
-// The page does not move when the panel is drawn again, every ten seconds (skipped without Chromium): <ha-card> shows
+// The page does not move when the panel is drawn again, every ten seconds (skipped without Chromium, but not in CI): <ha-card> shows
 // its content a moment after it is drawn, and a page measured before that is empty, hence brought back to its top.
 // Without the browser's scroll anchoring, which hides the jump in Chromium.
 import assert from 'node:assert/strict';
@@ -8,8 +8,13 @@ import { test } from 'node:test';
 let chromium;
 try {
   ({ chromium } = await import('playwright'));
-} catch {}
-const browser = await chromium?.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}).catch(() => null);
+} catch (err) {
+  if (process.env.CI) throw err;
+}
+const browser = await chromium?.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}).catch((err) => {
+  if (process.env.CI) throw err;
+  return null;
+});
 test.after(() => browser?.close());
 
 // <ha-card> like Home Assistant's (Lit): its slot comes a moment after it enters the page.
