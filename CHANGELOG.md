@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.12.2 - 2026-12-26
+
+### Fixes
+- **Panel**: the page no longer goes back to its top when it refreshes, every ten seconds, on a network map (Silent devices) or on the map of the house. The panel measured its cards before their content was back.
+- **Panel**: the details of a device, the repair dialog, the folder picker and the inventory stay where they were scrolled to when the panel refreshes, and the focused button or field keeps the focus.
+
 ## 5.12.1 - 2026-12-26
 
 ### Fixes

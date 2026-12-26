@@ -178,7 +178,7 @@ export var SH_HOUSE_METHODS = {
     var open = this._inLink(`/config/devices/device/${encodeURIComponent(d.id)}`, 'mdi:open-in-new', this._t('hs_open_device'));
     var explore = this._button('hs_dep', 'mdi:source-branch', this._t('hs_view_dependencies'), { quiet: true, data: { id: 'device:' + d.id } });
     return frame(`<div class="hsdhead"><span class="hsdot ${d.status}${tone ? ` ${tone}` : ''}"><ha-icon icon="${icon}"></ha-icon></span><div class="who grow"><div class="n" id="hs-title">${shEsc(d.name)}</div><div class="s">${shEsc(what)}</div><div class="s">${shEsc(where)}</div>${metaBar}</div>${close}</div>
-      <div class="hsdbody">${problem}${this._tsSection(d)}${docRow}${entities}${chain}${this._ouHistory(d.id)}<div class="hstitle">${shEsc(this._t('hs_used_by', { n: d.used_by.length }))}</div>${used}${ifDown}${this._hsImpact(d)}</div>
+      <div class="hsdbody" data-scroll="${shEsc(`device:${d.id}`)}">${problem}${this._tsSection(d)}${docRow}${entities}${chain}${this._ouHistory(d.id)}<div class="hstitle">${shEsc(this._t('hs_used_by', { n: d.used_by.length }))}</div>${used}${ifDown}${this._hsImpact(d)}</div>
       <div class="actions hsdfoot">${explore}${rule}${putAway}<span class="grow"></span>${open}</div>`);
   },
 
@@ -331,22 +331,22 @@ export var SH_HOUSE_METHODS = {
     var zoom = this._hsScale || 1;
     var adjust = (op, text) => `<button class="hsseg" data-action="hs_scale" data-op="${op}">${shEsc(text)}</button>`;
     var controls = `<div class="actions hsbar"><span class="hmkey">${shEsc(this._t('hs_registered'))}</span><span class="hmkey solid">${shEsc(this._t('hs_path'))}</span>${neighbors.length ? `<span class="hmkey neighbor">${shEsc(this._t('hs_neighbors'))}</span>` : ''}<span class="grow"></span><div class="hssegs">${adjust('minus', '−')}${adjust('reset', this._hsScale ? `${Math.round(zoom * 100)} %` : this._t('sl_net_fit'))}${adjust('plus', '+')}</div></div>`;
-    var canvas = `<div class="hmviewport"><div class="hmboard" style="width:${width}px;height:${y}px;zoom:${zoom}">${cards.join('')}<svg aria-hidden="true" width="${width}" height="${y}" fill="none" stroke-width="2" stroke-linejoin="round">${edges.join('')}</svg></div></div>`;
+    var canvas = `<div class="hmviewport" data-scroll="${shEsc(`map:${this._draft.hs_branch || ''}`)}"><div class="hmboard" style="width:${width}px;height:${y}px;zoom:${zoom}">${cards.join('')}<svg aria-hidden="true" width="${width}" height="${y}" fill="none" stroke-width="2" stroke-linejoin="round">${edges.join('')}</svg></div></div>`;
     return `${controls}<div class="hmlayout">${canvas}<aside class="hmstats">${stats}</aside></div>`;
   },
 
-  _hsMountMap(main, previous) {
+  // The map as wide as its frame, once its card is laid out (_settle)
+  _hsFitMap(main) {
     var viewport = main.querySelector('.hmviewport');
-    if (!viewport) return;
-    viewport.dataset.branch = this._draft.hs_branch || '';
-    var board = viewport.querySelector('.hmboard');
-    if (!this._hsScale && viewport.clientWidth && board.offsetWidth > viewport.clientWidth) {
+    var board = viewport?.querySelector('.hmboard');
+    if (board && !this._hsScale && viewport.clientWidth && board.offsetWidth > viewport.clientWidth) {
       board.style.zoom = String(viewport.clientWidth / board.offsetWidth);
     }
-    if (previous && previous.branch === (this._draft.hs_branch || '')) {
-      viewport.scrollLeft = previous.left;
-      viewport.scrollTop = previous.top;
-    }
+  },
+
+  _hsMountMap(main) {
+    var viewport = main.querySelector('.hmviewport');
+    if (!viewport) return;
     var lines = [...viewport.querySelectorAll('path[data-from]')];
     var highlight = (event) => {
       var id = event.target.closest?.('.hsmark')?.dataset.id;

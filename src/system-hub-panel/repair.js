@@ -121,7 +121,7 @@ export var SH_REPAIR_METHODS = {
     var editLink = this._in?.rf?.data?.items?.find((i) => i.id === fx.item)?.edit;
     var foot = `<div class="actions hsdfoot">${this._inLink(editLink, 'mdi:pencil-outline', this._t('fx_open_editor'))}<span class="grow"></span>${this._button('fx_close', 'mdi:close', this._t('cancel'), { quiet: true })}${this._button('fx_apply', fx.mode === 'remove' ? 'mdi:link-variant-remove' : 'mdi:swap-horizontal', label, { primary: true, disabled: !can, busy: this._busy.fx_apply })}</div>`;
     return `<div class="ha-backdrop" data-action="fx_close"></div><div class="hsdlg fxdlg" role="dialog" aria-modal="true" aria-labelledby="fx-title">${head}
-      <div class="hsdbody"><div class="actions fxtop">${modes}${pick}</div>${all}${body}</div>${foot}</div>`;
+      <div class="hsdbody" data-scroll="${shEsc(`fix:${fx.item}:${fx.mode}`)}"><div class="actions fxtop">${modes}${pick}</div>${all}${body}</div>${foot}</div>`;
   },
 
   async _fxApply() {
