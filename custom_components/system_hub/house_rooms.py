@@ -15,20 +15,14 @@ from .const import HOUSE_ROOM_KINDS
 
 ROOM_DEFAULT: Final = "living"
 _ACCENTS: Final = re.compile("[\u0300-\u036f]")
+# The letters Unicode does not take apart
+_LETTERS: Final = str.maketrans({"ł": "l", "ø": "o", "đ": "d", "æ": "ae", "œ": "oe", "ß": "ss"})
 _GAPS: Final = re.compile(r"[\W_]+")
 
 
 def _norm(text: str) -> str:
     """Lower case, without accents, everything that is no letter or digit as a space."""
-    text = (
-        text.lower()
-        .replace("ł", "l")
-        .replace("ø", "o")
-        .replace("đ", "d")
-        .replace("æ", "ae")
-        .replace("œ", "oe")
-        .replace("ß", "ss")
-    )
+    text = text.lower().translate(_LETTERS)
     return _GAPS.sub(" ", _ACCENTS.sub("", unicodedata.normalize("NFD", text)))
 
 
@@ -247,8 +241,8 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     (
         "living",
         _words(
-            "living*,salon,салон,piece de vie,wohn*,soggiorno,salotto,woonkamer,sala de estar,dnevna*,camera de zi,stue,"
-            "vardagsrum,хол,дневна,гостиная,вітальня,nappali,obyvacka,obyvaci*,dzivojama,viesistaba,σαλονι,καθιστικο,"
+            "living*,salon,салон,piece de vie,wohn*,soggiorno,salotto,woonkamer,sala de estar,dnevna*,camera de zi,"
+            "stue,vardagsrum,хол,дневна,гостиная,вітальня,nappali,obyvacka,obyvaci*,dzivojama,viesistaba,σαλονι,καθιστικο,"
             "дневни"
         ),
     ),
