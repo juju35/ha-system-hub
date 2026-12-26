@@ -6,7 +6,7 @@ import { SH_HOUSE_KIND_ICONS, SH_HOUSE_TONES } from "./house.js";
 import { hmHouseSvg, hmRoomSvg } from "./house-art.js";
 import { SystemHubPanel } from "./panel.js";
 
-export var SH_HOUSE_STYLES = ['country', 'modern', 'apartment', 'chalet', 'coastal', 'cabin'];
+export var SH_HOUSE_STYLES = ['juju35', 'country', 'modern', 'apartment', 'chalet', 'coastal', 'cabin'];
 // How the house is drawn by the width of the page: the rooms a row holds, the drawing's width, the outside of its walls
 // (the garden at the right of a wide one). An apartment block has neighbours, no garden.
 var SH_HOUSE_SIZES = [
@@ -19,7 +19,7 @@ var SH_HOUSE_MARK = 33; // px, a mark and its gap
 
 export var SH_HOUSE_PLAN_METHODS = {
   _hsStyle() {
-    return SH_HOUSE_STYLES.includes(this._state?.house_style) ? this._state.house_style : 'country';
+    return SH_HOUSE_STYLES.includes(this._state?.house_style) ? this._state.house_style : 'juju35';
   },
 
   _hsNight() {
@@ -128,7 +128,7 @@ export var SH_HOUSE_PLAN_METHODS = {
       })
       .join('');
     var out = garden ? `<div class="hsgarden" style="bottom:${(100 - art.ground + 3).toFixed(2)}%;width:${Math.floor((w - x1) * scale - 38)}px">${garden}</div>` : '';
-    return `<div class="hscut${this._hsNight() ? ' night' : ''}" style="aspect-ratio:${art.ratio.toFixed(4)}">${art.svg}${rooms}${names}${out}</div>`;
+    return `<div class="hscut" style="aspect-ratio:${art.ratio.toFixed(4)}">${art.svg}${rooms}${names}${out}</div>`;
   },
 
   _hsOutside(areas, fit) {
@@ -147,7 +147,7 @@ export var SH_HOUSE_PLAN_METHODS = {
       var total = picked.areas.reduce((sum, a) => sum + a.devices.length, 0);
       var title = picked.name || this._t(d.floors.length ? 'hs_outside' : 'hs_rooms');
       return `<div class="hshead"><b>${shEsc(title)}</b><span class="muted">${shEsc(this._t('hs_floor_sum', { rooms: picked.areas.length, n: total }))}</span></div>
-        <div class="hscards">${picked.areas.map((a) => `<section class="hsrcard${this._hsNight() ? ' night' : ''}">${this._hsRoomIn(a)}</section>`).join('') || `<span class="muted">${shEsc(this._t('hs_floor_empty'))}</span>`}</div>`;
+        <div class="hscards">${picked.areas.map((a) => `<section class="hsrcard">${this._hsRoomIn(a)}</section>`).join('') || `<span class="muted">${shEsc(this._t('hs_floor_empty'))}</span>`}</div>`;
     }
     var hint = `<div class="scnote">${shEsc(this._t(d.floors.length ? 'hs_plan_hint' : 'hs_no_floor'))}</div>`;
     // With no floor, every area is a room of the same level
@@ -177,7 +177,7 @@ export var SH_HOUSE_PLAN_METHODS = {
   // (`floor`: where it is, a close button) or as a card of the floor picked
   _hsRoomIn(area, floor) {
     var devices = area.devices.filter((dev) => this._hsMatch(dev, area));
-    var spec = { type: area.kind, on: this._hsLit(area), night: this._hsNight(), style: this._hsStyle(), w: floor !== undefined && !this._narrow ? 410 : 270, u: `hr${shEsc(area.id).replace(/\W/g, '')}` };
+    var spec = { type: area.kind, on: this._hsLit(area), night: this._hsNight(), w: floor !== undefined && !this._narrow ? 410 : 270, u: `hr${shEsc(area.id).replace(/\W/g, '')}` };
     var problems = ['unreachable', 'battery']
       .map((status) => [status, devices.filter((dev) => dev.status === status).length])
       .filter(([, n]) => n)
@@ -203,14 +203,13 @@ export var SH_HOUSE_PLAN_METHODS = {
     var area = (floor?.areas || d.loose).find((a) => a.id === this._hsOpen);
     if (!area) return '';
     var where = floor?.name || (d.floors.length ? this._t('hs_outside') : '');
-    return `<div class="ha-backdrop" data-action="hs_room_close"></div><div class="hsrdlg${this._hsNight() ? ' night' : ''}" role="dialog" aria-modal="true" aria-labelledby="hs-room-title">${this._hsRoomIn(area, where)}</div>`;
+    return `<div class="ha-backdrop" data-action="hs_room_close"></div><div class="hsrdlg" role="dialog" aria-modal="true" aria-labelledby="hs-room-title">${this._hsRoomIn(area, where)}</div>`;
   },
 };
 
 export var SH_HOUSE_PLAN_STYLE = `
     .hscut { position:relative; width:100%; max-width:1180px; margin:0 auto; border-radius:14px; overflow:hidden; isolation:isolate; }
     .hscut > svg { position:absolute; inset:0; width:100%; height:100%; display:block; font-family:Roboto,sans-serif; }
-    .hscut.night > svg, .night > .hsrart { filter:brightness(.66) saturate(.9); }
     .hstag { font:inherit; font-size:13px; line-height:17px; text-align:start; border:0; border-radius:8px; padding:3px 8px; box-sizing:border-box; max-width:100%; min-width:0;
              background:color-mix(in srgb, var(--card-background-color, #fff) 95%, transparent); color:var(--primary-text-color); box-shadow:0 1px 4px rgba(10,20,40,.28); }
     button.hstag { cursor:pointer; }

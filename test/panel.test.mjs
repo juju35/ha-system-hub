@@ -4997,7 +4997,7 @@ test('an open plug or exclusion form is not drawn again by the refresh, so its p
 
 test('house: a crowded floor over several rows, the basement in the ground, every style drawn with ids of its own', () => {
   const p = panel({ loaded: true, modules: [], tabs: [], house: true }, 'house');
-  const kinds = ['living', 'kitchen', 'bedroom', 'kids', 'bathroom', 'toilet', 'office', 'hall', 'garage', 'cellar', 'terrace', 'plain'];
+  const kinds = ['living', 'kitchen', 'bedroom', 'kids', 'bathroom', 'toilet', 'office', 'hall', 'garage', 'cellar', 'terrace', 'castle'];
   const area = (kind) => ({ id: kind, name: kind, kind, devices: [{ id: `${kind}_light`, name: 'Light', kind: 'light', status: 'ok', entity: 'light.x' }] });
   const floors = [
     { id: 'up', name: 'Up', level: 0, areas: kinds.slice(0, 9).map(area) },
@@ -5007,7 +5007,7 @@ test('house: a crowded floor over several rows, the basement in the ground, ever
   assert.deepEqual(levels.map((l) => l.areas.length), [3, 3, 3, 3]);
   assert.deepEqual(levels.map((l) => l.under), [false, false, false, true]);
   assert.deepEqual(p._hsLevels(floors.toReversed(), 4).map((l) => l.under), [false, false, false, false]);
-  for (const style of ['country', 'modern', 'apartment', 'chalet', 'coastal', 'cabin', 'castle']) {
+  for (const style of ['juju35', 'country', 'modern', 'apartment', 'chalet', 'coastal', 'cabin', 'castle']) {
     p._state.house_style = style;
     const html = p._hsCut(floors, '');
     assert.equal(html.match(/class="hsroom/g).length, 12, style);
@@ -5021,6 +5021,44 @@ test('house: a crowded floor over several rows, the basement in the ground, ever
   assert.match(p._settingsHouse(), /data-value="country" aria-pressed="true"/);
   p._draft.house_style = 'cabin';
   assert.match(p._settingsHouse(), /data-value="cabin" aria-pressed="true"/);
+});
+
+test('settings: the illustration of a room is picked, kept as a draft, then set back to automatic', () => {
+  const p = panel({ loaded: true, modules: [], tabs: [], house_rooms: { attic: 'office' } }, 'settings');
+  p._render = () => {};
+  p._onceDrawn = () => {};
+  const area = (id, told) => ({ id, name: id, kind: told || 'living', told, devices: [] });
+  p._in = { hs: { at: Date.now(), data: { floors: [{ id: 'up', name: 'Up', areas: [area('suite', null), area('attic', 'attic')] }], loose: [area('garden', 'garden')], no_area: [] } } };
+  const row = (id) => p._rmRow(p._rmAreas().find((a) => a.id === id));
+  assert.match(row('suite'), /mdi:alert-outline/);
+  assert.match(row('garden'), /mdi:auto-fix/);
+  assert.match(row('attic'), /data-action="rm_auto" data-id="attic"/);
+  const click = (action, id) => p._rmClick({ dataset: { id } }, action);
+  click('rm_open', 'suite');
+  // Every illustration once, as a picture whose drawing is well formed
+  const html = p._rmDialog();
+  assert.equal(html.match(/data-action="rm_pick"/g).length, 29);
+  for (const [, uri] of html.matchAll(/src="data:image\/svg\+xml,([^"]+)"/g)) {
+    const svg = decodeURIComponent(uri);
+    assert.doesNotMatch(svg, /NaN|undefined/);
+    for (const [tag] of svg.matchAll(/<\w[^>]*>/g)) {
+      const names = [...tag.matchAll(/\s([\w:-]+)="/g)].map((m) => m[1]);
+      assert.equal(new Set(names).size, names.length, tag);
+    }
+  }
+  click('rm_pick', 'guest');
+  click('rm_close');
+  assert.equal(p._draft.house_rooms, undefined);
+  click('rm_open', 'suite');
+  click('rm_pick', 'guest');
+  click('rm_apply');
+  assert.equal(JSON.stringify(p._draft.house_rooms), '{"attic":"office","suite":"guest"}');
+  assert.equal(p._rmKind(p._rmAreas()[0]), 'guest');
+  // Back to what is saved: nothing left to save
+  click('rm_auto', 'suite');
+  assert.equal(p._draft.house_rooms, null);
+  click('rm_auto_all');
+  assert.equal(JSON.stringify(p._draft.house_rooms), '{}');
 });
 
 test('updates: the logos stay the same elements from one drawing to the next', () => {

@@ -19,6 +19,7 @@ from .const import (
     BUTTONS,
     CONF_BUTTONS,
     CONF_HIDE_HEADER,
+    CONF_HOUSE_ROOMS,
     CONF_HOUSE_STYLE,
     CONF_MODULES,
     CONF_PHONE_HEADER,
@@ -26,6 +27,7 @@ from .const import (
     CONF_TABS,
     DOMAIN,
     HIDE_HEADER_CHOICES,
+    HOUSE_ROOM_KINDS,
     HOUSE_STYLES,
     MODULE_GIT_SYNC,
     MODULES,
@@ -47,6 +49,7 @@ TOP_KEYS: Final = frozenset(
         CONF_TABS,
         CONF_HIDE_HEADER,
         CONF_PHONE_HEADER,
+        CONF_HOUSE_ROOMS,
         CONF_HOUSE_STYLE,
         CONF_SHORTCUTS,
         CONF_BUTTONS,
@@ -197,6 +200,16 @@ def validate(doc: Any, options: dict[str, Any], tabs: tuple[str, ...]) -> tuple[
         errors.append({"path": CONF_PHONE_HEADER, "code": "unknown_value", "detail": str(doc[CONF_PHONE_HEADER])})
     if CONF_HOUSE_STYLE in doc and doc[CONF_HOUSE_STYLE] not in HOUSE_STYLES:
         errors.append({"path": CONF_HOUSE_STYLE, "code": "unknown_value", "detail": str(doc[CONF_HOUSE_STYLE])})
+    if CONF_HOUSE_ROOMS in doc:
+        rooms = doc[CONF_HOUSE_ROOMS]
+        if isinstance(rooms, dict):
+            errors.extend(
+                {"path": f"{CONF_HOUSE_ROOMS}.{area}", "code": "unknown_value", "detail": str(kind)}
+                for area, kind in rooms.items()
+                if kind not in HOUSE_ROOM_KINDS
+            )
+        elif CONF_HOUSE_ROOMS not in options:  # Else its type is already told
+            errors.append({"path": CONF_HOUSE_ROOMS, "code": "bad_type", "detail": "map"})
     new = unmask(doc, dict(options))
     git = new.get(MODULE_GIT_SYNC)
     turned_on = MODULE_GIT_SYNC in (new.get(CONF_MODULES) or []) and MODULE_GIT_SYNC not in (

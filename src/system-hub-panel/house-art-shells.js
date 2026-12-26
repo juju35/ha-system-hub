@@ -1,15 +1,24 @@
 // The outside of each kind of house: what stands behind the rooms, the roof and the walls, the garden, the landscape.
-import { haLeafy, haPuff, haR, haRng } from "./house-art-rooms.js";
+import { haR, haRng, hrC, hrG, hrGrain, hrL, hrP, hrR, hrU } from "./house-art-kit.js";
+import { hrBloom, hrBush, hrFence, hrHills, hrSun, hrTree } from "./house-art-outdoors.js";
+import { haDraw, haWall } from "./house-art-rooms.js";
+import { HR_LOFT } from "./house-art-site.js";
+
+// A cloud and a tree
+export const haPuff = (x, y, s, o = 0.95) => `<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}"><path d="M-46 8Q-48 -6 -32 -8Q-30 -24 -12 -22Q-2 -36 14 -28Q28 -30 32 -14Q48 -12 46 2Q44 10 32 10H-34Q-44 11 -46 8Z" fill="#fff"/><path d="M-44 7Q-20 1 0 4T45 3Q43 10 32 10H-34Q-44 11 -44 7Z" fill="#d6e6f2"/></g>`;
+export const haLeafy = (x, y, s, seed, C = ["#3f7a3c", "#4f8f45", "#64a653", "#7dbb63"], trunk = "#6b4a30") => { const r = haRng(seed); let b = ""; for (let k = 0; k < 46; k++) { const a = r() * 6.28, d = Math.sqrt(r()) * 34, px = Math.cos(a) * d, py = -76 + Math.sin(a) * d * 0.86; b += `<ellipse cx="${haR(px)}" cy="${haR(py)}" rx="${haR(8 + r() * 6)}" ry="${haR(7 + r() * 4)}" fill="${C[Math.min(3, Math.max(0, Math.floor(((-py - 44) / 66) * 3 + r())))]}"/>`; } return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="1" rx="30" ry="4" fill="#1d3a1a" opacity=".22"/><path d="M-5 2Q-3 -26 -4 -52L4 -52Q3 -24 6 2Z" fill="${trunk}"/><path d="M-2 -36L-17 -58M2 -40L16 -62" stroke="${trunk}" stroke-width="3.500"/><circle cy="-76" r="34" fill="${C[0]}"/>${b}</g>`; };
 
 export const haN = (n, f) => Array.from({ length: n }, (_, k) => f(k)).join("");
 export const haPick = (r, a) => a[Math.floor(r() * a.length)];
 export const HA_STYLE = {
-  chalet: { x0: 84, top: 208, wall: 11, sky: 28, foot: 40, boards: 1, paper: ["#f3dfc1", "#e6c79e"], view: "mountain", air: ["#a9c8e8", "#eaf3fb"] },
-  coastal: { x0: 82, top: 214, wall: 20, sky: 16, foot: 40, boards: 0, beam: "#efe9dd", paper: ["#f7f4ec", "#e9e4d6"], view: "sea", air: ["#8fcaf0", "#e6f5fc"], map: [["#b23b34", "#2f6f9f"], ["#5a1d1a", "#173f60"], ["#b8453a", "#3b7ea8"], ["#a63d33", "#3b7ea8"], ["#5f7f74", "#6d97b3"], ["#48645a", "#4a728d"], ["#3b5249", "#3f647d"], ["#3c6154", "#c9bda6"], ["#4f7d6d", "#dcd2bd"], ["#659b87", "#ebe3d2"]] },
-  country: { x0: 82, top: 196, wall: 20, sky: 12, foot: 40, boards: 0, beam: "#b49f7e", paper: ["#f8ecd2", "#ecd8b2"], view: "hills", air: ["#9fd3f3", "#eef8fd"], map: [["#b8453a", "#7a8f4f"], ["#5f7f74", "#b9925f"], ["#48645a", "#8a6a3f"], ["#3b5249", "#7a5c36"], ["#3c6154", "#8c4a34"], ["#4f7d6d", "#a65a40"], ["#659b87", "#bd7355"]] },
-  modern: { x0: 74, top: 112, wall: 10, sky: 20, foot: 44, boards: 0, tv: 1, beam: "#d9dce0", paper: ["#fafaf8", "#eceae5"], view: "hills", air: ["#a9d7f2", "#f1f9fd"], map: [["#b23b34", "#5d6b7a"], ["#5a1d1a", "#2f3a46"], ["#b8453a", "#8b97a3"], ["#a63d33", "#cfa64a"], ["#5f7f74", "#3f4650"], ["#48645a", "#262c34"], ["#3b5249", "#262c34"], ["#3c6154", "#7d8792"], ["#4f7d6d", "#98a2ac"], ["#659b87", "#b3bbc4"]] },
-  apartment: { x0: 70, top: 176, wall: 14, sky: 0, foot: 196, boards: 0, tv: 1, beam: "#d8c9ae", paper: ["#f4f1ea", "#e4dfd3"], view: "city", air: ["#b5cfe6", "#eef4f9"], map: [["#b23b34", "#4a6a8c"], ["#5a1d1a", "#22384f"], ["#b8453a", "#5b7a6b"]] },
-  cabin: { x0: 40, x1: 500, top: 118, wall: 9, sky: 14, foot: 74, boards: 1, tv: 1, beam: "#c9d2d6", paper: ["#f7ecd8", "#ead7b6"], view: "sea", air: ["#8fcff0", "#e8f7fc"], map: [["#b23b34", "#3a8f86"], ["#5a1d1a", "#1d5650"], ["#b8453a", "#e09a4a"], ["#a63d33", "#3a8f86"]] },
+  // The house of the showcase site: its loft open under the roof, whose slope follows the width (HA_SHELL.juju35)
+  juju35: { top: (bw) => 30 + (bw + 76) * 0.232, wall: 13, sky: 0, foot: 40, own: 1, beam: ["#40597c", "#3a5080"], slab: ["#c98a4c", "#a06c3a"], paper: ["#f3dfc3", "#e6c79e"], air: ["#8ecbfb", "#d2ecff"], dark: ["#0b1a44", "#2a3d78"] },
+  chalet: { x0: 84, top: 208, wall: 11, sky: 28, foot: 40, boards: 1, paper: ["#f3dfc1", "#e6c79e"], air: ["#a9c8e8", "#eaf3fb"] },
+  coastal: { x0: 82, top: 214, wall: 20, sky: 16, foot: 40, beam: "#efe9dd", paper: ["#f7f4ec", "#e9e4d6"], air: ["#8fcaf0", "#e6f5fc"] },
+  country: { x0: 82, top: 196, wall: 20, sky: 12, foot: 40, beam: "#b49f7e", paper: ["#f8ecd2", "#ecd8b2"], air: ["#9fd3f3", "#eef8fd"] },
+  modern: { x0: 74, top: 112, wall: 10, sky: 20, foot: 44, beam: "#d9dce0", paper: ["#fafaf8", "#eceae5"], air: ["#a9d7f2", "#f1f9fd"] },
+  apartment: { x0: 70, top: 176, wall: 14, sky: 0, foot: 196, beam: "#d8c9ae", paper: ["#f4f1ea", "#e4dfd3"], air: ["#b5cfe6", "#eef4f9"] },
+  cabin: { x0: 40, x1: 500, top: 118, wall: 9, sky: 14, foot: 74, boards: 1, beam: "#c9d2d6", paper: ["#f7ecd8", "#ead7b6"], air: ["#8fcff0", "#e8f7fc"] },
 };
 /* ── Shared pieces ── */
 export const haMaritime = (x, y, s, flip = 1) => `<g transform="translate(${x} ${y}) scale(${s * flip} ${s})"><ellipse cy="1" rx="26" ry="4" fill="#5a4a2a" opacity=".25"/><path d="M-5 2Q2 -50 -8 -104Q-4 -108 0 -106Q10 -50 6 2Z" fill="#8a5a3e"/><path d="M-1 -20q3 -3 5 0M-2 -40q3 -3 6 0M-3 -60q3 -3 6 0M-5 -80q3 -3 6 0" stroke="#5f3a26" stroke-width="1.500" fill="none"/><path d="M-4 -84L-30 -104M-3 -92L20 -112" stroke="#8a5a3e" stroke-width="3.500"/>${[[-34, -108, 26, 10], [22, -116, 27, 10], [-6, -122, 34, 13], [-20, -132, 24, 10], [8, -138, 25, 10]].map(([a, b, rx, ry], n) => `<ellipse cx="${a}" cy="${b}" rx="${rx}" ry="${ry}" fill="${["#2f6848", "#357350", "#3c7d58", "#4a8f66", "#589d73"][n]}"/><path d="M${a - rx * 0.7} ${b - ry * 0.4}q${rx * 0.7} ${-ry * 0.7} ${rx * 1.300} 0" stroke="#7cb98f" stroke-width="2" opacity=".5" fill="none"/>`).join("")}</g>`;
@@ -23,6 +32,40 @@ export const haTuft = (x, y, s = 1, c = "#6f9a4a") => `<path d="M${x} ${y}q${-3 
 export const haLawn = (w, G, H, seed, a = "#8fc268", b = "#6ba548") => { const r = haRng(seed); return `<defs><linearGradient id="lw${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M0 ${G - 6}Q${w * 0.25} ${G - 12} ${w * 0.5} ${G - 6}T${w} ${G - 8}V${H}H0Z" fill="url(#lw${seed})"/>${haN(70, () => { const x = r() * w, y = G + r() * (H - G); return `<path d="M${haR(x)} ${haR(y)}l-1.500 -4M${haR(x)} ${haR(y)}l1.500 -4.500" stroke="#4f8a38" stroke-width="1" opacity=".7"/>`; })}`; };
 
 export const HA_SHELL = {
+  juju35: ({ w, x0, X1, c, top, G, H, on, ground, night }) => {
+    const bw = X1 - x0, k = (bw + 76) / 1208, wide = x0 > 80, roof = 280;
+    const sky = `${haDraw((a) => a(hrSun(0, 0)), { night }).replace(/^/, `<g transform="translate(${haR(w * 0.075)} ${wide ? 52 : 34}) scale(${wide ? 1.25 : 0.8})">`)}</g>${[[0.86, 60, 0.95], [0.2, 104, 0.6]].map(([x, y, s]) => haPuff(haR(w * x), wide ? y : y * 0.5, wide ? s : s * 0.5, night ? 0.16 : 0.95)).join("")}`;
+    const land = haDraw((a) => a(hrHills()), { night });
+    const plants = wide ? hrTree(haR(x0 * 0.4), G, 0.95) + hrBush(x0 - 18, G, 0.75) + hrTree(haR(w - (w - X1) * 0.3), G, 0.8) + hrBloom(X1 + 16, G, 30, "#ff5fa8") + hrBloom(X1 + 34, G, 42, "#ff7a4d") + hrBloom(X1 + 52, G, 28, "#8a6bea") + hrBush(w - 8, G, 0.65) : "";
+    const shade = night ? `<defs><linearGradient id="u-dusk" x2="0" y2="1"><stop stop-color="#101a3a" stop-opacity="0"/><stop offset=".45" stop-color="#101a3a" stop-opacity=".4"/></linearGradient></defs><rect y="${G - 190}" width="${w}" height="190" fill="url(#u-dusk)"/>` : "";
+    // The loft: what is kept there stands where the roof is high enough
+    const loft = haDraw(
+      (a, l) => {
+        const put = (piece, x, s, from) => {
+          const art = [], lit = [];
+          HR_LOFT[piece]((...p) => art.push(...p), (...p) => lit.push(...p));
+          a(hrG(x, roof - 280 * s, `<g transform="translate(${-from} 0)">${art.join("")}</g>`, s));
+          l(hrG(x, roof - 280 * s, `<g transform="translate(${-from} 0)">${lit.join("")}</g>`, s));
+        };
+        a([330, 604, 878].map((x) => hrR(x - 9, 0, 18, roof, hrU("wood")) + hrGrain(x - 9, 0, 18, roof, 5)).join(""), hrR(300, 128, 608, 15, hrU("wood")), hrGrain(300, 128, 608, 15, 2), hrP("M595 143h-52l52 60zM613 143h52l-52 60z", hrU("wood2")));
+        put("window", 604, 0.8, 156);
+        put("telescope", 470, 0.62, 98); put("chart", 384, 0.62, 210); put("trunk", 706, 0.72, 346); put("boxes", 822, 0.5, 930);
+        a(hrG(262, roof - 2, hrR(-34, -34, 58, 34, hrU("copper"), 5) + hrR(-22, -34, 5, 34, "#7b4a22") + hrR(8, -34, 5, 34, "#7b4a22") + hrL("M-13 -34q0 -8 8 -8t8 8", "#7b4a22", 3)), hrG(944, roof - 1, hrP("M-26 0q-3 -30 26 -30t26 30z", hrU("red")) + hrL("M-26 -4h52M0 -30V0", "#7d1b08", 2)));
+        l([0, 1].map((i) => { const x = 330 + i * 274; return hrL(`M${x + 9} 146q128 52 256 0`, "#3b4a3a", 1.8) + [36, 82, 128, 174, 220].map((d, n) => { const y = 146 + 104 * (d / 256) * (1 - d / 256); return hrC(x + 9 + d, y + 10, 22, hrU("glow"), 'class="h-glow"') + `<ellipse cx="${x + 9 + d}" cy="${haR(y + 9)}" rx="5" ry="7.5" fill="${["#ffd34d", "#ff7a5c", "#6fc6ff", "#8be08b", "#ffd34d"][n]}"/>`; }).join(""); }).join(""));
+      },
+      { on: on || night, night },
+    );
+    const R = night ? ["#b83c14", "#7a2408"] : ["#f0531f", "#c93a10"];
+    const panels = (flip) => `<g transform="${flip ? "translate(1208 0) scale(-1 1) " : ""}translate(118 233) rotate(-24.600)">${hrL("M-6 43H250", "#66737f", 5)}${[0, 62, 124, 186].map((x) => hrG(x, 0, hrR(0, 0, 57, 40, "#163a86", 3, 'stroke="#c3ccd6" stroke-width="2"') + hrL("M14.500 2v36M28.500 2v36M42.500 2v36M2 13.500h53M2 26.500h53", "#7fa8f0", 1.2) + hrP("M6 36L24 4h8L14 36z", "#fff", 'opacity=".18"'))).join("")}</g>`;
+    const chimney = `${on || night ? `<g fill="#fff" opacity="${night ? 0.3 : 0.55}"><circle cx="820" cy="-14" r="10"/><circle cx="832" cy="-32" r="13"/><circle cx="850" cy="-50" r="16"/></g>` : ""}${hrP("M786 14h72v124l-72 -33z", "url(#u-brick)")}${hrL("M786 34h72M786 48h72M786 62h72M786 76h72M786 90h72M800 20v14M836 20v14M818 34v14M800 48v14M836 48v14M818 62v14M800 76v14M836 76v14M818 90v14", "#fff", 1.3, 'opacity=".25"')}${hrR(776, 6, 92, 16, hrU("steel"), 4)}${hrP("M792 6l3 -17h20l3 17zM826 6l3 -17h20l3 17z", "#c8674a")}${hrP("M776 92l10 4.600v8l72 33v-8l12 5.500v13l-94 -43z", "#87929d")}`;
+    const front = `<g transform="translate(${x0 - 38} ${haR(top - roof * k)}) scale(${k.toFixed(4)})"><defs><clipPath id="u-loft"><path d="M604 42L1120 280H88Z"/></clipPath><linearGradient id="u-brick" x2="1"><stop stop-color="#c8674a"/><stop offset="1" stop-color="#8f3d27"/></linearGradient><pattern id="u-tiles" width="34" height="26" patternUnits="userSpaceOnUse"><path d="M0 0v7a17 15 0 0 0 34 0V0M-17 13v7a17 15 0 0 0 34 0v-7M17 13v7a17 15 0 0 0 34 0v-7" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="2"/></pattern></defs>${chimney}<g clip-path="url(#u-loft)">${haWall("boards", 1208, 280, night)}${loft}</g>${hrP("M604 4L1208 280H1120L604 42L88 280H0Z", R[0])}${hrP("M604 4L1208 280H1120L604 42L88 280H0Z", "url(#u-tiles)")}${hrL("M90 279L604 42L1118 279", R[1], 8)}${panels(false)}${panels(true)}</g>`;
+    const lawn = `<rect y="${G}" width="${w}" height="14" fill="${night ? "#3f7a30" : "#6bb548"}"/>${haN(Math.ceil(w / 36), (n) => `<rect x="${n * 36 + 18}" y="${G}" width="18" height="14" fill="${night ? "#357028" : "#5aa53a"}"/>`)}`;
+    return {
+      back: `${sky}<g transform="translate(${haR(w / 2 - 270)} ${G - 268})">${land}</g>${wide ? `<g transform="translate(0 ${G - 67})">${hrFence(30, night ? "#aab3cf" : "#fff")}</g>` : ""}${plants}${shade}`,
+      behind: ground ? (night ? `<rect y="${G}" width="${w}" height="${H - G}" fill="#101a3a" opacity=".5"/>` : "") + lawn : `<rect y="${G}" width="${w}" height="${H - G}" fill="${night ? "#3a2a22" : "#6b4d3a"}"/>${lawn}`,
+      front,
+    };
+  },
   /* Breton longhouse: granite, slate, dormers, hydrangeas, the sea behind. */
   coastal: ({ w, x0, X1, top, G, H, on, ground, u }) => {
     const gr = ["#a9a39a", "#bcb5aa", "#968f86", "#c6bfb3", "#b0a08e"], r = haRng(41), eave = top + 7, ridge = 62, bw = X1 - x0;
