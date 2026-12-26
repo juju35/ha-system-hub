@@ -62,7 +62,8 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     (
         "terrace",
         _words(
-            "terrace,patio,porch,deck,pergola,terrasse*,terraza,porche,terrazza*,terrazzo,portico,terras,terraco,varanda,"
+            "terrace,patio,porch,deck,pergola,terrasse*,terraza,porche,terrazza*,terrazzo,portico,terras,"
+            "terraco,varanda,"
             "taras*,terasa,terasz*,altandack,тераса,терраса,terase,βεραντες,ταρατσα,alpendre"
         ),
     ),
@@ -79,9 +80,11 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     (
         "garden",
         _words(
-            "garden,yard,backyard,outside,outdoor*,lawn,exterieur*,dehors,jardin*,cour,potager,aussen*,draussen,garten,hof,"
+            "garden,yard,backyard,outside,outdoor*,lawn,exterieur*,dehors,jardin*,cour,potager,aussen*,"
+            "draussen,garten,hof,"
             "exterior*,jardin,patio trasero,huerto,esterno,giardino,cortile,orto,buiten*,tuin,jardim,quintal,"
-            "zewnatrz,ogrod*,podworko,spolja,napolju,basta,dvoriste,gradina,curte,udenfor,ude,have,utomhus,ute,tradgard*,"
+            "zewnatrz,ogrod*,podworko,spolja,napolju,basta,dvoriste,gradina,curte,udenfor,ude,have,utomhus,"
+            "ute,tradgard*,"
             "отвън,градина,двор,снаружи,сад,двор,надворі,подвіря,kint,kert,udvar,vonku,zahrada,dvor,venku,zunaj,vrt,"
             "ara,darzs,pagalms,εξω,κηπος,αυλη,споља,башта,двориште"
         ),
@@ -96,7 +99,8 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     (
         "laundry",
         _words(
-            "laundry*,utility*,wash room,buanderie,lingerie,waschkuche,waschraum,hauswirtschaftsraum,lavadero,lavanderia,"
+            "laundry*,utility*,wash room,buanderie,lingerie,waschkuche,waschraum,hauswirtschaftsraum,lavadero,"
+            "lavanderia,"
             "wasruimte,washok,bijkeuken,pralnia,vesernica,vesraj,spalatorie,bryggers,vaskerum,tvattstuga,перално,"
             "прачечная,постирочная,пральня,mosokonyha,pracovna na bielizen,pradelna,pralnica,velas mazgatava,πλυσταριο,"
             "вешерница,вешерај"
@@ -107,7 +111,8 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
         _words(
             "cellar,basement,boiler room,technical room,server room,storage,pantry,cave,sous sol,chaufferie,cellier,"
             "local technique,debarras,*keller,heizraum,technikraum,abstellraum,sotano,bodega,trastero,cantina,"
-            "seminterrato,ripostiglio,kelder,berging,porao,adega,cave,despensa,piwnica,kotlownia,spizarnia,podrum,ostava,"
+            "seminterrato,ripostiglio,kelder,berging,porao,adega,cave,despensa,piwnica,kotlownia,spizarnia,"
+            "podrum,ostava,"
             "pivnita,subsol,camara tehnica,kaelder*,kallare*,forrad,мазе,изба,килер,подвал,погреб,кладовая,підвал,"
             "льох,комора,pince*,alagsor,kamra,pivnica,komora,sklep,klet,shramba,pagrabs,noliktava,υπογειο,κελαρι,"
             "αποθηκη,подрум,остава"
@@ -117,7 +122,8 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     (
         "workshop",
         _words(
-            "workshop,tool shed,shed,hobby room,atelier,werkstatt,hobbyraum,bastel*,taller,cobertizo,officina,laboratorio,"
+            "workshop,tool shed,shed,hobby room,atelier,werkstatt,hobbyraum,bastel*,taller,cobertizo,officina,"
+            "laboratorio,"
             "werkplaats,schuur,oficina mecanica,warsztat,radionica,supa,vaerksted,skur,verkstad*,hobbyrum,"
             "работилница,мастерская,майстерня,muhely,dielna,dilna,delavnica,darbnica,εργαστηριο,радионица"
         ),
@@ -142,7 +148,8 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     (
         "cinema",
         _words(
-            "cinema*,home cinema,theater,theatre,theatre room,movie room,media room,home theater,salle tv,heimkino,kino,"
+            "cinema*,home cinema,theater,theatre,theatre room,movie room,media room,home theater,salle tv,"
+            "heimkino,kino,"
             "sala de cine,cine en casa,sala cinema,thuisbioscoop,bioscoop,kinowa,bioskop,biograf,hemmabio,"
             "домашно кино,кинозал,домашний кинотеатр,домашній кінотеатр,hazimozi,mozi,kinosala,domace kino,domaci kino,"
             "kinozale,σινεμα,биоскоп"
@@ -151,7 +158,8 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     (
         "gym",
         _words(
-            "gym*,fitness*,workout*,exercise room,salle de sport,salle de muscu*,sportraum,gimnasio,palestra,sportruimte,"
+            "gym*,fitness*,workout*,exercise room,salle de sport,salle de muscu*,sportraum,gimnasio,palestra,"
+            "sportruimte,"
             "sportschool,academia,ginasio,silownia,teretana,sala de sport,traeningsrum,traningsrum,фитнес*,спортзал,"
             "тренажерный зал,тренажерна,edzoterem,konditerem,posilnovna,posilovna,telovadnica,trenazieru zale,"
             "γυμναστηριο,теретана"
@@ -168,7 +176,8 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     (
         "teen",
         _words(
-            "teen*,ado,ados,adolescent*,jugend*,adolescente*,ragazz*,tiener*,nastolat*,tinejdzer*,adolescentin*,teenager*,"
+            "teen*,ado,ados,adolescent*,jugend*,adolescente*,ragazz*,tiener*,nastolat*,tinejdzer*,"
+            "adolescentin*,teenager*,"
             "tonaring*,тийнейджър*,подрост*,підліт*,tini*,kamasz*,teenager*,najstnik*,pusaudz*,εφηβ*,тинејџер*"
         ),
     ),
@@ -190,7 +199,8 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     (
         "guest",
         _words(
-            "guest*,chambre d ami*,amis,gastezimmer,gast,gaste,invitado*,huespedes,ospiti,logeerkamer,gastenkamer,hospedes,"
+            "guest*,chambre d ami*,amis,gastezimmer,gast,gaste,invitado*,huespedes,ospiti,logeerkamer,"
+            "gastenkamer,hospedes,"
             "visitas,goscinn*,gostinska,gosti,oaspeti,gaestevaerelse,gaster*,gastrum,гости,гостевая,гостьова,vendeg*,"
             "hostovska,hostia,hostinsky pokoj,pro hosty,viesu istaba,ξενων*,гостинска"
         ),
@@ -207,7 +217,8 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
         "dining",
         _words(
             "dining*,salle a manger,esszimmer,essbereich,comedor,sala da pranzo,eetkamer,sala de jantar,jadalnia,"
-            "trpezarija,sufragerie,spisestue,matsal,matrum,трапезария,столовая,їдальня,etkezo,jedalen,jidelna,jedilnica,"
+            "trpezarija,sufragerie,spisestue,matsal,matrum,трапезария,столовая,їдальня,etkezo,jedalen,jidelna,"
+            "jedilnica,"
             "edamistaba,τραπεζαρια,трпезарија"
         ),
     ),
