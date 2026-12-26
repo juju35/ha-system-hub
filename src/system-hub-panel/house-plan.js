@@ -83,11 +83,19 @@ export var SH_HOUSE_PLAN_METHODS = {
 
   // The levels as drawn: a crowded floor spread over rows, the basement in the ground when nothing stands under it
   _hsLevels(floors, rooms) {
+    // An attic is over every floor; the houses open under their roof draw it there
+    var all = floors.flatMap((floor) => floor.areas);
+    var attic = all.length > 1 ? all.find((area) => area.kind === 'attic') : undefined;
     var levels = floors.flatMap((floor) => {
-      var rows = Math.ceil(floor.areas.length / rooms);
-      var cut = (k) => Math.round((k * floor.areas.length) / rows);
-      return Array.from({ length: rows }, (_, k) => ({ floor, first: k === 0, areas: floor.areas.slice(cut(k), cut(k + 1)) }));
+      var areas = floor.areas.filter((area) => area !== attic);
+      var rows = Math.ceil(areas.length / rooms);
+      var cut = (k) => Math.round((k * areas.length) / rows);
+      return Array.from({ length: rows }, (_, k) => ({ floor, first: k === 0, areas: areas.slice(cut(k), cut(k + 1)) }));
     });
+    if (attic) {
+      var home = floors.find((floor) => floor.areas.includes(attic));
+      levels.unshift({ floor: home, first: home.areas.length === 1, areas: [attic] });
+    }
     var under = true;
     for (var level of levels.toReversed()) {
       under = under && (level.floor.level ?? 0) < 0;
@@ -108,12 +116,12 @@ export var SH_HOUSE_PLAN_METHODS = {
     var art = this._hsArt;
     var scale = Math.min(SH_HOUSE_MAX, Math.max(300, (this.clientWidth || 1100) - 66)) / w;
     var areas = levels.flatMap((l) => l.areas);
-    var place = (p) => ['left', 'top', 'width', 'height'].map((side) => `${side}:${p[side].toFixed(2)}%`).join(';');
+    var place = (p) => ['left', 'top', 'width', 'height'].map((side) => `${side}:${p[side].toFixed(2)}%`).join(';') + (p.loft ? `;--head:${p.loft * 100}%` : '');
     var rooms = art.places
       .map((p, i) => {
         var devices = areas[i].devices.filter((dev) => this._hsMatch(dev, areas[i]));
-        var fit = Math.max(1, Math.floor(((p.width / 100) * w * scale - 14) / SH_HOUSE_MARK));
-        return `<div class="hsroom${this._hsRoomTone(devices)}${devices.length ? '' : ' none'}" style="${place(p)}" data-action="hs_room" data-id="${shEsc(areas[i].id)}">${this._hsTag(areas[i], devices)}${this._hsMarks(areas[i], devices, fit)}</div>`;
+        var fit = Math.max(1, Math.floor((((p.width * (p.loft ? 0.4 : 1)) / 100) * w * scale - 14) / SH_HOUSE_MARK));
+        return `<div class="hsroom${this._hsRoomTone(devices)}${devices.length ? '' : ' none'}${p.loft ? ' loft' : ''}" style="${place(p)}" data-action="hs_room" data-id="${shEsc(areas[i].id)}">${p.loft ? SH_ROOF : ''}${this._hsTag(areas[i], devices)}${this._hsMarks(areas[i], devices, fit)}</div>`;
       })
       .join('');
     // The floors' names on the left of the walls, where there is room for them
@@ -164,7 +172,10 @@ export var SH_HOUSE_PLAN_METHODS = {
     var hint = `<div class="scnote">${shEsc(this._t(d.floors.length ? 'hs_plan_hint' : 'hs_no_floor'))}</div>`;
     // With no floor, every area is a room of the same level
     var floors = d.floors.length ? d.floors : [{ id: '', name: '', level: 0, areas: d.loose }];
-    var loose = d.floors.length ? d.loose : [];
+    // An attic on no floor is in the house all the same
+    var attic = d.floors.length && !d.floors.some((f) => f.areas.some((a) => a.kind === 'attic')) ? d.loose.find((a) => a.kind === 'attic') : undefined;
+    if (attic) floors = [{ id: '', name: '', level: 1, areas: [attic] }, ...floors];
+    var loose = d.floors.length ? d.loose.filter((a) => a !== attic) : [];
     // The areas on no floor: in the garden when they fit there, else on a line under the house
     var inGarden = loose.length && loose.length <= 2 && this._hsSize().garden && this._hsStyle() !== 'apartment';
     var house = this._hsCut(floors, inGarden ? this._hsOutside(loose, 3) : '');
@@ -219,6 +230,8 @@ export var SH_HOUSE_PLAN_METHODS = {
   },
 };
 
+// The shape of a room under the roof
+var SH_ROOF = '<svg class="roof" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0L100 100H0Z"/></svg>';
 export var SH_HOUSE_PLAN_STYLE = `
     .hscut { position:relative; width:100%; max-width:1180px; margin:0 auto; border-radius:14px; overflow:hidden; isolation:isolate; }
     .hscut > svg { position:absolute; inset:0; width:100%; height:100%; display:block; font-family:Roboto,sans-serif; }
@@ -232,6 +245,9 @@ export var SH_HOUSE_PLAN_STYLE = `
     .hsroom:is(.bad, .warn) { box-shadow:inset 0 0 0 3px var(--tone), inset 0 0 26px color-mix(in srgb, var(--tone) 45%, transparent); }
     .hsroom:hover { box-shadow:inset 0 0 0 3px var(--tone, var(--primary-color)); }
     .hsroom.none { opacity:.55; }
+    .hsroom.loft { align-items:center; justify-content:flex-start; gap:5px; padding:0; } .hsroom.loft, .hsroom.loft:hover { box-shadow:none; } .loft > :not(.roof) { position:relative; top:var(--head); }
+    .roof { position:absolute; inset:0; width:100%; height:100%; overflow:visible; } .roof path { fill:transparent; stroke:transparent; stroke-width:3px; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+    .loft:is(.bad, .warn) path { fill:color-mix(in srgb, var(--tone) 24%, transparent); stroke:var(--tone); } .loft:hover path { stroke:var(--tone, var(--primary-color)); }
     .hsroom .hsmarks { flex-wrap:nowrap; gap:5px; margin:0 0 6px 2px; }
     .hscut .hsdot, .hsoutside .hsdot { width:28px; height:28px; box-shadow:0 1px 3px rgba(10,20,40,.35); } .hscut .hsdot ha-icon, .hsoutside .hsdot ha-icon { --mdc-icon-size:16px; }
     .hscut .hsbadge, .hsoutside .hsbadge { width:14px; height:14px; line-height:14px; font-size:10px; }

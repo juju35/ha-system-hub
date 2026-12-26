@@ -5,6 +5,7 @@
 ### Features
 - **House**: every room is drawn anew, day and night, and 17 more rooms have a drawing of their own: lounge, dining room, games room, home cinema, gym, baby's, teenager's and guest rooms, laundry room, corridor, workshop, attic, house front, garden, pool, balcony and conservatory.
 - **House style**: a new house, the **juju35 house**, with its attic open under the roof. It is now the default; pick **Country house** in **Settings** → **Display** to get the previous one back. **Cabin** is now called **Mobile home**.
+- **Attic**: the area of an attic is drawn under the roof of the juju35 house, the country house and the chalet, with its label and its state, and as a room over every floor in the other houses, whatever its floor in Home Assistant.
 - **Settings → Display → Rooms and illustrations**: the drawing of each room, floor by floor, with how it was recognised, and a window to pick another one (`house_rooms` in YAML). A room neither its name nor its icon tells is drawn as a living room until you pick.
 
 ## 5.12.3 - 2026-12-26

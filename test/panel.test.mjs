@@ -4995,6 +4995,25 @@ test('an open plug or exclusion form is not drawn again by the refresh, so its p
   assert.equal(drawn, 2);
 });
 
+test('house: an attic is under the roof of a house open there, else a room over every floor; on no floor it is in the house too', () => {
+  const p = panel({ loaded: true, modules: [], tabs: [], house: true }, 'house');
+  const area = (kind) => ({ id: kind, name: kind, kind, devices: [{ id: `${kind}_light`, name: 'Light', kind: 'light', status: 'ok', entity: 'light.x' }] });
+  const floors = [
+    { id: 'up', name: 'Up', level: 1, areas: ['bedroom', 'attic'].map(area) },
+    { id: 'low', name: 'Low', level: 0, areas: ['living', 'kitchen'].map(area) },
+  ];
+  assert.equal(p._hsLevels(floors, 4).map((l) => l.areas.map((a) => a.id).join(' ')).join(' / '), 'attic / bedroom / living kitchen');
+  for (const [style, loft] of Object.entries({ juju35: true, country: true, chalet: true, coastal: false, modern: false, apartment: false, cabin: false })) {
+    p._state.house_style = style;
+    const rooms = [...p._hsCut(floors, '').matchAll(/class="hsroom([^"]*)"[^>]*data-id="(\w+)"/g)];
+    assert.deepEqual(rooms.map((m) => m[2]), ['attic', 'bedroom', 'living', 'kitchen'], style);
+    assert.deepEqual(rooms.map((m) => / loft/.test(m[1])), [loft, false, false, false], style);
+  }
+  const plan = p._hsPlan({ floors: [floors[1]], loose: ['attic', 'garden'].map(area), no_area: [] });
+  assert.match(plan, /class="hsroom[^"]*"[^>]*data-id="attic"/);
+  assert.equal(plan.match(/data-id="attic"/g).length, plan.match(/data-id="living"/g).length);
+});
+
 test('house: a crowded floor over several rows, the basement in the ground, every style drawn with ids of its own', () => {
   const p = panel({ loaded: true, modules: [], tabs: [], house: true }, 'house');
   const kinds = ['living', 'kitchen', 'bedroom', 'kids', 'bathroom', 'toilet', 'office', 'hall', 'garage', 'cellar', 'terrace', 'castle'];

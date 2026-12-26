@@ -32,6 +32,17 @@ const haStyleOf = (look, bw, night) => {
   return { ...ST, top: typeof ST.top === "function" ? Math.round(ST.top(bw)) : ST.top, beam: now(ST.beam), slab: now(ST.slab) };
 };
 
+/**
+ * The attic of a house open under its roof, null for the others: half the width of its floor, its ridge, and how far down
+ * its label goes, in parts of its height.
+ */
+const haAttic = (style, bw, top) => {
+  const k = (bw + 76) / 1208;
+  if (style === "juju35") return { half: 516 * k, ridge: top - 238 * k, head: 0.45 };
+  if (style === "country") return { half: bw / 2, ridge: 70, head: 0.3 };
+  return style === "chalet" ? { half: bw / 2 - 6, ridge: 74, head: 0.5 } : null;
+};
+
 /** One room alone, its furniture at the bottom of a wall as high as asked. */
 export const hmRoomSvg = ({ type, on = false, night = false, w = 410, h = 640, u: prefix }) => {
   haStart();
@@ -43,12 +54,16 @@ export const hmRoomSvg = ({ type, on = false, night = false, w = 410, h = 640, u
 /**
  * The drawing and where its rooms are. `floors`: from top to bottom, `{ under, rooms: [{ type, on, … }] }`; `lived`: lights
  * outside, smoke, dusk; `night`: the sky of the dark theme; `w`, `x0` and `x1`: its width and the outside of the walls;
- * `rh`: the height of a level; `u`: the prefix of its ids, one per drawing of the page.
+ * `rh`: the height of a level; `u`: the prefix of its ids, one per drawing of the page. An attic alone
+ * on the first level goes under the roof where the house is open there; its place then has a `loft`.
  */
 export const hmHouseSvg = ({ floors: levels, lived = false, night = false, style: look = HA_LOOK, u: prefix, label = "", w = 1040, x0 = 106, x1: X1 = 858, rh = 142 }) => {
   const style = HA_STYLE[look] ? look : HA_LOOK;
   // Nothing is dug under a pool, a shop window or wheels: the basement is their lowest level
-  const floors = ["modern", "apartment", "cabin"].includes(style) ? levels.map((l) => ({ ...l, under: false })) : levels;
+  const gable = haAttic(style, X1 - x0, haStyleOf(style, X1 - x0, night).top);
+  const [loft] = gable && levels.length > 1 && levels[0].rooms.length === 1 && levels[0].rooms[0].type === "attic" ? levels[0].rooms : [];
+  const drawn = loft ? levels.slice(1) : levels;
+  const floors = ["modern", "apartment", "cabin"].includes(style) ? drawn.map((l) => ({ ...l, under: false })) : drawn;
   const bw = X1 - x0;
   const ST = haStyleOf(style, bw, night);
   const on = lived;
@@ -79,6 +94,7 @@ export const hmHouseSvg = ({ floors: levels, lived = false, night = false, style
     y += h;
   });
   g += `<rect x="${x0}" y="${y}" width="${bw}" height="${slab}" fill="${ground && !ST.own ? "#4e4945" : ST.beam || "#6b4226"}"/>${ST.slab ? haSlab(x0, y, bw, slab, ST.slab) : ""}`;
+  if (loft) places.unshift({ room: loft, loft: gable.head, x: c - gable.half, y: gable.ridge + ST.sky, w: gable.half * 2, h: top - gable.ridge });
   const G = ground || y + slab, H = y + slab + (ground ? 22 : ST.foot);
   // Attic: the frame, the insulation and what is stored there.
   const a0 = top + 2, ap = 74, slope = (a0 - ap) / (c - x0);
@@ -117,6 +133,6 @@ ${soil}${chim}${attic}${g}`)}${inside}${dim(`${roof}${drift}${snow}${out}${lamp}
     ratio: w / height,
     // The ground, in percents of the height: the garden stands on it
     ground: ((G + ST.sky) / height) * 100,
-    places: places.map((p) => ({ room: p.room, left: (p.x / w) * 100, top: (p.y / height) * 100, width: (p.w / w) * 100, height: (p.h / height) * 100 })),
+    places: places.map((p) => ({ room: p.room, loft: p.loft, left: (p.x / w) * 100, top: (p.y / height) * 100, width: (p.w / w) * 100, height: (p.h / height) * 100 })),
   };
 };

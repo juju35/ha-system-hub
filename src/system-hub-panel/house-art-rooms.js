@@ -64,7 +64,7 @@ export const HA_KINDS = {
   garage: haKind(HR_SITE.garage, "green", HA_CONCRETE, 640, 452, 280),
   workshop: haKind(HR_INDOORS.workshop, "paper", HA_CONCRETE),
   cellar: haKind(HR_SITE.cellar, "stone", HA_CONCRETE, 575, 517, 280, [[256, 836], [0, 1092]], hrPipes),
-  attic: haKind(HR_SITE.attic, "boards", ["#8c5526", "#6b3c1c"], 440, 652, 280),
+  attic: haKind(HR_SITE.attic, "boards", ["#8c5526", "#6b3c1c"], 0, 682, 280),
   facade: haKind(HR_OUTDOORS.facade, "sky", null, 0, 548, 270),
   garden: haKind(HR_OUTDOORS.garden, "sky", null),
   pool: haKind(HR_OUTDOORS.pool, "sky", null),

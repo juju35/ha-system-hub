@@ -206,27 +206,17 @@ const hrBoxes = (a, l) => {
   a(hrCat(904, 145), hrSocket(676), hrSocket(826), hrSh(1050, 26), hrLeafy(1050, 238, 7, 104, 42), hrPot(1050, 42, 40));
 };
 
+// The attic as a room: what the site keeps under its roof, between the posts that go on along the wall
 const hrAttic = (a, l) => {
-  a(hrR(-300, -16, 2184, 18, hrU("wood"), 0), hrGrain(-300, -16, 2184, 18, 2), hrR(-300, 0, 2184, 3, "#000", 0, 'opacity=".22"'));
-  for (const x of [0, 238, 532, 838, 1070, 1376, 1682]) {
-    a(hrR(x, 0, 22, HR_FLOOR, hrU("wood"), 0), hrGrain(x, 0, 22, HR_FLOOR, 9), hrR(x + 20, 0, 2, HR_FLOOR, "#000", 0, 'opacity=".2"'), hrScrew([x + 6, 14], [x + 16, 14]));
+  a(hrR(-600, -16, 2184, 18, hrU("wood"), 0), hrGrain(-600, -16, 2184, 18, 2), hrR(-600, 0, 2184, 3, "#000", 0, 'opacity=".22"'));
+  for (const x of [-540, -270, 0, 250, 660, 930, 1200]) a(hrR(x, 0, 22, HR_FLOOR, hrU("wood"), 0), hrGrain(x, 0, 22, HR_FLOOR, 9), hrR(x + 20, 0, 2, HR_FLOOR, "#000", 0, 'opacity=".2"'));
+  a(hrP("M22 0h56L22 64zM250 0h-48l48 56zM272 0h50l-50 58zM660 0h-46l46 54z", hrU("wood2")));
+  for (const [draw, x] of [[hrAtticWindow, 0], [hrTelescope, 0], [hrStarChart, 0], [hrTrunk, 10], [hrBoxes, -424]]) {
+    const art = [], lit = [];
+    draw((...p) => art.push(...p), (...p) => lit.push(...p));
+    a(hrG(x, 0, art.join("")));
+    l(hrG(x, 0, lit.join("")));
   }
-  a(hrP("M22 0h56L22 64zM238 0h-48l48 56zM260 0h50l-50 58zM532 0h-46l46 54z", hrU("wood2")));
-  a(hrL("M22 26Q130 62 238 26T454 26T676 26T838 24T1070 26", "#3b4a3a", 1.6));
-  for (const i of hrN(22)) {
-    const x = 34 + i * 48;
-    const c = ["#ffd34d", "#ff7a5c", "#6fc6ff", "#8be08b"][i % 4];
-    const y = 27 + 17 * Math.abs(Math.sin((x - 22) / 216 * 3.1416));
-    l(hrC(x, y + 8, 13, hrU("glow"), 'class="h-glow"'), hrR(x - 2, y, 4, 4, "#3b4a3a"), hrE(x, y + 8, 3.6, 5, c));
-  }
-  a(hrR(462, 92, 58, 84, hrU("white"), 5), hrR(467, 98, 48, 72, "#e6ebf0", 2), hrN(6).map((i) => hrN(2).map((j) => hrR(470 + i * 7.2, 104 + j * 32, 6, 22, "#fff", 1, 'stroke="#b7c1cb" stroke-width=".6"') + hrR(471.5 + i * 7.2, 107 + j * 32, 3, 8, ((i + j) % 5 ? "#2f9e5b" : "#d9534f"), .6)).join("")).join(""), hrR(470, 129, 42, 3, "#c9d2da"), hrL("M491 176V268", "#aab4be", 5), [196, 232].map((y) => hrR(486, y, 10, 4, "#7d8894", 1)).join(""));
-  a(hrL("M600 0V84", "#ffb63d", 5), hrL("M614 0V84", "#d64c4c", 5), [18, 54].map((y) => hrR(592, y, 30, 5, "#7d8894", 2)).join(""), hrR(562, 84, 92, 88, hrU("white"), 8), hrR(562, 84, 92, 6, "#fff", 3), hrN(9).map((i) => hrR(570 + i * 9, 162, 5, 8, "#aeb8c2", 1)).join(""), hrR(570, 94, 76, 36, "#121a24", 4), hrScrew([568, 90], [648, 90], [568, 158], [648, 158]), hrR(588, 172, 10, 12, "#66737f"), hrR(618, 172, 10, 12, "#66737f"), hrL("M654 128H700M520 134h42", "#ffb63d", 5));
-  l(["#3ddc84", "#3ddc84", "#ffb63d"].map((c, i) => `<g class="h-led">${hrC(578 + i * 12, 146, 3.4, c)}</g>`).join(""));
-  a(hrSh(758, 62), hrR(700, 74, 118, 204, hrU("white"), 14), hrR(704, 78, 110, 5, "#fff", 2), hrP("M806 84v184q8 0 12 -8V90q-4 -6 -12 -6z", "#000", 'opacity=".07"'), hrR(748, 98, 22, 146, "#d3dbe3", 8), hrR(712, 256, 94, 12, "#c1cad3", 3), hrN(8).map((i) => hrR(716 + i * 11, 259, 7, 6, "#8b97a3", 1)).join(""), hrP("M734 116l-12 22h9l-4 18l15 -25h-9z", "#aab4be"));
-  l(hrN(8).map((i) => hrR(751, 226 - i * 18, 16, 14, (i < 5 ? "#3ddc84" : "#5a6673"), 3, (i === 4 ? `class="h-led"` : ""))).join(""));
-  a(hrSh(930, 100), hrBox(862, 196, 78, 82), hrBox(872, 144, 60, 52), hrBox(942, 220, 84, 58), hrP("M942 220l-14 -16h38l14 16zM1026 220l14 -16h-32l-10 16z", "#c08d52"), [[966, 212, "red"], [984, 208, "teal"], [1002, 213, "lamp"]].map(([x, y, c]) => hrC(x, y, 9, hrU(c)) + hrR(x - 2.5, y - 12, 5, 4, "#e8b84a") + hrC(x - 3, y - 3, 2.4, "#fff", 'opacity=".7"')).join(""), hrL("M952 218q14 -8 20 2t22 -4t26 2", "#3a8729", 4));
-  a(hrCat(904, 145), hrSocket(676), hrSocket(826), hrSh(1050, 26), hrLeafy(1050, 238, 7, 104, 42), hrPot(1050, 42, 40));
-  a(hrL("M1092 0L1040 0M1092 0L1050 30M1092 0L1076 44M1092 0V48M1056 0q2 12 8 22t28 14M1070 0q0 10 6 14t16 8", "#fff", 1, 'opacity=".55"'));
 };
 
 export const HR_SITE = { bedroom: hrBedroom, kids: hrKids, living: hrLiving, kitchen: hrKitchen, garage: hrGarage, cellar: hrCellar, office: hrOffice, attic: hrAttic };
