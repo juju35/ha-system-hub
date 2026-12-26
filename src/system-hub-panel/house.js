@@ -40,8 +40,9 @@ export var SH_HOUSE_METHODS = {
     return this._t(n === 1 ? `${key}_one` : key, { n, ...vars });
   },
 
+  // Settings → Display shows the same rooms: whichever tab is open once they are in is drawn
   _hsLoad(force) {
-    this._inLoad('hs', { type: 'system_hub/house' }, 60000, force, 'house');
+    this._inLoad('hs', { type: 'system_hub/house' }, 60000, force, ['house', 'settings']);
   },
 
   // Every device with where it is: [device, floor or null, area or null]

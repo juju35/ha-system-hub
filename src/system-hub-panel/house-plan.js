@@ -128,7 +128,19 @@ export var SH_HOUSE_PLAN_METHODS = {
       })
       .join('');
     var out = garden ? `<div class="hsgarden" style="bottom:${(100 - art.ground + 3).toFixed(2)}%;width:${Math.floor((w - x1) * scale - 38)}px">${garden}</div>` : '';
-    return `<div class="hscut" style="aspect-ratio:${art.ratio.toFixed(4)}">${art.svg}${rooms}${names}${out}</div>`;
+    return `<div class="hscut" style="aspect-ratio:${art.ratio.toFixed(4)}"><div class="hsart"></div>${rooms}${names}${out}</div>`;
+  },
+
+  // The house in its place: the same element from one drawing of the page to the next, parsed again only when it changes
+  _hsKeepArt(main) {
+    var spot = main.querySelector('.hsart');
+    var art = this._hsArt;
+    if (!spot || !art) return;
+    if (!art.node) {
+      spot.innerHTML = art.svg;
+      art.node = spot.firstElementChild;
+    }
+    spot.replaceWith(art.node);
   },
 
   _hsOutside(areas, fit) {

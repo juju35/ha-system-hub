@@ -29,7 +29,7 @@ export var SH_INSIGHTS_METHODS = {
     } catch (err) {
       this._in[key] = { ...(cur || {}), busy: false, at: Date.now(), error: shErr(err) };
     }
-    if (this.isConnected && (!tab || this._tab === tab)) this._render();
+    if (this.isConnected && (!tab || [tab].flat().includes(this._tab))) this._render();
   },
 
   _inData(key) {

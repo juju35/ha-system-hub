@@ -59,7 +59,7 @@ export var SH_HOUSE_ROOMS_METHODS = {
   },
 
   _rmSettings() {
-    this._inLoad('hs', { type: 'system_hub/house' }, 60000, false, 'settings');
+    this._hsLoad(false);
     var cur = this._in?.hs;
     var d = cur?.data;
     var groups = d ? [...d.floors.map((f) => [f.name, f.areas]), [d.floors.length ? this._t('hs_outside') : '', d.loose]].filter(([, areas]) => areas.length) : [];
@@ -96,6 +96,16 @@ export var SH_HOUSE_ROOMS_METHODS = {
       <div class="hsdbody" data-scroll="rooms"><button class="rmauto${auto ? ' on' : ''}" data-action="rm_pick" data-id="" aria-pressed="${auto}"><ha-icon icon="${auto ? 'mdi:check-circle' : 'mdi:auto-fix'}"></ha-icon><span><b>${shEsc(this._t('hsr_auto'))}</b><small>${shEsc(told)}</small></span></button>
       ${groups || `<div class="scnote">${shEsc(this._t('hsr_none'))}</div>`}</div>
       <div class="actions hsdfoot"><span class="grow"></span>${this._button('rm_close', 'mdi:close', this._t('cancel'), { quiet: true })}${this._button('rm_apply', 'mdi:check', this._t('hsr_apply'), { primary: true })}</div></div>`;
+  },
+
+  // Tab stays in the window while it is open
+  _rmTab(ev) {
+    var fields = [...(this.shadowRoot?.querySelectorAll('.rmdlg :is(button, input):not([disabled])') || [])];
+    var at = fields.indexOf(this.shadowRoot?.activeElement);
+    var out = at < 0 || at === (ev.shiftKey ? 0 : fields.length - 1);
+    if (!fields.length || !out) return;
+    ev.preventDefault();
+    fields.at(ev.shiftKey ? -1 : 0).focus();
   },
 
   _rmClick(button, action) {

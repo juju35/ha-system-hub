@@ -200,8 +200,7 @@ def validate(doc: Any, options: dict[str, Any], tabs: tuple[str, ...]) -> tuple[
         errors.append({"path": CONF_PHONE_HEADER, "code": "unknown_value", "detail": str(doc[CONF_PHONE_HEADER])})
     if CONF_HOUSE_STYLE in doc and doc[CONF_HOUSE_STYLE] not in HOUSE_STYLES:
         errors.append({"path": CONF_HOUSE_STYLE, "code": "unknown_value", "detail": str(doc[CONF_HOUSE_STYLE])})
-    if CONF_HOUSE_ROOMS in doc:
-        rooms = doc[CONF_HOUSE_ROOMS]
+    if (rooms := doc.get(CONF_HOUSE_ROOMS)) is not None:  # Left empty: none picked
         if isinstance(rooms, dict):
             errors.extend(
                 {"path": f"{CONF_HOUSE_ROOMS}.{area}", "code": "unknown_value", "detail": str(kind)}

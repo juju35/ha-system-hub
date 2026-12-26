@@ -5009,18 +5009,44 @@ test('house: a crowded floor over several rows, the basement in the ground, ever
   assert.deepEqual(p._hsLevels(floors.toReversed(), 4).map((l) => l.under), [false, false, false, false]);
   for (const style of ['juju35', 'country', 'modern', 'apartment', 'chalet', 'coastal', 'cabin', 'castle']) {
     p._state.house_style = style;
-    const html = p._hsCut(floors, '');
+    const html = p._hsCut(floors, '') + p._hsArt.svg;
     assert.equal(html.match(/class="hsroom/g).length, 12, style);
     assert.doesNotMatch(html, /NaN|undefined/, style);
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
     for (const id of new Set([...html.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]))) assert.ok(ids.includes(id), `${style}: ${id}`);
   }
+  // Its drawing is parsed once, then kept as the same element while it does not change
+  const draw = () => {
+    p._hsCut(floors, '');
+    let shown;
+    const spot = { firstElementChild: {}, replaceWith: (el) => (shown = el) };
+    p._hsKeepArt({ querySelector: () => spot });
+    return [shown, spot.innerHTML];
+  };
+  const [first] = draw();
+  assert.deepEqual(draw(), [first, undefined]);
+  p._state.house_style = 'chalet';
+  assert.notEqual(draw()[0], first);
   // The style picked in Settings → Display
   p._render = () => {};
   p._state.house_style = 'country';
   assert.match(p._settingsHouse(), /data-value="country" aria-pressed="true"/);
   p._draft.house_style = 'cabin';
   assert.match(p._settingsHouse(), /data-value="cabin" aria-pressed="true"/);
+});
+
+test('house: its data drawn on the tab open once they are in, asked for from Settings or not', async () => {
+  const p = panel({ loaded: true, modules: [], tabs: [] }, 'settings');
+  let answer;
+  let drawn = 0;
+  p._render = () => drawn++;
+  Object.defineProperty(p, 'isConnected', { value: true });
+  p._hass.callWS = () => new Promise((resolve) => (answer = resolve));
+  p._rmSettings();
+  p._tab = 'house';
+  answer({ floors: [], loose: [], no_area: [] });
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.equal(drawn, 1);
 });
 
 test('settings: the illustration of a room is picked, kept as a draft, then set back to automatic', () => {

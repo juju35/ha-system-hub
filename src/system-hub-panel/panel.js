@@ -1019,6 +1019,7 @@ export class SystemHubPanel extends HTMLElement {
         ev.preventDefault();
         return this._onClick({ target: { closest: () => ({ dataset: { action: 'hs_doc_note_save' } }) } });
       }
+      if (ev.key === 'Tab' && this._rmOpen) return this._rmTab(ev);
       if (ev.key === 'Escape' && this._rmOpen) return this._rmClick({ dataset: {} }, 'rm_close');
       if (ev.key === 'Escape' && this._hsPick) {
         this._hsPick = null;
@@ -1163,6 +1164,7 @@ export class SystemHubPanel extends HTMLElement {
     this._mkKeepLogos(main);
     this._mountBanner(main);
     if (this._tab === 'house') {
+      this._hsKeepArt(main);
       this._hsMountMap(main);
       this._invMount?.(main);
     }

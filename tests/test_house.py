@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -447,6 +449,21 @@ async def test_merge_weak_and_mac_twins(hass: HomeAssistant) -> None:
         ("Ogród", None, "garden"),
         ("Чердак", None, "attic"),
         ("Μπαλκόνι", None, "balcony"),
+        # What is done in the room before where it is
+        ("Salle de bain ado", None, "bathroom"),
+        ("Salle de bain combles", None, "bathroom"),
+        ("Basement bathroom", None, "bathroom"),
+        ("Chambre rue", None, "bedroom"),
+        ("Chambre cour", None, "bedroom"),
+        ("Loft bedroom", None, "bedroom"),
+        ("Bureau combles", None, "office"),
+        ("Guest office", None, "office"),
+        ("Salon de jardin", None, "garden"),
+        ("Salle de baby-foot", None, "games"),
+        ("Soveværelse", None, "bedroom"),
+        ("Cloakroom", "mdi:hanger", "hall"),
+        ("Shelter", "mdi:carport", "garage"),
+        ("Relax", "mdi:hot-tub", "pool"),
     ],
 )
 def test_room_kind(name: str, icon: str | None, kind: str | None) -> None:
@@ -480,6 +497,20 @@ async def test_house_rooms_picked(hass: HomeAssistant, hass_ws_client) -> None:
     await client.send_json_auto_id({"type": "system_hub/update_settings", "house_rooms": {}})
     assert (await client.receive_json())["result"]["house_rooms"] == {}
     await hass.async_block_till_done()
+
+
+def test_room_names_of_the_panel() -> None:
+    """The name the panel gives to an illustration, in each of its languages, is recognised as that illustration."""
+    # The same word for two rooms in one language, or for a room of another language
+    shared = {("workshop", "office"), ("laundry", "office"), ("attic", None), ("lounge", "living")}
+    wrong = []
+    for file in (Path(house.__file__).parent / "translations").glob("*.json"):
+        texts = json.loads(file.read_text(encoding="utf-8"))["selector"]["panel"]["options"]
+        for kind in HOUSE_ROOM_KINDS:
+            told = room_kind(texts[f"room_{kind}"], None)
+            if told != kind and (kind, told) not in shared:
+                wrong.append((file.stem, kind, texts[f"room_{kind}"], told))
+    assert wrong == []
 
 
 def test_room_kinds_and_choices() -> None:
