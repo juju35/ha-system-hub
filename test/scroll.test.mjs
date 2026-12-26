@@ -78,6 +78,45 @@ test('a redraw keeps the scroll of the page, of its lists and the focus', { skip
   }
 });
 
+test('what an action brings into view is shown, with the focus, once drawn', { skip: !browser && 'no Chromium' }, async () => {
+  const page = await browser.newPage({ viewport: { width: 900, height: 400 } });
+  await page.setContent('<!doctype html><body style="margin:0"></body>');
+  for (const content of [HA_CARD, panelSource]) await page.addScriptTag({ content });
+  const out = await page.evaluate(async () => {
+    const frames = async (n) => {
+      while (n--) await new Promise(requestAnimationFrame);
+    };
+    const el = document.createElement('system-hub-panel');
+    Object.assign(el, { _messages: {}, _tabs: () => ['backups'], _groups: () => [], _applyRoute() {}, _applyHeader() {}, _mountBanner() {}, _load() {}, _start() {} });
+    el._top = () => '';
+    el._content = () =>
+      `<ha-card>${el._bxAsk ? '<div class="bxask"><button data-action="bx_cancel">Cancel</button></div>' : ''}<div style="height:900px"></div><button data-action="bx_ask">Delete</button></ha-card>`;
+    el._tab = 'backups';
+    document.body.appendChild(el);
+    el._render();
+    await frames(4);
+    const root = el.shadowRoot;
+    const button = root.querySelector('[data-action="bx_ask"]');
+    window.scrollTo(0, 1e6);
+    button.focus({ preventScroll: true });
+    await frames(2);
+    el._bxClick(button, 'bx_ask');
+    await frames(4);
+    const seen = () => root.querySelector('.bxask').getBoundingClientRect();
+    const asked = { shown: seen().top >= 0 && seen().bottom <= 400, focus: root.activeElement?.dataset.action };
+    // A measure that fails leaves neither the height nor the old positions behind
+    el._slFixZoom = () => {
+      throw new Error('measure');
+    };
+    el._content = () => '<ha-card><svg class="nsvg"></svg></ha-card>';
+    el._render();
+    await frames(4);
+    return { asked, height: root.querySelector('main').style.minHeight, scrolls: el._scrolls };
+  });
+  assert.deepEqual(out, { asked: { shown: true, focus: 'bx_cancel' }, height: '', scrolls: null });
+  await page.close();
+});
+
 test('every list that scrolls by itself says what it shows', () => {
   for (const cls of ['hmviewport', 'hsdbody', 'pktree', 'pklist', 'hsinvwrap']) {
     const drawn = panelSource.match(new RegExp(`<(?:div|nav) class="${cls}[" $][^\\n]*`, 'g')) || [];

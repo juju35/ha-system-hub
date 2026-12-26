@@ -180,9 +180,11 @@ export var SH_BACKUP_CLEANUP_METHODS = {
     this._render();
     // Asked from the bottom of the list: the question brought into view, on its safe answer
     if (action === 'bx_ask') {
-      var box = this.shadowRoot?.querySelector('.bxask');
-      box?.scrollIntoView({ block: 'center' });
-      box?.querySelector('[data-action="bx_cancel"]')?.focus({ preventScroll: true });
+      this._onceDrawn(() => {
+        var box = this.shadowRoot?.querySelector('.bxask');
+        box?.scrollIntoView({ block: 'center' });
+        box?.querySelector('[data-action="bx_cancel"]')?.focus({ preventScroll: true });
+      });
     }
     return undefined;
   },
