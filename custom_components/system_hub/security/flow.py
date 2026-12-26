@@ -3,6 +3,7 @@ to run unprotected, administrators left out of the 2FA check, IP bans tracked, o
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import Any
 
 import voluptuous as vol
@@ -101,9 +102,12 @@ async def installed_addons(hass: HomeAssistant) -> list[tuple[str, str]]:
 
 
 async def administrators(hass: HomeAssistant) -> list[tuple[str, str]]:
-    """The administrators (user ID, name) by name, the system accounts left out."""
+    """The administrators (user ID, name) by name, the system accounts left out; one without a name, or with the name
+    of another, is told apart by the start of its ID."""
     users = [u for u in await hass.auth.async_get_users() if u.is_admin and not u.system_generated]
-    return sorted(((u.id, u.name or "?") for u in users), key=lambda u: u[1].lower())
+    names = Counter(u.name for u in users)
+    labels = [(u.id, u.name if u.name and names[u.name] == 1 else f"{u.name or '?'} ({u.id[:8]})") for u in users]
+    return sorted(labels, key=lambda u: u[1].lower())
 
 
 def settings_options(user_input: dict[str, Any]) -> dict[str, Any]:

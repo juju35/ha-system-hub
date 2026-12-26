@@ -3580,6 +3580,7 @@ test('security: an administrator without 2FA ignored stays listed, no longer cou
         { ...user, id: 'u1', name: 'Marie', mfa_ignored: false },
         { ...user, id: 'u2', name: 'MQTT', mfa_ignored: true },
         { ...user, id: 'u3', name: 'Tablet', admin: false, mfa_ignored: false },
+        { ...user, id: 'u4', name: 'Paul', mfa: true, mfa_ignored: true },
       ],
       exposure: {},
     },
@@ -3589,6 +3590,8 @@ test('security: an administrator without 2FA ignored stays listed, no longer cou
   assert.match(html, /Marie[\s\S]*?No 2FA[\s\S]*?data-action="sc_mfa_ignore" data-ip="u1" data-ignore="true"[^>]*aria-label="Ignore · Marie"/);
   assert.match(html, /MQTT[\s\S]*?2FA ignored[\s\S]*?data-action="sc_mfa_ignore" data-ip="u2" data-ignore="false"[^>]*aria-label="Stop ignoring · MQTT"/);
   assert.doesNotMatch(html, /data-ip="u3"/);
+  // Ignored and now with 2FA: the way back stays
+  assert.match(html, /Paul[\s\S]*?>2FA<[\s\S]*?data-action="sc_mfa_ignore" data-ip="u4" data-ignore="false"/);
   const calls = [];
   p._scCall = async (_key, msg) => calls.push(msg);
   await p._scClick({ dataset: { ip: 'u2', ignore: 'false' } }, 'sc_mfa_ignore');

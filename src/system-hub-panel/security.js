@@ -223,8 +223,9 @@ export var SH_SECURITY_METHODS = {
         var noMfa = u.admin && u.active && !u.mfa;
         var warn = noMfa && !u.mfa_ignored;
         var end = !u.active ? pill(this._t('sc_disabled')) : u.mfa ? pill(this._t('sc_mfa'), 'good') : warn ? pill(this._t('sc_no_mfa'), 'warn') : noMfa ? pill(this._t('sc_mfa_ignored')) : u.local_only ? pill(this._t('sc_local_pill')) : '';
-        // Without 2FA: left out of the check from here (saved at once), or back in
-        if (noMfa) end += this._scIconBtn('sc_mfa_ignore', warn ? 'mdi:eye-off-outline' : 'mdi:eye-outline', this._t(warn ? 'sc_ignore' : 'sc_unignore'), u.id, { ignore: String(warn) }, u.name);
+        // Without 2FA: left out of the check from here (saved at once), or back in. Ignored, the way back stays even once
+        // the account has 2FA: turned off later, it would otherwise go unnoticed
+        if (noMfa || u.mfa_ignored) end += this._scIconBtn('sc_mfa_ignore', u.mfa_ignored ? 'mdi:eye-outline' : 'mdi:eye-off-outline', this._t(u.mfa_ignored ? 'sc_unignore' : 'sc_ignore'), u.id, { ignore: String(!u.mfa_ignored) }, u.name);
         var icon = !u.active ? 'mdi:account-off-outline' : warn ? 'mdi:account-alert-outline' : 'mdi:account-circle-outline';
         return this._scRow(icon, shEsc(u.name), shEsc(sub.join(' · ')), warn ? 'warn' : '', end);
       })

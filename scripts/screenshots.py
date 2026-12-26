@@ -528,6 +528,18 @@ def mock_security():
                 "last_used": now - 172800,
             },
             {
+                "id": "5",
+                "name": "MQTT",
+                "owner": False,
+                "admin": True,
+                "active": True,
+                "local_only": True,
+                "mfa": False,
+                "mfa_ignored": True,
+                "sessions": 0,
+                "last_used": now - 3600,
+            },
+            {
                 "id": "3",
                 "name": "Living room tablet",
                 "owner": False,

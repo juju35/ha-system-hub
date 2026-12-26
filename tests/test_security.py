@@ -8,12 +8,14 @@ import time
 from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
+from homeassistant.auth.const import GROUP_ID_ADMIN, GROUP_ID_USER
 from homeassistant.auth.models import TOKEN_TYPE_LONG_LIVED_ACCESS_TOKEN
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.system_hub.const import CONF_MODULES, DOMAIN
 from custom_components.system_hub.security import BAN_LOGGER, _clear_ignored, is_internet, scan_config, settings
+from custom_components.system_hub.security.flow import administrators
 
 REFUSED = (
     "Login attempt or request with invalid authentication from {host} ({ip}). Requested URL: '/auth/login_flow/x'. "
@@ -344,6 +346,20 @@ async def test_accounts_without_2fa_ignored(hass: HomeAssistant, hass_ws_client,
     )
     assert (await client.receive_json())["result"] == {"ignored": ["gone"]}
     assert await ignored(5) is False
+
+
+async def test_administrators_told_apart(hass: HomeAssistant) -> None:
+    """Without a name, or two of the same name: the start of the ID follows; system accounts and users left out."""
+    alone = await hass.auth.async_create_user("Alone", group_ids=[GROUP_ID_ADMIN])
+    twins = [await hass.auth.async_create_user("Twin", group_ids=[GROUP_ID_ADMIN]) for _ in range(2)]
+    unnamed = await hass.auth.async_create_user("", group_ids=[GROUP_ID_ADMIN])
+    guest = await hass.auth.async_create_user("Guest", group_ids=[GROUP_ID_USER])
+    system = await hass.auth.async_create_system_user("System", group_ids=[GROUP_ID_ADMIN])
+    names = dict(await administrators(hass))
+    assert names[alone.id] == "Alone"
+    assert [names[u.id] for u in twins] == [f"Twin ({u.id[:8]})" for u in twins]
+    assert names[unnamed.id] == f"? ({unnamed.id[:8]})"
+    assert guest.id not in names and system.id not in names
 
 
 async def test_settings_offer_the_installed_addons(hass: HomeAssistant) -> None:
