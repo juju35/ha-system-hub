@@ -20,6 +20,10 @@ export var SH_DOMAIN = 'system_hub';
 export var SH_REFRESH_MS = 10000;
 // A state that could not be read (Home Assistant restarting, connection lost): read again after
 export var SH_RETRY_MS = 3000;
+// Release notes that could not be read, or came back empty, are asked for again: after a minute, then twice as long
+// each time, an hour at most
+export var SH_NOTES_RETRY_MS = 60000;
+export var SH_NOTES_RETRY_MAX_MS = 3600000;
 export var SH_MODULE_ICONS = {
   status: 'mdi:heart-pulse',
   system: 'mdi:chip',
@@ -115,9 +119,9 @@ export function shChange(from, to) {
   return 'patch';
 }
 
-// The start of release notes in plain text: Markdown and HTML left out, about 160 characters
-export function shExcerpt(text) {
-  var plain = String(text || '')
+// Markdown and HTML left out, on one line
+export function shPlain(text) {
+  return String(text || '')
     .replace(/<[^>]+>/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
@@ -125,6 +129,11 @@ export function shExcerpt(text) {
     .replace(/[`*_>~]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+// The start of release notes in plain text, about 160 characters
+export function shExcerpt(text) {
+  var plain = shPlain(text);
   return plain.length > 160 ? `${plain.slice(0, 157).trimEnd()}…` : plain;
 }
 

@@ -4,6 +4,9 @@
 
 ### Fixes
 - **Updates**: the start of the release notes and the **breaking change** flag of an update are back with Home Assistant 2026.12, which gives the notes in a new format.
+- **Updates**: a breaking change is found anywhere in the release notes, no longer in their first lines only. "Breaking changes: none", or a fix of something breaking the layout, is no longer flagged.
+- **Updates**: release notes that could not be read (connection lost, GitHub not answering) are asked for again later, without reloading the page.
+- **Updates**: what Home Assistant 2026.12 says about an update beside its notes, such as not to interrupt it, is shown on its card.
 - **Updates**: an update of a repository whose last install still waits for a restart says why it has no release notes: the Marketplace gives none until Home Assistant restarts. They are read after it.
 
 ## 5.12.0 - 2026-12-26

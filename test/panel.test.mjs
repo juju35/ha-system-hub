@@ -1212,6 +1212,83 @@ test('marketplace tab: the notes in both formats of Home Assistant, not asked wh
   assert.match(p._mkCard(update), /mknotes">Better/);
 });
 
+test('marketplace tab: a breaking change told after the excerpt, and the warnings of Home Assistant', async () => {
+  const update = { entity_id: 'update.x', title: 'X', installed: '1.0.0', latest: '2.0.0', release_summary: null, picture: null };
+  const p = panel({ loaded: true, modules: ['marketplace'], tabs: ['marketplace'] }, 'marketplace');
+  p._render = () => {};
+  const messages = [{ severity: 'warning', message: 'Do **not** <i>interrupt</i> it & wait' }, { severity: 'other', message: 'Told' }, { severity: 'error', message: '' }];
+  p._hass.callWS = async () => ({ release_notes: `### Features\n- ${'A new option. '.repeat(20)}\n\n### Breaking changes\n- The old option is gone`, messages });
+  p._mkFetchNotes([update]);
+  await new Promise((r) => setImmediate(r));
+  const html = p._mkCard(update);
+  assert.doesNotMatch(html, /The old option is gone/);
+  assert.ok(html.includes(p._t('bc_flag')));
+  assert.match(html, /class="mkmsg warning"><ha-icon icon="mdi:alert-outline"><\/ha-icon><span>Do not interrupt it &#38; wait</);
+  assert.match(html, /class="mkmsg info"/);
+  assert.equal(html.match(/class="mkmsg/g).length, 2);
+  // The summary of the entity wins over the notes, the warnings stay
+  const short = p._mkCard({ ...update, release_summary: 'Short' });
+  assert.match(short, /mknotes">Short/);
+  assert.match(short, /mkmsg warning/);
+});
+
+test('marketplace tab: notes that could not be read are asked for again, later and later', async () => {
+  const update = { entity_id: 'update.x', title: 'X', installed: '1.0.0', latest: '1.1.0', release_summary: null, picture: null };
+  const real = vm.runInContext('Date.now', context);
+  let now = 1e12;
+  vm.runInContext('Date', context).now = () => now;
+  try {
+    const run = async (answer) => {
+      const p = panel({ loaded: true, modules: ['marketplace'], tabs: ['marketplace'] }, 'marketplace');
+      p._render = () => {};
+      let asked = 0;
+      p._hass.callWS = async () => {
+        asked += 1;
+        return answer();
+      };
+      const read = async (minutes) => {
+        now += minutes * 60000;
+        p._mkFetchNotes([update]);
+        p._mkFetchNotes([update]);
+        await new Promise((r) => setImmediate(r));
+        return asked;
+      };
+      return { p, read };
+    };
+    const lost = () => {
+      throw new Error('Connection lost');
+    };
+    for (const failing of [lost, () => ({ release_notes: '', messages: [] })]) {
+      let answer = failing;
+      const { p, read } = await run(() => answer());
+      assert.equal(await read(0), 1);
+      assert.equal(await read(0.5), 1);
+      assert.equal(await read(0.6), 2);
+      // Twice as long
+      assert.equal(await read(1.5), 2);
+      answer = () => ({ release_notes: 'Better', messages: [] });
+      assert.equal(await read(0.6), 3);
+      assert.match(p._mkCard(update), /mknotes">Better/);
+      assert.equal(await read(600), 3);
+    }
+    // No notes at all: asked once
+    const none = [
+      () => ({ release_notes: null, messages: [] }),
+      () => null,
+      () => {
+        throw Object.assign(new Error('x'), { code: 'not_supported' });
+      },
+    ];
+    for (const answer of none) {
+      const { read } = await run(answer);
+      await read(0);
+      assert.equal(await read(600), 1);
+    }
+  } finally {
+    vm.runInContext('Date', context).now = real;
+  }
+});
+
 test('marketplace tab: a card per update with the size of the change, its notes, its own Update; GitHub kept', async () => {
   const marketplace = {
     state: 'idle',

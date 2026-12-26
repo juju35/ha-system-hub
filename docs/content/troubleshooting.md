@@ -36,6 +36,8 @@ They are read from the release notes on home-assistant.io when the Updates tab o
 
 A version of this repository was installed and Home Assistant has not restarted since: the Marketplace gives no release notes until then. Restart Home Assistant, or read them on the web with **Release notes** on the card.
 
+Without that message, the notes could not be read (GitHub not answering, for example): System Hub asks for them again by itself, after a minute, then less and less often.
+
 ## The Z-Wave network says no Z-Wave JS UI gateway answered
 
 Without the Z-Wave integration, the view asks Z-Wave JS UI over MQTT. In Z-Wave JS UI, check **Settings → MQTT** (connected to the broker Home Assistant uses) and **Settings → Home Assistant → MQTT Discovery**, then select **Read again**.

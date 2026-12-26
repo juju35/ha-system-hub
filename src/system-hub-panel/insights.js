@@ -160,11 +160,19 @@ export var SH_INSIGHTS_METHODS = {
     return { pill, body: n || others ? `<div class="bclist">${n ? `<div class="bchead">${shEsc(this._t('bc_title'))}</div>${rows}` : ''}${others}</div>` : '' };
   },
 
-  // A Marketplace or device update whose release notes speak of a breaking change ("no breaking change" is not one)
-  _bcFlag(notes) {
-    if (typeof notes !== 'string') return '';
-    var told = notes.replace(/\b(no|without|non|not any|zero)\b[\s*_-]*(\w+[\s*_-]+)?breaking\b/gi, '');
-    return /\bbreaking\b/i.test(told) ? this._inPill(this._t('bc_flag'), 'bad') : '';
+  // Whether release notes tell of a breaking change: "breaking change(s)", "Breaking:", a "Breaking" heading or BREAKING.
+  // "No breaking change" and "Breaking changes: none" are not one, nor is a fix of something "breaking the layout"
+  _bcTold(notes) {
+    if (typeof notes !== 'string') return false;
+    var told = notes
+      .replace(/\b(no|without|non|not any|zero)\b[\s*_-]*(\w+[\s*_-]+)?breaking\b/gi, '')
+      .replace(/\bbreaking([\s*_-]+changes?)?[\s*_:#-]*\b(none|nothing|n\/a)\b(?!\s+of\b)/gi, '');
+    return /\bbreaking[\s*_-]+changes?\b|\bbreaking[\s*_]*:|^[^\w\n]*breaking[^\w\n]*$/im.test(told) || /\bBREAKING\b/.test(told);
+  },
+
+  // The pill of a Marketplace or device update with a breaking change
+  _bcFlag(told) {
+    return told ? this._inPill(this._t('bc_flag'), 'bad') : '';
   },
 
   // ── Broken references (Cleanup tab) ──
