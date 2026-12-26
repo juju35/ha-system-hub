@@ -40,7 +40,7 @@ export const SC_TABS = { refused: 'security', ban: 'security', http: 'security',
 
 // What needs a look in system_hub/security's answer, the worst first: [{ tone, kind, key, ... }]. bad: refused logins
 // from the Internet in 24 h (and the bans of that day), neither acknowledged since, add-ons running unprotected without being allowed; warn:
-// administrators without 2FA, hosts new for an integration, unused long-lived tokens (one point), credentials written
+// administrators without 2FA (those ignored left out), hosts new for an integration, unused long-lived tokens (one point), credentials written
 // in clear, an external URL without HTTPS. The same rules as the panel's (_scSummary).
 export function scPoints(d, now = Date.now() / 1000) {
   if (!d) return [];
@@ -57,7 +57,7 @@ export function scPoints(d, now = Date.now() / 1000) {
     if (!a.protected && !a.allowed) bad.push({ tone: 'bad', kind: 'addon', key: `a:${a.slug}`, name: a.name });
   }
   for (const u of d.users || []) {
-    if (u.admin && u.active && !u.mfa) warn.push({ tone: 'warn', kind: 'mfa', key: `u:${u.id || u.name}`, name: u.name });
+    if (u.admin && u.active && !u.mfa && !u.mfa_ignored) warn.push({ tone: 'warn', kind: 'mfa', key: `u:${u.id || u.name}`, name: u.name });
   }
   for (const g of d.outbound?.integrations || []) {
     for (const h of g.hosts || []) {

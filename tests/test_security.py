@@ -44,6 +44,7 @@ def test_internet_addresses() -> None:
         "ignored_ips": [],
         "allowed_addons": [],
         "ignored_clear": [],
+        "ignored_mfa": [],
         "outbound": False,
         "track_bans": True,
         "certificate_days": 30,
@@ -249,6 +250,7 @@ async def test_settings_step(hass: HomeAssistant) -> None:
         "ignored_ips": ["1.2.3.4"],
         "allowed_addons": ["a0d7b954_ssh"],
         "ignored_clear": [],
+        "ignored_mfa": [],
         "outbound": False,
         "track_bans": True,
         "certificate_days": 30,
@@ -310,6 +312,38 @@ async def test_credentials_in_clear_ignored(hass: HomeAssistant, hass_ws_client)
             {"id": 4, "type": "system_hub/security_ignore_clear", "item": "z:password", "ignore": False}
         )
         assert (await client.receive_json())["result"] == {"ignored": []}
+
+
+async def test_accounts_without_2fa_ignored(hass: HomeAssistant, hass_ws_client, hass_admin_user) -> None:
+    """An administrator that can't have 2FA is ignored from the panel: still listed, flagged, in the settings."""
+    entry = await _setup(hass, ignored_mfa=["gone"])
+    client = await hass_ws_client(hass)
+
+    async def ignored(msg_id: int) -> bool:
+        await client.send_json({"id": msg_id, "type": "system_hub/security"})
+        users = (await client.receive_json())["result"]["users"]
+        return next(u["mfa_ignored"] for u in users if u["id"] == hass_admin_user.id)
+
+    assert await ignored(1) is False
+    await client.send_json({"id": 2, "type": "system_hub/security_ignore_mfa", "user_id": hass_admin_user.id})
+    assert (await client.receive_json())["result"] == {"ignored": sorted(["gone", hass_admin_user.id])}
+    await hass.async_block_till_done()
+    assert entry.options["security"]["ignored_mfa"] == sorted(["gone", hass_admin_user.id])
+    assert await ignored(3) is True
+
+    # The settings: the administrators by name, one ignored before and since removed kept by its ID
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "security"})
+    field = next(k for k in result["data_schema"].schema if k == "ignored_mfa")
+    options = result["data_schema"].schema[field].config["options"]
+    assert {"value": hass_admin_user.id, "label": hass_admin_user.name} in options
+    assert options[-1] == {"value": "gone", "label": "gone"}
+
+    await client.send_json(
+        {"id": 4, "type": "system_hub/security_ignore_mfa", "user_id": hass_admin_user.id, "ignore": False}
+    )
+    assert (await client.receive_json())["result"] == {"ignored": ["gone"]}
+    assert await ignored(5) is False
 
 
 async def test_settings_offer_the_installed_addons(hass: HomeAssistant) -> None:

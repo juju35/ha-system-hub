@@ -176,6 +176,7 @@
           "ignored_ips": "Ignorisane adrese",
           "allowed_addons": "Dodaci dozvoljeni bez zaštite",
           "ignored_clear": "Zanemareni kredencijali u otvorenom obliku",
+          "ignored_mfa": "Ignorisani nalozi bez 2FA",
           "track_bans": "Prati blokade IP adresa",
           "outbound": "Prati odlazne veze",
           "certificate_days": "Upozorenje za sertifikat"
@@ -187,6 +188,7 @@
           "ignored_ips": "Njihove odbijene prijave se označavaju kao ignorisane, bez obaveštenja.",
           "allowed_addons": "Dodaci koji smeju da rade sa isključenim zaštićenim režimom (na primer SSH terminal): i dalje na spisku, ali više nisu problem.",
           "ignored_clear": "Kao datoteka:putanja (Zanemari na kartici Bezbednost dodaje jedan): i dalje navedeni, više nisu problem.",
+          "ignored_mfa": "Administratori koji ne mogu da imaju 2FA (na primer, koriste se samo preko dugotrajnog tokena; Ignoriši na kartici Bezbednost dodaje jedan): i dalje navedeni, više nisu problem.",
           "track_bans": "Adrese koje je Home Assistant blokirao (ip_bans.yaml): navedene u Prijavama i računate kao problem 24 h. Isključeno: blokade se ne beleže niti prikazuju.",
           "outbound": "Hostovi koje Home Assistant Core kontaktira, po integraciji; novi se označava. Isključeno: ništa se ne presreće, bez troška.",
           "certificate_days": "Sertifikat koji ističe za toliko dana treba pratiti; istekao je problem."
@@ -3309,6 +3311,7 @@
         "sc_sessions": "sesija: {n}",
         "sc_mfa": "2FA",
         "sc_no_mfa": "Bez 2FA",
+        "sc_mfa_ignored": "2FA ignorisana",
         "sc_local_pill": "Lokalno",
         "sc_disabled": "Onemogućen",
         "sc_created": "napravljen {when}",

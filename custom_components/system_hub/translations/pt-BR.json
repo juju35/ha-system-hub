@@ -176,6 +176,7 @@
           "ignored_ips": "Endereços ignorados",
           "allowed_addons": "Add-ons permitidos sem proteção",
           "ignored_clear": "Credenciais em texto simples ignoradas",
+          "ignored_mfa": "Contas sem 2FA ignoradas",
           "track_bans": "Acompanhar bloqueios de IP",
           "outbound": "Monitorar as conexões de saída",
           "certificate_days": "Aviso de certificado"
@@ -187,6 +188,7 @@
           "ignored_ips": "Os logins recusados deles são marcados como ignorados e nunca notificados.",
           "allowed_addons": "Add-ons que podem rodar com o modo protegido desativado (um terminal SSH, por exemplo): continuam listados, deixam de ser um problema.",
           "ignored_clear": "Como ficheiro:caminho (Ignorar no separador Segurança acrescenta uma): continuam listadas, já não são um problema.",
+          "ignored_mfa": "Administradores que não podem ter 2FA (usados só por um token de longa duração, por exemplo; Ignorar na aba Segurança adiciona um): continuam listados, já não são um problema.",
           "track_bans": "Os endereços bloqueados pelo Home Assistant (ip_bans.yaml): listados em Logins e contados como problema por 24 h. Desligado: os bloqueios não são registrados nem exibidos.",
           "outbound": "Os hosts que o Home Assistant Core contata, por integração; um novo é sinalizado. Desativado: nada é interceptado, sem custo.",
           "certificate_days": "Um certificado que expira dentro deste número de dias é a vigiar; expirado, é um problema."
@@ -3309,6 +3311,7 @@
         "sc_sessions": "sessões: {n}",
         "sc_mfa": "2FA",
         "sc_no_mfa": "Sem 2FA",
+        "sc_mfa_ignored": "2FA ignorada",
         "sc_local_pill": "Local",
         "sc_disabled": "Desativado",
         "sc_created": "criado {when}",

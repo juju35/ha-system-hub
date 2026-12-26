@@ -43,6 +43,8 @@ CONF_IGNORED_IPS: Final = "ignored_ips"
 CONF_ALLOWED_ADDONS: Final = "allowed_addons"
 # Credentials in clear ignored, as "file:key" (a value the scan can't tell is not one): listed, not counted
 CONF_IGNORED_CLEAR: Final = "ignored_clear"
+# Administrators left out of the 2FA check, by user ID (an account used by a token only, say): listed, not counted
+CONF_IGNORED_MFA: Final = "ignored_mfa"
 # The hosts Home Assistant Core contacts, by integration: off by default, nothing hooked while off
 CONF_OUTBOUND: Final = "outbound"
 # The IP bans tracked (recorded from the log, listed, counted as a problem): on by default
@@ -89,6 +91,7 @@ def settings(options: Any) -> dict[str, Any]:
         CONF_IGNORED_IPS: [str(s) for s in options.get(CONF_IGNORED_IPS) or []],
         CONF_ALLOWED_ADDONS: [str(s) for s in options.get(CONF_ALLOWED_ADDONS) or []],
         CONF_IGNORED_CLEAR: [str(s) for s in options.get(CONF_IGNORED_CLEAR) or []],
+        CONF_IGNORED_MFA: [str(s) for s in options.get(CONF_IGNORED_MFA) or []],
         CONF_OUTBOUND: bool(options.get(CONF_OUTBOUND, False)),
         CONF_TRACK_BANS: bool(options.get(CONF_TRACK_BANS, True)),
         CONF_CERT_DAYS: int(options.get(CONF_CERT_DAYS) or DEFAULT_CERT_DAYS),
@@ -517,13 +520,14 @@ async def security_state(
         }
     allowed = set(chosen[CONF_ALLOWED_ADDONS])
     ignored_clear = set(chosen[CONF_IGNORED_CLEAR])
+    ignored_mfa = set(chosen[CONF_IGNORED_MFA])
     addons = None if cached["addons"] is None else [{**a, "allowed": a["slug"] in allowed} for a in cached["addons"]]
     return {
         "refused": watcher.refused() if watcher else [],
         "bans": bans,
         "bans_tracked": chosen[CONF_TRACK_BANS],
         "exposure": exposure,
-        "users": users,
+        "users": [{**u, "mfa_ignored": u["id"] in ignored_mfa} for u in users],
         "tokens": tokens,
         "addons": addons,
         "config": _clear_ignored(cached["config"], ignored_clear),

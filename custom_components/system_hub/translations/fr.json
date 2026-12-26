@@ -176,6 +176,7 @@
           "ignored_ips": "Adresses ignorées",
           "allowed_addons": "Add-ons autorisés non protégés",
           "ignored_clear": "Identifiants en clair ignorés",
+          "ignored_mfa": "Comptes sans 2FA ignorés",
           "track_bans": "Suivre les blocages d'IP",
           "outbound": "Suivre les connexions sortantes",
           "certificate_days": "Alerte certificat"
@@ -187,6 +188,7 @@
           "ignored_ips": "Leurs connexions refusées sont marquées ignorées et jamais notifiées.",
           "allowed_addons": "Add-ons qui peuvent tourner avec le mode protégé désactivé (un terminal SSH, par exemple) : toujours listés, ils ne sont plus un problème.",
           "ignored_clear": "Sous la forme fichier:chemin (Ignorer dans l’onglet Sécurité en ajoute) : toujours listés, plus un problème.",
+          "ignored_mfa": "Administrateurs qui ne peuvent pas avoir de 2FA (utilisés seulement par un jeton longue durée, par exemple ; Ignorer dans l’onglet Sécurité en ajoute) : toujours listés, plus un problème.",
           "track_bans": "Les adresses bannies par Home Assistant (ip_bans.yaml) : listées dans Connexions et comptées comme un problème pendant 24 h. Désactivé : les blocages ne sont ni enregistrés ni affichés.",
           "outbound": "Les hosts que Home Assistant Core contacte, par intégration ; un nouveau est signalé. Désactivé : rien n'est intercepté, aucun coût.",
           "certificate_days": "Un certificat qui expire dans ce nombre de jours est à surveiller ; expiré, c'est un problème."
@@ -3309,6 +3311,7 @@
         "sc_sessions": "sessions : {n}",
         "sc_mfa": "2FA",
         "sc_no_mfa": "Sans 2FA",
+        "sc_mfa_ignored": "2FA ignorée",
         "sc_local_pill": "Local",
         "sc_disabled": "Désactivé",
         "sc_created": "créé {when}",

@@ -176,6 +176,7 @@
           "ignored_ips": "Ignorierte Adressen",
           "allowed_addons": "Ungeschützt erlaubte Add-ons",
           "ignored_clear": "Ignorierte Klartext-Zugangsdaten",
+          "ignored_mfa": "Ignorierte Konten ohne 2FA",
           "track_bans": "IP-Sperren verfolgen",
           "outbound": "Ausgehende Verbindungen erfassen",
           "certificate_days": "Zertifikatswarnung"
@@ -187,6 +188,7 @@
           "ignored_ips": "Ihre abgelehnten Anmeldungen werden als ignoriert markiert und nie gemeldet.",
           "allowed_addons": "Add-ons, die ohne Schutzmodus laufen dürfen (etwa ein SSH-Terminal): weiter aufgelistet, aber kein Problem mehr.",
           "ignored_clear": "Als Datei:Pfad (Ignorieren im Tab Sicherheit fügt einen hinzu): weiter aufgeführt, kein Problem mehr.",
+          "ignored_mfa": "Admins, die keine 2FA haben können (z. B. nur über ein langlebiges Token genutzt; Ignorieren im Tab Sicherheit fügt einen hinzu): weiter aufgeführt, kein Problem mehr.",
           "track_bans": "Von Home Assistant gesperrte Adressen (ip_bans.yaml): in Anmeldungen aufgeführt und 24 h lang als Problem gezählt. Aus: Sperren werden weder erfasst noch angezeigt.",
           "outbound": "Die Hosts, die Home Assistant Core kontaktiert, nach Integration; ein neuer wird gemeldet. Aus: nichts wird eingehängt, keine Kosten.",
           "certificate_days": "Ein Zertifikat, das innerhalb so vieler Tage abläuft, ist zu beobachten; abgelaufen ist es ein Problem."
@@ -3309,6 +3311,7 @@
         "sc_sessions": "Sitzungen: {n}",
         "sc_mfa": "2FA",
         "sc_no_mfa": "Ohne 2FA",
+        "sc_mfa_ignored": "2FA ignoriert",
         "sc_local_pill": "Lokal",
         "sc_disabled": "Deaktiviert",
         "sc_created": "erstellt {when}",

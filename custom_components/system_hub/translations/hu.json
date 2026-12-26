@@ -176,6 +176,7 @@
           "ignored_ips": "Mellőzött címek",
           "allowed_addons": "Védelem nélkül engedélyezett bővítmények",
           "ignored_clear": "Figyelmen kívül hagyott nyílt hitelesítő adatok",
+          "ignored_mfa": "Mellőzött fiókok 2FA nélkül",
           "track_bans": "IP-tiltások követése",
           "outbound": "Kimenő kapcsolatok követése",
           "certificate_days": "Tanúsítvány figyelmeztetés"
@@ -187,6 +188,7 @@
           "ignored_ips": "Elutasított bejelentkezéseik mellőzöttként jelennek meg, értesítés nélkül.",
           "allowed_addons": "Bővítmények, amelyek kikapcsolt védett móddal futhatnak (például egy SSH-terminál): továbbra is listázva, de már nem probléma.",
           "ignored_clear": "fájl:útvonal formában (a Biztonság lap Figyelmen kívül gombja ad hozzá): továbbra is listázva, de már nem probléma.",
+          "ignored_mfa": "Adminisztrátorok, akiknek nem lehet 2FA-juk (például csak hosszú élettartamú tokennel használják őket; a Biztonság lap Mellőzés gombja ad hozzá): továbbra is listázva, de már nem probléma.",
           "track_bans": "A Home Assistant által tiltott címek (ip_bans.yaml): a Bejelentkezésekben listázva és 24 órán át problémának számítva. Ki: a tiltások nincsenek sem rögzítve, sem megjelenítve.",
           "outbound": "A gazdagépek, amelyekhez a Home Assistant Core kapcsolódik, integrációnként; az új jelölve van. Ki: semmi sincs elfogva, nincs költség.",
           "certificate_days": "Az ennyi napon belül lejáró tanúsítványt figyelni kell; lejárt állapotban probléma."
@@ -3309,6 +3311,7 @@
         "sc_sessions": "munkamenet: {n}",
         "sc_mfa": "2FA",
         "sc_no_mfa": "2FA nélkül",
+        "sc_mfa_ignored": "2FA mellőzve",
         "sc_local_pill": "Helyi",
         "sc_disabled": "Letiltva",
         "sc_created": "létrehozva {when}",

@@ -121,6 +121,8 @@ test('the points, the worst first: refusals and bans of the day, add-ons, then 2
   assert.equal(scPoints(null).length, 0);
   // An external URL without HTTPS is a point to check
   assert.equal(scPoints({ exposure: { external_url: 'http://x', https: false } }).at(-1).kind, 'http');
+  // An administrator without 2FA ignored from the panel: no more a point
+  assert.equal(scPoints({ users: [{ id: 'u', name: 'MQTT', admin: true, active: true, mfa: false, mfa_ignored: true }] }).length, 0);
   // Acknowledged from the panel: the refusals no more a point, the ban acknowledged too gone; the other ban stays
   const acked = { ...DATA, refused: DATA.refused.map((r, i) => (i ? r : { ...r, acked: true })), bans: [{ ...DATA.bans[0], acked: true }, DATA.bans[1]] };
   assert.equal(JSON.stringify(scPoints(acked, NOW).filter((p) => p.tone === 'bad').map((p) => p.ip || p.kind)), JSON.stringify(['203.0.113.9', 'addon']));

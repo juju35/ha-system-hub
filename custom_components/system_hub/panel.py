@@ -91,7 +91,13 @@ from .powered import (
 from .purge import CONF_DIRECTORIES
 from .purge import flow as purge_flow
 from .purge import settings as purge_settings
-from .security import CONF_ALLOWED_ADDONS, CONF_IGNORED_CLEAR, CONF_IGNORED_IPS, security_state
+from .security import (
+    CONF_ALLOWED_ADDONS,
+    CONF_IGNORED_CLEAR,
+    CONF_IGNORED_IPS,
+    CONF_IGNORED_MFA,
+    security_state,
+)
 from .security import settings as security_settings
 from .silent import CONF_IGNORED_DEVICES, silent_state
 from .silent import settings as silent_settings
@@ -197,6 +203,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_security_ack)
         websocket_api.async_register_command(hass, ws_security_allow_addon)
         websocket_api.async_register_command(hass, ws_security_ignore_clear)
+        websocket_api.async_register_command(hass, ws_security_ignore_mfa)
         websocket_api.async_register_command(hass, ws_security_outbound)
         panel_insights.async_register(hass)
         options_yaml.async_register(hass)
@@ -1475,6 +1482,23 @@ def ws_security_ignore_clear(
 ) -> None:
     """A credential in clear ignored ("file:key": a value the scan can't tell is not one), or back, without a reload."""
     if (ignored := _security_list(hass, connection, msg, CONF_IGNORED_CLEAR, msg["item"], msg["ignore"])) is not None:
+        connection.send_result(msg["id"], {"ignored": ignored})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/security_ignore_mfa",
+        vol.Required("user_id"): str,
+        vol.Optional("ignore", default=True): bool,
+    }
+)
+@callback
+def ws_security_ignore_mfa(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """An administrator left out of the 2FA check (one that can't have it), or back in, without a reload."""
+    if (ignored := _security_list(hass, connection, msg, CONF_IGNORED_MFA, msg["user_id"], msg["ignore"])) is not None:
         connection.send_result(msg["id"], {"ignored": ignored})
 
 
