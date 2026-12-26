@@ -452,6 +452,7 @@ async def test_merge_weak_and_mac_twins(hass: HomeAssistant) -> None:
         # What is done in the room before where it is
         ("Salle de bain ado", None, "bathroom"),
         ("Salle de bain combles", None, "bathroom"),
+        ("Salle de bain / WC", None, "bathroom"),
         ("Basement bathroom", None, "bathroom"),
         ("Chambre rue", None, "bedroom"),
         ("Chambre cour", None, "bedroom"),

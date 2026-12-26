@@ -13,6 +13,16 @@ const haBox = ({ x, y, w, h, type, on, night, u, attrs = `x="${x}" y="${y}" widt
   `<svg ${attrs} viewBox="0 0 ${w} ${h}" overflow="hidden">${haRoom({ type, w, h, on, night })}<rect width="${w}" height="10" fill="url(#${u}sh)"/>${on ? "" : `<rect width="${w}" height="${h}" fill="#1b3358" opacity="${night ? 0.3 : 0.1}"/>`}</svg>`;
 // The gradients and the wallpapers a drawing uses
 const haDefs = (u, svg, night) => `<linearGradient id="${u}sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1a0e" stop-opacity=".38"/><stop offset="1" stop-color="#2b1a0e" stop-opacity="0"/></linearGradient>${haRad("GLOW", "#ffd56b", "#ffd56b", 0.62)}${haRad("FIRE", "#ff9a3c", "#ff9a3c", 0.55)}${hrDefs(svg)}${haPapers(svg, night)}`;
+// By night, the walls, the roof and the garden of a house whose colours are those of the day: as a filter
+// brightness(.66) saturate(.9) would, without one (the rooms have their own night)
+const haDim = (svg) =>
+  svg.replace(/url\([^)]*\)|#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi, (m) => {
+    if (m[0] !== "#") return m;
+    const hex = m.length === 4 ? [...m.slice(1)].map((c) => c + c).join("") : m.slice(1);
+    const rgb = [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) * 0.66);
+    const grey = (0.213 * rgb[0] + 0.715 * rgb[1] + 0.072 * rgb[2]) * 0.1;
+    return `#${rgb.map((v) => Math.round(v * 0.9 + grey).toString(16).padStart(2, "0")).join("")}`;
+  });
 // Ids of its own for a drawing among others in the page
 const haFinish = (svg, prefix) => svg.replace(/\bid="([^"]+)"/g, `id="${prefix}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`);
 export const HA_LOOK = "juju35";
@@ -49,6 +59,7 @@ export const hmHouseSvg = ({ floors: levels, lived = false, night = false, style
   const c = (x0 + X1) / 2;
   let y = top;
   let g = "";
+  let inside = "";
   let ground = 0;
   const places = [];
   const dusk = (lived || night) && !ST.own;
@@ -60,7 +71,7 @@ export const hmHouseSvg = ({ floors: levels, lived = false, night = false, style
       const t = room.type;
       const on = !!room.on;
       const x = haR(x0 + wall + k * (iw + 7)), W = haR(iw);
-      g += haBox({ x, y: y + slab, w: W, h: h - slab + 1, type: t, on, night, u });
+      inside += haBox({ x, y: y + slab, w: W, h: h - slab + 1, type: t, on, night, u });
       places.push({ room, x, y: y + slab + ST.sky, w: W, h: h - slab });
     });
     // Beam ends and the slab's grain.
@@ -96,9 +107,10 @@ ${Array.from({ length: 13 }, (_, n) => { const t = (n + 0.5) / 13; return [t, -t
   const S = ST.own ? (night ? ST.dark : ST.air) : night ? ["#0c1430", "#35466f"] : dusk ? ["#2a3d6b", "#e8b48a"] : ST.air;
   const veil = night ? 0.62 : 0.32;
   const sh = style === "chalet" ? null : HA_SHELL[style]({ w, x0, X1, c, top, G, H, on, u, ground, night });
-  const svg = `<svg viewBox="0 ${-ST.sky} ${w} ${H + ST.sky}" role="img" aria-label="${label}"><defs>${haLg(`${u}s`, ...S)}${haLg(`${u}b`, "#a06b3e", "#7a4c29", 1)}${haLg(`${u}r`, "#8d5a32", "#5b3a22")}${haLg(`${u}e`, "#8d755d", "#6f5a46")}${haLg(`${u}w`, ...ST.paper)}@@DEFS@@</defs>
-<rect y="${-ST.sky}" width="${w}" height="${H + ST.sky}" fill="url(#${u}s)"/>${sh ? `${sh.back}${dusk ? `<rect y="${-ST.sky}" width="${w}" height="${G + ST.sky}" fill="#101a3a" opacity="${veil}"/>` : ""}${soil}${sh.behind || ""}${g}${sh.front}` : `${haMountains(G, w)}${dusk ? `<rect y="-40" width="${w}" height="${G + 40}" fill="#101a3a" opacity="${veil}"/>` : ""}<path d="M0 ${G - 30}Q${w * 0.25} ${G - 48} ${w * 0.5} ${G - 34}T${w} ${G - 36}V${G + 8}H0Z" fill="#eef4fa"/>${haFir(22, G - 18, 1.35)}${haFir(w - 22, G - 20, 1.5)}${haFir(66, G - 26, 0.9)}${haFir(w - 68, G - 26, 0.85)}${haFir(4, G - 4, 1)}
-${soil}${chim}${attic}${g}${roof}${drift}${snow}${out}${lamp}${flakes.filter((f) => { const x = +f.match(/cx="([\d.]+)/)[1], yy = +f.match(/cy="([\d.]+)/)[1]; return x < x0 - 6 || x > X1 + 6 || yy < 40 + Math.abs(x - c) * 0.5 - 26; }).join("")}`}</svg>`;
+  const dim = night && !ST.own ? haDim : (part) => part;
+  const svg = `<svg viewBox="0 ${-ST.sky} ${w} ${H + ST.sky}" role="img" aria-label="${label}"><defs>${haLg(`${u}s`, ...S)}${dim(`${haLg(`${u}b`, "#a06b3e", "#7a4c29", 1)}${haLg(`${u}r`, "#8d5a32", "#5b3a22")}${haLg(`${u}e`, "#8d755d", "#6f5a46")}${haLg(`${u}w`, ...ST.paper)}`)}@@DEFS@@</defs>
+<rect y="${-ST.sky}" width="${w}" height="${H + ST.sky}" fill="url(#${u}s)"/>${sh ? `${dim(sh.back)}${dusk ? `<rect y="${-ST.sky}" width="${w}" height="${G + ST.sky}" fill="#101a3a" opacity="${veil}"/>` : ""}${dim(soil + (sh.behind || "") + g)}${inside}${dim(sh.front)}` : `${dim(haMountains(G, w))}${dusk ? `<rect y="-40" width="${w}" height="${G + 40}" fill="#101a3a" opacity="${veil}"/>` : ""}${dim(`<path d="M0 ${G - 30}Q${w * 0.25} ${G - 48} ${w * 0.5} ${G - 34}T${w} ${G - 36}V${G + 8}H0Z" fill="#eef4fa"/>${haFir(22, G - 18, 1.35)}${haFir(w - 22, G - 20, 1.5)}${haFir(66, G - 26, 0.9)}${haFir(w - 68, G - 26, 0.85)}${haFir(4, G - 4, 1)}
+${soil}${chim}${attic}${g}`)}${inside}${dim(`${roof}${drift}${snow}${out}${lamp}${flakes.filter((f) => { const x = +f.match(/cx="([\d.]+)/)[1], yy = +f.match(/cy="([\d.]+)/)[1]; return x < x0 - 6 || x > X1 + 6 || yy < 40 + Math.abs(x - c) * 0.5 - 26; }).join("")}`)}`}</svg>`;
   const height = H + ST.sky;
   return {
     svg: haFinish(svg.replace("@@DEFS@@", haDefs(u, svg, night)), prefix),

@@ -90,7 +90,7 @@ export var SH_HOUSE_ROOMS_METHODS = {
       .join('');
     var auto = !this._rmPick;
     var told = area.told ? this._t('hsr_told', { kind: this._t(`room_${area.told}`) }) : this._t('hsr_untold', { name: area.name });
-    return `<div class="ha-backdrop" data-action="rm_close"></div><div class="hsdlg rmdlg" role="dialog" aria-modal="true" aria-labelledby="rm-title">
+    return `<div class="ha-backdrop" data-action="rm_close"></div><div class="hsdlg rmdlg" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rm-title">
       <div class="hsdhead"><span class="n grow" id="rm-title">${shEsc(this._t('hsr_pick', { name: area.name }))}</span><button class="hsx" data-action="rm_close" aria-label="${shEsc(this._t('hs_close'))}"><ha-icon icon="mdi:close"></ha-icon></button></div>
       <div class="rmtop"><label class="box"><ha-icon icon="mdi:magnify"></ha-icon><input data-draft="rm_q" value="${shEsc(this._draft.rm_q || '')}" placeholder="${shEsc(this._t('hsr_search'))}" aria-label="${shEsc(this._t('hsr_search'))}"></label></div>
       <div class="hsdbody" data-scroll="rooms"><button class="rmauto${auto ? ' on' : ''}" data-action="rm_pick" data-id="" aria-pressed="${auto}"><ha-icon icon="${auto ? 'mdi:check-circle' : 'mdi:auto-fix'}"></ha-icon><span><b>${shEsc(this._t('hsr_auto'))}</b><small>${shEsc(told)}</small></span></button>
@@ -151,7 +151,7 @@ export var SH_HOUSE_ROOMS_STYLE = `
              border:1px solid var(--divider-color); border-radius:12px; background:var(--card-background-color); color:var(--primary-text-color); }
     .rmsel span { flex:1; min-width:0; overflow-wrap:anywhere; line-height:17px; } .rmsel:hover, .rmtile:hover, .rmauto:hover { border-color:var(--primary-color); }
     .rmback { width:36px; height:44px; flex:none; box-sizing:border-box; }
-    .hsdlg.rmdlg { width:min(900px, calc(100vw - 32px)); }
+    .hsdlg.rmdlg { outline:none; width:min(900px, calc(100vw - 32px)); }
     .rmtop { display:flex; padding:0 18px 12px; } .rmtop .box { min-height:44px; }
     .rmtiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:10px; }
     .rmtile, .rmauto { font:inherit; cursor:pointer; padding:4px; min-width:0; text-align:start; border:2px solid var(--divider-color); border-radius:14px; background:var(--card-background-color); color:var(--primary-text-color); }

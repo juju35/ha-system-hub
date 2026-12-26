@@ -42,18 +42,18 @@ def _words(words: str) -> re.Pattern[str]:
 _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     # What is done in the room comes first: "Attic bathroom" is a bathroom
     (
-        "toilet",
-        _words(
-            "toilet*,wc,restroom,powder room,aseo,toaleta,toalett*,тоалетна,туалет,τουαλετα,gabinetto,tualete,"
-            "stranisce,klo,lavabo,sanita,toalet,тоалет"
-        ),
-    ),
-    (
         "bathroom",
         _words(
             "bath*,shower*,salle de bain*,salle d eau,douche,bad,badezimmer,gastebad,dusche,bano,bagno,badkamer,"
             "banheiro,casa de banho,lazienka,kupatilo,baie,badevaerelse,badrum,баня,ванная,ванна,furdo*,kupelna,"
             "koupelna,kopalnica,vannas*,μπανιο,купатило"
+        ),
+    ),
+    (
+        "toilet",
+        _words(
+            "toilet*,wc,restroom,powder room,aseo,toaleta,toalett*,тоалетна,туалет,τουαλετα,gabinetto,tualete,"
+            "stranisce,klo,lavabo,sanita,toalet,тоалет"
         ),
     ),
     (

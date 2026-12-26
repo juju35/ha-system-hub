@@ -5027,6 +5027,11 @@ test('house: a crowded floor over several rows, the basement in the ground, ever
   assert.deepEqual(draw(), [first, undefined]);
   p._state.house_style = 'chalet';
   assert.notEqual(draw()[0], first);
+  // By night, the walls and the roof of every house are darkened, not only its rooms
+  p._state.house_style = 'apartment';
+  p._hsNight = () => true;
+  p._hsCut(floors, '');
+  assert.doesNotMatch(p._hsArt.svg.replace(/<defs>.*?<\/defs>/gs, '').replace(/<svg x=.*<\/svg>(?=.*<\/svg>)/s, ''), /#(?:f[0-9a-f]){3}"/i);
   // The style picked in Settings → Display
   p._render = () => {};
   p._state.house_style = 'country';
