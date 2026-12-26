@@ -104,11 +104,22 @@ export var SH_HOUSE_PLAN_METHODS = {
     return { ...placed, outside: loose.filter((a) => !home(a)) };
   },
 
+  _hsShown(areas) {
+    return areas.filter((a) => !this._state.house_hidden?.includes(a.id));
+  },
+
+  // The areas on no floor that are not in the house
+  _hsLoose(d) {
+    return d.floors.length ? this._hsPlaced(d.floors, d.loose, { basement: this._state.house_basement }).outside : d.loose;
+  },
+
   // The levels as drawn: a crowded one spread over rows
   _hsLevels(floors, rooms, loose = []) {
     var { house_basement: basement, house_order: order } = this._state;
     var none = { id: '', name: '', areas: [] };
-    return this._hsPlaced(floors, loose, { basement, order }).levels.flatMap((level) => {
+    // Those left out go once placed: the others stay on their level
+    var levels = this._hsPlaced(floors, loose, { basement, order }).levels.map((l) => ({ ...l, rooms: this._hsShown(l.rooms) }));
+    return levels.flatMap((level) => {
       // The name of a floor that is an attic alone goes with it
       var floor = level.floor || (level.attic && floors.find((f) => f.areas.length === 1 && f.areas[0] === level.rooms[0])) || none;
       var rows = Math.ceil(level.rooms.length / rooms);
@@ -175,7 +186,8 @@ export var SH_HOUSE_PLAN_METHODS = {
 
   _hsPlan(d) {
     var zoom = this._hsZoom;
-    var picked = zoom === '_loose' ? { areas: d.loose } : zoom && d.floors.find((f) => f.id === zoom);
+    var out = this._hsLoose(d);
+    var picked = zoom === '_loose' ? out.length && { areas: out } : zoom && d.floors.find((f) => f.id === zoom);
     if (picked) {
       var total = picked.areas.reduce((sum, a) => sum + a.devices.length, 0);
       var title = picked.name || this._t(d.floors.length ? 'hs_outside' : 'hs_rooms');
@@ -184,10 +196,9 @@ export var SH_HOUSE_PLAN_METHODS = {
     }
     var hint = `<div class="scnote">${shEsc(this._t(d.floors.length ? 'hs_plan_hint' : 'hs_no_floor'))}</div>`;
     // With no floor, every area is a room of the same level
-    var shown = (areas) => areas.filter((a) => !this._state.house_hidden?.includes(a.id));
-    var floors = (d.floors.length ? d.floors : [{ id: '', name: '', level: 0, areas: d.loose }]).map((f) => ({ ...f, areas: shown(f.areas) }));
-    var own = d.floors.length ? shown(d.loose) : [];
-    var loose = this._hsPlaced(floors, own, { basement: this._state.house_basement }).outside;
+    var floors = d.floors.length ? d.floors : [{ id: '', name: '', level: 0, areas: d.loose }];
+    var own = d.floors.length ? d.loose : [];
+    var loose = d.floors.length ? this._hsShown(out) : [];
     // The areas on no floor: in the garden when they fit there, else on a line under the house
     var inGarden = loose.length && loose.length <= 2 && this._hsSize().garden && this._hsStyle() !== 'apartment';
     var house = this._hsCut(floors, inGarden ? this._hsOutside(loose, 3) : '', own);
@@ -237,7 +248,7 @@ export var SH_HOUSE_PLAN_METHODS = {
     var floor = d.floors.find((f) => f.areas.some((a) => a.id === this._hsOpen));
     var area = (floor?.areas || d.loose).find((a) => a.id === this._hsOpen);
     if (!area) return '';
-    var where = floor?.name || (d.floors.length ? this._t('hs_outside') : '');
+    var where = floor?.name || (d.floors.length && this._hsLoose(d).includes(area) ? this._t('hs_outside') : '');
     return `<div class="ha-backdrop" data-action="hs_room_close"></div><div class="hsrdlg" role="dialog" aria-modal="true" aria-labelledby="hs-room-title">${this._hsRoomIn(area, where)}</div>`;
   },
 };

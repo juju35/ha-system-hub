@@ -5133,6 +5133,18 @@ test('house: a cellar on no floor is in the basement, a room is put there or out
   p._state.house_hidden = ['living', 'garden', 'kitchen', 'office', 'cellar'];
   assert.doesNotMatch(p._hsPlan(data), /NaN|undefined/);
 
+  // A cellar in the house is not said to be outside
+  p._state.house_hidden = [];
+  assert.equal(p._hsLoose(data).map((a) => a.id).join(), 'garden');
+  p._hsOpen = 'cellar';
+  assert.doesNotMatch(p._hsRoomDialog(data), /Outside/);
+  p._hsOpen = 'garden';
+  assert.match(p._hsRoomDialog(data), /Outside/);
+  // A room taken out of the basement stays on the ground floor, all the others of that floor left out
+  const up = { id: 'up', name: 'Up', level: 1, areas: [area('bedroom')] };
+  Object.assign(p._state, { house_basement: { cellar: false }, house_hidden: ['kitchen', 'living', 'office'] });
+  assert.equal(p._hsLevels([up, ...data.floors], 4, data.loose).map((l) => l.areas.map((a) => a.id).join()).join(' / '), 'bedroom / cellar');
+
   // The same in the settings, as a draft
   Object.assign(p._state, { house_basement: {}, house_order: [], house_hidden: [] });
   p._render = () => {};

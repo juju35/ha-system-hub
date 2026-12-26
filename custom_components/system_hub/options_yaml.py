@@ -222,12 +222,12 @@ def validate(doc: Any, options: dict[str, Any], tabs: tuple[str, ...]) -> tuple[
                 for area, under in basement.items()
                 if not isinstance(under, bool)
             )
-        else:
+        elif CONF_HOUSE_BASEMENT not in options:
             errors.append({"path": CONF_HOUSE_BASEMENT, "code": "bad_type", "detail": "map"})
     errors.extend(
         {"path": key, "code": "bad_type", "detail": "list"}
         for key in (CONF_HOUSE_ORDER, CONF_HOUSE_HIDDEN)
-        if doc.get(key) is not None and not isinstance(doc[key], list)
+        if key not in options and doc.get(key) is not None and not isinstance(doc[key], list)
     )
     new = unmask(doc, dict(options))
     git = new.get(MODULE_GIT_SYNC)

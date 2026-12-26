@@ -66,6 +66,10 @@ def test_refusals():
     assert codes("house_basement: [suite]\n") == [("house_basement", "bad_type")]
     for key in ("house_order", "house_hidden"):
         assert codes(f"{key}: suite\n") == [(key, "bad_type")]
+    # Already saved, its type is told once
+    saved = {**OPTIONS, "house_basement": {"suite": True}, "house_order": ["suite"], "house_hidden": ["suite"]}
+    for key in ("house_basement", "house_order", "house_hidden"):
+        assert len(options_yaml.check(f"{key}: suite\n", saved, TABS)[1]) == 1
     good = "house_basement:\n  suite: true\nhouse_order: [suite]\nhouse_hidden: [suite]\n"
     assert options_yaml.check(good, OPTIONS, TABS)[1] == []
     assert options_yaml.check("house_rooms:\n  suite: guest\n", OPTIONS, TABS)[1] == []
