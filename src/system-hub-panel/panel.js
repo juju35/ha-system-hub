@@ -1,5 +1,5 @@
 // ── End of the folded top bar ──
-import { SH_AUTO_MAX, SH_BACKUP_RUNNING, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shDownloadCsv, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shPrintTable, shProject, shTabBase } from "./core.js";
+import { SH_AUTO_MAX, SH_BACKUP_RUNNING, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_NOTES_RETRY_MAX_MS, SH_NOTES_RETRY_MS, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shDownloadCsv, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shPlain, shPrintTable, shProject, shTabBase } from "./core.js";
 import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shMatterLinks, shNetBox, shNetForce, shNetHealth, shNetTree, shSignal, shSpark, shTipPlace, shTone, shZ2mGraph, shZhaGraph, shZuiNetworks, shZwaveGraph, shZwKey } from "./network-graphs.js";
 import { SH_BUTTONS, SH_DEFAULT_SHORTCUTS, SH_HIDE_BAR_KEY, SH_SHORTCUTS } from "./diff-dialog.js";
 import { SH_BUCKETS, SH_COLORS, SH_ORPHANS_STYLE, SH_THRESHOLDS, SH_VIRTUAL_IF, shArea, shBuckets, shDiskPct, shDisks, shIface, shMount, shNiceMax, shPoints, shProcess, shRate, shRound } from "./monitor-helpers.js";
@@ -199,6 +199,11 @@ export class SystemHubPanel extends HTMLElement {
     .bkday.bad { background:var(--tone-bad); }
     .mkrestart { display:flex; align-items:center; gap:6px; font-size:13px; --mdc-icon-size:16px;
                  color:color-mix(in srgb, var(--tone-warn) 50%, var(--primary-text-color)); }
+    .mkmsg > ha-icon { flex:none; }
+    .mkmsg { display:flex; align-items:flex-start; gap:6px; font-size:13px; line-height:1.4; --mdc-icon-size:18px; --msg:var(--primary-color);
+             color:color-mix(in srgb, var(--msg) 50%, var(--primary-text-color)); }
+    .mkmsg.warning { --msg:var(--tone-warn); }
+    .mkmsg.error { --msg:var(--tone-bad); }
     .mktop > .icon-btn { flex:none; margin:-8px -8px -8px -4px; }
     .mkhead { display:flex; align-items:center; gap:14px; padding:14px 16px; flex-wrap:wrap; }
     .mkhead .who { flex:1; min-width:220px; }
@@ -3567,10 +3572,11 @@ export class SystemHubPanel extends HTMLElement {
            ${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}`
         : this._button('upd_confirm', 'mdi:package-down', this._t('mk_install'), { primary: true, data: { entity: u.entity_id }, busy })
       : this._button('mk_install', 'mdi:package-down', this._t('mk_install'), { primary: true, data: { entity: u.entity_id }, busy, disabled: this._state.marketplace?.installing_updates });
-    var notes = u.release_summary || this._mkNotes?.[`${u.entity_id}@${u.latest}`];
+    var read = this._mkNotes?.[`${u.entity_id}@${u.latest}`];
+    var notes = u.release_summary || read?.text;
     var tone = change === 'major' ? 'bad' : change === 'minor' ? 'warn' : 'good';
     // Core: the breaking changes of the release that concern this instance; another update: a "breaking" in its notes
-    var breaking = u.kind === 'core' ? this._bcBlock(u) : { pill: this._bcFlag(notes), body: '' };
+    var breaking = u.kind === 'core' ? this._bcBlock(u) : { pill: this._bcFlag(read?.breaking || this._bcTold(u.release_summary)), body: '' };
     // Without a picture, the project's icon when it is one of juju35's (the showcase site's badge), else a card's or a
     // theme's icon in the tone of its row, else the initial
     var project = shProject(u.release_url);
@@ -3598,6 +3604,8 @@ export class SystemHubPanel extends HTMLElement {
         ${change ? `<span class="pill ${tone}">${shEsc(this._t(`mk_${change}`))}</span>` : ''}${ignore}</div>
       <div class="mkver"><span class="muted">${shEsc(u.installed || '—')}</span><ha-icon icon="mdi:arrow-right"></ha-icon><b>${shEsc(u.latest || '—')}</b>${status}</div>
       ${typeof notes === 'string' && notes ? `<div class="s mknotes">${shEsc(notes)}</div>` : ''}
+      ${this._mkMessages(read?.messages)}
+      ${u.restart_pending && !notes && read?.text === '' ? `<div class="mkmsg warning"><ha-icon icon="mdi:restart"></ha-icon>${shEsc(this._t('mk_restart_pending'))}</div>` : ''}
       ${breaking.pill ? `<div class="bcpill">${breaking.pill}</div>` : ''}${breaking.body}${this._ehBadges(u)}
       ${restart ? `<div class="mkrestart"><ha-icon icon="mdi:restart"></ha-icon>${shEsc(this._t(restart))}</div>` : ''}
       ${this._confirm === `upd:${u.entity_id}` ? `<div class="s" role="alert">${shEsc(this._t('upd_confirm', { name: u.title, version: u.latest || '' }))}</div>` : ''}
@@ -3672,23 +3680,49 @@ export class SystemHubPanel extends HTMLElement {
     return `${url}${url.includes('?') ? '&' : '?'}token=${encodeURIComponent(this._brandsToken)}`;
   }
 
-  // The release notes of each update, read once per version (Home Assistant's update/release_notes): their start
+  // The release notes of each update, read once per version (Home Assistant's update/release_notes): their start, whether
+  // they tell of a breaking change (looked for in all of them) and Home Assistant's own warnings about the update.
+  // Home Assistant 2026.12 answers { release_notes, messages }, the versions before it the text itself. It has
+  // none for a repository that waits for a restart: System Hub then reads them from the Marketplace's releases
   _mkFetchNotes(list) {
     this._mkNotes ??= {};
     for (const u of list) {
       // One key per update: kept for its own answer
       const key = `${u.entity_id}@${u.latest}`;
-      if (u.release_summary || key in this._mkNotes || !this._hass?.callWS) continue;
-      this._mkNotes[key] = null;
+      const known = this._mkNotes[key];
+      const pending = Boolean(u.restart_pending);
+      // Asked again at once when the restart is done or due, unless the notes are known
+      if (!this._hass?.callWS || (known && (known.text || known.pending === pending) && Date.now() < known.again)) continue;
+      const tries = (known?.tries || 0) + 1;
+      const retry = () => Date.now() + Math.min(SH_NOTES_RETRY_MS * 2 ** (tries - 1), SH_NOTES_RETRY_MAX_MS);
+      // Asked: not again before its answer
+      this._mkNotes[key] = { ...known, tries, pending, again: Infinity };
       this._hass
-        .callWS({ type: 'update/release_notes', entity_id: u.entity_id })
-        .then((text) => {
-          // No notes (null) for many devices: nothing shown
-          this._mkNotes[key] = typeof text === 'string' ? shExcerpt(text) : '';
+        .callWS({ type: pending ? 'system_hub/pending_notes' : 'update/release_notes', entity_id: u.entity_id })
+        .then((res) => {
+          const answer = res && typeof res === 'object' ? res : { release_notes: res };
+          const text = typeof answer.release_notes === 'string' ? answer.release_notes : '';
+          const messages = (Array.isArray(answer.messages) ? answer.messages : [])
+            .map((m) => ({ severity: m?.severity, text: shPlain(m?.message) }))
+            .filter((m) => m.text);
+          // null: this update has no notes. Empty: GitHub may not have answered, asked again later
+          const again = answer.release_notes === '' ? retry() : Infinity;
+          this._mkNotes[key] = { text: shExcerpt(text), breaking: this._bcTold(text), messages, tries, pending, again };
           if (this._tab === 'marketplace') this._render();
         })
-        .catch(() => {});
+        .catch((err) => {
+          // An integration without release notes stays without; anything else (connection lost…) is tried again
+          this._mkNotes[key] = { ...known, text: known?.text || '', tries, pending, again: err?.code === 'not_supported' ? Infinity : retry() };
+        });
     }
+  }
+
+  // What Home Assistant says about an update beside its notes (2026.12: "do not interrupt it"…)
+  _mkMessages(messages) {
+    var icons = { error: 'mdi:alert-circle-outline', warning: 'mdi:alert-outline' };
+    return (messages || [])
+      .map((m) => `<div class="mkmsg ${icons[m.severity] ? m.severity : 'info'}"><ha-icon icon="${icons[m.severity] || 'mdi:information-outline'}"></ha-icon><span>${shEsc(m.text)}</span></div>`)
+      .join('');
   }
 
   // The check running: a bar of the repositories checked, the share done, the time left at the pace so far, the

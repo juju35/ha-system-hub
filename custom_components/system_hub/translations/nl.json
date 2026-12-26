@@ -3093,6 +3093,7 @@
         "move_down": "Omlaag",
         "upd_backup": "Back-up maken vóór installatie",
         "upd_uptodate": "Bijgewerkt: Home Assistant {system}, add-ons {addons}, apparaten en diensten {devices}",
+        "mk_restart_pending": "Herstart in afwachting: geen release-opmerkingen tot Home Assistant herstart",
         "upd_restart_core": "Herstart Home Assistant",
         "upd_restart_supervisor": "Herstart de Supervisor",
         "upd_restart_os": "Herstart de host",

@@ -3093,6 +3093,7 @@
         "move_down": "Pomeri dole",
         "upd_backup": "Napravi rezervnu kopiju pre instalacije",
         "upd_uptodate": "Ažurno: Home Assistant {system}, dodaci {addons}, uređaji i usluge {devices}",
+        "mk_restart_pending": "Čeka se ponovno pokretanje: nema beleški o izdanju dok se Home Assistant ponovo ne pokrene",
         "upd_restart_core": "Ponovo pokreće Home Assistant",
         "upd_restart_supervisor": "Ponovo pokreće Supervisor",
         "upd_restart_os": "Ponovo pokreće host",

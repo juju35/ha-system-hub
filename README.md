@@ -736,12 +736,12 @@ When the Watchdog is enabled, **Reliability → Configuration** hides **Retrying
 
 Every update in one tab (formerly Marketplace Refresh):
 
-- **Home Assistant** (Core, Supervisor, OS), **Add-ons**, **Devices and services** (firmware…) and **Marketplace** repositories, each with its logo, versions and release notes
+- **Home Assistant** (Core, Supervisor, OS), **Add-ons**, **Devices and services** (firmware…) and **Marketplace** repositories, each with its logo, versions and release notes (the notes of a repository whose last install waits for a restart too, which Home Assistant's own dialog leaves out)
 - **Install** per update, **Update all** for everything (Core last, as it restarts), optionally after a backup, with the progress of each install
 - **Ignore for good** (the crossed-out eye of an update): its next versions too, in all of Home Assistant — see [Ignored updates](#ignored-updates)
 - A server-side check of the Marketplace at the interval you choose, with the GitHub requests left
 - **Before updating**, above the updates: Core's breaking changes that concern this installation, the Marketplace updates that need a newer Home Assistant than the one running (install them after Core), and **Blueprints → Check**: each blueprint imported from a source is compared with the version at its source (one request per blueprint, nothing saved), the inputs added and removed shown by **Compare**; **Update…** replaces it with that version once confirmed, only if the source still gives what **Compare** showed, keeping a copy of the old one (`.storage/system_hub_blueprints/`); Home Assistant reloads the automations and scripts using it. **Restore**, under the blueprints, puts a copy back (a blueprint removed from Cleanup → Inventory keeps one too)
-- **Breaking changes**: Home Assistant Core's card reads the release notes of the new version (once per version) and lists the *Backward-incompatible changes* of the integrations set up here, the others only counted; **Update all** says so before installing. Not for a patch release (2026.12.0 → 2026.12.1); when several releases are skipped, only the latest one's notes are read, and the card says so. A Marketplace or device update whose notes speak of a breaking change is flagged
+- **Breaking changes**: Home Assistant Core's card reads the release notes of the new version (once per version) and lists the *Backward-incompatible changes* of the integrations set up here, the others only counted; **Update all** says so before installing. Not for a patch release (2026.12.0 → 2026.12.1); when several releases are skipped, only the latest one's notes are read, and the card says so. A Marketplace or device update whose notes speak of a breaking change, anywhere in them, is flagged; what Home Assistant 2026.12 says about an update beside its notes (not to interrupt it, for example) is on its card too
 
 | Setting | Default | Description |
 |---|---|---|

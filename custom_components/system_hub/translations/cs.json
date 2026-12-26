@@ -3093,6 +3093,7 @@
         "move_down": "Posunout dolů",
         "upd_backup": "Zálohovat před instalací",
         "upd_uptodate": "Aktuální: Home Assistant {system}, doplňky {addons}, zařízení a služby {devices}",
+        "mk_restart_pending": "Čeká se na restart: poznámky k vydání budou dostupné až po restartu Home Assistant",
         "upd_restart_core": "Restartuje Home Assistant",
         "upd_restart_supervisor": "Restartuje Supervisor",
         "upd_restart_os": "Restartuje hostitele",

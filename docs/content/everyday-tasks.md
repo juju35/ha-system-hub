@@ -22,7 +22,7 @@ Pick what you want to do; each one takes a few minutes.
 The Marketplace is checked on the server every 24 h; **Check for updates** checks now.
 
 > [!TIP]
-> Before updating Home Assistant, look at its card: **Breaking changes for you** lists the changes of the new version that concern the integrations you use. Fix them first, or right after the update.
+> Before updating Home Assistant, look at its card: **Breaking changes for you** lists the changes of the new version that concern the integrations you use. Fix them first, or right after the update. Another update whose release notes tell of one is marked **Breaking change**: read its notes before installing.
 
 **Before updating**, above the updates, gathers what to know first: those breaking changes, and the Marketplace updates that need a newer Home Assistant (install them after Core). Click **Blueprints → Check** to compare each imported blueprint with its source, **Compare** to see the inputs added or removed, then **Update…** to take the new version. A copy of the old one is kept: **Restore**, under the blueprints, puts it back.
 

@@ -72,6 +72,7 @@ from .logs import settings as logs_settings
 from .marketplace import refresher as refresher_module
 from .marketplace.health import CONF_CHECKED, async_extension_health, checked_key
 from .marketplace.ignored import is_ignored
+from .marketplace.notes import async_pending_notes
 from .orphans import panel as orphans_panel
 from .orphans.broken import cached_count as references_count
 from .orphans.leftovers import cached_count as leftovers_count
@@ -177,6 +178,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, orphans_panel.ws_recycle_restore)
         websocket_api.async_register_command(hass, orphans_panel.ws_recycle_empty)
         websocket_api.async_register_command(hass, ws_updates_ignore)
+        websocket_api.async_register_command(hass, ws_pending_notes)
         websocket_api.async_register_command(hass, ws_silent_ignore)
         websocket_api.async_register_command(hass, ws_powered_save)
         websocket_api.async_register_command(hass, ws_expected_save)
@@ -603,7 +605,7 @@ def _marketplace_repositories(hass: HomeAssistant) -> dict[str, Any]:
     """The repositories installed from the Marketplace by id (an update entity's unique id), else none."""
     marketplace = refresher_module._loaded_marketplace(hass)  # noqa: SLF001 - same package, patched in tests
     try:
-        return {str(repo.data.id): repo.data for repo in marketplace.repositories.list_installed}
+        return {str(repo.data.id): repo for repo in marketplace.repositories.list_installed}
     except AttributeError:
         return {}
 
@@ -612,7 +614,8 @@ def _marketplace_updates(hass: HomeAssistant, installing: list[str]) -> list[dic
     """The Marketplace's update entities with an update: versions, release, picture, and whether it is installing.
 
     Each carries its repository's category (integration, plugin, theme…): the Updates tab draws a card's or a theme's
-    icon when it has no picture, and an integration's logo from Home Assistant's brands (its domain).
+    icon when it has no picture, and an integration's logo from Home Assistant's brands (its domain). One whose last
+    install waits for a restart says so: Home Assistant gives no release notes until then (ws_pending_notes does).
     """
     repositories = _marketplace_repositories(hass)
     updates = []
@@ -625,12 +628,37 @@ def _marketplace_updates(hass: HomeAssistant, installing: list[str]) -> list[dic
         update = _update(entry.entity_id, state)
         update["installing"] = update["installing"] or entry.entity_id in installing
         repo = repositories.get(str(entry.unique_id))
-        update["category"] = getattr(repo, "category", None)
-        domain = getattr(repo, "domain", None)
+        data = getattr(repo, "data", None)
+        update["category"] = getattr(data, "category", None)
+        domain = getattr(data, "domain", None)
         if update["category"] == "integration" and isinstance(domain, str) and domain:
             update["integration"] = domain
+        if getattr(repo, "pending_restart", False) is True:
+            update["restart_pending"] = True
         updates.append(update)
     return sorted(updates, key=lambda u: str(u["title"]).lower())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "system_hub/pending_notes", vol.Required("entity_id"): cv.entity_id}
+)
+@websocket_api.async_response
+async def ws_pending_notes(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The release notes of a Marketplace update whose repository waits for a restart (Home Assistant has none)."""
+    entry = er.async_get(hass).async_get(msg["entity_id"])
+    state = hass.states.get(msg["entity_id"])
+    repo = (
+        _marketplace_repositories(hass).get(str(entry.unique_id)) if entry and entry.platform == "marketplace" else None
+    )
+    if repo is None or state is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Not an update of the Marketplace")
+        return
+    attrs = state.attributes
+    notes = await async_pending_notes(repo, attrs.get("installed_version"), attrs.get("latest_version"))
+    connection.send_result(msg["id"], {"release_notes": notes})
 
 
 def _title(hass: HomeAssistant, entity_id: str) -> str:

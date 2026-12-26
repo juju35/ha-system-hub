@@ -1173,6 +1173,136 @@ test('containers tab: the Docker containers with their image', () => {
   assert.doesNotMatch(p._content(), /binary_sensor\.process_frigate/);
 });
 
+test('marketplace tab: the notes in both formats of Home Assistant, and System Hub\'s own while a restart is pending', async () => {
+  const update = { entity_id: 'update.x', title: 'X', installed: '1.0.0', latest: '1.1.0', release_summary: null, picture: null };
+  const answers = [
+    ['**Breaking**: a new editor', true],
+    // Home Assistant 2026.12
+    [{ release_notes: '**Breaking**: a new editor', messages: [] }, true],
+    [{ release_notes: null, messages: [] }, false],
+    [null, false],
+  ];
+  for (const [answer, shown] of answers) {
+    const p = panel({ loaded: true, modules: ['marketplace'], tabs: ['marketplace'] }, 'marketplace');
+    p._hass.callWS = async () => answer;
+    p._render = () => {};
+    p._mkFetchNotes([update]);
+    await new Promise((r) => setImmediate(r));
+    const html = p._mkCard(update);
+    assert.equal(/mknotes">Breaking: a new editor/.test(html), shown);
+    assert.equal(html.includes(p._t('bc_flag')), shown);
+    assert.doesNotMatch(html, /Restart pending/);
+  }
+
+  const p = panel({ loaded: true, modules: ['marketplace'], tabs: ['marketplace'] }, 'marketplace');
+  const asked = [];
+  let own = '';
+  p._hass.callWS = async (msg) => {
+    asked.push(msg.type);
+    return msg.type === 'system_hub/pending_notes' ? { release_notes: own } : { release_notes: 'Better', messages: [] };
+  };
+  p._render = () => {};
+  const waiting = { ...update, restart_pending: true };
+  const read = async (u) => {
+    p._mkFetchNotes([u]);
+    // Nothing said while they are read
+    if (!own && u.restart_pending) assert.doesNotMatch(p._mkCard(u), /Restart pending/);
+    await new Promise((r) => setImmediate(r));
+  };
+  await read(waiting);
+  assert.deepEqual(asked, ['system_hub/pending_notes']);
+  assert.match(p._mkCard(waiting), /mkmsg warning"><ha-icon icon="mdi:restart"><\/ha-icon>Restart pending: no release notes until Home Assistant restarts/);
+  // Home Assistant has restarted: read at once
+  await read(update);
+  assert.deepEqual(asked, ['system_hub/pending_notes', 'update/release_notes']);
+  assert.match(p._mkCard(update), /mknotes">Better/);
+  // Read from the Marketplace's releases while it waits: shown, without the message, and not asked again after it
+  p._mkNotes = {};
+  own = '# v1.1.0\n\nFixed';
+  await read(waiting);
+  assert.match(p._mkCard(waiting), /mknotes">v1\.1\.0 Fixed/);
+  assert.doesNotMatch(p._mkCard(waiting), /Restart pending/);
+  await read(update);
+  assert.equal(asked.length, 3);
+});
+
+test('marketplace tab: a breaking change told after the excerpt, and the warnings of Home Assistant', async () => {
+  const update = { entity_id: 'update.x', title: 'X', installed: '1.0.0', latest: '2.0.0', release_summary: null, picture: null };
+  const p = panel({ loaded: true, modules: ['marketplace'], tabs: ['marketplace'] }, 'marketplace');
+  p._render = () => {};
+  const messages = [{ severity: 'warning', message: 'Do **not** <i>interrupt</i> it & wait' }, { severity: 'other', message: 'Told' }, { severity: 'error', message: '' }];
+  p._hass.callWS = async () => ({ release_notes: `### Features\n- ${'A new option. '.repeat(20)}\n\n### Breaking changes\n- The old option is gone`, messages });
+  p._mkFetchNotes([update]);
+  await new Promise((r) => setImmediate(r));
+  const html = p._mkCard(update);
+  assert.doesNotMatch(html, /The old option is gone/);
+  assert.ok(html.includes(p._t('bc_flag')));
+  assert.match(html, /class="mkmsg warning"><ha-icon icon="mdi:alert-outline"><\/ha-icon><span>Do not interrupt it &#38; wait</);
+  assert.match(html, /class="mkmsg info"/);
+  assert.equal(html.match(/class="mkmsg/g).length, 2);
+  // The summary of the entity wins over the notes, the warnings stay
+  const short = p._mkCard({ ...update, release_summary: 'Short' });
+  assert.match(short, /mknotes">Short/);
+  assert.match(short, /mkmsg warning/);
+});
+
+test('marketplace tab: notes that could not be read are asked for again, later and later', async () => {
+  const update = { entity_id: 'update.x', title: 'X', installed: '1.0.0', latest: '1.1.0', release_summary: null, picture: null };
+  const real = vm.runInContext('Date.now', context);
+  let now = 1e12;
+  vm.runInContext('Date', context).now = () => now;
+  try {
+    const run = async (answer) => {
+      const p = panel({ loaded: true, modules: ['marketplace'], tabs: ['marketplace'] }, 'marketplace');
+      p._render = () => {};
+      let asked = 0;
+      p._hass.callWS = async () => {
+        asked += 1;
+        return answer();
+      };
+      const read = async (minutes) => {
+        now += minutes * 60000;
+        p._mkFetchNotes([update]);
+        p._mkFetchNotes([update]);
+        await new Promise((r) => setImmediate(r));
+        return asked;
+      };
+      return { p, read };
+    };
+    const lost = () => {
+      throw new Error('Connection lost');
+    };
+    for (const failing of [lost, () => ({ release_notes: '', messages: [] })]) {
+      let answer = failing;
+      const { p, read } = await run(() => answer());
+      assert.equal(await read(0), 1);
+      assert.equal(await read(0.5), 1);
+      assert.equal(await read(0.6), 2);
+      // Twice as long
+      assert.equal(await read(1.5), 2);
+      answer = () => ({ release_notes: 'Better', messages: [] });
+      assert.equal(await read(0.6), 3);
+      assert.match(p._mkCard(update), /mknotes">Better/);
+      assert.equal(await read(600), 3);
+    }
+    // No notes at all: asked once
+    const none = [
+      () => ({ release_notes: null, messages: [] }),
+      () => null,
+      () => {
+        throw Object.assign(new Error('x'), { code: 'not_supported' });
+      },
+    ];
+    for (const answer of none) {
+      const { read } = await run(answer);
+      await read(0);
+      assert.equal(await read(600), 1);
+    }
+  } finally {
+    vm.runInContext('Date', context).now = real;
+  }
+});
+
 test('marketplace tab: a card per update with the size of the change, its notes, its own Update; GitHub kept', async () => {
   const marketplace = {
     state: 'idle',

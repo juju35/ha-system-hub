@@ -162,11 +162,10 @@ test('updates: Core lists the breaking changes that concern this instance; a Mar
   assert.match(html, /Breaking changes for you: 1/);
   assert.match(html, /MQTT/);
   assert.match(html, /11 other breaking changes/);
-  assert.match(p._bcFlag('Breaking: the card editor is new'), /Breaking change/);
-  assert.equal(p._bcFlag('A fix'), '');
-  assert.equal(p._bcFlag('Fixes only.\nNo breaking changes in this release'), '');
-  assert.equal(p._bcFlag('There are no **breaking** changes'), '');
-  assert.match(p._bcFlag('No new feature. Breaking: removed `foo`'), /Breaking change/);
+  assert.match(p._bcFlag(true), /Breaking change/);
+  assert.equal(p._bcFlag(false), '');
+  for (const notes of ['Breaking: the card editor is new', 'No new feature. Breaking: removed `foo`', '## Features\n- A\n\n### ⚠️ Breaking\n- B', 'Two **breaking** changes', 'BREAKING - new editor', '### Breaking changes\n- None of the old options work']) assert.equal(p._bcTold(notes), true, notes);
+  for (const notes of [undefined, null, '', 'A fix', 'Fixes only.\nNo breaking changes in this release', 'There are no **breaking** changes', '### Breaking changes\n\nNone', 'Fix a long name breaking the layout']) assert.equal(p._bcTold(notes), false, String(notes));
   p._confirm = 'upd_all';
   assert.match(p._sysUpdates(p._state.system_updates), /breaking changes that concern you \(1\)/);
 });

@@ -32,6 +32,12 @@ It needs 7 days of the long-term statistics of a System Monitor **Disk usage** s
 
 They are read from the release notes on home-assistant.io when the Updates tab opens: without Internet access, or when the page can't be read, the card says so. Only Home Assistant Core's card has them.
 
+## Home Assistant's dialog of an update has no release notes
+
+A version of this repository was installed and Home Assistant has not restarted since: its dialog gives no release notes until then. The card in System Hub still shows their start, and **Release notes** opens them on the web.
+
+If the card says **Restart pending** instead, the notes could not be read (GitHub not answering, for example): System Hub asks for them again by itself, after a minute, then less and less often.
+
 ## The Z-Wave network says no Z-Wave JS UI gateway answered
 
 Without the Z-Wave integration, the view asks Z-Wave JS UI over MQTT. In Z-Wave JS UI, check **Settings → MQTT** (connected to the broker Home Assistant uses) and **Settings → Home Assistant → MQTT Discovery**, then select **Read again**.
