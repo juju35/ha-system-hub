@@ -31,7 +31,8 @@ export var SH_SECURITY_METHODS = {
     var bans = (d.bans || []).filter((b) => b.at > day && !b.acked);
     // An add-on allowed to run unprotected (Settings → Security, or Allow here) is not a problem
     var unprotected = (d.addons || []).filter((a) => !a.protected && !a.allowed);
-    var noMfa = (d.users || []).filter((u) => u.admin && u.active && !u.mfa);
+    // An administrator that can't have 2FA, ignored (Ignore), stays listed but no longer counts
+    var noMfa = (d.users || []).filter((u) => u.admin && u.active && !u.mfa && !u.mfa_ignored);
     var admins = (d.users || []).filter((u) => u.admin && u.active);
     var unused = (d.tokens || []).filter((t) => t.unused);
     // A credential ignored (Ignore: a value the scan can't tell is not one) stays listed but no longer counts
@@ -76,13 +77,13 @@ export var SH_SECURITY_METHODS = {
   },
 
   // A row's button, its icon only (its name as tooltip and label), as in the Silent devices list: the row keeps room for
-  // what it says
-  _scIconBtn(action, icon, label, ip, data) {
+  // what it says; `name` told to a screen reader when `ip` is an ID
+  _scIconBtn(action, icon, label, ip, data, name = ip) {
     var busy = this._busy[`${action}:${ip}`];
     var attrs = Object.entries({ ip, ...data })
       .map(([k, v]) => ` data-${k}="${shEsc(v)}"`)
       .join('');
-    return `<button class="icon-btn" data-action="${action}"${attrs} title="${shEsc(label)}" aria-label="${shEsc(`${label} · ${ip}`)}"${busy ? ' disabled aria-busy="true"' : ''}><ha-icon${busy ? ' class="spin"' : ''} icon="${busy ? 'mdi:loading' : icon}"></ha-icon></button>`;
+    return `<button class="icon-btn" data-action="${action}"${attrs} title="${shEsc(label)}" aria-label="${shEsc(`${label} · ${name}`)}"${busy ? ' disabled aria-busy="true"' : ''}><ha-icon${busy ? ' class="spin"' : ''} icon="${busy ? 'mdi:loading' : icon}"></ha-icon></button>`;
   },
 
   _scRevoke(token) {
@@ -219,8 +220,12 @@ export var SH_SECURITY_METHODS = {
       .map((u) => {
         var role = this._t(u.owner ? 'sc_owner' : u.admin ? 'sc_admin' : 'sc_user');
         var sub = [role, u.local_only ? this._t('sc_local_only') : '', u.last_used ? this._t('sc_active_when', { when: this._scWhen(u.last_used) }) : this._t('sc_never_active'), this._t('sc_sessions', { n: u.sessions })].filter(Boolean);
-        var warn = u.admin && u.active && !u.mfa;
-        var end = !u.active ? pill(this._t('sc_disabled')) : u.mfa ? pill(this._t('sc_mfa'), 'good') : warn ? pill(this._t('sc_no_mfa'), 'warn') : u.local_only ? pill(this._t('sc_local_pill')) : '';
+        var noMfa = u.admin && u.active && !u.mfa;
+        var warn = noMfa && !u.mfa_ignored;
+        var end = !u.active ? pill(this._t('sc_disabled')) : u.mfa ? pill(this._t('sc_mfa'), 'good') : warn ? pill(this._t('sc_no_mfa'), 'warn') : noMfa ? pill(this._t('sc_mfa_ignored')) : u.local_only ? pill(this._t('sc_local_pill')) : '';
+        // Without 2FA: left out of the check from here (saved at once), or back in. Ignored, the way back stays even once
+        // the account has 2FA: turned off later, it would otherwise go unnoticed
+        if (noMfa || u.mfa_ignored) end += this._scIconBtn('sc_mfa_ignore', u.mfa_ignored ? 'mdi:eye-outline' : 'mdi:eye-off-outline', this._t(u.mfa_ignored ? 'sc_unignore' : 'sc_ignore'), u.id, { ignore: String(!u.mfa_ignored) }, u.name);
         var icon = !u.active ? 'mdi:account-off-outline' : warn ? 'mdi:account-alert-outline' : 'mdi:account-circle-outline';
         return this._scRow(icon, shEsc(u.name), shEsc(sub.join(' · ')), warn ? 'warn' : '', end);
       })
@@ -471,6 +476,7 @@ export var SH_SECURITY_METHODS = {
     if (action === 'sc_ignore') return this._scIgnore(button.dataset.ip, button.dataset.ignore !== 'false');
     if (action === 'sc_ack') return this._scAck(button.dataset.ip, button.dataset.ack !== 'false');
     if (action === 'sc_clear_ignore') return this._scCall(`sc_clear_ignore:${button.dataset.ip}`, { type: 'system_hub/security_ignore_clear', item: button.dataset.ip, ignore: button.dataset.ignore !== 'false' });
+    if (action === 'sc_mfa_ignore') return this._scCall(`sc_mfa_ignore:${button.dataset.ip}`, { type: 'system_hub/security_ignore_mfa', user_id: button.dataset.ip, ignore: button.dataset.ignore !== 'false' });
     if (action === 'sc_revoke_confirm') {
       this._confirm = `sc_revoke:${button.dataset.token}`;
       return this._render();

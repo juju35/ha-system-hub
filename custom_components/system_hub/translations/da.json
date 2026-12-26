@@ -176,6 +176,7 @@
           "ignored_ips": "Ignorerede adresser",
           "allowed_addons": "Tilføjelser tilladt uden beskyttelse",
           "ignored_clear": "Ignorerede loginoplysninger i klartekst",
+          "ignored_mfa": "Ignorerede konti uden 2FA",
           "track_bans": "Følg IP-blokeringer",
           "outbound": "Spor udgående forbindelser",
           "certificate_days": "Certifikatadvarsel"
@@ -187,6 +188,7 @@
           "ignored_ips": "Deres afviste logins markeres som ignoreret og meldes aldrig.",
           "allowed_addons": "Tilføjelser, der må køre uden beskyttet tilstand (f.eks. en SSH-terminal): vises stadig, men er ikke længere et problem.",
           "ignored_clear": "Som fil:sti (Ignorér på fanen Sikkerhed tilføjer en): stadig vist, ikke længere et problem.",
+          "ignored_mfa": "Administratorer, der ikke kan have 2FA (f.eks. kun brugt via et langtidsholdbart token; Ignorer på fanen Sikkerhed tilføjer en): stadig vist, ikke længere et problem.",
           "track_bans": "Adresser blokeret af Home Assistant (ip_bans.yaml): vist under Logins og talt som et problem i 24 t. Fra: blokeringer hverken registreres eller vises.",
           "outbound": "De værter, Home Assistant Core kontakter, efter integration; en ny markeres. Fra: intet opfanges, ingen omkostning.",
           "certificate_days": "Et certifikat der udløber inden for så mange dage, skal holdes øje med; udløbet er det et problem."
@@ -3309,6 +3311,7 @@
         "sc_sessions": "sessioner: {n}",
         "sc_mfa": "2FA",
         "sc_no_mfa": "Uden 2FA",
+        "sc_mfa_ignored": "2FA ignoreret",
         "sc_local_pill": "Lokal",
         "sc_disabled": "Deaktiveret",
         "sc_created": "oprettet {when}",

@@ -760,7 +760,8 @@ class SystemHubOptionsFlow(OptionsFlow):
         if user_input is not None:
             return self._save(**{MODULE_SECURITY: security_flow.settings_options(user_input)})
         addons = await security_flow.installed_addons(self.hass)
-        schema = security_flow.settings_schema(self.hass, self._module(MODULE_SECURITY), addons)
+        admins = await security_flow.administrators(self.hass)
+        schema = security_flow.settings_schema(self.hass, self._module(MODULE_SECURITY), addons, admins)
         return self.async_show_form(step_id="security", data_schema=schema)
 
     # Logs

@@ -8,12 +8,14 @@ import time
 from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
+from homeassistant.auth.const import GROUP_ID_ADMIN, GROUP_ID_USER
 from homeassistant.auth.models import TOKEN_TYPE_LONG_LIVED_ACCESS_TOKEN
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.system_hub.const import CONF_MODULES, DOMAIN
 from custom_components.system_hub.security import BAN_LOGGER, _clear_ignored, is_internet, scan_config, settings
+from custom_components.system_hub.security.flow import administrators
 
 REFUSED = (
     "Login attempt or request with invalid authentication from {host} ({ip}). Requested URL: '/auth/login_flow/x'. "
@@ -44,6 +46,7 @@ def test_internet_addresses() -> None:
         "ignored_ips": [],
         "allowed_addons": [],
         "ignored_clear": [],
+        "ignored_mfa": [],
         "outbound": False,
         "track_bans": True,
         "certificate_days": 30,
@@ -249,6 +252,7 @@ async def test_settings_step(hass: HomeAssistant) -> None:
         "ignored_ips": ["1.2.3.4"],
         "allowed_addons": ["a0d7b954_ssh"],
         "ignored_clear": [],
+        "ignored_mfa": [],
         "outbound": False,
         "track_bans": True,
         "certificate_days": 30,
@@ -310,6 +314,52 @@ async def test_credentials_in_clear_ignored(hass: HomeAssistant, hass_ws_client)
             {"id": 4, "type": "system_hub/security_ignore_clear", "item": "z:password", "ignore": False}
         )
         assert (await client.receive_json())["result"] == {"ignored": []}
+
+
+async def test_accounts_without_2fa_ignored(hass: HomeAssistant, hass_ws_client, hass_admin_user) -> None:
+    """An administrator that can't have 2FA is ignored from the panel: still listed, flagged, in the settings."""
+    entry = await _setup(hass, ignored_mfa=["gone"])
+    client = await hass_ws_client(hass)
+
+    async def ignored(msg_id: int) -> bool:
+        await client.send_json({"id": msg_id, "type": "system_hub/security"})
+        users = (await client.receive_json())["result"]["users"]
+        return next(u["mfa_ignored"] for u in users if u["id"] == hass_admin_user.id)
+
+    assert await ignored(1) is False
+    await client.send_json({"id": 2, "type": "system_hub/security_ignore_mfa", "user_id": hass_admin_user.id})
+    assert (await client.receive_json())["result"] == {"ignored": sorted(["gone", hass_admin_user.id])}
+    await hass.async_block_till_done()
+    assert entry.options["security"]["ignored_mfa"] == sorted(["gone", hass_admin_user.id])
+    assert await ignored(3) is True
+
+    # The settings: the administrators by name, one ignored before and since removed kept by its ID
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "security"})
+    field = next(k for k in result["data_schema"].schema if k == "ignored_mfa")
+    options = result["data_schema"].schema[field].config["options"]
+    assert {"value": hass_admin_user.id, "label": hass_admin_user.name} in options
+    assert options[-1] == {"value": "gone", "label": "gone"}
+
+    await client.send_json(
+        {"id": 4, "type": "system_hub/security_ignore_mfa", "user_id": hass_admin_user.id, "ignore": False}
+    )
+    assert (await client.receive_json())["result"] == {"ignored": ["gone"]}
+    assert await ignored(5) is False
+
+
+async def test_administrators_told_apart(hass: HomeAssistant) -> None:
+    """Without a name, or two of the same name: the start of the ID follows; system accounts and users left out."""
+    alone = await hass.auth.async_create_user("Alone", group_ids=[GROUP_ID_ADMIN])
+    twins = [await hass.auth.async_create_user("Twin", group_ids=[GROUP_ID_ADMIN]) for _ in range(2)]
+    unnamed = await hass.auth.async_create_user("", group_ids=[GROUP_ID_ADMIN])
+    guest = await hass.auth.async_create_user("Guest", group_ids=[GROUP_ID_USER])
+    system = await hass.auth.async_create_system_user("System", group_ids=[GROUP_ID_ADMIN])
+    names = dict(await administrators(hass))
+    assert names[alone.id] == "Alone"
+    assert [names[u.id] for u in twins] == [f"Twin ({u.id[:8]})" for u in twins]
+    assert names[unnamed.id] == f"? ({unnamed.id[:8]})"
+    assert guest.id not in names and system.id not in names
 
 
 async def test_settings_offer_the_installed_addons(hass: HomeAssistant) -> None:

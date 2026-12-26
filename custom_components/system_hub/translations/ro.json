@@ -176,6 +176,7 @@
           "ignored_ips": "Adrese ignorate",
           "allowed_addons": "Suplimente permise neprotejate",
           "ignored_clear": "Credențiale în clar ignorate",
+          "ignored_mfa": "Conturi fără 2FA ignorate",
           "track_bans": "Urmărește blocările IP",
           "outbound": "Urmărește conexiunile de ieșire",
           "certificate_days": "Avertizare certificat"
@@ -187,6 +188,7 @@
           "ignored_ips": "Autentificările lor refuzate sunt marcate ignorate și nu sunt notificate niciodată.",
           "allowed_addons": "Suplimente care pot rula cu modul protejat dezactivat (un terminal SSH, de exemplu): tot listate, nu mai sunt o problemă.",
           "ignored_clear": "Ca fișier:cale (Ignoră în fila Securitate adaugă una): rămân listate, nu mai sunt o problemă.",
+          "ignored_mfa": "Administratori care nu pot avea 2FA (folosiți doar printr-un token de lungă durată, de exemplu; Ignoră în fila Securitate adaugă unul): rămân listați, nu mai sunt o problemă.",
           "track_bans": "Adresele blocate de Home Assistant (ip_bans.yaml): listate în Autentificări și considerate problemă timp de 24 h. Dezactivat: blocările nu sunt nici înregistrate, nici afișate.",
           "outbound": "Gazdele pe care le contactează Home Assistant Core, pe integrare; una nouă este semnalată. Dezactivat: nimic nu este interceptat, niciun cost.",
           "certificate_days": "Un certificat care expiră în atâtea zile e de urmărit; expirat, este o problemă."
@@ -3309,6 +3311,7 @@
         "sc_sessions": "sesiuni: {n}",
         "sc_mfa": "2FA",
         "sc_no_mfa": "Fără 2FA",
+        "sc_mfa_ignored": "2FA ignorată",
         "sc_local_pill": "Local",
         "sc_disabled": "Dezactivat",
         "sc_created": "creat {when}",

@@ -176,6 +176,7 @@
           "ignored_ips": "Genegeerde adressen",
           "allowed_addons": "Add-ons toegestaan zonder bescherming",
           "ignored_clear": "Genegeerde inloggegevens in platte tekst",
+          "ignored_mfa": "Genegeerde accounts zonder 2FA",
           "track_bans": "IP-blokkades volgen",
           "outbound": "Uitgaande verbindingen volgen",
           "certificate_days": "Certificaatwaarschuwing"
@@ -187,6 +188,7 @@
           "ignored_ips": "Hun geweigerde aanmeldingen worden als genegeerd gemarkeerd en nooit gemeld.",
           "allowed_addons": "Add-ons die zonder beschermingsmodus mogen draaien (een SSH-terminal bijvoorbeeld): nog steeds getoond, geen probleem meer.",
           "ignored_clear": "Als bestand:pad (Negeren op het tabblad Beveiliging voegt er een toe): nog vermeld, geen probleem meer.",
+          "ignored_mfa": "Beheerders die geen 2FA kunnen hebben (bijvoorbeeld alleen gebruikt via een langlevend token; Negeren op het tabblad Beveiliging voegt er een toe): nog vermeld, geen probleem meer.",
           "track_bans": "Door Home Assistant geblokkeerde adressen (ip_bans.yaml): vermeld bij Aanmeldingen en 24 u als probleem geteld. Uit: blokkades worden niet vastgelegd of getoond.",
           "outbound": "De hosts die Home Assistant Core contacteert, per integratie; een nieuwe wordt gemeld. Uit: niets wordt onderschept, geen kosten.",
           "certificate_days": "Een certificaat dat binnen zoveel dagen verloopt, is om in de gaten te houden; verlopen is het een probleem."
@@ -3309,6 +3311,7 @@
         "sc_sessions": "sessies: {n}",
         "sc_mfa": "2FA",
         "sc_no_mfa": "Zonder 2FA",
+        "sc_mfa_ignored": "2FA genegeerd",
         "sc_local_pill": "Lokaal",
         "sc_disabled": "Uitgeschakeld",
         "sc_created": "aangemaakt {when}",

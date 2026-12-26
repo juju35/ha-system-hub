@@ -471,6 +471,21 @@
       },
       {
         "selector": {
+          "select": {
+            "options": [],
+            "multiple": true,
+            "mode": "dropdown",
+            "custom_value": false,
+            "sort": false
+          }
+        },
+        "name": "ignored_mfa",
+        "required": false,
+        "optional": true,
+        "default": []
+      },
+      {
+        "selector": {
           "boolean": {}
         },
         "name": "track_bans",

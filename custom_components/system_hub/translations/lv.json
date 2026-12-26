@@ -176,6 +176,7 @@
           "ignored_ips": "Ignorētās adreses",
           "allowed_addons": "Bez aizsardzības atļautie papildinājumi",
           "ignored_clear": "Ignorētie atklātā teksta akreditācijas dati",
+          "ignored_mfa": "Ignorētie konti bez 2FA",
           "track_bans": "Sekot IP bloķēšanai",
           "outbound": "Izsekot izejošos savienojumus",
           "certificate_days": "Sertifikāta brīdinājums"
@@ -187,6 +188,7 @@
           "ignored_ips": "To noraidītās pieteikšanās tiek atzīmētas kā ignorētas, bez paziņojumiem.",
           "allowed_addons": "Papildinājumi, kas drīkst darboties ar izslēgtu aizsargāto režīmu (piemēram, SSH terminālis): joprojām sarakstā, bet vairs nav problēma.",
           "ignored_clear": "Kā fails:ceļš (Ignorēt cilnē Drošība pievieno): joprojām sarakstā, vairs nav problēma.",
+          "ignored_mfa": "Administratori, kuriem nevar būt 2FA (piemēram, izmantoti tikai ar ilgtermiņa pilnvaru; Ignorēt cilnē Drošība pievieno): joprojām sarakstā, vairs nav problēma.",
           "track_bans": "Home Assistant bloķētās adreses (ip_bans.yaml): uzskaitītas sadaļā Pieteikšanās un 24 h skaitītas kā problēma. Izslēgts: bloķēšana netiek ne reģistrēta, ne rādīta.",
           "outbound": "Resursdatori, ar kuriem sazinās Home Assistant Core, pa integrācijām; jauns tiek atzīmēts. Izslēgts: nekas netiek pārtverts, bez izmaksām.",
           "certificate_days": "Sertifikāts, kas beidzas tik dienu laikā, jāuzrauga; beidzies tas ir problēma."
@@ -3309,6 +3311,7 @@
         "sc_sessions": "sesijas: {n}",
         "sc_mfa": "2FA",
         "sc_no_mfa": "Bez 2FA",
+        "sc_mfa_ignored": "2FA ignorēta",
         "sc_local_pill": "Lokāls",
         "sc_disabled": "Atspējots",
         "sc_created": "izveidots {when}",

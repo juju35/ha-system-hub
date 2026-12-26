@@ -3569,6 +3569,38 @@ test('security: a ban acknowledged with a labelled button, a credential in clear
   assert.match(html, /<button class="act quiet" data-action="sc_ack" data-ip="203\.0\.113\.9" data-ack="true"[^>]*>[\s\S]*?Acknowledge<\/button>/);
 });
 
+test('security: an administrator without 2FA ignored stays listed, no longer counted, and can be taken back', async () => {
+  const p = panel({ loaded: true, modules: ['security'], tabs: ['security'], security: true }, 'security_accounts');
+  p._render = () => {};
+  const user = { owner: false, admin: true, active: true, local_only: false, mfa: false, sessions: 0, last_used: null };
+  p._sc = {
+    at: Date.now(),
+    data: {
+      users: [
+        { ...user, id: 'u1', name: 'Marie', mfa_ignored: false },
+        { ...user, id: 'u2', name: 'MQTT', mfa_ignored: true },
+        { ...user, id: 'u3', name: 'Tablet', admin: false, mfa_ignored: false },
+        { ...user, id: 'u4', name: 'Paul', mfa: true, mfa_ignored: true },
+      ],
+      exposure: {},
+    },
+  };
+  assert.equal(p._scSummary().noMfa.map((u) => u.id).join(), 'u1');
+  const html = p._content();
+  assert.match(html, /Marie[\s\S]*?No 2FA[\s\S]*?data-action="sc_mfa_ignore" data-ip="u1" data-ignore="true"[^>]*aria-label="Ignore · Marie"/);
+  assert.match(html, /MQTT[\s\S]*?2FA ignored[\s\S]*?data-action="sc_mfa_ignore" data-ip="u2" data-ignore="false"[^>]*aria-label="Stop ignoring · MQTT"/);
+  assert.doesNotMatch(html, /data-ip="u3"/);
+  // Ignored and now with 2FA: the way back stays
+  assert.match(html, /Paul[\s\S]*?>2FA<[\s\S]*?data-action="sc_mfa_ignore" data-ip="u4" data-ignore="false"/);
+  const calls = [];
+  p._scCall = async (_key, msg) => calls.push(msg);
+  await p._scClick({ dataset: { ip: 'u2', ignore: 'false' } }, 'sc_mfa_ignore');
+  assert.equal(JSON.stringify(calls), JSON.stringify([{ type: 'system_hub/security_ignore_mfa', user_id: 'u2', ignore: false }]));
+  // All ignored: the tab is in order
+  p._sc.data.users[0].mfa_ignored = true;
+  assert.equal(p._scSummary().tone, 'good');
+});
+
 test('cleanup separates static checks by confidence and escapes source names', () => {
   const p = panel({ loaded: true, modules: ['orphans'], tabs: ['orphans'], orphans: {} }, 'orphans');
   p._in = { rf: { at: Date.now(), data: { count: 0, counts: {}, items: [], checked: Date.now()/1000, checks: [

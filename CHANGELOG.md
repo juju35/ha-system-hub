@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.12.0 - 2026-12-26
+
+### Features
+- **Security → Accounts**: **Ignore** on an administrator without 2FA, for an account that can't have it (used by a long-lived token only, or never signed in to). It is no longer counted (tab, Status, card) and stays in the list as **2FA ignored**, with **Stop ignoring**, which stays once the account has 2FA. **Accounts without 2FA ignored** in the Security settings keeps the list (#368).
+
 ## 5.11.1 - 2026-12-25
 
 ### Features

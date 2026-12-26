@@ -176,6 +176,7 @@
           "ignored_ips": "Ignorované adresy",
           "allowed_addons": "Doplnky povolené bez ochrany",
           "ignored_clear": "Ignorované prihlasovacie údaje v čitateľnej podobe",
+          "ignored_mfa": "Ignorované účty bez 2FA",
           "track_bans": "Sledovať blokovania IP",
           "outbound": "Sledovať odchádzajúce pripojenia",
           "certificate_days": "Upozornenie na certifikát"
@@ -187,6 +188,7 @@
           "ignored_ips": "Ich odmietnuté prihlásenia sa označia ako ignorované a nikdy sa neoznamujú.",
           "allowed_addons": "Doplnky, ktoré môžu bežať s vypnutým chráneným režimom (napríklad terminál SSH): stále v zozname, už nie sú problém.",
           "ignored_clear": "Ako súbor:cesta (Ignorovať na karte Zabezpečenie pridá): stále v zozname, už nie problém.",
+          "ignored_mfa": "Správcovia, ktorí nemôžu mať 2FA (napríklad používaní iba cez dlhodobý token; Ignorovať na karte Zabezpečenie pridá): stále v zozname, už nie problém.",
           "track_bans": "Adresy zablokované Home Assistantom (ip_bans.yaml): uvedené v Prihláseniach a počítané ako problém 24 h. Vypnuté: blokovania sa nezaznamenávajú ani nezobrazujú.",
           "outbound": "Hostitelia, ktorých kontaktuje Home Assistant Core, podľa integrácie; nový je označený. Vypnuté: nič sa nezachytáva, žiadne náklady.",
           "certificate_days": "Certifikát, ktorý vyprší do toľkých dní, treba sledovať; po vypršaní je to problém."
@@ -3309,6 +3311,7 @@
         "sc_sessions": "relácií: {n}",
         "sc_mfa": "2FA",
         "sc_no_mfa": "Bez 2FA",
+        "sc_mfa_ignored": "2FA ignorované",
         "sc_local_pill": "Lokálny",
         "sc_disabled": "Vypnutý",
         "sc_created": "vytvorený {when}",

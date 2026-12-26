@@ -176,6 +176,7 @@
           "ignored_ips": "Prezrti naslovi",
           "allowed_addons": "Dodatki, dovoljeni brez zaščite",
           "ignored_clear": "Prezrte poverilnice v čistopisu",
+          "ignored_mfa": "Prezrti računi brez 2FA",
           "track_bans": "Spremljaj blokade IP",
           "outbound": "Sledi odhodnim povezavam",
           "certificate_days": "Opozorilo za certifikat"
@@ -187,6 +188,7 @@
           "ignored_ips": "Njihove zavrnjene prijave so označene kot prezrte in brez obvestil.",
           "allowed_addons": "Dodatki, ki lahko tečejo z izklopljenim zaščitenim načinom (na primer terminal SSH): še vedno na seznamu, a niso več težava.",
           "ignored_clear": "Kot datoteka:pot (Prezri na zavihku Varnost doda): še vedno na seznamu, ne več težava.",
+          "ignored_mfa": "Skrbniki, ki ne morejo imeti 2FA (na primer uporabljeni samo prek dolgotrajnega žetona; Prezri na zavihku Varnost doda): še vedno na seznamu, ne več težava.",
           "track_bans": "Naslovi, ki jih je blokiral Home Assistant (ip_bans.yaml): navedeni v Prijavah in šteti kot težava 24 h. Izklopljeno: blokade se ne beležijo in ne prikazujejo.",
           "outbound": "Gostitelji, s katerimi se povezuje Home Assistant Core, po integracijah; nov je označen. Izklopljeno: nič se ne prestreže, brez stroškov.",
           "certificate_days": "Certifikat, ki poteče v toliko dneh, je treba spremljati; potekel je težava."
@@ -3309,6 +3311,7 @@
         "sc_sessions": "sej: {n}",
         "sc_mfa": "2FA",
         "sc_no_mfa": "Brez 2FA",
+        "sc_mfa_ignored": "2FA prezrta",
         "sc_local_pill": "Lokalno",
         "sc_disabled": "Onemogočen",
         "sc_created": "ustvarjen {when}",

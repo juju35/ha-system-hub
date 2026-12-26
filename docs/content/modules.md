@@ -27,7 +27,7 @@ The setup ticks every module that can run on your installation. You can keep the
 
 | Module | What it does for you | Default |
 |---|---|---|
-| **Security** | Refused logins and bans (acknowledged in a click, from the card too), 2FA, signed-in sessions, tokens, exposure, certificates about to expire, unprotected add-ons, passwords in clear (one that isn't can be ignored) | on |
+| **Security** | Refused logins and bans (acknowledged in a click, from the card too), 2FA (an account that can't have it can be ignored), signed-in sessions, tokens, exposure, certificates about to expire, unprotected add-ons, passwords in clear (one that isn't can be ignored) | on |
 
 ## Reliability
 
