@@ -304,11 +304,14 @@ _ICONS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
 
 
 @lru_cache(maxsize=512)
-def room_kind(name: str, icon: str | None) -> str | None:
+def room_kind(name: str, icon: str | None, language: str | None = None) -> str | None:
     """The kind of a room, the furniture the plan draws in it; None when neither its name nor its icon tells."""
     # Slovak: without its accents, a laundry (práčovňa) reads as an office (pracovňa)
     text = _norm(re.sub(r"práčov\w*", "pralnica", name.lower()))
     kind = next((kind for kind, words in _ROOMS if words.search(text)), None)
+    # An "oficina" is a workshop in Portuguese, an office in Spanish
+    if (language or "").startswith("pt") and re.search(r"\boficina\b", text):
+        kind = "workshop"
     drawn = next((kind for kind, words in _ICONS if words.search(icon)), None) if icon else None
     if kind == "bedroom" and drawn in ("kids", "baby"):
         return drawn

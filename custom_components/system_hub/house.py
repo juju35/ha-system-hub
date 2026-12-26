@@ -348,7 +348,7 @@ def async_house(hass: HomeAssistant, refresh_token_id: str | None = None) -> dic
     picked = picked_rooms(own.options.get(CONF_HOUSE_ROOMS)) if own else {}
 
     def area_dict(area: ar.AreaEntry) -> dict[str, Any]:
-        told = room_kind(area.name, area.icon)
+        told = room_kind(area.name, area.icon, hass.config.language)
         return {
             "id": area.id,
             "name": area.name,

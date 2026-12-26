@@ -513,12 +513,12 @@ async def test_house_rooms_picked(hass: HomeAssistant, hass_ws_client) -> None:
 def test_room_names_of_the_panel() -> None:
     """The name the panel gives to an illustration, in each of its languages, is recognised as that illustration."""
     # The same word for two rooms in one language, or for a room of another language
-    shared = {("workshop", "office"), ("lounge", "living")}
+    shared = {("lounge", "living")}
     wrong = []
     for file in (Path(house.__file__).parent / "translations").glob("*.json"):
         texts = json.loads(file.read_text(encoding="utf-8"))["selector"]["panel"]["options"]
         for kind in HOUSE_ROOM_KINDS:
-            told = room_kind(texts[f"room_{kind}"], None)
+            told = room_kind(texts[f"room_{kind}"], None, file.stem)
             if told != kind and (kind, told) not in shared:
                 wrong.append((file.stem, kind, texts[f"room_{kind}"], told))
     assert wrong == []
