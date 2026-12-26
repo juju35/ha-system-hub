@@ -441,6 +441,8 @@ async def test_merge_weak_and_mac_twins(hass: HomeAssistant) -> None:
         ("Babyzimmer", None, "baby"),
         ("Spielzimmer", None, "games"),
         ("Buanderie", None, "laundry"),
+        ("Práčovňa", None, "laundry"),
+        ("Pracovňa", None, "office"),
         ("Hallway", None, "corridor"),
         ("Entrance hall", None, "hall"),
         ("Jardin d'hiver", None, "veranda"),
@@ -503,7 +505,7 @@ async def test_house_rooms_picked(hass: HomeAssistant, hass_ws_client) -> None:
 def test_room_names_of_the_panel() -> None:
     """The name the panel gives to an illustration, in each of its languages, is recognised as that illustration."""
     # The same word for two rooms in one language, or for a room of another language
-    shared = {("workshop", "office"), ("laundry", "office"), ("attic", None), ("lounge", "living")}
+    shared = {("workshop", "office"), ("lounge", "living")}
     wrong = []
     for file in (Path(house.__file__).parent / "translations").glob("*.json"):
         texts = json.loads(file.read_text(encoding="utf-8"))["selector"]["panel"]["options"]

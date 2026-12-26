@@ -234,7 +234,7 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
         _words(
             "attic,loft,grenier,combles,dachboden,speicher,dachgeschoss,atico,desvan,buhardilla,soffitta,mansarda,"
             "sottotetto,zolder,sotao,strych,poddasze,tavan,potkrovlje,loftsrum,vind,vinden,таван,чердак,мансарда,"
-            "горище,padlas,povala,podkrovie,puda,podkrovi,podstresje,σοφιτα,поткровље,benini"
+            "горище,padlas,povala,podkrovie,puda,podkrovi,podstresje,σοφιτα,поткровље,benini,pod"
         ),
     ),
     # The rooms people name together with a place ("garden lounge")
@@ -305,7 +305,8 @@ _ICONS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
 @lru_cache(maxsize=512)
 def room_kind(name: str, icon: str | None) -> str | None:
     """The kind of a room, the furniture the plan draws in it; None when neither its name nor its icon tells."""
-    text = _norm(name)
+    # Slovak: without its accents, a laundry (práčovňa) reads as an office (pracovňa)
+    text = _norm(re.sub(r"práčov\w*", "pralnica", name.lower()))
     kind = next((kind for kind, words in _ROOMS if words.search(text)), None)
     drawn = next((kind for kind, words in _ICONS if words.search(icon)), None) if icon else None
     if kind == "bedroom" and drawn in ("kids", "baby"):

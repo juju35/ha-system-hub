@@ -1,8 +1,11 @@
 // ── The rooms of the home page of the showcase site: bedroom, living room, kitchen, garage, cellar, office, attic ──
 import { HR_FLOOR, hrBooks, hrBox, hrC, hrCat, hrCurtain, hrE, hrFrame, hrG, hrGrain, hrHalo, hrJar, hrL, hrLeafy, hrN, hrP, hrPot, hrR, hrRod, hrScrew, hrSh, hrSocket, hrT, hrU, hrWindow } from "./house-art-kit.js";
 
+// The panelled wall of the bedrooms, on both sides of the picture
+const hrPanels = (a) => a(hrN(45).map((i) => hrR(-624 + i * 52, 206, 1.5, 60, "#000", 0, 'opacity=".07"')).join(""), hrR(-624, 200, 2340, 6, "#fff", 0, 'opacity=".6"'), hrR(-624, 206, 2340, 2, "#000", 0, 'opacity=".09"'));
 const hrBedroom = (a, l) => {
-  a(hrN(21).map((i) => hrR(i * 52, 206, 1.5, 60, "#000", 0, 'opacity=".07"')).join(""), hrR(0, 200, 1092, 6, "#fff", 0, 'opacity=".6"'), hrR(0, 206, 1092, 2, "#000", 0, 'opacity=".09"'));
+  hrPanels(a);
+  a(hrFrame(104, 60, 58, 44, hrP("M0 30V18l12 -12l10 10l8 -7l14 13v8z", "#7fc46a") + hrC(34, 6, 4, "#ffc02e")), hrFrame(176, 44, 44, 58, hrE(15, 28, 11, 13, "#f0a04b") + hrP("M6 18l-2 -10l8 5zM24 18l2 -10l-8 5z", "#f0a04b") + hrC(11, 25, 1.5, "#222") + hrC(19, 25, 1.5, "#222"), "white"), hrFrame(234, 66, 46, 36, hrP("M0 22q8 -10 16 0t16 0v0H0z", "#4aa3e0") + hrP("M10 14h12l-3 6h-6zM16 2v11h7z", "#d9534f"), "wood2"));
   a(hrSh(182, 172), hrP("M24 278V150q0 -26 26 -26t26 26v128z", hrU("wood2")), hrP("M31 270V152q0 -19 19 -19t19 19v118z", hrU("wood")), hrL("M50 146v96M40 156v84M60 156v84", "#6b3c1c", 1.6, 'opacity=".6"'), hrC(50, 122, 7, hrU("wood")), hrR(334, 196, 16, 82, hrU("wood2"), 6), hrC(342, 194, 8, hrU("wood")), hrR(60, 236, 280, 24, hrU("wood"), 4), hrGrain(60, 236, 280, 24, 3), hrR(76, 260, 10, 18, "#6b3c1c", 2), hrR(318, 260, 10, 18, "#6b3c1c", 2));
   a(hrR(90, 262, 60, 14, hrU("kraft"), 2), hrR(156, 264, 44, 12, hrU("teal"), 2), hrR(66, 202, 272, 40, hrU("white"), 12), hrL("M72 226h262", "#b7c4d2", 1.4), hrN(7).map((i) => hrC(90 + i * 34, 233, 1.6, "#b7c4d2")).join(""));
   a(hrP("M70 206q-6 -34 14 -38h46q18 4 12 38z", hrU("white")), hrP("M84 208q-6 -30 14 -34h42q16 4 10 34z", "#fdf3e1"), hrL("M96 184q14 6 34 0M94 194q16 6 40 0", "#dfcba6", 1.3), hrP("M138 200q8 -20 34 -18h122q42 0 44 34v22q-96 12 -204 0q-6 -20 4 -38z", hrU("blue")), hrP("M138 200q8 -20 34 -18h22q-22 12 -18 58q-24 0 -42 -2q-6 -20 4 -38z", "#dbe8ff"));
@@ -19,7 +22,7 @@ const hrBedroom = (a, l) => {
 };
 
 const hrKids = (a, l) => {
-  a(hrFrame(104, 60, 58, 44, hrP("M0 30V18l12 -12l10 10l8 -7l14 13v8z", "#7fc46a") + hrC(34, 6, 4, "#ffc02e")), hrFrame(176, 44, 44, 58, hrE(15, 28, 11, 13, "#f0a04b") + hrP("M6 18l-2 -10l8 5zM24 18l2 -10l-8 5z", "#f0a04b") + hrC(11, 25, 1.5, "#222") + hrC(19, 25, 1.5, "#222"), "white"), hrFrame(234, 66, 46, 36, hrP("M0 22q8 -10 16 0t16 0v0H0z", "#4aa3e0") + hrP("M10 14h12l-3 6h-6zM16 2v11h7z", "#d9534f"), "wood2"));
+  hrPanels(a);
   a(hrSh(728, 66), hrR(664, 92, 130, 186, hrU("wood2"), 4), hrR(671, 99, 116, 174, "#4a2810"), [140, 184, 228, 270].map((y) => hrR(669, y, 120, 6, hrU("wood"))).join(""), hrBooks(676, 140, [[8, 32, "#d9534f"], [7, 28, "#f0c24b"], [10, 34, "#3f77c9"], [8, 30, "#57a05a"], [9, 33, "#8a55c0"], [7, 27, "#e88b4a"]]), hrG(752, 140, hrR(-14, -4, 28, 4, "#a9683a") + hrC(0, -18, 13, hrU("blue")) + hrP("M-8 -24q8 -6 12 -2q2 8 -6 10zM2 -14q8 -2 8 4q-4 6 -8 2z", "#6cc06a") + hrL("M-13 -12a14 14 0 0 0 22 6", "#e8b84a", 1.8)));
   a(hrR(678, 160, 24, 24, hrU("red"), 3), hrT(690, 178, "A", 15, "#fff"), hrR(704, 160, 24, 24, hrU("teal"), 3), hrT(716, 178, "B", 15, "#fff"), hrR(691, 144, 22, 16, hrU("lamp"), 3), hrG(758, 184, hrP("M-10 0q-3 -14 8 -16q-4 -10 4 -14q9 4 5 14q10 3 7 16z", "#9bb7ce") + hrC(-1, -25, 1.3, "#222") + hrL("M12 -8q12 -2 8 -14", "#9bb7ce", 4)), hrBooks(676, 228, [[12, 34, "#2f6f8f"], [12, 34, "#2f6f8f"], [12, 34, "#2f6f8f"], [8, 28, "#e2b23c"]]), hrR(734, 206, 46, 22, hrU("kraft"), 2), hrR(748, 212, 18, 5, "#6b3c1c", 2), hrR(676, 242, 50, 28, hrU("blue"), 3), hrR(690, 250, 22, 6, "#fff", 2, 'opacity=".7"'), hrR(732, 242, 50, 28, hrU("purple"), 3), hrR(746, 250, 22, 6, "#fff", 2, 'opacity=".7"'));
   a(hrSh(942, 100), hrR(846, 58, 190, 214, hrU("wood"), 5), hrR(840, 52, 202, 10, hrU("wood2"), 3), hrR(842, 262, 198, 12, hrU("wood2"), 2), hrR(852, 272, 14, 7, "#5b3213"), hrR(1016, 272, 14, 7, "#5b3213"), [852, 974].map((x) => hrR(x, 70, 56, 186, "#fff", 3, 'opacity=".1"') + hrR(x + 5, 76, 46, 78, "none", 2, 'stroke="#6b3c1c" stroke-width="1.6"') + hrR(x + 5, 164, 46, 86, "none", 2, 'stroke="#6b3c1c" stroke-width="1.6"') + hrGrain(x + 6, 78, 44, 74, 5) + hrGrain(x + 6, 166, 44, 82, 5)).join(""), hrR(912, 70, 58, 186, "#6b3c1c", 3), hrR(916, 74, 50, 178, hrU("glass")), hrP("M920 180l34 -100h8l-38 112z", "#fff", 'opacity=".45"'), hrC(904, 164, 3.5, "#ffe0a8"), hrC(978, 164, 3.5, "#ffe0a8"));
@@ -90,9 +93,12 @@ const hrGarage = (a, l) => {
   a(hrSh(1064, 24), hrN(3).map((i) => hrE(1066, 270 - i * 14, 24, 9, "#1c242e") + hrE(1066, 267 - i * 14, 24, 8, "#2f3b48") + hrE(1066, 267 - i * 14, 11, 3.5, "#8b97a3")).join(""));
 };
 
+// Its pipes run along the whole wall, whatever part of the picture is seen
+export const hrPipes = (a) => {
+  a(hrL("M-1092 12H2184", "#b57945", 7), hrL("M-1092 10H2184", "#f0b98c", 1.6), hrL("M-1092 28H2184", "#7d8894", 9), hrL("M-1092 25.500H2184", "#c9d2da", 1.8), [-970, -710, -450, -190, 70, 330, 590, 850, 1060, 1320, 1580, 1840].map((x) => hrR(x, 4, 9, 32, "#5a6673", 2) + hrScrew([x + 4.5, 8])).join(""), [-320, 200, 700, 1450].map((x) => hrR(x, 21, 14, 14, "#66737f", 2)).join(""));
+};
 const hrCellar = (a, l) => {
   a([[248, 60, 48, 22], [520, 96, 44, 20], [560, 66, 40, 20], [1040, 60, 44, 24], [10, 6, 40, 20], [770, 30, 46, 20], [236, 150, 34, 18], [566, 190, 30, 18]].map(([x, y, w, h], i) => hrR(x, y, w, h, (i % 2 ? "#fff" : "#000"), 5, 'opacity=".08"')).join(""));
-  a(hrL("M0 12H1092", "#b57945", 7), hrL("M0 10H1092", "#f0b98c", 1.6), hrL("M0 28H1092", "#7d8894", 9), hrL("M0 25.500H1092", "#c9d2da", 1.8), [70, 330, 590, 850, 1060].map((x) => hrR(x, 4, 9, 32, "#5a6673", 2) + hrScrew([x + 4.5, 8])).join(""), [200, 700].map((x) => hrR(x, 21, 14, 14, "#66737f", 2)).join(""));
   a(hrL("M560 28v26", "#7d8894", 6), hrC(560, 66, 15, "#fff", 'stroke="#66737f" stroke-width="3"'), hrL("M560 66l6 -7", "#d9534f", 2), [-120, -80, -40, 0, 40, 80, 120].map((k) => hrG(560, 66, hrR(-.6, -12, 1.2, 3, "#333"), 1, k)).join(""), hrG(456, 28, hrR(-4, -4, 8, 22, "#7d8894") + hrC(0, 22, 9, "none", 'stroke="#d9534f" stroke-width="4"') + hrL("M-8 22h16M0 14v16", "#d9534f", 2.5)));
   for (const [j, x] of [28, 134].entries()) {
     a(hrSh(x + 48, 52), hrR(x, 48, 96, 228, hrU("dark"), 5), hrR(x + 6, 54, 84, 214, "#0f141a", 2), hrN(20).map((i) => hrC(x + 9, 60 + i * 10.5, 1, "#66737f") + hrC(x + 87, 60 + i * 10.5, 1, "#66737f")).join(""), [8, 78].map((dx) => hrR(x + dx, 276, 10, 4, "#0f141a", 1)).join(""));
@@ -144,7 +150,7 @@ const hrCellar = (a, l) => {
   a(hrP("M836 280v-10q0 -12 11 -12t11 12v10z", "#1c2128"), hrG(848, 280, hrE(0, -5, 9, 5, "#9aa4ae") + hrC(-8, -7, 4.5, "#9aa4ae") + hrC(-7, -11.5, 3, "#d9b3ae") + hrC(-10, -7.5, .9, "#222") + hrC(-12.5, -6, 1, "#d9694f") + hrL("M9 -4q8 1 9 -5", "#d9b3ae", 1.5)), hrL("M1092 40l-40 0M1092 40l-34 26M1092 40l-10 36M1062 40q2 12 10 18t18 12", "#fff", 1, 'opacity=".5"'));
 };
 
-const hrOffice = (a, l) => {
+const hrFlags = (a) => {
   a(hrL("M0 6Q136 48 272 14T546 14T820 14T1092 6", "#7d6a58", 1.6));
   for (const i of hrN(20)) {
     const x = 20 + i * 55;
@@ -152,6 +158,11 @@ const hrOffice = (a, l) => {
     const flag = (i % 2 ? hrR(0, 0, 10, 20, "#1f3f94") + hrR(10, 0, 10, 20, "#fff") + hrR(20, 0, 10, 20, "#e1343f") : hrR(0, 0, 30, 20, "#fff") + hrN(5).map((k) => hrR(0, k * 4.444, 30, 2.222, "#1c1e21")).join("") + hrR(0, 0, 12, 10, "#fff") + hrN(3).map((c) => hrN(2).map((q) => hrP(`M${2 + c * 3.6} ${2 + q * 3.4}l1 2h-2z`, "#1c1e21")).join("")).join(""));
     a(hrG(x, y, flag + hrR(0, 0, 30, 20, "none", 0, 'stroke="#000" stroke-opacity=".18"'), 1, (i % 3 ? 4 : -4)));
   }
+};
+const hrOffice = (a, l) => {
+  const flags = [];
+  hrFlags((...x) => flags.push(...x));
+  a([-1092, 0, 1092].map((x) => hrG(x, 0, flags.join(""))).join(""));
   a(hrR(352, 56, 196, 88, hrU("wood"), 3), hrR(359, 63, 182, 74, "#d6a870"), hrN(44).map((i) => hrC(364 + i * 37 % 172, 67 + i * 23 % 66, 1.1, "#a87440")).join(""));
   for (const [x, y, t, k] of [[370, 72, -4, 0], [428, 70, 3, 1], [486, 74, -2, 2]]) {
     const art = [hrP("M0 0h44v14h-44z", "#aedafe") + hrC(36, 6, 3.5, "#ffc02e") + hrL("M5 21h20M5 27h30M5 33h14", "#8b97a3", 2), hrR(0, 0, 44, 14, "#dcefe6") + [8, 13, 18, 11, 15].map((h, i) => hrR(4 + i * 7, 38 - h, 5, h, "#f5a300")).join(""), hrR(0, 0, 44, 14, "#f6d9cf") + hrC(22, 28, 8, "none", 'stroke="#2f9e5b" stroke-width="3.500" stroke-dasharray="36 50"')][k];
@@ -196,8 +207,8 @@ const hrBoxes = (a, l) => {
 };
 
 const hrAttic = (a, l) => {
-  a(hrR(0, -16, 1092, 18, hrU("wood"), 0), hrGrain(0, -16, 1092, 18, 2), hrR(0, 0, 1092, 3, "#000", 0, 'opacity=".22"'));
-  for (const x of [0, 238, 532, 838, 1070]) {
+  a(hrR(-300, -16, 2184, 18, hrU("wood"), 0), hrGrain(-300, -16, 2184, 18, 2), hrR(-300, 0, 2184, 3, "#000", 0, 'opacity=".22"'));
+  for (const x of [0, 238, 532, 838, 1070, 1376, 1682]) {
     a(hrR(x, 0, 22, HR_FLOOR, hrU("wood"), 0), hrGrain(x, 0, 22, HR_FLOOR, 9), hrR(x + 20, 0, 2, HR_FLOOR, "#000", 0, 'opacity=".2"'), hrScrew([x + 6, 14], [x + 16, 14]));
   }
   a(hrP("M22 0h56L22 64zM238 0h-48l48 56zM260 0h50l-50 58zM532 0h-46l46 54z", hrU("wood2")));

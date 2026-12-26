@@ -2,7 +2,7 @@
 import { haR, hrPaint } from "./house-art-kit.js";
 import { HR_INDOORS } from "./house-art-indoors.js";
 import { HR_OUTDOORS } from "./house-art-outdoors.js";
-import { HR_SITE } from "./house-art-site.js";
+import { HR_SITE, hrPipes } from "./house-art-site.js";
 
 let haCount = 0;
 /** A new id; the count starts again with each drawing, so that the same house gives the same markup. */
@@ -39,14 +39,15 @@ export const haWall = (wall, w, h, night) => {
 };
 
 const HA_BOARD = ["#ffffff", "#8791ab"], HA_CONCRETE = ["#a9b1bd", "#5b6377"], HA_TILED = ["#c3d0d7", "#8d9ba6"];
-// The picture's left edge and width, the height it needs, its wall and floor; `more`: how far right it goes on in a wide room
-const haKind = (draw, wall, floor = HA_BOARD, x = 0, w = 548, h = 256, more = 0) => ({ draw, wall, floor, x, w, h, more });
+// The picture's left edge and width, the height it needs, its wall and floor. `more`: the other parts of it a wide room can
+// show, each cut between two pieces of furniture (left edge, width); `back`: what runs along the whole wall behind them
+const haKind = (draw, wall, floor = HA_BOARD, x = 0, w = 548, h = 256, more = null, back = null) => ({ draw, wall, floor, x, w, h, more, back });
 export const HA_KINDS = {
-  living: haKind(HR_SITE.living, "warm", HA_BOARD, 0, 545, 280, 1092),
+  living: haKind(HR_SITE.living, "warm", HA_BOARD, 0, 545, 280, [[0, 802], [0, 890], [0, 1092]]),
   lounge: haKind(HR_INDOORS.lounge, "warm"),
   kitchen: haKind(HR_SITE.kitchen, "green", HA_TILED, 6, 602, 280),
   dining: haKind(HR_INDOORS.dining, "peach"),
-  office: haKind(HR_SITE.office, "boards", ["#8c9cb5", "#66779a"], 344, 456, 232),
+  office: haKind(HR_SITE.office, "boards", ["#8c9cb5", "#66779a"], 344, 456, 280),
   games: haKind(HR_INDOORS.games, "peach"),
   cinema: haKind(HR_INDOORS.cinema, "plum", ["#7a2c50", "#4e1c35"]),
   gym: haKind(HR_INDOORS.gym, "cool", ["#4b5866", "#333d49"]),
@@ -62,7 +63,7 @@ export const HA_KINDS = {
   corridor: haKind(HR_INDOORS.corridor, "sage"),
   garage: haKind(HR_SITE.garage, "green", HA_CONCRETE, 640, 452, 280),
   workshop: haKind(HR_INDOORS.workshop, "paper", HA_CONCRETE),
-  cellar: haKind(HR_SITE.cellar, "stone", HA_CONCRETE, 575, 517, 280, -1092),
+  cellar: haKind(HR_SITE.cellar, "stone", HA_CONCRETE, 575, 517, 280, [[256, 836], [0, 1092]], hrPipes),
   attic: haKind(HR_SITE.attic, "boards", ["#8c5526", "#6b3c1c"], 440, 652, 280),
   facade: haKind(HR_OUTDOORS.facade, "sky", null, 0, 548, 270),
   garden: haKind(HR_OUTDOORS.garden, "sky", null),
@@ -77,20 +78,22 @@ export const haDraw = (draw, look) => {
   draw((...x) => art.push(...x), (...x) => lit.push(...x));
   return hrPaint(art.join(""), lit.join(""), look);
 };
-/** A room in a box of w × h: the whole of its height first, and no less than most of its width. */
+// How a picture fits its box: its scale, the part of it seen and where. The whole of it, never cut: a narrow room shows
+// more of its wall, a wide one another part of the picture when it has one, else its picture in the middle
+const haFit = (k, w, h) => {
+  const s = Math.min(h / (k.h + 4), w / k.w);
+  const seen = w / s;
+  const [from, wide] = (k.more || []).findLast((part) => part[1] <= seen) || [k.x, k.w];
+  return { s, from, left: (seen - wide) / 2, wide };
+};
+/** A room in a box of w × h: the whole of its picture. */
 export const haRoom = ({ type, w, h, on, night }) => {
   const k = HA_KINDS[type] || HA_KINDS.living;
-  // A room alone, higher than wide: its whole picture at the bottom of the wall
-  const s = h > w ? w / k.w : Math.max(Math.min(h / (k.h + 4), w / k.w), Math.min((h * 0.72) / k.h, w / (k.w * 0.72)));
-  const seen = w / s;
-  // A wide room shows more of a wide picture, else its picture stands in the middle; a narrow one, its first part
-  const wide = Math.min(seen, Math.max(k.w, Math.abs(k.more)));
-  const from = k.more < 0 ? k.x + k.w - wide : k.x;
-  const left = (seen - Math.min(seen, wide)) / 2;
-  const art = haDraw(k.draw, { on, night });
+  const { s, from, left, wide } = haFit(k, w, h);
+  const look = { on, night };
   const floor = k.floor ? `<rect y="${haR(h - 12 * s)}" width="${w}" height="${haR(12 * s)}" fill="${k.floor[night ? 1 : 0]}"/><rect y="${haR(h - 14 * s)}" width="${w}" height="${haR(2 * s)}" fill="#000" opacity=".12"/>` : "";
-  // Clipped to its picture: the next room of the same picture stays out
-  const cut = k.floor && wide < seen ? `<svg x="${haR(left * s)}" width="${haR(wide * s)}" height="${h}" viewBox="0 0 ${haR(wide * s)} ${h}" overflow="hidden">` : "";
-  const scale = `scale(${s.toFixed(4)}) translate(${haR(cut ? -from : left - from)} ${haR(h / s - 280)})`;
-  return `${haWall(k.wall, w, h, night)}${floor}${cut}<g transform="${scale}">${art}</g>${cut ? "</svg>" : ""}`;
+  const layer = (draw, x) => `<g transform="scale(${s.toFixed(4)}) translate(${haR(x)} ${haR(h / s - 280)})">${haDraw(draw, look)}</g>`;
+  // Cut to its part: the furniture of the others stays out
+  const art = k.more ? `<svg x="${haR(left * s)}" width="${haR(wide * s)}" height="${h}" viewBox="0 0 ${haR(wide * s)} ${h}" overflow="hidden">${layer(k.draw, -from)}</svg>` : layer(k.draw, left - from);
+  return `${haWall(k.wall, w, h, night)}${floor}${k.back ? layer(k.back, left - from) : ""}${art}`;
 };
