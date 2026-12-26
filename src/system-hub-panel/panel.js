@@ -4172,7 +4172,7 @@ export class SystemHubPanel extends HTMLElement {
   // Settings: the modules turned on, and the order of the tabs
   _settings() {
     var modules = this._draft.modules || this._state.modules || [];
-    var changed = Boolean(this._draft.modules || this._draft.tabs || this._draft.hide_header || this._draft.phone_header || this._draft.house_style || this._draft.house_rooms || this._draft.shortcuts || this._draft.buttons);
+    var changed = Boolean(this._draft.modules || this._draft.tabs || this._draft.hide_header || this._draft.phone_header || this._draft.house_style || Object.keys(SH_ROOM_KEYS).some((key) => this._draft[key]) || this._draft.shortcuts || this._draft.buttons);
     var view = this._setView || 'modules';
     var body =
       view === 'notifications'
@@ -4770,7 +4770,7 @@ export class SystemHubPanel extends HTMLElement {
 
   // The choices of the settings neither saved nor kept
   _clearDraft() {
-    for (const key of ['modules', 'tabs', 'hide_header', 'phone_header', 'house_style', 'house_rooms', 'shortcuts', 'buttons']) this._draft[key] = null;
+    for (const key of ['modules', 'tabs', 'hide_header', 'phone_header', 'house_style', ...Object.keys(SH_ROOM_KEYS), 'shortcuts', 'buttons']) this._draft[key] = null;
   }
 
   async _save() {
@@ -4782,7 +4782,7 @@ export class SystemHubPanel extends HTMLElement {
     if (this._draft.hide_header) msg.hide_header = this._draft.hide_header;
     if (this._draft.phone_header) msg.phone_header = this._draft.phone_header;
     if (this._draft.house_style) msg.house_style = this._draft.house_style;
-    if (this._draft.house_rooms) msg.house_rooms = this._draft.house_rooms;
+    for (const key of Object.keys(SH_ROOM_KEYS)) if (this._draft[key]) msg[key] = this._draft[key];
     if (this._draft.shortcuts) msg.shortcuts = this._draft.shortcuts;
     if (this._draft.buttons) msg.buttons = this._draft.buttons;
     delete this._messages.save;

@@ -19,6 +19,9 @@ from .const import (
     BUTTONS,
     CONF_BUTTONS,
     CONF_HIDE_HEADER,
+    CONF_HOUSE_BASEMENT,
+    CONF_HOUSE_HIDDEN,
+    CONF_HOUSE_ORDER,
     CONF_HOUSE_ROOMS,
     CONF_HOUSE_STYLE,
     CONF_MODULES,
@@ -49,6 +52,9 @@ TOP_KEYS: Final = frozenset(
         CONF_TABS,
         CONF_HIDE_HEADER,
         CONF_PHONE_HEADER,
+        CONF_HOUSE_BASEMENT,
+        CONF_HOUSE_HIDDEN,
+        CONF_HOUSE_ORDER,
         CONF_HOUSE_ROOMS,
         CONF_HOUSE_STYLE,
         CONF_SHORTCUTS,
@@ -209,6 +215,20 @@ def validate(doc: Any, options: dict[str, Any], tabs: tuple[str, ...]) -> tuple[
             )
         elif CONF_HOUSE_ROOMS not in options:  # Else its type is already told
             errors.append({"path": CONF_HOUSE_ROOMS, "code": "bad_type", "detail": "map"})
+    if (basement := doc.get(CONF_HOUSE_BASEMENT)) is not None:
+        if isinstance(basement, dict):
+            errors.extend(
+                {"path": f"{CONF_HOUSE_BASEMENT}.{area}", "code": "bad_type", "detail": "bool"}
+                for area, under in basement.items()
+                if not isinstance(under, bool)
+            )
+        else:
+            errors.append({"path": CONF_HOUSE_BASEMENT, "code": "bad_type", "detail": "map"})
+    errors.extend(
+        {"path": key, "code": "bad_type", "detail": "list"}
+        for key in (CONF_HOUSE_ORDER, CONF_HOUSE_HIDDEN)
+        if doc.get(key) is not None and not isinstance(doc[key], list)
+    )
     new = unmask(doc, dict(options))
     git = new.get(MODULE_GIT_SYNC)
     turned_on = MODULE_GIT_SYNC in (new.get(CONF_MODULES) or []) and MODULE_GIT_SYNC not in (

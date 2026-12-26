@@ -5082,7 +5082,7 @@ test('settings: the illustration of a room is picked, kept as a draft, then set 
   const row = (id) => p._rmRow(p._rmAreas().find((a) => a.id === id));
   assert.match(row('suite'), /mdi:alert-outline/);
   assert.match(row('garden'), /mdi:auto-fix/);
-  assert.match(row('attic'), /data-action="rm_auto" data-id="attic"/);
+  assert.match(row('attic'), /mdi:account-check-outline/);
   const click = (action, id) => p._rmClick({ dataset: { id } }, action);
   click('rm_open', 'suite');
   // Every illustration once, as a picture whose drawing is well formed
@@ -5105,10 +5105,56 @@ test('settings: the illustration of a room is picked, kept as a draft, then set 
   assert.equal(JSON.stringify(p._draft.house_rooms), '{"attic":"office","suite":"guest"}');
   assert.equal(p._rmKind(p._rmAreas()[0]), 'guest');
   // Back to what is saved: nothing left to save
-  click('rm_auto', 'suite');
+  click('rm_open', 'suite');
+  click('rm_pick', '');
+  click('rm_apply');
   assert.equal(p._draft.house_rooms, null);
   click('rm_auto_all');
   assert.equal(JSON.stringify(p._draft.house_rooms), '{}');
+});
+
+test('house: a cellar on no floor is in the basement, a room is put there or out of it, ordered and left out', () => {
+  const p = panel({ loaded: true, modules: [], tabs: [], house: true }, 'house');
+  const area = (kind) => ({ id: kind, name: kind, kind, told: kind, devices: [{ id: `${kind}_light`, name: 'Light', kind: 'light', status: 'ok', entity: 'light.x' }] });
+  const data = { floors: [{ id: 'low', name: 'Low', level: 0, areas: ['kitchen', 'living', 'office'].map(area) }], loose: ['cellar', 'garden'].map(area), no_area: [] };
+  const drawn = (more) => {
+    Object.assign(p._state, { house_basement: {}, house_order: [], house_hidden: [], ...more });
+    return p._hsLevels(data.floors, 4, data.loose).map((l) => `${l.under ? '_' : ''}${l.areas.map((a) => a.id).join(' ')}`).join(' / ');
+  };
+  assert.equal(drawn({}), 'kitchen living office / _cellar');
+  assert.equal(drawn({ house_basement: { office: true, cellar: false } }), 'kitchen living cellar / _office');
+  assert.equal(drawn({ house_order: ['office', 'living'] }), 'office living kitchen / _cellar');
+  // Everything underground, then nothing in the house
+  assert.equal(drawn({ house_basement: { kitchen: true, living: true, office: true } }), '_kitchen living office cellar');
+  p._state.house_hidden = ['living', 'garden'];
+  const plan = p._hsPlan(data);
+  assert.doesNotMatch(plan, /data-id="(living|garden)"/);
+  assert.match(plan, /data-id="cellar"/);
+  p._state.house_hidden = ['living', 'garden', 'kitchen', 'office', 'cellar'];
+  assert.doesNotMatch(p._hsPlan(data), /NaN|undefined/);
+
+  // The same in the settings, as a draft
+  Object.assign(p._state, { house_basement: {}, house_order: [], house_hidden: [] });
+  p._render = () => {};
+  p._onceDrawn = () => {};
+  p._in = { hs: { at: Date.now(), data } };
+  const click = (action, id) => p._rmClick({ dataset: { id } }, action);
+  click('rm_right', 'kitchen');
+  assert.equal(JSON.stringify(p._draft.house_order), '["living","kitchen","office","cellar","garden"]');
+  click('rm_show', 'office');
+  assert.equal(JSON.stringify(p._draft.house_hidden), '["office"]');
+  click('rm_show', 'office');
+  assert.equal(p._draft.house_hidden, null);
+  click('rm_open', 'cellar');
+  assert.match(p._rmDialog(), /data-action="rm_under" aria-checked="true"/);
+  click('rm_under');
+  click('rm_apply');
+  assert.equal(JSON.stringify(p._draft.house_basement), '{"cellar":false}');
+  // What goes by itself is not written
+  click('rm_open', 'cellar');
+  click('rm_under');
+  click('rm_apply');
+  assert.equal(p._draft.house_basement, null);
 });
 
 test('updates: the logos stay the same elements from one drawing to the next', () => {

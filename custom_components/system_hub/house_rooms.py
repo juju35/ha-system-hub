@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Mapping
 from functools import lru_cache
-from typing import Final
+from typing import Any, Final
 
-from .const import HOUSE_ROOM_KINDS
+from .const import CONF_HOUSE_BASEMENT, CONF_HOUSE_HIDDEN, CONF_HOUSE_ORDER, CONF_HOUSE_ROOMS, HOUSE_ROOM_KINDS
 
 ROOM_DEFAULT: Final = "living"
 _ACCENTS: Final = re.compile("[\u0300-\u036f]")
@@ -319,3 +320,16 @@ def picked_rooms(value: object) -> dict[str, str]:
     if not isinstance(value, dict):
         return {}
     return {str(area): kind for area, kind in value.items() if kind in HOUSE_ROOM_KINDS}
+
+
+def drawn_rooms(options: Mapping[str, Any]) -> dict[str, Any]:
+    """What the settings say of the rooms of the house, by area: anything else in the options is left out."""
+    basement = options.get(CONF_HOUSE_BASEMENT)
+    lists = {key: options.get(key) for key in (CONF_HOUSE_ORDER, CONF_HOUSE_HIDDEN)}
+    return {
+        CONF_HOUSE_ROOMS: picked_rooms(options.get(CONF_HOUSE_ROOMS)),
+        CONF_HOUSE_BASEMENT: {str(area): under for area, under in basement.items() if isinstance(under, bool)}
+        if isinstance(basement, dict)
+        else {},
+        **{key: [str(area) for area in areas] if isinstance(areas, list) else [] for key, areas in lists.items()},
+    }

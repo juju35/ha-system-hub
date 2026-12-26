@@ -4,6 +4,7 @@
 import { shEsc } from "./core.js";
 import { SH_HOUSE_KIND_ICONS, SH_HOUSE_TONES } from "./house.js";
 import { hmHouseSvg, hmRoomSvg } from "./house-art.js";
+import { shPlace } from "./house-places.js";
 import { SystemHubPanel } from "./panel.js";
 
 export var SH_HOUSE_STYLES = ['juju35', 'country', 'modern', 'apartment', 'chalet', 'coastal', 'cabin'];
@@ -81,34 +82,46 @@ export var SH_HOUSE_PLAN_METHODS = {
     if (this._tab === 'house' && this._state && (this._hsView || 'plan') === 'plan') this._render();
   },
 
-  // The levels as drawn: a crowded floor spread over rows, the basement in the ground when nothing stands under it
-  _hsLevels(floors, rooms) {
-    // An attic is over every floor; the houses open under their roof draw it there
-    var all = floors.flatMap((floor) => floor.areas);
-    var attic = all.length > 1 ? all.find((area) => area.kind === 'attic') : undefined;
-    var levels = floors.flatMap((floor) => {
-      var areas = floor.areas.filter((area) => area !== attic);
-      var rows = Math.ceil(areas.length / rooms);
-      var cut = (k) => Math.round((k * areas.length) / rows);
-      return Array.from({ length: rows }, (_, k) => ({ floor, first: k === 0, areas: areas.slice(cut(k), cut(k + 1)) }));
-    });
-    if (attic) {
-      var home = floors.find((floor) => floor.areas.includes(attic));
-      levels.unshift({ floor: home, first: home.areas.length === 1, areas: [attic] });
-    }
+  // The floors with what the settings say of each room (shPlace), the basement in the ground when nothing stands under
+  // it. An area on no floor is outside, but for an attic, a cellar, or one put in the basement or out of it
+  _hsPlaced(floors, loose, { kind = (a) => a.kind, basement = {}, order = [] } = {}) {
+    var levels = floors.map((floor) => ({ floor, name: floor.name, under: false, rooms: [...floor.areas] }));
     var under = true;
     for (var level of levels.toReversed()) {
       under = under && (level.floor.level ?? 0) < 0;
       level.under = under;
     }
-    return levels;
+    var home = (a) => ['attic', 'cellar'].includes(kind(a)) || basement[a.id] !== undefined;
+    var inside = loose.filter(home);
+    if (inside.length) {
+      var ground = levels.findLast((l) => !l.under);
+      if (ground) ground.rooms.push(...inside);
+      else levels.unshift({ name: '', under: false, rooms: inside });
+    }
+    // With no floor at all, none has one
+    var alone = floors.length === 1 && !floors[0].id;
+    var placed = shPlace(levels, order, (a) => ({ id: a.id, kind: kind(a), loose: alone || inside.includes(a), basement: basement[a.id] }));
+    return { ...placed, outside: loose.filter((a) => !home(a)) };
   },
 
-  _hsCut(floors, garden) {
+  // The levels as drawn: a crowded one spread over rows
+  _hsLevels(floors, rooms, loose = []) {
+    var { house_basement: basement, house_order: order } = this._state;
+    var none = { id: '', name: '', areas: [] };
+    return this._hsPlaced(floors, loose, { basement, order }).levels.flatMap((level) => {
+      // The name of a floor that is an attic alone goes with it
+      var floor = level.floor || (level.attic && floors.find((f) => f.areas.length === 1 && f.areas[0] === level.rooms[0])) || none;
+      var rows = Math.ceil(level.rooms.length / rooms);
+      var cut = (k) => Math.round((k * level.rooms.length) / rows);
+      return Array.from({ length: rows }, (_, k) => ({ floor, first: k === 0, under: level.under, areas: level.rooms.slice(cut(k), cut(k + 1)) }));
+    });
+  },
+
+  _hsCut(floors, garden, loose = []) {
     var style = this._hsStyle();
     var size = this._hsSize();
     var { w, x0, x1 } = style === 'apartment' ? { ...size, x0: size.rooms > 2 ? 70 : 44, x1: size.w - (size.rooms > 2 ? 70 : 44) } : size;
-    var levels = this._hsLevels(floors, size.rooms);
+    var levels = this._hsLevels(floors, size.rooms, loose);
     if (!levels.length) return '';
     var spec = { style, night: this._hsNight(), w, x0, x1, u: 'hc', floors: levels.map((l) => ({ under: l.under, rooms: l.areas.map((a) => ({ type: a.kind, on: this._hsLit(a) })) })) };
     var key = JSON.stringify(spec);
@@ -171,14 +184,13 @@ export var SH_HOUSE_PLAN_METHODS = {
     }
     var hint = `<div class="scnote">${shEsc(this._t(d.floors.length ? 'hs_plan_hint' : 'hs_no_floor'))}</div>`;
     // With no floor, every area is a room of the same level
-    var floors = d.floors.length ? d.floors : [{ id: '', name: '', level: 0, areas: d.loose }];
-    // An attic on no floor is in the house all the same
-    var attic = d.floors.length && !d.floors.some((f) => f.areas.some((a) => a.kind === 'attic')) ? d.loose.find((a) => a.kind === 'attic') : undefined;
-    if (attic) floors = [{ id: '', name: '', level: 1, areas: [attic] }, ...floors];
-    var loose = d.floors.length ? d.loose.filter((a) => a !== attic) : [];
+    var shown = (areas) => areas.filter((a) => !this._state.house_hidden?.includes(a.id));
+    var floors = (d.floors.length ? d.floors : [{ id: '', name: '', level: 0, areas: d.loose }]).map((f) => ({ ...f, areas: shown(f.areas) }));
+    var own = d.floors.length ? shown(d.loose) : [];
+    var loose = this._hsPlaced(floors, own, { basement: this._state.house_basement }).outside;
     // The areas on no floor: in the garden when they fit there, else on a line under the house
     var inGarden = loose.length && loose.length <= 2 && this._hsSize().garden && this._hsStyle() !== 'apartment';
-    var house = this._hsCut(floors, inGarden ? this._hsOutside(loose, 3) : '');
+    var house = this._hsCut(floors, inGarden ? this._hsOutside(loose, 3) : '', own);
     var under = loose.length && (!inGarden || !house) ? `<div class="hsline"><b>${shEsc(this._t('hs_outside'))}</b>${this._hsOutside(loose, 6)}</div>` : '';
     return `${hint}${house}${under}${this._hsNowhere(d)}`;
   },

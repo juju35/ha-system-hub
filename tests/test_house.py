@@ -497,6 +497,14 @@ async def test_house_rooms_picked(hass: HomeAssistant, hass_ws_client) -> None:
     assert await drawn() == {suite.id: ("guest", None), kitchen.id: ("kitchen", "kitchen")}
     await client.send_json_auto_id({"type": "system_hub/update_settings", "house_rooms": {suite.id: "castle"}})
     assert not (await client.receive_json())["success"]
+    # In the basement, ordered, left out: the areas deleted since go there too
+    for key, sent, kept in (
+        ("house_basement", {suite.id: True, "gone": False}, {suite.id: True}),
+        ("house_order", ["gone", suite.id], [suite.id]),
+        ("house_hidden", ["gone", suite.id], [suite.id]),
+    ):
+        await client.send_json_auto_id({"type": "system_hub/update_settings", key: sent})
+        assert (await client.receive_json())["result"][key] == kept
     await client.send_json_auto_id({"type": "system_hub/update_settings", "house_rooms": {}})
     assert (await client.receive_json())["result"]["house_rooms"] == {}
     await hass.async_block_till_done()

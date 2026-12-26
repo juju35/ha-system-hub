@@ -62,6 +62,12 @@ def test_refusals():
     assert options_yaml.check("house_style: chalet\n", OPTIONS, TABS)[1] == []
     assert codes("house_rooms:\n  suite: castle\n") == [("house_rooms.suite", "unknown_value")]
     assert codes("house_rooms: [pool]\n") == [("house_rooms", "bad_type")]
+    assert codes("house_basement:\n  suite: deep\n") == [("house_basement.suite", "bad_type")]
+    assert codes("house_basement: [suite]\n") == [("house_basement", "bad_type")]
+    for key in ("house_order", "house_hidden"):
+        assert codes(f"{key}: suite\n") == [(key, "bad_type")]
+    good = "house_basement:\n  suite: true\nhouse_order: [suite]\nhouse_hidden: [suite]\n"
+    assert options_yaml.check(good, OPTIONS, TABS)[1] == []
     assert options_yaml.check("house_rooms:\n  suite: guest\n", OPTIONS, TABS)[1] == []
     # Left empty, whether some were picked before or not: none
     for options in (OPTIONS, {**OPTIONS, "house_rooms": {"suite": "guest"}}):

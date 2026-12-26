@@ -56,7 +56,7 @@ Switch to **Inventory** for a sortable, searchable hardware table across the hou
 > [!TIP]
 > You live in a flat, or by the sea? Choose the house in **Settings** → **Display** → **House style**: juju35 house (the default), Country house, Modern house, Apartment, Chalet, Seaside house or Mobile home. An attic is drawn under the roof in the juju35 house, the country house and the chalet, and as a room over every floor in the others, whatever its floor.
 >
-> A room drawn as the wrong one? Under it, **Rooms and illustrations** lists your rooms floor by floor. Pick the drawing of a room, choose another one, **Apply**, then **Save**.
+> A room drawn as the wrong one? Under it, **Rooms and illustrations** lists your rooms floor by floor. Pick the drawing of a room, choose another one, **Apply**, then **Save**. In the same window, **In the basement** draws the room under the ground. The arrows move a room left or right on its floor, and the eye leaves it out of the house: its devices stay in the list.
 
 ![Rooms and illustrations](shot:panel-settings-rooms|760)
 

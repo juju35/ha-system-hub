@@ -62,6 +62,10 @@ CONF_HOUSE_STYLE: Final = "house_style"
 HOUSE_STYLES: Final = ("juju35", "country", "modern", "apartment", "chalet", "coastal", "cabin")
 # The illustration of a room, picked by area when its name does not tell the right one (Settings → Display)
 CONF_HOUSE_ROOMS: Final = "house_rooms"
+# Areas: drawn in the basement or not, against what goes by itself; their order, from the left; those left out
+CONF_HOUSE_BASEMENT: Final = "house_basement"
+CONF_HOUSE_ORDER: Final = "house_order"
+CONF_HOUSE_HIDDEN: Final = "house_hidden"
 HOUSE_ROOM_KINDS: Final = (
     "living",
     "lounge",
