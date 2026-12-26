@@ -1173,7 +1173,7 @@ test('containers tab: the Docker containers with their image', () => {
   assert.doesNotMatch(p._content(), /binary_sensor\.process_frigate/);
 });
 
-test('marketplace tab: the notes in both formats of Home Assistant, not asked while a restart is pending', async () => {
+test('marketplace tab: the notes in both formats of Home Assistant, and System Hub\'s own while a restart is pending', async () => {
   const update = { entity_id: 'update.x', title: 'X', installed: '1.0.0', latest: '1.1.0', release_summary: null, picture: null };
   const answers = [
     ['**Breaking**: a new editor', true],
@@ -1195,21 +1195,35 @@ test('marketplace tab: the notes in both formats of Home Assistant, not asked wh
   }
 
   const p = panel({ loaded: true, modules: ['marketplace'], tabs: ['marketplace'] }, 'marketplace');
-  let asked = 0;
-  p._hass.callWS = async () => {
-    asked += 1;
-    return { release_notes: 'Better', messages: [] };
+  const asked = [];
+  let own = '';
+  p._hass.callWS = async (msg) => {
+    asked.push(msg.type);
+    return msg.type === 'system_hub/pending_notes' ? { release_notes: own } : { release_notes: 'Better', messages: [] };
   };
   p._render = () => {};
   const waiting = { ...update, restart_pending: true };
-  p._mkFetchNotes([waiting]);
-  assert.equal(asked, 0);
-  assert.match(p._mkCard(waiting), /Restart pending: no release notes until Home Assistant restarts/);
-  // Home Assistant has restarted: read then
-  p._mkFetchNotes([update]);
-  await new Promise((r) => setImmediate(r));
-  assert.equal(asked, 1);
+  const read = async (u) => {
+    p._mkFetchNotes([u]);
+    // Nothing said while they are read
+    if (!own && u.restart_pending) assert.doesNotMatch(p._mkCard(u), /Restart pending/);
+    await new Promise((r) => setImmediate(r));
+  };
+  await read(waiting);
+  assert.deepEqual(asked, ['system_hub/pending_notes']);
+  assert.match(p._mkCard(waiting), /mkmsg warning"><ha-icon icon="mdi:restart"><\/ha-icon>Restart pending: no release notes until Home Assistant restarts/);
+  // Home Assistant has restarted: read at once
+  await read(update);
+  assert.deepEqual(asked, ['system_hub/pending_notes', 'update/release_notes']);
   assert.match(p._mkCard(update), /mknotes">Better/);
+  // Read from the Marketplace's releases while it waits: shown, without the message, and not asked again after it
+  p._mkNotes = {};
+  own = '# v1.1.0\n\nFixed';
+  await read(waiting);
+  assert.match(p._mkCard(waiting), /mknotes">v1\.1\.0 Fixed/);
+  assert.doesNotMatch(p._mkCard(waiting), /Restart pending/);
+  await read(update);
+  assert.equal(asked.length, 3);
 });
 
 test('marketplace tab: a breaking change told after the excerpt, and the warnings of Home Assistant', async () => {

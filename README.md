@@ -736,7 +736,7 @@ When the Watchdog is enabled, **Reliability → Configuration** hides **Retrying
 
 Every update in one tab (formerly Marketplace Refresh):
 
-- **Home Assistant** (Core, Supervisor, OS), **Add-ons**, **Devices and services** (firmware…) and **Marketplace** repositories, each with its logo, versions and release notes (a repository whose last install waits for a restart has none until Home Assistant restarts, and says so)
+- **Home Assistant** (Core, Supervisor, OS), **Add-ons**, **Devices and services** (firmware…) and **Marketplace** repositories, each with its logo, versions and release notes (the notes of a repository whose last install waits for a restart too, which Home Assistant's own dialog leaves out)
 - **Install** per update, **Update all** for everything (Core last, as it restarts), optionally after a backup, with the progress of each install
 - **Ignore for good** (the crossed-out eye of an update): its next versions too, in all of Home Assistant — see [Ignored updates](#ignored-updates)
 - A server-side check of the Marketplace at the interval you choose, with the GitHub requests left

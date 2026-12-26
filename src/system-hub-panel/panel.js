@@ -3605,7 +3605,7 @@ export class SystemHubPanel extends HTMLElement {
       <div class="mkver"><span class="muted">${shEsc(u.installed || '—')}</span><ha-icon icon="mdi:arrow-right"></ha-icon><b>${shEsc(u.latest || '—')}</b>${status}</div>
       ${typeof notes === 'string' && notes ? `<div class="s mknotes">${shEsc(notes)}</div>` : ''}
       ${this._mkMessages(read?.messages)}
-      ${u.restart_pending && !notes ? `<div class="mkmsg warning"><ha-icon icon="mdi:restart"></ha-icon>${shEsc(this._t('mk_restart_pending'))}</div>` : ''}
+      ${u.restart_pending && !notes && read?.text === '' ? `<div class="mkmsg warning"><ha-icon icon="mdi:restart"></ha-icon>${shEsc(this._t('mk_restart_pending'))}</div>` : ''}
       ${breaking.pill ? `<div class="bcpill">${breaking.pill}</div>` : ''}${breaking.body}${this._ehBadges(u)}
       ${restart ? `<div class="mkrestart"><ha-icon icon="mdi:restart"></ha-icon>${shEsc(this._t(restart))}</div>` : ''}
       ${this._confirm === `upd:${u.entity_id}` ? `<div class="s" role="alert">${shEsc(this._t('upd_confirm', { name: u.title, version: u.latest || '' }))}</div>` : ''}
@@ -3682,21 +3682,23 @@ export class SystemHubPanel extends HTMLElement {
 
   // The release notes of each update, read once per version (Home Assistant's update/release_notes): their start, whether
   // they tell of a breaking change (looked for in all of them) and Home Assistant's own warnings about the update.
-  // Home Assistant 2026.12 answers { release_notes, messages }, the versions before it the text itself. Not asked
-  // while the repository waits for a restart (the Marketplace has none to give): they are read after it
+  // Home Assistant 2026.12 answers { release_notes, messages }, the versions before it the text itself. It has
+  // none for a repository that waits for a restart: System Hub then reads them from the Marketplace's releases
   _mkFetchNotes(list) {
     this._mkNotes ??= {};
     for (const u of list) {
       // One key per update: kept for its own answer
       const key = `${u.entity_id}@${u.latest}`;
       const known = this._mkNotes[key];
-      if (u.restart_pending || !this._hass?.callWS || (known && Date.now() < known.again)) continue;
+      const pending = Boolean(u.restart_pending);
+      // Asked again at once when the restart is done or due, unless the notes are known
+      if (!this._hass?.callWS || (known && (known.text || known.pending === pending) && Date.now() < known.again)) continue;
       const tries = (known?.tries || 0) + 1;
       const retry = () => Date.now() + Math.min(SH_NOTES_RETRY_MS * 2 ** (tries - 1), SH_NOTES_RETRY_MAX_MS);
       // Asked: not again before its answer
-      this._mkNotes[key] = { ...known, tries, again: Infinity };
+      this._mkNotes[key] = { ...known, tries, pending, again: Infinity };
       this._hass
-        .callWS({ type: 'update/release_notes', entity_id: u.entity_id })
+        .callWS({ type: pending ? 'system_hub/pending_notes' : 'update/release_notes', entity_id: u.entity_id })
         .then((res) => {
           const answer = res && typeof res === 'object' ? res : { release_notes: res };
           const text = typeof answer.release_notes === 'string' ? answer.release_notes : '';
@@ -3705,12 +3707,12 @@ export class SystemHubPanel extends HTMLElement {
             .filter((m) => m.text);
           // null: this update has no notes. Empty: GitHub may not have answered, asked again later
           const again = answer.release_notes === '' ? retry() : Infinity;
-          this._mkNotes[key] = { text: shExcerpt(text), breaking: this._bcTold(text), messages, tries, again };
+          this._mkNotes[key] = { text: shExcerpt(text), breaking: this._bcTold(text), messages, tries, pending, again };
           if (this._tab === 'marketplace') this._render();
         })
         .catch((err) => {
           // An integration without release notes stays without; anything else (connection lost…) is tried again
-          this._mkNotes[key] = { ...known, tries, again: err?.code === 'not_supported' ? Infinity : retry() };
+          this._mkNotes[key] = { ...known, text: known?.text || '', tries, pending, again: err?.code === 'not_supported' ? Infinity : retry() };
         });
     }
   }
