@@ -581,7 +581,7 @@ export var SH_HOUSE_INV_METHODS = {
 
     var empty = rows.length ? '' : `<div class="empty">${shEsc(this._t('no_match'))}</div>`;
     return `${toolbar}${editBar}${netAsk}${aiBar}
-      <div class="hsinvwrap${edit ? ` editing ${tgt}` : ''}${dense ? ' wide' : ''}">
+      <div class="hsinvwrap${edit ? ` editing ${tgt}` : ''}${dense ? ' wide' : ''}" data-scroll="inventory">
         <table class="hsinv"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>
       </div>${empty}`;
   },
@@ -1074,7 +1074,7 @@ export var SH_HOUSE_INV_METHODS = {
     var docs = this._invDocs();
     var close = `<button class="hsx" data-action="hs_sub_close" aria-label="${shEsc(this._t('hs_close'))}"><ha-icon icon="mdi:close"></ha-icon></button>`;
     var wrap = (title, body, foot = '') =>
-      `<div class="ha-backdrop" data-action="hs_sub_close"></div><div class="hsdlg" role="dialog" aria-modal="true"><div class="hsdhead"><div class="who grow"><div class="n">${shEsc(title)}</div><div class="s">${shEsc(dev.name)}</div></div>${close}</div><div class="hsdbody">${body}</div>${foot ? `<div class="actions hsdfoot">${foot}</div>` : ''}</div>`;
+      `<div class="ha-backdrop" data-action="hs_sub_close"></div><div class="hsdlg" role="dialog" aria-modal="true"><div class="hsdhead"><div class="who grow"><div class="n">${shEsc(title)}</div><div class="s">${shEsc(dev.name)}</div></div>${close}</div><div class="hsdbody" data-scroll="${shEsc(`${modal.kind}:${dev.id}`)}">${body}</div>${foot ? `<div class="actions hsdfoot">${foot}</div>` : ''}</div>`;
 
     if (modal.kind === 'note') {
       var curNote = docs.notes?.[dev.id]?.t || '';

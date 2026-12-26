@@ -1110,10 +1110,10 @@ export class SystemHubPanel extends HTMLElement {
     var focusSelRange = focusKey && typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
     // The button or row with the focus keeps it through the refresh every few seconds
     var focusSel = !focusKey && active && main.contains(active) ? shFocusSelector(active) : null;
-    var oldMap = this._tab === 'house' && main.querySelector('.hmviewport');
-    var mapPosition = oldMap ? { left: oldMap.scrollLeft, top: oldMap.scrollTop, branch: oldMap.dataset.branch } : null;
-    var oldInv = this._tab === 'house' && main.querySelector('.hsinvwrap');
-    var invPosition = oldInv ? { left: oldInv.scrollLeft, top: oldInv.scrollTop } : null;
+    // The lists that scroll by themselves (data-scroll: what they show) stay where they were, like the page
+    this._scrolls ||= new Map([...main.querySelectorAll('[data-scroll]')].map((el) => [el.dataset.scroll, [el.scrollLeft, el.scrollTop]]));
+    if (main.style && this._drawnTab === this._tab) main.style.minHeight = `${main.offsetHeight}px`;
+    this._drawnTab = this._tab;
     main.innerHTML = this._top() + this._content();
     // As the mockups: what opens the tab (its tiles, actions, rings) sits in the header card, under the banner
     var top = main.querySelector(':scope > .shtop');
@@ -1160,16 +1160,9 @@ export class SystemHubPanel extends HTMLElement {
     }
     this._mkKeepLogos(main);
     this._mountBanner(main);
-    var netSvg = main.querySelector('svg.nsvg');
-    if (netSvg) this._slFixZoom(netSvg);
     if (this._tab === 'house') {
-      this._hsMountMap(main, mapPosition);
+      this._hsMountMap(main);
       this._invMount?.(main);
-      var newInv = main.querySelector('.hsinvwrap');
-      if (newInv && invPosition) {
-        newInv.scrollLeft = invPosition.left;
-        newInv.scrollTop = invPosition.top;
-      }
     }
     if (this._tab === 'silent') this._wtMount(main);
     if (this._tab === 'settings') {
@@ -1181,14 +1174,42 @@ export class SystemHubPanel extends HTMLElement {
       el.tabIndex = 0;
       el.setAttribute('role', 'button');
     });
-    if (focusKey) {
-      var field = main.querySelector(`[data-draft="${focusKey}"]`);
-      field?.focus();
-      var pos = focusSelRange || [field?.value?.length ?? 0, field?.value?.length ?? 0];
-      field?.setSelectionRange?.(pos[0], pos[1]);
-    } else if (focusSel) {
-      main.querySelector(focusSel)?.focus?.({ preventScroll: true });
-    }
+    // Drawn twice before a frame, the focus of the first drawing is not back yet: its own is kept
+    var refocus = (!focusKey && !focusSel && this._refocus) || (() => {
+      if (focusKey) {
+        var field = main.querySelector(`[data-draft="${focusKey}"]`);
+        field?.focus({ preventScroll: true });
+        var pos = focusSelRange || [field?.value?.length ?? 0, field?.value?.length ?? 0];
+        field?.setSelectionRange?.(pos[0], pos[1]);
+      } else if (focusSel) {
+        main.querySelector(focusSel)?.focus?.({ preventScroll: true });
+      }
+    });
+    refocus();
+    this._refocus = refocus;
+    this._settle(main);
+  }
+
+  // A new <ha-card> shows its content a moment after it is drawn. Whatever measures the page waits for the next frame,
+  // before anything is painted: read at once, the page is empty and the browser brings it back to its top. The page
+  // keeps its height meanwhile.
+  _settle(main) {
+    var draw = (this._draw = {});
+    globalThis.requestAnimationFrame?.(() => {
+      if (draw !== this._draw) return;
+      var netSvg = main.querySelector('svg.nsvg');
+      if (netSvg) this._slFixZoom(netSvg);
+      this._hsFitMap(main);
+      for (var el of main.querySelectorAll('[data-scroll]')) {
+        var [left, top] = this._scrolls?.get(el.dataset.scroll) || [0, 0];
+        if (left) el.scrollLeft = left;
+        if (top) el.scrollTop = top;
+      }
+      this._scrolls = null;
+      if (!this.shadowRoot.activeElement) this._refocus?.();
+      this._refocus = null;
+      if (main.style) main.style.minHeight = '';
+    });
   }
 
   // The tab's banner goes up as the top bar, full width, the menu button before its icon; the header card keeps the
