@@ -19,6 +19,10 @@ from .const import (
     BUTTONS,
     CONF_BUTTONS,
     CONF_HIDE_HEADER,
+    CONF_HOUSE_BASEMENT,
+    CONF_HOUSE_HIDDEN,
+    CONF_HOUSE_ORDER,
+    CONF_HOUSE_ROOMS,
     CONF_HOUSE_STYLE,
     CONF_MODULES,
     CONF_PHONE_HEADER,
@@ -26,6 +30,7 @@ from .const import (
     CONF_TABS,
     DOMAIN,
     HIDE_HEADER_CHOICES,
+    HOUSE_ROOM_KINDS,
     HOUSE_STYLES,
     MODULE_GIT_SYNC,
     MODULES,
@@ -47,6 +52,10 @@ TOP_KEYS: Final = frozenset(
         CONF_TABS,
         CONF_HIDE_HEADER,
         CONF_PHONE_HEADER,
+        CONF_HOUSE_BASEMENT,
+        CONF_HOUSE_HIDDEN,
+        CONF_HOUSE_ORDER,
+        CONF_HOUSE_ROOMS,
         CONF_HOUSE_STYLE,
         CONF_SHORTCUTS,
         CONF_BUTTONS,
@@ -197,6 +206,29 @@ def validate(doc: Any, options: dict[str, Any], tabs: tuple[str, ...]) -> tuple[
         errors.append({"path": CONF_PHONE_HEADER, "code": "unknown_value", "detail": str(doc[CONF_PHONE_HEADER])})
     if CONF_HOUSE_STYLE in doc and doc[CONF_HOUSE_STYLE] not in HOUSE_STYLES:
         errors.append({"path": CONF_HOUSE_STYLE, "code": "unknown_value", "detail": str(doc[CONF_HOUSE_STYLE])})
+    if (rooms := doc.get(CONF_HOUSE_ROOMS)) is not None:  # Left empty: none picked
+        if isinstance(rooms, dict):
+            errors.extend(
+                {"path": f"{CONF_HOUSE_ROOMS}.{area}", "code": "unknown_value", "detail": str(kind)}
+                for area, kind in rooms.items()
+                if kind not in HOUSE_ROOM_KINDS
+            )
+        elif CONF_HOUSE_ROOMS not in options:  # Else its type is already told
+            errors.append({"path": CONF_HOUSE_ROOMS, "code": "bad_type", "detail": "map"})
+    if (basement := doc.get(CONF_HOUSE_BASEMENT)) is not None:
+        if isinstance(basement, dict):
+            errors.extend(
+                {"path": f"{CONF_HOUSE_BASEMENT}.{area}", "code": "bad_type", "detail": "bool"}
+                for area, under in basement.items()
+                if not isinstance(under, bool)
+            )
+        elif CONF_HOUSE_BASEMENT not in options:
+            errors.append({"path": CONF_HOUSE_BASEMENT, "code": "bad_type", "detail": "map"})
+    errors.extend(
+        {"path": key, "code": "bad_type", "detail": "list"}
+        for key in (CONF_HOUSE_ORDER, CONF_HOUSE_HIDDEN)
+        if key not in options and doc.get(key) is not None and not isinstance(doc[key], list)
+    )
     new = unmask(doc, dict(options))
     git = new.get(MODULE_GIT_SYNC)
     turned_on = MODULE_GIT_SYNC in (new.get(CONF_MODULES) or []) and MODULE_GIT_SYNC not in (

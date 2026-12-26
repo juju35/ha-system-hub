@@ -6,7 +6,7 @@ from typing import Final
 
 DOMAIN: Final = "system_hub"
 # Same as manifest.json: the frontend URLs carry it, so that browsers load a new release.
-VERSION: Final = "5.12.3"
+VERSION: Final = "5.13.0"
 
 # Options: the modules turned on, then one dict of settings per module ({"watchdog": {...}}).
 CONF_MODULES: Final = "modules"
@@ -59,7 +59,43 @@ CONF_PHONE_HEADER: Final = "phone_header"
 PHONE_HEADERS: Final = ("normal", "tall")
 # The house drawn by Devices → House
 CONF_HOUSE_STYLE: Final = "house_style"
-HOUSE_STYLES: Final = ("country", "modern", "apartment", "chalet", "coastal", "cabin")
+HOUSE_STYLES: Final = ("juju35", "country", "modern", "apartment", "chalet", "coastal", "cabin")
+# The illustration of a room, picked by area when its name does not tell the right one (Settings → Display)
+CONF_HOUSE_ROOMS: Final = "house_rooms"
+# Areas: drawn in the basement or not, against what goes by itself; their order, from the left; those left out
+CONF_HOUSE_BASEMENT: Final = "house_basement"
+CONF_HOUSE_ORDER: Final = "house_order"
+CONF_HOUSE_HIDDEN: Final = "house_hidden"
+HOUSE_ROOM_KINDS: Final = (
+    "living",
+    "lounge",
+    "kitchen",
+    "dining",
+    "office",
+    "games",
+    "cinema",
+    "gym",
+    "bedroom",
+    "baby",
+    "kids",
+    "teen",
+    "guest",
+    "bathroom",
+    "toilet",
+    "laundry",
+    "hall",
+    "corridor",
+    "garage",
+    "workshop",
+    "cellar",
+    "attic",
+    "facade",
+    "garden",
+    "pool",
+    "terrace",
+    "balcony",
+    "veranda",
+)
 # Panel: the shortcuts shown next to the restart buttons of the System tab, in this order (#144).
 CONF_SHORTCUTS: Final = "shortcuts"
 SHORTCUTS: Final = ("file_editor", "marketplace", "settings", "integrations", "logs", "developer_tools")

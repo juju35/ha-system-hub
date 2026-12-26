@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -14,8 +16,8 @@ from homeassistant.helpers import floor_registry as fr
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.system_hub import house
-from custom_components.system_hub.const import CONF_MODULES, DOMAIN
+from custom_components.system_hub import house, house_rooms
+from custom_components.system_hub.const import CONF_MODULES, DOMAIN, HOUSE_ROOM_KINDS
 from custom_components.system_hub.house_rooms import room_kind
 
 
@@ -132,7 +134,7 @@ async def test_house(hass: HomeAssistant, hass_ws_client) -> None:
     assert result["floors"][0]["areas"][0]["kind"] == "hall"
     assert result["floors"][1]["areas"][0]["kind"] == "kitchen"
     assert [a["name"] for a in result["loose"]] == ["Garden"]
-    assert result["loose"][0]["kind"] == "terrace"
+    assert result["loose"][0]["kind"] == "garden"
     assert sorted(d["name"] for d in result["no_area"]) == ["Cloud plug", "Phone", "Tablet"]
     # Unreachable but its integration ignored: drawn apart, not counted; a battery not followed: not low
     statuses = {d["name"]: d["status"] for d in result["no_area"]}
@@ -432,9 +434,98 @@ async def test_merge_weak_and_mac_twins(hass: HomeAssistant) -> None:
         ("Küche", None, "kitchen"),
         ("Blue room", "mdi:bed-outline", "bedroom"),
         ("Emma's room", None, "bedroom"),
-        ("Blue room", None, "plain"),
+        ("Blue room", None, None),
+        ("Salle à manger", None, "dining"),
+        ("Chambre d'amis", None, "guest"),
+        ("Guest bathroom", None, "bathroom"),
+        ("Babyzimmer", None, "baby"),
+        ("Spielzimmer", None, "games"),
+        ("Buanderie", None, "laundry"),
+        ("Práčovňa", None, "laundry"),
+        ("Pracovňa", None, "office"),
+        ("Hallway", None, "corridor"),
+        ("Entrance hall", None, "hall"),
+        ("Jardin d'hiver", None, "veranda"),
+        ("Jardin", None, "garden"),
+        ("Wohnzimmer", None, "living"),
+        ("Ogród", None, "garden"),
+        ("Чердак", None, "attic"),
+        ("Μπαλκόνι", None, "balcony"),
+        # What is done in the room before where it is
+        ("Salle de bain ado", None, "bathroom"),
+        ("Salle de bain combles", None, "bathroom"),
+        ("Salle de bain / WC", None, "bathroom"),
+        ("Basement bathroom", None, "bathroom"),
+        ("Chambre rue", None, "bedroom"),
+        ("Chambre cour", None, "bedroom"),
+        ("Loft bedroom", None, "bedroom"),
+        ("Bureau combles", None, "office"),
+        ("Guest office", None, "office"),
+        ("Salon de jardin", None, "garden"),
+        ("Salle de baby-foot", None, "games"),
+        ("Soveværelse", None, "bedroom"),
+        ("Cloakroom", "mdi:hanger", "hall"),
+        ("Shelter", "mdi:carport", "garage"),
+        ("Relax", "mdi:hot-tub", "pool"),
     ],
 )
-def test_room_kind(name: str, icon: str | None, kind: str) -> None:
+def test_room_kind(name: str, icon: str | None, kind: str | None) -> None:
     """What a room is: its name in any language, else its area's icon."""
     assert room_kind(name, icon) == kind
+
+
+async def test_house_rooms_picked(hass: HomeAssistant, hass_ws_client) -> None:
+    """An illustration picked in the settings is the one drawn; the areas deleted since are not kept."""
+    entry = MockConfigEntry(domain=DOMAIN, title="System Hub", options={CONF_MODULES: []})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    areas = ar.async_get(hass)
+    suite = areas.async_create("Suite")
+    kitchen = areas.async_create("Kitchen")
+    client = await hass_ws_client(hass)
+
+    async def drawn() -> dict[str, tuple[str, str | None]]:
+        await client.send_json_auto_id({"type": "system_hub/house"})
+        loose = (await client.receive_json())["result"]["loose"]
+        return {a["id"]: (a["kind"], a["told"]) for a in loose}
+
+    assert await drawn() == {suite.id: ("living", None), kitchen.id: ("kitchen", "kitchen")}
+    save = {"type": "system_hub/update_settings", "house_rooms": {suite.id: "guest", "gone": "pool"}}
+    await client.send_json_auto_id(save)
+    assert (await client.receive_json())["result"]["house_rooms"] == {suite.id: "guest"}
+    await hass.async_block_till_done()
+    assert await drawn() == {suite.id: ("guest", None), kitchen.id: ("kitchen", "kitchen")}
+    await client.send_json_auto_id({"type": "system_hub/update_settings", "house_rooms": {suite.id: "castle"}})
+    assert not (await client.receive_json())["success"]
+    # In the basement, ordered, left out: the areas deleted since go there too
+    for key, sent, kept in (
+        ("house_basement", {suite.id: True, "gone": False}, {suite.id: True}),
+        ("house_order", ["gone", suite.id], [suite.id]),
+        ("house_hidden", ["gone", suite.id], [suite.id]),
+    ):
+        await client.send_json_auto_id({"type": "system_hub/update_settings", key: sent})
+        assert (await client.receive_json())["result"][key] == kept
+    await client.send_json_auto_id({"type": "system_hub/update_settings", "house_rooms": {}})
+    assert (await client.receive_json())["result"]["house_rooms"] == {}
+    await hass.async_block_till_done()
+
+
+def test_room_names_of_the_panel() -> None:
+    """The name the panel gives to an illustration, in each of its languages, is recognised as that illustration."""
+    # The same word for two rooms in one language, or for a room of another language
+    shared = {("lounge", "living")}
+    wrong = []
+    for file in (Path(house.__file__).parent / "translations").glob("*.json"):
+        texts = json.loads(file.read_text(encoding="utf-8"))["selector"]["panel"]["options"]
+        for kind in HOUSE_ROOM_KINDS:
+            told = room_kind(texts[f"room_{kind}"], None, file.stem)
+            if told != kind and (kind, told) not in shared:
+                wrong.append((file.stem, kind, texts[f"room_{kind}"], told))
+    assert wrong == []
+
+
+def test_room_kinds_and_choices() -> None:
+    """Every kind a name or an icon gives has an illustration; a broken option is left out."""
+    assert {kind for kind, _ in (*house_rooms._ROOMS, *house_rooms._ICONS)} <= set(HOUSE_ROOM_KINDS)
+    assert house_rooms.picked_rooms({"a": "pool", "b": "castle"}) == {"a": "pool"}
+    assert house_rooms.picked_rooms(["pool"]) == {}

@@ -26,10 +26,10 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 from homeassistant.loader import async_get_loaded_integration
 
-from .const import DOMAIN, MODULE_BATTERIES, MODULE_ORPHANS, MODULE_SILENT, MODULE_WATCHDOG
+from .const import CONF_HOUSE_ROOMS, DOMAIN, MODULE_BATTERIES, MODULE_ORPHANS, MODULE_SILENT, MODULE_WATCHDOG
 from .house_devices import device_details, merge_twins, server_ip, tracker_index, yaml_entities
 from .house_network import router_links
-from .house_rooms import room_kind
+from .house_rooms import ROOM_DEFAULT, picked_rooms, room_kind
 from .orphans.references import (
     _ref,
     async_dashboards,
@@ -344,12 +344,18 @@ def async_house(hass: HomeAssistant, refresh_token_id: str | None = None) -> dic
         )
     areas = ar.async_get(hass)
 
+    own = next(iter(hass.config_entries.async_entries(DOMAIN)), None)
+    picked = picked_rooms(own.options.get(CONF_HOUSE_ROOMS)) if own else {}
+
     def area_dict(area: ar.AreaEntry) -> dict[str, Any]:
+        told = room_kind(area.name, area.icon, hass.config.language)
         return {
             "id": area.id,
             "name": area.name,
             "icon": area.icon,
-            "kind": room_kind(area.name, area.icon),
+            "kind": picked.get(area.id) or told or ROOM_DEFAULT,
+            # What its name or its icon tells, None when nothing does: the settings say so
+            "told": told,
             "devices": by_area.get(area.id, []),
         }
 

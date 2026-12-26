@@ -30,6 +30,10 @@ from .const import (
     CONF_BACKUP_MAX_AGE,
     CONF_BUTTONS,
     CONF_HIDE_HEADER,
+    CONF_HOUSE_BASEMENT,
+    CONF_HOUSE_HIDDEN,
+    CONF_HOUSE_ORDER,
+    CONF_HOUSE_ROOMS,
     CONF_HOUSE_STYLE,
     CONF_MODULES,
     CONF_PHONE_HEADER,
@@ -42,6 +46,7 @@ from .const import (
     DOMAIN,
     HIDE_HEADER_CHOICES,
     HIDE_HEADER_OFF,
+    HOUSE_ROOM_KINDS,
     HOUSE_STYLES,
     MODULE_AUTOMATIONS,
     MODULE_BACKUPS,
@@ -67,6 +72,7 @@ from .database import database_advice, database_state
 from .database import settings as database_settings
 from .database.statistics import async_all_statistics, async_clear_statistics, async_orphaned_statistics
 from .entity import unique_id as entity_unique_id
+from .house_rooms import drawn_rooms
 from .logs import CONF_IGNORED_MESSAGES
 from .logs import settings as logs_settings
 from .marketplace import refresher as refresher_module
@@ -257,7 +263,7 @@ def phone_header(options: dict[str, Any]) -> str:
 
 
 def house_style(options: dict[str, Any]) -> str:
-    """The house drawn by Devices → House: the country house by default."""
+    """The house drawn by Devices → House: the juju35 house by default."""
     value = options.get(CONF_HOUSE_STYLE)
     return value if value in HOUSE_STYLES else HOUSE_STYLES[0]
 
@@ -784,6 +790,7 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         "hide_header": hide_header(dict(entry.options)),
         "phone_header": phone_header(dict(entry.options)),
         "house_style": house_style(dict(entry.options)),
+        **drawn_rooms(entry.options),
         "shortcuts": shortcuts(dict(entry.options)),
         "buttons": buttons(dict(entry.options)),
         "git_sync_configured": data.git_sync is not None,
@@ -882,6 +889,10 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         vol.Optional("hide_header"): vol.In(HIDE_HEADER_CHOICES),
         vol.Optional("phone_header"): vol.In(PHONE_HEADERS),
         vol.Optional("house_style"): vol.In(HOUSE_STYLES),
+        vol.Optional("house_rooms"): {str: vol.In(HOUSE_ROOM_KINDS)},
+        vol.Optional("house_basement"): {str: bool},
+        vol.Optional("house_order"): [str],
+        vol.Optional("house_hidden"): [str],
         vol.Optional("shortcuts"): [vol.In(SHORTCUTS)],
         vol.Optional("buttons"): [vol.In(BUTTONS)],
     }
@@ -912,6 +923,14 @@ async def ws_update_settings(
         options[CONF_PHONE_HEADER] = msg["phone_header"]
     if "house_style" in msg:
         options[CONF_HOUSE_STYLE] = msg["house_style"]
+    # What is said of each room of the house: the areas deleted since go
+    areas = ar.async_get(hass)
+    for key in (CONF_HOUSE_ROOMS, CONF_HOUSE_BASEMENT):
+        if key in msg:
+            options[key] = {area: said for area, said in msg[key].items() if areas.async_get_area(area) is not None}
+    for key in (CONF_HOUSE_ORDER, CONF_HOUSE_HIDDEN):
+        if key in msg:
+            options[key] = [area for area in msg[key] if areas.async_get_area(area) is not None]
     if "shortcuts" in msg:
         options[CONF_SHORTCUTS] = [s for s in SHORTCUTS if s in msg["shortcuts"]]
     if "buttons" in msg:
@@ -925,6 +944,7 @@ async def ws_update_settings(
             "hide_header": hide_header(options),
             "phone_header": phone_header(options),
             "house_style": house_style(options),
+            **drawn_rooms(options),
             "shortcuts": shortcuts(options),
             "buttons": buttons(options),
         },

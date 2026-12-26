@@ -2234,10 +2234,8 @@ def mock_house():
             d["area_id"] = area_id
         # What is wrong first, as the integration sends them
         devices.sort(key=lambda d: ["unreachable", "battery", "hub", "ok", "disabled"].index(d["status"]))
-        kind = {"living_room": "living", "hallway": "hall", "entrance": "hall", "garden": "terrace"}.get(
-            area_id, area_id
-        )
-        return {"id": area_id, "name": name, "icon": icon, "kind": kind, "devices": devices}
+        kind = {"living_room": "living", "hallway": "corridor", "entrance": "hall"}.get(area_id, area_id)
+        return {"id": area_id, "name": name, "icon": icon, "kind": kind, "told": kind, "devices": devices}
 
     coordinator = dev("Zigbee coordinator", "device", "hub", integration="zha", entities=1)
     plug = dev("Hallway plug", "plug", "hub", via=coordinator["id"])
@@ -3296,6 +3294,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
     if (view && tab === "silent") el._slView = view;
     // The Settings tab on one of its views (notifications, report, display)
     if (view && tab === "settings") el._setView = view;
+    // Settings → Display: a room whose illustration was picked, and the window to pick it
+    if (tab === "settings" && view === "display") state = { ...state, house_rooms: { bedroom: "guest" } };
     // The House tab: the plan with the hallway plug picked, or the list
     if (tab === "house") {
         el._hsView = ["list", "inventory", "connections", "dependencies"].includes(view) ? view : "plan";
@@ -3599,6 +3599,12 @@ SHOTS = [
     # The Settings tab's Notifications view: where each module sends its notifications
     *(
         {"file": f"panel-settings-notifications{suffix}", "theme": theme, "tab": "settings", "view": "notifications"}
+        for theme, suffix in (("light", ""), ("dark", "-dark"))
+    ),
+    # Settings → Display: the rooms with their illustration, and the window to pick another one
+    *(
+        {"file": f"{name}{suffix}", "theme": theme, "tab": "settings", "view": "display", "rooms": picker}
+        for name, picker in (("panel-settings-rooms", False), ("panel-settings-room-picker", True))
         for theme, suffix in (("light", ""), ("dark", "-dark"))
     ),
     # The YAML tab: every option as one document, its secrets hidden
@@ -4015,6 +4021,14 @@ def main():
                 # The dialog covers the window: the capture is the window.
                 page.set_viewport_size({"width": width, "height": 760})
                 page.wait_for_timeout(300)
+                capture(page, out / f"{shot['file']}.png", animations="disabled")
+                page.close()
+                continue
+            if shot.get("rooms"):
+                # The dialog covers the window: the capture is the window.
+                page.set_viewport_size({"width": width, "height": 860})
+                page.locator('[data-action="rm_open"][data-id="bedroom"]').click()
+                page.wait_for_timeout(400)
                 capture(page, out / f"{shot['file']}.png", animations="disabled")
                 page.close()
                 continue
