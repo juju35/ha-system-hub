@@ -1173,6 +1173,45 @@ test('containers tab: the Docker containers with their image', () => {
   assert.doesNotMatch(p._content(), /binary_sensor\.process_frigate/);
 });
 
+test('marketplace tab: the notes in both formats of Home Assistant, not asked while a restart is pending', async () => {
+  const update = { entity_id: 'update.x', title: 'X', installed: '1.0.0', latest: '1.1.0', release_summary: null, picture: null };
+  const answers = [
+    ['**Breaking**: a new editor', true],
+    // Home Assistant 2026.12
+    [{ release_notes: '**Breaking**: a new editor', messages: [] }, true],
+    [{ release_notes: null, messages: [] }, false],
+    [null, false],
+  ];
+  for (const [answer, shown] of answers) {
+    const p = panel({ loaded: true, modules: ['marketplace'], tabs: ['marketplace'] }, 'marketplace');
+    p._hass.callWS = async () => answer;
+    p._render = () => {};
+    p._mkFetchNotes([update]);
+    await new Promise((r) => setImmediate(r));
+    const html = p._mkCard(update);
+    assert.equal(/mknotes">Breaking: a new editor/.test(html), shown);
+    assert.equal(html.includes(p._t('bc_flag')), shown);
+    assert.doesNotMatch(html, /Restart pending/);
+  }
+
+  const p = panel({ loaded: true, modules: ['marketplace'], tabs: ['marketplace'] }, 'marketplace');
+  let asked = 0;
+  p._hass.callWS = async () => {
+    asked += 1;
+    return { release_notes: 'Better', messages: [] };
+  };
+  p._render = () => {};
+  const waiting = { ...update, restart_pending: true };
+  p._mkFetchNotes([waiting]);
+  assert.equal(asked, 0);
+  assert.match(p._mkCard(waiting), /Restart pending: no release notes until Home Assistant restarts/);
+  // Home Assistant has restarted: read then
+  p._mkFetchNotes([update]);
+  await new Promise((r) => setImmediate(r));
+  assert.equal(asked, 1);
+  assert.match(p._mkCard(update), /mknotes">Better/);
+});
+
 test('marketplace tab: a card per update with the size of the change, its notes, its own Update; GitHub kept', async () => {
   const marketplace = {
     state: 'idle',

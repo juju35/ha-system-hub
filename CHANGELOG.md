@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.12.1 - 2026-12-26
+
+### Fixes
+- **Updates**: the start of the release notes and the **breaking change** flag of an update are back with Home Assistant 2026.12, which gives the notes in a new format.
+- **Updates**: an update of a repository whose last install still waits for a restart says why it has no release notes: the Marketplace gives none until Home Assistant restarts. They are read after it.
+
 ## 5.12.0 - 2026-12-26
 
 ### Features

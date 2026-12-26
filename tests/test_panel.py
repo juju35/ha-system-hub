@@ -475,6 +475,9 @@ async def test_marketplace_updates_carry_their_category(hass: HomeAssistant, fak
     repos = fake_marketplace.repositories.list_installed
     repos.append(SimpleNamespace(data=SimpleNamespace(id="77", full_name="x/neutral", category="theme")))
     repos[0].data.domain = "git_sync"
+    # Installed, and not running yet: the Marketplace gives no release notes until the restart
+    repos[0].pending_restart = True
+    repos[2].pending_restart = False
     registry = er.async_get(hass)
     for uid, title in (
         (repos[0].data.id, "Git Sync"),
@@ -488,6 +491,8 @@ async def test_marketplace_updates_carry_their_category(hass: HomeAssistant, fak
     updates = {u["title"]: u for u in _marketplace_updates(hass, [])}
     assert updates["Git Sync"]["category"] == "integration"
     assert updates["Git Sync"]["integration"] == "git_sync"
+    assert updates["Git Sync"]["restart_pending"] is True
+    assert "restart_pending" not in updates["Mushroom"]
     assert updates["Mushroom"]["category"] == "plugin"
     assert "integration" not in updates["Mushroom"]
     assert updates["Neutral"]["category"] == "theme"

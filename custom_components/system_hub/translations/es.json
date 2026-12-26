@@ -3093,6 +3093,7 @@
         "move_down": "Bajar",
         "upd_backup": "Hacer copia antes de instalar",
         "upd_uptodate": "Actualizados: Home Assistant {system}, complementos {addons}, dispositivos y servicios {devices}",
+        "mk_restart_pending": "Reinicio pendiente: sin notas de la versión hasta que Home Assistant se reinicie",
         "upd_restart_core": "Reinicia Home Assistant",
         "upd_restart_supervisor": "Reinicia el Supervisor",
         "upd_restart_os": "Reinicia el host",

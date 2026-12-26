@@ -603,7 +603,7 @@ def _marketplace_repositories(hass: HomeAssistant) -> dict[str, Any]:
     """The repositories installed from the Marketplace by id (an update entity's unique id), else none."""
     marketplace = refresher_module._loaded_marketplace(hass)  # noqa: SLF001 - same package, patched in tests
     try:
-        return {str(repo.data.id): repo.data for repo in marketplace.repositories.list_installed}
+        return {str(repo.data.id): repo for repo in marketplace.repositories.list_installed}
     except AttributeError:
         return {}
 
@@ -612,7 +612,8 @@ def _marketplace_updates(hass: HomeAssistant, installing: list[str]) -> list[dic
     """The Marketplace's update entities with an update: versions, release, picture, and whether it is installing.
 
     Each carries its repository's category (integration, plugin, theme…): the Updates tab draws a card's or a theme's
-    icon when it has no picture, and an integration's logo from Home Assistant's brands (its domain).
+    icon when it has no picture, and an integration's logo from Home Assistant's brands (its domain). One whose last
+    install waits for a restart says so: the Marketplace gives no release notes until then.
     """
     repositories = _marketplace_repositories(hass)
     updates = []
@@ -625,10 +626,13 @@ def _marketplace_updates(hass: HomeAssistant, installing: list[str]) -> list[dic
         update = _update(entry.entity_id, state)
         update["installing"] = update["installing"] or entry.entity_id in installing
         repo = repositories.get(str(entry.unique_id))
-        update["category"] = getattr(repo, "category", None)
-        domain = getattr(repo, "domain", None)
+        data = getattr(repo, "data", None)
+        update["category"] = getattr(data, "category", None)
+        domain = getattr(data, "domain", None)
         if update["category"] == "integration" and isinstance(domain, str) and domain:
             update["integration"] = domain
+        if getattr(repo, "pending_restart", False) is True:
+            update["restart_pending"] = True
         updates.append(update)
     return sorted(updates, key=lambda u: str(u["title"]).lower())
 

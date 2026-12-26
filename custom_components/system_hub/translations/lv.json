@@ -3093,6 +3093,7 @@
         "move_down": "Pārvietot uz leju",
         "upd_backup": "Dublēt pirms instalēšanas",
         "upd_uptodate": "Atjaunināti: Home Assistant {system}, papildinājumi {addons}, ierīces un pakalpojumi {devices}",
+        "mk_restart_pending": "Gaida restartēšanu: laidiena piezīmes būs pieejamas pēc Home Assistant restartēšanas",
         "upd_restart_core": "Restartē Home Assistant",
         "upd_restart_supervisor": "Restartē Supervisor",
         "upd_restart_os": "Restartē resursdatoru",

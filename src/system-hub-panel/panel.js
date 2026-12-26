@@ -3598,6 +3598,7 @@ export class SystemHubPanel extends HTMLElement {
         ${change ? `<span class="pill ${tone}">${shEsc(this._t(`mk_${change}`))}</span>` : ''}${ignore}</div>
       <div class="mkver"><span class="muted">${shEsc(u.installed || '—')}</span><ha-icon icon="mdi:arrow-right"></ha-icon><b>${shEsc(u.latest || '—')}</b>${status}</div>
       ${typeof notes === 'string' && notes ? `<div class="s mknotes">${shEsc(notes)}</div>` : ''}
+      ${u.restart_pending && !notes ? `<div class="mkrestart"><ha-icon icon="mdi:restart-alert"></ha-icon>${shEsc(this._t('mk_restart_pending'))}</div>` : ''}
       ${breaking.pill ? `<div class="bcpill">${breaking.pill}</div>` : ''}${breaking.body}${this._ehBadges(u)}
       ${restart ? `<div class="mkrestart"><ha-icon icon="mdi:restart"></ha-icon>${shEsc(this._t(restart))}</div>` : ''}
       ${this._confirm === `upd:${u.entity_id}` ? `<div class="s" role="alert">${shEsc(this._t('upd_confirm', { name: u.title, version: u.latest || '' }))}</div>` : ''}
@@ -3672,17 +3673,20 @@ export class SystemHubPanel extends HTMLElement {
     return `${url}${url.includes('?') ? '&' : '?'}token=${encodeURIComponent(this._brandsToken)}`;
   }
 
-  // The release notes of each update, read once per version (Home Assistant's update/release_notes): their start
+  // The release notes of each update, read once per version (Home Assistant's update/release_notes): their start.
+  // Home Assistant 2026.12 answers { release_notes, messages }, the versions before it the text itself. Not asked
+  // while the repository waits for a restart (the Marketplace has none to give): they are read after it
   _mkFetchNotes(list) {
     this._mkNotes ??= {};
     for (const u of list) {
       // One key per update: kept for its own answer
       const key = `${u.entity_id}@${u.latest}`;
-      if (u.release_summary || key in this._mkNotes || !this._hass?.callWS) continue;
+      if (u.release_summary || u.restart_pending || key in this._mkNotes || !this._hass?.callWS) continue;
       this._mkNotes[key] = null;
       this._hass
         .callWS({ type: 'update/release_notes', entity_id: u.entity_id })
-        .then((text) => {
+        .then((res) => {
+          const text = res && typeof res === 'object' ? res.release_notes : res;
           // No notes (null) for many devices: nothing shown
           this._mkNotes[key] = typeof text === 'string' ? shExcerpt(text) : '';
           if (this._tab === 'marketplace') this._render();
