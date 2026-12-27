@@ -672,6 +672,7 @@ export class SystemHubPanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this._rmDrag = false;
     this._sized?.disconnect();
     clearInterval(this._timer);
     this._fold?.detach();
@@ -1009,6 +1010,7 @@ export class SystemHubPanel extends HTMLElement {
       ev.preventDefault();
     });
     root.querySelector('main').addEventListener('pointerdown', (ev) => this._cfgDragStart?.(ev));
+    root.querySelector('main').addEventListener('pointerdown', (ev) => this._rmDragStart?.(ev));
     root.querySelector('main').addEventListener('keydown', (ev) => this._cfgDragKey?.(ev));
     root.querySelector('main').addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape' && this._hsSubModal) {
@@ -1098,6 +1100,8 @@ export class SystemHubPanel extends HTMLElement {
   _render(soft = false) {
     // Read for the sidebar icon only (system-hub-icons.js): nothing shown
     if (this._headless) return;
+    // A room being dragged (settings): drawn once it is put down
+    if (this._rmDrag) return;
     this._renderShell();
     this._applyHeader();
     var root = this.shadowRoot;

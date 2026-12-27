@@ -34,6 +34,7 @@ import "./house-art-rooms.js";
 import "./house-art-shells.js";
 import "./house-art.js";
 import "./house-places.js";
+import "./room-drag.js";
 import "./house-plan.js";
 import "./house-rooms.js";
 import "./house-redundancy.js";
