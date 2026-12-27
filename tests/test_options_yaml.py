@@ -70,7 +70,7 @@ def test_refusals():
     saved = {**OPTIONS, "house_basement": {"suite": True}, "house_order": ["suite"], "house_hidden": ["suite"]}
     for key in ("house_basement", "house_order", "house_hidden"):
         assert len(options_yaml.check(f"{key}: suite\n", saved, TABS)[1]) == 1
-    good = "house_basement:\n  suite: true\nhouse_order: [suite]\nhouse_hidden: [suite]\n"
+    good = "house_basement:\n  suite: true\n  garage: outside\nhouse_order: [suite]\nhouse_hidden: [suite]\n"
     assert options_yaml.check(good, OPTIONS, TABS)[1] == []
     assert options_yaml.check("house_rooms:\n  suite: guest\n", OPTIONS, TABS)[1] == []
     # Left empty, whether some were picked before or not: none

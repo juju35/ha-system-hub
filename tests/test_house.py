@@ -500,6 +500,7 @@ async def test_house_rooms_picked(hass: HomeAssistant, hass_ws_client) -> None:
     # In the basement, ordered, left out: the areas deleted since go there too
     for key, sent, kept in (
         ("house_basement", {suite.id: True, "gone": False}, {suite.id: True}),
+        ("house_basement", {suite.id: "outside"}, {suite.id: "outside"}),
         ("house_order", ["gone", suite.id], [suite.id]),
         ("house_hidden", ["gone", suite.id], [suite.id]),
     ):

@@ -2,8 +2,9 @@
 // One generator for every home: the levels from top to bottom, each split evenly between its rooms, inside the walls,
 // the roof and the landscape of its style, at the width asked. The rooms are HTML over the drawing, placed in percents
 // of it. A room is also drawn alone, for its own window.
-import { haR, haRng, hrDefs } from "./house-art-kit.js";
+import { haR, haRng, hrDefs, hrPaint } from "./house-art-kit.js";
 import { haId, haLg, haPapers, haRad, haRoom, haStart } from "./house-art-rooms.js";
+import { hrTree } from "./house-art-outdoors.js";
 import { HA_SHELL, HA_STYLE, haFir, haMountains } from "./house-art-shells.js";
 
 // A floor of planks, wider than the walls
@@ -131,8 +132,36 @@ ${soil}${chim}${attic}${g}`)}${inside}${dim(`${roof}${drift}${snow}${out}${lamp}
   return {
     svg: haFinish(svg.replace("@@DEFS@@", haDefs(u, svg, night)), prefix),
     ratio: w / height,
-    // The ground, in percents of the height: the garden stands on it
-    ground: ((G + ST.sky) / height) * 100,
     places: places.map((p) => ({ room: p.room, loft: p.loft, left: (p.x / w) * 100, top: (p.y / height) * 100, width: (p.w / w) * 100, height: (p.h / height) * 100 })),
   };
+};
+
+/**
+ * What is outside, on the grass: the rooms in rows of `per` at most, each without its walls on the same hills, a tree
+ * where two of them meet. Answers as hmHouseSvg: the drawing and where its rooms are.
+ */
+export const hmYardSvg = ({ rooms, per = 3, night = false, w = 1040, rh = 172, u: prefix, label = "" }) => {
+  haStart();
+  const u = haId();
+  const rows = Math.ceil(rooms.length / per);
+  const cut = (k) => Math.round((k * rooms.length) / rows);
+  const height = rows * rh, s = rh / 284, grass = haR(rh - 14 * s);
+  const [far, near] = night ? ["#1f4040", "#173230"] : ["#a5dc85", "#7cc45a"];
+  const places = [];
+  let art = "";
+  for (let r = 0; r < rows; r++) {
+    const own = rooms.slice(cut(r), cut(r + 1));
+    const y = r * rh, cell = w / own.length, up = r % 2 ? 0.08 : 0;
+    art += `<svg y="${y}" width="${w}" height="${rh}" viewBox="0 0 ${w} ${rh}" overflow="hidden"><rect width="${w}" height="${rh}" fill="url(#${u}s)"/>${r ? "" : `<circle cx="${w - 44}" cy="34" r="${night ? 12 : 26}" fill="${night ? "#e9e2c4" : "#ffc83c"}"${night ? "" : ' opacity=".28"'}/>${night ? "" : `<circle cx="${w - 44}" cy="34" r="15" fill="#ffc83c"/>`}`}
+<path d="M0 ${haR(rh * (0.6 - up))}Q${haR(w * 0.16)} ${haR(rh * 0.42)} ${haR(w * 0.36)} ${haR(rh * (0.56 + up))}T${haR(w * 0.7)} ${haR(rh * 0.5)}T${w} ${haR(rh * 0.54)}V${rh}H0Z" fill="${far}"/><path d="M0 ${haR(rh * 0.76)}Q${haR(w * 0.22)} ${haR(rh * (0.62 + up))} ${haR(w * 0.46)} ${haR(rh * 0.74)}T${w} ${haR(rh * (0.7 - up))}V${rh}H0Z" fill="${near}"/><rect y="${grass}" width="${w}" height="${haR(rh - grass)}" fill="#6bb548"/><path d="M0 ${haR((grass + rh) / 2)}H${w}" stroke="#5aa53a" stroke-width="${haR(rh - grass)}" stroke-dasharray="${haR(14 * s)} ${haR(14 * s)}"/>`;
+    own.forEach((room, k) => {
+      const x = haR(k * cell), W = haR(cell);
+      art += `<svg x="${x}" width="${W}" height="${rh}" viewBox="0 0 ${W} ${rh}" overflow="hidden">${haRoom({ type: room.type, w: W, h: rh, on: !!room.on, night, open: true })}</svg>`;
+      places.push({ room, left: (x / w) * 100, top: (y / height) * 100, width: (W / w) * 100, height: 100 / rows });
+    });
+    art += `${own.slice(1).map((_, k) => hrPaint(hrTree(haR((k + 1) * cell), haR(rh - 5 * s), haR(s)), "", { on: true, night })).join("")}</svg>`;
+  }
+  const veil = night ? `<rect width="${w}" height="${height}" fill="#1b3358" opacity=".16"/>` : "";
+  const svg = `<svg viewBox="0 0 ${w} ${height}" class="cut" role="img" aria-label="${label}"><defs>${haLg(`${u}s`, ...(night ? ["#0c1430", "#35466f"] : ["#a8d8fb", "#eef8fd"]))}${haDefs(u, art, night)}</defs>${art}${veil}</svg>`;
+  return { svg: haFinish(svg, prefix), ratio: w / height, places };
 };

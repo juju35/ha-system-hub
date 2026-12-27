@@ -3,17 +3,17 @@
 // with their state. A floor picked shows its rooms that way, one beside the other.
 import { shEsc } from "./core.js";
 import { SH_HOUSE_KIND_ICONS, SH_HOUSE_TONES } from "./house.js";
-import { hmHouseSvg, hmRoomSvg } from "./house-art.js";
-import { shPlace } from "./house-places.js";
+import { hmHouseSvg, hmRoomSvg, hmYardSvg } from "./house-art.js";
+import { shPlace, shSaid } from "./house-places.js";
 import { SystemHubPanel } from "./panel.js";
 
 export var SH_HOUSE_STYLES = ['juju35', 'country', 'modern', 'apartment', 'chalet', 'coastal', 'cabin'];
-// How the house is drawn by the width of the page: the rooms a row holds, the drawing's width, the outside of its walls
-// (the garden at the right of a wide one). An apartment block has neighbours, no garden.
+// How the house is drawn by the width of the page: the rooms a row holds, the drawing's width, the outside of its walls.
+// An apartment block has neighbours, no garden.
 var SH_HOUSE_SIZES = [
   { from: 0, rooms: 2, w: 560, x0: 52, x1: 508 },
   { from: 620, rooms: 3, w: 800, x0: 98, x1: 660 },
-  { from: 900, rooms: 4, w: 1040, x0: 106, x1: 858, garden: true },
+  { from: 900, rooms: 4, w: 1040, x0: 106, x1: 934 },
 ];
 var SH_HOUSE_MAX = 1180; // px, as .hscut
 var SH_HOUSE_MARK = 33; // px, a mark and its gap
@@ -83,15 +83,17 @@ export var SH_HOUSE_PLAN_METHODS = {
   },
 
   // The floors with what the settings say of each room (shPlace), the basement in the ground when nothing stands under
-  // it. An area on no floor is outside, but for an attic, a cellar, or one put in the basement or out of it
-  _hsPlaced(floors, loose, { kind = (a) => a.kind, basement = {}, order = [] } = {}) {
+  // it. An area on no floor is outside, but for an attic, a cellar, a balcony, a conservatory, or one put in the house.
+  // `kind`: what a room is, nothing when it is not known
+  _hsPlaced(floors, loose, { kind = (a) => (a.told === null && !this._state.house_rooms?.[a.id] ? undefined : a.kind), basement = {}, order = [] } = {}) {
+    var said = (a) => shSaid(kind(a), basement[a.id]);
     var levels = floors.map((floor) => ({ floor, name: floor.name, under: false, rooms: [...floor.areas] }));
     var under = true;
     for (var level of levels.toReversed()) {
       under = under && (level.floor.level ?? 0) < 0;
       level.under = under;
     }
-    var home = (a) => ['attic', 'cellar'].includes(kind(a)) || basement[a.id] !== undefined;
+    var home = (a) => said(a) !== 'outside' && (['attic', 'cellar', 'balcony', 'veranda'].includes(kind(a)) || said(a) !== undefined);
     var inside = loose.filter(home);
     if (inside.length) {
       var ground = levels.findLast((l) => !l.under);
@@ -100,17 +102,27 @@ export var SH_HOUSE_PLAN_METHODS = {
     }
     // With no floor at all, none has one
     var alone = floors.length === 1 && !floors[0].id;
-    var placed = shPlace(levels, order, (a) => ({ id: a.id, kind: kind(a), loose: alone || inside.includes(a), basement: basement[a.id] }));
-    return { ...placed, outside: loose.filter((a) => !home(a)) };
+    var of = (a) => ({ id: a.id, kind: kind(a), loose: alone || inside.includes(a), basement: said(a) });
+    return shPlace(levels, order, of, loose.filter((a) => !home(a)));
   },
 
   _hsShown(areas) {
     return areas.filter((a) => !this._state.house_hidden?.includes(a.id));
   },
 
-  // The areas on no floor that are not in the house
+  // The floors and the areas on none; with no floor, every area is a room of the same level
+  _hsHome(d) {
+    return d.floors.length ? [d.floors, d.loose] : [[{ id: '', name: '', level: 0, areas: d.loose }], []];
+  },
+
+  // The areas that are not in the house
   _hsLoose(d) {
-    return d.floors.length ? this._hsPlaced(d.floors, d.loose, { basement: this._state.house_basement }).outside : d.loose;
+    return this._hsPlaced(...this._hsHome(d), { basement: this._state.house_basement, order: this._state.house_order }).outside;
+  },
+
+  // The areas of a floor, without those put outside
+  _hsOn(floor, out) {
+    return floor.areas.filter((a) => !out.includes(a));
   },
 
   // The levels as drawn: a crowded one spread over rows
@@ -128,7 +140,19 @@ export var SH_HOUSE_PLAN_METHODS = {
     });
   },
 
-  _hsCut(floors, garden, loose = []) {
+  // A room over its drawing: its name, its first problem and the marks that fit; `scale`: px for a unit of the drawing
+  _hsSpot(area, p, w, scale) {
+    var place = ['left', 'top', 'width', 'height'].map((side) => `${side}:${p[side].toFixed(2)}%`).join(';') + (p.loft ? `;--head:${p.loft * 100}%` : '');
+    var devices = area.devices.filter((dev) => this._hsMatch(dev, area));
+    var fit = Math.max(1, Math.floor((((p.width * (p.loft ? 0.4 : 1)) / 100) * w * scale - 14) / SH_HOUSE_MARK));
+    return `<div class="hsroom${this._hsRoomTone(devices)}${devices.length ? '' : ' none'}${p.loft ? ' loft' : ''}" style="${place}" data-action="hs_room" data-id="${shEsc(area.id)}">${p.loft ? SH_ROOF : ''}${this._hsTag(area, devices)}${this._hsMarks(area, devices, fit)}</div>`;
+  },
+
+  _hsUnit(w) {
+    return Math.min(SH_HOUSE_MAX, Math.max(300, (this.clientWidth || 1100) - 66)) / w;
+  },
+
+  _hsCut(floors, loose = []) {
     var style = this._hsStyle();
     var size = this._hsSize();
     var { w, x0, x1 } = style === 'apartment' ? { ...size, x0: size.rooms > 2 ? 70 : 44, x1: size.w - (size.rooms > 2 ? 70 : 44) } : size;
@@ -138,72 +162,62 @@ export var SH_HOUSE_PLAN_METHODS = {
     var key = JSON.stringify(spec);
     if (this._hsArt?.key !== key) this._hsArt = { key, ...hmHouseSvg(spec) };
     var art = this._hsArt;
-    var scale = Math.min(SH_HOUSE_MAX, Math.max(300, (this.clientWidth || 1100) - 66)) / w;
+    var scale = this._hsUnit(w);
     var areas = levels.flatMap((l) => l.areas);
-    var place = (p) => ['left', 'top', 'width', 'height'].map((side) => `${side}:${p[side].toFixed(2)}%`).join(';') + (p.loft ? `;--head:${p.loft * 100}%` : '');
-    var rooms = art.places
-      .map((p, i) => {
-        var devices = areas[i].devices.filter((dev) => this._hsMatch(dev, areas[i]));
-        var fit = Math.max(1, Math.floor((((p.width * (p.loft ? 0.4 : 1)) / 100) * w * scale - 14) / SH_HOUSE_MARK));
-        return `<div class="hsroom${this._hsRoomTone(devices)}${devices.length ? '' : ' none'}${p.loft ? ' loft' : ''}" style="${place(p)}" data-action="hs_room" data-id="${shEsc(areas[i].id)}">${p.loft ? SH_ROOF : ''}${this._hsTag(areas[i], devices)}${this._hsMarks(areas[i], devices, fit)}</div>`;
-      })
-      .join('');
+    var rooms = art.places.map((p, i) => this._hsSpot(areas[i], p, w, scale)).join('');
     // The floors' names on the left of the walls, where there is room for them
+    var { outside: out } = this._hsPlaced(floors, loose, { basement: this._state.house_basement });
     var at = 0;
     var names = levels
       .map((l) => {
         var p = art.places[at];
         at += l.areas.length;
         if (!l.first || !l.floor.name || size.rooms < 3) return '';
-        var n = l.floor.areas.reduce((sum, a) => sum + a.devices.length, 0);
+        var n = this._hsOn(l.floor, out).reduce((sum, a) => sum + a.devices.length, 0);
         return `<button class="hstag hsfname" style="top:${(p.top + p.height / 2).toFixed(2)}%;width:${Math.floor(x0 * scale - 14)}px" data-action="hs_zoom" data-id="${shEsc(l.floor.id)}"><b>${shEsc(l.floor.name)}</b><span class="muted">${shEsc(this._hsN('hs_n_devices', n))}</span></button>`;
       })
       .join('');
-    var out = garden ? `<div class="hsgarden" style="bottom:${(100 - art.ground + 3).toFixed(2)}%;width:${Math.floor((w - x1) * scale - 38)}px">${garden}</div>` : '';
-    return `<div class="hscut" style="aspect-ratio:${art.ratio.toFixed(4)}"><div class="hsart"></div>${rooms}${names}${out}</div>`;
+    return `<div class="hscut" style="aspect-ratio:${art.ratio.toFixed(4)}"><div class="hsart house"></div>${rooms}${names}</div>`;
   },
 
-  // The house in its place: the same element from one drawing of the page to the next, parsed again only when it changes
+  // The drawings in their place: the same element from one drawing of the page to the next, parsed again only when it changes
   _hsKeepArt(main) {
-    var spot = main.querySelector('.hsart');
-    var art = this._hsArt;
-    if (!spot || !art) return;
-    if (!art.node) {
-      spot.innerHTML = art.svg;
-      art.node = spot.firstElementChild;
+    for (var [name, art] of [['house', this._hsArt], ['yard', this._hsYard]]) {
+      var spot = main.querySelector(`.hsart.${name}`);
+      if (!spot || !art) continue;
+      if (!art.node) {
+        spot.innerHTML = art.svg;
+        art.node = spot.firstElementChild;
+      }
+      spot.replaceWith(art.node);
     }
-    spot.replaceWith(art.node);
   },
 
-  _hsOutside(areas, fit) {
-    return areas
-      .map((area) => {
-        var devices = area.devices.filter((dev) => this._hsMatch(dev, area));
-        return `<div class="hsoutside${this._hsRoomTone(devices)}">${this._hsTag(area, devices)}${this._hsMarks(area, devices, fit)}</div>`;
-      })
-      .join('');
+  // What is outside, on the grass under the house, drawn as wide
+  _hsOutside(areas) {
+    if (!areas.length) return '';
+    var { rooms: per, w } = this._hsSize();
+    var spec = { rooms: areas.map((a) => ({ type: a.kind, on: this._hsLit(a) })), per: Math.min(3, per), night: this._hsNight(), w, u: 'hy' };
+    var key = JSON.stringify(spec);
+    if (this._hsYard?.key !== key) this._hsYard = { key, ...hmYardSvg(spec) };
+    var { ratio, places } = this._hsYard;
+    return `<h3 class="hsyard">${shEsc(this._t('hs_outside'))}</h3><div class="hscut" style="aspect-ratio:${ratio.toFixed(4)}"><div class="hsart yard"></div>${places.map((p, i) => this._hsSpot(areas[i], p, w, this._hsUnit(w))).join('')}</div>`;
   },
 
   _hsPlan(d) {
     var zoom = this._hsZoom;
     var out = this._hsLoose(d);
-    var picked = zoom === '_loose' ? out.length && { areas: out } : zoom && d.floors.find((f) => f.id === zoom);
+    var floor = zoom && d.floors.find((f) => f.id === zoom);
+    var picked = zoom === '_loose' ? out.length && { areas: out } : floor && { name: floor.name, areas: this._hsOn(floor, out) };
     if (picked) {
       var total = picked.areas.reduce((sum, a) => sum + a.devices.length, 0);
-      var title = picked.name || this._t(d.floors.length ? 'hs_outside' : 'hs_rooms');
+      var title = picked.name || this._t('hs_outside');
       return `<div class="hshead"><b>${shEsc(title)}</b><span class="muted">${shEsc(this._t('hs_floor_sum', { rooms: picked.areas.length, n: total }))}</span></div>
         <div class="hscards">${picked.areas.map((a) => `<section class="hsrcard">${this._hsRoomIn(a)}</section>`).join('') || `<span class="muted">${shEsc(this._t('hs_floor_empty'))}</span>`}</div>`;
     }
     var hint = `<div class="scnote">${shEsc(this._t(d.floors.length ? 'hs_plan_hint' : 'hs_no_floor'))}</div>`;
-    // With no floor, every area is a room of the same level
-    var floors = d.floors.length ? d.floors : [{ id: '', name: '', level: 0, areas: d.loose }];
-    var own = d.floors.length ? d.loose : [];
-    var loose = d.floors.length ? this._hsShown(out) : [];
-    // The areas on no floor: in the garden when they fit there, else on a line under the house
-    var inGarden = loose.length && loose.length <= 2 && this._hsSize().garden && this._hsStyle() !== 'apartment';
-    var house = this._hsCut(floors, inGarden ? this._hsOutside(loose, 3) : '', own);
-    var under = loose.length && (!inGarden || !house) ? `<div class="hsline"><b>${shEsc(this._t('hs_outside'))}</b>${this._hsOutside(loose, 6)}</div>` : '';
-    return `${hint}${house}${under}${this._hsNowhere(d)}`;
+    var [floors, own] = this._hsHome(d);
+    return `${hint}${this._hsCut(floors, own)}${this._hsOutside(this._hsShown(out))}${this._hsNowhere(d)}`;
   },
 
   // The devices with no area: one line — how many, those with a problem in words, Put away (the list, where each has
@@ -248,7 +262,7 @@ export var SH_HOUSE_PLAN_METHODS = {
     var floor = d.floors.find((f) => f.areas.some((a) => a.id === this._hsOpen));
     var area = (floor?.areas || d.loose).find((a) => a.id === this._hsOpen);
     if (!area) return '';
-    var where = floor?.name || (d.floors.length && this._hsLoose(d).includes(area) ? this._t('hs_outside') : '');
+    var where = this._hsLoose(d).includes(area) ? this._t('hs_outside') : floor?.name || '';
     return `<div class="ha-backdrop" data-action="hs_room_close"></div><div class="hsrdlg" role="dialog" aria-modal="true" aria-labelledby="hs-room-title">${this._hsRoomIn(area, where)}</div>`;
   },
 };
@@ -272,17 +286,13 @@ export var SH_HOUSE_PLAN_STYLE = `
     .roof { position:absolute; inset:0; width:100%; height:100%; overflow:visible; } .roof path { fill:transparent; stroke:transparent; stroke-width:3px; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
     .loft:is(.bad, .warn) path { fill:color-mix(in srgb, var(--tone) 24%, transparent); stroke:var(--tone); } .loft:hover path { stroke:var(--tone, var(--primary-color)); }
     .hsroom .hsmarks { flex-wrap:nowrap; gap:5px; margin:0 0 6px 2px; }
-    .hscut .hsdot, .hsoutside .hsdot { width:28px; height:28px; box-shadow:0 1px 3px rgba(10,20,40,.35); } .hscut .hsdot ha-icon, .hsoutside .hsdot ha-icon { --mdc-icon-size:16px; }
-    .hscut .hsbadge, .hsoutside .hsbadge { width:14px; height:14px; line-height:14px; font-size:10px; }
+    .hscut .hsdot { width:28px; height:28px; box-shadow:0 1px 3px rgba(10,20,40,.35); } .hscut .hsdot ha-icon { --mdc-icon-size:16px; }
+    .hscut .hsbadge { width:14px; height:14px; line-height:14px; font-size:10px; }
     .hsmore { font:inherit; font-size:12px; font-weight:500; flex:none; min-width:28px; height:28px; padding:0 6px; border:0; border-radius:14px; cursor:pointer;
               background:var(--card-background-color, #fff); color:var(--primary-text-color); box-shadow:0 1px 3px rgba(10,20,40,.35); }
     .hscut .hsfname { position:absolute; left:6px; transform:translateY(-50%); display:block; padding:4px 6px; font-size:12px; line-height:15px; overflow-wrap:anywhere; }
     .hsfname .muted { display:block; font-size:12px; }
-    .hsgarden { position:absolute; right:8px; display:flex; flex-direction:column; gap:8px; }
-    .hsoutside { min-width:0; border-radius:10px; padding:2px 2px 6px; background:color-mix(in srgb, var(--card-background-color, #fff) 95%, transparent); box-shadow:0 1px 4px rgba(10,20,40,.28); }
-    .hsoutside:is(.bad, .warn) { box-shadow:0 0 0 2px var(--tone); }
-    .hsoutside .hstag { background:none; box-shadow:none; } .hsoutside .hsmarks { margin:2px 0 0 8px; gap:5px; flex-wrap:nowrap; }
-    .hsline { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:12px; font-size:14px; } .hsline b { font-weight:500; }
+    .hsyard { width:100%; max-width:1180px; margin:16px auto 8px; font-size:14px; line-height:20px; font-weight:600; }
     .hslegend { margin-top:12px; }
     .tiles.hssum { grid-template-columns:repeat(6, minmax(0, 1fr)); }
     @media (max-width: 1000px) { .tiles.hssum { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
