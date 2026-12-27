@@ -3148,6 +3148,8 @@
         "upd_backup": "Mentés telepítés előtt",
         "upd_uptodate": "Naprakész: Home Assistant {system}, kiegészítők {addons}, eszközök és szolgáltatások {devices}",
         "mk_restart_pending": "Újraindításra vár: a kiadási megjegyzések a Home Assistant újraindítása után érhetők el",
+        "mk_restart_title": "Újraindítás szükséges",
+        "mk_restart_text": "Az új verzió a Home Assistant újraindítása után lép működésbe: {names}",
         "upd_restart_core": "Újraindítja a Home Assistantot",
         "upd_restart_supervisor": "Újraindítja a Supervisort",
         "upd_restart_os": "Újraindítja a gazdagépet",

@@ -1,5 +1,5 @@
 // ── End of the folded top bar ──
-import { SH_AUTO_MAX, SH_BACKUP_RUNNING, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_NOTES_RETRY_MAX_MS, SH_NOTES_RETRY_MS, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shDownloadCsv, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shPlain, shPrintTable, shProject, shTabBase } from "./core.js";
+import { SH_AUTO_MAX, SH_BACKUP_RUNNING, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_NOTES_RETRY_MAX_MS, SH_NOTES_RETRY_MS, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shDownloadCsv, shDropped, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shPlain, shPrintTable, shProject, shTabBase } from "./core.js";
 import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shMatterLinks, shNetBox, shNetForce, shNetHealth, shNetTree, shSignal, shSpark, shTipPlace, shTone, shZ2mGraph, shZhaGraph, shZuiNetworks, shZwaveGraph, shZwKey } from "./network-graphs.js";
 import { SH_BUTTONS, SH_DEFAULT_SHORTCUTS, SH_HIDE_BAR_KEY, SH_SHORTCUTS } from "./diff-dialog.js";
 import { SH_BUCKETS, SH_COLORS, SH_ORPHANS_STYLE, SH_THRESHOLDS, SH_VIRTUAL_IF, shArea, shBuckets, shDiskPct, shDisks, shIface, shMount, shNiceMax, shPoints, shProcess, shRate, shRound } from "./monitor-helpers.js";
@@ -1652,10 +1652,12 @@ export class SystemHubPanel extends HTMLElement {
     var blocked = Boolean(check?.checking || check?.invalid);
     var icon = { reload: 'mdi:reload', restart: 'mdi:restart', reboot: 'mdi:power-cycle' }[kind];
     var danger = kind !== 'reload';
+    // On the Updates tab, where it opens by itself: why, and for which integrations
+    var why = kind === 'restart' && this._tab === 'marketplace' ? this._mkRestartText() : '';
     return `<div class="ha-backdrop" data-action="cancel"></div>
       <div class="ha-dialog" role="alertdialog" aria-modal="true" aria-labelledby="ha-dialog-title">
         <div class="ha-dhead ${danger ? 'bad' : ''}"><ha-icon icon="${icon}"></ha-icon><span id="ha-dialog-title">${shEsc(this._t(`ha_${kind}_title`))}</span></div>
-        <p>${shEsc(this._t(`ha_${kind}_text`))}</p>${status}
+        ${why ? `<p>${shEsc(why)}</p>` : ''}<p>${shEsc(this._t(`ha_${kind}_text`))}</p>${status}
         <div class="actions"><span class="grow"></span>${this._button('cancel', 'mdi:close', this._t('cancel'), { quiet: true })}
           ${this._button(`ha_ok:${kind}`, icon, this._t(`ha_${kind}`), { primary: true, danger, disabled: blocked })}</div></div>`;
   }
@@ -1688,7 +1690,7 @@ export class SystemHubPanel extends HTMLElement {
       if (kind === 'reboot') await this._hass.callService('hassio', 'host_reboot', {});
       else await this._hass.callService('homeassistant', 'restart', {});
     } catch (err) {
-      if (!/connection|lost|closed/i.test(String(err?.message || err?.code || err))) {
+      if (!shDropped(err)) {
         this._messages.ha = { text: this._t('failed', { error: shErr(err) }), tone: 'bad' };
         this._render();
       }
@@ -2079,7 +2081,7 @@ export class SystemHubPanel extends HTMLElement {
       .join('');
     if (list.length) this._mkFetchNotes(list);
     var system = this._state.system_updates;
-    return `${system ? this._sysUpdates(system) : ''}${system ? `<h2 class="stsec">${shEsc(this._t('upd_marketplace'))}</h2>` : ''}${header}${running ? this._progress(data) : ''}${installing && !this._updRun ? this._mkRunProgress(data) : ''}${confirm}
+    return `${this._mkRestart(installing)}${system ? this._sysUpdates(system) : ''}${system ? `<h2 class="stsec">${shEsc(this._t('upd_marketplace'))}</h2>` : ''}${header}${running ? this._progress(data) : ''}${installing && !this._updRun ? this._mkRunProgress(data) : ''}${confirm}
       ${this._messages.marketplace_check_updates || this._messages.marketplace_install_updates ? `<div class="actions">${this._message('marketplace_check_updates')}${this._message('marketplace_install_updates')}</div>` : ''}
       ${n || system?.available?.length ? this._buPreflight(list) : ''}
       ${cards ? `<div class="mkgrid">${cards}</div>` : ''}
@@ -2087,6 +2089,29 @@ export class SystemHubPanel extends HTMLElement {
       ${failed && !running ? `<ha-card class="list">${failed}</ha-card>` : ''}
       ${this._updIgnored()}
       ${this._ehSection()}`;
+  }
+
+  // "The new version runs once Home Assistant restarts: Git Sync, …", empty when none waits
+  _mkRestartText() {
+    var names = (this._state.marketplace?.restart_pending || []).map((r) => r.name);
+    return names.length ? this._t('mk_restart_text', { names: names.join(', ') }) : '';
+  }
+
+  // The integrations updated that run their new version only after a restart: named, with the button that offers it.
+  // Not while updates install: once they have all ended
+  _mkRestart(installing) {
+    var text = this._mkRestartText();
+    if (!text || installing || this._busy.upd_all) return '';
+    return `<ha-card class="mkhead warn"><div class="avatar"><ha-icon icon="mdi:restart-alert"></ha-icon></div>
+      <div class="who"><div class="n">${shEsc(this._t('mk_restart_title'))}</div>
+        <div class="s">${shEsc(text)}</div></div>
+      <div class="actions">${this._message('ha')}${this._button('ha_ask:restart', SH_BUTTONS.restart, this._t('ha_restart'), { primary: true })}</div></ha-card>${this._haDialog()}`;
+  }
+
+  // Update all has ended (100 %): the restart is offered at once when one of the integrations it updated waits for it
+  _offerRestart(entityIds) {
+    var updated = (this._state?.marketplace?.restart_pending || []).some((r) => entityIds.includes(r.entity_id));
+    if (updated && this._tab === 'marketplace' && !this._confirm && this.isConnected) return this._haAction('ha_ask:restart');
   }
 
   // Home Assistant's log (system_log/list): the warnings and errors kept since it started, read every minute at most
@@ -3566,6 +3591,8 @@ export class SystemHubPanel extends HTMLElement {
     this._confirm = null;
     this._busy.upd_all = true;
     delete this._messages.upd;
+    // Core or OS installed last: Home Assistant restarts by itself, unless the run fails before its end
+    var restarting = plan.restarts;
     var first = (this._state.marketplace?.list || []).find((u) => u.entity_id === plan.repos[0]);
     this._updRun = { total: plan.count, base: 0, item: null, first: first?.title };
     this._render();
@@ -3583,6 +3610,7 @@ export class SystemHubPanel extends HTMLElement {
       }
       this._toast(this._t('done'));
     } catch (err) {
+      restarting = shDropped(err);
       this._messages.upd = { text: this._t('failed', { error: shErr(err) }), tone: 'bad' };
     }
     for (var key of Object.keys(this._busy)) if (key.startsWith('upd_install:')) delete this._busy[key];
@@ -3590,6 +3618,7 @@ export class SystemHubPanel extends HTMLElement {
     this._updRun = null;
     await this._load();
     this._render();
+    if (!restarting) await this._offerRestart(plan.repos);
   }
 
   // One update: its logo (else its initial), the versions and the size of the change, the start of its release notes.
@@ -4567,7 +4596,8 @@ export class SystemHubPanel extends HTMLElement {
       this._confirm = null;
       // wait: the service answers once the installs have ended, so a failed one shows next to the buttons
       this._kickLoad();
-      return this._run(action, action, { wait: true });
+      var repos = (this._state.marketplace?.list || []).map((u) => u.entity_id);
+      return this._run(action, action, { wait: true }).then(() => this._offerRestart(repos));
     }
     return this._run(action, action, {});
   }

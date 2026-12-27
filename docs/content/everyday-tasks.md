@@ -15,6 +15,7 @@ Pick what you want to do; each one takes a few minutes.
 1. Open **Maintenance → Updates**: Home Assistant, add-ons, firmware and Marketplace repositories are listed together.
 2. Keep **Back up before installing** ticked in the confirmation for a safety net (tick **Back up before installing updates** in **Settings → Updates ⚙** to have it by default).
 3. Click **Update all**: each update installs in turn, Home Assistant Core last, with its progress shown.
+4. If an integration was updated, System Hub offers to **restart Home Assistant** at the end. Click **Cancel** to do it later: a **Restart needed** card stays at the top of the tab until then.
 
 > [!NOTE]
 > Some integrations only tell that a new version exists and can't install it (Pi-hole, for example): their card shows the versions and the release notes without an **Install** button, and **Update all** leaves them out. Update those from their own app.

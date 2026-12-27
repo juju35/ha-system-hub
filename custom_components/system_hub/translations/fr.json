@@ -3148,6 +3148,8 @@
         "upd_backup": "Sauvegarder avant d'installer",
         "upd_uptodate": "À jour : Home Assistant {system}, add-ons {addons}, appareils et services {devices}",
         "mk_restart_pending": "Redémarrage en attente : pas de notes de version avant le redémarrage de Home Assistant",
+        "mk_restart_title": "Redémarrage nécessaire",
+        "mk_restart_text": "La nouvelle version sera active après le redémarrage de Home Assistant : {names}",
         "upd_restart_core": "Redémarre Home Assistant",
         "upd_restart_supervisor": "Redémarre le Supervisor",
         "upd_restart_os": "Redémarre l'hôte",

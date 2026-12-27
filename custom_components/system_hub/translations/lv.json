@@ -3148,6 +3148,8 @@
         "upd_backup": "Dublēt pirms instalēšanas",
         "upd_uptodate": "Atjaunināti: Home Assistant {system}, papildinājumi {addons}, ierīces un pakalpojumi {devices}",
         "mk_restart_pending": "Gaida restartēšanu: laidiena piezīmes būs pieejamas pēc Home Assistant restartēšanas",
+        "mk_restart_title": "Nepieciešama restartēšana",
+        "mk_restart_text": "Jaunā versija darbosies pēc Home Assistant restartēšanas: {names}",
         "upd_restart_core": "Restartē Home Assistant",
         "upd_restart_supervisor": "Restartē Supervisor",
         "upd_restart_os": "Restartē resursdatoru",

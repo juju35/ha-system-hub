@@ -4027,6 +4027,9 @@ test('a tick box keeps the focus on its own row after a render', () => {
   assert.equal(shFocusSelector({ hasAttribute: (a) => a in node, getAttribute: (a) => node[a] }), '[data-action="es_pick"][data-node="n2"]');
   const chip = { 'data-action': 'es_filter', 'data-value': 'todo' };
   assert.equal(shFocusSelector({ hasAttribute: (a) => a in chip, getAttribute: (a) => chip[a] }), '[data-action="es_filter"][data-value="todo"]');
+  // A dialog's Cancel, not its backdrop: the same action, on a div
+  const cancel = { 'data-action': 'cancel' };
+  assert.equal(shFocusSelector({ localName: 'button', hasAttribute: (n) => n in cancel, getAttribute: (n) => cancel[n] }), 'button[data-action="cancel"]');
 });
 
 test('backups cleanup: only what was confirmed is deleted; a change since asks again', async () => {
@@ -5376,4 +5379,52 @@ test('house: a room dragged past every row it crosses, under the pointer when th
     assert.equal(d.item.style.transform, '');
   }
   context.window = window;
+});
+
+test('updates tab: once Update all has ended, the restart is offered when an integration was updated', async () => {
+  const run = async ({ action = 'upd_all', pending = [{ entity_id: 'update.git', name: 'Git Sync' }], core = false, fails = null } = {}) => {
+    const list = [{ entity_id: 'update.git', title: 'Git Sync', category: 'integration' }];
+    const available = core ? [{ entity_id: 'update.core', title: 'Core', kind: 'core' }] : [];
+    const state = (marketplace) => ({ loaded: true, modules: ['marketplace'], tabs: ['marketplace'], marketplace, system_updates: { available, up_to_date: {} } });
+    const p = panel(state({ state: 'idle', list }), 'marketplace');
+    Object.defineProperty(p, 'isConnected', { value: true });
+    p._render = () => {};
+    p._toast = () => {};
+    p._kickLoad = () => {};
+    p._hass.states = {};
+    p._hass.callApi = async () => ({ result: 'valid' });
+    p._hass.callService = async (domain) => {
+      if (fails && domain === 'update') throw fails;
+      // Still installing: not offered yet
+      assert.doesNotMatch(p._content(), /Restart needed|alertdialog/);
+    };
+    p._load = async () => {
+      p._state = state({ state: 'idle', list: [], restart_pending: pending });
+    };
+    await p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action } } : null) } });
+    for (let i = 0; i < 10; i++) await new Promise((r) => setImmediate(r));
+    return p;
+  };
+  for (const action of ['upd_all', 'marketplace_install_updates']) {
+    const p = await run({ action });
+    assert.equal(p._confirm, 'ha_restart');
+    assert.match(p._content(), /role="alertdialog"[\s\S]*Restart Home Assistant\?[\s\S]*<p>The new version runs once Home Assistant restarts: Git Sync<\/p>/);
+    // Put off: the card stays, with its button
+    p._confirm = null;
+    assert.doesNotMatch(p._content(), /alertdialog/);
+    assert.match(p._content(), /Restart needed[\s\S]*restarts: Git Sync[\s\S]*data-action="ha_ask:restart"/);
+  }
+  // Only cards or themes updated: nothing to offer
+  const cards = await run({ pending: [] });
+  assert.equal(cards._confirm, null);
+  assert.doesNotMatch(cards._content(), /Restart needed/);
+  // Another integration was waiting already: its card, no dialog
+  const other = await run({ pending: [{ entity_id: 'update.other', name: 'Other' }] });
+  assert.equal(other._confirm, null);
+  assert.match(other._content(), /restarts: Other/);
+  // Core installed last: Home Assistant restarts by itself
+  assert.equal((await run({ core: true }))._confirm, null);
+  // ...not when Core fails: offered; the connection dropped by its restart is no failure
+  assert.equal((await run({ core: true, fails: new Error('No space left') }))._confirm, 'ha_restart');
+  assert.equal((await run({ core: true, fails: { code: 3, message: 'Connection lost' } }))._confirm, null);
 });

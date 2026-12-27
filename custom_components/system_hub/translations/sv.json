@@ -3148,6 +3148,8 @@
         "upd_backup": "Säkerhetskopiera före installation",
         "upd_uptodate": "Uppdaterade: Home Assistant {system}, tillägg {addons}, enheter och tjänster {devices}",
         "mk_restart_pending": "Väntar på omstart: inga versionsanteckningar förrän Home Assistant startar om",
+        "mk_restart_title": "Omstart krävs",
+        "mk_restart_text": "Den nya versionen körs först när Home Assistant har startats om: {names}",
         "upd_restart_core": "Startar om Home Assistant",
         "upd_restart_supervisor": "Startar om Supervisor",
         "upd_restart_os": "Startar om värden",

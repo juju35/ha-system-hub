@@ -13,7 +13,7 @@
  *
  * https://github.com/juju35/ha-system-hub
  */
-export var SYSTEM_HUB_PANEL_VERSION = '5.14.0';
+export var SYSTEM_HUB_PANEL_VERSION = '5.15.0';
 // The backup manager's states while it works
 export var SH_BACKUP_RUNNING = ['create_backup', 'receive_backup', 'restore_backup'];
 export var SH_DOMAIN = 'system_hub';
@@ -232,7 +232,13 @@ export function shFocusSelector(el) {
   var attrs = ['data-subtab', 'data-action', 'data-id', 'data-more', 'data-entity', 'data-act', 'data-tab-move', 'data-dir', 'data-view', 'data-chart', 'data-hours', 'data-kind', 'data-value', 'data-node'];
   var esc = (v) => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&'));
   var parts = attrs.filter((a) => el.hasAttribute?.(a)).map((a) => `[${a}="${esc(el.getAttribute(a))}"]`);
-  return parts.length ? parts.join('') : null;
+  // With its tag: a dialog's backdrop (a div, never focused) has the same action as its Cancel button
+  return parts.length ? `${el.localName || ''}${parts.join('')}` : null;
+}
+
+// Whether a call failed because the connection dropped, as it does when Home Assistant restarts
+export function shDropped(err) {
+  return /connection|lost|closed/i.test(String(err?.message || err?.code || err));
 }
 
 // Copies text to the clipboard. The Clipboard API exists only in a secure context (HTTPS, localhost): over plain HTTP

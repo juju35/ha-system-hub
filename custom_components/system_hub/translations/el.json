@@ -3148,6 +3148,8 @@
         "upd_backup": "Αντίγραφο ασφαλείας πριν από την εγκατάσταση",
         "upd_uptodate": "Ενημερωμένα: Home Assistant {system}, πρόσθετα {addons}, συσκευές και υπηρεσίες {devices}",
         "mk_restart_pending": "Εκκρεμεί επανεκκίνηση: οι σημειώσεις έκδοσης θα είναι διαθέσιμες μετά την επανεκκίνηση του Home Assistant",
+        "mk_restart_title": "Απαιτείται επανεκκίνηση",
+        "mk_restart_text": "Η νέα έκδοση θα λειτουργήσει μετά την επανεκκίνηση του Home Assistant: {names}",
         "upd_restart_core": "Επανεκκινεί το Home Assistant",
         "upd_restart_supervisor": "Επανεκκινεί τον Supervisor",
         "upd_restart_os": "Επανεκκινεί τον κεντρικό υπολογιστή",

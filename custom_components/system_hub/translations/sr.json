@@ -3148,6 +3148,8 @@
         "upd_backup": "Направи резервну копију пре инсталације",
         "upd_uptodate": "Ажурно: Home Assistant {system}, додаци {addons}, уређаји и услуге {devices}",
         "mk_restart_pending": "Чека се поновно покретање: нема белешки о издању док се Home Assistant поново не покрене",
+        "mk_restart_title": "Потребно је поновно покретање",
+        "mk_restart_text": "Нова верзија ради тек када се Home Assistant поново покрене: {names}",
         "upd_restart_core": "Поново покреће Home Assistant",
         "upd_restart_supervisor": "Поново покреће Supervisor",
         "upd_restart_os": "Поново покреће хост",

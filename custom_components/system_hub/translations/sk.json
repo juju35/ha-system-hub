@@ -3148,6 +3148,8 @@
         "upd_backup": "Zálohovať pred inštaláciou",
         "upd_uptodate": "Aktuálne: Home Assistant {system}, doplnky {addons}, zariadenia a služby {devices}",
         "mk_restart_pending": "Čaká sa na reštart: poznámky k vydaniu budú dostupné až po reštarte Home Assistant",
+        "mk_restart_title": "Potrebný reštart",
+        "mk_restart_text": "Nová verzia bude fungovať až po reštarte Home Assistant: {names}",
         "upd_restart_core": "Reštartuje Home Assistant",
         "upd_restart_supervisor": "Reštartuje Supervisor",
         "upd_restart_os": "Reštartuje hostiteľa",

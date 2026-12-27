@@ -3148,6 +3148,8 @@
         "upd_backup": "Back up before installing",
         "upd_uptodate": "Up to date: Home Assistant {system}, add-ons {addons}, devices and services {devices}",
         "mk_restart_pending": "Restart pending: no release notes until Home Assistant restarts",
+        "mk_restart_title": "Restart needed",
+        "mk_restart_text": "The new version runs once Home Assistant restarts: {names}",
         "upd_restart_core": "Restarts Home Assistant",
         "upd_restart_supervisor": "Restarts the Supervisor",
         "upd_restart_os": "Restarts the host",

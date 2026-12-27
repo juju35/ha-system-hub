@@ -3148,6 +3148,8 @@
         "upd_backup": "Back-up maken vóór installatie",
         "upd_uptodate": "Bijgewerkt: Home Assistant {system}, add-ons {addons}, apparaten en diensten {devices}",
         "mk_restart_pending": "Herstart in afwachting: geen release-opmerkingen tot Home Assistant herstart",
+        "mk_restart_title": "Herstart nodig",
+        "mk_restart_text": "De nieuwe versie wordt actief na een herstart van Home Assistant: {names}",
         "upd_restart_core": "Herstart Home Assistant",
         "upd_restart_supervisor": "Herstart de Supervisor",
         "upd_restart_os": "Herstart de host",

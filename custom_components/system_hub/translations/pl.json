@@ -3148,6 +3148,8 @@
         "upd_backup": "Utwórz kopię przed instalacją",
         "upd_uptodate": "Aktualne: Home Assistant {system}, dodatki {addons}, urządzenia i usługi {devices}",
         "mk_restart_pending": "Oczekuje na ponowne uruchomienie: brak informacji o wydaniu do czasu ponownego uruchomienia Home Assistant",
+        "mk_restart_title": "Wymagane ponowne uruchomienie",
+        "mk_restart_text": "Nowa wersja zacznie działać po ponownym uruchomieniu Home Assistant: {names}",
         "upd_restart_core": "Uruchamia ponownie Home Assistant",
         "upd_restart_supervisor": "Uruchamia ponownie Supervisor",
         "upd_restart_os": "Uruchamia ponownie hosta",
