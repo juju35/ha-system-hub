@@ -20,7 +20,7 @@ export const hrT = (x, y, t, s, c) => `<text x="${x}" y="${y}" text-anchor="midd
 export const hrHalo = (x, y, k) => hrC(x, y, k, hrU("glow"), 'class="h-glow"');
 const HR_COLOURS = {
   wood: ["#d09552", "#8c5526"], wood2: ["#a9683a", "#6b3c1c"], pale: ["#f0d3a4", "#cfa468"], white: ["#ffffff", "#cdd5de"], steel: ["#b4bfca", "#66737f"], dark: ["#465365", "#1a212c"], purple: ["#a862dc", "#672a99"], plum: ["#8641b8", "#4f1f78"],
-  pot: ["#ff9450", "#cc4c17"], leaf: ["#86d650", "#3a8729"], leaf2: ["#5fae3c", "#2a6a22"], paint: ["#56cf76", "#098343"], rim: ["#bccad4", "#627281"], blue: ["#5b98f7", "#2152b8"], navy: ["#33507d", "#182a4a"], lamp: ["#ffe894", "#f5a300"], unlit: ["#efe4c8", "#c2ab7c"], red: ["#ff7453", "#c42f12"],
+  pot: ["#ff9450", "#cc4c17"], leaf: ["#86d650", "#3a8729"], leaf2: ["#5fae3c", "#2a6a22"], blue: ["#5b98f7", "#2152b8"], navy: ["#33507d", "#182a4a"], lamp: ["#ffe894", "#f5a300"], unlit: ["#efe4c8", "#c2ab7c"], red: ["#ff7453", "#c42f12"],
   teal: ["#38d9c3", "#0d8579"], copper: ["#f4ae7c", "#ab5825"], oven: ["#ffc15c", "#dd5518"], kraft: ["#d3a066", "#a87440"], glass: ["#d9f0fd", "#9dcdf0"], green: ["#5cc27f", "#23754a"],
 };
 /** The gradients used in `svg`, once for the whole drawing. */
