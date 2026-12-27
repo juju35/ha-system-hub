@@ -129,3 +129,35 @@ test('every list that scrolls by itself says what it shows', () => {
     for (const line of drawn) assert.match(line, /data-scroll="/, cls);
   }
 });
+
+test('a read of the state that changes nothing shown leaves the tab as it is', { skip: !browser && 'no Chromium' }, async () => {
+  const page = await browser.newPage({ viewport: { width: 900, height: 400 } });
+  await page.setContent('<!doctype html><body style="margin:0"></body>');
+  for (const content of [HA_CARD, panelSource]) await page.addScriptTag({ content });
+  const out = await page.evaluate(() => {
+    const el = document.createElement('system-hub-panel');
+    let tab = 'backups';
+    let text = 'one';
+    Object.assign(el, { _tabs: () => [tab], _groups: () => [], _applyRoute() {}, _applyHeader() {}, _mountBanner() {}, _load() {}, _start() {}, _hsKeepArt() {}, _hsMountMap() {}, _hsFitMap() {} });
+    el._top = () => '';
+    el._content = () => `<ha-card>${text}</ha-card>`;
+    el._tab = tab;
+    document.body.appendChild(el);
+    el._render();
+    // Whether the tab is written again
+    const written = (draw) => {
+      const before = el.shadowRoot.querySelector('main ha-card');
+      draw();
+      return el.shadowRoot.querySelector('main ha-card') !== before;
+    };
+    const out = { same: written(() => el._idleRender()), asked: written(() => el._render()) };
+    text = 'two';
+    out.other = written(() => el._idleRender());
+    tab = el._tab = 'house';
+    el._render();
+    out.house = written(() => el._idleRender());
+    return out;
+  });
+  assert.deepEqual(out, { same: false, asked: true, other: true, house: true });
+  await page.close();
+});

@@ -778,7 +778,7 @@ export class SystemHubPanel extends HTMLElement {
   _idleRender() {
     // The YAML being edited too: drawn again only on what is done there
     if (this._formOpen() || this._tab === 'yaml') return;
-    this._render();
+    this._render(true);
   }
 
   // A form of the tab shown is open: a module's settings, a plug (Settings → Plugs), a temporary exclusion (Silent devices)
@@ -1093,7 +1093,9 @@ export class SystemHubPanel extends HTMLElement {
     if (!this._tabs().includes(this._tab)) this._tab = this._tabs()[0];
   }
 
-  _render() {
+  // `soft`: after a read of the state, the tab is not written again when it stays the same (but the tabs that mount
+  // parts of their own, whose data the HTML does not hold).
+  _render(soft = false) {
     // Read for the sidebar icon only (system-hub-icons.js): nothing shown
     if (this._headless) return;
     this._renderShell();
@@ -1108,6 +1110,9 @@ export class SystemHubPanel extends HTMLElement {
       })
       .join('');
     var main = root.querySelector('main');
+    var html = this._top() + this._content();
+    if (soft && html === this._drawnHtml && this._drawnTab === this._tab && !['house', 'silent', 'settings'].includes(this._tab)) return;
+    this._drawnHtml = html;
     var active = root.activeElement;
     var focusKey = active?.dataset?.draft;
     var focusSelRange = focusKey && typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
@@ -1117,7 +1122,7 @@ export class SystemHubPanel extends HTMLElement {
     this._scrolls ||= new Map([...main.querySelectorAll('[data-scroll]')].map((el) => [el.dataset.scroll, [el.scrollLeft, el.scrollTop]]));
     if (main.style && this._drawnTab === this._tab) main.style.minHeight = `${main.offsetHeight}px`;
     this._drawnTab = this._tab;
-    main.innerHTML = this._top() + this._content();
+    main.innerHTML = html;
     // As the mockups: what opens the tab (its tiles, actions, rings) sits in the header card, under the banner
     var top = main.querySelector(':scope > .shtop');
     if (top) {
