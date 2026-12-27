@@ -228,6 +228,7 @@ export class SystemHubPanel extends HTMLElement {
     img.mklogo { background:var(--secondary-background-color, rgba(127,127,127,.08)); }
     .mklogo.mkproj { border-radius:50%; color:var(--logo); background:color-mix(in srgb, var(--logo) 18%, transparent); }
     .mklogo.mkproj ha-icon { --mdc-icon-size:24px; }
+    .mklogo.mkproj svg { width:24px; height:24px; fill:currentColor; }
     .mklogos { display:contents; }
     .mklogos > div.mklogo, .mklogos.broken > img { display:none; }
     .mklogos.broken > div.mklogo { display:flex; }
@@ -3655,7 +3656,7 @@ export class SystemHubPanel extends HTMLElement {
     var project = shProject(u.release_url);
     var kindIcon = { plugin: 'mdi:view-dashboard', theme: 'mdi:palette' }[u.category];
     var initial = project
-      ? `<div class="mklogo mkproj" style="--logo:${shEsc(project.accent)}"><ha-icon icon="${shEsc(project.icon)}"></ha-icon></div>`
+      ? `<div class="mklogo mkproj" style="--logo:${shEsc(project.accent)}">${project.path ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${shEsc(project.path)}"/></svg>` : `<ha-icon icon="${shEsc(project.icon)}"></ha-icon>`}</div>`
       : kindIcon
         ? `<div class="mklogo mkproj ${tone}" style="--logo:var(--tone)"><ha-icon icon="${kindIcon}"></ha-icon></div>`
         : `<div class="mklogo" style="--logo:${shHue(u.title)}">${shEsc(String(u.title || '?').charAt(0).toUpperCase())}</div>`;

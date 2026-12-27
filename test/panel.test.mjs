@@ -1339,6 +1339,10 @@ test('marketplace tab: a card per update with the size of the change, its notes,
   assert.match(card('https://github.com/juju35/ha-heating-card/releases/tag/v1.0.1'), /mklogo mkproj" style="--logo:#ef6c00"><ha-icon icon="mdi:radiator">/);
   assert.match(card('https://github.com/juju35/ha-freebox-card/releases/tag/v1.0.1'), /--logo:#cd1e25"><ha-icon icon="mdi:router-wireless">/);
   assert.match(card('https://github.com/juju35/ha-3d-printer-card/releases/tag/v1.0.1'), /icon="mdi:printer-3d-nozzle"/);
+  assert.match(card('https://github.com/juju35/ha-airing-card/releases/tag/v1.0.1'), /--logo:#66a80f"><ha-icon icon="mdi:window-open-variant">/);
+  assert.match(card('https://github.com/juju35/ha-hp-printer-card/releases/tag/v1.0.1'), /icon="mdi:printer"/);
+  // A logo MDI doesn't have: drawn from its path
+  assert.match(card('https://github.com/juju35/ha-matter-card/releases/tag/v1.0.1'), /mklogo mkproj" style="--logo:#5b5bd6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7\.13/);
   assert.doesNotMatch(card('https://github.com/someone/ha-heating-card/releases/tag/v1.0.1'), /mkproj/);
   // A card or a theme of someone else without a picture: its kind's icon, round, in the tone of its row (a minor or a
   // major release); an integration keeps its initial
@@ -1352,7 +1356,7 @@ test('marketplace tab: a card per update with the size of the change, its notes,
   // With a picture (an integration's brand icon), the picture first, the project's icon if it doesn't load
   assert.match(
     p._mkCard({ entity_id: 'update.parcel', title: 'Parcel', release_url: 'https://github.com/juju35/ha-parcel/releases/tag/v1.6.0', picture: '/p.png' }),
-    /<span class="mklogos"><img class="mklogo" src="\/p\.png"[^>]*><div class="mklogo mkproj" style="--logo:#ff7a00"><ha-icon icon="mdi:package-variant-closed">/,
+    /<span class="mklogos"><img class="mklogo" src="\/p\.png"[^>]*><div class="mklogo mkproj" style="--logo:#35b5d4"><ha-icon icon="mdi:package-variant-closed">/,
   );
   // Update on one card installs that one
   const calls = [];
