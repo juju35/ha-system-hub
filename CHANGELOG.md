@@ -7,6 +7,7 @@
 
 ### Fixes
 - **Restart**, **Reload** and **Reboot** dialogs: the keyboard focus stays on **Cancel** once the configuration is checked and when the panel refreshes.
+- **Cleanup**: a YAML dashboard whose file is dated in the future (a clock that was ahead) is no longer read over and over until that date.
 
 ## 5.14.0 - 2026-12-27
 

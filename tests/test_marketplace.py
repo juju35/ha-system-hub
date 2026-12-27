@@ -22,6 +22,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from custom_components.system_hub.const import DOMAIN
+from custom_components.system_hub.marketplace import refresher
 from custom_components.system_hub.marketplace.const import CONF_BACKUP_BEFORE_INSTALL, CONF_SCAN_INTERVAL
 from custom_components.system_hub.marketplace.refresher import STORAGE_KEY
 
@@ -965,6 +966,13 @@ async def test_install_updates_only_the_entities_given(hass, fake_marketplace):
     assert calls == ["update.mushroom"]
 
 
+@pytest.fixture
+def no_retry_delay(monkeypatch):
+    """As many retries as in real life, without waiting for them."""
+    monkeypatch.setattr(refresher, "INSTALL_RETRY_DELAYS", (0,) * len(refresher.INSTALL_RETRY_DELAYS))
+
+
+@pytest.mark.usefixtures("no_retry_delay")
 async def test_install_updates_reports_failures_and_goes_on(hass, fake_marketplace):
     entry = await _setup(hass)
     _marketplace_update_entities(hass, {"mushroom": "on", "card_mod": "on"})
@@ -980,6 +988,7 @@ async def test_install_updates_reports_failures_and_goes_on(hass, fake_marketpla
     assert _marketplace(entry.runtime_data.marketplace)["install_failed"] == ["Card Mod: download failed"]
 
 
+@pytest.mark.usefixtures("no_retry_delay")
 async def test_install_updates_retries_a_failed_download(hass, fake_marketplace, caplog):
     await _setup(hass)
     _marketplace_update_entities(hass, {"mushroom": "on", "card_mod": "on"})

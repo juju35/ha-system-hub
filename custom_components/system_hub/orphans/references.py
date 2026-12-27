@@ -61,17 +61,26 @@ def _yaml_file(hass: HomeAssistant, dashboard: Any) -> str | None:
         return Path(path).name
 
 
+def _lovelace_dashboards(hass: HomeAssistant) -> dict[str | None, Any]:
+    lovelace = hass.data.get("lovelace")
+    # A dict before Home Assistant 2025.2, then a dataclass.
+    dashboards = lovelace.get("dashboards") if isinstance(lovelace, dict) else getattr(lovelace, "dashboards", None)
+    return dashboards or {}
+
+
+def is_yaml_dashboard(hass: HomeAssistant, url_path: str | None) -> bool:
+    """Whether the dashboard at `url_path` (None: the default one) is kept in a YAML file."""
+    return getattr(_lovelace_dashboards(hass).get(url_path), "mode", None) == MODE_YAML
+
+
 async def async_dashboards(hass: HomeAssistant, *, errors: list[str] | None = None) -> list[dict[str, Any]]:
     """The dashboards in storage and YAML mode, each with its config as JSON text (read-only).
 
     A YAML dashboard comes with its file and " · YAML" in its name: it can only be fixed in that file. The text
     stays on the server (it may hold resolved secrets): callers send identifiers and locations only.
     """
-    lovelace = hass.data.get("lovelace")
-    # A dict before Home Assistant 2025.2, then a dataclass.
-    dashboards = lovelace.get("dashboards") if isinstance(lovelace, dict) else getattr(lovelace, "dashboards", None)
     found: list[dict[str, Any]] = []
-    for url_path, dashboard in list((dashboards or {}).items()):
+    for url_path, dashboard in list(_lovelace_dashboards(hass).items()):
         mode = getattr(dashboard, "mode", None)
         if mode not in (MODE_STORAGE, MODE_YAML):
             continue
