@@ -2,6 +2,7 @@
 import { SH_CARD_GROUPS, SH_CARD_MODULES, SH_CARD_READ_MS, SH_CARD_TAG, SH_MINI_MODULES, shCardEsc, shCardOpen, shCardPill, shCardProbe, shCardStatus, shCardStrings, shCardT } from "./core.js";
 import { shHubIsNight, shHubScene, shHubTones } from "./illustrated-header.js";
 import { SH_CARD_PILL, SH_CARD_STYLE, SH_HUB_STYLE } from "./styles.js";
+import { rcMorph, rcOn } from "./in-place-redraw.js";
 
 export class SystemHubCardBase extends HTMLElement {
   static get mini() {
@@ -82,12 +83,23 @@ export class SystemHubCardBase extends HTMLElement {
     this._unwatchPill();
   }
 
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
+  _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = '';
+    this._fitHeight = this.offsetHeight;
+  }
+
   // The status pill goes on the title row, right after the title, only when the whole title and the pill's whole
   // label fit there; otherwise it takes its own line under the subtitle (the subtitle then on one line). Its dot
   // alone on a card 200 px wide or less, or when its label is wider than the title block (or, in a banner, would not
   // fit above the ground strip). Measured after each render and on every new width (or once the web font is loaded),
   // never by a fixed width; $SH_CARD_PILL names the parts.
-  _fitPill() {
+  _measurePill() {
     const S = SH_CARD_PILL;
     for (const t of this.shadowRoot?.querySelectorAll?.(S.block) || []) {
       const row = [...(t.children || [])].find((n) => n.matches?.(S.row));
@@ -170,11 +182,11 @@ export class SystemHubCardBase extends HTMLElement {
     else body = this._statusCard(shCardStatus(this._probe, this._config));
     this._night = shHubIsNight(hass, this._config);
     var illus = this._config.illustration !== false ? SH_HUB_STYLE : '';
-    root.innerHTML = `<style>${SH_CARD_STYLE}${illus}</style>${body}`;
+    rcMorph(root, `<style>${SH_CARD_STYLE}${illus}</style>${body}`);
     this._watchPill();
     this._fitPill();
     for (var el of root.querySelectorAll('[data-tab]')) {
-      el.addEventListener('click', (ev) => {
+      rcOn(el, 'click', (ev) => {
         ev.stopPropagation();
         shCardOpen(ev.currentTarget.dataset.tab);
       });

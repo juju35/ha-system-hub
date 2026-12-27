@@ -6,6 +6,7 @@
 import { OE_REASONS, OE_REASON_ICONS, oeEsc, oeKind } from "./i18n-helpers.js";
 import { shBanner, shbOpenPanel } from "./illustrated-header.js";
 import { OrphanEntitiesCard, oeWatchOutside } from "./card.js";
+import { rcMorph, rcOn } from "./in-place-redraw.js";
 
 export class OrphanEntitiesMiniCard extends OrphanEntitiesCard {
   static getConfigElement() {
@@ -75,7 +76,7 @@ export class OrphanEntitiesMiniCard extends OrphanEntitiesCard {
       return;
     }
     const { items, scanned, level, scannedAt } = m;
-    this.shadowRoot.innerHTML = shBanner(`
+    rcMorph(this.shadowRoot, shBanner(`
       <style>${this.constructor.styles}</style>
       <ha-card class="lvl-${level}">
         <div class="mini">
@@ -90,7 +91,7 @@ export class OrphanEntitiesMiniCard extends OrphanEntitiesCard {
             <div class="rs">${m.st ? this._chips(items, scanned, scannedAt) : ''}</div>
           </div>
         </div>
-      </ha-card>`, { hass: this._hass, config: this._config, scene: 'orphans', pad: '12px' });
+      </ha-card>`, { hass: this._hass, config: this._config, scene: 'orphans', pad: '12px' }));
   }
 
   _zoom(on, reason) {
@@ -105,14 +106,14 @@ export class OrphanEntitiesMiniCard extends OrphanEntitiesCard {
 
   _bind() {
     super._bind();
-    this.shadowRoot.querySelector('.zoom')?.addEventListener('click', (ev) => {
+    rcOn(this.shadowRoot.querySelector('.zoom'), 'click', (ev) => {
       ev.stopPropagation();
       this._zoom(!this._zoomed);
       // The button was replaced: keyboard use (Enter / Space, no click count) keeps the focus on the new one.
       if (ev.detail === 0) this.shadowRoot.querySelector('.zoom')?.focus({ preventScroll: true });
     });
     for (const el of this.shadowRoot.querySelectorAll('.r')) {
-      el.addEventListener('click', (ev) => {
+      rcOn(el, 'click', (ev) => {
         if (el.dataset.zoom != null && this._config.zoom !== false) {
           ev.stopPropagation();
           this._zoom(true, el.dataset.zoom);

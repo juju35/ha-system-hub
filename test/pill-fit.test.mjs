@@ -1,4 +1,4 @@
-// The status pill's place in the headers of every card, decided by measurement (_fitPill), on a stand-in layout: on
+// The status pill's place in the headers of every card, decided by measurement (_measurePill), on a stand-in layout: on
 // the title row only when the whole title and the pill's whole label fit; otherwise on its own line under the
 // subtitle; its dot alone on a card 200 px wide or less, or when its label is wider than the title block. No fixed
 // width decides it.
@@ -19,16 +19,16 @@ const CARDS = {
 };
 const source = (file) => readFileSync(new URL(`../custom_components/system_hub/frontend/cards/${file}`, import.meta.url), "utf8");
 
-// The card's _fitPill and its parts (the XX_PILL constant), taken from its source.
+// The card's _measurePill and its parts (the XX_PILL constant), taken from its source.
 function fitOf(file, constant) {
   const src = source(file);
   const parts = new Function(`return ${src.match(new RegExp(`(?:const|var) ${constant} = (\\{[^}]*\\});`))[1]}`)();
-  const start = src.indexOf("  _fitPill() {");
-  const body = src.slice(start + "  _fitPill() {".length, src.indexOf("\n  }\n", start));
+  const start = src.indexOf("  _measurePill() {");
+  const body = src.slice(start + "  _measurePill() {".length, src.indexOf("\n  }\n", start));
   return { parts, fit: new Function(constant, `return function () {${body}\n};`)(parts) };
 }
 
-// A header (block > row > title + pill, then the subtitle) whose boxes follow the classes _fitPill sets.
+// A header (block > row > title + pill, then the subtitle) whose boxes follow the classes _measurePill sets.
 function header(parts, { rowW, titleW, chipW, cardW = 400 }) {
   const classes = new Set();
   const box = (width) => ({ top: 10, bottom: 30, height: 20, left: 0, right: width, width });

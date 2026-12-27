@@ -7,6 +7,7 @@
 // the click event.
 import { SC_MINI_ITEMS, scEsc } from "./i18n-helpers.js";
 import { SecurityCard } from "./card.js";
+import { rcOn } from "./in-place-redraw.js";
 
 export const scWatchOutside = (isOut, handler) => {
   let downOutside = false;
@@ -158,7 +159,7 @@ export class SecurityMiniCard extends SecurityCard {
 
   _bind() {
     super._bind();
-    this.shadowRoot.querySelector('.zoom')?.addEventListener('click', (ev) => {
+    rcOn(this.shadowRoot.querySelector('.zoom'), 'click', (ev) => {
       ev.stopPropagation();
       this._zoomed = !this._zoomed;
       this._render();

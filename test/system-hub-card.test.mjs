@@ -126,7 +126,7 @@ function load() {
       define: (name, cls) => registry.set(name, cls),
       whenDefined: () => new Promise(() => {}),
     },
-    document: { hidden: false, createElement: (tag) => new (registry.get(tag))() },
+    document: { hidden: false, createElement: (tag) => (tag === 'template' ? {} : new (registry.get(tag))()) },
     window: {},
     console: { info() {} },
     history: { pushState() {} },

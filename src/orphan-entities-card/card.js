@@ -3,6 +3,7 @@ import { OE_DEFAULTS, OE_MAX_ROWS, OE_PILL, OE_REASONS, OE_REASON_ICONS, OE_REF_
 import { shBanner, shbIsNight, shbOpenPanel } from "./illustrated-header.js";
 import { OrphanEntitiesMiniCard } from "./mini-card.js";
 import { OE_I18N } from "./i18n/oe-i18n.js";
+import { rcMorph, rcOn } from "./in-place-redraw.js";
 
 export class OrphanEntitiesCard extends HTMLElement {
   static getConfigElement() {
@@ -47,12 +48,23 @@ export class OrphanEntitiesCard extends HTMLElement {
     this._unwatchPill();
   }
 
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
+  _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = '';
+    this._fitHeight = this.offsetHeight;
+  }
+
   // The status pill goes on the title row, right after the title, only when the whole title and the pill's whole
   // label fit there; otherwise it takes its own line under the subtitle (the subtitle then on one line). Its dot
   // alone on a card 200 px wide or less, or when its label is wider than the title block (or, in a banner, would not
   // fit above the ground strip). Measured after each render and on every new width (or once the web font is loaded),
   // never by a fixed width; $OE_PILL names the parts.
-  _fitPill() {
+  _measurePill() {
     const S = OE_PILL;
     for (const t of this.shadowRoot?.querySelectorAll?.(S.block) || []) {
       const row = [...(t.children || [])].find((n) => n.matches?.(S.row));
@@ -122,6 +134,7 @@ export class OrphanEntitiesCard extends HTMLElement {
       hass.user === old.user &&
       Object.values(ids).every((id) => !id || hass.states[id] === old.states[id]) &&
       oeLang(hass, this._config) === oeLang(old, this._config) &&
+      shbIsNight(hass, this._config) === shbIsNight(old, this._config) &&
       Math.floor(Date.now() / 60000) === this._sigMinute
     ) {
       return;
@@ -265,8 +278,8 @@ export class OrphanEntitiesCard extends HTMLElement {
     this._dirty = false;
     const m = this._prepare();
     if (!m) return;
-    // innerHTML replaces every element: the one that had the keyboard focus gets it back after the render,
-    // a text field with its caret.
+    // The element with the keyboard focus may be replaced by the render: its counterpart gets it back, a text field
+    // with its caret.
     const active = this.shadowRoot.activeElement;
     const focusKey = oeKeepsFocus(this, active) && active?.dataset?.focus;
     const caret = active && typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
@@ -337,7 +350,7 @@ export class OrphanEntitiesCard extends HTMLElement {
     const subtitle = !st ? '' : scannedAt ? this._t('scanned', { d: this._ago(scannedAt) }) : this._t('never_scanned');
     const a = st?.attributes || {};
     const ignored = (a.ignored_integrations?.length || 0) + (a.ignored_entities?.length || 0);
-    this.shadowRoot.innerHTML = shBanner(`
+    rcMorph(this.shadowRoot, shBanner(`
       <style>${this.constructor.styles}</style>
       <ha-card class="lvl-${level}${this._confirm ? ' dlg-open' : ''}">
         ${this._header(subtitle, scannedAt, items, scanned)}
@@ -347,7 +360,7 @@ export class OrphanEntitiesCard extends HTMLElement {
         ${scanned && Number(a.truncated) > 0 ? `<div class="empty trunc">${oeEsc(this._t('truncated', { n: Number(a.truncated) }))}</div>` : ''}
         ${scanned ? this._devices(a.devices, Number(a.devices_truncated) || 0) : ''}
         ${this._confirm ? this._dialog() : ''}
-      </ha-card>`, { hass: this._hass, config: this._config, scene: 'orphans', pad: '12px' });
+      </ha-card>`, { hass: this._hass, config: this._config, scene: 'orphans', pad: '12px' }));
   }
 
   _header(subtitle, scannedAt, items, scanned) {
@@ -366,9 +379,9 @@ export class OrphanEntitiesCard extends HTMLElement {
   _bind() {
     const root = this.shadowRoot;
     const on = (sel, type, fn) => {
-      for (const el of root.querySelectorAll(sel)) el.addEventListener(type, (ev) => fn(el, ev));
+      for (const el of root.querySelectorAll(sel)) rcOn(el, type, (ev) => fn(el, ev));
     };
-    root.querySelector('.scan')?.addEventListener('click', () => this._scan());
+    rcOn(root.querySelector('.scan'), 'click', () => this._scan());
     on('input.q', 'input', (el) => {
       this._q = el.value;
       this._showAll = false;
@@ -415,7 +428,13 @@ export class OrphanEntitiesCard extends HTMLElement {
     on('.scrim', 'click', () => this._cancel());
     // A brand image that doesn't exist (custom integration without a brand) falls back to the generic icon.
     for (const img of root.querySelectorAll('img.brand')) {
-      img.addEventListener('error', () => img.parentElement?.classList.add('nobrand'), { once: true });
+      const missing = () => img.parentElement?.classList.add('nobrand');
+      // Kept from the drawing before, a picture already found missing says so no more: it is remembered.
+      if (img.rcMissing && img.rcMissing === img.src) missing();
+      rcOn(img, 'error', () => {
+        img.rcMissing = img.src;
+        missing();
+      });
     }
   }
 

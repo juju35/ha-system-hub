@@ -2,6 +2,7 @@ import { BM_BANDS, BM_DEFAULTS, BM_FORECAST_DAYS, bmByForecast, bmDialogOpen, bm
 import { BM_PILL, bmAreaIcon, bmCandidates, bmFindButton, bmFocusKey, bmPick, bmTypeOf } from "./battery-types.js";
 import { shBanner, shbIsNight, shbOpenPanel } from "./illustrated-header.js";
 import { bmHoldUnderPress, bmKeepsFocus } from "./mini-card.js";
+import { rcMorph, rcOn } from "./in-place-redraw.js";
 
 export class BatteryMonitorCard extends HTMLElement {
   static getConfigElement() {
@@ -25,12 +26,23 @@ export class BatteryMonitorCard extends HTMLElement {
     this._render();
   }
 
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
+  _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = '';
+    this._fitHeight = this.offsetHeight;
+  }
+
   // The status pill goes on the title row, right after the title, only when the whole title and the pill's whole
   // label fit there; otherwise it takes its own line under the subtitle (the subtitle then on one line). Its dot
   // alone on a card 200 px wide or less, or when its label is wider than the title block (or, in a banner, would not
   // fit above the ground strip). Measured after each render and on every new width (or once the web font is loaded),
   // never by a fixed width; $BM_PILL names the parts.
-  _fitPill() {
+  _measurePill() {
     const S = BM_PILL;
     for (const t of this.shadowRoot?.querySelectorAll?.(S.block) || []) {
       const row = [...(t.children || [])].find((n) => n.matches?.(S.row));
@@ -77,7 +89,7 @@ export class BatteryMonitorCard extends HTMLElement {
     const old = this._hass;
     this._hass = hass;
     // Cheap short-circuit before rebuilding the whole signature: the sensor's state object, the registries (areas: room icons),
-    // the language and the hour bucket ("low for X h") are unchanged, so nothing the card shows can have
+    // the language, the theme and the hour bucket ("low for X h") are unchanged, so nothing the card shows can have
     // changed. A Battery Notes type edit alone waits for the next sensor update or hour at worst.
     const entity = this._state?.entity;
     if (
@@ -90,6 +102,7 @@ export class BatteryMonitorCard extends HTMLElement {
       hass.devices === old.devices &&
       hass.areas === old.areas &&
       bmLang(hass, this._config) === bmLang(old, this._config) &&
+      shbIsNight(hass, this._config) === shbIsNight(old, this._config) &&
       Math.floor(Date.now() / 3600000) === this._sigHour
     ) {
       return;
@@ -250,10 +263,10 @@ export class BatteryMonitorCard extends HTMLElement {
       .map((b) => this._row(b, [b.area, this._typeLabel(bmTypeOf(this._hass, c, b))].filter(Boolean).join(' · ')))
       .join('');
 
-    // Writing the markup again replaces the focused control (a battery, a header button): it is found again after.
+    // The focused control (a battery, a header button) may be replaced by the drawing: it is found again after.
     const active = this.shadowRoot.activeElement;
     const focused = bmKeepsFocus(this, active) && bmFocusKey(active);
-    this.shadowRoot.innerHTML = shBanner(`
+    rcMorph(this.shadowRoot, shBanner(`
       <style>${BatteryMonitorCard.styles}</style>
       <ha-card class="lvl-${level}${compact ? ' mini' : ''}">
         <div class="head">
@@ -268,12 +281,14 @@ export class BatteryMonitorCard extends HTMLElement {
           ${this._zoomButton()}
         </div>
         ${rows ? `<div class="list" style="--cols:${cols}">${rows}</div>` : ''}
-      </ha-card>`, { hass: this._hass, config: c, scene: 'batteries', pad: '12px' });
+      </ha-card>`, { hass: this._hass, config: c, scene: 'batteries', pad: '12px' }));
 
-    this.shadowRoot.querySelector('.notify')?.addEventListener('click', () => this._notify());
-    this.shadowRoot.querySelector('.full')?.addEventListener('click', () => this._openPopup());
-    this.shadowRoot.querySelector('.zoom')?.addEventListener('click', (ev) => this._onZoom(ev));
-    for (const el of this.shadowRoot.querySelectorAll('.row')) el.addEventListener('click', () => this._moreInfo(el.dataset.id));
+    rcOn(this.shadowRoot.querySelector('.notify'), 'click', () => this._notify());
+    rcOn(this.shadowRoot.querySelector('.full'), 'click', () => this._openPopup());
+    rcOn(this.shadowRoot.querySelector('.zoom'), 'click', (ev) => this._onZoom(ev));
+    for (const el of this.shadowRoot.querySelectorAll('.row')) rcOn(el, 'click', () => this._moreInfo(el.dataset.id));
+    // Placed at once: in the next frame, the pill would leave its line until then, and the card would be shorter.
+    this._fitPill();
     // Without preventScroll the browser scrolls the dashboard to the card on every battery update.
     if (focused) this.shadowRoot.querySelector(focused)?.focus?.({ preventScroll: true });
   }
@@ -715,15 +730,13 @@ export class BatteryMonitorCard extends HTMLElement {
     this._renderedView = view;
     // The focused control (a tab, a battery, a button) is found again in the new markup.
     const focused = bmFocusKey(host.shadowRoot.activeElement);
-    host.shadowRoot.innerHTML = `
+    rcMorph(host.shadowRoot, `
       <style>${BatteryMonitorCard.styles}${BatteryMonitorCard.fullStyles}${BatteryMonitorCard.popupStyles}</style>
       <div class="backdrop"><div class="sheet" role="dialog" aria-modal="true" aria-label="${title}">
         ${this._fullHtml({ close: true, csv: this._config.csv_button !== false })}
-      </div></div>`;
-    if (scrolled) {
-      const sheet = host.shadowRoot.querySelector('.sheet');
-      if (sheet) sheet.scrollTop = scrolled;
-    }
+      </div></div>`);
+    const sheet = host.shadowRoot.querySelector('.sheet');
+    if (sheet && sheet.scrollTop !== scrolled) sheet.scrollTop = scrolled;
     if (focused) host.shadowRoot.querySelector(focused)?.focus?.({ preventScroll: true });
   }
 
@@ -733,19 +746,20 @@ export class BatteryMonitorCard extends HTMLElement {
     this._view ||= 'room';
     const root = this.shadowRoot;
     const focused = bmFocusKey(root.activeElement);
-    root.innerHTML = `
+    rcMorph(root, `
       <style>${BatteryMonitorCard.styles}${BatteryMonitorCard.fullStyles}${BatteryMonitorCard.expandedStyles}</style>
-      ${this._fullHtml({ close: false, csv: this._config.csv_button !== false })}`;
-    root.querySelector('.notify')?.addEventListener('click', () => this._notify());
-    root.querySelector('.csv')?.addEventListener('click', () => this._exportCsv());
+      ${this._fullHtml({ close: false, csv: this._config.csv_button !== false })}`);
+    rcOn(root.querySelector('.notify'), 'click', () => this._notify());
+    rcOn(root.querySelector('.csv'), 'click', () => this._exportCsv());
     for (const el of root.querySelectorAll('[data-view]')) {
-      el.addEventListener('click', () => {
+      rcOn(el, 'click', () => {
         this._view = el.dataset.view;
         this._sig = null;
         this._render();
       });
     }
-    for (const el of root.querySelectorAll('[data-id]')) el.addEventListener('click', () => this._moreInfo(el.dataset.id));
+    for (const el of root.querySelectorAll('[data-id]')) rcOn(el, 'click', () => this._moreInfo(el.dataset.id));
+    this._fitPill();
     if (focused) root.querySelector(focused)?.focus?.({ preventScroll: true });
   }
 

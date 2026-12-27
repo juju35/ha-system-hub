@@ -1,6 +1,7 @@
 import { shCardEsc, shCardPill, shCardT } from "./core.js";
 import { shCardOutside } from "./styles.js";
 import { SystemHubCardBase } from "./card-base.js";
+import { rcOn } from "./in-place-redraw.js";
 
 export class SystemHubCard extends SystemHubCardBase {
   static getConfigElement() {
@@ -78,7 +79,7 @@ export class SystemHubMiniCard extends SystemHubCardBase {
   }
 
   _bindZoom() {
-    this.shadowRoot.querySelector?.('.zoom')?.addEventListener('click', (ev) => {
+    rcOn(this.shadowRoot.querySelector?.('.zoom'), 'click', (ev) => {
       // Not the banner's click (it opens the panel)
       ev.stopPropagation();
       this._zoom(!this._zoomed);

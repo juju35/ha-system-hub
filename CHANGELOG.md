@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.15.2 - 2026-12-27
+
+### Fixes
+- **Cards**: a new state updates what the cards show in place, instead of rewriting them whole: the icons, the animations, the scroll of the lists and the focus stay as they are.
+- **Cards**: with the classic header (`illustration: false`), a page scrolled to its end no longer moves up when a card places its status pill again.
+- **Updates**, **Watchdog**, **Cleanup** and **Batteries** cards: the header follows the dark theme at once, no longer at the next update of the card.
+
 ## 5.15.1 - 2026-12-27
 
 ### Fixes
