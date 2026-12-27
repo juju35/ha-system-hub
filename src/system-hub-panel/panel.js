@@ -1,5 +1,5 @@
 // ── End of the folded top bar ──
-import { SH_AUTO_MAX, SH_BACKUP_RUNNING, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_NOTES_RETRY_MAX_MS, SH_NOTES_RETRY_MS, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shDownloadCsv, shDropped, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shPlain, shPrintTable, shProject, shTabBase } from "./core.js";
+import { SH_AUTO_MAX, SH_BACKUP_RUNNING, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_NOTES_RETRY_MAX_MS, SH_NOTES_RETRY_MS, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shDownloadCsv, shDropped, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shPlain, shPrintTable, shProjectIcon, shTabBase } from "./core.js";
 import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shMatterLinks, shNetBox, shNetForce, shNetHealth, shNetTree, shSignal, shSpark, shTipPlace, shTone, shZ2mGraph, shZhaGraph, shZuiNetworks, shZwaveGraph, shZwKey } from "./network-graphs.js";
 import { SH_BUTTONS, SH_DEFAULT_SHORTCUTS, SH_HIDE_BAR_KEY, SH_SHORTCUTS } from "./diff-dialog.js";
 import { SH_BUCKETS, SH_COLORS, SH_ORPHANS_STYLE, SH_THRESHOLDS, SH_VIRTUAL_IF, shArea, shBuckets, shDiskPct, shDisks, shIface, shMount, shNiceMax, shPoints, shProcess, shRate, shRound } from "./monitor-helpers.js";
@@ -226,6 +226,7 @@ export class SystemHubPanel extends HTMLElement {
     .mklogo { width:40px; height:40px; border-radius:10px; flex:none; object-fit:contain; display:flex; align-items:center; justify-content:center;
               color:#fff; font-weight:600; font-size:18px; background:var(--logo, var(--primary-color)); }
     img.mklogo { background:var(--secondary-background-color, rgba(127,127,127,.08)); }
+    img.mklogo.own { border-radius:50%; background:none; }
     .mklogo.mkproj { border-radius:50%; color:var(--logo); background:color-mix(in srgb, var(--logo) 18%, transparent); }
     .mklogo.mkproj ha-icon { --mdc-icon-size:24px; }
     .mklogos { display:contents; }
@@ -3650,20 +3651,18 @@ export class SystemHubPanel extends HTMLElement {
     var tone = change === 'major' ? 'bad' : change === 'minor' ? 'warn' : 'good';
     // Core: the breaking changes of the release that concern this instance; another update: a "breaking" in its notes
     var breaking = u.kind === 'core' ? this._bcBlock(u) : { pill: this._bcFlag(read?.breaking || this._bcTold(u.release_summary)), body: '' };
-    // Without a picture, the project's icon when it is one of juju35's (the showcase site's badge), else a card's or a
-    // theme's icon in the tone of its row, else the initial
-    var project = shProject(u.release_url);
+    // Without a picture, a card's or a theme's icon in the tone of its row, else the initial
     var kindIcon = { plugin: 'mdi:view-dashboard', theme: 'mdi:palette' }[u.category];
-    var initial = project
-      ? `<div class="mklogo mkproj" style="--logo:${shEsc(project.accent)}"><ha-icon icon="${shEsc(project.icon)}"></ha-icon></div>`
-      : kindIcon
-        ? `<div class="mklogo mkproj ${tone}" style="--logo:var(--tone)"><ha-icon icon="${kindIcon}"></ha-icon></div>`
-        : `<div class="mklogo" style="--logo:${shHue(u.title)}">${shEsc(String(u.title || '?').charAt(0).toUpperCase())}</div>`;
+    var initial = kindIcon
+      ? `<div class="mklogo mkproj ${tone}" style="--logo:var(--tone)"><ha-icon icon="${kindIcon}"></ha-icon></div>`
+      : `<div class="mklogo" style="--logo:${shHue(u.title)}">${shEsc(String(u.title || '?').charAt(0).toUpperCase())}</div>`;
     // Without a picture, the logo of its integration (a device's firmware: ZHA, MQTT…), from Home Assistant's brands
     var brand = u.integration && /^[a-z0-9_]+$/.test(u.integration) ? `/api/brands/integration/${u.integration}/icon.png` : null;
-    var picture = this._mkPicture(u.picture || brand);
-    // A picture that doesn't load gives way to the project's icon or the initial
-    var logo = picture ? `<span class="mklogos"><img class="mklogo" src="${shEsc(picture)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('broken')">${initial}</span>` : initial;
+    // else the icon its repository ships, round and tinted by itself
+    var own = u.picture || brand ? null : shProjectIcon(u.release_url);
+    var picture = own || this._mkPicture(u.picture || brand);
+    // A picture that doesn't load gives way to the kind's icon or the initial
+    var logo = picture ? `<span class="mklogos"><img class="mklogo${own ? ' own' : ''}" src="${shEsc(picture)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('broken')">${initial}</span>` : initial;
     // Release notes on the web only (an integration's release_url could be any link)
     var link = /^https?:\/\//i.test(u.release_url || '')
       ? `<a class="act quiet" href="${shEsc(u.release_url)}" target="_blank" rel="noreferrer"><ha-icon icon="mdi:text-box-outline"></ha-icon>${shEsc(this._t('mk_notes'))}</a>`

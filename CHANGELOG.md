@@ -4,6 +4,7 @@
 
 ### Fixes
 - **House plan**: the car of the garage is a new, more detailed green one.
+- **Updates**: every juju35 card shows the icon of its repository, read from jsDelivr by the browser; the recent ones had the generic dashboard icon. Without Internet access, the generic icon stays.
 
 ## 5.15.0 - 2026-12-27
 

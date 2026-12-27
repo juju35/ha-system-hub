@@ -1334,12 +1334,11 @@ test('marketplace tab: a card per update with the size of the change, its notes,
   assert.match(html, /v5\.0\.0 Breaking: a new editor and more/);
   // Mushroom has neither a picture nor a project of juju35: its initial
   assert.match(html, /class="mklogo" style="--logo:hsl[^"]*">M<\/div>/);
-  // A card of juju35 without a picture: the project's icon of the showcase site, renamed repositories included
-  const card = (url) => p._mkCard({ entity_id: 'update.x', title: 'X', installed: '1.0.0', latest: '1.0.1', release_url: url, picture: null });
-  assert.match(card('https://github.com/juju35/ha-heating-card/releases/tag/v1.0.1'), /mklogo mkproj" style="--logo:#ef6c00"><ha-icon icon="mdi:radiator">/);
-  assert.match(card('https://github.com/juju35/ha-freebox-card/releases/tag/v1.0.1'), /--logo:#cd1e25"><ha-icon icon="mdi:router-wireless">/);
-  assert.match(card('https://github.com/juju35/ha-3d-printer-card/releases/tag/v1.0.1'), /icon="mdi:printer-3d-nozzle"/);
-  assert.doesNotMatch(card('https://github.com/someone/ha-heating-card/releases/tag/v1.0.1'), /mkproj/);
+  // A card of juju35 without a picture: the icon its repository ships, at the tag of the release
+  const card = (url) => p._mkCard({ entity_id: 'update.x', title: 'X', installed: '1.0.0', latest: '1.0.1', release_url: url, category: 'plugin', picture: null });
+  assert.match(card('https://github.com/juju35/ha-airing-card/releases/tag/v1.0.1'), /<span class="mklogos"><img class="mklogo own" src="https:\/\/cdn\.jsdelivr\.net\/gh\/juju35\/ha-airing-card@v1\.0\.1\/images\/icon\.svg"[^>]*><div class="mklogo mkproj good"/);
+  assert.doesNotMatch(card('https://github.com/someone/ha-heating-card/releases/tag/v1.0.1'), /jsdelivr/);
+  assert.doesNotMatch(card('https://github.com/juju35/ha-airing-card'), /jsdelivr/);
   // A card or a theme of someone else without a picture: its kind's icon, round, in the tone of its row (a minor or a
   // major release); an integration keeps its initial
   const kind = (category, latest) => p._mkCard({ entity_id: 'update.y', title: 'Y', installed: '1.0.0', latest, category, picture: null });
@@ -1347,12 +1346,12 @@ test('marketplace tab: a card per update with the size of the change, its notes,
   assert.match(kind('theme', '2.0.0'), /<div class="mklogo mkproj bad" style="--logo:var\(--tone\)"><ha-icon icon="mdi:palette">/);
   assert.match(kind('theme', '1.0.1'), /mklogo mkproj good/);
   assert.match(kind('integration', '1.0.1'), /class="mklogo" style="--logo:hsl[^"]*">Y<\/div>/);
-  // A theme's own project icon wins over the kind's
-  assert.match(p._mkCard({ entity_id: 'update.z', title: 'Z', category: 'theme', release_url: 'https://github.com/juju35/ha-heating-card/releases/tag/v1', picture: null }), /icon="mdi:radiator"/);
-  // With a picture (an integration's brand icon), the picture first, the project's icon if it doesn't load
+  // A theme's own icon wins over the kind's
+  assert.match(p._mkCard({ entity_id: 'update.z', title: 'Z', category: 'theme', release_url: 'https://github.com/juju35/ha-heating-card/releases/tag/v1', picture: null }), /jsdelivr\.net\/gh\/juju35\/ha-heating-card@v1\/images/);
+  // With a picture (an integration's brand icon), that picture, the initial if it doesn't load
   assert.match(
     p._mkCard({ entity_id: 'update.parcel', title: 'Parcel', release_url: 'https://github.com/juju35/ha-parcel/releases/tag/v1.6.0', picture: '/p.png' }),
-    /<span class="mklogos"><img class="mklogo" src="\/p\.png"[^>]*><div class="mklogo mkproj" style="--logo:#ff7a00"><ha-icon icon="mdi:package-variant-closed">/,
+    /<span class="mklogos"><img class="mklogo" src="\/p\.png"[^>]*><div class="mklogo" style="--logo:hsl[^"]*">P</,
   );
   // Update on one card installs that one
   const calls = [];

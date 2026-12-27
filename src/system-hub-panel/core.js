@@ -137,90 +137,14 @@ export function shExcerpt(text) {
   return plain.length > 160 ? `${plain.slice(0, 157).trimEnd()}…` : plain;
 }
 
-// A hue of its own for a name, for the initials that stand in for a missing logo
-// juju35's projects, as the showcase site draws them (homeassistant-projects, src/data/projects.yaml): the MDI icon and
-// the accent of each repository, for the Updates tab's cards of those without a picture of their own (the cards).
-// A project missing here keeps its initial; the former names of the renamed repositories point to the current ones.
-export var SH_PROJECTS = {
-  'ha-weather-card': ['weather-partly-cloudy', '#f5a623'],
-  'ha-uv-card': ['sun-wireless', '#f2b100'],
-  'ha-climate-air-card': ['air-conditioner', '#039be5'],
-  'ha-smart-comfort': ['home-thermometer', '#26a69a'],
-  'ha-heating-card': ['radiator', '#ef6c00'],
-  'ha-room-card': ['floor-plan', '#5b6cf0'],
-  'ha-energy-card': ['solar-power-variant', '#f9a825'],
-  'ha-zlinky-card': ['meter-electric', '#43a047'],
-  'ha-cover-card': ['window-shutter', '#5c6bc0'],
-  'ha-utility-meter-card': ['water-pump', '#0288d1'],
-  'ha-tempo-card': ['calendar-blank-multiple', '#1e88e5'],
-  'ha-pool-card': ['pool', '#00acc1'],
-  'ha-garden-card': ['sprinkler-variant', '#43a047'],
-  'ha-waste-card': ['trash-can', '#7cb342'],
-  'ha-presence-card': ['home-account', '#5b6cf0'],
-  'ha-alarm-card': ['shield-home', '#e5484d'],
-  'ha-smartlock-card': ['lock-smart', '#43a047'],
-  'ha-camera': ['cctv', '#e5484d'],
-  'ha-tapo': ['cctv', '#4acbd6'],
-  'ha-doorbell-card': ['doorbell-video', '#fb8c00'],
-  'ha-smart-appliance-card': ['dishwasher', '#039be5'],
-  'ha-vacuum-card': ['robot-vacuum', '#ea0029'],
-  'ha-mower-card': ['robot-mower', '#5a9e3c'],
-  'ha-printer-card': ['printer', '#0096d6'],
-  'ha-hp': ['printer-wireless', '#0096d6'],
-  'ha-3d-printer-card': ['printer-3d-nozzle', '#00ae42'],
-  'ha-pet-card': ['paw', '#ff7043'],
-  'ha-internet-box-card': ['router-wireless', '#cd1e25'],
-  'ha-router-card': ['router-network', '#0277bd'],
-  'ha-nas-card': ['nas', '#00b46e'],
-  'ha-switch-card': ['switch', '#5b6cf0'],
-  'ha-docker-card': ['docker', '#2496ed'],
-  'ha-dns-filter-card': ['shield-check', '#68bc71'],
-  'ha-reverse-proxy': ['server-network', '#5b6cf0'],
-  'ha-proxmox': ['server', '#e57000'],
-  'ha-ups-card': ['power-plug-battery', '#43a047'],
-  'ha-uptime-card': ['server-network', '#26a69a'],
-  'ha-certificate-card': ['certificate', '#5e35b1'],
-  'ha-seedbox-card': ['download-network', '#2e7d32'],
-  'ha-vehicle-card': ['car', '#e1b000'],
-  'ha-renault-picture': ['car-info', '#e1b000'],
-  'ha-orange-internet-on-the-move': ['car-wireless', '#ff7900'],
-  'ha-vehicle-consumption': ['gauge-low', '#26a69a'],
-  'ha-carburants-france': ['gas-station', '#43a047'],
-  'ha-calendar-card': ['calendar-month', '#5b6cf0'],
-  'ha-parcel': ['package-variant-closed', '#ff7a00'],
-  'ha-wifi-card': ['qrcode-scan', '#039be5'],
-  'ha-wero-card': ['qrcode', '#b8a400'],
-  'ha-media-card': ['speaker-multiple', '#8e24aa'],
-  'ha-public-transport': ['bus-clock', '#00897b'],
-  'ha-saint-of-the-day': ['calendar-star', '#8e44ad'],
-  'ha-pronote-card': ['school', '#2e7d32'],
-  'ha-stock-card': ['chart-line', '#00897b'],
-  'ha-github': ['github', '#8250df'],
-  'ha-system-hub': ['home-analytics', '#03a9f4'],
-};
-export var SH_PROJECT_RENAMED = {
-  'ha-freebox-card': 'ha-internet-box-card',
-  'ha-dockhand-card': 'ha-docker-card',
-  'ha-roborock-card': 'ha-vacuum-card',
-  'ha-renault-card': 'ha-vehicle-card',
-  'ha-ugreen-nas-card': 'ha-nas-card',
-  'ha-hp-printer-card': 'ha-printer-card',
-  'ha-home-connect-card': 'ha-smart-appliance-card',
-  'ha-home-camera-card': 'ha-camera',
-  'ha-zoraxy': 'ha-reverse-proxy',
-  'ha-switch': 'ha-switch-card',
-  'ha-github-card': 'ha-github',
-};
-
-// The project of an update, from its release notes' address on GitHub (github.com/juju35/<repository>/…)
-export function shProject(url) {
-  var m = /^https:\/\/github\.com\/juju35\/([^/?#]+)/i.exec(String(url || ''));
-  if (!m) return null;
-  var slug = m[1].toLowerCase().replace(/\.git$/, '');
-  var found = SH_PROJECTS[SH_PROJECT_RENAMED[slug] || slug];
-  return found ? { icon: `mdi:${found[0]}`, accent: found[1] } : null;
+// The icon a repository of juju35 ships (images/icon.svg), read by the browser from jsDelivr at the tag of the release:
+// a project newer than this version of System Hub has its icon too
+export function shProjectIcon(url) {
+  var m = /^https:\/\/github\.com\/juju35\/([\w.-]+)\/releases\/tag\/([\w.-]+)$/i.exec(String(url || ''));
+  return m ? `https://cdn.jsdelivr.net/gh/juju35/${m[1]}@${m[2]}/images/icon.svg` : null;
 }
 
+// A hue of its own for a name, for the initials that stand in for a missing logo
 export function shHue(name) {
   var h = 0;
   for (var c of String(name || '')) h = (h * 31 + c.charCodeAt(0)) % 360;
