@@ -370,6 +370,13 @@ export function shProject(url) {
   return found[0].startsWith('M') ? { path: found[0], accent: found[1] } : { icon: `mdi:${found[0]}`, accent: found[1] };
 }
 
+// The icon a repository of juju35 ships (images/icon.svg), read by the browser from jsDelivr at the tag of the release:
+// a project newer than this version of System Hub has its icon too. SH_PROJECTS stands in when it doesn't load
+export function shProjectIcon(url) {
+  var m = /^https:\/\/github\.com\/juju35\/([\w.-]+)\/releases\/tag\/([\w.-]+)$/i.exec(String(url || ''));
+  return m ? `https://cdn.jsdelivr.net/gh/juju35/${m[1]}@${m[2]}/images/icon.svg` : null;
+}
+
 export function shHue(name) {
   var h = 0;
   for (var c of String(name || '')) h = (h * 31 + c.charCodeAt(0)) % 360;

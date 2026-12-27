@@ -3830,6 +3830,8 @@ def open_page(browser, name, viewport, html):
         timezone_id="Europe/Paris",
         locale="en-US",
     )
+    # Never the network in a capture: the projects' icons fall back to the panel's own copy
+    page.route("https://cdn.jsdelivr.net/**", lambda route: route.abort())
     page.on("pageerror", lambda err: print(f"{name}: page error: {err}"))
     page.clock.set_fixed_time(NOW)
     page.set_content(html)

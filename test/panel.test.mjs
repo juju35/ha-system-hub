@@ -1341,6 +1341,9 @@ test('marketplace tab: a card per update with the size of the change, its notes,
   assert.match(card('https://github.com/juju35/ha-3d-printer-card/releases/tag/v1.0.1'), /icon="mdi:printer-3d-nozzle"/);
   assert.match(card('https://github.com/juju35/ha-airing-card/releases/tag/v1.0.1'), /--logo:#66a80f"><ha-icon icon="mdi:window-open-variant">/);
   assert.match(card('https://github.com/juju35/ha-hp-printer-card/releases/tag/v1.0.1'), /icon="mdi:printer"/);
+  // Its repository's own icon first, at the tag of the release: a project the table doesn't know has one too
+  assert.match(card('https://github.com/juju35/ha-brand-new-card/releases/tag/v1.0.1'), /<img class="mklogo own" src="https:\/\/cdn\.jsdelivr\.net\/gh\/juju35\/ha-brand-new-card@v1\.0\.1\/images\/icon\.svg"/);
+  assert.doesNotMatch(card('https://github.com/someone/ha-heating-card/releases/tag/v1.0.1'), /jsdelivr/);
   // A logo MDI doesn't have: drawn from its path
   assert.match(card('https://github.com/juju35/ha-matter-card/releases/tag/v1.0.1'), /mklogo mkproj" style="--logo:#5b5bd6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7\.13/);
   assert.doesNotMatch(card('https://github.com/someone/ha-heating-card/releases/tag/v1.0.1'), /mkproj/);
