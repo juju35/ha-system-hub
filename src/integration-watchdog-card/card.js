@@ -2,6 +2,7 @@ import { IW_DEFAULTS, IW_MAX_HISTORY, IW_PILL, iwDevices, iwEsc, iwHistoryKind, 
 import { shBanner, shbIsNight, shbOpenPanel } from "./illustrated-header.js";
 import { iwHoldUnderPress, iwKeepsFocus } from "./mini-card.js";
 import { IW_I18N } from "./i18n/iw-i18n.js";
+import { rcMorph, rcOn } from "./in-place-redraw.js";
 
 export class IntegrationWatchdogCard extends HTMLElement {
   static getConfigElement() {
@@ -26,12 +27,23 @@ export class IntegrationWatchdogCard extends HTMLElement {
     this._render();
   }
 
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
+  _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = '';
+    this._fitHeight = this.offsetHeight;
+  }
+
   // The status pill goes on the title row, right after the title, only when the whole title and the pill's whole
   // label fit there; otherwise it takes its own line under the subtitle (the subtitle then on one line). Its dot
   // alone on a card 200 px wide or less, or when its label is wider than the title block (or, in a banner, would not
   // fit above the ground strip). Measured after each render and on every new width (or once the web font is loaded),
   // never by a fixed width; $IW_PILL names the parts.
-  _fitPill() {
+  _measurePill() {
     const S = IW_PILL;
     for (const t of this.shadowRoot?.querySelectorAll?.(S.block) || []) {
       const row = [...(t.children || [])].find((n) => n.matches?.(S.row));
@@ -89,6 +101,7 @@ export class IntegrationWatchdogCard extends HTMLElement {
       hass.user === old.user &&
       Object.values(ids).every((id) => !id || hass.states[id] === old.states[id]) &&
       iwLang(hass, this._config) === iwLang(old, this._config) &&
+      shbIsNight(hass, this._config) === shbIsNight(old, this._config) &&
       Math.floor(Date.now() / 60000) === this._sigMinute
     ) {
       return;
@@ -215,11 +228,13 @@ export class IntegrationWatchdogCard extends HTMLElement {
     this._dirty = false;
     const m = this._prepare();
     if (!m) return;
-    // innerHTML replaces every element: the one that had the keyboard focus gets it back after the render.
+    // The element with the keyboard focus may be replaced by the render: its counterpart gets it back.
     const active = this.shadowRoot.activeElement;
     const focusKey = iwKeepsFocus(this, active) && active?.dataset?.focus;
     this._draw(m);
     this._bind();
+    // Placed at once: in the next frame, the pill would leave its line until then, and the card would be shorter.
+    this._fitPill();
     if (focusKey) [...this.shadowRoot.querySelectorAll('[data-focus]')].find((el) => el.dataset.focus === focusKey)?.focus({ preventScroll: true });
   }
 
@@ -272,7 +287,7 @@ export class IntegrationWatchdogCard extends HTMLElement {
   _draw({ st, items, ignored, max, reloads, givenUp, checking, level, shownHistory, checkedAt, icon }) {
     const c = this._config;
     const subtitle = !st ? '' : checkedAt ? this._t('checked', { d: this._ago(checkedAt) }) : this._t('never_checked');
-    this.shadowRoot.innerHTML = shBanner(`
+    rcMorph(this.shadowRoot, shBanner(`
       <style>${this.constructor.styles}</style>
       <ha-card class="lvl-${level}">
         <div class="head">
@@ -295,20 +310,26 @@ export class IntegrationWatchdogCard extends HTMLElement {
               )
             : ''
         }
-      </ha-card>`, { hass: this._hass, config: this._config, scene: 'watchdog', pad: '12px' });
+      </ha-card>`, { hass: this._hass, config: this._config, scene: 'watchdog', pad: '12px' }));
   }
 
   _bind() {
-    this.shadowRoot.querySelector('.check')?.addEventListener('click', () => this._check());
+    rcOn(this.shadowRoot.querySelector('.check'), 'click', () => this._check());
     for (const el of this.shadowRoot.querySelectorAll('.row[data-domain]')) {
-      el.addEventListener('click', () => this._openIntegration(el.dataset.domain, el.dataset.entry));
+      rcOn(el, 'click', () => this._openIntegration(el.dataset.domain, el.dataset.entry));
     }
     for (const el of this.shadowRoot.querySelectorAll('.retry[data-entry]')) {
-      el.addEventListener('click', () => this._retry(el.dataset.entry));
+      rcOn(el, 'click', () => this._retry(el.dataset.entry));
     }
     // A brand image that doesn't exist (custom integration without a brand) falls back to the generic icon.
     for (const img of this.shadowRoot.querySelectorAll('img.brand')) {
-      img.addEventListener('error', () => img.parentElement?.classList.add('nobrand'), { once: true });
+      const missing = () => img.parentElement?.classList.add('nobrand');
+      // Kept from the drawing before, a picture already found missing says so no more: it is remembered.
+      if (img.rcMissing && img.rcMissing === img.src) missing();
+      rcOn(img, 'error', () => {
+        img.rcMissing = img.src;
+        missing();
+      });
     }
   }
 

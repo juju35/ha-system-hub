@@ -1,6 +1,7 @@
 import { HR_DOMAIN, HR_PREFIX, MR_RATE_LOW } from "./core.js";
 import { HR_DEFAULTS, HR_FOCUS, MR_PILL, hrDevices, hrEsc, hrLang, hrLocale, hrMarketplaceUpdates, hrPlural, hrSystemUpdates, hrT } from "./i18n-helpers.js";
 import { shBanner, shbIsNight, shbOpenPanel } from "./illustrated-header.js";
+import { rcMorph, rcOn } from "./in-place-redraw.js";
 
 export class MarketplaceRefreshCard extends HTMLElement {
   static getConfigElement() {
@@ -34,6 +35,7 @@ export class MarketplaceRefreshCard extends HTMLElement {
       hass.entities === old.entities &&
       watched.every((id) => hass.states[id] === old.states[id]) &&
       hrLocale(hass, this._config) === hrLocale(old, this._config) &&
+      shbIsNight(hass, this._config) === shbIsNight(old, this._config) &&
       Math.floor(Date.now() / 60000) === this._sigMinute
     ) {
       return;
@@ -90,12 +92,23 @@ export class MarketplaceRefreshCard extends HTMLElement {
     this._unwatchPill();
   }
 
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
+  _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = '';
+    this._fitHeight = this.offsetHeight;
+  }
+
   // The status pill goes on the title row, right after the title, only when the whole title and the pill's whole
   // label fit there; otherwise it takes its own line under the subtitle (the subtitle then on one line). Its dot
   // alone on a card 200 px wide or less, or when its label is wider than the title block (or, in a banner, would not
   // fit above the ground strip). Measured after each render and on every new width (or once the web font is loaded),
   // never by a fixed width; $MR_PILL names the parts.
-  _fitPill() {
+  _measurePill() {
     const S = MR_PILL;
     for (const t of this.shadowRoot?.querySelectorAll?.(S.block) || []) {
       const row = [...(t.children || [])].find((n) => n.matches?.(S.row));
@@ -306,14 +319,14 @@ export class MarketplaceRefreshCard extends HTMLElement {
     const icon = { ok: 'mdi:package-variant-closed-check', info: 'mdi:package-up', warn: 'mdi:package-variant-closed-remove', alert: 'mdi:alert-circle-outline', na: 'mdi:package-variant-closed' }[level];
     const pct = running && a.total ? Math.round((100 * (a.done || 0)) / a.total) : 0;
 
-    // innerHTML replaces the focused element: give the focus back to its new copy afterwards, without scrolling the
+    // The focused element may be replaced: give the focus back to its counterpart afterwards, without scrolling the
     // page (a hass update re-renders the card while the user may have scrolled it out of view).
     const active = this.shadowRoot.activeElement;
     const focusCls = ['open-panel', 'check', 'install', 'confirm-yes', 'confirm-no'].find((k) => active?.classList?.contains(k));
     const focus = focusCls || (active?.dataset?.id ? { id: active.dataset.id } : null);
     // The button is also unavailable while updates are installed: grey it out right away, without waiting for its state.
     this._busy = running || installing.length > 0 || buttonSt?.state === 'unavailable';
-    this.shadowRoot.innerHTML = shBanner(`
+    rcMorph(this.shadowRoot, shBanner(`
       <style>${MarketplaceRefreshCard.styles}</style>
       <ha-card class="lvl-${level}">
         <div class="head">
@@ -345,27 +358,33 @@ export class MarketplaceRefreshCard extends HTMLElement {
         }
         ${c.show_failed && failed.length ? this._section('failed_title', failed.map((f) => this._failedRow(f)).join('') + (noGithub ? `<div class="empty">${hrEsc(this._t('no_github'))}</div>` : '')) : ''}
         ${c.show_failed && installFailed.length ? this._section('install_failed_title', installFailed.map((f) => this._failedRow(f)).join('')) : ''}
-      </ha-card>`, { hass: this._hass, config: this._config, scene: 'marketplace', pad: '12px' });
+      </ha-card>`, { hass: this._hass, config: this._config, scene: 'marketplace', pad: '12px' }));
 
     const check = this.shadowRoot.querySelector('.check');
-    check?.addEventListener('click', () => this._check());
+    rcOn(check, 'click', () => this._check());
     if (focus === 'check') check?.focus(HR_FOCUS);
     if (focus === 'open-panel') this.shadowRoot.querySelector('.open-panel')?.focus(HR_FOCUS);
     const on = (cls, fn) => {
       const el = this.shadowRoot.querySelector(`.${cls}`);
-      el?.addEventListener('click', fn);
+      rcOn(el, 'click', fn);
       if (focus === cls) el?.focus(HR_FOCUS);
     };
     on('install', () => this._askInstall());
     on('confirm-yes', () => this._install());
     on('confirm-no', () => this._setConfirm(false));
     for (const el of this.shadowRoot.querySelectorAll('.row[data-id]')) {
-      el.addEventListener('click', () => this._moreInfo(el.dataset.id));
+      rcOn(el, 'click', () => this._moreInfo(el.dataset.id));
       if (focus?.id === el.dataset.id) el.focus(HR_FOCUS);
     }
     // A repository picture that doesn't load falls back to the generic icon.
     for (const img of this.shadowRoot.querySelectorAll('img.pic')) {
-      img.addEventListener('error', () => img.parentElement?.classList.add('nopic'), { once: true });
+      const missing = () => img.parentElement?.classList.add('nopic');
+      // Kept from the drawing before, a picture already found missing says so no more: it is remembered.
+      if (img.rcMissing && img.rcMissing === img.src) missing();
+      rcOn(img, 'error', () => {
+        img.rcMissing = img.src;
+        missing();
+      });
     }
     if (this.isConnected) this._fitPill();
   }

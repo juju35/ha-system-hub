@@ -4,6 +4,7 @@ import { discover, fireMoreInfo, focusSelector, inertHtml, renderSignature, same
 import { BASE_STYLE, HIST_REFRESH, HIST_WINDOW, SM_PILL, statTime } from "./shared-styles.js";
 import { shBanner, shbOpenPanel } from "./illustrated-header.js";
 import { holdUnderPress, keepsFocus, watchOutside } from "./zoomable-compact-card.js";
+import { rcMorph } from "./in-place-redraw.js";
 
 export class SystemMonitorBase extends HTMLElement {
   constructor() {
@@ -58,12 +59,23 @@ export class SystemMonitorBase extends HTMLElement {
     this._outside.on();
   }
 
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
+  _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = "";
+    this._fitHeight = this.offsetHeight;
+  }
+
   // The status pill goes on the title row, right after the title, only when the whole title and the pill's whole
   // label fit there; otherwise it takes its own line under the subtitle (the subtitle then on one line). Its dot
   // alone on a card 200 px wide or less, or when its label is wider than the title block (or, in a banner, would not
   // fit above the ground strip). Measured after each render and on every new width (or once the web font is loaded),
   // never by a fixed width; $SM_PILL names the parts.
-  _fitPill() {
+  _measurePill() {
     const S = SM_PILL;
     for (const t of this.shadowRoot?.querySelectorAll?.(S.block) || []) {
       const row = [...(t.children || [])].find((n) => n.matches?.(S.row));
@@ -206,12 +218,14 @@ export class SystemMonitorBase extends HTMLElement {
     const banner = shBanner(this._render(), { hass: this._hass, config: this._config, scene: 'system', pad: '0' });
     const html = tapNone(this._config) ? inertHtml(banner) : banner;
     if (html !== this._html) {
-      // Re-rendering replaces the buttons: keep the focus, without scrolling the page back to the card
+      // Re-rendering may replace the buttons: keep the focus, without scrolling the page back to the card
       // (a mouse click focuses gauges and rows too).
       const active = this.shadowRoot.activeElement;
       const focused = keepsFocus(this, active) && focusSelector(active);
       this._html = html;
-      this.shadowRoot.innerHTML = html;
+      rcMorph(this.shadowRoot, html);
+      // Placed at once: in the next frame, the pill would leave its line until then, and the card would be shorter.
+      this._fitPill();
       if (focused) this.shadowRoot.querySelector(focused)?.focus({ preventScroll: true });
     }
   }

@@ -7,6 +7,7 @@
 import { iwEsc, iwHistoryKind, iwHistoryLabel } from "./i18n-helpers.js";
 import { shBanner, shbOpenPanel } from "./illustrated-header.js";
 import { IntegrationWatchdogCard } from "./card.js";
+import { rcMorph, rcOn } from "./in-place-redraw.js";
 
 export const iwWatchOutside = (isOut, handler) => {
   let downOutside = false;
@@ -152,7 +153,7 @@ export class IntegrationWatchdogMiniCard extends IntegrationWatchdogCard {
       return;
     }
     const { st, items, givenUp, checking, level, icon } = m;
-    this.shadowRoot.innerHTML = shBanner(`
+    rcMorph(this.shadowRoot, shBanner(`
       <style>${this.constructor.styles}</style>
       <ha-card class="lvl-${level}">
         <div class="mini">
@@ -167,12 +168,12 @@ export class IntegrationWatchdogMiniCard extends IntegrationWatchdogCard {
             <div class="rs">${this._chips(m)}</div>
           </div>
         </div>
-      </ha-card>`, { hass: this._hass, config: this._config, scene: 'watchdog', pad: '12px' });
+      </ha-card>`, { hass: this._hass, config: this._config, scene: 'watchdog', pad: '12px' }));
   }
 
   _bind() {
     super._bind();
-    this.shadowRoot.querySelector('.zoom')?.addEventListener('click', (ev) => {
+    rcOn(this.shadowRoot.querySelector('.zoom'), 'click', (ev) => {
       ev.stopPropagation();
       this._zoomed = !this._zoomed;
       this._render();
@@ -180,7 +181,7 @@ export class IntegrationWatchdogMiniCard extends IntegrationWatchdogCard {
       if (ev.detail === 0) this.shadowRoot.querySelector('.zoom')?.focus({ preventScroll: true });
     });
     for (const el of this.shadowRoot.querySelectorAll('.r')) {
-      el.addEventListener('click', () => {
+      rcOn(el, 'click', () => {
         if (el.dataset.domain) this._openIntegration(el.dataset.domain, el.dataset.entry);
         else if (el.dataset.entity) {
           this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: el.dataset.entity }, bubbles: true, composed: true }));

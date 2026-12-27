@@ -2,6 +2,7 @@ import { SC_DEFAULTS, SC_MAX_ITEMS, SC_PANEL, SC_PILL, SC_READ_MS, SC_TABS, scEs
 import { shBanner, shbIsNight, shbOpenPanel } from "./illustrated-header.js";
 import { scHoldUnderPress, scKeepsFocus } from "./mini-card.js";
 import { SC_I18N } from "./i18n/sc-i18n.js";
+import { rcMorph, rcOn } from "./in-place-redraw.js";
 
 // security-card: what needs a look in the Security module, the worst first (refused logins from the Internet, add-ons
 // not protected, administrators without 2FA, new outbound hosts, unused tokens, credentials in clear), then a line
@@ -46,12 +47,23 @@ export class SecurityCard extends HTMLElement {
   }
 
   /* jscpd:ignore-start */
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
+  _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = '';
+    this._fitHeight = this.offsetHeight;
+  }
+
   // The status pill goes on the title row, right after the title, only when the whole title and the pill's whole
   // label fit there; otherwise it takes its own line under the subtitle (the subtitle then on one line). Its dot
   // alone on a card 200 px wide or less, or when its label is wider than the title block (or, in a banner, would not
   // fit above the ground strip). Measured after each render and on every new width (or once the web font is loaded),
   // never by a fixed width; $SC_PILL names the parts.
-  _fitPill() {
+  _measurePill() {
     const S = SC_PILL;
     for (const t of this.shadowRoot?.querySelectorAll?.(S.block) || []) {
       const row = [...(t.children || [])].find((n) => n.matches?.(S.row));
@@ -215,11 +227,13 @@ export class SecurityCard extends HTMLElement {
     this._dirty = false;
     const m = this._prepare();
     if (!m) return;
-    // innerHTML replaces every element: the one that had the keyboard focus gets it back after the render.
+    // The element with the keyboard focus may be replaced by the render: its counterpart gets it back.
     const active = this.shadowRoot.activeElement;
     const focusKey = scKeepsFocus(this, active) && active?.dataset?.focus;
     this._draw(m);
     this._bind();
+    // Placed at once: in the next frame, the pill would leave its line until then, and the card would be shorter.
+    this._fitPill();
     if (focusKey) [...this.shadowRoot.querySelectorAll('[data-focus]')].find((el) => el.dataset.focus === focusKey)?.focus({ preventScroll: true });
   }
 
@@ -273,7 +287,7 @@ export class SecurityCard extends HTMLElement {
       body = rows.length || failed ? `${failed}<div class="list">${rows.join('')}</div>` : '';
       this._rows = rows.length;
     }
-    this.shadowRoot.innerHTML = shBanner(`
+    rcMorph(this.shadowRoot, shBanner(`
       <style>${this.constructor.styles}</style>
       <ha-card class="lvl-${level}">
         <div class="head">
@@ -286,12 +300,12 @@ export class SecurityCard extends HTMLElement {
           ${this._headExtra()}
         </div>
         ${body}
-      </ha-card>`, { hass: this._hass, config: c, scene: 'security', pad: '12px' });
+      </ha-card>`, { hass: this._hass, config: c, scene: 'security', pad: '12px' }));
   }
 
   _bind() {
-    for (const el of this.shadowRoot.querySelectorAll('.row[data-open]')) el.addEventListener('click', () => this._open(el.dataset.open));
-    for (const el of this.shadowRoot.querySelectorAll('.ack[data-ack]')) el.addEventListener('click', () => this._ack(el.dataset.ack));
+    for (const el of this.shadowRoot.querySelectorAll('.row[data-open]')) rcOn(el, 'click', () => this._open(el.dataset.open));
+    for (const el of this.shadowRoot.querySelectorAll('.ack[data-ack]')) rcOn(el, 'click', () => this._ack(el.dataset.ack));
   }
 
   // Acknowledges an address (system_hub/security_ack): its refusals and ban until now stop counting; read again after

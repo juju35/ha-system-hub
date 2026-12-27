@@ -1,6 +1,7 @@
 import { GS_DOMAIN, GS_PREFIX } from "./core.js";
 import { GS_DEFAULTS, GS_FILES_SHOWN, GS_PILL, GS_STATUSES, gsDevices, gsEsc, gsHoldUnderPress, gsInDialog, gsKeepsFocus, gsLang, gsLocale, gsMinutes, gsN, gsPullable, gsRepo, gsT, gsWatchOutside } from "./i18n-helpers.js";
 import { shBanner, shbIsNight, shbOpenPanel } from "./illustrated-header.js";
+import { rcMorph, rcOn } from "./in-place-redraw.js";
 
 export class GitSyncCard extends HTMLElement {
   static getConfigElement() {
@@ -34,12 +35,23 @@ export class GitSyncCard extends HTMLElement {
     if (this._hass && this._config) this._render();
   }
 
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
+  _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = '';
+    this._fitHeight = this.offsetHeight;
+  }
+
   // The status pill goes on the title row, right after the title, only when the whole title and the pill's whole
   // label fit there; otherwise it takes its own line under the subtitle (the subtitle then on one line). Its dot
   // alone on a card 200 px wide or less, or when its label is wider than the title block (or, in a banner, would not
   // fit above the ground strip). Measured after each render and on every new width (or once the web font is loaded),
   // never by a fixed width; $GS_PILL names the parts.
-  _fitPill() {
+  _measurePill() {
     const S = GS_PILL;
     for (const t of this.shadowRoot?.querySelectorAll?.(S.block) || []) {
       const row = [...(t.children || [])].find((n) => n.matches?.(S.row));
@@ -288,14 +300,14 @@ export class GitSyncCard extends HTMLElement {
 
   _bind() {
     const root = this.shadowRoot;
-    const on = (sel, fn) => root.querySelector(sel)?.addEventListener('click', fn);
+    const on = (sel, fn) => rcOn(root.querySelector(sel), 'click', fn);
     on('#diff', () => this._openDiff());
     const toggleFiles = () => {
       this._filesOpen = !this._filesOpen;
       this._render();
     };
     on('.toggle', toggleFiles);
-    root.querySelector('.toggle')?.addEventListener('keydown', (ev) => {
+    rcOn(root.querySelector('.toggle'), 'keydown', (ev) => {
       if (ev.key !== 'Enter' && ev.key !== ' ') return;
       ev.preventDefault();
       toggleFiles();
@@ -319,10 +331,10 @@ export class GitSyncCard extends HTMLElement {
       if (!this._generating) this._call('commit_push');
     });
     on('#generate', () => this._generate());
-    root.querySelector('#message')?.addEventListener('input', (ev) => {
+    rcOn(root.querySelector('#message'), 'input', (ev) => {
       this._draft = ev.target?.value ?? '';
     });
-    root.querySelector('#message')?.addEventListener('keydown', (ev) => {
+    rcOn(root.querySelector('#message'), 'keydown', (ev) => {
       if (ev.key === 'Enter' && !this._generating) this._call('commit_push');
       if (ev.key === 'Escape') close();
     });
@@ -348,6 +360,8 @@ export class GitSyncCard extends HTMLElement {
     this._dirty = false;
     const focused = this._focused();
     this._paint();
+    // Placed at once: in the next frame, the pill would leave its line until then, and the card would be shorter.
+    this._fitPill();
     if (focused) this.shadowRoot.querySelector(focused)?.focus?.({ preventScroll: true });
   }
 
@@ -361,7 +375,7 @@ export class GitSyncCard extends HTMLElement {
     this._sig = true;
     const statusObj = ids && hass.states[ids.status];
     if (!statusObj) {
-      this.shadowRoot.innerHTML = `<style>${this._css()}</style><ha-card><div class="empty">${gsEsc(this._t('not_loaded'))}</div></ha-card>`;
+      rcMorph(this.shadowRoot, `<style>${this._css()}</style><ha-card><div class="empty">${gsEsc(this._t('not_loaded'))}</div></ha-card>`);
       return;
     }
 
@@ -521,7 +535,7 @@ export class GitSyncCard extends HTMLElement {
         }
         ${popup}`;
     }
-    this.shadowRoot.innerHTML = shBanner(`
+    rcMorph(this.shadowRoot, shBanner(`
       <style>${this._css()}</style>
       <ha-card class="st-${status}${compact ? ' compact' : ''}">
         <div class="header">
@@ -534,7 +548,7 @@ export class GitSyncCard extends HTMLElement {
           ${this._zoomButton()}
         </div>
         ${body}
-      </ha-card>`, { hass: this._hass, config: this._config, scene: 'git', pad: '16px' });
+      </ha-card>`, { hass: this._hass, config: this._config, scene: 'git', pad: '16px' }));
     this._bind();
   }
 
