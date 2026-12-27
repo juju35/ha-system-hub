@@ -5299,3 +5299,24 @@ test('house: a room goes only where such a room can be, whatever its floor and t
     }
   });
 });
+
+test('house: a room dragged by its handle is a draft in its new order, nothing drawn again meanwhile', () => {
+  const p = panel({ loaded: true, modules: [], tabs: [], house: true }, 'settings');
+  const area = (id) => ({ id, name: id, kind: 'office', told: 'office', devices: [] });
+  p._in = { hs: { at: Date.now(), data: { floors: [{ id: 'f', name: 'F', level: 0, areas: ['a', 'b', 'c', 'd'].map(area) }], loose: [], no_area: [] } } };
+  Object.assign(p._state, { house_basement: {}, house_order: [], house_hidden: ['b'] });
+  assert.equal(p._rmSettings().match(/<div class="rmrow" data-room="\w"><span class="rgrip"/g).length, 3, 'none on the room left out');
+  let shells = 0;
+  p._renderShell = () => shells++;
+  p._rmDrag = true;
+  p._render();
+  assert.equal(shells, 0);
+  p._render = () => {};
+  p._rmDrop(['a', 'c', 'd']);
+  assert.equal(p._draft.house_order, undefined, 'put back where it was');
+  assert.equal(p._rmDrag, false);
+  p._rmDrop(['d', 'a', 'c']);
+  assert.equal(JSON.stringify(p._draft.house_order), '["d","b","a","c"]', 'the one left out keeps its place');
+  p._rmDragStart({ target: { closest: () => null } });
+  assert.equal(p._rmDrag, false, 'not on a handle');
+});

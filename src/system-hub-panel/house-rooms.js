@@ -5,6 +5,7 @@ import { shEsc } from "./core.js";
 import { hmRoomSvg } from "./house-art.js";
 import { SH_PLACES, shChoices, shMove } from "./house-places.js";
 import { SystemHubPanel } from "./panel.js";
+import { shDeal, shDragRow } from "./room-drag.js";
 
 // The families of the window, and their illustrations: the 28 of HOUSE_ROOM_KINDS
 export var SH_ROOM_GROUPS = {
@@ -76,7 +77,7 @@ export var SH_HOUSE_ROOMS_METHODS = {
   },
 
   // A line: the picture, the name, the drawing to change, then its place among those it can have (`place`: where it is now, one of SH_PLACES;
-  // `autos`: _rmAutos()), its order and the eye; with no place, a room left out, to show again
+  // `autos`: _rmAutos()), its order (the handle, the arrows) and the eye; with no place, a room left out, to show again
   _rmRow(area, before, after, place, autos) {
     var id = shEsc(area.id);
     var kind = this._t(`room_${this._rmKind(area)}`);
@@ -89,7 +90,7 @@ export var SH_HOUSE_ROOMS_METHODS = {
     var tools = place
       ? `${where}<span class="rmud">${tool('rm_left', 'hsr_left', 'mdi:chevron-up', before ? '' : ' disabled')}${tool('rm_right', 'hsr_right', 'mdi:chevron-down', after ? '' : ' disabled')}</span>${tool('rm_show', 'hsr_shown', 'mdi:eye-off-outline')}`
       : `<button class="rmback" data-action="rm_show" data-id="${id}" aria-label="${shEsc(`${this._t('hsr_show')} · ${area.name}`)}"><ha-icon icon="mdi:eye-outline"></ha-icon>${shEsc(this._t('hsr_show'))}</button>`;
-    return `<div class="rmrow${place ? '' : ' out'}">${this._rmPic(this._rmKind(area))}
+    return `<div class="rmrow${place ? '' : ' out'}" data-room="${id}">${place ? '<span class="rgrip" aria-hidden="true"><ha-icon icon="mdi:drag-vertical"></ha-icon></span>' : ''}${this._rmPic(this._rmKind(area))}
       <div class="rmwho"><b>${shEsc(area.name)}</b><button class="rmsel" data-action="rm_open" data-id="${id}" aria-haspopup="dialog" aria-label="${shEsc(`${this._t('hsr_pick', { name: area.name })} · ${kind}`)}">${shEsc(`${kind} · ${this._t('hsr_change').toLocaleLowerCase(this._hass?.language)}`)}</button>${unknown ? `<span class="rmst">${shEsc(this._t('hsr_unknown'))}</span>` : ''}</div>
       <div class="rmtools">${tools}</div></div>`;
   },
@@ -153,6 +154,26 @@ export var SH_HOUSE_ROOMS_METHODS = {
     fields.at(ev.shiftKey ? -1 : 0).focus();
   },
 
+  // The areas as they are drawn, level by level, by their ids
+  _rmIds() {
+    var placed = this._rmPlaced();
+    return [...placed.levels.map((l) => l.rooms), placed.outside].map((areas) => areas.map((a) => a.id));
+  },
+
+  // A row dragged by its handle: nothing is drawn again under the finger (_render)
+  _rmDragStart(ev) {
+    if (this._rmDrag) return;
+    this._rmDrag = shDragRow(ev, '.rmrow', (rows) => this._rmDrop(rows.map((row) => row.dataset.room)));
+  },
+
+  _rmDrop(ids) {
+    this._rmDrag = false;
+    var all = this._rmIds().flat();
+    var order = shDeal(all, ids);
+    if (order.join() !== all.join()) this._rmSet('house_order', order);
+    this._render();
+  },
+
   _rmClick(button, action) {
     var id = button.dataset.id;
     var back = null;
@@ -170,9 +191,7 @@ export var SH_HOUSE_ROOMS_METHODS = {
       tool = action;
     } else if (action === 'rm_auto_all') for (var key of ['house_rooms', 'house_basement', 'house_order']) this._rmSet(key, SH_ROOM_KEYS[key]);
     else if (action === 'rm_left' || action === 'rm_right') {
-      var placed = this._rmPlaced();
-      var ids = [...placed.levels.map((l) => l.rooms), placed.outside].map((areas) => areas.map((a) => a.id));
-      this._rmSet('house_order', shMove(ids, id, action === 'rm_left' ? -1 : 1, this._rmGet('house_hidden')));
+      this._rmSet('house_order', shMove(this._rmIds(), id, action === 'rm_left' ? -1 : 1, this._rmGet('house_hidden')));
       tool = action;
     } else if (action === 'rm_show') {
       var hidden = this._rmGet('house_hidden');
@@ -208,6 +227,8 @@ export var SH_HOUSE_ROOMS_STYLE = `
     .rmfloor { margin:16px 0 8px; font-size:13px; line-height:18px; font-weight:600; color:var(--secondary-text-color); }
     .rmgrid { display:grid; gap:6px; }
     .rmrow { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; min-width:0; padding:8px 10px; border-radius:12px; background:var(--secondary-background-color); } .rmrow .rmpic { width:96px; }
+    .rgrip { display:grid; place-items:center; flex:none; width:28px; height:44px; margin-inline:-6px -4px; color:var(--secondary-text-color); cursor:grab; touch-action:none; --mdc-icon-size:20px; }
+    .rmrow.drag { position:relative; z-index:3; background:var(--card-background-color, #fff); box-shadow:0 0 0 2px var(--primary-color), 0 10px 24px rgb(10 20 50/.3); } .rmrow.drag .rgrip { cursor:grabbing; }
     .rmwho { flex:1 1 130px; min-width:0; } .rmwho b { display:block; font-size:15px; line-height:20px; font-weight:600; overflow-wrap:anywhere; }
     .rmst { display:inline-block; margin-inline-start:8px; padding:1px 8px; border-radius:10px; font-size:12px; line-height:16px; color:color-mix(in srgb, #f5a623 45%, var(--primary-text-color)); background:color-mix(in srgb, #f5a623 18%, transparent); }
     .rmsel { all:unset; cursor:pointer; font-size:13px; line-height:18px; color:var(--secondary-text-color); text-decoration:underline; text-underline-offset:3px; } .rmsel:focus-visible { outline:2px solid var(--primary-color); outline-offset:3px; border-radius:4px; } .rmtile:hover, .rmauto:hover { border-color:var(--primary-color); }
