@@ -493,7 +493,8 @@ async def test_marketplace_updates_carry_their_category(hass: HomeAssistant, fak
     assert updates["Git Sync"]["integration"] == "git_sync"
     assert updates["Git Sync"]["restart_pending"] is True
     assert "restart_pending" not in updates["Mushroom"]
-    # Named at the top of the tab, its update still offered or not
+    # Named at the top of the tab, its update still offered or not; never a card
+    repos[2].pending_restart = True
     git_sync = updates["Git Sync"]["entity_id"]
     assert _restart_pending(hass) == [{"entity_id": git_sync, "name": "Git Sync"}]
     hass.states.async_set(git_sync, "off", {"title": "Git Sync"})

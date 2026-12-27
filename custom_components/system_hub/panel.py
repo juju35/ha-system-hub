@@ -651,7 +651,8 @@ def _restart_pending(hass: HomeAssistant) -> list[dict[str, Any]]:
     registry = er.async_get(hass)
     waiting = []
     for uid, repo in _marketplace_repositories(hass).items():
-        if getattr(repo, "pending_restart", False) is not True:
+        # Integrations only: a card or a theme never needs a restart
+        if getattr(repo, "pending_restart", False) is not True or getattr(repo.data, "category", None) != "integration":
             continue
         entity_id = registry.async_get_entity_id("update", "marketplace", uid)
         named = entity_id is not None and hass.states.get(entity_id) is not None
