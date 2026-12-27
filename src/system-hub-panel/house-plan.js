@@ -4,7 +4,7 @@
 import { shEsc } from "./core.js";
 import { SH_HOUSE_KIND_ICONS, SH_HOUSE_TONES } from "./house.js";
 import { hmHouseSvg, hmRoomSvg, hmYardSvg } from "./house-art.js";
-import { shPlace } from "./house-places.js";
+import { shPlace, shSaid } from "./house-places.js";
 import { SystemHubPanel } from "./panel.js";
 
 export var SH_HOUSE_STYLES = ['juju35', 'country', 'modern', 'apartment', 'chalet', 'coastal', 'cabin'];
@@ -83,15 +83,17 @@ export var SH_HOUSE_PLAN_METHODS = {
   },
 
   // The floors with what the settings say of each room (shPlace), the basement in the ground when nothing stands under
-  // it. An area on no floor is outside, but for an attic, a cellar, a balcony, a conservatory, or one put in the house
-  _hsPlaced(floors, loose, { kind = (a) => a.kind, basement = {}, order = [] } = {}) {
+  // it. An area on no floor is outside, but for an attic, a cellar, a balcony, a conservatory, or one put in the house.
+  // `kind`: what a room is, nothing when it is not known
+  _hsPlaced(floors, loose, { kind = (a) => (a.told === null && !this._state.house_rooms?.[a.id] ? undefined : a.kind), basement = {}, order = [] } = {}) {
+    var said = (a) => shSaid(kind(a), basement[a.id]);
     var levels = floors.map((floor) => ({ floor, name: floor.name, under: false, rooms: [...floor.areas] }));
     var under = true;
     for (var level of levels.toReversed()) {
       under = under && (level.floor.level ?? 0) < 0;
       level.under = under;
     }
-    var home = (a) => basement[a.id] !== 'outside' && (['attic', 'cellar', 'balcony', 'veranda'].includes(kind(a)) || basement[a.id] !== undefined);
+    var home = (a) => said(a) !== 'outside' && (['attic', 'cellar', 'balcony', 'veranda'].includes(kind(a)) || said(a) !== undefined);
     var inside = loose.filter(home);
     if (inside.length) {
       var ground = levels.findLast((l) => !l.under);
@@ -100,7 +102,7 @@ export var SH_HOUSE_PLAN_METHODS = {
     }
     // With no floor at all, none has one
     var alone = floors.length === 1 && !floors[0].id;
-    var of = (a) => ({ id: a.id, kind: kind(a), loose: alone || inside.includes(a), basement: basement[a.id] });
+    var of = (a) => ({ id: a.id, kind: kind(a), loose: alone || inside.includes(a), basement: said(a) });
     return shPlace(levels, order, of, loose.filter((a) => !home(a)));
   },
 

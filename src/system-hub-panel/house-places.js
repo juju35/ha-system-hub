@@ -3,6 +3,14 @@
 export const SH_PLACES = { inside: false, basement: true, outside: 'outside' };
 // Drawn as one of these, a room is outside by itself
 const SH_OPEN_AIR = ['facade', 'garden', 'pool', 'terrace'];
+// Where a room can really be, by what it is drawn as: these are never inside, those can be under the ground, or out of the house
+const SH_NEVER_IN = ['facade', 'garden', 'terrace'];
+const SH_UNDER = ['bedroom', 'kids', 'teen', 'guest', 'games', 'cinema', 'gym', 'office', 'bathroom', 'toilet', 'laundry', 'corridor', 'garage', 'workshop', 'cellar', 'pool'];
+const SH_OUT = ['facade', 'garden', 'terrace', 'pool', 'kitchen', 'office', 'guest', 'gym', 'toilet', 'garage', 'workshop'];
+/** The places of a room that can be chosen, all of them when nothing tells what it is (no `kind`); `now`: where it goes by itself, always one of them. */
+export const shChoices = (kind, now) => Object.keys(SH_PLACES).filter((to) => !kind || to === now || (to === 'inside' ? !SH_NEVER_IN.includes(kind) : (to === 'basement' ? SH_UNDER : SH_OUT).includes(kind)));
+/** What the settings say of the place of a room (`said`), unless it can't be there: it then goes by itself. */
+export const shSaid = (kind, said) => (shChoices(kind).some((to) => SH_PLACES[to] === said) ? said : undefined);
 /**
  * Where the rooms are drawn: `levels`, from top to bottom ({ name, under, rooms }), and those `outside`, with what the
  * settings say. `of(room)` gives its { id, kind, loose (on no floor), basement (one of SH_PLACES) }; `order`: the ids, the

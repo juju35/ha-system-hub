@@ -5124,8 +5124,9 @@ test('house: a cellar on no floor is in the basement, a room is put there or out
   assert.equal(drawn({}), 'kitchen living office / _cellar');
   assert.equal(drawn({ house_basement: { office: true, cellar: false } }), 'kitchen living cellar / _office');
   assert.equal(drawn({ house_order: ['office', 'living'] }), 'office living kitchen / _cellar');
-  // Everything underground, then nothing in the house
-  assert.equal(drawn({ house_basement: { kitchen: true, living: true, office: true } }), '_kitchen living office cellar');
+  // Where such a room can't be, the choice is ignored; everything underground, then nothing in the house
+  assert.equal(drawn({ house_basement: { kitchen: true, living: 'outside', office: true } }), 'kitchen living / _office cellar');
+  assert.equal(p._hsLevels([{ ...data.floors[0], areas: [area('office')] }], 4, data.loose).map((l) => `${l.under ? '_' : ''}${l.areas.map((a) => a.id).join(' ')}`).join(' / '), '_office cellar');
   p._state.house_hidden = ['living', 'garden'];
   const plan = p._hsPlan(data);
   assert.doesNotMatch(plan, /data-id="(living|garden)"/);
@@ -5162,8 +5163,19 @@ test('house: a cellar on no floor is in the basement, a room is put there or out
   p._rmClick({ dataset: { id: 'cellar', place: 'inside' } }, 'rm_place');
   assert.equal(JSON.stringify(p._draft.house_basement), '{"cellar":false}');
   assert.match(p._rmSettings(), /data-id="cellar" data-place="inside" aria-pressed="true"/);
-  p._rmClick({ dataset: { id: 'cellar', place: 'outside' } }, 'rm_place');
-  assert.match(p._rmSettings(), /Outdoors<\/h3>[\s\S]*data-id="cellar" data-place="outside" aria-pressed="true"/);
+  p._rmClick({ dataset: { id: 'office', place: 'outside' } }, 'rm_place');
+  assert.match(p._rmSettings(), /Outdoors<\/h3>[\s\S]*data-id="office" data-place="outside" aria-pressed="true"/);
+  p._rmClick({ dataset: { id: 'office', place: 'inside' } }, 'rm_place');
+  // Only the places such a room can have; no buttons with a single one
+  const places = (id) => [...p._rmSettings().matchAll(new RegExp(`data-id="${id}" data-place="(\\w+)"`, 'g'))].map((m) => m[1]).join();
+  assert.deepEqual(['kitchen', 'living', 'office', 'cellar', 'garden'].map(places), ['inside,outside', '', 'inside,basement,outside', 'inside,basement', '']);
+  // A room nothing tells goes anywhere; one of a floor under the ground stays there
+  data.floors[0].areas.push({ ...area('living'), id: 'den', told: null });
+  data.floors.push({ id: 'deep', name: 'Deep', level: -1, areas: [{ ...area('kitchen'), id: 'cook' }] });
+  assert.deepEqual([places('den'), places('cook')], ['inside,basement,outside', 'inside,basement,outside']);
+  assert.match(p._rmSettings(), /data-id="cook" data-place="basement" aria-pressed="true"/);
+  data.floors[0].areas.pop();
+  data.floors.pop();
   // The place it has changes nothing; the one it goes to by itself is not kept
   p._rmClick({ dataset: { id: 'cellar', place: 'basement' } }, 'rm_place');
   assert.equal(p._draft.house_basement, null);
@@ -5181,13 +5193,14 @@ test('house: a room on a floor goes outside, one outside comes into the house, w
     return [p._hsLevels(floors, 4, loose).map((l) => l.areas.map((a) => a.id).join(' ')).join(' / '), p._hsLoose(data).map((a) => a.id).join(' ')];
   };
   assert.deepEqual(put(home, {}), ['kitchen office', 'garden pool']);
-  assert.deepEqual(put(home, { office: 'outside', garden: false }), ['kitchen garden', 'pool office']);
+  assert.deepEqual(put(home, { office: 'outside', pool: false }), ['kitchen pool', 'garden office']);
   assert.deepEqual(put(home, {}, ['pool', 'garden']), ['kitchen office', 'pool garden']);
   p._hsOpen = 'office';
   p._state.house_basement = { office: 'outside' };
   assert.match(p._hsRoomDialog(home), /Outdoors/);
   const flat = { floors: [], loose: ['kitchen', 'garden'].map(area), no_area: [] };
-  assert.deepEqual(put(flat, { garden: false }), ['kitchen garden', '']);
+  assert.deepEqual(put(flat, { garden: false }), ['kitchen', 'garden'], 'a garden is never in the house');
+  assert.deepEqual(put({ ...flat, loose: ['kitchen', 'pool'].map(area) }, { pool: false }), ['kitchen pool', '']);
   // Drawn as a garden, a room is outside by itself, on a floor as well
   assert.deepEqual(put({ ...home, floors: [{ ...home.floors[0], areas: ['kitchen', 'terrace'].map(area) }], loose: [] }, {}), ['kitchen', 'terrace']);
   assert.deepEqual(put(flat, {}), ['kitchen', 'garden']);

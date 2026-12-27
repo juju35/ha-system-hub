@@ -3,7 +3,7 @@
 // The choices are a draft until Save, as the rest of the settings; an area left automatic is not stored.
 import { shEsc } from "./core.js";
 import { hmRoomSvg } from "./house-art.js";
-import { SH_PLACES, shMove } from "./house-places.js";
+import { SH_PLACES, shChoices, shMove } from "./house-places.js";
 import { SystemHubPanel } from "./panel.js";
 
 // The families of the window, and their illustrations: the 28 of HOUSE_ROOM_KINDS
@@ -40,8 +40,13 @@ export var SH_HOUSE_ROOMS_METHODS = {
     return this._draft.house_rooms || this._state.house_rooms || {};
   },
 
+  // What an area is, nothing when neither the settings nor its name tell it
+  _rmKnown(area) {
+    return this._rmChoices()[area.id] || area.told || undefined;
+  },
+
   _rmKind(area) {
-    return this._rmChoices()[area.id] || area.told || SH_ROOM_DEFAULT;
+    return this._rmKnown(area) || SH_ROOM_DEFAULT;
   },
 
   // The choices as they will be saved, or no draft when they are those already saved: `key`, one of SH_ROOM_KEYS
@@ -56,7 +61,7 @@ export var SH_HOUSE_ROOMS_METHODS = {
 
   // The areas where the choices draw them: { levels, outside }
   _rmPlaced(basement = this._rmGet('house_basement')) {
-    return this._hsPlaced(...this._hsHome(this._in.hs.data), { kind: (a) => this._rmKind(a), basement, order: this._rmGet('house_order') });
+    return this._hsPlaced(...this._hsHome(this._in.hs.data), { kind: (a) => this._rmKnown(a), basement, order: this._rmGet('house_order') });
   },
 
   // Where an area is with these choices, one of SH_PLACES
@@ -66,16 +71,25 @@ export var SH_HOUSE_ROOMS_METHODS = {
     return levels.some((l) => l.under && l.rooms.some((a) => a.id === id)) ? 'basement' : 'inside';
   },
 
-  // A line: the picture, the name, the drawing to change, then its place (`place`: where it is now, one of SH_PLACES),
+  // Where it goes by itself
+  _rmAuto(id) {
+    var { [id]: _, ...others } = this._rmGet('house_basement');
+    return this._rmWhere(id, others);
+  },
+
+  // A line: the picture, the name, the drawing to change, then its place among those it can have (`place`: where it is now, one of SH_PLACES),
   // its order and the eye; with no place, a room left out, to show again
   _rmRow(area, before, after, place) {
     var id = shEsc(area.id);
     var kind = this._t(`room_${this._rmKind(area)}`);
-    var unknown = !this._rmChoices()[area.id] && !area.told;
-    var places = Object.entries({ inside: 'hsr_inside', basement: 'hsr_basement', outside: 'hs_outside' }).map(([to, text]) => `<button data-action="rm_place" data-id="${id}" data-place="${to}" aria-pressed="${to === place}">${shEsc(this._t(text))}</button>`).join('');
+    var unknown = !this._rmKnown(area);
+    var choices = place ? shChoices(this._rmKnown(area), this._rmAuto(area.id)) : [];
+    var texts = { inside: 'hsr_inside', basement: 'hsr_basement', outside: 'hs_outside' };
+    var places = choices.map((to) => `<button data-action="rm_place" data-id="${id}" data-place="${to}" aria-pressed="${to === place}">${shEsc(this._t(texts[to]))}</button>`).join('');
+    var where = choices.length > 1 ? `<div class="rmplace" role="group" aria-label="${shEsc(this._t('hsr_place', { name: area.name }))}">${places}</div>` : '';
     var tool = (action, text, face, more = '') => `<button class="hsx" data-action="${action}" data-id="${id}" title="${shEsc(this._t(text, { name: area.name }))}" aria-label="${shEsc(this._t(text, { name: area.name }))}"${more}><ha-icon icon="${face}"></ha-icon></button>`;
     var tools = place
-      ? `<div class="rmplace" role="group" aria-label="${shEsc(this._t('hsr_place', { name: area.name }))}">${places}</div><span class="rmud">${tool('rm_left', 'hsr_left', 'mdi:chevron-up', before ? '' : ' disabled')}${tool('rm_right', 'hsr_right', 'mdi:chevron-down', after ? '' : ' disabled')}</span>${tool('rm_show', 'hsr_shown', 'mdi:eye-off-outline')}`
+      ? `${where}<span class="rmud">${tool('rm_left', 'hsr_left', 'mdi:chevron-up', before ? '' : ' disabled')}${tool('rm_right', 'hsr_right', 'mdi:chevron-down', after ? '' : ' disabled')}</span>${tool('rm_show', 'hsr_shown', 'mdi:eye-off-outline')}`
       : `<button class="rmback" data-action="rm_show" data-id="${id}" aria-label="${shEsc(`${this._t('hsr_show')} · ${area.name}`)}"><ha-icon icon="mdi:eye-outline"></ha-icon>${shEsc(this._t('hsr_show'))}</button>`;
     return `<div class="rmrow${place ? '' : ' out'}">${this._rmPic(this._rmKind(area))}
       <div class="rmwho"><b>${shEsc(area.name)}</b><button class="rmsel" data-action="rm_open" data-id="${id}" aria-haspopup="dialog" aria-label="${shEsc(`${this._t('hsr_pick', { name: area.name })} · ${kind}`)}">${shEsc(`${kind} · ${this._t('hsr_change').toLocaleLowerCase(this._hass?.language)}`)}</button>${unknown ? `<span class="rmst">${shEsc(this._t('hsr_unknown'))}</span>` : ''}</div>
@@ -153,7 +167,7 @@ export var SH_HOUSE_ROOMS_METHODS = {
       var to = button.dataset.place;
       var { [id]: ___, ...elsewhere } = this._rmGet('house_basement');
       // Nothing is kept of where it goes by itself
-      if (to !== this._rmWhere(id)) this._rmSet('house_basement', to === this._rmWhere(id, elsewhere) ? elsewhere : { ...elsewhere, [id]: SH_PLACES[to] });
+      if (to !== this._rmWhere(id)) this._rmSet('house_basement', to === this._rmAuto(id) ? elsewhere : { ...elsewhere, [id]: SH_PLACES[to] });
       tool = action;
     } else if (action === 'rm_auto_all') for (var key of ['house_rooms', 'house_basement', 'house_order']) this._rmSet(key, SH_ROOM_KEYS[key]);
     else if (action === 'rm_left' || action === 'rm_right') {
