@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.13.1 - 2026-12-27
+
+### Performance
+- The page is no longer drawn again when an update changes nothing it shows, such as a sensor's last decimals.
+
 ## 5.13.0 - 2026-12-26
 
 ### Features
