@@ -2079,7 +2079,7 @@ export class SystemHubPanel extends HTMLElement {
       .join('');
     if (list.length) this._mkFetchNotes(list);
     var system = this._state.system_updates;
-    return `${system ? this._sysUpdates(system) : ''}${system ? `<h2 class="stsec">${shEsc(this._t('upd_marketplace'))}</h2>` : ''}${header}${running ? this._progress(data) : ''}${installing && !this._updRun ? this._mkRunProgress(data) : ''}${confirm}
+    return `${this._mkRestart(installing)}${system ? this._sysUpdates(system) : ''}${system ? `<h2 class="stsec">${shEsc(this._t('upd_marketplace'))}</h2>` : ''}${header}${running ? this._progress(data) : ''}${installing && !this._updRun ? this._mkRunProgress(data) : ''}${confirm}
       ${this._messages.marketplace_check_updates || this._messages.marketplace_install_updates ? `<div class="actions">${this._message('marketplace_check_updates')}${this._message('marketplace_install_updates')}</div>` : ''}
       ${n || system?.available?.length ? this._buPreflight(list) : ''}
       ${cards ? `<div class="mkgrid">${cards}</div>` : ''}
@@ -2087,6 +2087,23 @@ export class SystemHubPanel extends HTMLElement {
       ${failed && !running ? `<ha-card class="list">${failed}</ha-card>` : ''}
       ${this._updIgnored()}
       ${this._ehSection()}`;
+  }
+
+  // The integrations updated that run their new version only after a restart: named, with the button that offers it.
+  // Not while updates install: once they have all ended
+  _mkRestart(installing) {
+    var names = (this._state.marketplace?.restart_pending || []).map((r) => r.name);
+    if (!names.length || installing || this._busy.upd_all) return '';
+    return `<ha-card class="mkhead warn"><div class="avatar"><ha-icon icon="mdi:restart-alert"></ha-icon></div>
+      <div class="who"><div class="n">${shEsc(this._t('mk_restart_title'))}</div>
+        <div class="s">${shEsc(this._t('mk_restart_text', { names: names.join(', ') }))}</div></div>
+      <div class="actions">${this._message('ha')}${this._button('ha_ask:restart', SH_BUTTONS.restart, this._t('ha_restart'), { primary: true })}</div></ha-card>${this._haDialog()}`;
+  }
+
+  // Update all has ended (100 %): the restart is offered at once when one of the integrations it updated waits for it
+  _offerRestart(entityIds) {
+    var updated = (this._state?.marketplace?.restart_pending || []).some((r) => entityIds.includes(r.entity_id));
+    if (updated && this._tab === 'marketplace' && !this._confirm && this.isConnected) return this._haAction('ha_ask:restart');
   }
 
   // Home Assistant's log (system_log/list): the warnings and errors kept since it started, read every minute at most
@@ -3590,6 +3607,8 @@ export class SystemHubPanel extends HTMLElement {
     this._updRun = null;
     await this._load();
     this._render();
+    // Core or OS installed last: Home Assistant restarts by itself
+    if (!plan.restarts) await this._offerRestart(plan.repos);
   }
 
   // One update: its logo (else its initial), the versions and the size of the change, the start of its release notes.
@@ -4567,7 +4586,8 @@ export class SystemHubPanel extends HTMLElement {
       this._confirm = null;
       // wait: the service answers once the installs have ended, so a failed one shows next to the buttons
       this._kickLoad();
-      return this._run(action, action, { wait: true });
+      var repos = (this._state.marketplace?.list || []).map((u) => u.entity_id);
+      return this._run(action, action, { wait: true }).then(() => this._offerRestart(repos));
     }
     return this._run(action, action, {});
   }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.15.0 - 2026-12-27
+
+### Features
+- **Updates**: once **Update all** reaches 100 %, System Hub offers to restart Home Assistant if at least one integration was updated, after checking the configuration. Put off, or after a single update, a **Restart needed** card at the top of the tab names the integrations waiting, until the restart.
+
 ## 5.14.0 - 2026-12-27
 
 ### Features

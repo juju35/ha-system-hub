@@ -646,6 +646,20 @@ def _marketplace_updates(hass: HomeAssistant, installing: list[str]) -> list[dic
     return sorted(updates, key=lambda u: str(u["title"]).lower())
 
 
+def _restart_pending(hass: HomeAssistant) -> list[dict[str, Any]]:
+    """The integrations installed or updated from the Marketplace that wait for a restart to run their new version."""
+    registry = er.async_get(hass)
+    waiting = []
+    for uid, repo in _marketplace_repositories(hass).items():
+        if getattr(repo, "pending_restart", False) is not True:
+            continue
+        entity_id = registry.async_get_entity_id("update", "marketplace", uid)
+        named = entity_id is not None and hass.states.get(entity_id) is not None
+        name = _title(hass, entity_id) if named else str(getattr(repo.data, "full_name", uid))
+        waiting.append({"entity_id": entity_id, "name": name})
+    return sorted(waiting, key=lambda r: r["name"].lower())
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {vol.Required("type"): "system_hub/pending_notes", vol.Required("entity_id"): cv.entity_id}
@@ -677,6 +691,7 @@ def _title(hass: HomeAssistant, entity_id: str) -> str:
 def _marketplace(refresher: Any) -> dict[str, Any]:
     return {
         "list": _marketplace_updates(refresher.hass, list(refresher.installing)),
+        "restart_pending": _restart_pending(refresher.hass),
         "state": refresher.state,
         "done": refresher.done,
         "total": refresher.total,

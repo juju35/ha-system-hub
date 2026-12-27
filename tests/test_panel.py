@@ -470,7 +470,7 @@ async def test_marketplace_updates_carry_their_category(hass: HomeAssistant, fak
 
     from homeassistant.helpers import entity_registry as er  # noqa: PLC0415
 
-    from custom_components.system_hub.panel import _marketplace_updates  # noqa: PLC0415
+    from custom_components.system_hub.panel import _marketplace_updates, _restart_pending  # noqa: PLC0415
 
     repos = fake_marketplace.repositories.list_installed
     repos.append(SimpleNamespace(data=SimpleNamespace(id="77", full_name="x/neutral", category="theme")))
@@ -493,6 +493,14 @@ async def test_marketplace_updates_carry_their_category(hass: HomeAssistant, fak
     assert updates["Git Sync"]["integration"] == "git_sync"
     assert updates["Git Sync"]["restart_pending"] is True
     assert "restart_pending" not in updates["Mushroom"]
+    # Named at the top of the tab, its update still offered or not
+    git_sync = updates["Git Sync"]["entity_id"]
+    assert _restart_pending(hass) == [{"entity_id": git_sync, "name": "Git Sync"}]
+    hass.states.async_set(git_sync, "off", {"title": "Git Sync"})
+    assert _restart_pending(hass) == [{"entity_id": git_sync, "name": "Git Sync"}]
+    # Without its entity: the repository's name
+    hass.states.async_remove(git_sync)
+    assert _restart_pending(hass) == [{"entity_id": git_sync, "name": repos[0].data.full_name}]
     assert updates["Mushroom"]["category"] == "plugin"
     assert "integration" not in updates["Mushroom"]
     assert updates["Neutral"]["category"] == "theme"

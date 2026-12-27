@@ -3148,6 +3148,8 @@
         "upd_backup": "Varnostno kopiraj pred namestitvijo",
         "upd_uptodate": "Posodobljeno: Home Assistant {system}, dodatki {addons}, naprave in storitve {devices}",
         "mk_restart_pending": "Čaka na ponovni zagon: opombe ob izdaji bodo na voljo po ponovnem zagonu Home Assistant",
+        "mk_restart_title": "Potreben je ponovni zagon",
+        "mk_restart_text": "Nova različica bo delovala po ponovnem zagonu Home Assistant: {names}",
         "upd_restart_core": "Znova zažene Home Assistant",
         "upd_restart_supervisor": "Znova zažene Supervisor",
         "upd_restart_os": "Znova zažene gostitelja",
