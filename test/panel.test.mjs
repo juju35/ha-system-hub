@@ -5244,3 +5244,58 @@ test('updates: the logos stay the same elements from one drawing to the next', (
   p._tab = 'marketplace';
   assert.notEqual(draw('<c>')[0], second[3]);
 });
+
+// Where each kind of room can really be, on every floor and with every setting, against the table written out here
+const TABLE = {
+  'living lounge dining baby hall attic balcony veranda': ['inside'],
+  'bedroom kids teen games cinema bathroom laundry corridor cellar': ['inside', 'basement'],
+  kitchen: ['inside', 'outside'],
+  'office guest gym toilet garage workshop pool': ['inside', 'basement', 'outside'],
+  'facade garden terrace': ['outside'],
+  // A room nothing tells
+  '': ['inside', 'basement', 'outside'],
+};
+const SAYS = { inside: false, basement: true, outside: 'outside' };
+/** Runs `check` for each case: the levels of the floors, the one the room is on (null: none), its kind, what the settings say, where it can be. */
+const everyPlace = (check) => {
+  let n = 0;
+  for (const levels of [[], [0], [1, 0], [0, -1], [-1]])
+    for (const on of [...levels.keys(), null])
+      for (const [kinds, can] of Object.entries(TABLE))
+        for (const kind of kinds.split(' '))
+          for (const said of [undefined, false, true, 'outside']) {
+            const at = `floors ${levels}, on ${on}, ${kind || 'unknown'}, said ${said}`;
+            check({ levels, on, kind, said, at, can, told: can.find((to) => SAYS[to] === said) });
+            n++;
+          }
+  assert.equal(n, 1276);
+};
+/** The places offered: those of the table and the one it goes to by itself, no choice with a single one. */
+const offered = (can, auto) => {
+  const all = Object.keys(SAYS).filter((to) => can.includes(to) || to === auto);
+  return all.length > 1 ? all : [];
+};
+
+test('house: a room goes only where such a room can be, whatever its floor and the settings', () => {
+  const p = panel({ loaded: true, modules: [], tabs: [], house: true }, 'house');
+  Object.assign(p, { _render() {}, _onceDrawn() {} });
+  everyPlace(({ levels, on, kind, said, at, can, told }) => {
+    const area = (id, own) => ({ id, name: id, kind: own || 'living', told: own || null, devices: [] });
+    const room = area('x', kind);
+    const data = { floors: levels.map((level, i) => ({ id: `f${i}`, name: `F${i}`, level, areas: [...(i === on ? [room] : []), ...(i ? [] : [area('o', 'living')])] })), loose: on === null ? [room] : [], no_area: [] };
+    p._in = { hs: { at: Date.now(), data } };
+    p._draft = {};
+    Object.assign(p._state, { house_basement: said === undefined ? {} : { x: said }, house_order: [], house_hidden: [] });
+    const auto = p._rmWhere('x', p._rmAutos());
+    const now = p._rmWhere('x');
+    assert.equal(now, told || auto, at);
+    assert.equal(p._hsLoose(data).includes(room), now === 'outside', at);
+    const buttons = [...p._rmSettings().matchAll(/data-id="x" data-place="(\w+)" aria-pressed="(\w+)"/g)];
+    assert.deepEqual(buttons.map((m) => m[1]), offered(can, auto), at);
+    assert.equal(buttons.filter((m) => m[2] === 'true').map((m) => m[1]).join(), buttons.length ? now : '', at);
+    for (const to of offered(can, auto)) {
+      p._rmClick({ dataset: { id: 'x', place: to } }, 'rm_place');
+      assert.equal(p._rmWhere('x'), to, at);
+    }
+  });
+});

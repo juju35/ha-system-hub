@@ -65,25 +65,23 @@ export var SH_HOUSE_ROOMS_METHODS = {
   },
 
   // Where an area is with these choices, one of SH_PLACES
-  _rmWhere(id, basement) {
-    var { levels, outside } = this._rmPlaced(basement);
+  _rmWhere(id, { levels, outside } = this._rmPlaced()) {
     if (outside.some((a) => a.id === id)) return 'outside';
     return levels.some((l) => l.under && l.rooms.some((a) => a.id === id)) ? 'basement' : 'inside';
   },
 
-  // Where it goes by itself
-  _rmAuto(id) {
-    var { [id]: _, ...others } = this._rmGet('house_basement');
-    return this._rmWhere(id, others);
+  // The areas where they go by themselves: the place of one says nothing of the others
+  _rmAutos() {
+    return this._rmPlaced({});
   },
 
-  // A line: the picture, the name, the drawing to change, then its place among those it can have (`place`: where it is now, one of SH_PLACES),
-  // its order and the eye; with no place, a room left out, to show again
-  _rmRow(area, before, after, place) {
+  // A line: the picture, the name, the drawing to change, then its place among those it can have (`place`: where it is now, one of SH_PLACES;
+  // `autos`: _rmAutos()), its order and the eye; with no place, a room left out, to show again
+  _rmRow(area, before, after, place, autos) {
     var id = shEsc(area.id);
     var kind = this._t(`room_${this._rmKind(area)}`);
     var unknown = !this._rmKnown(area);
-    var choices = place ? shChoices(this._rmKnown(area), this._rmAuto(area.id)) : [];
+    var choices = place ? shChoices(this._rmKnown(area), this._rmWhere(area.id, autos)) : [];
     var texts = { inside: 'hsr_inside', basement: 'hsr_basement', outside: 'hs_outside' };
     var places = choices.map((to) => `<button data-action="rm_place" data-id="${id}" data-place="${to}" aria-pressed="${to === place}">${shEsc(this._t(texts[to]))}</button>`).join('');
     var where = choices.length > 1 ? `<div class="rmplace" role="group" aria-label="${shEsc(this._t('hsr_place', { name: area.name }))}">${places}</div>` : '';
@@ -104,13 +102,14 @@ export var SH_HOUSE_ROOMS_METHODS = {
     var placed = d && this._rmPlaced();
     var hidden = this._rmGet('house_hidden');
     var title = (l) => l.name || this._t(l.under ? 'hsr_basement' : l.attic ? 'room_attic' : 'hsr_inside');
+    var autos = d && this._rmAutos();
     var levels = d ? [...placed.levels.map((l) => [title(l), l.rooms, l.under ? 'basement' : 'inside']), [this._t('hs_outside'), placed.outside, 'outside']] : [];
     var groups = [
       ...levels.map(([name, areas, place]) => [name, areas.filter((a) => !hidden.includes(a.id)), place]),
       [this._t('hsr_left_out'), levels.flatMap(([, areas]) => areas).filter((a) => hidden.includes(a.id))],
     ].filter(([, areas]) => areas.length);
     var body = d
-      ? groups.map(([name, areas, place]) => `<h3 class="rmfloor">${shEsc(name)}</h3><div class="rmgrid">${areas.map((a, n) => this._rmRow(a, n > 0, n < areas.length - 1, place)).join('')}</div>`).join('')
+      ? groups.map(([name, areas, place]) => `<h3 class="rmfloor">${shEsc(name)}</h3><div class="rmgrid">${areas.map((a, n) => this._rmRow(a, n > 0, n < areas.length - 1, place, autos)).join('')}</div>`).join('')
       : `<div class="scnote">${cur?.error ? shEsc(this._t('failed', { error: cur.error })) : this._spinner(this._t('loading'))}</div>`;
     var all = ['house_rooms', 'house_basement', 'house_order'].some((key) => Object.keys(this._rmGet(key)).length) ? this._button('rm_auto_all', 'mdi:restore', this._t('hsr_reset_all'), { quiet: true }) : '';
     return `<section class="cfgcard srccard rmcard"><div class="cfgsec cfggroup"><ha-icon icon="mdi:floor-plan"></ha-icon><span class="grow">${shEsc(this._t('hsr_title'))}</span>${all}</div>
@@ -167,7 +166,7 @@ export var SH_HOUSE_ROOMS_METHODS = {
       var to = button.dataset.place;
       var { [id]: ___, ...elsewhere } = this._rmGet('house_basement');
       // Nothing is kept of where it goes by itself
-      if (to !== this._rmWhere(id)) this._rmSet('house_basement', to === this._rmAuto(id) ? elsewhere : { ...elsewhere, [id]: SH_PLACES[to] });
+      if (to !== this._rmWhere(id)) this._rmSet('house_basement', to === this._rmWhere(id, this._rmAutos()) ? elsewhere : { ...elsewhere, [id]: SH_PLACES[to] });
       tool = action;
     } else if (action === 'rm_auto_all') for (var key of ['house_rooms', 'house_basement', 'house_order']) this._rmSet(key, SH_ROOM_KEYS[key]);
     else if (action === 'rm_left' || action === 'rm_right') {
