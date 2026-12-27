@@ -21,6 +21,7 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events, async_fire_time_changed
 
 from custom_components.system_hub.const import DOMAIN
+from custom_components.system_hub.orphans import scanner
 from custom_components.system_hub.orphans.const import (
     CONF_GRACE_PERIOD,
     CONF_IGNORED_ENTITIES,
@@ -663,9 +664,12 @@ async def test_yaml_dashboard_edited_on_disk_is_read_at_next_scan(hass: HomeAssi
     board.write_text("views: []\n")
     later = time.time() + 60
     os.utime(board, (later, later))
-    await _scan(hass)
-    await hass.async_block_till_done()
-    await _scan(hass)
+    # Dated in the future, the file looks changed at each reading: one reading a scan all the same, not a loop.
+    with patch.object(scanner, "async_dashboards", wraps=scanner.async_dashboards) as read:
+        await _scan(hass)
+        await hass.async_block_till_done()
+        await _scan(hass)
+    assert read.call_count == 2
     assert used_by() == []
 
 

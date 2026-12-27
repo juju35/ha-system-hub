@@ -81,14 +81,18 @@ jobs:
           ffmpeg -version > /dev/null
       - name: Render screenshots
         run: |
-          set -o pipefail
-          # The panel (screenshots.py) and every card (screenshots_<card>.py)
-          for script in scripts/screenshots*.py; do
-            python "$script" 2>&1 | tee -a /tmp/screenshots.log || {
-              echo "::error::$script failed: $(tail -c 1200 /tmp/screenshots.log | tr -d '\r' | tr '\n' ' ')"
-              exit 1
-            }
-          done
+          render() {
+            log="/tmp/$(basename "$1").log"
+            python "$1" > "$log" 2>&1 && status=0 || status=1
+            cat "$log"
+            [ "$status" = 0 ] || echo "::error::$1 failed: $(tail -c 1200 "$log" | tr -d '\r' | tr '\n' ' ')"
+            return "$status"
+          }
+          export -f render
+          # The panel, which spreads its captures over the CPUs itself, then every card (screenshots_<card>.py),
+          # one per CPU
+          render scripts/screenshots.py
+          printf '%s\n' scripts/screenshots_*.py | xargs -P "$(nproc)" -I{} bash -c 'render "$1"' _ {}
       # This job runs the pull request's code and its packages: it gets no token, and only hands its pictures over.
       - name: Look for refreshed screenshots
         id: refreshed

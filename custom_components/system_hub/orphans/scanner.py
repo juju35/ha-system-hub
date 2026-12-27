@@ -241,6 +241,11 @@ class OrphanScanner:
             self._dashboard_refs = find_dashboard_references(ids, self._dashboards)
         return find_references(self.hass, ids, self._dashboard_refs)
 
+    @property
+    def reading(self) -> bool:
+        """The dashboards are being read."""
+        return self._reading
+
     @callback
     def async_dashboards_changed(self) -> None:
         """A dashboard was saved (`lovelace_updated`): read the dashboards again."""

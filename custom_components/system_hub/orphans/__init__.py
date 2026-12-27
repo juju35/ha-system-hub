@@ -38,6 +38,7 @@ from .const import (
 from .issues import sync_checks, sync_resources
 from .leftovers import CACHE_KEY as LEFTOVER_CACHE
 from .recycle import CONF_RECYCLE_DAYS, DEFAULT_RECYCLE_DAYS, RecycleBin
+from .references import is_yaml_dashboard
 from .scanner import OrphanScanner
 
 _LOGGER = logging.getLogger(__name__)
@@ -107,7 +108,11 @@ async def async_setup_orphans(hass: HomeAssistant, entry: ConfigEntry, options: 
     entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _scan_later))
 
     @callback
-    def _dashboard_saved(_event: Event) -> None:
+    def _dashboard_saved(event: Event) -> None:
+        # Home Assistant sends it too when it reads a YAML dashboard whose file changed, our own reading included:
+        # reading again would loop for as long as the file is dated in the future.
+        if scanner.reading and is_yaml_dashboard(hass, event.data.get("url_path")):
+            return
         scanner.async_dashboards_changed()
 
     entry.async_on_unload(hass.bus.async_listen(EVENT_LOVELACE_UPDATED, _dashboard_saved))

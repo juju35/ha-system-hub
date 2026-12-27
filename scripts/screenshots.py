@@ -9,9 +9,12 @@ re-encode that looks the same leaves the repository untouched.
 
 import copy
 import json
+import multiprocessing
+import os
 import shutil
 import subprocess
 import tempfile
+from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -3943,13 +3946,13 @@ def record(page, path, fps=15, seconds=4):
     keep(tmp, path)
 
 
-def main():
+def render(shots):
+    """Capture `shots` one after the other, in a browser of their own."""
     out = ROOT / "screenshots"
-    out.mkdir(exist_ok=True)
     state = mock_state()
     with sync_playwright() as p:
         browser = launch(p)
-        for shot in SHOTS:
+        for shot in shots:
             width, height = PHONE if shot.get("phone") else (WIDTH, 900)
             page = open_page(browser, shot["file"], (width, height), page_html(shot["theme"], width))
             page.add_script_tag(content=HA_ELEMENTS)
@@ -4056,6 +4059,16 @@ def main():
             capture(page, out / f"{shot['file']}.png", clip=clip, full_page=True, animations="disabled")
             page.close()
         browser.close()
+
+
+def main():
+    """One process and one browser per CPU. The GIFs, by far the longest, are dealt out first, evenly."""
+    (ROOT / "screenshots").mkdir(exist_ok=True)
+    shots = sorted(SHOTS, key=lambda shot: not shot.get("gif"))
+    jobs = os.cpu_count() or 1
+    with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("spawn")) as pool:
+        # list(): an error in a process is raised here
+        list(pool.map(render, [shots[i::jobs] for i in range(jobs)]))
 
 
 if __name__ == "__main__":
