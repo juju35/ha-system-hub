@@ -5164,7 +5164,10 @@ test('house: a cellar on no floor is in the basement, a room is put there or out
   assert.match(p._rmSettings(), /data-id="cellar" data-place="inside" aria-pressed="true"/);
   p._rmClick({ dataset: { id: 'cellar', place: 'outside' } }, 'rm_place');
   assert.match(p._rmSettings(), /Outdoors<\/h3>[\s\S]*data-id="cellar" data-place="outside" aria-pressed="true"/);
-  click('rm_auto_all');
+  // The place it has changes nothing; the one it goes to by itself is not kept
+  p._rmClick({ dataset: { id: 'cellar', place: 'basement' } }, 'rm_place');
+  assert.equal(p._draft.house_basement, null);
+  p._rmClick({ dataset: { id: 'kitchen', place: 'inside' } }, 'rm_place');
   assert.equal(p._draft.house_basement, null);
 });
 
@@ -5189,6 +5192,15 @@ test('house: a room on a floor goes outside, one outside comes into the house, w
   assert.deepEqual(put({ ...home, floors: [{ ...home.floors[0], areas: ['kitchen', 'terrace'].map(area) }], loose: [] }, {}), ['kitchen', 'terrace']);
   assert.deepEqual(put(flat, {}), ['kitchen', 'garden']);
   assert.match(p._hsPlan(flat), /class="hsart yard"[\s\S]*data-id="garden"/);
+  // Counted once: outside, no longer on its floor; a balcony on no floor is part of the house
+  Object.assign(p._state, { house_basement: { office: 'outside' }, house_order: [] });
+  p._hsZoom = 'low';
+  const low = p._hsPlan(home);
+  assert.equal(low.match(/class="hsrcard"/g).length, 1);
+  assert.match(low, /1 rooms/);
+  p._hsZoom = null;
+  assert.deepEqual(put({ ...home, loose: [area('balcony')] }, {}), ['kitchen office balcony', '']);
+  assert.deepEqual(put(flat, { garden: 'outside' }), ['kitchen', 'garden']);
   assert.deepEqual(put(flat, { garden: 'outside', kitchen: 'outside' }), ['', 'kitchen garden']);
   assert.doesNotMatch(p._hsPlan(flat), /NaN|undefined/);
 });

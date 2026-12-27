@@ -6,8 +6,8 @@ const SH_OPEN_AIR = ['facade', 'garden', 'pool', 'terrace'];
 /**
  * Where the rooms are drawn: `levels`, from top to bottom ({ name, under, rooms }), and those `outside`, with what the
  * settings say. `of(room)` gives its { id, kind, loose (on no floor), basement (one of SH_PLACES) }; `order`: the ids, the
- * first on the left; `out`: the rooms that are outside by themselves. A garden is outside, a cellar on no floor is in the basement by itself, an
- * attic is over every floor.
+ * first on the left; `out`: the rooms that are outside by themselves. A garden is
+ * outside and a cellar on no floor in the basement by themselves, an attic is over every floor.
  */
 export const shPlace = (levels, order, of, out = []) => {
   const outside = [...out];

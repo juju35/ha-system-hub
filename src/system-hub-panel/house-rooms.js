@@ -1,5 +1,5 @@
-// Settings → Display → Rooms and illustrations: the drawing each area has in Devices → House, floor by floor, with how
-// it was found (told by its name or icon, not recognised, or picked here) and a window to pick another one.
+// Settings → Display → Rooms and illustrations: the drawing each area has in Devices → House, floor by floor, where
+// it is (house, basement, outdoors) and a window to pick another drawing.
 // The choices are a draft until Save, as the rest of the settings; an area left automatic is not stored.
 import { shEsc } from "./core.js";
 import { hmRoomSvg } from "./house-art.js";
@@ -55,8 +55,15 @@ export var SH_HOUSE_ROOMS_METHODS = {
   },
 
   // The areas where the choices draw them: { levels, outside }
-  _rmPlaced() {
-    return this._hsPlaced(...this._hsHome(this._in.hs.data), { kind: (a) => this._rmKind(a), basement: this._rmGet('house_basement'), order: this._rmGet('house_order') });
+  _rmPlaced(basement = this._rmGet('house_basement')) {
+    return this._hsPlaced(...this._hsHome(this._in.hs.data), { kind: (a) => this._rmKind(a), basement, order: this._rmGet('house_order') });
+  },
+
+  // Where an area is with these choices, one of SH_PLACES
+  _rmWhere(id, basement) {
+    var { levels, outside } = this._rmPlaced(basement);
+    if (outside.some((a) => a.id === id)) return 'outside';
+    return levels.some((l) => l.under && l.rooms.some((a) => a.id === id)) ? 'basement' : 'inside';
   },
 
   // A line: the picture, the name, the drawing to change, then its place (`place`: where it is now, one of SH_PLACES),
@@ -143,7 +150,10 @@ export var SH_HOUSE_ROOMS_METHODS = {
       this._draft.rm_q = '';
     } else if (action === 'rm_pick') this._rmPick = id;
     else if (action === 'rm_place') {
-      this._rmSet('house_basement', { ...this._rmGet('house_basement'), [id]: SH_PLACES[button.dataset.place] });
+      var to = button.dataset.place;
+      var { [id]: ___, ...elsewhere } = this._rmGet('house_basement');
+      // Nothing is kept of where it goes by itself
+      if (to !== this._rmWhere(id)) this._rmSet('house_basement', to === this._rmWhere(id, elsewhere) ? elsewhere : { ...elsewhere, [id]: SH_PLACES[to] });
       tool = action;
     } else if (action === 'rm_auto_all') for (var key of ['house_rooms', 'house_basement', 'house_order']) this._rmSet(key, SH_ROOM_KEYS[key]);
     else if (action === 'rm_left' || action === 'rm_right') {

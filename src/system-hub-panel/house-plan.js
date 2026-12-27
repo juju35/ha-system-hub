@@ -83,7 +83,7 @@ export var SH_HOUSE_PLAN_METHODS = {
   },
 
   // The floors with what the settings say of each room (shPlace), the basement in the ground when nothing stands under
-  // it. An area on no floor is outside, but for an attic, a cellar, or one put in the house
+  // it. An area on no floor is outside, but for an attic, a cellar, a balcony, a conservatory, or one put in the house
   _hsPlaced(floors, loose, { kind = (a) => a.kind, basement = {}, order = [] } = {}) {
     var levels = floors.map((floor) => ({ floor, name: floor.name, under: false, rooms: [...floor.areas] }));
     var under = true;
@@ -91,7 +91,7 @@ export var SH_HOUSE_PLAN_METHODS = {
       under = under && (level.floor.level ?? 0) < 0;
       level.under = under;
     }
-    var home = (a) => basement[a.id] !== 'outside' && (['attic', 'cellar'].includes(kind(a)) || basement[a.id] !== undefined);
+    var home = (a) => basement[a.id] !== 'outside' && (['attic', 'cellar', 'balcony', 'veranda'].includes(kind(a)) || basement[a.id] !== undefined);
     var inside = loose.filter(home);
     if (inside.length) {
       var ground = levels.findLast((l) => !l.under);
@@ -116,6 +116,11 @@ export var SH_HOUSE_PLAN_METHODS = {
   // The areas that are not in the house
   _hsLoose(d) {
     return this._hsPlaced(...this._hsHome(d), { basement: this._state.house_basement, order: this._state.house_order }).outside;
+  },
+
+  // The areas of a floor, without those put outside
+  _hsOn(floor, out) {
+    return floor.areas.filter((a) => !out.includes(a));
   },
 
   // The levels as drawn: a crowded one spread over rows
@@ -159,13 +164,14 @@ export var SH_HOUSE_PLAN_METHODS = {
     var areas = levels.flatMap((l) => l.areas);
     var rooms = art.places.map((p, i) => this._hsSpot(areas[i], p, w, scale)).join('');
     // The floors' names on the left of the walls, where there is room for them
+    var { outside: out } = this._hsPlaced(floors, loose, { basement: this._state.house_basement });
     var at = 0;
     var names = levels
       .map((l) => {
         var p = art.places[at];
         at += l.areas.length;
         if (!l.first || !l.floor.name || size.rooms < 3) return '';
-        var n = l.floor.areas.reduce((sum, a) => sum + a.devices.length, 0);
+        var n = this._hsOn(l.floor, out).reduce((sum, a) => sum + a.devices.length, 0);
         return `<button class="hstag hsfname" style="top:${(p.top + p.height / 2).toFixed(2)}%;width:${Math.floor(x0 * scale - 14)}px" data-action="hs_zoom" data-id="${shEsc(l.floor.id)}"><b>${shEsc(l.floor.name)}</b><span class="muted">${shEsc(this._hsN('hs_n_devices', n))}</span></button>`;
       })
       .join('');
@@ -199,7 +205,8 @@ export var SH_HOUSE_PLAN_METHODS = {
   _hsPlan(d) {
     var zoom = this._hsZoom;
     var out = this._hsLoose(d);
-    var picked = zoom === '_loose' ? out.length && { areas: out } : zoom && d.floors.find((f) => f.id === zoom);
+    var floor = zoom && d.floors.find((f) => f.id === zoom);
+    var picked = zoom === '_loose' ? out.length && { areas: out } : floor && { name: floor.name, areas: this._hsOn(floor, out) };
     if (picked) {
       var total = picked.areas.reduce((sum, a) => sum + a.devices.length, 0);
       var title = picked.name || this._t('hs_outside');

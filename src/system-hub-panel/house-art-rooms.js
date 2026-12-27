@@ -72,9 +72,9 @@ export const HA_KINDS = {
   balcony: haKind(HR_OUTDOORS.balcony, "sky", null),
   veranda: haKind(HR_OUTDOORS.veranda, "sky", null),
 };
-/** A drawing given to a() and l(), painted for the hour and the light. */
 // The sun and the hills an outdoor picture brings: the yard has its own (hmYardSvg)
 const HA_SKY = /<g class="h-day"><circle [^>]*r="31"[^>]*\/>.*?<\/g><g class="h-night">.*?<\/g>|<path d="M-540 [^>]*class="h-hill2?"[^>]*\/>/g;
+/** A drawing given to a() and l(), painted for the hour and the light. */
 export const haDraw = (draw, look) => {
   const art = [], lit = [];
   draw((...x) => art.push(...x), (...x) => lit.push(...x));
