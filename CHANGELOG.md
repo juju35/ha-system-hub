@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.13.2 - 2026-12-27
+
+### Fixes
+- **House**: the bedroom has its double bed, with a table and a lamp on each side; it was drawn as a child's room. The child's room gets the bed with the bear, and its shelf of toys and its wardrobe where there is space.
+
 ## 5.13.1 - 2026-12-27
 
 ### Performance
