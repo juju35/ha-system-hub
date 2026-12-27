@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.15.1 - 2026-12-27
+
+### Fixes
+- **House plan**: the car of the garage is a new, more detailed green one.
+
 ## 5.15.0 - 2026-12-27
 
 ### Features

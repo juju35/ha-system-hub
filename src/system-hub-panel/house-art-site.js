@@ -77,21 +77,65 @@ const hrKitchen = (a, l) => {
   a(hrR(516, 28, 50, 22, hrU("kraft"), 2), hrL("M516 34h50M516 40h50", "#8c5a2b", 1), hrG(580, 50, hrR(-7, -14, 14, 14, hrU("teal"), 2) + hrLeafy(0, -13, 4, 20, 12)));
 };
 
+// The car, a small electric one nose to the right, in the frame it was drawn in: 50 to 492 wide, its wheels on y = 288
+const HR_CAR_DEFS =
+  '<defs><linearGradient id="gr-car-green" x2="0" y2="1"><stop stop-color="#6cd756"/><stop offset=".29" stop-color="#139044"/><stop offset=".43" stop-color="#21a842"/><stop offset=".51" stop-color="#56cd51"/><stop offset=".6" stop-color="#18af41"/><stop offset="1" stop-color="#04723e"/></linearGradient>' +
+  '<linearGradient id="gr-car-window" x2=".3" y2="1"><stop stop-color="#112039"/><stop offset="1" stop-color="#28465b"/></linearGradient>' +
+  '<linearGradient id="gr-car-metal" x2=".4" y2="1"><stop stop-color="#f6f9fa"/><stop offset=".55" stop-color="#95a7b0"/><stop offset="1" stop-color="#d5dde1"/></linearGradient>' +
+  '<clipPath id="gr-car-cut"><path d="M 138 84 L 139 84 156 114 Q 217 111 269 113 C 304 114 313 126 369 158 L 374 159 376 161 Q 413 165 447 173 Q 468 177 476 190 L 485 202 488 213 487 218 Q 491 228 485 244 L 487 251 490 256 490 258 467 263 454 261 C 449 277 434 288 415 288 Q 392 288 382 273 L 369 269 366 265 338 265 333 266 185 265 162 265 159 270 146 274 Q 134 288 115 288 C 95 288 81 276 76 255 L 69 254 Q 56 246 54 239 L 52.5 213 62 206 63 187 61 186 63 181 72 170 82 156 94 147 99 147 114 132 127 123 108 125 Q 102 121 132 117 L 154 114 Z"/></clipPath></defs>';
+const hrCar = () => {
+  const wheel = [
+    hrC(0, 0, 40, "#121c2c"),
+    hrC(0, 0, 36, "none", 'stroke="#293447"'),
+    hrC(0, 0, 31, "#354153"),
+    hrC(0, 0, 29, "#101825", `stroke="${hrU("car-metal")}" stroke-width="2"`),
+    ...hrN(16).map((i) => hrP("M-1 -29H1L2 -18H-2Z", hrU("car-metal"), `transform="rotate(${i * 22.5})"`)),
+    hrC(0, 0, 19, hrU("car-metal"), 'stroke="#404e5b"'),
+    hrC(0, 0, 11, "#172333"),
+    hrC(0, 0, 8, "#a2afb7"),
+    hrC(0, 0, 5, "#132030"),
+    hrP("M0 -4L2 0 0 4 -2 0Z", "none", 'stroke="#fff"'),
+  ].join("");
+  const body = [
+    hrP("M50 80H491V290H50Z", "#0c1726"),
+    hrP("M50 80H491V259L360 256 193 253 54 262Z", hrU("car-green")),
+    hrP("M136 83L155 117H159L139 83Z", "#112334"),
+    hrP("M103 124Q159 113 273 117Q296 117 318 130L369 162 356 163Q307 132 292 130L151 126 116 156 90 154 126 124Z", "#112134"),
+    hrP("M105 121Q171 111 272 114Q300 114 319 128L371 160", "none", 'stroke="#a2e779" stroke-width="2"'),
+    hrP("M98 148L124 126 146 124 117 149Z", "#24434c"),
+    hrP("M124 159L126 153 148 128Q152 123 161 123L266 122Q289 122 306 132L355 164 331 166Z", hrU("car-window"), 'stroke="#0c1828" stroke-width="2"'),
+    hrP("M126 157L148 130 150 158ZM212 123H240L247 162H218Z", "#172238"),
+    hrP("M159 157L178 134H193L177 158ZM264 160L284 132 296 135 276 161Z", "#668291", 'opacity=".43"'),
+    hrP("M120 159L333 166", "none", 'stroke="#91d587"'),
+    hrP("M79 171Q147 168 160 178L182 194Q186 186 203 188L365 195Q421 174 468 203Q452 183 422 181L327 176 115 170Z", "#a3e672", 'opacity=".5"'),
+    hrP("M75 171Q122 170 142 175M367 178Q445 180 456 192", "none", 'stroke="#cdf5ac" stroke-width="2"'),
+    hrP("M64 217Q97 175 148 202L161 221 160 253H64ZM364 219Q400 174 450 203L468 226V255H364Z", "#108643"),
+    hrP("M124 153Q113 175 121 195M224 121L234 166Q241 195 238 249M354 164Q375 178 357 256", "none", 'stroke="#115335" stroke-width="1.25"'),
+    hrP("M164 255L197 245 335 248 360 254 367 264H161Z", "#1c2a39"),
+    hrP("M174 255L196 249 336 252 352 256Z", "#455166"),
+    hrP("M61 253V240A54 54 0 0 1 169 245V267H61ZM361 264V245A54 54 0 0 1 469 245V264Z", "#1d2735"),
+    hrP("M66 261V248A49 49 0 0 1 164 248V270H66ZM366 264V248A49 49 0 0 1 464 248V264Z", "#0d1523"),
+    hrP("M167 236Q161 194 117 193M365 224Q386 178 450 198", "none", 'stroke="#75ce6d" stroke-width="1.5"'),
+    hrP("M61 188L61 179 93 147H104L86 165 73 187Z", "#151d2b"),
+    hrP("M458 181Q476 187 482 201L467 198Z", "#152234"),
+    hrP("M475 217H492V246L475 243Z", "#122230"),
+    hrP("M478 241V224H484V233", "none", 'stroke="#f3faff" stroke-width="2"'),
+    hrP("M464 260L472 251H490V261Z", "#364451"),
+    hrP("M241 182Q255 175 271 183L267 187H246Z", "#0b6335"),
+    hrP("M247 182H265", "none", 'stroke="#71cd6e" stroke-width="3" stroke-linecap="round"'),
+    hrP("M316 167L326 158Q317 145 330 147Q344 149 345 160L361 164 359 169 334 166Z", "#102130"),
+    hrP("M323 154Q326 143 341 155Z", hrU("car-metal")),
+    hrP("M63 183L69 175 76 175 71 183ZM75 169L93 150H99L81 169Z", "#ef3a32"),
+    hrP("M462 184L476 191 481 198 470 195Z", "#fff5cf"),
+    hrG(115, 248, wheel),
+    hrG(415, 248, wheel),
+  ].join("");
+  return `${HR_CAR_DEFS}<g clip-path="url(#gr-car-cut)">${body}</g>`;
+};
+
 const hrGarage = (a, l) => {
   a(hrR(650, 58, 300, 222, "#8d9aa6", 3), hrN(5).map((i) => hrR(655, 63 + i * 43, 290, 40, (i ? "#dfe5ea" : "#cfd8e0"), 2) + hrN(5).map((k) => hrR(661 + k * 57, 69 + i * 43, 50, 28, "#000", 3, 'opacity=".05"')).join("")).join(""), hrN(5).map((k) => hrR(662 + k * 57, 71, 48, 24, "#aedafe", 3, 'class="h-sky"') + hrP(`M${666 + k * 57} 93l14 -20h7l-14 20z`, "#fff", 'opacity=".4"')).join(""), hrR(780, 153, 40, 5, "#66737f", 2.5), hrR(640, 50, 320, 9, hrU("steel"), 3));
-  // The car, a small electric one nose to the right, layer by layer: the shadow, the shell, the glass, the lines, the lights, the wheels
-  const wheel = hrC(0, 0, 40, "#192230") + hrC(0, 0, 34, "none", 'stroke="#394653"') + hrC(0, 0, 29, hrU("rim")) + hrN(6).map((k) => hrG(0, 0, hrP("M-3 -5L-7 -23Q0 -25 7 -23L3 -5Z", "#394957"), 1, k * 60)).join("") + hrC(0, 0, 6.500, "#e0e8ee");
-  a(hrE(836, 279, 156, 4, "#000", 'opacity=".25"'), hrG(653.500, 86, [
-    hrL("M156 118L139 85", "#162740", 2.600), hrP("M55 227H489L487 253Q487 263 475 263H68Q54 260 54 246Z", "#14253e"),
-    hrP("M53 241V216Q53 211 61 207L64 185Q67 174 97 147L128 123L108 124Q104 120 121 118Q173 110 259 113C305 113 318 127 371 161Q426 166 457 178Q474 184 483 202Q489 212 489 226V245H53Z", hrU("paint")),
-    hrP("M107 123Q147 113 249 115C302 115 308 123 371 161L350 160Q310 128 275 127Q222 123 144 128L112 151H92L127 123Z", "#142640"),
-    hrP("M124 158L149 132Q154 128 166 128L223 127L227 161ZM235 127L270 128Q301 129 344 163L240 161Z", "#152840"), hrP("M153 156L173 130H186L166 156ZM264 159L285 132L295 135L277 159Z", "#536477"),
-    hrP("M156 245L181 232H336L354 245Z", "#108046"), hrL("M78 172Q116 168 232 171L356 174Q426 176 461 188", "#8be49c", 2.600),
-    hrL("M228 127L235 168Q240 191 238 245M123 160Q114 176 120 193M358 166Q369 184 360 245", "#0a7145", 2), hrP("M321 164Q321 149 329 149H337Q349 150 351 165Z", "#13623e"), hrL("M247 183H269", "#d0f7d8", 5),
-    hrP("M61 187Q66 174 76 174H87L81 184Q79 188 73 188H61ZM76 170L91 154H100L87 170Z", "#e74527"), hrP("M455 183Q474 188 483 205L469 203Q463 202 455 183Z", "#fff5ce"),
-    hrP("M476 218H489V239H476Q472 239 472 235V222Q472 218 476 218Z", "#14253e"), hrR(477, 222, 6, 13, "#dae8eb", 3), hrP("M65 248a50 50 0 0 1 100 0M365 248a50 50 0 0 1 100 0", "#0b182a"),
-    hrG(115, 248, wheel), hrG(415, 248, wheel),
-  ].join(""), .67));
+  a(hrE(836, 279, 156, 4, "#000", 'opacity=".25"'), hrG(653.5, 86, hrCar(), .67));
   a(hrR(1008, 126, 52, 76, hrU("white"), 11), hrR(1015, 135, 38, 24, "#121a24", 4), hrP("M1036 164l-10 17h8l-3 13l13 -18h-8z", "#2f9e5b"), hrR(1030, 202, 10, 8, "#465365", 2), hrL("M1035 208q6 58 -20 58q-16 0 -20 -18q-2 -9 -8 -9", "#1a212c", 4.500), hrR(979, 233, 11, 12, "#1a212c", 3));
   l(hrC(984.500, 239, 2.500, "#3ddc84", 'class="h-led"'));
   a(hrR(970, 40, 112, 66, hrU("pale"), 3), hrN(8).map((i) => hrN(4).map((j) => hrC(980 + i * 13, 50 + j * 13, 1.2, "#9c7440")).join("")).join(""), hrL("M986 56v30", "#8b97a3", 4), hrP("M980 50h12v8h-12z", "#66737f"), hrL("M1006 54l10 34", "#8b97a3", 4), hrC(1005, 52, 5, "none", 'stroke="#8b97a3" stroke-width="3.500"'), hrR(1026, 52, 7, 18, hrU("red"), 2), hrL("M1029.500 70v16", "#8b97a3", 2.5), hrR(1040, 52, 7, 18, hrU("lamp"), 2), hrL("M1043.500 70v16", "#8b97a3", 2.5), hrP("M1056 54h20l-4 10h-12zM1062 64h6v22h-6z", hrU("copper")));
