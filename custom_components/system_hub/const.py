@@ -6,7 +6,7 @@ from typing import Final
 
 DOMAIN: Final = "system_hub"
 # Same as manifest.json: the frontend URLs carry it, so that browsers load a new release.
-VERSION: Final = "5.13.2"
+VERSION: Final = "5.14.0"
 
 # Options: the modules turned on, then one dict of settings per module ({"watchdog": {...}}).
 CONF_MODULES: Final = "modules"
@@ -62,8 +62,10 @@ CONF_HOUSE_STYLE: Final = "house_style"
 HOUSE_STYLES: Final = ("juju35", "country", "modern", "apartment", "chalet", "coastal", "cabin")
 # The illustration of a room, picked by area when its name does not tell the right one (Settings → Display)
 CONF_HOUSE_ROOMS: Final = "house_rooms"
-# Areas: drawn in the basement or not, against what goes by itself; their order, from the left; those left out
+# Areas: where they are drawn, against what goes by itself (True: in the basement, False: inside, "outside"); their
+# order, from the left; those left out
 CONF_HOUSE_BASEMENT: Final = "house_basement"
+HOUSE_OUTSIDE: Final = "outside"
 CONF_HOUSE_ORDER: Final = "house_order"
 CONF_HOUSE_HIDDEN: Final = "house_hidden"
 HOUSE_ROOM_KINDS: Final = (

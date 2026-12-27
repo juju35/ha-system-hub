@@ -894,7 +894,7 @@ export var SH_HOUSE_METHODS = {
     var floorN = (f) => f.areas.reduce((sum, a) => sum + a.devices.length, 0);
     var zoom = this._hsZoom || '';
     var out = view === 'plan' ? this._hsLoose(d) : [];
-    var chips = view === 'plan' && (d.floors.length > 1 || (d.floors.length && out.length))
+    var chips = view === 'plan' && (d.floors.length > 1 || out.length)
       ? `<div class="actions hschips">${chip('', this._t('hs_whole_house', { n: c.devices }), !zoom)}${d.floors.map((f) => chip(f.id, `${f.name} · ${floorN(f)}`, zoom === f.id)).join('')}${out.length ? chip('_loose', `${this._t('hs_outside')} · ${out.reduce((s, a) => s + a.devices.length, 0)}`, zoom === '_loose') : ''}</div>`
       : '';
     var plan = view === 'plan';

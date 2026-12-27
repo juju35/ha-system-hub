@@ -30,6 +30,7 @@ from .const import (
     CONF_TABS,
     DOMAIN,
     HIDE_HEADER_CHOICES,
+    HOUSE_OUTSIDE,
     HOUSE_ROOM_KINDS,
     HOUSE_STYLES,
     MODULE_GIT_SYNC,
@@ -218,9 +219,9 @@ def validate(doc: Any, options: dict[str, Any], tabs: tuple[str, ...]) -> tuple[
     if (basement := doc.get(CONF_HOUSE_BASEMENT)) is not None:
         if isinstance(basement, dict):
             errors.extend(
-                {"path": f"{CONF_HOUSE_BASEMENT}.{area}", "code": "bad_type", "detail": "bool"}
+                {"path": f"{CONF_HOUSE_BASEMENT}.{area}", "code": "bad_type", "detail": "true, false, outside"}
                 for area, under in basement.items()
-                if not isinstance(under, bool)
+                if not isinstance(under, bool) and under != HOUSE_OUTSIDE
             )
         elif CONF_HOUSE_BASEMENT not in options:
             errors.append({"path": CONF_HOUSE_BASEMENT, "code": "bad_type", "detail": "map"})

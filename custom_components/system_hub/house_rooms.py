@@ -12,7 +12,14 @@ from collections.abc import Mapping
 from functools import lru_cache
 from typing import Any, Final
 
-from .const import CONF_HOUSE_BASEMENT, CONF_HOUSE_HIDDEN, CONF_HOUSE_ORDER, CONF_HOUSE_ROOMS, HOUSE_ROOM_KINDS
+from .const import (
+    CONF_HOUSE_BASEMENT,
+    CONF_HOUSE_HIDDEN,
+    CONF_HOUSE_ORDER,
+    CONF_HOUSE_ROOMS,
+    HOUSE_OUTSIDE,
+    HOUSE_ROOM_KINDS,
+)
 
 ROOM_DEFAULT: Final = "living"
 _ACCENTS: Final = re.compile("[\u0300-\u036f]")
@@ -331,7 +338,9 @@ def drawn_rooms(options: Mapping[str, Any]) -> dict[str, Any]:
     lists = {key: options.get(key) for key in (CONF_HOUSE_ORDER, CONF_HOUSE_HIDDEN)}
     return {
         CONF_HOUSE_ROOMS: picked_rooms(options.get(CONF_HOUSE_ROOMS)),
-        CONF_HOUSE_BASEMENT: {str(area): under for area, under in basement.items() if isinstance(under, bool)}
+        CONF_HOUSE_BASEMENT: {
+            str(area): under for area, under in basement.items() if isinstance(under, bool) or under == HOUSE_OUTSIDE
+        }
         if isinstance(basement, dict)
         else {},
         **{key: [str(area) for area in areas] if isinstance(areas, list) else [] for key, areas in lists.items()},

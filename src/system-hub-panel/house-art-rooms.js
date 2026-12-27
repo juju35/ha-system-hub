@@ -73,10 +73,12 @@ export const HA_KINDS = {
   veranda: haKind(HR_OUTDOORS.veranda, "sky", null),
 };
 /** A drawing given to a() and l(), painted for the hour and the light. */
+// The sun and the hills an outdoor picture brings: the yard has its own (hmYardSvg)
+const HA_SKY = /<g class="h-day"><circle [^>]*r="31"[^>]*\/>.*?<\/g><g class="h-night">.*?<\/g>|<path d="M-540 [^>]*class="h-hill2?"[^>]*\/>/g;
 export const haDraw = (draw, look) => {
   const art = [], lit = [];
   draw((...x) => art.push(...x), (...x) => lit.push(...x));
-  return hrPaint(art.join(""), lit.join(""), look);
+  return hrPaint(look.open ? art.join("").replace(HA_SKY, "") : art.join(""), lit.join(""), look);
 };
 // How a picture fits its box: its scale, the part of it seen and where. The whole of it, never cut: a narrow room shows
 // more of its wall, a wide one another part of the picture when it has one, else its picture in the middle
@@ -87,13 +89,14 @@ const haFit = (k, w, h) => {
   return { s, from, left: (seen - wide) / 2, wide };
 };
 /** A room in a box of w × h: the whole of its picture. */
-export const haRoom = ({ type, w, h, on, night }) => {
+export const haRoom = ({ type, w, h, on, night, open = false }) => {
   const k = HA_KINDS[type] || HA_KINDS.living;
   const { s, from, left, wide } = haFit(k, w, h);
-  const look = { on, night };
-  const floor = k.floor ? `<rect y="${haR(h - 12 * s)}" width="${w}" height="${haR(12 * s)}" fill="${k.floor[night ? 1 : 0]}"/><rect y="${haR(h - 14 * s)}" width="${w}" height="${haR(2 * s)}" fill="#000" opacity=".12"/>` : "";
+  const look = { on, night, open };
+  const floor = k.floor && !open ? `<rect y="${haR(h - 12 * s)}" width="${w}" height="${haR(12 * s)}" fill="${k.floor[night ? 1 : 0]}"/><rect y="${haR(h - 14 * s)}" width="${w}" height="${haR(2 * s)}" fill="#000" opacity=".12"/>` : "";
   const layer = (draw, x) => `<g transform="scale(${s.toFixed(4)}) translate(${haR(x)} ${haR(h / s - 280)})">${haDraw(draw, look)}</g>`;
   // Cut to its part: the furniture of the others stays out
   const art = k.more ? `<svg x="${haR(left * s)}" width="${haR(wide * s)}" height="${h}" viewBox="0 0 ${haR(wide * s)} ${h}" overflow="hidden">${layer(k.draw, -from)}</svg>` : layer(k.draw, left - from);
+  if (open) return art;
   return `${haWall(k.wall, w, h, night)}${floor}${k.back ? layer(k.back, left - from) : ""}${art}`;
 };
