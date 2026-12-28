@@ -52,13 +52,16 @@ export const hmRoomSvg = ({ type, on = false, night = false, w = 410, h = 640, c
   return haFinish(box.replace(">", ` aria-hidden="true" focusable="false"><defs>${haDefs(u, box, night)}</defs>`), prefix);
 };
 
+// A short building: the roof on the flat, the flat on the shops, without the floors of the neighbours
+const HA_SHORT = { top: 62, foot: 104 };
+
 /**
  * The drawing and where its rooms are. `floors`: from top to bottom, `{ under, rooms: [{ type, on, … }] }`; `lived`: lights
  * outside, smoke, dusk; `night`: the sky of the dark theme; `w`, `x0` and `x1`: its width and the outside of the walls;
- * `rh`: the height of a level; `u`: the prefix of its ids, one per drawing of the page. An attic alone
+ * `rh`: the height of a level; `u`: the prefix of its ids, one per drawing of the page; `short`: a building without its other floors. An attic alone
  * on the first level goes under the roof where the house is open there; its place then has a `loft`.
  */
-export const hmHouseSvg = ({ floors: levels, lived = false, night = false, style: look = HA_LOOK, u: prefix, label = "", w = 1040, x0 = 106, x1: X1 = 858, rh = 142 }) => {
+export const hmHouseSvg = ({ floors: levels, lived = false, night = false, style: look = HA_LOOK, u: prefix, label = "", w = 1040, x0 = 106, x1: X1 = 858, rh = 142, short = false }) => {
   const style = HA_STYLE[look] ? look : HA_LOOK;
   // Nothing is dug under a pool, a shop window or wheels: the basement is their lowest level
   const gable = haAttic(style, X1 - x0, haStyleOf(style, X1 - x0, night).top);
@@ -66,7 +69,8 @@ export const hmHouseSvg = ({ floors: levels, lived = false, night = false, style
   const drawn = loft ? levels.slice(1) : levels;
   const floors = ["modern", "apartment", "cabin"].includes(style) ? drawn.map((l) => ({ ...l, under: false })) : drawn;
   const bw = X1 - x0;
-  const ST = haStyleOf(style, bw, night);
+  const cut = short && style === "apartment";
+  const ST = { ...haStyleOf(style, bw, night), ...(cut && HA_SHORT) };
   const on = lived;
   haStart();
   const u = haId();
@@ -123,7 +127,7 @@ ${Array.from({ length: 13 }, (_, n) => { const t = (n + 0.5) / 13; return [t, -t
   const q = haRng(5), flakes = Array.from({ length: 70 }, () => `<circle cx="${haR(q() * w)}" cy="${haR(q() * (G - 30))}" r="${haR(0.9 + q() * 1.500)}" fill="#fff" opacity="${haR(0.65 + q() * 0.35)}"/>`);
   const S = ST.own ? (night ? ST.dark : ST.air) : night ? ["#0c1430", "#35466f"] : dusk ? ["#2a3d6b", "#e8b48a"] : ST.air;
   const veil = night ? 0.62 : 0.32;
-  const sh = style === "chalet" ? null : HA_SHELL[style]({ w, x0, X1, c, top, G, H, on, u, ground, night });
+  const sh = style === "chalet" ? null : HA_SHELL[style]({ w, x0, X1, c, top, G, H, on, u, ground, night, short: cut });
   const dim = night && !ST.own ? haDim : (part) => part;
   const svg = `<svg viewBox="0 ${-ST.sky} ${w} ${H + ST.sky}" role="img" aria-label="${label}"><defs>${haLg(`${u}s`, ...S)}${dim(`${haLg(`${u}b`, "#a06b3e", "#7a4c29", 1)}${haLg(`${u}r`, "#8d5a32", "#5b3a22")}${haLg(`${u}e`, "#8d755d", "#6f5a46")}${haLg(`${u}w`, ...ST.paper)}`)}@@DEFS@@</defs>
 <rect y="${-ST.sky}" width="${w}" height="${H + ST.sky}" fill="url(#${u}s)"/>${sh ? `${dim(sh.back)}${dusk ? `<rect y="${-ST.sky}" width="${w}" height="${G + ST.sky}" fill="#101a3a" opacity="${veil}"/>` : ""}${dim(soil + (sh.behind || "") + g)}${inside}${dim(sh.front)}` : `${dim(haMountains(G, w))}${dusk ? `<rect y="-40" width="${w}" height="${G + 40}" fill="#101a3a" opacity="${veil}"/>` : ""}${dim(`<path d="M0 ${G - 30}Q${w * 0.25} ${G - 48} ${w * 0.5} ${G - 34}T${w} ${G - 36}V${G + 8}H0Z" fill="#eef4fa"/>${haFir(22, G - 18, 1.35)}${haFir(w - 22, G - 20, 1.5)}${haFir(66, G - 26, 0.9)}${haFir(w - 68, G - 26, 0.85)}${haFir(4, G - 4, 1)}
