@@ -58,6 +58,9 @@ Switch to **Inventory** for a sortable, searchable hardware table across the hou
 >
 > A room drawn as the wrong one? Under it, **Rooms and illustrations** lists your rooms floor by floor. Pick the drawing of a room, choose another one, **Apply**, then **Save**. On its line, **House**, **Basement** and **Outdoors** say where the room is, on the grass under the house for the last one. Only the places such a room can have are there: a bedroom goes in the basement, a garage anywhere; a living room or a garden has no choice to make. Drag a room by the handle on its left to put it elsewhere on its floor (Escape puts it back), or use the arrows: up is one place to the left. The eye leaves it out of the house: its devices stay in the list.
 
+> [!EXAMPLE]
+> The car in the garage can be yours. In **Rooms and illustrations**, under the line of the garage, pick **Change**, search your model, choose its paint, then **Save**. **Default** gives the green car back. The drawing comes from the internet, only once a car is chosen.
+
 ![Rooms and illustrations](shot:panel-settings-rooms|760)
 
 ![Pick an illustration](shot:panel-settings-room-picker|760)

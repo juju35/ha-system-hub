@@ -1,4 +1,5 @@
 // ── End of the folded top bar ──
+import { ccWatchCars } from "./catalogue.js";
 import { SH_AUTO_MAX, SH_BACKUP_RUNNING, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_NOTES_RETRY_MAX_MS, SH_NOTES_RETRY_MS, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shDownloadCsv, shDropped, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shPlain, shPrintTable, shProjectIcon, shTabBase } from "./core.js";
 import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shMatterLinks, shNetBox, shNetForce, shNetHealth, shNetTree, shSignal, shSpark, shTipPlace, shTone, shZ2mGraph, shZhaGraph, shZuiNetworks, shZwaveGraph, shZwKey } from "./network-graphs.js";
 import { SH_BUTTONS, SH_DEFAULT_SHORTCUTS, SH_HIDE_BAR_KEY, SH_SHORTCUTS } from "./diff-dialog.js";
@@ -506,6 +507,9 @@ export class SystemHubPanel extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
+    // A car of the catalogue came, or could not: the same function every time, drawn again once
+    this._carDrawn = () => this._tab === 'house' && this._render();
+    ccWatchCars(this.shadowRoot, this._carDrawn);
     // The page shown again (the app back from the background): read again at once
     this._onVisible = () => {
       if (!document.hidden && this._hass) this._load();
@@ -1103,6 +1107,8 @@ export class SystemHubPanel extends HTMLElement {
     if (this._headless) return;
     // A room being dragged (settings): drawn once it is put down
     if (this._rmDrag) return;
+    // A car being chosen there: nothing else to refresh under it
+    if (soft && this._tab === 'settings' && this._rmCarOpen()) return;
     this._renderShell();
     this._applyHeader();
     var root = this.shadowRoot;
@@ -1127,6 +1133,7 @@ export class SystemHubPanel extends HTMLElement {
     this._scrolls ||= new Map([...main.querySelectorAll('[data-scroll]')].map((el) => [el.dataset.scroll, [el.scrollLeft, el.scrollTop]]));
     if (main.style && this._drawnTab === this._tab) main.style.minHeight = `${main.offsetHeight}px`;
     this._drawnTab = this._tab;
+    var cars = this._rmCarsHeld();
     main.innerHTML = html;
     // As the mockups: what opens the tab (its tiles, actions, rings) sits in the header card, under the banner
     var top = main.querySelector(':scope > .shtop');
@@ -1181,6 +1188,7 @@ export class SystemHubPanel extends HTMLElement {
     if (this._tab === 'silent') this._wtMount(main);
     if (this._tab === 'settings') {
       this._cfgMount(main);
+      this._rmKeepCars(main, cars);
       this._pwMount(main);
     }
     // Rows and tiles that open the entity's dialog: reached and opened from the keyboard too

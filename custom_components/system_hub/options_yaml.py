@@ -20,6 +20,7 @@ from .const import (
     CONF_BUTTONS,
     CONF_HIDE_HEADER,
     CONF_HOUSE_BASEMENT,
+    CONF_HOUSE_CARS,
     CONF_HOUSE_HIDDEN,
     CONF_HOUSE_ORDER,
     CONF_HOUSE_ROOMS,
@@ -38,6 +39,7 @@ from .const import (
     PHONE_HEADERS,
     SHORTCUTS,
 )
+from .house_rooms import picked_cars
 
 HIDDEN: Final = "<hidden>"
 Errors = list[dict[str, str]]
@@ -54,6 +56,7 @@ TOP_KEYS: Final = frozenset(
         CONF_HIDE_HEADER,
         CONF_PHONE_HEADER,
         CONF_HOUSE_BASEMENT,
+        CONF_HOUSE_CARS,
         CONF_HOUSE_HIDDEN,
         CONF_HOUSE_ORDER,
         CONF_HOUSE_ROOMS,
@@ -216,6 +219,15 @@ def validate(doc: Any, options: dict[str, Any], tabs: tuple[str, ...]) -> tuple[
             )
         elif CONF_HOUSE_ROOMS not in options:  # Else its type is already told
             errors.append({"path": CONF_HOUSE_ROOMS, "code": "bad_type", "detail": "map"})
+    if (cars := doc.get(CONF_HOUSE_CARS)) is not None:
+        if isinstance(cars, dict):
+            errors.extend(
+                {"path": f"{CONF_HOUSE_CARS}.{area}", "code": "unknown_value", "detail": str(car)}
+                for area, car in cars.items()
+                if not picked_cars({area: car})
+            )
+        elif CONF_HOUSE_CARS not in options:
+            errors.append({"path": CONF_HOUSE_CARS, "code": "bad_type", "detail": "map"})
     if (basement := doc.get(CONF_HOUSE_BASEMENT)) is not None:
         if isinstance(basement, dict):
             errors.extend(

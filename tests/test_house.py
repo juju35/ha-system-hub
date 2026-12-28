@@ -474,6 +474,9 @@ def test_room_kind(name: str, icon: str | None, kind: str | None) -> None:
     assert room_kind(name, icon) == kind
 
 
+ESPACE = {"model": "renault-espace", "paint": "aa3322"}
+
+
 async def test_house_rooms_picked(hass: HomeAssistant, hass_ws_client) -> None:
     """An illustration picked in the settings is the one drawn; the areas deleted since are not kept."""
     entry = MockConfigEntry(domain=DOMAIN, title="System Hub", options={CONF_MODULES: []})
@@ -503,9 +506,14 @@ async def test_house_rooms_picked(hass: HomeAssistant, hass_ws_client) -> None:
         ("house_basement", {suite.id: "outside"}, {suite.id: "outside"}),
         ("house_order", ["gone", suite.id], [suite.id]),
         ("house_hidden", ["gone", suite.id], [suite.id]),
+        ("house_cars", {suite.id: ESPACE, "gone": ESPACE}, {suite.id: ESPACE}),
+        ("house_cars", {}, {}),
     ):
         await client.send_json_auto_id({"type": "system_hub/update_settings", key: sent})
         assert (await client.receive_json())["result"][key] == kept
+    for car in ({"model": "../x"}, {"model": "renault-espace", "paint": "red"}, {"paint": "aa3322"}, "renault-espace"):
+        await client.send_json_auto_id({"type": "system_hub/update_settings", "house_cars": {suite.id: car}})
+        assert not (await client.receive_json())["success"]
     await client.send_json_auto_id({"type": "system_hub/update_settings", "house_rooms": {}})
     assert (await client.receive_json())["result"]["house_rooms"] == {}
     await hass.async_block_till_done()
@@ -530,3 +538,11 @@ def test_room_kinds_and_choices() -> None:
     assert {kind for kind, _ in (*house_rooms._ROOMS, *house_rooms._ICONS)} <= set(HOUSE_ROOM_KINDS)
     assert house_rooms.picked_rooms({"a": "pool", "b": "castle"}) == {"a": "pool"}
     assert house_rooms.picked_rooms(["pool"]) == {}
+    cars = {
+        "a": ESPACE,
+        "b": {"model": "renault-espace", "paint": 3000},
+        "c": {"model": "A b"},
+        "d": {**ESPACE, "x": 1},
+    }
+    assert house_rooms.picked_cars(cars) == {"a": ESPACE, "b": {"model": "renault-espace", "paint": "003000"}}
+    assert house_rooms.picked_cars(["renault-espace"]) == {}

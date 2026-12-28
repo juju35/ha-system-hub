@@ -14,6 +14,7 @@ from typing import Any, Final
 
 from .const import (
     CONF_HOUSE_BASEMENT,
+    CONF_HOUSE_CARS,
     CONF_HOUSE_HIDDEN,
     CONF_HOUSE_ORDER,
     CONF_HOUSE_ROOMS,
@@ -325,11 +326,35 @@ def room_kind(name: str, icon: str | None, language: str | None = None) -> str |
     return kind or drawn
 
 
+MAX_MODEL = 80
+_MODEL = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+_PAINT = re.compile(r"#?[0-9a-fA-F]{6}")
+
+
 def picked_rooms(value: object) -> dict[str, str]:
     """The illustrations picked in the settings, by area; anything else in the options is left out."""
     if not isinstance(value, dict):
         return {}
     return {str(area): kind for area, kind in value.items() if kind in HOUSE_ROOM_KINDS}
+
+
+def picked_cars(value: object) -> dict[str, dict[str, str]]:
+    """The cars picked for the garages, by area: a car of the catalogue and its paint; anything else is left out."""
+    if not isinstance(value, dict):
+        return {}
+    cars = {}
+    for area, car in value.items():
+        if not isinstance(car, dict) or set(car) - {"model", "paint"}:
+            continue
+        model, paint = car.get("model"), car.get("paint")
+        if isinstance(paint, int):
+            paint = f"{paint:06d}"  # only digits, in the YAML
+        if not isinstance(model, str) or len(model) > MAX_MODEL or not _MODEL.fullmatch(model):
+            continue
+        if paint is not None and not (isinstance(paint, str) and _PAINT.fullmatch(paint)):
+            continue
+        cars[str(area)] = {"model": model, **({"paint": paint} if paint else {})}
+    return cars
 
 
 def drawn_rooms(options: Mapping[str, Any]) -> dict[str, Any]:
@@ -338,6 +363,7 @@ def drawn_rooms(options: Mapping[str, Any]) -> dict[str, Any]:
     lists = {key: options.get(key) for key in (CONF_HOUSE_ORDER, CONF_HOUSE_HIDDEN)}
     return {
         CONF_HOUSE_ROOMS: picked_rooms(options.get(CONF_HOUSE_ROOMS)),
+        CONF_HOUSE_CARS: picked_cars(options.get(CONF_HOUSE_CARS)),
         CONF_HOUSE_BASEMENT: {
             str(area): under for area, under in basement.items() if isinstance(under, bool) or under == HOUSE_OUTSIDE
         }

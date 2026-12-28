@@ -3,6 +3,7 @@
 // with their state. A floor picked shows its rooms that way, one beside the other.
 import { shEsc } from "./core.js";
 import { SH_HOUSE_KIND_ICONS, SH_HOUSE_TONES } from "./house.js";
+import { ccCarImage, ccCarOf } from "./catalogue.js";
 import { hmHouseSvg, hmRoomSvg, hmYardSvg } from "./house-art.js";
 import { shPlace, shSaid } from "./house-places.js";
 import { SystemHubPanel } from "./panel.js";
@@ -25,6 +26,12 @@ export var SH_HOUSE_PLAN_METHODS = {
 
   _hsNight() {
     return Boolean(this._hass?.themes?.darkMode);
+  },
+
+  // The car of a garage, already drawn in its place: undefined, the one of the drawing
+  _garageCar(area) {
+    var car = area.kind === 'garage' && this._state.house_cars?.[area.id];
+    return car ? ccCarImage({ ...ccCarOf(car), redraw: this._carDrawn }, 835, 279, 296) : undefined;
   },
 
   _hsLit(area) {
@@ -158,7 +165,7 @@ export var SH_HOUSE_PLAN_METHODS = {
     var { w, x0, x1 } = style === 'apartment' ? { ...size, x0: size.rooms > 2 ? 70 : 44, x1: size.w - (size.rooms > 2 ? 70 : 44) } : size;
     var levels = this._hsLevels(floors, size.rooms, loose);
     if (!levels.length) return '';
-    var spec = { style, night: this._hsNight(), w, x0, x1, u: 'hc', floors: levels.map((l) => ({ under: l.under, rooms: l.areas.map((a) => ({ type: a.kind, on: this._hsLit(a) })) })) };
+    var spec = { style, night: this._hsNight(), w, x0, x1, u: 'hc', floors: levels.map((l) => ({ under: l.under, rooms: l.areas.map((a) => ({ type: a.kind, on: this._hsLit(a), car: this._garageCar(a) })) })) };
     var key = JSON.stringify(spec);
     if (this._hsArt?.key !== key) this._hsArt = { key, ...hmHouseSvg(spec) };
     var art = this._hsArt;
@@ -197,7 +204,7 @@ export var SH_HOUSE_PLAN_METHODS = {
   _hsOutside(areas) {
     if (!areas.length) return '';
     var { rooms: per, w } = this._hsSize();
-    var spec = { rooms: areas.map((a) => ({ type: a.kind, on: this._hsLit(a) })), per: Math.min(3, per), night: this._hsNight(), w, u: 'hy' };
+    var spec = { rooms: areas.map((a) => ({ type: a.kind, on: this._hsLit(a), car: this._garageCar(a) })), per: Math.min(3, per), night: this._hsNight(), w, u: 'hy' };
     var key = JSON.stringify(spec);
     if (this._hsYard?.key !== key) this._hsYard = { key, ...hmYardSvg(spec) };
     var { ratio, places } = this._hsYard;
@@ -237,7 +244,7 @@ export var SH_HOUSE_PLAN_METHODS = {
   // (`floor`: where it is, a close button) or as a card of the floor picked
   _hsRoomIn(area, floor) {
     var devices = area.devices.filter((dev) => this._hsMatch(dev, area));
-    var spec = { type: area.kind, on: this._hsLit(area), night: this._hsNight(), w: floor !== undefined && !this._narrow ? 410 : 270, u: `hr${shEsc(area.id).replace(/\W/g, '')}` };
+    var spec = { type: area.kind, on: this._hsLit(area), car: this._garageCar(area), night: this._hsNight(), w: floor !== undefined && !this._narrow ? 410 : 270, u: `hr${shEsc(area.id).replace(/\W/g, '')}` };
     var problems = ['unreachable', 'battery']
       .map((status) => [status, devices.filter((dev) => dev.status === status).length])
       .filter(([, n]) => n)

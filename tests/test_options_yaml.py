@@ -62,6 +62,8 @@ def test_refusals():
     assert options_yaml.check("house_style: chalet\n", OPTIONS, TABS)[1] == []
     assert codes("house_rooms:\n  suite: castle\n") == [("house_rooms.suite", "unknown_value")]
     assert codes("house_rooms: [pool]\n") == [("house_rooms", "bad_type")]
+    assert codes("house_cars:\n  suite: castle\n") == [("house_cars.suite", "unknown_value")]
+    assert codes("house_cars: [renault-espace]\n") == [("house_cars", "bad_type")]
     assert codes("house_basement:\n  suite: deep\n") == [("house_basement.suite", "bad_type")]
     assert codes("house_basement: [suite]\n") == [("house_basement", "bad_type")]
     for key in ("house_order", "house_hidden"):
@@ -73,6 +75,8 @@ def test_refusals():
     good = "house_basement:\n  suite: true\n  garage: outside\nhouse_order: [suite]\nhouse_hidden: [suite]\n"
     assert options_yaml.check(good, OPTIONS, TABS)[1] == []
     assert options_yaml.check("house_rooms:\n  suite: guest\n", OPTIONS, TABS)[1] == []
+    car = "house_cars:\n  garage:\n    model: renault-espace\n    paint: '#aa3322'\n"
+    assert options_yaml.check(car, OPTIONS, TABS)[1] == []
     # Left empty, whether some were picked before or not: none
     for options in (OPTIONS, {**OPTIONS, "house_rooms": {"suite": "guest"}}):
         assert options_yaml.check("house_rooms:\n", options, TABS)[1] == []

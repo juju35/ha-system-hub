@@ -133,9 +133,10 @@ const hrCar = () => {
   return `${HR_CAR_DEFS}<g clip-path="url(#gr-car-cut)">${body}</g>`;
 };
 
-const hrGarage = (a, l) => {
+// `car`: another one in its place, already drawn there
+const hrGarage = (a, l, look) => {
   a(hrR(650, 58, 300, 222, "#8d9aa6", 3), hrN(5).map((i) => hrR(655, 63 + i * 43, 290, 40, (i ? "#dfe5ea" : "#cfd8e0"), 2) + hrN(5).map((k) => hrR(661 + k * 57, 69 + i * 43, 50, 28, "#000", 3, 'opacity=".05"')).join("")).join(""), hrN(5).map((k) => hrR(662 + k * 57, 71, 48, 24, "#aedafe", 3, 'class="h-sky"') + hrP(`M${666 + k * 57} 93l14 -20h7l-14 20z`, "#fff", 'opacity=".4"')).join(""), hrR(780, 153, 40, 5, "#66737f", 2.5), hrR(640, 50, 320, 9, hrU("steel"), 3));
-  a(hrE(836, 279, 156, 4, "#000", 'opacity=".25"'), hrG(653.5, 86, hrCar(), .67));
+  a(hrE(836, 279, 156, 4, "#000", 'opacity=".25"'), look?.car ?? hrG(653.5, 86, hrCar(), .67));
   a(hrR(1008, 126, 52, 76, hrU("white"), 11), hrR(1015, 135, 38, 24, "#121a24", 4), hrP("M1036 164l-10 17h8l-3 13l13 -18h-8z", "#2f9e5b"), hrR(1030, 202, 10, 8, "#465365", 2), hrL("M1035 208q6 58 -20 58q-16 0 -20 -18q-2 -9 -8 -9", "#1a212c", 4.500), hrR(979, 233, 11, 12, "#1a212c", 3));
   l(hrC(984.500, 239, 2.500, "#3ddc84", 'class="h-led"'));
   a(hrR(970, 40, 112, 66, hrU("pale"), 3), hrN(8).map((i) => hrN(4).map((j) => hrC(980 + i * 13, 50 + j * 13, 1.2, "#9c7440")).join("")).join(""), hrL("M986 56v30", "#8b97a3", 4), hrP("M980 50h12v8h-12z", "#66737f"), hrL("M1006 54l10 34", "#8b97a3", 4), hrC(1005, 52, 5, "none", 'stroke="#8b97a3" stroke-width="3.500"'), hrR(1026, 52, 7, 18, hrU("red"), 2), hrL("M1029.500 70v16", "#8b97a3", 2.5), hrR(1040, 52, 7, 18, hrU("lamp"), 2), hrL("M1043.500 70v16", "#8b97a3", 2.5), hrP("M1056 54h20l-4 10h-12zM1062 64h6v22h-6z", hrU("copper")));

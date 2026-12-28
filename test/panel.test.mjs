@@ -5427,3 +5427,14 @@ test('updates tab: once Update all has ended, the restart is offered when an int
   assert.equal((await run({ core: true, fails: new Error('No space left') }))._confirm, 'ha_restart');
   assert.equal((await run({ core: true, fails: { code: 3, message: 'Connection lost' } }))._confirm, null);
 });
+
+test('house: the car chosen is parked in the garage; its picker stands under the garage alone', () => {
+  const p = panel({ loaded: true, modules: [], tabs: [], house: true, house_cars: { g: { model: 'renault-espace' }, k: { model: 'renault-espace' } } }, 'house');
+  p._render = () => {};
+  const area = (id, name, kind) => ({ id, name, icon: null, kind, told: kind, devices: [] });
+  assert.match(p._garageCar(area('g', 'Garage', 'garage')), /<image[^>]*renault-espace\.svg/);
+  assert.equal(p._garageCar(area('k', 'Kitchen', 'kitchen')), undefined);
+  assert.equal(p._garageCar(area('other', 'Garage', 'garage')), undefined);
+  assert.match(p._rmRow(area('g', 'Garage', 'garage'), false, false, 'inside', { levels: [], outside: [] }), /class="rmcar" data-car="g"/);
+  assert.doesNotMatch(p._rmRow(area('k', 'Kitchen', 'kitchen'), false, false, 'inside', { levels: [], outside: [] }), /rmcar/);
+});
