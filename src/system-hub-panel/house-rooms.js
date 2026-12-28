@@ -2,6 +2,7 @@
 // it is (house, basement, outdoors) and a window to pick another drawing.
 // The choices are a draft until Save, as the rest of the settings; an area left automatic is not stored.
 import { shEsc } from "./core.js";
+import { ccCarOf, ccWritten } from "./catalogue.js";
 import { hmRoomSvg } from "./house-art.js";
 import { SH_PLACES, shChoices, shMove } from "./house-places.js";
 import { SystemHubPanel } from "./panel.js";
@@ -16,8 +17,8 @@ export var SH_ROOM_GROUPS = {
   outside: ['facade', 'garden', 'pool', 'terrace', 'balcony', 'veranda'],
 };
 var SH_ROOM_DEFAULT = 'living';
-// The settings of the rooms, and their empty value: the pictures, the place (SH_PLACES), the order, those left out
-export var SH_ROOM_KEYS = { house_rooms: {}, house_basement: {}, house_order: [], house_hidden: [] };
+// The settings of the rooms, and their empty value: the pictures, the place (SH_PLACES), the order, those left out, the cars of the garages
+export var SH_ROOM_KEYS = { house_rooms: {}, house_basement: {}, house_order: [], house_hidden: [], house_cars: {} };
 var _shRoomPics = new Map();
 
 export var SH_HOUSE_ROOMS_METHODS = {
@@ -92,7 +93,42 @@ export var SH_HOUSE_ROOMS_METHODS = {
       : `<button class="rmback" data-action="rm_show" data-id="${id}" aria-label="${shEsc(`${this._t('hsr_show')} · ${area.name}`)}"><ha-icon icon="mdi:eye-outline"></ha-icon>${shEsc(this._t('hsr_show'))}</button>`;
     return `<div class="rmrow${place ? '' : ' out'}" data-room="${id}">${place ? '<span class="rgrip" aria-hidden="true"><ha-icon icon="mdi:drag-vertical"></ha-icon></span>' : ''}${this._rmPic(this._rmKind(area))}
       <div class="rmwho"><b>${shEsc(area.name)}</b><button class="rmsel" data-action="rm_open" data-id="${id}" aria-haspopup="dialog" aria-label="${shEsc(`${this._t('hsr_pick', { name: area.name })} · ${kind}`)}">${shEsc(`${kind} · ${this._t('hsr_change').toLocaleLowerCase(this._hass?.language)}`)}</button>${unknown ? `<span class="rmst">${shEsc(this._t('hsr_unknown'))}</span>` : ''}</div>
-      <div class="rmtools">${tools}</div></div>`;
+      <div class="rmtools">${tools}</div>${place && this._rmKind(area) === 'garage' ? `<div class="rmcar" data-car="${id}"></div>` : ''}</div>`;
+  },
+
+  // The pickers of the cars in the garages: each keeps its element from one drawing of the page to the next, with what is
+  // open, scrolled or typed in it
+  _rmCarsHeld() {
+    return [...(this._rmCars?.values() || [])].filter((el) => el.isConnected).map((el) => ({ el, focus: el.shadowRoot.activeElement, at: [...el.shadowRoot.querySelectorAll('.grid, .brands, .row')].map((n) => [n, n.scrollLeft, n.scrollTop]) }));
+  },
+
+  _rmCarOpen() {
+    return [...(this._rmCars?.values() || [])].some((el) => el.isConnected && el._open);
+  },
+
+  _rmKeepCars(main, held = []) {
+    this._rmCars ||= new Map();
+    for (const spot of main.querySelectorAll('.rmcar')) {
+      const id = spot.dataset.car;
+      let el = this._rmCars.get(id);
+      if (!el) {
+        el = document.createElement('system-hub-car-picker');
+        el.addEventListener('car-changed', (ev) => {
+          ev.stopPropagation();
+          const { [id]: _, ...rest } = this._rmGet('house_cars');
+          this._rmSet('house_cars', ev.detail.value.car ? { ...rest, [id]: ccWritten(ev.detail.value) } : rest);
+          this._render();
+        });
+        this._rmCars.set(id, el);
+      }
+      spot.append(el);
+      el.setup?.({ t: (key, vars) => this._t(key, vars), lang: this._hass?.language, value: ccCarOf(this._rmGet('house_cars')[id]) });
+    }
+    for (const { el, focus, at } of held) {
+      if (!el.isConnected) continue;
+      for (const [n, left, top] of at) Object.assign(n, { scrollLeft: left, scrollTop: top });
+      focus?.focus({ preventScroll: true });
+    }
   },
 
   _rmSettings() {
@@ -232,6 +268,7 @@ export var SH_HOUSE_ROOMS_STYLE = `
     .rmwho { flex:1 1 130px; min-width:0; } .rmwho b { display:block; font-size:15px; line-height:20px; font-weight:600; overflow-wrap:anywhere; }
     .rmst { display:inline-block; margin-inline-start:8px; padding:1px 8px; border-radius:10px; font-size:12px; line-height:16px; color:color-mix(in srgb, #f5a623 45%, var(--primary-text-color)); background:color-mix(in srgb, #f5a623 18%, transparent); }
     .rmsel { all:unset; cursor:pointer; font-size:13px; line-height:18px; color:var(--secondary-text-color); text-decoration:underline; text-underline-offset:3px; } .rmsel:focus-visible { outline:2px solid var(--primary-color); outline-offset:3px; border-radius:4px; } .rmtile:hover, .rmauto:hover { border-color:var(--primary-color); }
+    .rmcar { flex:1 1 100%; min-width:0; } .rmcar > * { margin:0; }
     .rmrow.out .rmpic { filter:grayscale(1); opacity:.55; } .rmrow.out b { color:var(--secondary-text-color); }
     .rmtools { flex:0 1 auto; margin-inline-start:auto; min-width:0; display:flex; align-items:center; justify-content:flex-end; gap:8px; } .rmud { display:flex; } .rmtools .hsx { width:38px; height:38px; padding:0; display:grid; place-items:center; border:1px solid var(--divider-color); background:var(--card-background-color, #fff); color:var(--primary-text-color); --mdc-icon-size:20px; } .rmtools .hsx[disabled] { opacity:.3; cursor:default; }
     .rmback { font:inherit; font-size:14px; font-weight:500; display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:0 16px; border:1px solid var(--divider-color); border-radius:19px; background:var(--card-background-color, #fff); color:var(--primary-text-color); cursor:pointer; --mdc-icon-size:18px; }

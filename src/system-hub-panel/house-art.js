@@ -10,8 +10,8 @@ import { HA_SHELL, HA_STYLE, haFir, haMountains } from "./house-art-shells.js";
 // A floor of planks, wider than the walls
 const haSlab = (x, y, w, h, c) => `<rect x="${x - 3}" y="${y}" width="${w + 6}" height="${h}" fill="${c}"/><path d="M${x - 3} ${y + 1.5}h${w + 6}" stroke="#fff" stroke-opacity=".28" stroke-width="2.5"/><path d="M${x - 3} ${y + h - 1.5}h${w + 6}" stroke="#000" stroke-opacity=".18" stroke-width="2.5"/>`;
 // A room in its box, the shade under the ceiling, dimmed when its light is off
-const haBox = ({ x, y, w, h, type, on, night, u, attrs = `x="${x}" y="${y}" width="${w}" height="${h}"` }) =>
-  `<svg ${attrs} viewBox="0 0 ${w} ${h}" overflow="hidden">${haRoom({ type, w, h, on, night })}<rect width="${w}" height="10" fill="url(#${u}sh)"/>${on ? "" : `<rect width="${w}" height="${h}" fill="#1b3358" opacity="${night ? 0.3 : 0.1}"/>`}</svg>`;
+const haBox = ({ x, y, w, h, type, on, night, car, u, attrs = `x="${x}" y="${y}" width="${w}" height="${h}"` }) =>
+  `<svg ${attrs} viewBox="0 0 ${w} ${h}" overflow="hidden">${haRoom({ type, w, h, on, night, car })}<rect width="${w}" height="10" fill="url(#${u}sh)"/>${on ? "" : `<rect width="${w}" height="${h}" fill="#1b3358" opacity="${night ? 0.3 : 0.1}"/>`}</svg>`;
 // The gradients and the wallpapers a drawing uses
 const haDefs = (u, svg, night) => `<linearGradient id="${u}sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1a0e" stop-opacity=".38"/><stop offset="1" stop-color="#2b1a0e" stop-opacity="0"/></linearGradient>${haRad("GLOW", "#ffd56b", "#ffd56b", 0.62)}${haRad("FIRE", "#ff9a3c", "#ff9a3c", 0.55)}${hrDefs(svg)}${haPapers(svg, night)}`;
 // By night, the walls, the roof and the garden of a house whose colours are those of the day: as a filter
@@ -45,10 +45,10 @@ const haAttic = (style, bw, top) => {
 };
 
 /** One room alone, its furniture at the bottom of a wall as high as asked. */
-export const hmRoomSvg = ({ type, on = false, night = false, w = 410, h = 640, u: prefix }) => {
+export const hmRoomSvg = ({ type, on = false, night = false, w = 410, h = 640, car, u: prefix }) => {
   haStart();
   const u = haId();
-  const box = haBox({ w, h, type, on, night, u, attrs: 'width="100%"' });
+  const box = haBox({ w, h, type, on, night, car, u, attrs: 'width="100%"' });
   return haFinish(box.replace(">", ` aria-hidden="true" focusable="false"><defs>${haDefs(u, box, night)}</defs>`), prefix);
 };
 
@@ -87,7 +87,7 @@ export const hmHouseSvg = ({ floors: levels, lived = false, night = false, style
       const t = room.type;
       const on = !!room.on;
       const x = haR(x0 + wall + k * (iw + 7)), W = haR(iw);
-      inside += haBox({ x, y: y + slab, w: W, h: h - slab + 1, type: t, on, night, u });
+      inside += haBox({ x, y: y + slab, w: W, h: h - slab + 1, type: t, on, night, car: room.car, u });
       places.push({ room, x, y: y + slab + ST.sky, w: W, h: h - slab });
     });
     // Beam ends and the slab's grain.
@@ -156,7 +156,7 @@ export const hmYardSvg = ({ rooms, per = 3, night = false, w = 1040, rh = 172, u
 <path d="M0 ${haR(rh * (0.6 - up))}Q${haR(w * 0.16)} ${haR(rh * 0.42)} ${haR(w * 0.36)} ${haR(rh * (0.56 + up))}T${haR(w * 0.7)} ${haR(rh * 0.5)}T${w} ${haR(rh * 0.54)}V${rh}H0Z" fill="${far}"/><path d="M0 ${haR(rh * 0.76)}Q${haR(w * 0.22)} ${haR(rh * (0.62 + up))} ${haR(w * 0.46)} ${haR(rh * 0.74)}T${w} ${haR(rh * (0.7 - up))}V${rh}H0Z" fill="${near}"/><rect y="${grass}" width="${w}" height="${haR(rh - grass)}" fill="#6bb548"/><path d="M0 ${haR((grass + rh) / 2)}H${w}" stroke="#5aa53a" stroke-width="${haR(rh - grass)}" stroke-dasharray="${haR(14 * s)} ${haR(14 * s)}"/>`;
     own.forEach((room, k) => {
       const x = haR(k * cell), W = haR(cell);
-      art += `<svg x="${x}" width="${W}" height="${rh}" viewBox="0 0 ${W} ${rh}" overflow="hidden">${haRoom({ type: room.type, w: W, h: rh, on: !!room.on, night, open: true })}</svg>`;
+      art += `<svg x="${x}" width="${W}" height="${rh}" viewBox="0 0 ${W} ${rh}" overflow="hidden">${haRoom({ type: room.type, w: W, h: rh, on: !!room.on, night, open: true, car: room.car })}</svg>`;
       places.push({ room, left: (x / w) * 100, top: (y / height) * 100, width: (W / w) * 100, height: 100 / rows });
     });
     art += `${own.slice(1).map((_, k) => hrPaint(hrTree(haR((k + 1) * cell), haR(rh - 5 * s), haR(s)), "", { on: true, night })).join("")}</svg>`;

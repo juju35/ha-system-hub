@@ -6,7 +6,7 @@ from typing import Final
 
 DOMAIN: Final = "system_hub"
 # Same as manifest.json: the frontend URLs carry it, so that browsers load a new release.
-VERSION: Final = "5.15.2"
+VERSION: Final = "5.16.0"
 
 # Options: the modules turned on, then one dict of settings per module ({"watchdog": {...}}).
 CONF_MODULES: Final = "modules"
@@ -68,6 +68,8 @@ CONF_HOUSE_BASEMENT: Final = "house_basement"
 HOUSE_OUTSIDE: Final = "outside"
 CONF_HOUSE_ORDER: Final = "house_order"
 CONF_HOUSE_HIDDEN: Final = "house_hidden"
+# The car drawn in a garage, by area: its id in the catalogue (juju35/vehicle-images) and its paint
+CONF_HOUSE_CARS: Final = "house_cars"
 HOUSE_ROOM_KINDS: Final = (
     "living",
     "lounge",

@@ -31,6 +31,7 @@ from .const import (
     CONF_BUTTONS,
     CONF_HIDE_HEADER,
     CONF_HOUSE_BASEMENT,
+    CONF_HOUSE_CARS,
     CONF_HOUSE_HIDDEN,
     CONF_HOUSE_ORDER,
     CONF_HOUSE_ROOMS,
@@ -73,7 +74,7 @@ from .database import database_advice, database_state
 from .database import settings as database_settings
 from .database.statistics import async_all_statistics, async_clear_statistics, async_orphaned_statistics
 from .entity import unique_id as entity_unique_id
-from .house_rooms import drawn_rooms
+from .house_rooms import drawn_rooms, picked_cars
 from .logs import CONF_IGNORED_MESSAGES
 from .logs import settings as logs_settings
 from .marketplace import refresher as refresher_module
@@ -907,6 +908,7 @@ def ws_state(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
         vol.Optional("phone_header"): vol.In(PHONE_HEADERS),
         vol.Optional("house_style"): vol.In(HOUSE_STYLES),
         vol.Optional("house_rooms"): {str: vol.In(HOUSE_ROOM_KINDS)},
+        vol.Optional("house_cars"): {str: {vol.Required("model"): str, vol.Optional("paint"): str}},
         vol.Optional("house_basement"): {str: vol.Any(bool, HOUSE_OUTSIDE)},
         vol.Optional("house_order"): [str],
         vol.Optional("house_hidden"): [str],
@@ -924,6 +926,9 @@ async def ws_update_settings(
         connection.send_error(msg["id"], "not_found", "System Hub is not set up")
         return
     options = dict(entry.options)
+    if len(picked_cars(msg.get("house_cars", {}))) != len(msg.get("house_cars", {})):
+        connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, "Not a car of the catalogue, or not a paint")
+        return
     if "modules" in msg:
         modules = [m for m in MODULES if m in msg["modules"]]
         git = options.get(MODULE_GIT_SYNC)
@@ -942,7 +947,7 @@ async def ws_update_settings(
         options[CONF_HOUSE_STYLE] = msg["house_style"]
     # What is said of each room of the house: the areas deleted since go
     areas = ar.async_get(hass)
-    for key in (CONF_HOUSE_ROOMS, CONF_HOUSE_BASEMENT):
+    for key in (CONF_HOUSE_ROOMS, CONF_HOUSE_CARS, CONF_HOUSE_BASEMENT):
         if key in msg:
             options[key] = {area: said for area, said in msg[key].items() if areas.async_get_area(area) is not None}
     for key in (CONF_HOUSE_ORDER, CONF_HOUSE_HIDDEN):
