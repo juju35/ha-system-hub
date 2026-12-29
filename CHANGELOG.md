@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Devices → Zigbee network**, Zigbee2MQTT: a network that takes more than two minutes to scan, with routers switched off for instance, is no longer said not to have answered. Its map is waited for up to 15 minutes while its bridge says it is online, and the error comes at once when it says it is offline (#389).
+
 ## 5.18.0 - 2026-12-29
 
 ### Features

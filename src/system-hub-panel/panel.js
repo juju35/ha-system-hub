@@ -1,6 +1,6 @@
 // ── End of the folded top bar ──
 import { ccWatchCars } from "./catalogue.js";
-import { SH_AUTO_MAX, SH_BACKUP_RUNNING, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_NOTES_RETRY_MAX_MS, SH_NOTES_RETRY_MS, SH_REFRESH_MS, SH_RETRY_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shDownloadCsv, shDropped, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shPlain, shPrintTable, shProjectIcon, shTabBase } from "./core.js";
+import { SH_AUTO_MAX, SH_BACKUP_RUNNING, SH_DOMAIN, SH_GIT_FILES_MAX, SH_GROUPS, SH_SUBTAB_ICONS, SH_SUBTABS, SH_MODULE_ICONS, SH_MODULE_NAMES, SH_NOTES_RETRY_MAX_MS, SH_NOTES_RETRY_MS, SH_REFRESH_MS, SH_RETRY_MS, SH_Z2M_QUIET_MS, SH_Z2M_SCAN_MS, SYSTEM_HUB_PANEL_VERSION, shChange, shDownloadCsv, shDropped, shErr, shEsc, shExcerpt, shFocusSelector, shGroupOf, shGroupTabs, shHue, shIntegration, shNum, shPlain, shPrintTable, shProjectIcon, shTabBase } from "./core.js";
 import { SH_NET_RANK, shBluetoothGraph, shBytes, shMatterGraph, shMatterLinks, shNetBox, shNetForce, shNetHealth, shNetTree, shSignal, shSpark, shTipPlace, shTone, shZ2mGraph, shZhaGraph, shZuiNetworks, shZwaveGraph, shZwKey } from "./network-graphs.js";
 import { SH_BUTTONS, SH_DEFAULT_SHORTCUTS, SH_HIDE_BAR_KEY, SH_SHORTCUTS } from "./diff-dialog.js";
 import { SH_BUCKETS, SH_COLORS, SH_ORPHANS_STYLE, SH_THRESHOLDS, SH_VIRTUAL_IF, shArea, shBuckets, shDiskPct, shDisks, shIface, shMount, shNiceMax, shPoints, shProcess, shRate, shRound } from "./monitor-helpers.js";
@@ -2396,14 +2396,28 @@ export class SystemHubPanel extends HTMLElement {
     return this._slZ2m();
   }
 
-  // Zigbee2MQTT scans its network when asked (up to a minute or more): its answer on bridge/response/networkmap
+  // Zigbee2MQTT scans its network when asked (minutes on a large one, or with routers off): its answer on
+  // bridge/response/networkmap. Its retained bridge/state tells whether it is there to answer at all.
   async _slZ2m() {
     var base = 'zigbee2mqtt';
     var timer;
     var unsub;
+    var unsubState;
     try {
       var answer = new Promise((resolve, reject) => {
-        timer = setTimeout(() => reject(new Error(this._t('sl_net_timeout', { topic: `${base}/bridge` }))), 120000);
+        var giveUp = () => reject(new Error(this._t('sl_net_timeout', { topic: `${base}/bridge` })));
+        timer = setTimeout(giveUp, SH_Z2M_QUIET_MS);
+        unsubState = this._hass.connection.subscribeMessage(
+          (msg) => {
+            // {"state": "online"}, or the word alone on older versions
+            var online = /\bonline\b/.test(String(msg.payload));
+            if (!online && !/\boffline\b/.test(String(msg.payload))) return;
+            clearTimeout(timer);
+            if (online) timer = setTimeout(giveUp, SH_Z2M_SCAN_MS);
+            else giveUp();
+          },
+          { type: 'mqtt/subscribe', topic: `${base}/bridge/state` },
+        );
         unsub = this._hass.connection.subscribeMessage(
           (msg) => {
             var data;
@@ -2419,14 +2433,16 @@ export class SystemHubPanel extends HTMLElement {
           { type: 'mqtt/subscribe', topic: `${base}/bridge/response/networkmap` },
         );
       });
-      await unsub;
+      answer.catch(() => {}); // refused before it is waited for: told below
+      await Promise.all([unsub, unsubState]);
       await this._hass.callService('mqtt', 'publish', { topic: `${base}/bridge/request/networkmap`, payload: JSON.stringify({ type: 'raw', routes: false }) });
       return shZ2mGraph(await answer, this._slReg?.devices);
     } finally {
       clearTimeout(timer);
-      Promise.resolve(unsub)
-        .then((stop) => stop?.())
-        .catch(() => {});
+      for (const sub of [unsub, unsubState])
+        Promise.resolve(sub)
+          .then((stop) => stop?.())
+          .catch(() => {});
     }
   }
 

@@ -3226,7 +3226,7 @@
         "sl_view_matter": "Δίκτυο Matter",
         "sl_net_reload": "Νέα ανάγνωση",
         "sl_net_loading": "Ανάγνωση δικτύου…",
-        "sl_net_scanning": "Το Zigbee2MQTT σαρώνει το δίκτυό του, μπορεί να πάρει ένα με δύο λεπτά…",
+        "sl_net_scanning": "Το Zigbee2MQTT σαρώνει το δίκτυό του, μπορεί να πάρει αρκετά λεπτά…",
         "sl_net_failed": "Δεν ήταν δυνατή η ανάγνωση του δικτύου: {error}",
         "sl_net_timeout": "Το Zigbee2MQTT δεν απάντησε στο {topic}.",
         "sl_zui_none": "Καμία πύλη Z-Wave JS UI δεν απάντησε μέσω MQTT: ελέγξτε την πύλη MQTT και την ανακάλυψη του Home Assistant.",
