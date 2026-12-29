@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.17.1 - 2026-12-29
+
+### Fixes
+- **Devices → House**: on a computer, the apartment building is drawn without the floors of its neighbours whatever the height of the window. It only was in a low one, so nothing changed on a larger screen.
+
 ## 5.17.0 - 2026-12-29
 
 ### Features

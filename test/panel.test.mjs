@@ -5439,7 +5439,7 @@ test('house: the car chosen is parked in the garage; its picker stands under the
   assert.doesNotMatch(p._rmRow(area('k', 'Kitchen', 'kitchen'), false, false, 'inside', { levels: [], outside: [] }), /rmcar/);
 });
 
-test('house: a building loses the floors of its neighbours in a window too low for them, never on a phone', () => {
+test('house: a building is drawn without the floors of its neighbours on a computer, whatever its height, with them on a phone', () => {
   const p = panel({ loaded: true, modules: [], tabs: [], house: true }, 'house');
   const area = (kind) => ({ id: kind, name: kind, kind, devices: [] });
   const floors = [{ id: 'up', name: 'Up', level: 0, areas: ['living', 'kitchen', 'bedroom', 'bathroom'].map(area) }];
@@ -5451,9 +5451,8 @@ test('house: a building loses the floors of its neighbours in a window too low f
     return p._hsArt.ratio;
   };
   try {
-    const full = ratio('apartment', 1440, 1200);
-    assert.ok(ratio('apartment', 1440, 700) > full * 1.4);
-    assert.equal(ratio('apartment', 390, 700), full);
+    const full = ratio('apartment', 390, 700);
+    for (const height of [700, 1050, 1400]) assert.ok(ratio('apartment', 1440, height) > full * 1.4, String(height));
     assert.equal(ratio('chalet', 1440, 700), ratio('chalet', 1440, 1200));
   } finally {
     [context.innerWidth, context.innerHeight] = kept;

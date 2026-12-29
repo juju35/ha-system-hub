@@ -16,8 +16,8 @@ var SH_HOUSE_SIZES = [
   { from: 620, rooms: 3, w: 800, x0: 98, x1: 660 },
   { from: 900, rooms: 4, w: 1040, x0: 106, x1: 934 },
 ];
-// On a computer, a building is drawn without the floors of its neighbours when they would push the rooms out of the screen
-const shShort = (style, rows) => style === 'apartment' && globalThis.innerWidth >= 700 && globalThis.innerHeight < 620 + rows * 160;
+// On a computer, a building is drawn without the floors of its neighbours: they would push the rooms out of the screen
+const shShort = (style) => style === 'apartment' && globalThis.innerWidth >= 700;
 var SH_HOUSE_MAX = 1180; // px, as .hscut
 var SH_HOUSE_MARK = 33; // px, a mark and its gap
 
@@ -167,7 +167,7 @@ export var SH_HOUSE_PLAN_METHODS = {
     var { w, x0, x1 } = style === 'apartment' ? { ...size, x0: size.rooms > 2 ? 70 : 44, x1: size.w - (size.rooms > 2 ? 70 : 44) } : size;
     var levels = this._hsLevels(floors, size.rooms, loose);
     if (!levels.length) return '';
-    var spec = { style, night: this._hsNight(), w, x0, x1, short: shShort(style, levels.length), u: 'hc', floors: levels.map((l) => ({ under: l.under, rooms: l.areas.map((a) => ({ type: a.kind, on: this._hsLit(a), car: this._garageCar(a) })) })) };
+    var spec = { style, night: this._hsNight(), w, x0, x1, short: shShort(style), u: 'hc', floors: levels.map((l) => ({ under: l.under, rooms: l.areas.map((a) => ({ type: a.kind, on: this._hsLit(a), car: this._garageCar(a) })) })) };
     var key = JSON.stringify(spec);
     if (this._hsArt?.key !== key) this._hsArt = { key, ...hmHouseSvg(spec) };
     var art = this._hsArt;
