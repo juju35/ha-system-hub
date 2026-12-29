@@ -490,6 +490,9 @@ The **Energy** view of the Database tab checks what the Energy dashboard reads, 
 
 Read only.
 
+> [!TIP]
+> To go further on storage alone, [Storage Manager](https://github.com/johnnyh1975/ha_storage-manager) (custom integration) runs well beside System Hub: it sets how long each entity keeps its history.
+
 ### Host health
 
 With the Supervisor only (Home Assistant OS, Supervised), a tab beside Resources, nothing to turn on: what the Supervisor's resolution center says is wrong, and the host's vitals.
