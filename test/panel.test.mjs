@@ -3764,7 +3764,8 @@ test('late state responses and errors cannot overwrite a newer panel snapshot', 
 });
 
 test('the last backup is the newest complete one, whoever made it; a failed automatic one stays a failure (#347)', async () => {
-  const iso = (hours) => new Date(Date.now() - hours * 3600000).toISOString();
+  const now = Date.now();
+  const iso = (hours) => new Date(now - hours * 3600000).toISOString();
   const system = [{ key: 'backup_last_successful_automatic_backup', entity_id: 'sensor.ok', state: iso(24 * 300) }];
   const p = panel({ loaded: true, modules: ['backups'], tabs: ['backups'], backups: { max_age: 3, latest: { last: iso(6), automatic: false } }, system }, 'backups');
   p._render = () => {};

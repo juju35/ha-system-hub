@@ -19,7 +19,7 @@ export var SH_RETENTION_METHODS = {
     } catch (_err) {
       this._br = { config: null, at: Date.now() };
     }
-    if (this._tab === 'backups') this._render();
+    if (this._tab === 'backups') this._idleRender();
   },
 
   // Per location: its automatic backups newest first, those past the retention (copies or days) going next

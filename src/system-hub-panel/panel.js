@@ -562,6 +562,7 @@ export class SystemHubPanel extends HTMLElement {
     var box = document.createElement('template');
     box.innerHTML = this._banner();
     var fresh = box.content.querySelector('.shbanner');
+    this._drawnHtml = null;
     shown.className = fresh.className;
     shown.setAttribute('style', fresh.getAttribute('style'));
     for (var part of ['.shback', '.shscene']) shown.querySelector(part)?.replaceWith(fresh.querySelector(part));
@@ -789,6 +790,12 @@ export class SystemHubPanel extends HTMLElement {
     // The YAML being edited too: drawn again only on what is done there
     if (this._formOpen() || this._tab === 'yaml') return;
     this._render(true);
+  }
+
+  // A part of a tab read by itself: drawn as the state is, but for one asked for (`force`), shown with a form open too
+  _readRender(force) {
+    if (force) this._render(true);
+    else this._idleRender();
   }
 
   // A form of the tab shown is open: a module's settings, a plug (Settings → Plugs), a temporary exclusion (Silent devices)
@@ -1104,8 +1111,7 @@ export class SystemHubPanel extends HTMLElement {
     if (!this._tabs().includes(this._tab)) this._tab = this._tabs()[0];
   }
 
-  // `soft`: after a read of the state, the tab is not written again when it stays the same (but the tabs that mount
-  // parts of their own, whose data the HTML does not hold).
+  // `soft`: after a read of the state, only what shows something else is written again (keep-drawn.js).
   _render(soft = false) {
     // Read for the sidebar icon only (system-hub-icons.js): nothing shown
     if (this._headless) return;
@@ -1118,15 +1124,22 @@ export class SystemHubPanel extends HTMLElement {
     var root = this.shadowRoot;
     this._applyRoute();
     var current = shGroupOf(this._tab);
-    root.querySelector('.tabs').innerHTML = this._groups()
+    var tabs = this._groups()
       .map((group) => {
         var selected = group === current;
         return `<button class="tab${selected ? ' active' : ''}" role="tab" data-group="${group}" aria-selected="${selected}" tabindex="${selected ? 0 : -1}">${shEsc(this._groupName(group))}${this._groupBadge(group)}</button>`;
       })
       .join('');
+    if (tabs !== this._drawnTabs) root.querySelector('.tabs').innerHTML = this._drawnTabs = tabs;
     var main = root.querySelector('main');
     var html = this._top() + this._content();
-    if (soft && html === this._drawnHtml && this._drawnTab === this._tab && !['house', 'silent', 'settings'].includes(this._tab)) return;
+    var was = soft && this._drawnTab === this._tab ? this._drawnHtml : null;
+    if (was === html) {
+      // What the HTML does not hold: the picture of the house, the cars picked
+      if (this._tab === 'house') this._hsKeepArt(main);
+      if (this._tab === 'settings') this._rmKeepCars(main);
+      return;
+    }
     this._drawnHtml = html;
     var active = root.activeElement;
     var focusKey = active?.dataset?.draft;
@@ -1138,52 +1151,12 @@ export class SystemHubPanel extends HTMLElement {
     if (main.style && this._drawnTab === this._tab) main.style.minHeight = `${main.offsetHeight}px`;
     this._drawnTab = this._tab;
     var cars = this._rmCarsHeld();
-    main.innerHTML = html;
-    // As the mockups: what opens the tab (its tiles, actions, rings) sits in the header card, under the banner
-    var top = main.querySelector(':scope > .shtop');
-    if (top) {
-      var body = document.createElement('ha-card');
-      body.className = 'shbody';
-      var next = top.nextElementSibling;
-      while (next && next.tagName !== 'HA-CARD' && next.tagName !== 'H2' && next.tagName !== 'SECTION' && !next.matches('.shsplit, .stcols, .stgroups, .mkgrid, .pair, .sctwo')) {
-        var after = next.nextElementSibling;
-        body.append(next);
-        next = after;
-      }
-      if (body.children.length) top.append(body);
-      // The module's settings: a round frosted button in the banner's corner, as on the cards
-      var corner = top.querySelector('.shbanner');
-      // The tab's own module (the first of its buttons that opens a module's settings, wherever the tab puts it)
-      var settings = main.querySelector(`[data-action="open_settings:${shTabBase(this._tab)}"]`);
-      if (corner && settings) {
-        // The spacer _configure put before it goes with it
-        if (settings.previousElementSibling?.matches('span.grow')) settings.previousElementSibling.remove();
-        var label = settings.textContent.trim();
-        settings.className = 'shzoom';
-        settings.title = label;
-        settings.setAttribute('aria-label', label);
-        for (var t of [...settings.childNodes]) if (t.nodeType === 3) t.remove();
-        // The same cog as the other ha-* panels' top bars
-        settings.querySelector('ha-icon')?.setAttribute('icon', 'mdi:cog');
-        corner.querySelector('.shzooms')?.append(settings);
-      }
-    }
-    // The Updates tab: each heading and its tiles (and the Marketplace's status) in one card, as the other sections
-    if (this._tab === 'marketplace') {
-      for (var h2 of [...main.querySelectorAll(':scope > h2.stsec')]) {
-        var sec = document.createElement('ha-card');
-        sec.className = 'mksec';
-        h2.before(sec);
-        var node = h2;
-        while (node && (node === h2 || (node.tagName !== 'H2' && !node.matches('ha-card.list')))) {
-          var following = node.nextElementSibling;
-          sec.append(node);
-          node = following;
-        }
-      }
+    if (!was || !this._patchDrawn(main, was, html)) {
+      main.innerHTML = html;
+      this._arrange(main);
+      this._mountBanner(main);
     }
     this._mkKeepLogos(main);
-    this._mountBanner(main);
     if (this._tab === 'house') {
       this._hsKeepArt(main);
       this._hsFit(main);
@@ -1215,6 +1188,53 @@ export class SystemHubPanel extends HTMLElement {
     refocus();
     this._refocus = refocus;
     this._settle(main);
+  }
+
+  // The page written as HTML, with its sections in their cards
+  _arrange(main) {
+    // As the mockups: what opens the tab (its tiles, actions, rings) sits in the header card, under the banner
+    var top = main.querySelector(':scope > .shtop');
+    if (top) {
+      var body = main.ownerDocument.createElement('ha-card');
+      body.className = 'shbody';
+      var next = top.nextElementSibling;
+      while (next && next.tagName !== 'HA-CARD' && next.tagName !== 'H2' && next.tagName !== 'SECTION' && !next.matches('.shsplit, .stcols, .stgroups, .mkgrid, .pair, .sctwo')) {
+        var after = next.nextElementSibling;
+        body.append(next);
+        next = after;
+      }
+      if (body.children.length) top.append(body);
+      // The module's settings: a round frosted button in the banner's corner, as on the cards
+      var corner = top.querySelector('.shbanner');
+      // The tab's own module (the first of its buttons that opens a module's settings, wherever the tab puts it)
+      var settings = main.querySelector(`[data-action="open_settings:${shTabBase(this._tab)}"]`);
+      if (corner && settings) {
+        // The spacer _configure put before it goes with it
+        if (settings.previousElementSibling?.matches('span.grow')) settings.previousElementSibling.remove();
+        var label = settings.textContent.trim();
+        settings.className = 'shzoom';
+        settings.title = label;
+        settings.setAttribute('aria-label', label);
+        for (var t of [...settings.childNodes]) if (t.nodeType === 3) t.remove();
+        // The same cog as the other ha-* panels' top bars
+        settings.querySelector('ha-icon')?.setAttribute('icon', 'mdi:cog');
+        corner.querySelector('.shzooms')?.append(settings);
+      }
+    }
+    // The Updates tab: each heading and its tiles (and the Marketplace's status) in one card, as the other sections
+    if (this._tab === 'marketplace') {
+      for (var h2 of [...main.querySelectorAll(':scope > h2.stsec')]) {
+        var sec = main.ownerDocument.createElement('ha-card');
+        sec.className = 'mksec';
+        h2.before(sec);
+        var node = h2;
+        while (node && (node === h2 || (node.tagName !== 'H2' && !node.matches('ha-card.list')))) {
+          var following = node.nextElementSibling;
+          sec.append(node);
+          node = following;
+        }
+      }
+    }
   }
 
   // A new <ha-card> shows its content a moment after it is drawn. Whatever measures the page waits for the next frame,
@@ -1259,17 +1279,54 @@ export class SystemHubPanel extends HTMLElement {
       bar.replaceChildren();
       return;
     }
+    this._bannerMenu(banner);
+    this._bannerCog(banner);
+    bar.replaceChildren(banner);
+    if (!top.children.length) top.remove();
+  }
+
+  // Home Assistant's menu button, at the start of the banner
+  _bannerMenu(banner) {
     var menu = this._menus[0];
+    var head = banner.querySelector('.shhead');
     menu.hidden = false;
-    banner.querySelector('.shhead')?.prepend(menu);
+    if (menu.parentNode !== head) head?.prepend(menu);
+  }
+
+  _bannerCog(banner) {
     // Settings as a cog beside Refresh, where the tab has no settings of its own (and not on Settings itself)
     var acts = banner.querySelector('.shzooms');
     if (acts && this._tab !== 'settings' && !acts.querySelector('[data-action^="open_settings"]')) {
       var label = shEsc(this._tabName('settings'));
       acts.insertAdjacentHTML('beforeend', `<button class="shzoom" data-action="go_settings" title="${label}" aria-label="${label}"><ha-icon icon="mdi:cog"></ha-icon></button>`);
     }
-    bar.replaceChildren(banner);
-    if (!top.children.length) top.remove();
+  }
+
+  // The page and its banner brought from the HTML `was` to `html`, what shows the same left alone. False: to be drawn whole
+  _patchDrawn(main, was, html) {
+    var shown = this.shadowRoot.querySelector('.topbar > .shbanner');
+    var [before, after] = [was, html].map((text) => {
+      // In a page of its own: its pictures are not loaded, its elements not started
+      var page = document.createElement('template').content.ownerDocument.createElement('main');
+      page.innerHTML = text;
+      this._arrange(page);
+      var top = page.querySelector(':scope > .shtop');
+      var banner = top?.querySelector(':scope > .shbanner');
+      if (banner) {
+        this._bannerCog(banner);
+        banner.remove();
+        if (!top.children.length) top.remove();
+      }
+      return { page, banner };
+    });
+    if (!shown || !before.banner || !after.banner) return false;
+    shPatch(shown, before.banner, after.banner);
+    this._bannerMenu(shown);
+    var lists = [...main.querySelectorAll('[data-scroll]')];
+    shPatch(main, before.page, after.page);
+    // A list left in place is where the user has it
+    if (!this._draw) for (var list of lists) if (list.isConnected) this._scrolls.delete(list.dataset.scroll);
+    return true;
   }
 
   // The tab's header: its illustrated banner (moved up as the top bar), the sub-tabs of its group as pills, then the
@@ -2362,7 +2419,7 @@ export class SystemHubPanel extends HTMLElement {
       .callWS({ type: 'config/device_registry/list' })
       .then((devices) => (this._slReg = { devices: Array.isArray(devices) ? devices : [] }))
       .catch(() => (this._slReg = { devices: [] }))
-      .then(() => this._tab === 'silent' && this._render());
+      .then(() => this._tab === 'silent' && this._idleRender());
   }
 
   _slNets() {
@@ -2388,7 +2445,7 @@ export class SystemHubPanel extends HTMLElement {
     } catch (err) {
       this._slMap[net] = { ...(had || {}), loading: false, error: shErr(err), at: Date.now() };
     }
-    if (this._tab === 'silent' || this._tab === 'house') this._render();
+    if (this._tab === 'silent' || this._tab === 'house') this._readRender(force);
   }
 
   async _slZigbee() {
@@ -3080,7 +3137,7 @@ export class SystemHubPanel extends HTMLElement {
     } catch (err) {
       this._bk = { ...this._bk, error: shErr(err) };
     }
-    if (this._tab === 'backups') this._render();
+    if (this._tab === 'backups') this._readRender(force);
   }
 
   // Made by another Home Assistant, that shares a location with this one: Home Assistant can't say whether it is automatic
@@ -3265,7 +3322,7 @@ export class SystemHubPanel extends HTMLElement {
       this._db = { ...this._db, error: shErr(err) };
     }
     delete this._busy.db_refresh;
-    if (this._tab === 'database' || recount) this._render();
+    if (this._tab === 'database' || recount) this._readRender(force);
   }
 
   // The growth: the daily means of the size sensor over 30 days (recorder statistics, in bytes), read once an hour
@@ -3753,9 +3810,11 @@ export class SystemHubPanel extends HTMLElement {
     if (this._tab !== 'marketplace') return;
     for (var logo of [...main.querySelectorAll('.mktop > .mklogos, .mktop > .mklogo')]) {
       // Its HTML as drawn, before a picture that doesn't load marks it as broken; several updates can share one
-      var key = logo.outerHTML;
-      var kept = before?.get(key)?.shift();
-      if (kept) logo.replaceWith(kept);
+      var key = (logo.shLogo ||= logo.outerHTML);
+      // (left in place, it is its own)
+      var same = before?.get(key)?.findIndex((l) => l === logo || !l.isConnected) ?? -1;
+      var kept = same < 0 ? null : before.get(key).splice(same, 1)[0];
+      if (kept && kept !== logo) logo.replaceWith(kept);
       if (!this._mkLogos.has(key)) this._mkLogos.set(key, []);
       this._mkLogos.get(key).push(kept || logo);
     }
@@ -3809,7 +3868,7 @@ export class SystemHubPanel extends HTMLElement {
           // null: this update has no notes. Empty: GitHub may not have answered, asked again later
           const again = answer.release_notes === '' ? retry() : Infinity;
           this._mkNotes[key] = { text: shExcerpt(text), breaking: this._bcTold(text), messages, tries, pending, again };
-          if (this._tab === 'marketplace') this._render();
+          if (this._tab === 'marketplace') this._idleRender();
         })
         .catch((err) => {
           // An integration without release notes stays without; anything else (connection lost…) is tried again

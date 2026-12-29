@@ -27,7 +27,7 @@ export var SH_ADVICE_METHODS = {
     } catch (err) {
       this._dbAdv = { ...this._dbAdv, error: shErr(err) };
     }
-    if (this._tab === 'database') this._render();
+    if (this._tab === 'database') this._readRender(force);
   },
 
   // The integrations ticked as advised, none of the kept entities added: when read, and on a tab change

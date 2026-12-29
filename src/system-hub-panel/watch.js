@@ -44,7 +44,7 @@ export var SH_WATCH_METHODS = {
       w.binError = shErr(err);
     }
     w.binLoading = false;
-    if (this.isConnected && this._tab === 'orphans') this._render();
+    if (this.isConnected && this._tab === 'orphans') this._idleRender();
   },
 
   _rbSection() {
@@ -209,7 +209,7 @@ export var SH_WATCH_METHODS = {
       w.healthError = shErr(err);
     }
     w.healthLoading = false;
-    if (this.isConnected && this._tab === 'marketplace') this._render();
+    if (this.isConnected && this._tab === 'marketplace') this._idleRender();
   },
 
   // On an update's card: the findings of its extension not marked checked, with "Don't flag again"
