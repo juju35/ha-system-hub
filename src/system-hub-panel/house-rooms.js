@@ -3,7 +3,6 @@
 // The choices are a draft until Save, as the rest of the settings; an area left automatic is not stored.
 import { shEsc } from "./core.js";
 import { ccCarOf, ccWritten } from "./catalogue.js";
-import { hmRoomSvg } from "./house-art.js";
 import { SH_PLACES, shChoices, shMove } from "./house-places.js";
 import { SystemHubPanel } from "./panel.js";
 import { shDeal, shDragRow } from "./room-drag.js";
@@ -24,10 +23,12 @@ var _shRoomPics = new Map();
 export var SH_HOUSE_ROOMS_METHODS = {
   // An illustration as a picture: drawn once by kind and theme, out of the page's ids
   _rmPic(kind) {
+    var art = this._houses();
+    if (!art) return '<img class="rmpic" alt="">';
     var night = this._hsNight();
     var key = `${kind}${night}`;
     if (!_shRoomPics.has(key)) {
-      var svg = hmRoomSvg({ type: kind, on: true, night, w: 260, h: 156, u: 'rm' }).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('width="100%"', 'width="260" height="156"');
+      var svg = art.hmRoomSvg({ type: kind, on: true, night, w: 260, h: 156, u: 'rm' }).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('width="100%"', 'width="260" height="156"');
       _shRoomPics.set(key, `data:image/svg+xml,${encodeURIComponent(svg)}`);
     }
     return `<img class="rmpic" src="${_shRoomPics.get(key)}" alt="">`;

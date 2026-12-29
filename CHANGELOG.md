@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.18.2 - 2026-12-29
+
+### Performance
+- The panel opens faster the first time after an update, away from home above all: Home Assistant now sends its files compressed, 325 KB instead of 1.4 MB
+- The drawings of **Devices → House** are in a file of their own, loaded when the house, or the settings of its rooms, is first shown
+
 ## 5.18.1 - 2026-12-29
 
 ### Fixes

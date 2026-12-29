@@ -11,6 +11,7 @@ import copy
 import json
 import multiprocessing
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -24,6 +25,14 @@ from screenshot_cards import launch
 ROOT = Path(__file__).resolve().parent.parent
 COMPONENT = ROOT / "custom_components/system_hub"
 PANEL_JS = (COMPONENT / "frontend/system-hub-panel.js").read_text(encoding="utf-8")
+# The drawings of the house, a file the panel imports: given beforehand, a page set by its content has no address to load them from
+HOUSES_JS = (
+    "(() => {"
+    + re.sub(
+        r"^export ", "", (COMPONENT / "frontend/system-hub-houses.js").read_text(encoding="utf-8"), flags=re.MULTILINE
+    )
+    + "globalThis.systemHubHouses = { hmHouseSvg, hmRoomSvg, hmYardSvg };})()"
+)
 ICONS_JS = (COMPONENT / "frontend/system-hub-icons.js").read_text(encoding="utf-8")
 CARD_JS = (COMPONENT / "frontend/cards/system-hub-card.js").read_text(encoding="utf-8")
 ICONS = json.loads((ROOT / "scripts/screenshot-icons.json").read_text(encoding="utf-8"))
@@ -3976,6 +3985,7 @@ def render(shots):
             width, height = PHONE if shot.get("phone") else (WIDTH, 900)
             page = open_page(browser, shot["file"], (width, height), page_html(shot["theme"], width))
             page.add_script_tag(content=HA_ELEMENTS)
+            page.add_script_tag(content=HOUSES_JS)
             page.add_script_tag(content=PANEL_JS)
             shown = checking_state(state) if shot.get("checking") else state
             shown = automations_state(shown) if shot.get("automations") else shown

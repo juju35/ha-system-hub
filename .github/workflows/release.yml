@@ -76,6 +76,11 @@ jobs:
           node scripts/build-frontend.mjs
           node scripts/split-frontend.mjs
 
+      # Home Assistant does not compress the files it serves, but gives the .gz next to one to the browsers that take it.
+      - name: Compress the frontend
+        if: steps.version.outputs.exists == 'false'
+        run: find custom_components/system_hub/frontend -name '*.js' -exec gzip -9 -n -k {} +
+
       - name: Build zip and notes
         if: steps.version.outputs.exists == 'false'
         run: |

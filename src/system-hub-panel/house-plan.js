@@ -1,10 +1,10 @@
-// Devices → House → Plan: the home cut open (house-art.js), each room with its furniture, its first problem in words
+// Devices → House → Plan: the home cut open (src/system-hub-houses), each room with its furniture, its first problem in words
 // and its devices as marks. A room opens in a window of its own: the same room in large, all its devices on its wall
 // with their state. A floor picked shows its rooms that way, one beside the other.
 import { shEsc } from "./core.js";
 import { SH_HOUSE_KIND_ICONS, SH_HOUSE_TONES } from "./house.js";
 import { ccCarImage, ccCarOf } from "./catalogue.js";
-import { hmHouseSvg, hmRoomSvg, hmYardSvg } from "./house-art.js";
+import { shHouses } from "./houses.js";
 import { shTooTall } from "./house-fit.js";
 import { shPlace, shSaid } from "./house-places.js";
 import { SystemHubPanel } from "./panel.js";
@@ -169,7 +169,7 @@ export var SH_HOUSE_PLAN_METHODS = {
     if (!levels.length) return '';
     var spec = { style, night: this._hsNight(), w, x0, x1, short: !!this._hsShort, u: 'hc', floors: levels.map((l) => ({ under: l.under, rooms: l.areas.map((a) => ({ type: a.kind, on: this._hsLit(a), car: this._garageCar(a) })) })) };
     var key = JSON.stringify(spec);
-    if (this._hsArt?.key !== key) this._hsArt = { key, ...hmHouseSvg(spec) };
+    if (this._hsArt?.key !== key) this._hsArt = { key, ...this._houses().hmHouseSvg(spec) };
     var art = this._hsArt;
     var scale = this._hsUnit(w);
     var areas = levels.flatMap((l) => l.areas);
@@ -218,7 +218,7 @@ export var SH_HOUSE_PLAN_METHODS = {
     var { rooms: per, w } = this._hsSize();
     var spec = { rooms: areas.map((a) => ({ type: a.kind, on: this._hsLit(a), car: this._garageCar(a) })), per: Math.min(3, per), night: this._hsNight(), w, u: 'hy' };
     var key = JSON.stringify(spec);
-    if (this._hsYard?.key !== key) this._hsYard = { key, ...hmYardSvg(spec) };
+    if (this._hsYard?.key !== key) this._hsYard = { key, ...this._houses().hmYardSvg(spec) };
     var { ratio, places } = this._hsYard;
     return `<h3 class="hsyard">${shEsc(this._t('hs_outside'))}</h3><div class="hscut" style="aspect-ratio:${ratio.toFixed(4)}"><div class="hsart yard"></div>${places.map((p, i) => this._hsSpot(areas[i], p, w, this._hsUnit(w))).join('')}</div>`;
   },
@@ -234,6 +234,8 @@ export var SH_HOUSE_PLAN_METHODS = {
       return `<div class="hshead"><b>${shEsc(title)}</b><span class="muted">${shEsc(this._t('hs_floor_sum', { rooms: picked.areas.length, n: total }))}</span></div>
         <div class="hscards">${picked.areas.map((a) => `<section class="hsrcard">${this._hsRoomIn(a)}</section>`).join('') || `<span class="muted">${shEsc(this._t('hs_floor_empty'))}</span>`}</div>`;
     }
+    // The rooms are placed by the drawing: nothing to show before it
+    if (!this._houses()) return `<div class="scnote">${shHouses.error ? shEsc(this._t('failed', { error: shHouses.error })) : this._spinner(this._t('loading'))}</div>${this._hsNowhere(d)}`;
     var hint = `<div class="scnote">${shEsc(this._t(d.floors.length ? 'hs_plan_hint' : 'hs_no_floor'))}</div>`;
     var [floors, own] = this._hsHome(d);
     return `${hint}${this._hsCut(floors, own)}${this._hsOutside(this._hsShown(out))}${this._hsNowhere(d)}`;
@@ -271,7 +273,7 @@ export var SH_HOUSE_PLAN_METHODS = {
       .join('');
     var title = `<div class="hstag hsrtitle"><b${floor !== undefined ? ' id="hs-room-title"' : ''}>${shEsc(area.name)}</b><span class="muted">${shEsc([floor, this._hsN('hs_n_devices', devices.length)].filter(Boolean).join(' · '))}</span></div>`;
     var close = floor !== undefined ? `<button class="hsx" data-action="hs_room_close" aria-label="${shEsc(this._t('hs_close'))}"><ha-icon icon="mdi:close"></ha-icon></button>` : '';
-    return `<div class="hsrart">${hmRoomSvg(spec)}</div><div class="hsrhead">${title}${problems}<span class="grow"></span>${close}</div>
+    return `<div class="hsrart">${this._houses()?.hmRoomSvg(spec) ?? ''}</div><div class="hsrhead">${title}${problems}<span class="grow"></span>${close}</div>
       <div class="hsrbody"><div class="hstiles">${tiles || `<span class="hstag">${shEsc(this._t('hs_room_empty'))}</span>`}</div></div>`;
   },
 
