@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.17.1 - 2026-12-29
+
+### Fixes
+- **Devices → House**: the apartment building loses the floors of its neighbours as soon as the bottom of the house would be out of the screen, measured on the page and again when the window changes. It went by a fixed height of window, so it stayed whole on screens where it did not fit.
+
 ## 5.17.0 - 2026-12-29
 
 ### Features

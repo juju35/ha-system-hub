@@ -37,6 +37,7 @@ import "./house-places.js";
 import "./room-drag.js";
 import "./catalogue.js";
 import "./car-picker.js";
+import "./house-fit.js";
 import "./house-plan.js";
 import "./house-rooms.js";
 import "./house-redundancy.js";

@@ -70,7 +70,8 @@ export const hmHouseSvg = ({ floors: levels, lived = false, night = false, style
   const floors = ["modern", "apartment", "cabin"].includes(style) ? drawn.map((l) => ({ ...l, under: false })) : drawn;
   const bw = X1 - x0;
   const cut = short && style === "apartment";
-  const ST = { ...haStyleOf(style, bw, night), ...(cut && HA_SHORT) };
+  const whole = haStyleOf(style, bw, night);
+  const ST = { ...whole, ...(cut && HA_SHORT) };
   const on = lived;
   haStart();
   const u = haId();
@@ -136,6 +137,8 @@ ${soil}${chim}${attic}${g}`)}${inside}${dim(`${roof}${drift}${snow}${out}${lamp}
   return {
     svg: haFinish(svg.replace("@@DEFS@@", haDefs(u, svg, night)), prefix),
     ratio: w / height,
+    // What a building saves without its other floors, as a part of its width
+    spare: style === "apartment" ? (whole.top + whole.foot - HA_SHORT.top - HA_SHORT.foot) / w : 0,
     places: places.map((p) => ({ room: p.room, loft: p.loft, left: (p.x / w) * 100, top: (p.y / height) * 100, width: (p.w / w) * 100, height: (p.h / height) * 100 })),
   };
 };

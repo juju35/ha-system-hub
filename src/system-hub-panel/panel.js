@@ -669,7 +669,10 @@ export class SystemHubPanel extends HTMLElement {
     }, SH_REFRESH_MS);
     if (this._hass && this._state) this._load();
     document.addEventListener?.('visibilitychange', this._onVisible);
-    // Devices → House fits as many rooms in a row as the page is wide
+    // Devices → House goes by the height of the window
+    this._onHeight ??= () => this._tab === 'house' && this._hsFit(this.shadowRoot?.querySelector('main'));
+    globalThis.addEventListener?.('resize', this._onHeight);
+    // and fits as many rooms in a row as the page is wide
     if (globalThis.ResizeObserver) {
       this._sized ??= new ResizeObserver(() => this._hsResized());
       this._sized.observe(this);
@@ -679,6 +682,7 @@ export class SystemHubPanel extends HTMLElement {
   disconnectedCallback() {
     this._rmDrag = false;
     this._sized?.disconnect();
+    globalThis.removeEventListener?.('resize', this._onHeight);
     clearInterval(this._timer);
     this._fold?.detach();
     this._fold = null;
@@ -1182,6 +1186,7 @@ export class SystemHubPanel extends HTMLElement {
     this._mountBanner(main);
     if (this._tab === 'house') {
       this._hsKeepArt(main);
+      this._hsFit(main);
       this._hsMountMap(main);
       this._invMount?.(main);
     }

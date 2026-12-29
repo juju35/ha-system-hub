@@ -5,6 +5,7 @@ import { shEsc } from "./core.js";
 import { SH_HOUSE_KIND_ICONS, SH_HOUSE_TONES } from "./house.js";
 import { ccCarImage, ccCarOf } from "./catalogue.js";
 import { hmHouseSvg, hmRoomSvg, hmYardSvg } from "./house-art.js";
+import { shTooTall } from "./house-fit.js";
 import { shPlace, shSaid } from "./house-places.js";
 import { SystemHubPanel } from "./panel.js";
 
@@ -16,8 +17,6 @@ var SH_HOUSE_SIZES = [
   { from: 620, rooms: 3, w: 800, x0: 98, x1: 660 },
   { from: 900, rooms: 4, w: 1040, x0: 106, x1: 934 },
 ];
-// On a computer, a building is drawn without the floors of its neighbours when they would push the rooms out of the screen
-const shShort = (style, rows) => style === 'apartment' && globalThis.innerWidth >= 700 && globalThis.innerHeight < 620 + rows * 160;
 var SH_HOUSE_MAX = 1180; // px, as .hscut
 var SH_HOUSE_MARK = 33; // px, a mark and its gap
 
@@ -162,12 +161,13 @@ export var SH_HOUSE_PLAN_METHODS = {
   },
 
   _hsCut(floors, loose = []) {
+    this._hsCutOf = [floors, loose];
     var style = this._hsStyle();
     var size = this._hsSize();
     var { w, x0, x1 } = style === 'apartment' ? { ...size, x0: size.rooms > 2 ? 70 : 44, x1: size.w - (size.rooms > 2 ? 70 : 44) } : size;
     var levels = this._hsLevels(floors, size.rooms, loose);
     if (!levels.length) return '';
-    var spec = { style, night: this._hsNight(), w, x0, x1, short: shShort(style, levels.length), u: 'hc', floors: levels.map((l) => ({ under: l.under, rooms: l.areas.map((a) => ({ type: a.kind, on: this._hsLit(a), car: this._garageCar(a) })) })) };
+    var spec = { style, night: this._hsNight(), w, x0, x1, short: !!this._hsShort, u: 'hc', floors: levels.map((l) => ({ under: l.under, rooms: l.areas.map((a) => ({ type: a.kind, on: this._hsLit(a), car: this._garageCar(a) })) })) };
     var key = JSON.stringify(spec);
     if (this._hsArt?.key !== key) this._hsArt = { key, ...hmHouseSvg(spec) };
     var art = this._hsArt;
@@ -186,7 +186,17 @@ export var SH_HOUSE_PLAN_METHODS = {
         return `<button class="hstag hsfname" style="top:${(p.top + p.height / 2).toFixed(2)}%;width:${Math.floor(x0 * scale - 14)}px" data-action="hs_zoom" data-id="${shEsc(l.floor.id)}"><b>${shEsc(l.floor.name)}</b><span class="muted">${shEsc(this._hsN('hs_n_devices', n))}</span></button>`;
       })
       .join('');
-    return `<div class="hscut" style="aspect-ratio:${art.ratio.toFixed(4)}"><div class="hsart house"></div>${rooms}${names}</div>`;
+    return `<div class="hscut hshouse" style="aspect-ratio:${art.ratio.toFixed(4)}"><div class="hsart house"></div>${rooms}${names}</div>`;
+  },
+
+  // The building without its neighbours' floors when the whole of it does not fit on the screen, drawn again in its place
+  _hsFit(main) {
+    var house = main?.querySelector?.('.hscut.hshouse');
+    var short = shTooTall(house, main?.querySelector?.('.hsyard + .hscut'), { short: !!this._hsShort, spare: this._hsArt?.spare });
+    if (!house || !this._hsCutOf || short === !!this._hsShort) return;
+    this._hsShort = short;
+    house.outerHTML = this._hsCut(...this._hsCutOf);
+    this._hsKeepArt(main);
   },
 
   // The drawings in their place: the same element from one drawing of the page to the next, parsed again only when it changes
