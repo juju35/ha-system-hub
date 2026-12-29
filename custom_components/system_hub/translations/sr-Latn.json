@@ -3225,7 +3225,7 @@
         "sl_view_matter": "Matter mreža",
         "sl_net_reload": "Pročitaj ponovo",
         "sl_net_loading": "Čitanje mreže…",
-        "sl_net_scanning": "Zigbee2MQTT skenira svoju mrežu, to može trajati minut-dva…",
+        "sl_net_scanning": "Zigbee2MQTT skenira svoju mrežu, to može trajati nekoliko minuta…",
         "sl_net_failed": "Mreža nije mogla da se pročita: {error}",
         "sl_net_timeout": "Zigbee2MQTT nije odgovorio na {topic}.",
         "sl_zui_none": "Nijedan Z-Wave JS UI gejtvej nije odgovorio preko MQTT-a: proveri njegov MQTT gejtvej i Home Assistant otkrivanje.",

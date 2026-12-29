@@ -3225,7 +3225,7 @@
         "sl_view_matter": "Matter network",
         "sl_net_reload": "Read again",
         "sl_net_loading": "Reading the network…",
-        "sl_net_scanning": "Zigbee2MQTT is scanning its network, this can take a minute or two…",
+        "sl_net_scanning": "Zigbee2MQTT is scanning its network, this can take several minutes…",
         "sl_net_failed": "Couldn't read the network: {error}",
         "sl_net_timeout": "Zigbee2MQTT didn't answer on {topic}.",
         "sl_zui_none": "No Z-Wave JS UI gateway answered over MQTT: check its MQTT gateway and its Home Assistant discovery.",

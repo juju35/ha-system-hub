@@ -3225,7 +3225,7 @@
         "sl_view_matter": "Sieć Matter",
         "sl_net_reload": "Odczytaj ponownie",
         "sl_net_loading": "Odczyt sieci…",
-        "sl_net_scanning": "Zigbee2MQTT skanuje swoją sieć, może to potrwać minutę lub dwie…",
+        "sl_net_scanning": "Zigbee2MQTT skanuje swoją sieć, może to potrwać kilka minut…",
         "sl_net_failed": "Nie udało się odczytać sieci: {error}",
         "sl_net_timeout": "Zigbee2MQTT nie odpowiedział na {topic}.",
         "sl_zui_none": "Żadna bramka Z-Wave JS UI nie odpowiedziała przez MQTT: sprawdź jej bramkę MQTT i wykrywanie Home Assistant.",

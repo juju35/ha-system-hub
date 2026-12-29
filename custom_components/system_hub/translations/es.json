@@ -3225,7 +3225,7 @@
         "sl_view_matter": "Red Matter",
         "sl_net_reload": "Volver a leer",
         "sl_net_loading": "Leyendo la red…",
-        "sl_net_scanning": "Zigbee2MQTT está escaneando su red, puede tardar uno o dos minutos…",
+        "sl_net_scanning": "Zigbee2MQTT está escaneando su red, puede tardar varios minutos…",
         "sl_net_failed": "No se pudo leer la red: {error}",
         "sl_net_timeout": "Zigbee2MQTT no respondió en {topic}.",
         "sl_zui_none": "Ninguna pasarela de Z-Wave JS UI respondió por MQTT: revisa su pasarela MQTT y su descubrimiento de Home Assistant.",

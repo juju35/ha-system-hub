@@ -3225,7 +3225,7 @@
         "sl_view_matter": "Sieť Matter",
         "sl_net_reload": "Načítať znova",
         "sl_net_loading": "Načítava sa sieť…",
-        "sl_net_scanning": "Zigbee2MQTT prehľadáva svoju sieť, môže to trvať minútu až dve…",
+        "sl_net_scanning": "Zigbee2MQTT prehľadáva svoju sieť, môže to trvať niekoľko minút…",
         "sl_net_failed": "Sieť sa nepodarilo načítať: {error}",
         "sl_net_timeout": "Zigbee2MQTT neodpovedal na {topic}.",
         "sl_zui_none": "Žiadna brána Z-Wave JS UI neodpovedala cez MQTT: skontrolujte jej bránu MQTT a zisťovanie Home Assistant.",

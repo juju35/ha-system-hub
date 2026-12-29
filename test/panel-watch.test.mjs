@@ -182,3 +182,59 @@ test('light / dark: the panel is drawn again, not under an open form', () => {
   assert.equal(renders, 1);
   assert.deepEqual(asked, ['.topbar > .shbanner']);
 });
+
+test('the map of Zigbee2MQTT is waited for as long as its bridge is online', async () => {
+  const later = [];
+  const { setTimeout: noTimer, clearTimeout: noClear } = context;
+  context.setTimeout = (fn, ms) => later.push({ fn, ms });
+  context.clearTimeout = (id) => id && (later[id - 1].cleared = true);
+  // What the bridge says of itself, then what is waited for: the timer still running when the scan is asked for
+  const scan = async (state) => {
+    later.length = 0;
+    const { p } = panel();
+    const topics = {};
+    const stopped = [];
+    const sent = [];
+    p._hass.connection = {
+      subscribeMessage: async (cb, { topic }) => {
+        topics[topic] = cb;
+        if (topic.endsWith('/state') && state) cb({ payload: state });
+        return () => stopped.push(topic);
+      },
+    };
+    p._hass.callService = async (_domain, _service, data) => sent.push(data.topic);
+    const map = p._slZ2m().then(
+      (graph) => ({ graph }),
+      (err) => ({ error: err.message }),
+    );
+    await new Promise((r) => setImmediate(r));
+    return { map, topics, stopped, sent, running: later.filter((x) => !x.cleared) };
+  };
+  try {
+    for (const state of ['{"state":"online"}', 'online']) {
+      const { map, topics, stopped, sent, running } = await scan(state);
+      assert.deepEqual(sent, ['zigbee2mqtt/bridge/request/networkmap']);
+      assert.deepEqual(running.map((x) => x.ms), [900000], 'routers that are off make a scan long');
+      topics['zigbee2mqtt/bridge/response/networkmap']({
+        payload: JSON.stringify({ status: 'ok', data: { type: 'raw', value: { nodes: [{ ieeeAddr: '0xc0', type: 'Coordinator', friendlyName: 'Coordinator' }], links: [] } } }),
+      });
+      assert.equal((await map).graph.source, 'z2m');
+      assert.ok(later.every((x) => x.cleared));
+      assert.equal(stopped.length, 2);
+    }
+    // Nothing said, or something else: two minutes, as before
+    for (const state of [null, '{}']) {
+      const { map, running } = await scan(state);
+      assert.deepEqual(running.map((x) => x.ms), [120000]);
+      running[0].fn();
+      assert.match((await map).error, /didn't answer on zigbee2mqtt\/bridge/);
+    }
+    // Offline: told at once
+    const off = await scan('{"state":"offline"}');
+    assert.match((await off.map).error, /didn't answer/);
+    assert.equal(off.stopped.length, 2);
+  } finally {
+    context.setTimeout = noTimer;
+    context.clearTimeout = noClear;
+  }
+});
