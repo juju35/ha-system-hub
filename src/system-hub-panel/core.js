@@ -20,6 +20,10 @@ export var SH_DOMAIN = 'system_hub';
 export var SH_REFRESH_MS = 10000;
 // A state that could not be read (Home Assistant restarting, connection lost): read again after
 export var SH_RETRY_MS = 3000;
+// How long Zigbee2MQTT's network map is waited for: a scan waits for each router that is off, so several minutes when its
+// bridge says it is online; less when it says nothing at all.
+export var SH_Z2M_SCAN_MS = 900000;
+export var SH_Z2M_QUIET_MS = 120000;
 // Release notes that could not be read, or came back empty, are asked for again: after a minute, then twice as long
 // each time, an hour at most
 export var SH_NOTES_RETRY_MS = 60000;

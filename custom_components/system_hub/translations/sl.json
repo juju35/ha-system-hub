@@ -3226,7 +3226,7 @@
         "sl_view_matter": "Omrežje Matter",
         "sl_net_reload": "Preberi znova",
         "sl_net_loading": "Branje omrežja…",
-        "sl_net_scanning": "Zigbee2MQTT pregleduje svoje omrežje, to lahko traja minuto ali dve…",
+        "sl_net_scanning": "Zigbee2MQTT pregleduje svoje omrežje, to lahko traja več minut…",
         "sl_net_failed": "Omrežja ni bilo mogoče prebrati: {error}",
         "sl_net_timeout": "Zigbee2MQTT se ni odzval na {topic}.",
         "sl_zui_none": "Noben prehod Z-Wave JS UI se ni odzval prek MQTT: preverite njegov prehod MQTT in odkrivanje Home Assistant.",
