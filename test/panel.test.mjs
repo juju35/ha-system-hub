@@ -5439,21 +5439,38 @@ test('house: the car chosen is parked in the garage; its picker stands under the
   assert.doesNotMatch(p._rmRow(area('k', 'Kitchen', 'kitchen'), false, false, 'inside', { levels: [], outside: [] }), /rmcar/);
 });
 
-test('house: a building is drawn without the floors of its neighbours on a computer, whatever its height, with them on a phone', () => {
+test("house: the building goes without its neighbours' floors when the whole of it does not fit on the screen", () => {
   const p = panel({ loaded: true, modules: [], tabs: [], house: true }, 'house');
   const area = (kind) => ({ id: kind, name: kind, kind, devices: [] });
   const floors = [{ id: 'up', name: 'Up', level: 0, areas: ['living', 'kitchen', 'bedroom', 'bathroom'].map(area) }];
   const kept = [context.innerWidth, context.innerHeight];
-  const ratio = (style, width, height) => {
+  p._hsKeepArt = () => {};
+  let drawn = 0;
+  // 800 px wide, the garden under it ends 100 px lower
+  const box = (more) => ({
+    getBoundingClientRect: () => ({ width: 800, bottom: more + 800 / p._hsArt.ratio }),
+    set outerHTML(v) { drawn += 1; },
+  });
+  const main = { querySelector: (q) => (q.includes('.hsyard') ? box(100) : box(0)) };
+  const at = (width, height) => {
     [context.innerWidth, context.innerHeight] = [width, height];
-    p._state.house_style = style;
-    p._hsCut(floors);
-    return p._hsArt.ratio;
+    p._hsFit(main);
+    return Boolean(p._hsShort);
   };
   try {
-    const full = ratio('apartment', 390, 700);
-    for (const height of [700, 1050, 1400]) assert.ok(ratio('apartment', 1440, height) > full * 1.4, String(height));
-    assert.equal(ratio('chalet', 1440, 700), ratio('chalet', 1440, 1200));
+    p._state.house_style = 'apartment';
+    p._hsCut(floors);
+    const whole = 100 + 800 / p._hsArt.ratio;
+    assert.equal(at(1440, whole + 1), false, 'it fits');
+    assert.equal(at(1440, whole - 1), true, 'the garden would be out');
+    assert.ok(100 + 800 / p._hsArt.ratio < whole - 100, 'drawn short');
+    assert.equal(at(1440, whole + 10), true, 'not back for a scrollbar');
+    assert.equal(at(1440, whole + 25), false);
+    assert.equal(drawn, 2, 'drawn again when it changes, only then');
+    assert.equal(at(390, 500), false, 'a phone keeps it whole');
+    p._state.house_style = 'chalet';
+    p._hsCut(floors);
+    assert.equal(at(1440, 300), false, 'the other houses have nothing to lose');
   } finally {
     [context.innerWidth, context.innerHeight] = kept;
   }
