@@ -172,13 +172,32 @@ const hrWorkshop = (a, l) => {
   a(["blue", "red", "lamp", "green"].map((c, i) => hrR(401 + i * 28, 61, 24, 23, hrU(c), 2) + hrR(405 + i * 28, 68, 16, 7, "#fff", 1, 'opacity=".75"')).join(""), hrShelf(395, 84, 123), hrR(399, 112, 115, 9, hrU("wood"), 1), hrR(399, 123.500, 96, 8, hrU("pale"), 1), hrR(399, 135, 77, 8.500, hrU("wood"), 1));
   a(hrSh(456, 66), hrL("M405 234l-9 45M507 234l9 45M399 264h114", "#66737f", 5.500), hrP("M412 279q8 -10 17 -6q12 -8 20 1q12 -3 18 5z", "#e0ab68"), hrR(494, 238, 16, 12, "#1a212c", 2), hrC(501.500, 244, 3.500, "#ff4d3d"), hrC(457, 215, 24, "#c3cdd8", 'stroke="#66737f" stroke-width="1.700" stroke-dasharray="3 2"'), hrP("M450 192q26 -8 35 14l-5 5q-10 -14 -30 -12z", hrU("lamp")), hrR(390, 208.500, 37, 7, hrU("pale"), 1), hrR(387, 215, 140, 10, hrU("steel"), 2), hrR(390, 225, 133, 10, hrU("navy"), 1));
 };
+// A sofa for three, 253 wide: `x` from where the lounge has it, its colour, its base, its seams and its light
+const hrSofa = (x, fill, base, seam, light) => {
+  const c = hrU(fill);
+  return hrG(x, 0, hrL("M314 268l-6 10M516 268l8 10", "#5b3416", 6) + hrR(320, 173, 195, 76, c, 18) + hrL("M332 182q84 -11 170 0", light, 2.5, 'opacity=".7"') + hrL("M387 176v50M448 176v50", seam, 1.5, 'opacity=".6"') + hrR(326, 240, 185, 30, base, 6) + hrR(334, 221, 84, 23, c, 8) + hrR(419, 221, 84, 23, c, 8) + hrR(292, 192, 44, 79, c, 20) + hrR(501, 192, 44, 79, c, 20));
+};
 const hrLounge = (a, l) => {
   a(hrWindow(19, 70, 74, 74), hrRug(133, 248, "#2f6f8f", "#dcecd2"), hrRug(417, 260, "#b5402a", "#f0c24b"), hrChair(27, "teal"), hrChair(239, "teal", true), hrTable(61, 147), hrFlowers(134, 217, "teal"), [111, 159].map((x) => hrP(`M${x - 5} 203h10l-2 12h-6z`, "#dff0f5")).join(""));
   l(...hrPendant(135, 116, 52, "red"));
   a(hrSh(259, 20), hrE(259, 276, 17, 3.500, hrU("steel")), hrR(257, 158, 4, 118, hrU("steel"), 2));
   l(hrHalo(259, 142, 82), hrP("M241 119h37l12 38q-31 7 -62 0z", hrU("lamp")), hrR(240, 117, 38, 4, "#fff3c4"));
   a(hrFrame(348, 93, 63, 45, hrP("M0 31V20l12 -10l10 8l16 -11l13 11v13z", "#7fc46a") + hrC(38, 6, 4.500, "#ffc02e")), hrFrame(425, 86, 42, 52, hrP("M2 37l11 -26l7 14l5 -9l4 21z", "#8a6bea"), "wood2"));
-  a(hrL("M314 268l-6 10M516 268l8 10", "#5b3416", 6), hrR(320, 173, 195, 76, hrU("teal"), 18), hrL("M332 182q84 -11 170 0", "#a9f2e6", 2.500, 'opacity=".7"'), hrL("M387 176v50M448 176v50", "#0a6a61", 1.500, 'opacity=".6"'), hrR(326, 240, 185, 30, "#0d7d72", 6), hrR(334, 221, 84, 23, hrU("teal"), 8), hrR(419, 221, 84, 23, hrU("teal"), 8), hrR(292, 192, 44, 79, hrU("teal"), 20), hrR(501, 192, 44, 79, hrU("teal"), 20));
+  a(hrSofa(0, "teal", "#0d7d72", "#0a6a61", "#a9f2e6"));
   a(hrG(357, 209, hrR(-17, -17, 34, 34, hrU("lamp"), 7) + hrL("M-9 -9l18 18M9 -9l-18 18", "#d98b00", 1.400), 1, -12), hrG(478, 211, hrR(-15, -15, 30, 30, hrU("red"), 6) + hrL("M-10 -7h20M-10 0h20M-10 7h20", "#fff", 1.700, 'opacity=".55"'), 1, 10), hrCat(419, 222, "#59636e", "#3c454f"));
 };
-export const HR_INDOORS = { dining: hrDining, bedroom: hrBedroom, baby: hrBaby, teen: hrTeen, guest: hrGuest, bathroom: hrBathroom, toilet: hrToilet, laundry: hrLaundry, hall: hrHall, corridor: hrCorridor, games: hrGames, cinema: hrCinema, gym: hrGym, workshop: hrWorkshop, lounge: hrLounge };
+// Kitchen, table and sofa in one room, from left to right
+const hrOpenPlan = (a, l) => {
+  a(hrN(7).map((i) => hrN(4).map((j) => hrR(70 + i * 24.5, 140 + j * 17.5, 23, 16, (i * 3 + j) % 4 ? "#ffffff" : "#cfe9e0", 1.5, 'opacity=".8"')).join("")).join(""));
+  a(hrWindow(284, 62, 84, 84), hrFrame(562, 74, 66, 48, hrP("M0 33V21l13 -11l10 8l16 -11l15 12v14z", "#7fc46a") + hrC(41, 6, 4.5, "#ffc02e")), hrFrame(642, 68, 44, 54, hrP("M2 39l11 -27l7 15l6 -10l5 22z", "#e8794a"), "wood2"));
+  a(hrSh(36, 34) + hrR(4, 126, 62, 146, hrU("white"), 6) + hrR(8, 272, 10, 6, "#4c5966") + hrR(52, 272, 10, 6, "#4c5966") + hrL("M4 180h62", "#9aa7b3", 2) + hrR(10, 142, 4, 28, "#8b97a3", 2) + hrR(10, 190, 4, 42, "#8b97a3", 2) + hrR(32, 192, 22, 18, "#fff", 1, 'stroke="#d5dce3"') + hrP("M34 207l6 -8l5 5l6 -7v10z", "#7fc46a"), hrG(48, 126, hrR(-7, -14, 14, 14, hrU("teal"), 2) + hrLeafy(0, -13, 5, 24, 13)));
+  a(hrSh(154, 92), hrR(72, 266, 164, 12, "#4c5966"), hrR(72, 217, 164, 50, "#e6ebf0", 2), hrR(75, 220, 48, 45, hrU("white"), 3, 'stroke="#b9c4ce" stroke-width=".8"') + hrR(75, 220, 48, 9, "#e3e8ed", 2) + hrR(86, 233, 26, 3, "#7d8894", 1.5));
+  a(hrR(127, 218, 54, 48, hrU("dark"), 3) + hrR(130, 220, 48, 7, "#10161d", 2) + hrN(3).map((i) => hrC(136 + i * 8, 223.5, 2, "#c3ccd6")).join("") + hrR(132, 230, 44, 3, hrU("steel"), 1.5) + hrR(132, 236, 44, 27, "#10161d", 3), [220, 243].map((y) => hrR(185, y, 48, 21, hrU("white"), 2, 'stroke="#b9c4ce" stroke-width=".8"') + hrR(200, y + 8, 18, 3, "#7d8894", 1.5)).join(""));
+  a(hrR(68, 209, 172, 9, hrU("wood"), 3), hrGrain(68, 209, 172, 9, 1), hrR(80, 173, 32, 36, hrU("dark"), 4) + hrR(84, 177, 24, 8, "#10161d", 1.5) + hrR(91, 187, 10, 5, "#66737f", 1) + hrP("M91 205v-8h10v8z", "#fff"));
+  a(hrR(130, 206, 48, 3, "#10161d", 1) + hrP("M138 205q-1 -17 3 -17h26q4 0 3 17z", hrU("red")) + hrR(135, 185, 38, 4, "#a32509", 2) + hrR(149, 181, 10, 4, "#2a323d", 1), hrP("M126 108h56l-11 -15h-34z", hrU("steel")) + hrR(144, -700, 20, 794, hrU("steel")) + hrR(124, 107, 60, 6, "#8b97a3", 2), hrShelf(190, 132, 50), [[193, 20, "#e8b84a"], [207, 24, "#b5402a"], [221, 18, "#7a4a22"]].map(([x, h, c]) => hrJar(x, 132, 12, h, c)).join(""), hrC(203, 200, 7, "#ff9a3d") + hrC(214, 199, 7.5, "#86c84a") + hrC(224, 201, 6.5, "#d9534f") + hrP("M192 201h42q-3 8 -13 8h-16q-10 0 -13 -8z", "#fff"));
+  a(hrRug(327, 190, "#2f6f8f", "#dcecd2"), hrChair(246, "lamp"), hrChair(408, "lamp", true), hrTable(270, 114), hrFlowers(342, 217, "teal"), [288, 366].map((x) => hrE(x, 214.5, 12, 2.4, "#fff") + hrP(`M${x - 4} 203h8l-1.500 10h-5z`, "#dff0f5")).join(""));
+  a(hrSh(774, 20), hrE(774, 276, 17, 3.500, hrU("steel")), hrR(772, 158, 4, 118, hrU("steel"), 2));
+  a(hrRug(627, 262, "#b5402a", "#f0c24b"), hrSofa(208, "blue", "#1d4f9e", "#173f80", "#bcd9ff"), hrCross(568, 209, "lamp", -12), hrG(682, 211, hrR(-15, -15, 30, 30, hrU("red"), 6) + hrL("M-10 -7h20M-10 0h20M-10 7h20", "#fff", 1.7, 'opacity=".55"'), 1, 10));
+  l(hrHalo(154, 148, 44), ...hrPendant(327, 24, 44), hrHalo(774, 142, 82), hrP("M756 119h37l12 38q-31 7 -62 0z", hrU("lamp")), hrR(755, 117, 38, 4, "#fff3c4"));
+};
+export const HR_INDOORS = { open_plan: hrOpenPlan, dining: hrDining, bedroom: hrBedroom, baby: hrBaby, teen: hrTeen, guest: hrGuest, bathroom: hrBathroom, toilet: hrToilet, laundry: hrLaundry, hall: hrHall, corridor: hrCorridor, games: hrGames, cinema: hrCinema, gym: hrGym, workshop: hrWorkshop, lounge: hrLounge };

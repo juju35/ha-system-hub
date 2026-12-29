@@ -6,7 +6,7 @@ from typing import Final
 
 DOMAIN: Final = "system_hub"
 # Same as manifest.json: the frontend URLs carry it, so that browsers load a new release.
-VERSION: Final = "5.17.1"
+VERSION: Final = "5.18.0"
 
 # Options: the modules turned on, then one dict of settings per module ({"watchdog": {...}}).
 CONF_MODULES: Final = "modules"
@@ -73,6 +73,7 @@ CONF_HOUSE_CARS: Final = "house_cars"
 HOUSE_ROOM_KINDS: Final = (
     "living",
     "lounge",
+    "open_plan",
     "kitchen",
     "dining",
     "office",

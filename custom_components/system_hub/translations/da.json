@@ -3104,6 +3104,7 @@
         "hsr_group_outside": "Udenfor",
         "room_living": "Stue",
         "room_lounge": "Opholdsstue",
+        "room_open_plan": "Køkken, spisestue og stue",
         "room_kitchen": "Køkken",
         "room_dining": "Spisestue",
         "room_office": "Kontor",

@@ -3104,6 +3104,7 @@
         "hsr_group_outside": "Kint",
         "room_living": "Nappali",
         "room_lounge": "Társalgó",
+        "room_open_plan": "Konyha, étkező és nappali",
         "room_kitchen": "Konyha",
         "room_dining": "Étkező",
         "room_office": "Dolgozószoba",

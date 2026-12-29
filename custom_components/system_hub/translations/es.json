@@ -3104,6 +3104,7 @@
         "hsr_group_outside": "Exterior",
         "room_living": "Salón",
         "room_lounge": "Sala de estar",
+        "room_open_plan": "Cocina, comedor y salón",
         "room_kitchen": "Cocina",
         "room_dining": "Comedor",
         "room_office": "Despacho",

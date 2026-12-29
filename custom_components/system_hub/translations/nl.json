@@ -3104,6 +3104,7 @@
         "hsr_group_outside": "Buiten",
         "room_living": "Woonkamer",
         "room_lounge": "Zitkamer",
+        "room_open_plan": "Keuken, eet- en woonkamer",
         "room_kitchen": "Keuken",
         "room_dining": "Eetkamer",
         "room_office": "Kantoor",

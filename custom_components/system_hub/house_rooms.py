@@ -74,6 +74,26 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
             "πλυσταριο,вешерница,вешерај,lavandaria"
         ),
     ),
+    # Before the kitchen: the rooms that hold it with the table and the sofa
+    (
+        "open_plan",
+        _words(
+            "open plan*,open space,great room,kitchen living,living kitchen,kitchen and living,"
+            "living and kitchen,living room kitchen,piece de vie,piece a vivre,cuisine ouverte,"
+            "cuisine americaine,cuisine salon,salon cuisine,cuisine sejour,sejour cuisine,wohnkuche,"
+            "offene kuche,kuche wohnzimmer,wohnzimmer kuche,cocina salon,salon cocina,cocina abierta,"
+            "cocina americana,cucina soggiorno,soggiorno cucina,woonkeuken,open keuken,keuken woonkamer,"
+            "woonkamer keuken,cozinha sala,sala cozinha,cozinha aberta,kuchnia salon,salon kuchnia,"
+            "salon z aneksem,koekkenalrum,kokkenalrum,kok vardagsrum,konyha nappali,nappali konyha,"
+            "amerikai konyha,кухня трапезария и хол,kuchyne jidelna a obyvaci pokoj,kokken spisestue og stue,"
+            "wohnkuche mit essbereich,κουζινα τραπεζαρια και σαλονι,kitchen dining and living room,"
+            "cocina comedor y salon,cuisine salle a manger et salon,konyha etkezo es nappali,"
+            "cucina pranzo e soggiorno,virtuve edamistaba un viesistaba,keuken eet en woonkamer,"
+            "kuchnia jadalnia i salon,bucatarie sufragerie si living,кухня столовая и гостиная,"
+            "kuchyna jedalen a obyvacka,kuhinja jedilnica in dnevna soba,кухиња трпезарија и дневна соба,"
+            "kuhinja trpezarija i dnevna soba,kok matplats och vardagsrum,кухня ідальня і вітальня"
+        ),
+    ),
     (
         "kitchen",
         _words(
@@ -250,7 +270,7 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     (
         "living",
         _words(
-            "living*,salon,салон,piece de vie,wohn*,soggiorno,salotto,woonkamer,sala de estar,dnevna*,camera de zi,"
+            "living*,salon,салон,wohn*,soggiorno,salotto,woonkamer,sala de estar,dnevna*,camera de zi,"
             "stue,vardagsrum,хол,дневна,гостиная,вітальня,nappali,obyvacka,obyvaci*,dzivojama,viesistaba,σαλονι,καθιστικο,"
             "дневни"
         ),

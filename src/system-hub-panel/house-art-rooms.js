@@ -45,6 +45,7 @@ const haKind = (draw, wall, floor = HA_BOARD, x = 0, w = 548, h = 256, more = nu
 export const HA_KINDS = {
   living: haKind(HR_SITE.living, "warm", HA_BOARD, 0, 545, 280, [[0, 802], [0, 890], [0, 1092]]),
   lounge: haKind(HR_INDOORS.lounge, "warm"),
+  open_plan: haKind(HR_INDOORS.open_plan, "warm", HA_BOARD, 0, 808, 280),
   kitchen: haKind(HR_SITE.kitchen, "green", HA_TILED, 6, 602, 280),
   dining: haKind(HR_INDOORS.dining, "peach"),
   office: haKind(HR_SITE.office, "boards", ["#8c9cb5", "#66779a"], 344, 456, 280),
