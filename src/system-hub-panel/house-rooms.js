@@ -10,7 +10,7 @@ import { shDeal, shDragRow } from "./room-drag.js";
 
 // The families of the window, and their illustrations: the 28 of HOUSE_ROOM_KINDS
 export var SH_ROOM_GROUPS = {
-  living: ['living', 'lounge', 'kitchen', 'dining', 'office', 'games', 'cinema', 'gym'],
+  living: ['living', 'lounge', 'open_plan', 'kitchen', 'dining', 'office', 'games', 'cinema', 'gym'],
   bedrooms: ['bedroom', 'baby', 'kids', 'teen', 'guest'],
   water: ['bathroom', 'toilet', 'laundry'],
   passages: ['hall', 'corridor', 'garage', 'workshop', 'cellar', 'attic'],

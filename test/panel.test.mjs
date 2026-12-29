@@ -5089,7 +5089,7 @@ test('settings: the illustration of a room is picked, kept as a draft, then set 
   click('rm_open', 'suite');
   // Every illustration once, as a picture whose drawing is well formed
   const html = p._rmDialog();
-  assert.equal(html.match(/data-action="rm_pick"/g).length, 29);
+  assert.equal(html.match(/data-action="rm_pick"/g).length, 30);
   for (const [, uri] of html.matchAll(/src="data:image\/svg\+xml,([^"]+)"/g)) {
     const svg = decodeURIComponent(uri);
     assert.doesNotMatch(svg, /NaN|undefined/);
@@ -5249,7 +5249,7 @@ test('updates: the logos stay the same elements from one drawing to the next', (
 
 // Where each kind of room can really be, on every floor and with every setting, against the table written out here
 const TABLE = {
-  'living lounge dining baby hall attic balcony veranda': ['inside'],
+  'living lounge open_plan dining baby hall attic balcony veranda': ['inside'],
   'bedroom kids teen games cinema bathroom laundry corridor cellar': ['inside', 'basement'],
   kitchen: ['inside', 'outside'],
   'office guest gym toilet garage workshop pool': ['inside', 'basement', 'outside'],
@@ -5270,7 +5270,7 @@ const everyPlace = (check) => {
             check({ levels, on, kind, said, at, can, told: can.find((to) => SAYS[to] === said) });
             n++;
           }
-  assert.equal(n, 1276);
+  assert.equal(n, 1320);
 };
 /** The places offered: those of the table and the one it goes to by itself, no choice with a single one. */
 const offered = (can, auto) => {

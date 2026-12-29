@@ -3104,6 +3104,7 @@
         "hsr_group_outside": "Utomhus",
         "room_living": "Vardagsrum",
         "room_lounge": "Sällskapsrum",
+        "room_open_plan": "Kök, matplats och vardagsrum",
         "room_kitchen": "Kök",
         "room_dining": "Matsal",
         "room_office": "Kontor",

@@ -3104,6 +3104,7 @@
         "hsr_group_outside": "Exterior",
         "room_living": "Living",
         "room_lounge": "Cameră de zi",
+        "room_open_plan": "Bucătărie, sufragerie și living",
         "room_kitchen": "Bucătărie",
         "room_dining": "Sufragerie",
         "room_office": "Birou",
