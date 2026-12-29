@@ -83,7 +83,7 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
             "cuisine americaine,cuisine salon,salon cuisine,cuisine sejour,sejour cuisine,wohnkuche,"
             "offene kuche,kuche wohnzimmer,wohnzimmer kuche,cocina salon,salon cocina,cocina abierta,"
             "cocina americana,cucina soggiorno,soggiorno cucina,woonkeuken,open keuken,keuken woonkamer,"
-            "woonkamer keuken,cozinha sala,sala cozinha,cozinha aberta,kuchnia salon,salon kuchnia,"
+            "woonkamer keuken,sala cozinha,cozinha aberta,kuchnia salon,salon kuchnia,"
             "salon z aneksem,koekkenalrum,kokkenalrum,kok vardagsrum,konyha nappali,nappali konyha,"
             "amerikai konyha,кухня трапезария и хол,kuchyne jidelna a obyvaci pokoj,kokken spisestue og stue,"
             "wohnkuche mit essbereich,κουζινα τραπεζαρια και σαλονι,kitchen dining and living room,"
@@ -91,6 +91,10 @@ _ROOMS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
             "cucina pranzo e soggiorno,virtuve edamistaba un viesistaba,keuken eet en woonkamer,"
             "kuchnia jadalnia i salon,bucatarie sufragerie si living,кухня столовая и гостиная,"
             "kuchyna jedalen a obyvacka,kuhinja jedilnica in dnevna soba,кухиња трпезарија и дневна соба,"
+            "cuisine et salon,salon et cuisine,cuisine et sejour,sejour et cuisine,living room and kitchen,"
+            "kuche und wohnzimmer,wohnzimmer und kuche,cocina y salon,salon y cocina,cucina e soggiorno,"
+            "soggiorno e cucina,keuken en woonkamer,woonkamer en keuken,sala e cozinha,cozinha sala de estar,"
+            "cozinha e sala de estar,cozinha sala de jantar e estar,"
             "kuhinja trpezarija i dnevna soba,kok matplats och vardagsrum,кухня ідальня і вітальня"
         ),
     ),
