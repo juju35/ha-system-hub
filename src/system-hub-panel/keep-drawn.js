@@ -40,6 +40,8 @@ export const shPatch = (live, was, next) => {
   }
   shKeepAttributes(live, was, next);
   const [now, before, after] = [live, was, next].map(shDrawnNodes);
+  // Only its attributes differ: what an element put in itself stays (an icon draws itself again)
+  if (before.length === after.length && before.every((n, i) => n.isEqualNode(after[i]))) return;
   // Not as it was drawn any more, or a field whose text is its value: written whole
   if (!shSameNodes(now, before) || ['select', 'textarea'].includes(live.localName)) {
     live.replaceChildren(...after.map(shShown));

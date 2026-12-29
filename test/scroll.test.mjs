@@ -271,3 +271,24 @@ test('what a part of a tab reads by itself leaves an open form alone, but for wh
     assert.match(body, /_readRender\(force\)/, name);
   }
 });
+
+test('an element that fills itself is not emptied when only its attributes change', { skip: !browser && 'no Chromium' }, async () => {
+  const out = await onePage(async () => {
+    customElements.define('ha-icon', class extends HTMLElement {
+      static observedAttributes = ['icon'];
+      connectedCallback() {
+        this.innerHTML = `<b>${this.getAttribute('icon')}</b>`;
+      }
+      attributeChangedCallback() {
+        if (this.isConnected) this.connectedCallback();
+      }
+    });
+    let busy = true;
+    const el = panelOf('house', () => 'House', () => `<ha-card><button><ha-icon${busy ? ' class="spin"' : ''} icon="${busy ? 'loading' : 'refresh'}"></ha-icon>Refresh</button></ha-card>`);
+    busy = false;
+    el._idleRender();
+    const icon = el.shadowRoot.querySelector('main ha-icon');
+    return [icon.className, icon.innerHTML];
+  });
+  assert.deepEqual(out, ['', '<b>refresh</b>']);
+});
