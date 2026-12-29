@@ -58,5 +58,5 @@ export const shPatch = (live, was, next) => {
     for (const n of after.slice(start, after.length - end)) live.insertBefore(shShown(n), at);
     return;
   }
-  now.forEach((n, i) => shPatch(n, before[i], after[i]));
+  for (const [i, n] of now.entries()) shPatch(n, before[i], after[i]);
 };
