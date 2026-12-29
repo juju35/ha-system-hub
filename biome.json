@@ -1,6 +1,6 @@
 {
   "files": {
-    "includes": ["**/*.js", "**/*.mjs", "!**/dist", "!**/vendor", "!**/node_modules", "!**/*.min.js", "!custom_components/system_hub/frontend/system-hub-panel.js", "!custom_components/system_hub/frontend/cards"]
+    "includes": ["**/*.js", "**/*.mjs", "!**/dist", "!**/vendor", "!**/node_modules", "!**/*.min.js", "!custom_components/system_hub/frontend/system-hub-panel.js", "!custom_components/system_hub/frontend/system-hub-houses.js", "!custom_components/system_hub/frontend/cards"]
   },
   "linter": {
     "enabled": true,

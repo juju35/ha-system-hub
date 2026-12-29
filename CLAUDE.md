@@ -96,7 +96,9 @@ This builds on other Home Assistant integrations, so keep the `## Supported inte
 
 ## Source layout
 - The panel and the cards are ES modules in `src/system-hub-panel/` and `src/<card>/` (entry `src/<stem>/index.js`), assembled by `scripts/build-frontend.mjs` (`scripts/bundle.mjs`) into `custom_components/system_hub/frontend/system-hub-panel.js` and `frontend/cards/<card>.js` (a stem ending in `-card`), the classic scripts the integration serves: modules concatenated in the order of the entry file, import lines removed, `export` dropped. The assembled files are **not committed** (gitignored); build them before `pytest`, the node tests and the screenshots (CI and the release do).
+- The drawings of Devices → House (`src/system-hub-houses/`) are a module of their own, `frontend/system-hub-houses.js`, imported by the panel when the house or the settings of its rooms is first shown (`src/system-hub-panel/houses.js`); its entry lists what it exports.
 - Modules share one scope, so top-level names stay unique across modules; a new module must be listed in its `index.js`.
+- The release adds a `.gz` next to each frontend file: Home Assistant serves it in the file's place. Replacing a file of an installed release by hand means removing its `.gz` too.
 - Translations: one file per language in `src/<card>/i18n/<lang>.js` (`export default { … };`), gathered by the table file next to them and rebuilt into a single object literal at build for `scripts/i18n-split.mjs`.
 - `system-hub-icons.js` (under 40 KB) stays committed as it is.
 

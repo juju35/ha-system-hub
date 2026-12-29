@@ -5,6 +5,8 @@ import { test } from 'node:test';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../custom_components/system_hub/frontend/system-hub-panel.js', import.meta.url), 'utf8');
+// The drawings of the house, a file the panel imports: given beforehand here
+const houses = readFileSync(new URL('../custom_components/system_hub/frontend/system-hub-houses.js', import.meta.url), 'utf8');
 const en = JSON.parse(readFileSync(new URL('../custom_components/system_hub/translations/en.json', import.meta.url), 'utf8'));
 const context = {
   HTMLElement: class {
@@ -31,6 +33,7 @@ const context = {
   clearTimeout() {},
 };
 vm.createContext(context);
+vm.runInContext(`(() => {${houses.replace(/^export /gm, '')}\nglobalThis.systemHubHouses = { hmHouseSvg, hmRoomSvg, hmYardSvg };})()`, context);
 vm.runInContext(`${source}\nthis.panel = { SystemHubPanel, SH_SCENES, shScene, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth, shRedundancy, shFocusSelector };`, context);
 const { SystemHubPanel, SH_SCENES, shScene, shBytes, shTone, shSpark, shEsc, shErr, shFormData, shFormSubmit, shFormErrors, shZhaGraph, shZ2mGraph, shMatterGraph, shZwaveGraph, shBluetoothGraph, shZuiNetworks, shZuiTopics, shNetLayout, shTipPlace, shNetHealth, shRedundancy, shFocusSelector } = context.panel;
 
@@ -5474,4 +5477,58 @@ test("house: the building goes without its neighbours' floors when the whole of 
   } finally {
     [context.innerWidth, context.innerHeight] = kept;
   }
+});
+
+test('house: its drawings are fetched when it is first shown, next to the panel, and asked again after a failure', async () => {
+  const asked = [];
+  const later = [];
+  let there = false;
+  const own = { ...context, setTimeout: (fn, ms) => later.push({ fn, ms }) };
+  delete own.systemHubHouses;
+  delete own.panel;
+  own.importFile = async (url) => {
+    asked.push(url);
+    if (!there) throw new Error('404');
+    return context.systemHubHouses;
+  };
+  vm.createContext(own);
+  // a sandbox has no import() of its own
+  vm.runInContext(`${source.replace('import(url)', 'importFile(url)')}\nthis.panel = { SystemHubPanel };`, own);
+  const p = new own.panel.SystemHubPanel();
+  let drawn = 0;
+  Object.assign(p, { _hass: { language: 'en', localize }, _localize: localize, _state: { loaded: true, modules: [], tabs: [], house: true }, _tab: 'house', isConnected: true, _render: () => { drawn += 1; } });
+  p.panel = { config: { _panel_custom: { module_url: '/system_hub_static/system-hub-panel.js?v=1.2.3' } } };
+  const area = { id: 'hall', name: 'Hall', icon: null, kind: 'hall', devices: [] };
+  const data = { floors: [{ id: 'up', name: 'Upstairs', areas: [area] }], loose: [], no_area: [] };
+  const settle = () => new Promise((resolve) => { setImmediate(resolve); });
+  assert.deepEqual(asked, []);
+  assert.match(p._hsPlan(data), /Loading/);
+  assert.match(p._rmPic('hall'), /^<img class="rmpic" alt="">$/);
+  p._hsZoom = 'up';
+  assert.match(p._hsPlan(data), /class="hsrart"><\/div>[\s\S]*Hall/);
+  p._hsZoom = null;
+  await settle();
+  assert.deepEqual(asked, ['/system_hub_static/system-hub-houses.js?v=1.2.3']);
+  assert.match(p._hsPlan(data), /Failed: 404/);
+  assert.equal(drawn, 1);
+  there = true;
+  assert.equal(later.length, 1);
+  later[0].fn();
+  await settle();
+  assert.deepEqual(asked, ['/system_hub_static/system-hub-houses.js?v=1.2.3', '/system_hub_static/system-hub-houses.js?v=1.2.3&retry=1']);
+  assert.equal(drawn, 2);
+  assert.match(p._hsPlan(data), /class="hsroom/);
+  assert.match(p._rmPic('hall'), /src="data:image\/svg/);
+  // Another tab is left alone
+  p._tab = 'status';
+  p._housesDrawn();
+  assert.equal(drawn, 2);
+  // So is a form open in the settings: drawn again, it would lose what is typed
+  p._tab = 'settings';
+  p._cfg = { flow: { type: 'form' } };
+  p._housesDrawn();
+  assert.equal(drawn, 2);
+  p._cfg = null;
+  p._housesDrawn();
+  assert.equal(drawn, 3);
 });

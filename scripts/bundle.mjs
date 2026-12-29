@@ -3,7 +3,9 @@
 // one script and share its names, so nothing else changes: comments, placeholders (__VERSION__, …) and the order of
 // the code stay as written. A translation table (one file per language in an i18n/ folder, gathered by a table file)
 // is rebuilt into a single object literal, the table scripts/i18n-split.mjs splits per language.
-// No dependency; the result is parsed as a classic script (no import/export may be left).
+// A file loaded as an ES module keeps the exports other files import from it: its entry lists them,
+// `export { a, b } from "./module.js";`, and those declarations keep their `export` keyword (any other is dropped).
+// Dependency: acorn. The result is parsed as a classic script (no import/export may be left but those).
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,6 +14,7 @@ import { parse } from "acorn";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const IMPORT = /^import (?:\{[^}]*\}|\w+) from "(\.{1,2}\/[^"]+)";\n/gm;
 const SIDE = /^import "(\.{1,2}\/[^"]+)";$/gm;
+const PUBLIC = /^export \{([^}]*)\} from "\.{1,2}\/[^"]+";$/gm;
 
 // A table file: imports one file per language, then for each table `export const NAME = {`, one line per language
 // (`  lang,` / `  "lang": id,` or `  'lang': id,` (quotes kept) when the language file is that table, `  lang: id.NAME,` when it holds several), `};`.
@@ -50,7 +53,7 @@ const table = (path, code) => {
   return out;
 };
 
-const moduleCode = (path) => {
+const moduleCode = (path, keep) => {
   const code = readFileSync(path, "utf8");
   if (/[\\/]i18n[\\/]/.test(path)) {
     const t = table(path, code);
@@ -59,17 +62,23 @@ const moduleCode = (path) => {
   return code
     .replace(IMPORT, "")
     .replace(/^\n+/, "")
-    .replace(/^export (?=(?:const|let|var|function\*?|async function|class) )/gm, "");
+    .replace(/^export (?=(?:const|let|var|function\*?|async function|class) (\w+))/gm, (kw, name) => (keep.has(name) ? kw : ""));
 };
 
 export const bundle = (entry = "src/index.js") => {
   const path = `${root}${entry}`;
-  const parts = [...readFileSync(path, "utf8").matchAll(SIDE)].map((m) => moduleCode(join(dirname(path), m[1])));
+  const index = readFileSync(path, "utf8");
+  const keep = new Set([...index.matchAll(PUBLIC)].flatMap((m) => m[1].split(",").map((x) => x.trim()).filter(Boolean)));
+  const parts = [...index.matchAll(SIDE)].map((m) => moduleCode(join(dirname(path), m[1]), keep));
   const code = `${parts.map((p) => p.replace(/\n+$/, "")).join("\n\n")}\n`;
-  // no import/export statement may be left (a card may use import.meta, so it is parsed as a module)
+  // no import/export statement may be left but the exports of the entry (a card may use import.meta, so it is parsed as a module)
   const ast = parse(code, { ecmaVersion: "latest", sourceType: "module" });
-  const left = ast.body.find((n) => /^(Import|Export)/.test(n.type));
+  const names = (n) => (n.declaration?.declarations?.map((x) => x.id.name) ?? [n.declaration?.id?.name]);
+  const kept = ast.body.filter((n) => n.type === "ExportNamedDeclaration" && names(n).every((x) => keep.has(x)));
+  const left = ast.body.find((n) => /^(Import|Export)/.test(n.type) && !kept.includes(n));
   if (left) throw new Error(`${entry}: ${left.type} left in the bundle at ${code.slice(0, left.start).split("\n").length}`);
+  const missing = [...keep].filter((x) => !kept.flatMap(names).includes(x));
+  if (missing.length) throw new Error(`${entry}: exported but not declared: ${missing.join(", ")}`);
   return code;
 };
 
