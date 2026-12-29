@@ -158,6 +158,116 @@ test('a read of the state that changes nothing shown leaves the tab as it is', {
     out.house = written(() => el._idleRender());
     return out;
   });
-  assert.deepEqual(out, { same: false, asked: true, other: true, house: true });
+  assert.deepEqual(out, { same: false, asked: true, other: true, house: false });
   await page.close();
+});
+
+// A panel with one tab, its content given by `content`, its banner by `title`
+const onePage = async (run, arg) => {
+  const page = await browser.newPage({ viewport: { width: 900, height: 400 } });
+  await page.setContent('<!doctype html><body style="margin:0"></body>');
+  for (const content of [HA_CARD, panelSource]) await page.addScriptTag({ content });
+  await page.evaluate(() => {
+    window.frames4 = async () => {
+      for (let n = 0; n < 4; n++) await new Promise(requestAnimationFrame);
+    };
+    window.panelOf = (tab, title, content) => {
+      const el = document.createElement('system-hub-panel');
+      Object.assign(el, { _tabs: () => [tab], _groups: () => [tab], _applyRoute() {}, _applyHeader() {}, _load() {}, _start() {} });
+      el._top = () => `<div class="shtop"><div class="shbanner good"><svg class="shscene"></svg><div class="shhead"><span class="shtitle">${title()}</span><span class="shzooms"></span></div></div></div>`;
+      el._content = content;
+      el._tab = tab;
+      document.body.appendChild(el);
+      el._render();
+      return el;
+    };
+  });
+  const out = await page.evaluate(run, arg);
+  await page.close();
+  return out;
+};
+
+test('a read of the state writes only what shows something else: the rest, the focus and the text selected stay', { skip: !browser && 'no Chromium' }, async () => {
+  const out = await onePage(async () => {
+    let [seen, title] = ['1 minute', 'one'];
+    const el = panelOf('silent', () => title, () => `<ha-card><p class="a">Read ${seen} ago</p><p class="b">Some text</p><button data-action="refresh">Refresh</button><input data-draft="q" value=""></ha-card>`);
+    await frames4();
+    const root = el.shadowRoot;
+    const at = (sel) => root.querySelector(sel);
+    const kept = ['ha-card', '.a', '.b', '.shbanner', '.shscene', '.tab', 'ha-menu-button.bmenu', 'button[data-action="refresh"]'].map((sel) => [sel, at(sel)]);
+    at('.tab').focus();
+    at('input').value = 'typed';
+    getSelection().selectAllChildren(at('.b'));
+    seen = '2 minutes';
+    title = 'two';
+    el._idleRender();
+    await frames4();
+    return {
+      lost: kept.filter(([sel, node]) => at(sel) !== node).map(([sel]) => sel),
+      texts: [at('.a').textContent, at('.shtitle').textContent],
+      typed: at('input').value,
+      focus: root.activeElement?.dataset.group,
+      menu: at('.shhead').firstElementChild.localName,
+      cogs: root.querySelectorAll('[data-action="go_settings"]').length,
+    };
+  });
+  assert.deepEqual(out, { lost: [], texts: ['Read 2 minutes ago', 'two'], typed: 'typed', focus: 'silent', menu: 'ha-menu-button', cogs: 1 });
+});
+
+test('a page brought up to date shows the same as one drawn whole', { skip: !browser && 'no Chromium' }, async () => {
+  const wrong = await onePage(async () => {
+    let seed = 5;
+    const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n;
+    const rows = [];
+    const row = (r) => `<div class="item ${r.tone}"${r.tip ? ` title="${r.tip}"` : ''}><b>${r.id}</b>${r.on ? '<i class="on"></i>' : ''}<img alt="${r.tone}"><select><option ${r.on ? 'selected' : ''}>a</option></select><textarea>${r.tip}</textarea><input value="${r.tip}" type="text"></div>`;
+    const el = panelOf('house', () => rows.length, () => `<ha-card>${rows.map(row).join('')}</ha-card>${rows.length % 2 ? '<h2>Odd</h2>' : ''}<ha-card>end</ha-card>`);
+    const shown = () => ['.topbar', 'main'].map((sel) => el.shadowRoot.querySelector(sel).innerHTML).join('') + [...el.shadowRoot.querySelectorAll('input, textarea')].map((f) => f.value);
+    const out = [];
+    for (let n = 0; n < 150; n++) {
+      const at = rnd(rows.length + 1);
+      if (rnd(3)) rows.splice(at, 0, { id: n, tone: ['good', 'bad'][rnd(2)], tip: ['', 'tip'][rnd(2)], on: rnd(2) });
+      else rows.splice(at, 1 + rnd(3));
+      if (rows[0]) Object.assign(rows[rnd(rows.length)], { tone: 'warn', on: rnd(2), tip: `t${n}` });
+      if (!rnd(9)) rows.reverse();
+      el._idleRender();
+      const patched = shown();
+      el._render();
+      if (patched !== shown()) out.push(n);
+    }
+    return out;
+  });
+  assert.deepEqual(wrong, []);
+});
+
+test('a list left in place is where it was put since, one written again goes back there', { skip: !browser && 'no Chromium' }, async () => {
+  const out = await onePage(async () => {
+    let [text, kind] = ['one', 'div'];
+    const el = panelOf('house', () => 'House', () => `<ha-card><p>${text}</p><${kind}><div class="hsinvwrap" data-scroll="inventory" style="height:200px;overflow:auto"><div style="height:800px"></div></div></${kind}><div style="height:900px"></div></ha-card>`);
+    await frames4();
+    const list = () => el.shadowRoot.querySelector('.hsinvwrap');
+    window.scrollTo(0, 300);
+    list().scrollTop = 120;
+    const first = list();
+    text = 'two';
+    el._idleRender();
+    list().scrollTop = 150;
+    await frames4();
+    const inPlace = [list() === first, list().scrollTop, window.scrollY];
+    kind = 'section';
+    el._idleRender();
+    await frames4();
+    return { inPlace, again: [list() === first, list().scrollTop, window.scrollY] };
+  });
+  assert.deepEqual(out, { inPlace: [true, 150, 300], again: [false, 150, 300] });
+});
+
+test('what a part of a tab reads by itself leaves an open form alone, but for what is asked for', () => {
+  const at = panelSource.indexOf('_readRender(force) {');
+  assert.ok(at > 0);
+  // Every background read (`_xxLoad`) goes by _readRender or _idleRender
+  for (const name of ['_inLoad', '_bkLoad', '_pgLoad', '_scLoad', '_rsLoad']) {
+    const from = panelSource.indexOf(`async ${name}(`);
+    const body = panelSource.slice(from, panelSource.indexOf('\n  }', from));
+    assert.match(body, /_readRender\(force\)/, name);
+  }
 });

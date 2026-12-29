@@ -30,7 +30,7 @@ export var SH_ASSIST_METHODS = {
     } catch (err) {
       this._ah = { error: shErr(err) };
     }
-    if (this._tab === 'configuration') this._render();
+    if (this._tab === 'configuration') this._readRender(force);
   },
 
   // An engine is there when its entity has a state that is not unavailable (a conversation agent may be an id)

@@ -104,7 +104,7 @@ export var SH_ENERGY_METHODS = {
     } catch (err) {
       this._eq = { error: err?.message || err?.code || String(err), at: Date.now() };
     }
-    if (this._tab === 'database') this._render();
+    if (this._tab === 'database') this._readRender(force);
   },
 
   // energy/validate answers in the order of the sources, then of the devices

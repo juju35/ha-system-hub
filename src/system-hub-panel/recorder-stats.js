@@ -21,7 +21,7 @@ export var SH_RECORDER_STATS_METHODS = {
     } catch (err) {
       this._rs = { error: shErr(err) };
     }
-    if (this._tab === 'database') this._render();
+    if (this._tab === 'database') this._readRender(force);
   },
 
   _rsIssue(d, id) {

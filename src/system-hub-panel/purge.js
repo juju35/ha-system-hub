@@ -17,7 +17,7 @@ export var SH_PURGE_METHODS = {
     } catch (err) {
       this._pg = { ...this._pg, error: shErr(err) };
     }
-    if (this._tab === 'purge') this._render();
+    if (this._tab === 'purge') this._readRender(force);
   },
 
   // What the folders hold and what a purge would delete now, once read

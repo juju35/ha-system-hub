@@ -196,6 +196,8 @@ export var SH_HOUSE_PLAN_METHODS = {
     if (!house || !this._hsCutOf || short === !!this._hsShort) return;
     this._hsShort = short;
     house.outerHTML = this._hsCut(...this._hsCutOf);
+    // Not what was drawn any more: the next drawing is a whole one
+    this._drawnHtml = null;
     this._hsKeepArt(main);
   },
 
@@ -203,12 +205,17 @@ export var SH_HOUSE_PLAN_METHODS = {
   _hsKeepArt(main) {
     for (var [name, art] of [['house', this._hsArt], ['yard', this._hsYard]]) {
       var spot = main.querySelector(`.hsart.${name}`);
-      if (!spot || !art) continue;
+      // The page left as it was: the drawing there gives way to one that shows something else
+      var there = spot || (this._hsPlaced?.[name]?.isConnected ? this._hsPlaced[name] : null);
+      if (!there || !art || there === art.node) continue;
       if (!art.node) {
-        spot.innerHTML = art.svg;
-        art.node = spot.firstElementChild;
+        // Parsed in the place it goes to, or in one of its own when that is the drawing before
+        var box = spot || document.createElement('div');
+        box.innerHTML = art.svg;
+        art.node = box.firstElementChild;
       }
-      spot.replaceWith(art.node);
+      there.replaceWith(art.node);
+      (this._hsPlaced ||= {})[name] = art.node;
     }
   },
 

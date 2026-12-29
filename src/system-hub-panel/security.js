@@ -17,7 +17,7 @@ export var SH_SECURITY_METHODS = {
       this._sc = { ...this._sc, error: shErr(err) };
     }
     delete this._busy.sc_scan;
-    if (shTabBase(this._tab) === 'security' || rescan) this._render();
+    if (shTabBase(this._tab) === 'security' || rescan) this._readRender(force);
   },
 
   // What needs a look: refusals from the Internet in 24 h, recent bans — neither acknowledged since —, add-ons not

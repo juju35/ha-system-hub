@@ -229,7 +229,7 @@ export var SH_HOUSE_METHODS = {
       this._messages.hs_routes = { tone: 'bad', text: this._t('sl_net_failed', { error: shErr(err) }) };
     } finally {
       this._hsReading = false;
-      if (this._tab === 'house') this._render();
+      if (this._tab === 'house') this._idleRender();
     }
   },
 
@@ -347,11 +347,11 @@ export var SH_HOUSE_METHODS = {
 
   _hsMountMap(main) {
     var viewport = main.querySelector('.hmviewport');
-    if (!viewport) return;
-    var lines = [...viewport.querySelectorAll('path[data-from]')];
+    if (!viewport || viewport._hsBound) return;
+    viewport._hsBound = true;
     var highlight = (event) => {
       var id = event.target.closest?.('.hsmark')?.dataset.id;
-      for (var line of lines) {
+      for (var line of viewport.querySelectorAll('path[data-from]')) {
         var match = id && (id === line.dataset.from || id === line.dataset.to);
         line.style.opacity = id && !match ? '0.13' : '1';
         line.style.strokeWidth = match ? '3.5' : '2';

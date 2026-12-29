@@ -122,7 +122,7 @@ export var SH_HOUSE_ROOMS_METHODS = {
         });
         this._rmCars.set(id, el);
       }
-      spot.append(el);
+      if (el.parentNode !== spot) spot.append(el);
       el.setup?.({ t: (key, vars) => this._t(key, vars), lang: this._hass?.language, value: ccCarOf(this._rmGet('house_cars')[id]) });
     }
     for (const { el, focus, at } of held) {

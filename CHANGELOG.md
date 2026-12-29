@@ -5,6 +5,11 @@
 ### Performance
 - The panel opens faster the first time after an update, away from home above all: Home Assistant now sends its files compressed, 325 KB instead of 1.4 MB
 - The drawings of **Devices → House** are in a file of their own, loaded when the house, or the settings of its rooms, is first shown
+- The panel only writes again what changed since its last read, every ten seconds: the picture of the banner no longer starts over, and a "5 minutes ago" that moves on no longer redraws the whole tab
+
+### Fixes
+- The focus of the keyboard on a tab and the text being selected are no longer lost at each refresh
+- A list open in a form (Settings, an exclusion of the silent devices) is no longer closed once a minute, when the data of another tab is read again
 
 ## 5.18.1 - 2026-12-29
 

@@ -25,7 +25,7 @@ export var SH_BACKUP_CLEANUP_METHODS = {
       this._bxAddons.slugs = null;
     }
     if (!this._bxAddons.slugs) this._bxAddons.at -= 240000;
-    if (this._tab === 'backups') this._render();
+    if (this._tab === 'backups') this._idleRender();
   },
 
   // Whether an add-on of a backup (its key) is known to be uninstalled
