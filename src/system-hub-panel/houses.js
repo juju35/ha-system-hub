@@ -39,7 +39,8 @@ export var SH_HOUSES_METHODS = {
   },
 
   _housesDrawn() {
-    if (this._state && ['house', 'settings'].includes(this._tab)) this._render();
+    // A form open in the settings is left as it is: they come with its next drawing
+    if (this._state && ['house', 'settings'].includes(this._tab)) this._idleRender();
   },
 };
 

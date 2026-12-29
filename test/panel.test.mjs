@@ -5523,4 +5523,12 @@ test('house: its drawings are fetched when it is first shown, next to the panel,
   p._tab = 'status';
   p._housesDrawn();
   assert.equal(drawn, 2);
+  // So is a form open in the settings: drawn again, it would lose what is typed
+  p._tab = 'settings';
+  p._cfg = { flow: { type: 'form' } };
+  p._housesDrawn();
+  assert.equal(drawn, 2);
+  p._cfg = null;
+  p._housesDrawn();
+  assert.equal(drawn, 3);
 });
