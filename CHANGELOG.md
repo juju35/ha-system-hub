@@ -7,7 +7,8 @@
 
 ### Fixes
 - **Batteries**: a replacement forecast worked out in the first hours of the day is no longer dated the day before (#399)
-- **Logs, Status**: a single error or warning is in the singular, in every language (#400)
+- **Status, Logs, Security**: a count of one is in the singular (*1 error*, *1 add-on not protected*), in every language (#400)
+- **Status**: the errors counted are called what they are, the *frequent errors* of the last 24 h, and the **Logs** tab says how many of its errors are frequent; with a level chosen, it says that the list alone is filtered (#400)
 
 ## 5.19.0 - 2026-12-30
 
