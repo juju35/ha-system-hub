@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.18.3 - 2026-12-30
+
+### Fixes
+- **Cleanup → Dashboards**: a resource that brings several cards is no longer said to be unused when only its mini-card is on a dashboard (`alarm-card.js` with `alarm-mini-card`, `ent-one-card.js` with `ent-one-mini-card`). The cards are now read from the file itself, the files integrations serve included; a resource whose file cannot be read is *to check*, never *unused*.
+
 ## 5.18.2 - 2026-12-29
 
 ### Performance
