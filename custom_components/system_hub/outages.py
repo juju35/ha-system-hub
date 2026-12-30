@@ -26,6 +26,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
+from .database.reading import reading
 from .registry_compat import all_devices
 
 DAYS: Final = 7
@@ -46,10 +47,9 @@ def _read(instance: Any, since: float) -> tuple[list[tuple[str, float, bool]], l
     """Run in the recorder's thread: every change to or from unavailable since `since` ((entity, time, down)), oldest
     first, and the times Home Assistant started."""
     from homeassistant.components.recorder.db_schema import RecorderRuns, States, StatesMeta  # noqa: PLC0415
-    from homeassistant.components.recorder.util import session_scope  # noqa: PLC0415
 
     events: list[tuple[str, float, bool]] = []
-    with session_scope(session=instance.get_session(), read_only=True) as session:
+    with reading(instance) as session:
         downs = (
             session.query(States.state_id, StatesMeta.entity_id, States.last_updated_ts)
             .join(StatesMeta, States.metadata_id == StatesMeta.metadata_id)

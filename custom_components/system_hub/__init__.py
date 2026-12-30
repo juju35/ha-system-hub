@@ -74,6 +74,7 @@ from .containers.const import SERVICE_REFRESH
 from .containers.monitor import ContainerMonitor
 from .database import settings as database_settings
 from .database.monitor import DatabaseMonitor
+from .database.reading import async_stop_reads
 from .database.storms import CONF_STORM_RATE, StormWatcher
 from .forecast import DiskForecast
 from .forecast import async_remove as async_remove_forecast
@@ -340,6 +341,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         await _register_cards()
     else:
         hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, _register_cards)
+
+    # A read of the recorder's database still running when it closes would crash Home Assistant, or hold its stop
+    async def _stop_reads(_event: Event) -> None:
+        await async_stop_reads(hass)
+
+    hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop_reads)
 
     async def containers_refresh(_call: ServiceCall) -> None:
         """Read the containers now; fails when the Supervisor could not be read."""
