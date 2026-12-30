@@ -192,8 +192,8 @@ export var SH_STATUS_METHODS = {
       var worst = day.filter((g) => g.errors >= (s.logs.error_threshold ?? 10));
       var frequent = worst.reduce((sum, g) => sum + g.errors, 0);
       var occasional = day.reduce((sum, g) => sum + g.errors, 0) - frequent;
-      if (!worst.length) return ['good', this._t('lg_no_frequent'), occasional ? n('lg_n_occasional', occasional) : ''];
-      return ['bad', n('lg_n_errors', frequent), join(worst.slice(0, 3).map((g) => `${shIntegration(g.domain)} ×${g.errors}`))];
+      if (!worst.length) return ['good', this._t('lg_no_frequent'), occasional ? this._lgCount('lg_n_occasional', occasional) : ''];
+      return ['bad', this._lgCount('lg_n_errors', frequent), join(worst.slice(0, 3).map((g) => `${shIntegration(g.domain)} ×${g.errors}`))];
     }
     if (tab === 'silent') {
       var sl = s.silent;

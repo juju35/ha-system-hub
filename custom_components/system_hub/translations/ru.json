@@ -857,6 +857,14 @@
       "batteries_next_replacement": {
         "name": "Следующая замена",
         "state_attributes": {
+          "reason": {
+            "name": "Причина",
+            "state": {
+              "forecast": "Прогноз",
+              "low": "Низкий заряд",
+              "unavailable": "Недоступна"
+            }
+          },
           "entity_id": {
             "name": "Объект"
           },
@@ -3276,11 +3284,14 @@
         "sl_zw_n_asleep": "Спят: {n}",
         "tab_logs": "Журналы",
         "lg_n_errors": "Ошибки: {n}",
+        "lg_n_errors_one": "1 ошибка",
         "lg_n_warnings": "Предупреждения: {n}",
+        "lg_n_warnings_one": "1 предупреждение",
         "lg_frequent": "Частая",
         "lg_no_errors": "Нет ошибок",
         "lg_no_frequent": "Нет частых ошибок",
         "lg_n_occasional": "Единичные ошибки: {n}",
+        "lg_n_occasional_one": "1 единичная ошибка",
         "lg_errors": "Ошибки",
         "lg_warnings": "Предупреждения",
         "lg_integrations": "Интеграции",

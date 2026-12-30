@@ -857,6 +857,14 @@
       "batteries_next_replacement": {
         "name": "Επόμενη αντικατάσταση",
         "state_attributes": {
+          "reason": {
+            "name": "Αιτία",
+            "state": {
+              "forecast": "Πρόβλεψη",
+              "low": "Χαμηλή μπαταρία",
+              "unavailable": "Μη διαθέσιμη"
+            }
+          },
           "entity_id": {
             "name": "Οντότητα"
           },
@@ -3276,11 +3284,14 @@
         "sl_zw_n_asleep": "Σε ύπνο: {n}",
         "tab_logs": "Αρχεία καταγραφής",
         "lg_n_errors": "Σφάλματα: {n}",
+        "lg_n_errors_one": "1 σφάλμα",
         "lg_n_warnings": "Προειδοποιήσεις: {n}",
+        "lg_n_warnings_one": "1 προειδοποίηση",
         "lg_frequent": "Συχνή",
         "lg_no_errors": "Κανένα σφάλμα",
         "lg_no_frequent": "Κανένα συχνό σφάλμα",
         "lg_n_occasional": "Περιστασιακά σφάλματα: {n}",
+        "lg_n_occasional_one": "1 περιστασιακό σφάλμα",
         "lg_errors": "Σφάλματα",
         "lg_warnings": "Προειδοποιήσεις",
         "lg_integrations": "Ενσωματώσεις",

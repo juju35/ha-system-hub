@@ -628,7 +628,7 @@ async def test_forecast_days_left_and_next_replacement(hass: HomeAssistant, free
     batteries = {b["name"]: b for b in _batteries(hass)}
     assert batteries["Door"]["drain_per_day"] == 2.0
     assert batteries["Door"]["days_left"] == 20
-    replace_by = dt_util.start_of_local_day(now + day * 20)
+    replace_by = dt_util.start_of_local_day(dt_util.as_local(now) + day * 20)
     assert batteries["Door"]["replace_by"] == replace_by.isoformat()
     assert batteries["Lamp"]["drain_per_day"] == 0.0
     assert batteries["Lamp"]["days_left"] is None
@@ -637,6 +637,7 @@ async def test_forecast_days_left_and_next_replacement(hass: HomeAssistant, free
     assert dt_util.parse_datetime(sensor.state) == replace_by
     assert sensor.attributes["name"] == "Door"
     assert sensor.attributes["days_left"] == 20
+    assert sensor.attributes["reason"] == "forecast"
 
     # The level moved on: the days left follow without reading the history again, which is reread once a day.
     hass.states.async_set(door, "40", {"device_class": "battery"})
@@ -661,7 +662,32 @@ async def test_forecast_days_left_and_next_replacement(hass: HomeAssistant, free
     assert sensor.attributes["name"] == "Door"
     assert sensor.attributes["days_left"] == 0
     assert dt_util.parse_datetime(sensor.state) == dt_util.utcnow().replace(microsecond=0)
+    assert sensor.attributes["reason"] == "low"
     assert entry.state.name == "LOADED"
+
+
+async def test_forecast_date_after_midnight(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """At 00:30 in Paris it is still the day before in UTC: the date is Home Assistant's day."""
+    await hass.config.async_set_time_zone("Europe/Paris")
+    freezer.move_to("2026-12-29T23:30:00+00:00")
+    now = dt_util.utcnow()
+    day = timedelta(days=1)
+    door = add_battery(hass, "Door", "21")
+    fan = add_battery(hass, "Fan", "50")
+    history = {door: [State(door, str(61 - 2 * i), last_changed=now - day * (20 - i)) for i in range(21)]}
+    with patch("custom_components.system_hub.batteries.monitor._async_history", AsyncMock(return_value=history)):
+        await _setup(hass)
+        await hass.async_block_till_done()
+    battery = {b["name"]: b for b in _batteries(hass)}["Door"]
+    assert battery["days_left"] == 0
+    assert battery["replace_by"] == "2026-12-30T00:00:00+01:00"
+
+    # A battery that no longer answers comes first: its date is since when, not a replacement.
+    hass.states.async_set(fan, "unavailable", {"device_class": "battery"})
+    await hass.async_block_till_done()
+    sensor = next(s for s in hass.states.async_all("sensor") if s.entity_id.endswith("_next_replacement"))
+    assert sensor.attributes["name"] == "Fan"
+    assert sensor.attributes["reason"] == "unavailable"
 
 
 async def test_first_forecast_waits_for_start(hass: HomeAssistant) -> None:

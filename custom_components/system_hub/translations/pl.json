@@ -857,6 +857,14 @@
       "batteries_next_replacement": {
         "name": "Następna wymiana",
         "state_attributes": {
+          "reason": {
+            "name": "Powód",
+            "state": {
+              "forecast": "Prognoza",
+              "low": "Słaba bateria",
+              "unavailable": "Niedostępna"
+            }
+          },
           "entity_id": {
             "name": "Encja"
           },
@@ -3276,11 +3284,14 @@
         "sl_zw_n_asleep": "Uśpione: {n}",
         "tab_logs": "Dzienniki",
         "lg_n_errors": "Błędy: {n}",
+        "lg_n_errors_one": "1 błąd",
         "lg_n_warnings": "Ostrzeżenia: {n}",
+        "lg_n_warnings_one": "1 ostrzeżenie",
         "lg_frequent": "Częste",
         "lg_no_errors": "Brak błędów",
         "lg_no_frequent": "Brak częstych błędów",
         "lg_n_occasional": "Sporadyczne błędy: {n}",
+        "lg_n_occasional_one": "1 sporadyczny błąd",
         "lg_errors": "Błędy",
         "lg_warnings": "Ostrzeżenia",
         "lg_integrations": "Integracje",

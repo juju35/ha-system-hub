@@ -2197,6 +2197,11 @@ export class SystemHubPanel extends HTMLElement {
     }
   }
 
+  // "1 error", "12 errors"
+  _lgCount(key, n) {
+    return this._t(n === 1 ? `${key}_one` : key, { n });
+  }
+
   // A message's key for Ignore: its logger and the start of its first line
   _lgKey(e) {
     return `${e.name}|${String(e.message?.[0] ?? '').slice(0, 160)}`;
@@ -2263,7 +2268,7 @@ export class SystemHubPanel extends HTMLElement {
       .map((g) => {
         var head = {};
         var tone = g.errors >= threshold ? 'bad' : g.errors ? 'warn' : 'info';
-        var counts = [g.errors ? this._t('lg_n_errors', { n: g.errors }) : '', g.warnings ? this._t('lg_n_warnings', { n: g.warnings }) : ''].filter(Boolean).join(' · ');
+        var counts = [g.errors ? this._lgCount('lg_n_errors', g.errors) : '', g.warnings ? this._lgCount('lg_n_warnings', g.warnings) : ''].filter(Boolean).join(' · ');
         var debugBtn = g.domain !== 'homeassistant' && !(this._dbgState()?.running || []).some((r) => r.domain === g.domain)
           ? this._button('dbg_group', 'mdi:bug-play-outline', this._t('dbg_start'), { quiet: true, data: { domain: g.domain }, busy: this._busy.dbg_start && this._draft.dbg_domain === g.domain })
           : '';

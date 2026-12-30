@@ -1071,7 +1071,7 @@ At each notification time, the batteries low for long enough are listed, the low
 | `sensor.system_hub_battery_low_batteries` | Batteries below the threshold. Attributes: `unavailable`, `due`, `threshold`, `duration`, `batteries` (each with `entity_id`, `device_id`, `name`, `area`, `level`, `icon`, `low`, `alert`, `due`, `unavailable`, `below_since`, `drain_per_day`, `days_left`, `replace_by`, `battery_type`) |
 | `sensor.system_hub_batteries_last_notification` | Time of the last notification. Attribute: `notified` |
 | `sensor.system_hub_batteries_spare_batteries` | Battery types short of spares. Attributes: `stock`, `needed`, `short` |
-| `sensor.system_hub_batteries_next_replacement` | Date the first battery reaches the threshold. Attributes: `entity_id`, `name`, `level`, `days_left`, `forecast_at` |
+| `sensor.system_hub_batteries_next_replacement` | Date the first battery reaches the threshold. Attributes: `reason` (what the date is: `forecast`, or since when the battery is `low` or `unavailable`, which come first), `entity_id`, `name`, `level`, `days_left`, `forecast_at` |
 | `button.system_hub_batteries_notify_now` | Sends every low battery now |
 
 | Action | Description |

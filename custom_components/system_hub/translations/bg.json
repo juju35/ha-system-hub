@@ -857,6 +857,14 @@
       "batteries_next_replacement": {
         "name": "Следваща смяна",
         "state_attributes": {
+          "reason": {
+            "name": "Причина",
+            "state": {
+              "forecast": "Прогноза",
+              "low": "Изтощена батерия",
+              "unavailable": "Недостъпна"
+            }
+          },
           "entity_id": {
             "name": "Обект"
           },
@@ -3276,11 +3284,14 @@
         "sl_zw_n_asleep": "Спящи: {n}",
         "tab_logs": "Журнали",
         "lg_n_errors": "Грешки: {n}",
+        "lg_n_errors_one": "1 грешка",
         "lg_n_warnings": "Предупреждения: {n}",
+        "lg_n_warnings_one": "1 предупреждение",
         "lg_frequent": "Честа",
         "lg_no_errors": "Няма грешки",
         "lg_no_frequent": "Няма чести грешки",
         "lg_n_occasional": "Единични грешки: {n}",
+        "lg_n_occasional_one": "1 единична грешка",
         "lg_errors": "Грешки",
         "lg_warnings": "Предупреждения",
         "lg_integrations": "Интеграции",

@@ -857,6 +857,14 @@
       "batteries_next_replacement": {
         "name": "Naslednja zamenjava",
         "state_attributes": {
+          "reason": {
+            "name": "Razlog",
+            "state": {
+              "forecast": "Napoved",
+              "low": "Prazna baterija",
+              "unavailable": "Ni na voljo"
+            }
+          },
           "entity_id": {
             "name": "Entiteta"
           },
@@ -3276,11 +3284,14 @@
         "sl_zw_n_asleep": "Spečih: {n}",
         "tab_logs": "Dnevniki",
         "lg_n_errors": "Napake: {n}",
+        "lg_n_errors_one": "1 napaka",
         "lg_n_warnings": "Opozorila: {n}",
+        "lg_n_warnings_one": "1 opozorilo",
         "lg_frequent": "Pogosta",
         "lg_no_errors": "Ni napak",
         "lg_no_frequent": "Ni pogostih napak",
         "lg_n_occasional": "Občasne napake: {n}",
+        "lg_n_occasional_one": "1 občasna napaka",
         "lg_errors": "Napake",
         "lg_warnings": "Opozorila",
         "lg_integrations": "Integracije",

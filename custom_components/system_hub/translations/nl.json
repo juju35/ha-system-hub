@@ -857,6 +857,14 @@
       "batteries_next_replacement": {
         "name": "Volgende vervanging",
         "state_attributes": {
+          "reason": {
+            "name": "Reden",
+            "state": {
+              "forecast": "Prognose",
+              "low": "Batterij bijna leeg",
+              "unavailable": "Niet beschikbaar"
+            }
+          },
           "entity_id": {
             "name": "Entiteit"
           },
@@ -3276,11 +3284,14 @@
         "sl_zw_n_asleep": "{n} slapend",
         "tab_logs": "Logboeken",
         "lg_n_errors": "{n} fouten",
+        "lg_n_errors_one": "1 fout",
         "lg_n_warnings": "{n} waarschuwingen",
+        "lg_n_warnings_one": "1 waarschuwing",
         "lg_frequent": "Vaak",
         "lg_no_errors": "Geen fouten",
         "lg_no_frequent": "Geen frequente fouten",
         "lg_n_occasional": "{n} incidentele fouten",
+        "lg_n_occasional_one": "1 incidentele fout",
         "lg_errors": "Fouten",
         "lg_warnings": "Waarschuwingen",
         "lg_integrations": "Integraties",

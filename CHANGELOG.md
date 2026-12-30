@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **Batteries**: the *Next replacement* sensor says what its date is, in its `reason` attribute: a `forecast`, or since when a battery is `low` or `unavailable` (#399)
+
+### Fixes
+- **Batteries**: a replacement forecast worked out in the first hours of the day is no longer dated the day before (#399)
+- **Logs, Status**: a single error or warning is in the singular, in every language (#400)
+
 ## 5.19.0 - 2026-12-30
 
 ### Features

@@ -2339,6 +2339,14 @@ test('logs tab: the errors and warnings by integration, a level and a period; Ig
   state.logs.error_threshold = 50;
   assert.deepEqual([...p._stArea('logs')], ['good', 'No frequent errors', '30 occasional errors']);
   state.logs.error_threshold = 10;
+  // A single one is in the singular
+  assert.equal(p._lgCount('lg_n_errors', 1), '1 error');
+  assert.equal(p._lgCount('lg_n_warnings', 1), '1 warning');
+  assert.equal(p._lgCount('lg_n_errors', 2), '2 errors');
+  p._lg.entries = [entry('homeassistant.components.hue', 'ERROR', 'Once', 1, 1), entry('homeassistant.components.hue', 'WARNING', 'Once too', 1, 1)];
+  assert.match(p._content(), />1 error · 1 warning</);
+  assert.deepEqual([...p._stArea('logs')], ['good', 'No frequent errors', '1 occasional error']);
+  p._lg.entries = entries;
   // Errors only, since start: hue back, meteo_france out
   p._render = () => {};
   const click = (action, dataset) => p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action, ...dataset } } : null) } });

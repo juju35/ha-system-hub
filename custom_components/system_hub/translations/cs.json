@@ -857,6 +857,14 @@
       "batteries_next_replacement": {
         "name": "Další výměna",
         "state_attributes": {
+          "reason": {
+            "name": "Důvod",
+            "state": {
+              "forecast": "Prognóza",
+              "low": "Slabá baterie",
+              "unavailable": "Nedostupná"
+            }
+          },
           "entity_id": {
             "name": "Entita"
           },
@@ -3276,11 +3284,14 @@
         "sl_zw_n_asleep": "Spící: {n}",
         "tab_logs": "Protokoly",
         "lg_n_errors": "Chyby: {n}",
+        "lg_n_errors_one": "1 chyba",
         "lg_n_warnings": "Upozornění: {n}",
+        "lg_n_warnings_one": "1 upozornění",
         "lg_frequent": "Častá",
         "lg_no_errors": "Žádné chyby",
         "lg_no_frequent": "Žádné časté chyby",
         "lg_n_occasional": "Občasné chyby: {n}",
+        "lg_n_occasional_one": "1 občasná chyba",
         "lg_errors": "Chyby",
         "lg_warnings": "Upozornění",
         "lg_integrations": "Integrace",

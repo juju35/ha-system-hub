@@ -857,6 +857,14 @@
       "batteries_next_replacement": {
         "name": "Nākamā nomaiņa",
         "state_attributes": {
+          "reason": {
+            "name": "Iemesls",
+            "state": {
+              "forecast": "Prognoze",
+              "low": "Zems uzlādes līmenis",
+              "unavailable": "Nav pieejama"
+            }
+          },
           "entity_id": {
             "name": "Entītija"
           },
@@ -3276,11 +3284,14 @@
         "sl_zw_n_asleep": "Guļ: {n}",
         "tab_logs": "Žurnāli",
         "lg_n_errors": "Kļūdas: {n}",
+        "lg_n_errors_one": "1 kļūda",
         "lg_n_warnings": "Brīdinājumi: {n}",
+        "lg_n_warnings_one": "1 brīdinājums",
         "lg_frequent": "Bieža",
         "lg_no_errors": "Nav kļūdu",
         "lg_no_frequent": "Nav biežu kļūdu",
         "lg_n_occasional": "Retas kļūdas: {n}",
+        "lg_n_occasional_one": "1 reta kļūda",
         "lg_errors": "Kļūdas",
         "lg_warnings": "Brīdinājumi",
         "lg_integrations": "Integrācijas",

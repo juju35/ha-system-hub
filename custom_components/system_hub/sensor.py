@@ -373,6 +373,8 @@ class NextReplacementSensor(BatteriesEntity, SensorEntity):
             "name": battery.name if battery else None,
             "level": battery.level if battery else None,
             "days_left": (0 if battery.alert else battery.days_left) if battery else None,
+            # What the date is: when the battery went unavailable or low, or when it is forecast to be low.
+            "reason": self.monitor.replacement_reason,
             "forecast_at": self.monitor.forecast_at.isoformat() if self.monitor.forecast_at else None,
         }
 

@@ -857,6 +857,14 @@
       "batteries_next_replacement": {
         "name": "Наступна заміна",
         "state_attributes": {
+          "reason": {
+            "name": "Причина",
+            "state": {
+              "forecast": "Прогноз",
+              "low": "Низький заряд",
+              "unavailable": "Недоступна"
+            }
+          },
           "entity_id": {
             "name": "Сутність"
           },
@@ -3276,11 +3284,14 @@
         "sl_zw_n_asleep": "Сплять: {n}",
         "tab_logs": "Журнали",
         "lg_n_errors": "Помилки: {n}",
+        "lg_n_errors_one": "1 помилка",
         "lg_n_warnings": "Попередження: {n}",
+        "lg_n_warnings_one": "1 попередження",
         "lg_frequent": "Часта",
         "lg_no_errors": "Немає помилок",
         "lg_no_frequent": "Немає частих помилок",
         "lg_n_occasional": "Поодинокі помилки: {n}",
+        "lg_n_occasional_one": "1 поодинока помилка",
         "lg_errors": "Помилки",
         "lg_warnings": "Попередження",
         "lg_integrations": "Інтеграції",
