@@ -195,17 +195,18 @@ export var SH_INSIGHTS_METHODS = {
       return `${head}<ha-card class="note">${note}</ha-card>`;
     }
     var d = rf.data;
-    var kinds = ['automation', 'script', 'scene', 'helper', 'group', 'dashboard'];
+    var kinds = ['automation', 'script', 'scene', 'helper', 'group', 'integration', 'dashboard'];
     var icons = {
       automation: 'mdi:robot-outline',
       script: 'mdi:script-text-outline',
       scene: 'mdi:palette-outline',
       helper: 'mdi:tools',
       group: 'mdi:group',
+      integration: 'mdi:puzzle-outline',
       dashboard: 'mdi:view-dashboard-outline',
     };
-    // Helpers and groups get a tile once one of them is broken: few have any
-    var tiles = kinds.filter((k) => !['helper', 'group'].includes(k) || d.counts[k]).map((k) => this._tile(icons[k], `<b>${d.counts[k] || 0}</b>`, this._t(`rf_kind_${k}`), d.counts[k] ? 'warn' : 'good'));
+    // Helpers, groups and integrations get a tile once one of them is broken: few have any
+    var tiles = kinds.filter((k) => !['helper', 'group', 'integration'].includes(k) || d.counts[k]).map((k) => this._tile(icons[k], `<b>${d.counts[k] || 0}</b>`, this._t(`rf_kind_${k}`), d.counts[k] ? 'warn' : 'good'));
     var actions = `<div class="actions">${head}<span class="grow"></span><span class="scnote">${shEsc(this._t('sc_scanned', { when: this._scWhen(d.checked) }))}</span>
       ${this._button('rf_scan', 'mdi:magnify-scan', this._t('rf_scan'), { quiet: true, busy: rf.busy })}</div>`;
     // What a gone reference is, by type: its icon, its words, and the family its filter groups it in
@@ -221,6 +222,7 @@ export var SH_INSIGHTS_METHODS = {
       trigger_id: ['mdi:identifier', 'rf_gone_trigger_id', 'trigger_id'],
       source: ['mdi:link-variant-off', 'rf_gone_source', 'source'],
       member: ['mdi:link-variant-off', 'rf_gone_member', 'source'],
+      option: ['mdi:link-variant-off', 'rf_gone_option', 'entity'],
     };
     var family = (r) => (types[r.type] || types.entity)[2];
     var counted = {};
@@ -240,8 +242,9 @@ export var SH_INSIGHTS_METHODS = {
             var hint = ref.suggestion ? this._t(ref.type === 'action' || ref.type === 'notify' ? 'rf_suggest_action' : 'rf_suggest', { id: ref.suggestion }) : '';
             var known = ref.type === 'trigger_id' && ref.known?.length ? this._t('rf_trigger_ids', { ids: ref.known.join(', ') }) : '';
             var sub = [this._t(words), hint, known].filter(Boolean).join(' · ');
+            var where = (ref.paths || []).map((path) => ` · <code>${shEsc(path)}</code>`).join('') + (ref.more ? ` · +${Number(ref.more)}` : '');
             var row = { ...ref, key: ref.key || key };
-            return this._inRow(icon, `<code>${shEsc(ref.id)}</code>`, shEsc(sub), 'warn', this._lcPills(ref) + this._fxButton(item, ref) + this._lcHide(row)) +
+            return this._inRow(icon, `<code>${shEsc(ref.id)}</code>`, shEsc(sub) + where, 'warn', this._lcPills(ref) + this._fxButton(item, ref) + this._lcHide(row)) +
               this._lcMenuRow({ key: row.key, fp: ref.fp || '', source: item.id, what: ref.type, labels: item.labels });
           })
           .join('');
@@ -1263,6 +1266,7 @@ SystemHubPanel.STYLE += `
     .rfgroup { border-top:1px solid var(--divider-color); }
     .rfgroup:first-of-type { border-top:0; }
     .rfrefs { padding-left:28px; }
+    .rfrefs .who .s { white-space:normal; overflow-wrap:anywhere; }
     .rfrefs code, .item code { font-size:12px; }
     .subars { display:flex; align-items:flex-end; gap:8px; height:170px; padding:12px 16px 14px; }
     .subar { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; }

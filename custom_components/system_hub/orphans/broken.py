@@ -8,8 +8,9 @@ of the automation carries it. Home Assistant tells which entities, devices, area
 and script uses; their configuration is walked for the actions, zones and trigger IDs (a template is never guessed at);
 a scene lists its entities; a dashboard's cards (storage and YAML mode) are walked for their `entity` / `entities`
 fields; a helper (UI) its source entities (a Bayesian sensor's observations included); a YAML group its members. For a
-gone entity or action, one of the same domain with a close name is suggested (a rename). Read when the tab asks, kept
-a few minutes; the references ignored are left out.
+gone entity or action, one of the same domain with a close name is suggested (a rename). The options of the other
+integrations are read for the entities the registry remembers as deleted only (options.py). Read when the tab asks,
+kept a few minutes; the references ignored are left out.
 """
 
 from __future__ import annotations
@@ -45,7 +46,7 @@ NOT_ENTITIES: Final = re.compile(r"^(all|none)$")
 # An action written out (`light.turn_on`), not a template
 ACTION: Final = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
 # The kinds of items counted, in the order of the tiles
-KINDS: Final = ("automation", "script", "scene", "helper", "group", "dashboard")
+KINDS: Final = ("automation", "script", "scene", "helper", "group", "integration", "dashboard")
 # The helpers set up in the UI and the options holding their source entities
 HELPER_SOURCES: Final = {
     "derivative": ("source",),
@@ -476,12 +477,14 @@ async def async_broken_references(hass: HomeAssistant, ignored: list[str], force
     fresh = False
     if force or cache is None or cache[0] < time.monotonic():
         from .checks import async_checks  # noqa: PLC0415
+        from .options import deleted_in_options  # noqa: PLC0415
 
         checker = Checker(hass)
 
         errors: list[str] = []
         dashboards = await async_dashboards(hass, errors=errors)
-        found = _items(hass, checker) + _helpers(hass, checker) + _dashboards(dashboards, checker)
+        found = _items(hass, checker) + _helpers(hass, checker) + deleted_in_options(hass, checker)
+        found += _dashboards(dashboards, checker)
         checks = await async_checks(hass, checker, dashboards)
         checks.extend(
             {"source": name, "id": "Lovelace", "code": "incomplete", "confidence": "incomplete", "edit": None}

@@ -1182,7 +1182,8 @@ export class SystemHubPanel extends HTMLElement {
         var pos = focusSelRange || [field?.value?.length ?? 0, field?.value?.length ?? 0];
         field?.setSelectionRange?.(pos[0], pos[1]);
       } else if (focusSel) {
-        main.querySelector(focusSel)?.focus?.({ preventScroll: true });
+        // Still there when only a part was written: another row can have the same selector
+        (active.isConnected ? active : main.querySelector(focusSel))?.focus?.({ preventScroll: true });
       }
     });
     refocus();

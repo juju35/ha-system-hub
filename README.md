@@ -1131,6 +1131,9 @@ The registry is scanned every 15 minutes and a few seconds after it changes, but
 | Trigger ID | automations | a `trigger` condition tests an ID no trigger of the automation carries |
 | Source | helpers set up in the UI (min/max, utility meter, derivative, statistics, threshold, trend, generic thermostat and hygrostat, mold indicator, Bayesian observations…) | a source entity is gone |
 | Member | YAML groups | a member entity is gone |
+| Deleted entity | the options of an integration, nested ones included | Home Assistant's registry remembers the entity as deleted, and it does not exist any more |
+
+An integration's options have no common shape: only a deletion Home Assistant remembers is listed, with its place in the options (`rooms[0].sensor`), never what the options hold. An ID that never existed is not reported, and Home Assistant forgets a deletion after 30 days once the integration of the entity is removed, or when it was set up in YAML. Nothing is changed from here: **Edit** opens the integration.
 
 For a gone entity or action, one of the same domain with a close name is suggested (a rename). Templates are never guessed at. Each item links to its editor; **Ignore** leaves one reference out (Settings → Cleanup keeps the list).
 
@@ -1183,7 +1186,7 @@ Filter by reason; open a row for **Where we looked**: each source, complete or n
 
 **Helpers**: the sixth view lists each helper and group of the UI with its chain of sources (a utility meter on a derivative on a sensor…), and what can't work, the most serious first: a source or a member gone (*bad*), a sampling window or a margin that can't work with its source, a group left with no member. **Replace the source…** takes a new entity, checks it (it exists, same kind, same unit) and shows the change before writing it to the helper's options (the helper reloaded); **Drop the members gone** removes them from a group, refused when the group would be empty. Each write checks the helper again first.
 
-**Dashboards**: the seventh view maps each dashboard resource with the cards that use it, per dashboard (*used*), none (*unused*: **Remove…**, checked again first, refused when a card uses it now) or not told (*to check*, a resource that defines no card). Then the local pictures (`/local/…`) a dashboard names that are missing, the data files `www/` serves to anyone who knows the address (documents, archives, exports, the Marketplace's folder and the resources aside), and the restore points of the dashboard repairs with **Restore**.
+**Dashboards**: the seventh view maps each dashboard resource with the cards that use it, per dashboard (*used*), none (*unused*: **Remove…**, checked again first, refused when a card uses it now) or not told (*to check*, a resource that defines no card or whose file cannot be read). The cards are read from the file of the resource, so `alarm-card.js` is used when only its `alarm-mini-card` is on a dashboard. Then the local pictures (`/local/…`) a dashboard names that are missing, the data files `www/` serves to anyone who knows the address (documents, archives, exports, the Marketplace's folder and the resources aside), and the restore points of the dashboard repairs with **Restore**.
 
 | View | Light | Dark |
 |---|---|---|
