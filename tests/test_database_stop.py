@@ -103,6 +103,22 @@ async def test_no_read_starts_once_stopping(hass: HomeAssistant, instance) -> No
         await asyncio.to_thread(_tables, instance)
 
 
+async def test_a_stop_while_the_connection_opens(hass: HomeAssistant, instance) -> None:
+    """The stop finds no read to cancel, then the connection is ready: nothing is read."""
+    opened = instance.get_session
+
+    def stop_meanwhile():
+        hass.set_state(CoreState.stopping)
+        assert _cancel_all() is False
+        return opened()
+
+    instance.get_session = stop_meanwhile
+    async with asyncio.timeout(5):
+        with pytest.raises(StoppingError):
+            await asyncio.to_thread(_endless, instance)
+    assert not _reading
+
+
 async def test_an_error_while_running_is_told(hass: HomeAssistant, instance) -> None:
     def wrong() -> None:
         with reading(instance) as session:

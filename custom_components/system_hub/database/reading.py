@@ -62,29 +62,30 @@ def _canceller(session: Any, connection: Any) -> Callable[[], Any] | None:
 @contextmanager
 def reading(instance: Any) -> Iterator[Any]:
     """Run in the recorder's thread: a read-only session, cancelled when Home Assistant stops."""
-    from homeassistant.components.recorder.util import session_scope  # noqa: PLC0415
     from sqlalchemy.exc import DBAPIError  # noqa: PLC0415
 
     if instance.hass.is_stopping:
         raise StoppingError
-    cancelled: DBAPIError | None = None
-    with session_scope(session=instance.get_session(), read_only=True) as session:
+    session = instance.get_session()
+    connection = None
+    try:
         connection = session.connection().connection.driver_connection
         cancel = _canceller(session, connection)
         if cancel is not None:
             with _lock:
                 _reading[connection] = cancel
-        try:
-            yield session
-        except DBAPIError as err:
-            if not instance.hass.is_stopping:
-                raise
-            cancelled = err  # Raised out of the session, which would log it
-        finally:
-            with _lock:
-                _reading.pop(connection, None)
-    if cancelled is not None:
-        raise StoppingError from cancelled
+        # Again, once followed: the stop may have begun, and found nothing to cancel, while the connection opened
+        if instance.hass.is_stopping:
+            raise StoppingError
+        yield session
+    except DBAPIError as err:
+        if instance.hass.is_stopping:
+            raise StoppingError from err
+        raise
+    finally:
+        with _lock:
+            _reading.pop(connection, None)
+        session.close()
 
 
 def _cancel_all() -> bool:
