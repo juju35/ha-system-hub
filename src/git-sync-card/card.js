@@ -359,9 +359,11 @@ export class GitSyncCard extends HTMLElement {
     }
     this._dirty = false;
     const focused = this._focused();
+    const drawn = this._sig;
     this._paint();
-    // Placed at once: in the next frame, the pill would leave its line until then, and the card would be shorter.
-    this._fitPill();
+    // Placed at once: in the next frame, the pill would leave its line until then, and the card would be shorter. Nothing
+    // drawn again: already in its place.
+    if (this._sig !== drawn) this._fitPill();
     if (focused) this.shadowRoot.querySelector(focused)?.focus?.({ preventScroll: true });
   }
 

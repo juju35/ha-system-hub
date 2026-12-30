@@ -22,7 +22,7 @@ export var SH_STATUS_METHODS = {
   // One area: [tone, value, details] or null when there is nothing to show (module off, nothing read yet)
   _stArea(tab) {
     var s = this._state;
-    var n = (key, count) => this._t(key, { n: count });
+    var n = (key, count) => this._count(key, count);
     var join = (parts) => parts.filter(Boolean).join(' · ');
     if (tab === 'system') {
       var sensors = s.system || [];
@@ -193,7 +193,7 @@ export var SH_STATUS_METHODS = {
       var frequent = worst.reduce((sum, g) => sum + g.errors, 0);
       var occasional = day.reduce((sum, g) => sum + g.errors, 0) - frequent;
       if (!worst.length) return ['good', this._t('lg_no_frequent'), occasional ? n('lg_n_occasional', occasional) : ''];
-      return ['bad', n('lg_n_errors', frequent), join(worst.slice(0, 3).map((g) => `${shIntegration(g.domain)} ×${g.errors}`))];
+      return ['bad', n('lg_n_frequent', frequent), join(worst.slice(0, 3).map((g) => `${shIntegration(g.domain)} ×${g.errors}`))];
     }
     if (tab === 'silent') {
       var sl = s.silent;
@@ -209,7 +209,7 @@ export var SH_STATUS_METHODS = {
           ...quiet.map((d) => d.name),
           quiet.length && late ? `${this._t('ex_late')} · ${late}` : '',
           weak.length && (quiet.length || late) ? n('sl_n_weak', weak.length) : '',
-          quiet.length ? '' : this._t('sl_followed', { n: sl.tracked ?? 0 }),
+          quiet.length ? '' : n('sl_followed', sl.tracked ?? 0),
         ]),
       ];
     }
@@ -476,7 +476,7 @@ export var SH_STATUS_METHODS = {
       ['good', 'st_n_good', counts.good],
     ]
       .filter(([, , n]) => n)
-      .map(([tone, key, n]) => `<span class="pill ${tone}">${shEsc(this._t(key, { n }))}</span>`)
+      .map(([tone, key, n]) => `<span class="pill ${tone}">${shEsc(this._count(key, n))}</span>`)
       .join('');
     // A cap that holds the score down, named under the counts, with the score it would have without it
     var capBand = caps.length

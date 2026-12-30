@@ -327,6 +327,14 @@ class BatteryMonitor:
         forecast = [b for b in self.batteries if b.replace_by is not None]
         return min(forecast, key=lambda b: b.replace_by) if forecast else None
 
+    @property
+    def replacement_reason(self) -> str | None:
+        """What the date of the next replacement is: "unavailable" or "low" (since then), else "forecast"."""
+        battery = self.next_replacement
+        if battery is None:
+            return None
+        return "low" if battery.low else "unavailable" if battery.unavailable else "forecast"
+
     def forecast_due(self, now: datetime | None = None) -> bool:
         """True when the drains were never measured, or more than FORECAST_HOURS ago."""
         now = now or dt_util.utcnow()
@@ -543,8 +551,11 @@ class BatteryMonitor:
             # Days before the level reaches the threshold at the measured drain (a stable level has no date).
             if battery.drain_per_day and level is not None and not battery.alert:
                 battery.days_left = max(0, int((level - self.threshold) / battery.drain_per_day))
-                # A date (the start of that day): the sensor must not move with every refresh.
-                battery.replace_by = dt_util.start_of_local_day(now + timedelta(days=battery.days_left))
+                # A date (the start of that day): the sensor must not move with every refresh. The day is Home
+                # Assistant's: `now` is in UTC, still the day before there for the first hours of a day in Europe.
+                battery.replace_by = dt_util.start_of_local_day(
+                    dt_util.as_local(now) + timedelta(days=battery.days_left)
+                )
             batteries.append(battery)
 
         # Needing attention first: lowest levels, then low binary sensors, then unavailable batteries.

@@ -55,7 +55,7 @@ export var SH_INSIGHTS_METHODS = {
     if (!m?.active) return '';
     // Until when, and how long is left
     var until = m.until ? `${this._t('mt_until', { when: this._mtClock(m.until) })} (${this._t('mt_left', { when: this._rel(m.until) })})` : this._t('mt_no_end');
-    var paused = m.paused?.length ? this._t('mt_autos_paused', { n: m.paused.length }) : '';
+    var paused = m.paused?.length ? this._count('mt_autos_paused', m.paused.length) : '';
     return `<ha-card class="mtband" role="status"><div class="avatar"><ha-icon icon="mdi:account-wrench-outline"></ha-icon></div>
       <div class="who"><div class="n">${shEsc(this._t('mt_on'))} · ${shEsc(until)}</div><div class="s" title="${shEsc((m.paused || []).join('\n'))}">${shEsc([this._t('mt_paused'), paused, m.reason ? `« ${m.reason} »` : ''].filter(Boolean).join(' · '))}</div></div>
       ${m.until ? this._button('mt_extend', 'mdi:clock-plus-outline', this._t('mt_extend'), { quiet: true }) : ''}${this._button('mt_stop', 'mdi:stop-circle-outline', this._t('mt_stop'), { quiet: true })}</ha-card>`;

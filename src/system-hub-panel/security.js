@@ -118,15 +118,15 @@ export var SH_SECURITY_METHODS = {
   _scSection(sub) {
     var s = this._state.security && this._scSummary();
     if (!s) return null;
-    var n = (key, list) => (list.length ? this._t(key, { n: list.length }) : '');
+    var n = (key, list) => (list.length ? this._count(key, list.length) : '');
     var tone = this._scSubTone(sub);
     var refused = s.refused.reduce((sum, r) => sum + r.day, 0);
     var points = {
       security_accounts: [n('sc_n_no_mfa', s.noMfa), n('sc_n_unused', s.unused)],
       security_system: [n('sc_n_unprotected', s.unprotected), n('sc_n_in_clear', s.clear)],
-      security_outbound: [s.obNew ? this._t('sc_n_outbound_new', { n: s.obNew }) : ''],
+      security_outbound: [s.obNew ? this._count('sc_n_outbound_new', s.obNew) : ''],
       security: [
-        refused ? this._t('sc_n_refused', { n: refused }) : '',
+        refused ? this._count('sc_n_refused', refused) : '',
         n('sc_n_points', s.bans),
         s.http ? this._t('sc_https_no') : '',
         s.certsBad.length ? n('ce_n_expired', s.certsBad) : n('ce_n_soon', s.certsWarn),
@@ -158,7 +158,7 @@ export var SH_SECURITY_METHODS = {
       mfa: this._tile('mdi:account-key-outline', shEsc(this._t('sc_n_of', { n: sum.noMfa.length, total: sum.admins.length })), this._t('sc_admins_no_mfa'), sum.noMfa.length ? 'warn' : 'good'),
       tokens: this._tile(
         'mdi:key-chain-variant',
-        `<b>${(d.tokens || []).length}</b>${sum.unused.length ? ` · ${shEsc(this._t('sc_tokens_unused', { n: sum.unused.length }))}` : ''}`,
+        `<b>${(d.tokens || []).length}</b>${sum.unused.length ? ` · ${shEsc(this._count('sc_tokens_unused', sum.unused.length))}` : ''}`,
         this._t('sc_tokens'),
         sum.unused.length ? 'warn' : '',
       ),
@@ -168,8 +168,8 @@ export var SH_SECURITY_METHODS = {
         ex.external_url ? ex.external_url.replace(/^https?:\/\//, '') : this._t('sc_no_external'),
         ex.external_url ? (ex.https ? 'good' : 'warn') : '',
       ),
-      addons: d.addons ? this._tile('mdi:puzzle-outline', shEsc(this._t('sc_n_unprotected', { n: sum.unprotected.length })), this._t('sc_addons'), sum.unprotected.length ? 'bad' : 'good') : '',
-      clear: this._tile('mdi:file-lock-outline', shEsc(this._t('sc_n_in_clear', { n: sum.clear.length })), this._t('sc_config'), sum.clear.length ? 'warn' : 'good'),
+      addons: d.addons ? this._tile('mdi:puzzle-outline', shEsc(this._count('sc_n_unprotected', sum.unprotected.length)), this._t('sc_addons'), sum.unprotected.length ? 'bad' : 'good') : '',
+      clear: this._tile('mdi:file-lock-outline', shEsc(this._count('sc_n_in_clear', sum.clear.length)), this._t('sc_config'), sum.clear.length ? 'warn' : 'good'),
       outbound: d.outbound
         ? this._tile(
             'mdi:lan-connect',

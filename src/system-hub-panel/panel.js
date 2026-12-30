@@ -166,6 +166,7 @@ export class SystemHubPanel extends HTMLElement {
     .lgmsg { font-family:var(--code-font-family, monospace); font-size:13px; white-space:pre-wrap; word-break:break-word; }
     .scnote { font-size:12.5px; color:var(--secondary-text-color); }
     .list .scnote { padding:6px 14px 12px; }
+    .lgnote { margin:6px 4px 0; font-size:12px; text-align:right; color:var(--secondary-text-color); }
     .obgrp .avatar { width:36px; height:36px; --mdc-icon-size:20px; }
     .obgrp .who .n { font-weight:500; }
     .obhost { padding-left:62px; }
@@ -714,6 +715,11 @@ export class SystemHubPanel extends HTMLElement {
   // The panel's own strings (selector.panel), the names of the entities and actions, the module descriptions
   _t(key, vars) {
     return this._l(`component.${SH_DOMAIN}.selector.panel.options.${key}`, vars) || key;
+  }
+
+  // "1 error", "12 errors": a single one has its own string where the plural would read wrong
+  _count(key, n) {
+    return (n === 1 && this._l(`component.${SH_DOMAIN}.selector.panel.options.${key}_one`)) || this._t(key, { n });
   }
 
   // Home Assistant's newest localize first: the one a translation load resolved with may lack the categories
@@ -2241,8 +2247,10 @@ export class SystemHubPanel extends HTMLElement {
     var warnings = all.reduce((sum, g) => sum + g.warnings, 0);
     var threshold = this._state.logs?.error_threshold ?? 10;
     var ignored = (this._state.logs?.ignored_messages || []).length;
+    // Those of the integrations at the threshold: what the status counts
+    var frequent = all.reduce((sum, g) => sum + (g.errors >= threshold ? g.errors : 0), 0);
     var tiles = [
-      this._tile('mdi:alert-circle-outline', `<b>${errors}</b>`, this._t('lg_errors'), errors ? (all.some((g) => g.errors >= threshold) ? 'bad' : 'warn') : 'good'),
+      this._tile('mdi:alert-circle-outline', `<b>${errors}</b>`, frequent ? this._t('lg_errors_frequent', { n: frequent }) : this._t('lg_errors'), errors ? (frequent ? 'bad' : 'warn') : 'good'),
       this._tile('mdi:alert-outline', `<b>${warnings}</b>`, this._t('lg_warnings'), warnings ? 'warn' : 'good'),
       this._tile('mdi:puzzle-outline', `<b>${all.filter((g) => g.errors || g.warnings).length}</b>`, this._t('lg_integrations'), ''),
       this._tile('mdi:eye-off-outline', `<b>${ignored}</b>`, this._t('lg_ignored'), ''),
@@ -2258,12 +2266,12 @@ export class SystemHubPanel extends HTMLElement {
         : '';
     var actions = `<div class="actions">${filters}${this._message('lg')}
       <a class="act quiet" href="/config/logs"><ha-icon icon="mdi:text-box-outline"></ha-icon>${shEsc(this._t('lg_full'))}</a>
-      ${this._button('lg_clear_confirm', 'mdi:delete-sweep-outline', this._t('lg_clear'), { quiet: true, busy: this._busy.lg_clear })}${this._configure()}</div>${confirm}`;
+      ${this._button('lg_clear_confirm', 'mdi:delete-sweep-outline', this._t('lg_clear'), { quiet: true, busy: this._busy.lg_clear })}${this._configure()}</div>${level === 'all' ? '' : `<div class="lgnote">${shEsc(this._t(level === 'error' ? 'lg_only_errors' : 'lg_only_warnings'))}</div>`}${confirm}`;
     var cards = groups
       .map((g) => {
         var head = {};
         var tone = g.errors >= threshold ? 'bad' : g.errors ? 'warn' : 'info';
-        var counts = [g.errors ? this._t('lg_n_errors', { n: g.errors }) : '', g.warnings ? this._t('lg_n_warnings', { n: g.warnings }) : ''].filter(Boolean).join(' · ');
+        var counts = [g.errors ? this._count('lg_n_errors', g.errors) : '', g.warnings ? this._count('lg_n_warnings', g.warnings) : ''].filter(Boolean).join(' · ');
         var debugBtn = g.domain !== 'homeassistant' && !(this._dbgState()?.running || []).some((r) => r.domain === g.domain)
           ? this._button('dbg_group', 'mdi:bug-play-outline', this._t('dbg_start'), { quiet: true, data: { domain: g.domain }, busy: this._busy.dbg_start && this._draft.dbg_domain === g.domain })
           : '';
@@ -2767,7 +2775,7 @@ export class SystemHubPanel extends HTMLElement {
     var devices = nodes.filter((x) => x.role !== 'hub' && x.role !== 'coordinator' && !x.scanner);
     var silentCount = devices.filter((x) => x.silent).length;
     var counts = `<span class="pill good">${shEsc(this._t('sl_net_heard', { n: devices.length - silentCount }))}</span>
-      <span class="pill ${silentCount ? 'warn' : 'good'}">${shEsc(this._t('sl_n_silent', { n: silentCount }))}</span>
+      <span class="pill ${silentCount ? 'warn' : 'good'}">${shEsc(this._count('sl_n_silent', silentCount))}</span>
       ${net === 'bluetooth' ? `<span class="pill info">${shEsc(this._t('sl_net_scanners', { n: nodes.filter((x) => x.scanner).length }))}</span><span class="pill">${shEsc(this._t('sl_net_unknown', { n: map.unknown ?? 0 }))}</span>` : `<span class="pill">${shEsc({ zha: 'ZHA', z2m: 'Zigbee2MQTT', zwave: 'Z-Wave JS' }[map.source] || 'Matter')}</span>`}`;
     var asleep = net === 'zwave' ? devices.filter((x) => !x.silent && x.zwave?.status === 'asleep').length : 0;
     if (asleep) counts += `<span class="pill">${shEsc(this._t('sl_zw_n_asleep', { n: asleep }))}</span>`;

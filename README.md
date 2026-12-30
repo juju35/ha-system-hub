@@ -538,7 +538,7 @@ Three lookup functions are wrapped (aiohttp's resolver, the event loop's and `so
 
 ### Logs
 
-Home Assistant's log grouped by integration, the most errors first: how many times each message came, when, its source and traceback, by level (errors, warnings, all) and period (1 h, 24 h, since start). **Reload** an integration, **Ignore** a message, **Clear the log**. Only frequent errors count as a problem on the Status tab: from **Errors that make a problem** (10 by default, **Settings → Logs ⚙**).
+Home Assistant's log grouped by integration, the most errors first: how many times each message came, when, its source and traceback, by level (errors, warnings, all) and period (1 h, 24 h, since start). **Reload** an integration, **Ignore** a message, **Clear the log**. The errors tile says how many of them are frequent; the level filters the list, not the tiles. Only frequent errors count as a problem on the Status tab (*21 frequent errors · 24 h*): from **Errors that make a problem** (10 by default, **Settings → Logs ⚙**).
 
 **Debug sessions**: pick an integration (or **Debug** on its row) and a duration, 5 minutes to 2 hours. Its loggers — its own package and the libraries its manifest names — go to DEBUG, and what they write is kept in memory (at most 20,000 lines, the oldest dropped). When the time is up, on **Stop**, or when System Hub unloads, every level is put back exactly as it was found. **Download** gives the session's lines as a `.log` file, with IP and MAC addresses, e-mails, tokens, passwords, long keys and the integration's own configuration values replaced by `[redacted]`. The last 5 sessions stay downloadable until Home Assistant restarts; a restart also ends a running session (the levels come back from the configuration). Administrators only.
 
@@ -1071,7 +1071,7 @@ At each notification time, the batteries low for long enough are listed, the low
 | `sensor.system_hub_battery_low_batteries` | Batteries below the threshold. Attributes: `unavailable`, `due`, `threshold`, `duration`, `batteries` (each with `entity_id`, `device_id`, `name`, `area`, `level`, `icon`, `low`, `alert`, `due`, `unavailable`, `below_since`, `drain_per_day`, `days_left`, `replace_by`, `battery_type`) |
 | `sensor.system_hub_batteries_last_notification` | Time of the last notification. Attribute: `notified` |
 | `sensor.system_hub_batteries_spare_batteries` | Battery types short of spares. Attributes: `stock`, `needed`, `short` |
-| `sensor.system_hub_batteries_next_replacement` | Date the first battery reaches the threshold. Attributes: `entity_id`, `name`, `level`, `days_left`, `forecast_at` |
+| `sensor.system_hub_batteries_next_replacement` | Date the first battery reaches the threshold. Attributes: `reason` (what the date is: `forecast`, or since when the battery is `low` or `unavailable`, which come first), `entity_id`, `name`, `level`, `days_left`, `forecast_at` |
 | `button.system_hub_batteries_notify_now` | Sends every low battery now |
 
 | Action | Description |

@@ -2329,21 +2329,34 @@ test('logs tab: the errors and warnings by integration, a level and a period; Ig
   assert.equal(groups[0].errors, 21);
   assert.ok(groups[0].custom);
   const html = p._content();
-  assert.match(html, /<b>30<\/b>[\s\S]*?Errors/);
+  assert.match(html, /<b>30<\/b>[\s\S]*?Errors · 21 frequent</);
+  assert.doesNotMatch(html, /lgnote/);
   assert.match(html, /lggroup bad[\s\S]*?tapo_cameras[\s\S]*?21 errors/);
   assert.match(html, /<details><summary class="s">Traceback/);
   assert.match(html, /×21 · [^·]+ · custom_components\.tapo_cameras\.coordinator<[\s\S]*title="x\/coordinator\.py:142"/);
   // Status: only the integration beyond the threshold counts (mqtt's 9 errors are occasional)
-  assert.deepEqual([...p._stArea('logs')], ['bad', '21 errors', 'tapo_cameras ×21']);
+  assert.deepEqual([...p._stArea('logs')], ['bad', '21 frequent errors · 24 h', 'tapo_cameras ×21']);
   // Below the threshold, occasional errors leave the status in good health
   state.logs.error_threshold = 50;
   assert.deepEqual([...p._stArea('logs')], ['good', 'No frequent errors', '30 occasional errors']);
   state.logs.error_threshold = 10;
+  // A single one is in the singular
+  assert.equal(p._count('lg_n_errors', 1), '1 error');
+  assert.equal(p._count('lg_n_warnings', 1), '1 warning');
+  assert.equal(p._count('lg_n_errors', 2), '2 errors');
+  assert.equal(p._count('sc_n_unprotected', 1), '1 add-on not protected');
+  // Without a string of its own, the plural
+  assert.equal(p._count('sl_n_weak', 1), '1 with a weak signal');
+  p._lg.entries = [entry('homeassistant.components.hue', 'ERROR', 'Once', 1, 1), entry('homeassistant.components.hue', 'WARNING', 'Once too', 1, 1)];
+  assert.match(p._content(), />1 error · 1 warning</);
+  assert.deepEqual([...p._stArea('logs')], ['good', 'No frequent errors', '1 occasional error']);
+  p._lg.entries = entries;
   // Errors only, since start: hue back, meteo_france out
   p._render = () => {};
   const click = (action, dataset) => p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action, ...dataset } } : null) } });
   click('lg_level', { value: 'error' });
   click('lg_period', { value: 'all' });
+  assert.match(p._content(), /<div class="lgnote">The list shows errors only/);
   assert.match(p._content(), /hue/);
   assert.doesNotMatch(p._content(), /meteo_france/);
   // An ignored message is left out everywhere
@@ -2742,7 +2755,7 @@ test('security tab: outbound connections by integration (new ones unfolded, Know
   assert.match(html, /mdi:help-circle-outline[\s\S]*?Unattributed/);
   assert.doesNotMatch(html, /Unattributed[^<]*<\/div><div class="s">[^<]*<\/div><\/div><span class="pill[^"]*">(Core|Custom)/);
   assert.equal(p._scSummary().obNew, 1);
-  assert.deepEqual([...p._stArea('security')].slice(0, 2), ['warn', '1 points to check']);
+  assert.deepEqual([...p._stArea('security')].slice(0, 2), ['warn', '1 point to check']);
   const click = (action, dataset) => p._onClick({ target: { closest: (sel) => (sel === '[data-action]' ? { dataset: { action, ...dataset } } : null) } });
   // A fold clicked before the card set its state: no error
   p._scOb = null;
@@ -3087,7 +3100,7 @@ test('header: a sub-tab of Security has its own name, status and icon', () => {
   p._sc = { data: { users: [{ admin: true, active: true, mfa: false }], tokens: [] } };
   let html = p._banner();
   assert.match(html, /class="shbanner warn"/);
-  assert.match(html, /<span class="shtitle">Accounts<\/span><span class="shpill">1 admins without 2FA</);
+  assert.match(html, /<span class="shtitle">Accounts<\/span><span class="shpill">1 admin without 2FA</);
   assert.match(html, /icon="mdi:account-key-outline"/);
   p._tab = 'security_outbound';
   html = p._banner();
