@@ -1468,7 +1468,8 @@ def mock_forecast():
 
 
 def mock_references():
-    """What system_hub/references answers: two automations, a script and a dashboard that point at something gone."""
+    """What system_hub/references answers: two automations, a script, a dashboard and an integration that point at
+    something gone."""
     edit = "/config/automation/edit/"
     return {
         "items": [
@@ -1514,9 +1515,24 @@ def mock_references():
                 "fixable": True,
                 "refs": [{"type": "entity", "id": "sensor.meter_old_power", "suggestion": "sensor.meter_power"}],
             },
+            {
+                "kind": "integration",
+                "id": "01JCOMFORT",
+                "name": "Smart Comfort",
+                "domain": "smart_comfort",
+                "edit": "/config/integrations/integration/smart_comfort",
+                "refs": [
+                    {
+                        "type": "option",
+                        "id": "sensor.attic_humidity",
+                        "suggestion": None,
+                        "paths": ["rooms[2].humidity"],
+                    }
+                ],
+            },
         ],
-        "count": 5,
-        "counts": {"automation": 2, "script": 1, "scene": 0, "dashboard": 1},
+        "count": 6,
+        "counts": {"automation": 2, "script": 1, "scene": 0, "integration": 1, "dashboard": 1},
         "checked": datetime.fromisoformat(NOW).timestamp() - 240,
         "ignored": 1,
         # Hidden on purpose: snoozed, excluded by a rule, ignored (the Hidden view)

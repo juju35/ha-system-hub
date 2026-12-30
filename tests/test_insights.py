@@ -11,6 +11,7 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from homeassistant.components import persistent_notification
+from homeassistant.config_entries import ConfigEntryDisabler
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
@@ -261,6 +262,49 @@ async def test_broken_references_of_every_kind(hass: HomeAssistant, hass_ws_clie
 
 
 # ── Startup ──
+
+
+async def test_deleted_entities_in_the_options_of_an_integration(hass: HomeAssistant, hass_ws_client) -> None:
+    registry = er.async_get(hass)
+    for name in ("deleted", "back", "kept"):
+        registry.async_get_or_create("sensor", "demo", name, suggested_object_id=name)
+    for name in ("deleted", "back"):
+        registry.async_remove(f"sensor.{name}")
+    hass.states.async_set("sensor.back", "1")
+    options = {
+        "rooms": [{"name": "Attic", "sensor": "sensor.deleted"}, {"sensor": "sensor.kept"}],
+        "offsets": {"sensor.deleted": 2, "My secret key": {"sensors": ["sensor.back", "sensor.deleted"]}},
+        "never": "sensor.never_existed",
+        "note": "sensor.deleted was in the attic",
+        "token": "s3cr3t",
+    }
+    MockConfigEntry(domain="demo", title="Comfort", options=options).add_to_hass(hass)
+    MockConfigEntry(domain="demo", title="Off", options=options, disabled_by=ConfigEntryDisabler.USER).add_to_hass(hass)
+    MockConfigEntry(domain="min_max", title="Mean", options={"entity_ids": ["sensor.deleted"]}).add_to_hass(hass)
+    await _setup(hass, ["orphans"])
+    response = await _ws(hass, hass_ws_client, {"type": "system_hub/references", "force": True})
+    result = response["result"]
+    assert result["counts"]["integration"] == 1
+    # The helper keeps its own finding, once
+    assert result["types"] == {"option": 1, "source": 1}
+    item = next(i for i in result["items"] if i["kind"] == "integration")
+    assert (item["name"], item["domain"], item["edit"]) == (
+        "Comfort",
+        "demo",
+        "/config/integrations/integration/demo",
+    )
+    assert "fixable" not in item
+    assert _bare(item["refs"]) == [
+        {
+            "type": "option",
+            "id": "sensor.deleted",
+            "suggestion": None,
+            # Where, never what the options hold: a key the user typed is hidden too
+            "paths": ["offsets.sensor.deleted", "offsets.….sensors[1]", "rooms[0].sensor"],
+        }
+    ]
+    assert "s3cr3t" not in str(result)
+    assert "secret" not in str(result)
 
 
 def test_startup_summary() -> None:

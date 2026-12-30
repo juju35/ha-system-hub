@@ -45,7 +45,7 @@ export var SH_LIFECYCLE_METHODS = {
 
   // A type of finding in words: a broken reference's (Entity gone…) or a check's
   _lcWhat(what) {
-    var refs = { entity: 'rf_gone_entity', device: 'rf_gone_device', action: 'rf_gone_action', notify: 'rf_gone_notify', area: 'rf_gone_area', floor: 'rf_gone_floor', label: 'rf_gone_label', zone: 'rf_gone_zone', trigger_id: 'rf_gone_trigger_id', source: 'rf_gone_source', member: 'rf_gone_member', never: 'au_never_true' };
+    var refs = { entity: 'rf_gone_entity', device: 'rf_gone_device', action: 'rf_gone_action', notify: 'rf_gone_notify', area: 'rf_gone_area', floor: 'rf_gone_floor', label: 'rf_gone_label', zone: 'rf_gone_zone', trigger_id: 'rf_gone_trigger_id', source: 'rf_gone_source', member: 'rf_gone_member', option: 'rf_gone_option', never: 'au_never_true' };
     return this._t(refs[what] || `rf_check_${what}`);
   },
 

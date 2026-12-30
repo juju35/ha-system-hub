@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.19.0 - 2026-12-30
+
+### Features
+- **Cleanup → Broken references**: the integrations whose options, nested ones included, still name a deleted entity, with its place in the options. Only a deletion Home Assistant remembers is listed, so an ID that never existed is not. Read only: what the options hold is never shown.
+
 ## 5.18.2 - 2026-12-29
 
 ### Performance

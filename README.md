@@ -1131,6 +1131,9 @@ The registry is scanned every 15 minutes and a few seconds after it changes, but
 | Trigger ID | automations | a `trigger` condition tests an ID no trigger of the automation carries |
 | Source | helpers set up in the UI (min/max, utility meter, derivative, statistics, threshold, trend, generic thermostat and hygrostat, mold indicator, Bayesian observations…) | a source entity is gone |
 | Member | YAML groups | a member entity is gone |
+| Deleted entity | the options of an integration, nested ones included | Home Assistant's registry remembers the entity as deleted, and it does not exist any more |
+
+An integration's options have no common shape: only a deletion Home Assistant remembers is listed, with its place in the options (`rooms[0].sensor`), never what the options hold. An ID that never existed is not reported, and Home Assistant forgets a deletion after 30 days once the integration of the entity is removed, or when it was set up in YAML. Nothing is changed from here: **Edit** opens the integration.
 
 For a gone entity or action, one of the same domain with a close name is suggested (a rename). Templates are never guessed at. Each item links to its editor; **Ignore** leaves one reference out (Settings → Cleanup keeps the list).
 

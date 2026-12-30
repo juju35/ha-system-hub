@@ -203,6 +203,23 @@ test('cleanup: the broken references, each with its suggestion, Ignore and Edit'
   assert.equal(p._stArea('orphans')[0], 'warn');
 });
 
+test('cleanup: a deleted entity in the options of an integration, with where and no Fix', () => {
+  const p = panel({ modules: ['orphans'], orphans: { broken: 1 } }, 'orphans');
+  const ref = { type: 'option', id: 'sensor.attic', suggestion: null, paths: ['rooms[0].sensor', 'offsets.<b>'] };
+  p._in = { rf: { data: {
+    items: [{ kind: 'integration', id: 'e1', name: 'Comfort', domain: 'comfort', edit: '/config/integrations/integration/comfort', refs: [ref] }],
+    count: 1, counts: { integration: 1 }, checked: Date.now() / 1000, ignored: 0,
+  }, at: Date.now() } };
+  p._rfView = 'refs';
+  const html = p._references();
+  assert.match(html, /<code>sensor.attic<\/code>/);
+  assert.match(html, /Entity deleted · still in the options · <code>rooms\[0\].sensor<\/code> · <code>offsets.&#60;b&#62;<\/code>/);
+  assert.match(html, /Integration · comfort/);
+  assert.match(html, /data-nav="\/config\/integrations\/integration\/comfort"/);
+  assert.doesNotMatch(html, /fx_open/);
+  assert.equal(p._lcWhat('option'), 'Entity deleted · still in the options');
+});
+
 test('cleanup: Fix previews the replacement as a diff, writes it with the previewed hash, then offers Undo', async () => {
   const calls = [];
   const p = panel({ modules: ['orphans'], orphans: { broken: 2 } }, 'orphans', calls);
