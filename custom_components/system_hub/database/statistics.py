@@ -19,6 +19,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
 from . import RECORDER_DOMAIN, _tables
+from .reading import reading
 
 LONG: Final = "statistics"
 SHORT: Final = "statistics_short_term"
@@ -26,10 +27,9 @@ SHORT: Final = "statistics_short_term"
 
 def _read(instance: Any) -> list[dict[str, Any]]:
     """Run in the recorder's thread: every recorder statistic with its rows and hours."""
-    from homeassistant.components.recorder.util import session_scope  # noqa: PLC0415
     from sqlalchemy import text  # noqa: PLC0415
 
-    with session_scope(session=instance.get_session(), read_only=True) as session:
+    with reading(instance) as session:
         meta = session.execute(
             text("SELECT id, statistic_id, unit_of_measurement FROM statistics_meta WHERE source = 'recorder'")
         ).all()

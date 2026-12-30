@@ -20,6 +20,8 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
+from .reading import reading
+
 RECORDER_DOMAIN: Final = "recorder"
 CONF_MAX_SIZE: Final = "max_size"
 # GiB: beyond it, the Status tab warns
@@ -65,7 +67,6 @@ def engine(instance: Any) -> str:
 
 def _server_size(instance: Any) -> int | None:
     """Run in the recorder's thread: the size of a MariaDB / MySQL schema or of a PostgreSQL database, in bytes."""
-    from homeassistant.components.recorder.util import session_scope  # noqa: PLC0415
     from sqlalchemy import text  # noqa: PLC0415
 
     query = {
@@ -76,7 +77,7 @@ def _server_size(instance: Any) -> int | None:
     }.get(engine(instance))
     if query is None:
         return None
-    with session_scope(session=instance.get_session(), read_only=True) as session:
+    with reading(instance) as session:
         size = session.execute(text(query)).scalar()
     return None if size is None else int(size)
 
@@ -93,13 +94,12 @@ def _tables(instance: Any) -> dict[str, Any]:
     """Run in the recorder's thread: each table's rows and size (bytes, None when the engine cannot tell), the
     biggest first, and the space a repack would free (None when unknown). MariaDB / MySQL and PostgreSQL give
     estimated row counts, SQLite counts them."""
-    from homeassistant.components.recorder.util import session_scope  # noqa: PLC0415
     from sqlalchemy import text  # noqa: PLC0415
     from sqlalchemy.exc import SQLAlchemyError  # noqa: PLC0415
 
     kind = engine(instance)
     free: int | None = None
-    with session_scope(session=instance.get_session(), read_only=True) as session:
+    with reading(instance) as session:
         if kind == "mysql":
             rows = session.execute(
                 text(
@@ -136,6 +136,8 @@ def _tables(instance: Any) -> dict[str, Any]:
                     ).all()
                 }
             except SQLAlchemyError:
+                if instance.hass.is_stopping:
+                    raise
                 sizes = {}
             tables = [
                 (name, int(session.execute(text(f'SELECT COUNT(*) FROM "{name}"')).scalar() or 0), sizes.get(name))
@@ -150,10 +152,9 @@ def _tables(instance: Any) -> dict[str, Any]:
 
 def _count(instance: Any, since: float) -> tuple[int, list[tuple[str, int]]]:
     """Run in the recorder's thread: the states written since `since`, and those of each entity, the most first."""
-    from homeassistant.components.recorder.util import session_scope  # noqa: PLC0415
     from sqlalchemy import text  # noqa: PLC0415
 
-    with session_scope(session=instance.get_session(), read_only=True) as session:
+    with reading(instance) as session:
         total = (
             session.execute(
                 text("SELECT COUNT(*) FROM states WHERE last_updated_ts > :since"), {"since": since}
