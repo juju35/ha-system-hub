@@ -102,6 +102,7 @@ This builds on other Home Assistant integrations, so keep the `## Supported inte
 - The release adds a `.gz` next to each frontend file: Home Assistant serves it in the file's place. Replacing a file of an installed release by hand means removing its `.gz` too.
 - Translations: one file per language in `src/<card>/i18n/<lang>.js` (`export default { … };`), gathered by the table file next to them and rebuilt into a single object literal at build for `scripts/i18n-split.mjs`.
 - `system-hub-icons.js` (under 40 KB) stays committed as it is.
+- The release minifies the frontend with `scripts/minify.mjs` (esbuild) before the zip; sources, tests and screenshots keep the readable files.
 
 ## Translations
 - English is the source. Keep every language in sync when a user-facing string changes.
