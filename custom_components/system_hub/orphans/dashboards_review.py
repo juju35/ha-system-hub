@@ -1,8 +1,9 @@
 """Dashboards and resources (Cleanup tab, 5.0.0): who uses what, and what is served to anyone.
 
 - **Resources**: each dashboard resource with the cards that use it (a card type `custom:<name>` matching its file
-  name), per dashboard. A card resource no card uses is *unused* and can be removed (checked again first); another
-  resource (a module acting without a card of its own) is only *to check*.
+  name, or that its file names: `alarm-card.js` brings `alarm-mini-card` too), per dashboard. A card resource no card
+  uses is *unused* and can be removed (checked again first); another resource (a module acting without a card of its
+  own, a file that could not be read) is only *to check*.
 - **Local pictures and icons**: a `/local/…` picture or icon a dashboard names whose file is gone.
 - **Public files**: the files of `www/` of a kind that holds data (documents, exports, archives, keys): anything
   there is served at `/local/…` without signing in.
@@ -17,6 +18,7 @@ import re
 import time
 from pathlib import Path
 from typing import Any, Final
+from urllib.parse import unquote
 
 from homeassistant.core import HomeAssistant
 
@@ -55,6 +57,10 @@ DATA_SUFFIXES: Final = frozenset(
         ".bak",
     }
 )
+CARD_TYPE: Final = re.compile(r"custom:([\w-]+)")
+QUOTED: Final = re.compile(r"[\"'`]([a-z][\w-]*-[\w-]*)[\"'`]")
+# A bigger resource is not read: its cards are not known
+MAX_RESOURCE: Final = 10_000_000
 MAX_PUBLIC: Final = 200
 MAX_WALK: Final = 20000
 
@@ -75,11 +81,40 @@ def _card_name(url: str) -> str:
     return re.sub(r"[.-](?:bundle|min|umd|esm)$", "", name, flags=re.IGNORECASE)
 
 
-def _uses(name: str, dashboards: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    pattern = re.compile(rf"custom:{re.escape(name)}(?:-[\w-]*)?(?![\w-])")
+def _named_after(name: str, card: str) -> bool:
+    """A card named after its resource: `mushroom` brings mushroom-light-card."""
+    return card == name or card.startswith(f"{name}-")
+
+
+def _served_file(hass: HomeAssistant, url: str) -> Path | None:
+    """The file behind a resource an integration serves from a folder of its own (`/alarm_card_static/…`)."""
+    path = unquote(url.split("?", 1)[0].split("#", 1)[0])
+    if hass.http is None or not path.startswith("/") or ".." in path.split("/") or "//" in path or "\x00" in path:
+        return None
+    for route in hass.http.app.router.resources():
+        info = route.get_info()
+        folder, prefix = info.get("directory"), info.get("prefix")
+        if folder and prefix and path.startswith(f"{prefix}/"):
+            return Path(folder) / path.removeprefix(f"{prefix}/")
+    return None
+
+
+def _named_cards(file: Path, types: set[str]) -> set[str] | None:
+    """The card types of the dashboards a resource's file names (blocking); None when it cannot be read."""
+    try:
+        if file.stat().st_size > MAX_RESOURCE:
+            return None
+        return types.intersection(QUOTED.findall(file.read_text(encoding="utf-8", errors="replace")))
+    except FileNotFoundError:
+        return set()  # nothing is loaded from it
+    except OSError:
+        return None
+
+
+def _uses(cards: set[str], dashboards: list[dict[str, Any]]) -> list[dict[str, Any]]:
     found = []
     for d in dashboards:
-        count = len(pattern.findall(d["text"]))
+        count = sum(card in cards for card in CARD_TYPE.findall(d["text"]))
         if count:
             found.append({"dashboard": d["name"], "path": d["path"], "cards": count})
     return found
@@ -119,12 +154,22 @@ async def async_review(hass: HomeAssistant) -> dict[str, Any]:
         except Exception:  # noqa: BLE001 - resources not set up
             items = []
     removable = collection is not None and type(collection).__name__ == "ResourceStorageCollection"
+    types = {card for d in dashboards for card in CARD_TYPE.findall(d["text"])}
+    urls = {str(item.get("url") or "") for item in items}
+    names = {_card_name(url) for url in urls}
+    files = {url: _resource_file(config_dir, url) or _served_file(hass, url) for url in urls}
+    named = await hass.async_add_executor_job(
+        lambda: {url: _named_cards(file, types) if file else None for url, file in files.items()}
+    )
     for item in items:
         url = str(item.get("url") or "")
         name = _card_name(url)
-        uses = _uses(name, dashboards)
+        # A card another resource is named after is that one's: a file may name the cards it works with
+        own = {card for card in named[url] or () if card not in names}
+        uses = _uses(own | {card for card in types if _named_after(name, card)}, dashboards)
         card = name.endswith("card") or "-card" in name
-        verdict = "used" if uses else ("unused" if card and not errors else "review")
+        # Unused only when its file was read: its name does not tell every card it brings
+        verdict = "used" if uses else ("unused" if card and not errors and named[url] is not None else "review")
         resources.append(
             {
                 "id": item.get("id"),

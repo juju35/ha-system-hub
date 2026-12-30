@@ -6,6 +6,7 @@
 - **Cleanup → Broken references**: the integrations whose options, nested ones included, still name a deleted entity, with its place in the options. Only a deletion Home Assistant remembers is listed, so an ID that never existed is not. Read only: what the options hold is never shown.
 
 ### Fixes
+- **Cleanup → Dashboards**: a resource that brings several cards is no longer said to be unused when only its mini-card is on a dashboard (`alarm-card.js` with `alarm-mini-card`, `ent-one-card.js` with `ent-one-mini-card`). The cards are now read from the file itself, the files integrations serve included; a resource whose file cannot be read is *to check*, never *unused*.
 - **Cleanup**: on a phone, what a broken reference says (its likely new name, its place in the options) is shown whole, no longer cut off.
 - The focus of the keyboard stays on the row it is on, and no longer goes to the first one when a list is drawn again.
 

@@ -6,7 +6,9 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
+from homeassistant.setup import async_setup_component
 
 from custom_components.system_hub.orphans import dashboards_review
 
@@ -82,6 +84,53 @@ async def test_review_and_removal(hass: HomeAssistant, tmp_path: Path):
         collection.async_delete_item.assert_awaited_once_with("r3")
         with pytest.raises(dashboards_review.DashboardsError, match="in_use"):
             await dashboards_review.async_remove_resource(hass, "r1")
+
+
+async def test_cards_named_by_the_file(hass: HomeAssistant, tmp_path: Path):
+    """alarm-card.js brings alarm-mini-card: the file tells, wherever it is served from."""
+    hass.config.config_dir = str(tmp_path)
+    (tmp_path / "www").mkdir()
+    served = tmp_path / "custom_components" / "alarm_card" / "frontend"
+    served.mkdir(parents=True)
+    (served / "alarm-card.js").write_text('define("alarm-card", A);define("alarm-mini-card", B);')
+    (served / "other-card.js").write_text('define("other-card", A);define("other-mini-card", B);')
+    # Names a card that another resource brings: not one of its own
+    (tmp_path / "www" / "wrapper-card.js").write_text("define('wrapper-card', A);const inner='button-card';")
+    (tmp_path / "www" / "button-card.js").write_text("customElements.define(`button-card`,A)")
+    assert await async_setup_component(hass, "http", {})
+    await hass.http.async_register_static_paths([StaticPathConfig("/alarm_card_static", str(served), True)])
+    dashboards = [
+        {
+            "name": "Home",
+            "path": "/lovelace",
+            "text": '{"type":"custom:alarm-mini-card"},{"type":"custom:button-card"}',
+        }
+    ]
+    collection = _Storage(
+        [
+            {"id": "alarm", "url": "/alarm_card_static/alarm-card.js?v=e3c9dee3"},
+            {"id": "other", "url": "/alarm_card_static/other-card.js?v=1"},
+            {"id": "wrapper", "url": "/local/wrapper-card.js"},
+            {"id": "button", "url": "/local/button-card.js"},
+            {"id": "remote", "url": "https://example.com/remote-card.js"},
+        ]
+    )
+    with (
+        patch.object(dashboards_review, "async_dashboards", AsyncMock(return_value=dashboards)),
+        patch.object(dashboards_review, "_resources_collection", return_value=collection),
+        patch.object(dashboards_review, "async_restore_points", AsyncMock(return_value=[])),
+    ):
+        result = await dashboards_review.async_review(hass)
+        assert {r["id"]: (r["verdict"], r["cards"]) for r in result["resources"]} == {
+            "alarm": ("used", 1),
+            "other": ("unused", 0),
+            "wrapper": ("unused", 0),
+            "button": ("used", 1),
+            # Its file cannot be read here: not said to be unused
+            "remote": ("review", 0),
+        }
+        with pytest.raises(dashboards_review.DashboardsError, match="in_use"):
+            await dashboards_review.async_remove_resource(hass, "alarm")
 
 
 def test_card_name():
