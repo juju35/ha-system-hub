@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.20.0 - 2026-12-30
 
 ### Features
 - **Batteries**: the *Next replacement* sensor says what its date is, in its `reason` attribute: a `forecast`, or since when a battery is `low` or `unavailable` (#399)
