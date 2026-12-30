@@ -5,6 +5,13 @@
 ### Features
 - **Cleanup → Broken references**: the integrations whose options, nested ones included, still name a deleted entity, with its place in the options. Only a deletion Home Assistant remembers is listed, so an ID that never existed is not. Read only: what the options hold is never shown.
 
+### Fixes
+- **Cleanup**: on a phone, what a broken reference says (its likely new name, its place in the options) is shown whole, no longer cut off.
+- The focus of the keyboard stays on the row it is on, and no longer goes to the first one when a list is drawn again.
+
+### Performance
+- **Panel**: a row added to a list or gone from it no longer has the other rows drawn again when the count changes too.
+
 ## 5.18.2 - 2026-12-29
 
 ### Performance

@@ -292,3 +292,38 @@ test('an element that fills itself is not emptied when only its attributes chang
   });
   assert.deepEqual(out, ['', '<b>refresh</b>']);
 });
+
+test('a row gone while the count at the head and the footer change: the other rows stay, with the focus', { skip: !browser && 'no Chromium' }, async () => {
+  const out = await onePage(async () => {
+    let ids = [1, 2, 3, 4, 5, 6];
+    const el = panelOf('silent', () => 'one', () => `<ha-card><div class="lhead">${ids.length}</div>${ids.map((i) => `<div class="row" id="r${i}"><button data-action="refresh">${i}</button></div>`).join('')}<div class="foot">Hidden: ${6 - ids.length}</div></ha-card>`);
+    await frames4();
+    const root = el.shadowRoot;
+    const draw = async (next) => {
+      const rows = new Map([...root.querySelectorAll('.row')].map((row) => [row.id, row]));
+      ids = next;
+      el._idleRender();
+      await frames4();
+      const shown = [...root.querySelectorAll('.row')];
+      return { shown: root.querySelector('ha-card').textContent, kept: shown.filter((row) => rows.get(row.id) === row).length };
+    };
+    root.querySelector('#r5 button').focus();
+    const out = [await draw([1, 2, 4, 5, 6]), await draw([1, 2, 4, 5]), await draw([0, 1, 2, 4, 5])];
+    return { out, focus: root.activeElement?.textContent };
+  });
+  assert.deepEqual(out.out.map((o) => o.shown), ['512456Hidden: 1', '41245Hidden: 2', '501245Hidden: 1']);
+  assert.deepEqual(out.out.map((o) => o.kept), [5, 4, 4]);
+  assert.equal(out.focus, '5');
+});
+
+test('drawn whole, the focus stays on the button of its own row', { skip: !browser && 'no Chromium' }, async () => {
+  const focus = await onePage(async () => {
+    const el = panelOf('silent', () => 'one', () => `<ha-card>${['a', 'b', 'c'].map((key) => `<button data-action="lc_menu" data-key="${key}">Hide</button>`).join('')}</ha-card>`);
+    await frames4();
+    el.shadowRoot.querySelector('[data-key="b"]').focus();
+    el._render();
+    await frames4();
+    return el.shadowRoot.activeElement?.dataset.key;
+  });
+  assert.equal(focus, 'b');
+});

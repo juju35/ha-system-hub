@@ -48,16 +48,30 @@ export const shPatch = (live, was, next) => {
     if (live.localName === 'textarea') live.value = live.defaultValue;
     return;
   }
-  // A row added or gone: those the same before and after it stay
+  // A row added or gone: those the same before and after it stay, and one that changed beside them (the count at the head
+  // of the list, its footer) is written in place
   let start = 0;
   let end = 0;
   if (!shSameNodes(before, after)) {
     const most = Math.min(before.length, after.length);
-    while (start < most && before[start].isEqualNode(after[start])) start++;
-    while (end < most - start && before[before.length - 1 - end].isEqualNode(after[after.length - 1 - end])) end++;
+    const beside = (a, b, c, d) => a.nodeName === b.nodeName && c?.nodeType === 1 && Boolean(d) && c.isEqualNode(d);
+    const changed = [];
+    for (; start < most; start++) {
+      const [a, b] = [before[start], after[start]];
+      if (a.isEqualNode(b)) continue;
+      if (!beside(a, b, before[start + 1], after[start + 1])) break;
+      changed.push([now[start], a, b]);
+    }
+    for (; end < most - start; end++) {
+      const [i, j] = [before.length - 1 - end, after.length - 1 - end];
+      if (before[i].isEqualNode(after[j])) continue;
+      if (end + 1 >= most - start || !beside(before[i], after[j], before[i - 1], after[j - 1])) break;
+      changed.push([now[i], before[i], after[j]]);
+    }
     const at = now[now.length - end] || null;
     for (const n of now.slice(start, now.length - end)) n.remove();
     for (const n of after.slice(start, after.length - end)) live.insertBefore(shShown(n), at);
+    for (const nodes of changed) shPatch(...nodes);
     return;
   }
   for (const [i, n] of now.entries()) shPatch(n, before[i], after[i]);

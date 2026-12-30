@@ -157,7 +157,7 @@ export function shHue(name) {
 
 // A selector finding the same button or row again once the panel is drawn anew (null when nothing names it)
 export function shFocusSelector(el) {
-  var attrs = ['data-subtab', 'data-action', 'data-id', 'data-more', 'data-entity', 'data-act', 'data-tab-move', 'data-dir', 'data-view', 'data-chart', 'data-hours', 'data-kind', 'data-value', 'data-node'];
+  var attrs = ['data-subtab', 'data-action', 'data-id', 'data-more', 'data-entity', 'data-act', 'data-tab-move', 'data-dir', 'data-view', 'data-chart', 'data-hours', 'data-kind', 'data-value', 'data-node', 'data-key', 'data-item', 'data-old'];
   var esc = (v) => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&'));
   var parts = attrs.filter((a) => el.hasAttribute?.(a)).map((a) => `[${a}="${esc(el.getAttribute(a))}"]`);
   // With its tag: a dialog's backdrop (a div, never focused) has the same action as its Cancel button

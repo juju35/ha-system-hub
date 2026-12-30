@@ -26,6 +26,7 @@ if TYPE_CHECKING:
 SKIPPED: Final = frozenset({*HELPER_SOURCES, "homekit", "proximity", DOMAIN})
 # A key shown in a path: a field's name or an entity ID. Another one may be something the user typed: "…"
 _KEY: Final = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,63}(\.[a-z0-9_]{1,190})?")
+# The places told for an entity, then how many more
 MAX_PATHS: Final = 5
 
 
@@ -72,7 +73,13 @@ def deleted_in_options(hass: HomeAssistant, checker: Checker) -> list[dict[str, 
                     "domain": entry.domain,
                     "edit": f"/config/integrations/integration/{entry.domain}",
                     "refs": [
-                        {"type": "option", "id": entity_id, "suggestion": None, "paths": sorted(paths)[:MAX_PATHS]}
+                        {
+                            "type": "option",
+                            "id": entity_id,
+                            "suggestion": None,
+                            "paths": sorted(paths)[:MAX_PATHS],
+                            **({"more": len(paths) - MAX_PATHS} if len(paths) > MAX_PATHS else {}),
+                        }
                         for entity_id, paths in sorted(found.items())
                     ],
                 }

@@ -242,7 +242,7 @@ export var SH_INSIGHTS_METHODS = {
             var hint = ref.suggestion ? this._t(ref.type === 'action' || ref.type === 'notify' ? 'rf_suggest_action' : 'rf_suggest', { id: ref.suggestion }) : '';
             var known = ref.type === 'trigger_id' && ref.known?.length ? this._t('rf_trigger_ids', { ids: ref.known.join(', ') }) : '';
             var sub = [this._t(words), hint, known].filter(Boolean).join(' · ');
-            var where = (ref.paths || []).map((path) => ` · <code>${shEsc(path)}</code>`).join('');
+            var where = (ref.paths || []).map((path) => ` · <code>${shEsc(path)}</code>`).join('') + (ref.more ? ` · +${Number(ref.more)}` : '');
             var row = { ...ref, key: ref.key || key };
             return this._inRow(icon, `<code>${shEsc(ref.id)}</code>`, shEsc(sub) + where, 'warn', this._lcPills(ref) + this._fxButton(item, ref) + this._lcHide(row)) +
               this._lcMenuRow({ key: row.key, fp: ref.fp || '', source: item.id, what: ref.type, labels: item.labels });
@@ -1266,6 +1266,7 @@ SystemHubPanel.STYLE += `
     .rfgroup { border-top:1px solid var(--divider-color); }
     .rfgroup:first-of-type { border-top:0; }
     .rfrefs { padding-left:28px; }
+    .rfrefs .who .s { white-space:normal; overflow-wrap:anywhere; }
     .rfrefs code, .item code { font-size:12px; }
     .subars { display:flex; align-items:flex-end; gap:8px; height:170px; padding:12px 16px 14px; }
     .subar { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; }

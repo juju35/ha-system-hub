@@ -205,7 +205,7 @@ test('cleanup: the broken references, each with its suggestion, Ignore and Edit'
 
 test('cleanup: a deleted entity in the options of an integration, with where and no Fix', () => {
   const p = panel({ modules: ['orphans'], orphans: { broken: 1 } }, 'orphans');
-  const ref = { type: 'option', id: 'sensor.attic', suggestion: null, paths: ['rooms[0].sensor', 'offsets.<b>'] };
+  const ref = { type: 'option', id: 'sensor.attic', suggestion: null, paths: ['rooms[0].sensor', 'offsets.<b>'], more: 2 };
   p._in = { rf: { data: {
     items: [{ kind: 'integration', id: 'e1', name: 'Comfort', domain: 'comfort', edit: '/config/integrations/integration/comfort', refs: [ref] }],
     count: 1, counts: { integration: 1 }, checked: Date.now() / 1000, ignored: 0,
@@ -213,7 +213,7 @@ test('cleanup: a deleted entity in the options of an integration, with where and
   p._rfView = 'refs';
   const html = p._references();
   assert.match(html, /<code>sensor.attic<\/code>/);
-  assert.match(html, /Entity deleted · still in the options · <code>rooms\[0\].sensor<\/code> · <code>offsets.&#60;b&#62;<\/code>/);
+  assert.match(html, /Entity deleted · still in the options · <code>rooms\[0\].sensor<\/code> · <code>offsets.&#60;b&#62;<\/code> · \+2</);
   assert.match(html, /Integration · comfort/);
   assert.match(html, /data-nav="\/config\/integrations\/integration\/comfort"/);
   assert.doesNotMatch(html, /fx_open/);

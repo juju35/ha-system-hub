@@ -28,7 +28,8 @@ from custom_components.system_hub.const import CONF_MODULES, DOMAIN
 from custom_components.system_hub.forecast import growth, measure, projection, slope
 from custom_components.system_hub.marketplace import breaking
 from custom_components.system_hub.orphans import leftovers
-from custom_components.system_hub.orphans.broken import card_entities
+from custom_components.system_hub.orphans.broken import Checker, card_entities
+from custom_components.system_hub.orphans.options import deleted_in_options
 from custom_components.system_hub.security import certificates
 from custom_components.system_hub.silent.firmware import firmware_state
 
@@ -305,6 +306,15 @@ async def test_deleted_entities_in_the_options_of_an_integration(hass: HomeAssis
     ]
     assert "s3cr3t" not in str(result)
     assert "secret" not in str(result)
+
+
+async def test_deleted_entity_in_many_places(hass: HomeAssistant) -> None:
+    registry = er.async_get(hass)
+    registry.async_get_or_create("sensor", "demo", "deleted", suggested_object_id="deleted")
+    registry.async_remove("sensor.deleted")
+    MockConfigEntry(domain="demo", options={"sensors": ["sensor.deleted"] * 7}).add_to_hass(hass)
+    ref = deleted_in_options(hass, Checker(hass))[0]["refs"][0]
+    assert (len(ref["paths"]), ref["more"]) == (5, 2)
 
 
 def test_startup_summary() -> None:
