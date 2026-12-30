@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.20.2 - 2026-12-30
 
 ### Fixes
 - **Database**: Home Assistant no longer crashes (*signal 11*) when it stops while System Hub reads a SQLite database; with MariaDB / MySQL and PostgreSQL, the stop no longer waits up to 10 seconds for that read. It is now cancelled as soon as the stop begins (#403)
