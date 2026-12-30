@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.20.1 - 2026-12-30
 
 ### Performance
 - The JavaScript files of the release are minified: they are about a quarter smaller, so dashboards download and read them faster. Nothing else changes.
