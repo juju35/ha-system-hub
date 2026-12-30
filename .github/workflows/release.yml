@@ -76,6 +76,13 @@ jobs:
           node scripts/build-frontend.mjs
           node scripts/split-frontend.mjs
 
+      # The sources, tests and screenshots keep the readable files: only the release ships them minified.
+      - name: Minify the frontend
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          npm install --no-save --no-package-lock esbuild@0.28.2
+          node scripts/minify.mjs custom_components/system_hub
+
       # Home Assistant does not compress the files it serves, but gives the .gz next to one to the browsers that take it.
       - name: Compress the frontend
         if: steps.version.outputs.exists == 'false'
