@@ -3806,7 +3806,8 @@ test('the last backup is the newest complete one, whoever made it; a failed auto
 });
 
 test('each backup source followed has its line; a VM failure is not an attempt of Home Assistant (#356)', () => {
-  const iso = (hours) => new Date(Date.now() - hours * 3600000).toISOString();
+  const now = Date.now();
+  const iso = (hours) => new Date(now - hours * 3600000).toISOString();
   const system = [
     { key: 'backup_last_successful_automatic_backup', entity_id: 'sensor.ok', state: iso(22) },
     { key: 'backup_last_attempted_automatic_backup', entity_id: 'sensor.try', state: iso(22) },
