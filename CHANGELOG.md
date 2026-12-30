@@ -10,6 +10,11 @@
 - **Status, Logs, Security**: a count of one is in the singular (*1 error*, *1 add-on not protected*), in every language (#400)
 - **Status**: the errors counted are called what they are, the *frequent errors* of the last 24 h, and the **Logs** tab says how many of its errors are frequent; with a level chosen, it says that the list alone is filtered (#400)
 
+### Performance
+- **Sidebar icon**: a user without the System Hub item in the sidebar (not an administrator, item hidden) no longer has a search that never ended, one more each time Home Assistant came back to the front
+- **Sidebar badge**: the panel's code is read in the background only when the sidebar shows the item and the status was not read in the last 5 minutes, once the page is idle
+- **Git Sync card**: its status pill is measured only when the card is drawn again
+
 ## 5.19.0 - 2026-12-30
 
 ### Features

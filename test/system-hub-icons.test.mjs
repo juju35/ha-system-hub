@@ -28,10 +28,11 @@ function load(hass) {
     },
     requestAnimationFrame: (fn) => fn(),
     setTimeout: () => 0,
+    clearTimeout: () => {},
     setInterval: () => 0,
   };
   vm.createContext(context);
-  vm.runInContext(`${source}\nthis.follow = shIconFollow;\nthis.fixLegacy = shIconFixLegacy;\nthis.sidebarCheck = shSidebarCheck;\nthis.redraw = shIconRedraw;`, context);
+  vm.runInContext(`${source}\nthis.follow = shIconFollow;\nthis.fixLegacy = shIconFixLegacy;\nthis.sidebarCheck = shSidebarCheck;\nthis.redraw = shIconRedraw;\nthis.badgeObserve = shBadgeObserve;`, context);
   return { context, loads };
 }
 
@@ -50,10 +51,23 @@ test('icon set: the emblem per tone, good for an unknown name', async () => {
 test('status followed for an administrator with the panel, read without being shown', async () => {
   const hass = { user: { is_admin: true }, panels: { 'system-hub': { config: { _panel_custom: { module_url: '/x.js' } } } } };
   const { context, loads } = load(hass);
+  withSidebar(context, null);
+  const shown = context.document.querySelector('home-assistant');
+  context.document.querySelector = () => Object.assign(shown, { hass });
+  // The item is not in the sidebar: the panel's code is not loaded for a badge nobody sees
+  await context.follow();
+  assert.equal(loads.length, 0);
+  const saved = withSidebar(context, makeEl('a'));
+  const item = context.document.querySelector('home-assistant');
+  context.document.querySelector = () => Object.assign(item, { hass });
   await context.follow();
   assert.equal(loads.length, 1);
   assert.equal(loads[0].headless, true);
   assert.equal(loads[0].hass, hass);
+  // Read a moment ago, by this tab or another: the badge kept by the browser is good
+  await context.follow();
+  assert.equal(loads.length, 1);
+  saved['system-hub-read'] = String(Date.now() - 300000);
   // Not an administrator, or no panel: nothing read
   hass.user.is_admin = false;
   await context.follow();
@@ -258,4 +272,35 @@ test('a sidebar rebuilt without reloading the page is taken up again, the same o
   context.sidebarCheck(false);
   assert.equal(context.window.__systemHubSidebarRoot, sidebar);
   assert.notEqual(sidebar, first);
+});
+
+test('a user without the item: the sidebar is watched, nothing is looked for in a loop; a single wait for the sidebar', () => {
+  const { context } = load(null);
+  let watched = 0;
+  context.MutationObserver = class {
+    observe() {
+      watched += 1;
+    }
+  };
+  const waits = new Map();
+  let id = 0;
+  context.setTimeout = (fn, ms) => (waits.set(++id, { fn, ms }), id);
+  context.clearTimeout = (n) => waits.delete(n);
+  // No sidebar yet, and Home Assistant back to the front ten times
+  context.document.querySelector = () => ({ shadowRoot: null });
+  for (let i = 0; i < 10; i++) context.badgeObserve();
+  assert.equal(waits.size, 1);
+  let turns = 0;
+  while (waits.size && turns < 1000) {
+    const [n, { fn }] = [...waits][0];
+    waits.delete(n);
+    turns += 1;
+    fn();
+  }
+  assert.equal(turns, 119, 'given up after a minute');
+  // The sidebar without the item
+  withSidebar(context, null);
+  for (let i = 0; i < 10; i++) context.badgeObserve();
+  assert.equal(waits.size, 0);
+  assert.equal(watched, 1);
 });

@@ -230,12 +230,14 @@ function shBadgeRedrawSoon(tries = 20) {
   setTimeout(() => shBadgeRedrawSoon(tries - 1), 250);
 }
 
-// The sidebar rebuilds its items (opened, folded, panels changed): the badge is added again when it is dropped
-function shBadgeObserve() {
-  var item = shSidebarItem();
-  var sidebar = item?.getRootNode();
+// The sidebar rebuilds its items (opened, folded, panels changed, the item shown again): the badge is added again when
+// it is dropped. The sidebar itself is watched, with or without the item: a user who does not have it (not an
+// administrator, item hidden) costs nothing. Until the sidebar exists: every 500 ms, up to 60 s, a single wait at a time.
+function shBadgeObserve(tries = 120) {
+  clearTimeout(window.__systemHubBadgeWait);
+  var sidebar = shSidebarRoot();
   if (!sidebar) {
-    setTimeout(shBadgeObserve, 500);
+    if (tries > 1) window.__systemHubBadgeWait = setTimeout(() => shBadgeObserve(tries - 1), 500);
     return;
   }
   if (sidebar.__systemHubBadgeObserved) return;
@@ -265,11 +267,23 @@ window.systemHubSetBadge = (count, tone) => {
   shBadgeRedraw();
 };
 
-// The status, read as the panel reads it (its module, without showing it), reported for the sidebar icon
+// When the status was last read by this browser, in any of its tabs
+var SH_READ_KEY = 'system-hub-read';
+function shReadLately() {
+  try {
+    var ago = Date.now() - Number(localStorage.getItem(SH_READ_KEY));
+    return ago >= 0 && ago < SH_ICON_EVERY_MS - 1000;
+  } catch (_err) {
+    return false;
+  }
+}
+
+// The status, read as the panel reads it (its module, without showing it), reported for the sidebar icon. The panel's
+// module is large: loaded only when the sidebar shows the item, and not when the badge kept by the browser is recent.
 async function shIconFollow() {
   var hass = document.querySelector('home-assistant')?.hass;
   var panel = hass?.panels?.['system-hub'];
-  if (!hass?.user?.is_admin || !panel || document.hidden) return;
+  if (!hass?.user?.is_admin || !panel || document.hidden || !shSidebarItem() || shReadLately()) return;
   try {
     if (!customElements.get('system-hub-panel')) await import(panel.config._panel_custom.module_url);
     var Panel = customElements.get('system-hub-panel');
@@ -278,6 +292,7 @@ async function shIconFollow() {
     probe._hass = hass;
     // Its tone sent with the read when the sidebar shows another one
     await probe._load();
+    localStorage.setItem(SH_READ_KEY, String(Date.now()));
   } catch (_err) {
     // read again next time
   }
@@ -313,6 +328,6 @@ if (!window.__systemHubIcons) {
   // A sidebar replaced without any event: looked for every 5 seconds (a single element lookup)
   setInterval(() => shSidebarCheck(false), 5000);
   // The status read a few seconds after the page, once Home Assistant has drawn it, then every 5 minutes
-  setTimeout(shIconFollow, 5000);
+  setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(shIconFollow, { timeout: 10000 }) : shIconFollow()), 5000);
   setInterval(shIconFollow, SH_ICON_EVERY_MS);
 }
