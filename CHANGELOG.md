@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Sentinel**: an integration, or a device to power cycle, whose entities are all unavailable but its buttons is now detected (Home Connect keeps them at *unknown* while the connection is lost); a button no longer counts as a recovery either (#407)
+
 ## 5.20.2 - 2026-12-30
 
 ### Fixes

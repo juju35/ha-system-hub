@@ -84,7 +84,7 @@ For a Home Assistant that runs in a virtual machine on Proxmox VE.
 
 ## Bring back integrations that drop
 
-Sentinel works on its own: when every entity of an integration has been unavailable for 15 minutes, it reloads it — up to 3 times, then it notifies you and raises a repair.
+Sentinel works on its own: when every entity of an integration (its buttons apart) has been unavailable for 15 minutes, it reloads it — up to 3 times, then it notifies you and raises a repair.
 
 > [!EXAMPLE]
 > Your weather integration loses its connection at 03:00 and all its entities become unavailable. At 03:15, Sentinel reloads it and the weather is back — you never noticed. If it fails 3 times, you get a notification in the morning.

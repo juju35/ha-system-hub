@@ -563,7 +563,7 @@ Reloads the integrations whose entities are all unavailable, and power cycles hu
 | Pause entity | none | An `input_boolean`, `switch`, `binary_sensor` or `schedule`: nothing is reloaded while it is on |
 | Notify actions | none | Also send each notification with these actions; a persistent notification is created too, unless turned off in **Settings → Notifications → Alert channels** |
 
-**When is an integration reloaded?** When it is loaded or its setup failed, it is not a helper (template, group…), **every** enabled entity is `unavailable` for at least the grace period, and Home Assistant has run for at least the grace period. The check is per integration entry, not per device.
+**When is an integration reloaded?** When it is loaded or its setup failed, it is not a helper (template, group…), **every** enabled entity is `unavailable` for at least the grace period (buttons left out: their state is only when they were last pressed), and Home Assistant has run for at least the grace period. The check is per integration entry, not per device.
 
 **Limits**: a reload that doesn't help is retried after the grace period, then twice that, and so on up to **Reloads in a row** (15, 15 then 30 minutes with the defaults). Then Sentinel gives up, notifies, and raises a repair in **Settings → Repairs** whose **Try again** starts over. It retries by itself once an entity has been available again for the current delay. The count survives restarts.
 

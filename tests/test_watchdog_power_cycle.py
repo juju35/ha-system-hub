@@ -465,3 +465,15 @@ async def test_supply_delay_survives_restart(hass, freezer, plug, hass_storage, 
     await _check(hass)
     assert watchdog.cycle_attempts[peer if legacy else target].count == 1
     assert len(plug) == 4
+
+
+async def test_a_button_does_not_hold_the_power_cycle(hass: HomeAssistant, freezer: FrozenDateTimeFactory, plug):
+    """Its restart button stays unknown while the device is hung (#407)."""
+    device_id = _device(hass, [STATE_UNAVAILABLE])
+    registry = er.async_get(hass)
+    button = registry.async_get_or_create("button", "box", "restart", device_id=device_id)
+    hass.states.async_set(button.entity_id, "unknown")
+    await _setup(hass, device_id)
+    freezer.tick(timedelta(minutes=16))
+    await _check(hass)
+    assert plug == ["turn_off", "turn_on"]
