@@ -152,3 +152,31 @@ async def test_why_timeline(recorder_mock, hass: HomeAssistant, freezer) -> None
     assert (missed["entity_id"], missed["to"], missed["reason"]) == ("binary_sensor.motion", "on", "off")
     assert result["missed"] == 1
     assert result["invalid_targets"] == [{"index": 0, "action": "light.turn_on", "reason": "no_entity"}]
+
+
+async def test_nested_preview(hass):
+    from unittest.mock import patch
+
+    from custom_components.system_hub.automations.insights import async_dry_run
+
+    hass.states.async_set("light.hall", "off")
+    branch = {
+        "if": [{"condition": "state", "entity_id": "light.hall", "state": "on"}],
+        "then": [{"action": "light.turn_off", "target": {"entity_id": "light.hall"}}],
+        "else": [{"action": "light.turn_on"}],
+    }
+    raw = {
+        "actions": [
+            {
+                "choose": [{"conditions": [{"condition": "trigger", "id": "motion"}], "sequence": [branch]}],
+                "default": [{"stop": "done"}],
+            }
+        ]
+    }
+    with patch("custom_components.system_hub.automations.insights._raw", return_value=raw):
+        result = await async_dry_run(hass, "automation.test", "motion", {"light.hall": "on"})
+        assert [s.get("branch") for s in result["steps"]] == ["choose #1", "then", None]
+        assert result["steps"][-1]["changes"] == 1
+        assert hass.states.get("light.hall").state == "off"
+        result = await async_dry_run(hass, "automation.test", "other")
+        assert result["steps"][0]["branch"] == "default"
