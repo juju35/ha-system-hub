@@ -3996,6 +3996,7 @@
         "au_dry_stops": "O condiție eșuează acum: o rulare s-ar opri acolo.",
         "au_idempotent": "O a doua rulare nu ar schimba nimic: este idempotentă.",
         "au_dry_note": "Nu se apelează nimic: condițiile sunt testate acum, pașii citiți, pornire / oprire comparată cu stările.",
+        "au_conflicts": "Comenzi opuse",
         "au_audit_title": "Audit al codului",
         "au_audit_none": "Nimic scris care în tăcere nu ar face nimic.",
         "au_audit_text_vs_number": "o stare e text: adaugă | float(0) înainte de a o compara cu un număr",

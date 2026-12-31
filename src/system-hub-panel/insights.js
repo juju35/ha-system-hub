@@ -593,7 +593,12 @@ export var SH_INSIGHTS_METHODS = {
       : this._inRow('', '', this._spinner(this._t('loading')));
     var auditCard = this._scList('mdi:code-braces', this._t('au_audit_title'), audit ? String(audit.reduce((n, i) => n + i.findings.length, 0)) : '', auditRows);
     // The tools (why, dry run) for the column beside the lists, the code audit under them
-    return [`${whyCard}${dryCard}`, auditCard];
+    var conflicts = this._in?.au_audit?.data?.conflicts || [];
+    var conflictCard = conflicts.length ? this._scList('mdi:swap-horizontal-bold', this._t('au_conflicts'), String(conflicts.length),
+      conflicts.map((c) => this._inRow('mdi:alert-outline', shEsc(c.target),
+        shEsc(`${c.first} · ${c.before} → ${c.second} · ${c.after} · ${new Date(c.at).toLocaleString()}`),
+        'warn', this._inPill(`${c.seconds} s`, 'warn'))).join('')) : '';
+    return [`${whyCard}${dryCard}`, conflictCard + auditCard];
   },
 
   // ── Configuration (Reliability group) ──

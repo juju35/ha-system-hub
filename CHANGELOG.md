@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.21.0 - 2026-12-31
+
+### Features
+- Spot opposing automation commands on the same entity within five seconds
+
 ## 5.20.2 - 2026-12-30
 
 ### Fixes

@@ -152,3 +152,20 @@ async def test_why_timeline(recorder_mock, hass: HomeAssistant, freezer) -> None
     assert (missed["entity_id"], missed["to"], missed["reason"]) == ("binary_sensor.motion", "on", "off")
     assert result["missed"] == 1
     assert result["invalid_targets"] == [{"index": 0, "action": "light.turn_on", "reason": "no_entity"}]
+
+
+def test_opposing_commands():
+    from datetime import UTC, datetime, timedelta
+
+    from custom_components.system_hub.automations.conflicts import Conflicts
+
+    log = Conflicts()
+    now = datetime.now(UTC)
+    log.start("a", "automation.hall")
+    log.start("b", "automation.home")
+    log.command("a", "turn_on", ["light.a", "light.b"], now)
+    log.command("a", "turn_off", "light.b", now)
+    log.command("unknown", "turn_off", "light.a", now)
+    log.command("b", "turn_off", "light.a", now + timedelta(seconds=5))
+    log.command("b", "turn_on", "light.b", now + timedelta(seconds=6))
+    assert [row["target"] for row in log.items] == ["light.a"]
