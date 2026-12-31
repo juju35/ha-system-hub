@@ -1,8 +1,9 @@
 # Changelog
 
-## 5.22.0 - 2026-12-31
+## 5.21.0 - 2026-12-31
 
 ### Features
+- Spot opposing automation commands on the same entity within five seconds
 - Preview choose and if paths using a trigger ID and temporary states
 
 ## 5.20.2 - 2026-12-30

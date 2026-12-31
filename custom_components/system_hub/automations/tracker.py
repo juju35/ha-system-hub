@@ -35,6 +35,7 @@ from ..const import DOMAIN
 from . import excluded_devices, runs
 from . import references as refs
 from .conditions import changes, entities, holding
+from .conflicts import Conflicts
 from .settings import Settings
 
 _LOGGER = logging.getLogger(__name__)
@@ -72,6 +73,7 @@ class AutomationTracker:
         plugs: list[dict[str, Any]] | None = None,
     ) -> None:
         self.hass = hass
+        self.conflicts = Conflicts()
         self.settings = settings
         # The devices powered off on purpose now (their plug off), and the plugs (powered.py)
         self._powered = powered or dict
@@ -143,6 +145,7 @@ class AutomationTracker:
 
     async def async_start(self) -> None:
         self.started = True
+        self._unsubs.append(self.hass.bus.async_listen("call_service", self._command))
         self._unsubs.append(self.hass.bus.async_listen("automation_triggered", self._triggered))
         if watched := entities(self.settings.conditional):
             self._unsubs.append(async_track_state_change_event(self.hass, watched, self._condition_changed))
@@ -231,12 +234,18 @@ class AutomationTracker:
     # ----- failed automations -----
 
     @callback
+    def _command(self, event: Event) -> None:
+        data = event.data.get("service_data") or {}
+        self.conflicts.command(event.context.id, event.data.get("service"), data.get("entity_id"), event.time_fired)
+
+    @callback
     def _triggered(self, event: Event) -> None:
         entity_id = event.data.get("entity_id")
         if not isinstance(entity_id, str):
             return
         if self._left_out(entity_id) or entity_id in self.settings.not_failures or self._held(entity_id):
             return
+        self.conflicts.start(event.context.id, entity_id)
         self._task(self._classify(entity_id, event.context.id))
 
     async def _classify(self, entity_id: str, context_id: str | None = None) -> None:

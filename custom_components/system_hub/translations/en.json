@@ -3996,6 +3996,7 @@
         "au_dry_stops": "A condition fails now: a run would stop there.",
         "au_idempotent": "A second run would change nothing: it is idempotent.",
         "au_dry_note": "Nothing is called: the conditions are tested now and the steps read, a turn on / off compared with the states.",
+        "au_conflicts": "Opposing commands",
         "au_audit_title": "Code audit",
         "au_audit_none": "Nothing written that would silently do nothing.",
         "au_audit_text_vs_number": "a state is text: add | float(0) before comparing it with a number",

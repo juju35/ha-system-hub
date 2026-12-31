@@ -3996,6 +3996,7 @@
         "au_dry_stops": "Une condition échoue maintenant : une exécution s’arrêterait là.",
         "au_idempotent": "Une deuxième exécution ne changerait rien : elle est idempotente.",
         "au_dry_note": "Rien n’est appelé : les conditions sont testées maintenant et les étapes lues, un allumer / éteindre comparé aux états.",
+        "au_conflicts": "Commandes opposées",
         "au_audit_title": "Audit du code",
         "au_audit_none": "Rien d’écrit qui ne ferait silencieusement rien.",
         "au_audit_text_vs_number": "un état est du texte : ajoute | float(0) avant de le comparer à un nombre",

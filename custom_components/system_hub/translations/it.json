@@ -3996,6 +3996,7 @@
         "au_dry_stops": "Una condizione fallisce ora: un’esecuzione si fermerebbe lì.",
         "au_idempotent": "Una seconda esecuzione non cambierebbe nulla: è idempotente.",
         "au_dry_note": "Nulla viene chiamato: le condizioni si testano ora e i passi si leggono, un accendi / spegni confrontato con gli stati.",
+        "au_conflicts": "Comandi opposti",
         "au_audit_title": "Controllo del codice",
         "au_audit_none": "Nulla di scritto che non farebbe silenziosamente nulla.",
         "au_audit_text_vs_number": "uno stato è testo: aggiungi | float(0) prima di confrontarlo con un numero",

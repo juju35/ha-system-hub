@@ -695,7 +695,11 @@ def ws_automation_audit(hass: HomeAssistant, connection: websocket_api.ActiveCon
     if entry is None or not _module_on(entry, MODULE_AUTOMATIONS):
         _not_on(connection, msg, MODULE_AUTOMATIONS)
         return
-    connection.send_result(msg["id"], {"items": automation_insights.async_audit(hass)})
+    tracker = entry.runtime_data.automations
+    connection.send_result(
+        msg["id"],
+        {"items": automation_insights.async_audit(hass), "conflicts": list(tracker.conflicts.items) if tracker else []},
+    )
 
 
 @websocket_api.require_admin
