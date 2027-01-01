@@ -240,7 +240,7 @@
           "off_time": "Izslēgta uz"
         },
         "data_description": {
-          "device_id": "Restartējamā ierīce: visām tās iespējotajām entītijām jābūt nepieejamām.",
+          "device_id": "Restartējamā ierīce: visām tās iespējotajām entītijām jābūt nepieejamām. Izslēgts savienojamības sensors tiek uzskatīts par nepieejamu.",
           "switch": "Slēdzis, kas to baro. Tiek izslēgts tikai tad, ja ir ieslēgts: izslēgta vai nepieejama kontaktligzda netiek aiztikta.",
           "delay": "Minūtes, cik ilgi visām ierīces entītijām jābūt nepieejamām, pirms tās kontaktligzda tiek izslēgta. Gaidīšana starp divām restartēšanām katru reizi dubultojas.",
           "min_devices": "1 pārbauda tikai šo ierīci. Lielākai vērtībai vairākām viena integrācijas ieraksta ierīcēm, ieskaitot izvēlēto, jābūt nepieejamām visu gaidīšanas laiku.",
@@ -2402,9 +2402,9 @@
     "watchdog_gave_up_title": "Integrācija joprojām nav pieejama",
     "watchdog_gave_up": "{title} ({domain}) joprojām nav pieejama. Veiktās pārlādes: {attempt}. Tā netiks pārlādēta, kamēr kāda no tās vienībām nebūs pieejama.",
     "watchdog_power_cycled_title": "Ierīce restartēta",
-    "watchdog_power_cycled": "{title} tika restartēta ar {switch}: visas tās entītijas bija nepieejamas kopš {since}. Restartēšana {attempt}/{max}.",
+    "watchdog_power_cycled": "{title} tika restartēta ar {switch}: tā neatbildēja kopš {since}. Restartēšana {attempt}/{max}.",
     "watchdog_power_cycle_failed_title": "Ierīces restartēšana neizdevās",
-    "watchdog_power_cycle_failed": "{title} neizdevās restartēt ar {switch}: visas tās entītijas bija nepieejamas kopš {since}. Restartēšana {attempt}/{max}, skatiet žurnālus.",
+    "watchdog_power_cycle_failed": "{title} neizdevās restartēt ar {switch}: tā neatbildēja kopš {since}. Restartēšana {attempt}/{max}, skatiet žurnālus.",
     "watchdog_power_cycle_gave_up_title": "Ierīce joprojām nepieejama",
     "watchdog_power_cycle_gave_up": "{title} joprojām ir nepieejama pēc restartēšanām: {attempt}. {switch} vairs netiks izslēgta, līdz kāda no tās entītijām būs pieejama.",
     "security_refused_title": "Noraidīta pieteikšanās no interneta",

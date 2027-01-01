@@ -483,13 +483,13 @@ def _system(hass: HomeAssistant, stoppable: set[str] | None = None) -> list[dict
     that may be stopped says so."""
     registry = er.async_get(hass)
     sensors = []
-    for item in sorted(registry.entities.values(), key=lambda e: e.entity_id):
-        if (
-            item.disabled_by
-            or item.hidden_by
-            or item.platform not in ("systemmonitor", "backup", "filesize", "hassio", DOMAIN)
-        ):
-            continue
+    wanted = [
+        item
+        for item in registry.entities.values()
+        if item.platform in ("systemmonitor", "backup", "filesize", "hassio", DOMAIN)
+        and not (item.disabled_by or item.hidden_by)
+    ]
+    for item in sorted(wanted, key=lambda e: e.entity_id):
         key = _key(hass, item)
         if key is None or (state := hass.states.get(item.entity_id)) is None:
             continue

@@ -240,7 +240,7 @@
           "off_time": "Uit gedurende"
         },
         "data_description": {
-          "device_id": "Het te herstarten apparaat: al zijn ingeschakelde entiteiten moeten onbeschikbaar zijn.",
+          "device_id": "Het te herstarten apparaat: al zijn ingeschakelde entiteiten moeten onbeschikbaar zijn. Een verbindingssensor die uit is, telt als onbeschikbaar.",
           "switch": "De schakelaar die het voedt. Alleen uitgeschakeld als die aan staat: een stekker die uit of onbeschikbaar is, blijft onaangeroerd.",
           "delay": "Minuten dat alle entiteiten van het apparaat onbeschikbaar moeten zijn voordat zijn stekker wordt uitgeschakeld. De wachttijd tussen twee herstarts verdubbelt telkens.",
           "min_devices": "1 bewaakt alleen dit apparaat. Bij hogere waarden moeten meerdere apparaten van dezelfde integratievermelding, inclusief het gekozen apparaat, de hele wachttijd onbeschikbaar zijn.",
@@ -2402,9 +2402,9 @@
     "watchdog_gave_up_title": "Integratie nog steeds niet beschikbaar",
     "watchdog_gave_up": "{title} ({domain}) is nog steeds niet beschikbaar na {attempt} herlaadpogingen. Deze wordt niet opnieuw herladen totdat een van zijn entiteiten beschikbaar is.",
     "watchdog_power_cycled_title": "Apparaat herstart",
-    "watchdog_power_cycled": "{title} is herstart met {switch}: al zijn entiteiten waren onbeschikbaar sinds {since}. Herstart {attempt}/{max}.",
+    "watchdog_power_cycled": "{title} is herstart met {switch}: het apparaat antwoordde niet sinds {since}. Herstart {attempt}/{max}.",
     "watchdog_power_cycle_failed_title": "Herstarten van apparaat mislukt",
-    "watchdog_power_cycle_failed": "{title} kon niet worden herstart met {switch}: al zijn entiteiten waren onbeschikbaar sinds {since}. Herstart {attempt}/{max}, zie de logboeken.",
+    "watchdog_power_cycle_failed": "{title} kon niet worden herstart met {switch}: het apparaat antwoordde niet sinds {since}. Herstart {attempt}/{max}, zie de logboeken.",
     "watchdog_power_cycle_gave_up_title": "Apparaat nog steeds onbeschikbaar",
     "watchdog_power_cycle_gave_up": "{title} is na {attempt} herstarts nog steeds onbeschikbaar. {switch} wordt niet meer uitgeschakeld tot een van zijn entiteiten beschikbaar is.",
     "security_refused_title": "Aanmelding vanaf internet geweigerd",

@@ -240,7 +240,7 @@
           "off_time": "Desligada durante"
         },
         "data_description": {
-          "device_id": "O dispositivo a reiniciar: todas as suas entidades ativas têm de estar indisponíveis.",
+          "device_id": "O dispositivo a reiniciar: todas as suas entidades ativas têm de estar indisponíveis. Um sensor de conectividade desligado conta como indisponível.",
           "switch": "O interruptor que o alimenta. Só é desligado se estiver ligado: uma tomada desligada ou indisponível não é tocada.",
           "delay": "Minutos em que todas as entidades do dispositivo têm de estar indisponíveis antes de desligar a sua tomada. A espera entre dois reinícios duplica de cada vez.",
           "min_devices": "1 verifica apenas este dispositivo. Valores superiores exigem que vários dispositivos da mesma entrada de integração, incluindo o selecionado, permaneçam indisponíveis durante todo o intervalo.",
@@ -2402,9 +2402,9 @@
     "watchdog_gave_up_title": "Integração ainda indisponível",
     "watchdog_gave_up": "{title} ({domain}) continua indisponível após {attempt} recarregamentos. Não voltará a ser recarregada até que uma das suas entidades esteja disponível.",
     "watchdog_power_cycled_title": "Dispositivo reiniciado",
-    "watchdog_power_cycled": "{title} foi reiniciado com {switch}: todas as suas entidades estavam indisponíveis desde {since}. Reinício {attempt}/{max}.",
+    "watchdog_power_cycled": "{title} foi reiniciado com {switch}: não respondia desde {since}. Reinício {attempt}/{max}.",
     "watchdog_power_cycle_failed_title": "Falha ao reiniciar o dispositivo",
-    "watchdog_power_cycle_failed": "{title} não pôde ser reiniciado com {switch}: todas as suas entidades estavam indisponíveis desde {since}. Reinício {attempt}/{max}, veja os registos.",
+    "watchdog_power_cycle_failed": "{title} não pôde ser reiniciado com {switch}: não respondia desde {since}. Reinício {attempt}/{max}, veja os registos.",
     "watchdog_power_cycle_gave_up_title": "Dispositivo ainda indisponível",
     "watchdog_power_cycle_gave_up": "{title} continua indisponível após {attempt} reinícios. {switch} não voltará a ser desligada até uma das suas entidades estar disponível.",
     "security_refused_title": "Início de sessão recusado a partir da Internet",

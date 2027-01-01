@@ -240,7 +240,7 @@
           "off_time": "Kikapcsolva ennyi ideig"
         },
         "data_description": {
-          "device_id": "Az újraindítandó eszköz: minden engedélyezett entitásának elérhetetlennek kell lennie.",
+          "device_id": "Az újraindítandó eszköz: minden engedélyezett entitásának elérhetetlennek kell lennie. A kikapcsolt állapotú kapcsolatérzékelő elérhetetlennek számít.",
           "switch": "Az azt tápláló kapcsoló. Csak bekapcsolt állapotban kapcsol ki: a kikapcsolt vagy elérhetetlen konnektor érintetlen marad.",
           "delay": "Percek, ameddig az eszköz összes entitásának elérhetetlennek kell lennie, mielőtt a konnektora kikapcsol. A két újraindítás közötti várakozás minden alkalommal duplázódik.",
           "min_devices": "1 esetén csak ezt az eszközt figyeli. Nagyobb értéknél ugyanazon integrációs bejegyzés több eszközének, köztük a kiválasztottnak is elérhetetlennek kell lennie a teljes várakozási idő alatt.",
@@ -2402,9 +2402,9 @@
     "watchdog_gave_up_title": "Az integráció továbbra sem elérhető",
     "watchdog_gave_up": "{title} ({domain}) {attempt} újratöltés után továbbra sem elérhető. Addig nem töltődik újra, amíg valamelyik entitása elérhetővé nem válik.",
     "watchdog_power_cycled_title": "Eszköz újraindítva",
-    "watchdog_power_cycled": "{title} újraindult a következővel: {switch}. Minden entitása elérhetetlen volt ekkor óta: {since}. Újraindítás {attempt}/{max}.",
+    "watchdog_power_cycled": "{title} újraindult a következővel: {switch}. Nem válaszolt ekkor óta: {since}. Újraindítás {attempt}/{max}.",
     "watchdog_power_cycle_failed_title": "Az eszköz újraindítása sikertelen",
-    "watchdog_power_cycle_failed": "{title} nem indítható újra a következővel: {switch}. Minden entitása elérhetetlen volt ekkor óta: {since}. Újraindítás {attempt}/{max}, lásd a naplókat.",
+    "watchdog_power_cycle_failed": "{title} nem indítható újra a következővel: {switch}. Nem válaszolt ekkor óta: {since}. Újraindítás {attempt}/{max}, lásd a naplókat.",
     "watchdog_power_cycle_gave_up_title": "Az eszköz továbbra is elérhetetlen",
     "watchdog_power_cycle_gave_up": "{title} {attempt} újraindítás után is elérhetetlen. {switch} nem kapcsol ki újra, amíg valamelyik entitása elérhetővé nem válik.",
     "security_refused_title": "Elutasított bejelentkezés az internetről",

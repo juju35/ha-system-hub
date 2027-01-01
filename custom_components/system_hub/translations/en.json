@@ -240,7 +240,7 @@
           "off_time": "Off for"
         },
         "data_description": {
-          "device_id": "The device to restart: all its enabled entities must be unavailable.",
+          "device_id": "The device to restart: all its enabled entities must be unavailable. A connectivity sensor that is off counts as unavailable.",
           "switch": "The switch that powers it. Only switched off when it is on: a plug that is off or unavailable is left alone.",
           "delay": "Minutes all the device's entities must have been unavailable before its plug is switched off. The delay between two power cycles doubles each time.",
           "min_devices": "1 monitors only this device. A higher threshold also requires other devices on the same integration entry to stay unavailable for the entire delay. The selected device counts towards the threshold.",
@@ -2402,9 +2402,9 @@
     "watchdog_gave_up_title": "Integration still unavailable",
     "watchdog_gave_up": "{title} ({domain}) is still unavailable after {attempt} reloads. It won't be reloaded again until one of its entities is available.",
     "watchdog_power_cycled_title": "Device power cycled",
-    "watchdog_power_cycled": "{title} was restarted with {switch}: all its entities were unavailable since {since}. Power cycle {attempt}/{max}.",
+    "watchdog_power_cycled": "{title} was restarted with {switch}: it had not answered since {since}. Power cycle {attempt}/{max}.",
     "watchdog_power_cycle_failed_title": "Device power cycle failed",
-    "watchdog_power_cycle_failed": "{title} could not be restarted with {switch}: all its entities were unavailable since {since}. Power cycle {attempt}/{max}, see the logs.",
+    "watchdog_power_cycle_failed": "{title} could not be restarted with {switch}: it had not answered since {since}. Power cycle {attempt}/{max}, see the logs.",
     "watchdog_power_cycle_gave_up_title": "Device still unavailable",
     "watchdog_power_cycle_gave_up": "{title} is still unavailable after {attempt} power cycles. {switch} won't be switched off again until one of its entities is available.",
     "security_refused_title": "Login refused from the Internet",

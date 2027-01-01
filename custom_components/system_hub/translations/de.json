@@ -240,7 +240,7 @@
           "off_time": "Aus für"
         },
         "data_description": {
-          "device_id": "Das neu zu startende Gerät: alle seine aktivierten Entitäten müssen nicht verfügbar sein.",
+          "device_id": "Das neu zu startende Gerät: alle seine aktivierten Entitäten müssen nicht verfügbar sein. Ein Verbindungssensor, der aus ist, zählt als nicht verfügbar.",
           "switch": "Der Schalter, der es versorgt. Nur ausgeschaltet, wenn er an ist: eine ausgeschaltete oder nicht verfügbare Steckdose bleibt unberührt.",
           "delay": "Minuten, die alle Entitäten des Geräts nicht verfügbar sein müssen, bevor seine Steckdose ausgeschaltet wird. Die Wartezeit zwischen zwei Neustarts verdoppelt sich jedes Mal.",
           "min_devices": "1 überwacht nur dieses Gerät. Bei höheren Werten müssen mehrere Geräte desselben Integrationseintrags einschließlich des ausgewählten Geräts während der gesamten Wartezeit ausfallen.",
@@ -2402,9 +2402,9 @@
     "watchdog_gave_up_title": "Integration weiterhin nicht verfügbar",
     "watchdog_gave_up": "{title} ({domain}) ist nach {attempt} Neuladevorgängen weiterhin nicht verfügbar. Sie wird erst wieder neu geladen, wenn eine ihrer Entitäten verfügbar ist.",
     "watchdog_power_cycled_title": "Gerät neu gestartet",
-    "watchdog_power_cycled": "{title} wurde mit {switch} neu gestartet: alle seine Entitäten waren seit {since} nicht verfügbar. Neustart {attempt}/{max}.",
+    "watchdog_power_cycled": "{title} wurde mit {switch} neu gestartet: das Gerät hat seit {since} nicht geantwortet. Neustart {attempt}/{max}.",
     "watchdog_power_cycle_failed_title": "Neustart des Geräts fehlgeschlagen",
-    "watchdog_power_cycle_failed": "{title} konnte mit {switch} nicht neu gestartet werden: alle seine Entitäten waren seit {since} nicht verfügbar. Neustart {attempt}/{max}, siehe Protokolle.",
+    "watchdog_power_cycle_failed": "{title} konnte mit {switch} nicht neu gestartet werden: das Gerät hat seit {since} nicht geantwortet. Neustart {attempt}/{max}, siehe Protokolle.",
     "watchdog_power_cycle_gave_up_title": "Gerät weiterhin nicht verfügbar",
     "watchdog_power_cycle_gave_up": "{title} ist nach {attempt} Neustarts weiterhin nicht verfügbar. {switch} wird nicht mehr ausgeschaltet, bis eine seiner Entitäten verfügbar ist.",
     "security_refused_title": "Anmeldung aus dem Internet abgelehnt",

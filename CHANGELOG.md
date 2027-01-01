@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.23.1 - 2027-01-01
+
+### Fixes
+- **Sentinel**: a device to power cycle whose connectivity sensor turns *off* instead of *unavailable* (a ping, a network switch over SNMP) is now detected; its rule never ran before, and its messages say that it had not answered
+- **Panel**: a tab opens at its top, no longer where the tab left was scrolled to
+
+### Performance
+- **Panel**: a panel left no longer stays in the browser's memory with its whole page (one more at each visit until the page was reloaded)
+- **Panel**: the progress of an update writes only its own line again, no longer the whole Updates tab at each percent; the same for each key typed in a search or a filter
+- **Panel**: drawn once per read instead of twice, and a read costs the server less with thousands of entities
+
 ## 5.23.0 - 2027-01-01
 
 ### Features

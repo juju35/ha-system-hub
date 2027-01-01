@@ -240,7 +240,7 @@
           "off_time": "Spenta per"
         },
         "data_description": {
-          "device_id": "Il dispositivo da riavviare: tutte le sue entità attive devono essere non disponibili.",
+          "device_id": "Il dispositivo da riavviare: tutte le sue entità attive devono essere non disponibili. Un sensore di connettività spento conta come non disponibile.",
           "switch": "L'interruttore che lo alimenta. Spento solo se è acceso: una presa spenta o non disponibile non viene toccata.",
           "delay": "Minuti in cui tutte le entità del dispositivo devono essere non disponibili prima di spegnere la sua presa. L'attesa tra due riavvii raddoppia ogni volta.",
           "min_devices": "1 controlla solo questo dispositivo. Valori maggiori richiedono che più dispositivi della stessa voce di integrazione, incluso quello scelto, restino indisponibili per tutto il ritardo.",
@@ -2402,9 +2402,9 @@
     "watchdog_gave_up_title": "Integrazione ancora non disponibile",
     "watchdog_gave_up": "{title} ({domain}) è ancora non disponibile dopo {attempt} ricaricamenti. Non verrà più ricaricata finché una delle sue entità non sarà disponibile.",
     "watchdog_power_cycled_title": "Dispositivo riavviato",
-    "watchdog_power_cycled": "{title} è stato riavviato con {switch}: tutte le sue entità erano non disponibili dalle {since}. Riavvio {attempt}/{max}.",
+    "watchdog_power_cycled": "{title} è stato riavviato con {switch}: non rispondeva dalle {since}. Riavvio {attempt}/{max}.",
     "watchdog_power_cycle_failed_title": "Riavvio del dispositivo non riuscito",
-    "watchdog_power_cycle_failed": "{title} non è stato riavviato con {switch}: tutte le sue entità erano non disponibili dalle {since}. Riavvio {attempt}/{max}, vedi i log.",
+    "watchdog_power_cycle_failed": "{title} non è stato riavviato con {switch}: non rispondeva dalle {since}. Riavvio {attempt}/{max}, vedi i log.",
     "watchdog_power_cycle_gave_up_title": "Dispositivo ancora non disponibile",
     "watchdog_power_cycle_gave_up": "{title} è ancora non disponibile dopo {attempt} riavvii. {switch} non verrà più spenta finché una delle sue entità non sarà disponibile.",
     "security_refused_title": "Accesso rifiutato da Internet",

@@ -240,7 +240,7 @@
           "off_time": "Avstängt i"
         },
         "data_description": {
-          "device_id": "Enheten som ska startas om: alla dess aktiverade entiteter måste vara otillgängliga.",
+          "device_id": "Enheten som ska startas om: alla dess aktiverade entiteter måste vara otillgängliga. En anslutningssensor som är av räknas som otillgänglig.",
           "switch": "Brytaren som driver den. Stängs bara av när den är på: ett uttag som är av eller otillgängligt lämnas orört.",
           "delay": "Minuter som alla enhetens entiteter måste ha varit otillgängliga innan dess uttag stängs av. Väntetiden mellan två omstarter fördubblas varje gång.",
           "min_devices": "1 övervakar bara denna enhet. Högre värden kräver att flera enheter från samma integrationspost, inklusive den valda, är otillgängliga under hela väntetiden.",
@@ -2402,9 +2402,9 @@
     "watchdog_gave_up_title": "Integration fortfarande otillgänglig",
     "watchdog_gave_up": "{title} ({domain}) är fortfarande otillgänglig efter {attempt} omladdningar. Den laddas inte om igen förrän någon av dess entiteter är tillgänglig.",
     "watchdog_power_cycled_title": "Enhet omstartad",
-    "watchdog_power_cycled": "{title} startades om med {switch}: alla dess entiteter var otillgängliga sedan {since}. Omstart {attempt}/{max}.",
+    "watchdog_power_cycled": "{title} startades om med {switch}: den hade inte svarat sedan {since}. Omstart {attempt}/{max}.",
     "watchdog_power_cycle_failed_title": "Omstart av enhet misslyckades",
-    "watchdog_power_cycle_failed": "{title} kunde inte startas om med {switch}: alla dess entiteter var otillgängliga sedan {since}. Omstart {attempt}/{max}, se loggarna.",
+    "watchdog_power_cycle_failed": "{title} kunde inte startas om med {switch}: den hade inte svarat sedan {since}. Omstart {attempt}/{max}, se loggarna.",
     "watchdog_power_cycle_gave_up_title": "Enhet fortfarande otillgänglig",
     "watchdog_power_cycle_gave_up": "{title} är fortfarande otillgänglig efter {attempt} omstarter. {switch} stängs inte av igen förrän en av dess entiteter är tillgänglig.",
     "security_refused_title": "Inloggning från internet nekad",

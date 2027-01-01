@@ -240,7 +240,7 @@
           "off_time": "Éteinte pendant"
         },
         "data_description": {
-          "device_id": "L'appareil à redémarrer : toutes ses entités actives doivent être indisponibles.",
+          "device_id": "L'appareil à redémarrer : toutes ses entités actives doivent être indisponibles. Un capteur de connectivité à l'arrêt compte comme indisponible.",
           "switch": "Le switch qui l'alimente. Éteint seulement s'il est allumé : une prise éteinte ou indisponible n'est pas touchée.",
           "delay": "Minutes pendant lesquelles toutes les entités de l'appareil doivent être indisponibles avant d'éteindre sa prise. Le délai entre deux redémarrages double à chaque fois.",
           "min_devices": "1 surveille cet appareil seul. Au-delà, plusieurs appareils de la même entrée d’intégration doivent rester indisponibles pendant tout le délai. L’appareil choisi est inclus dans le seuil.",
@@ -2402,9 +2402,9 @@
     "watchdog_gave_up_title": "Intégration toujours indisponible",
     "watchdog_gave_up": "{title} ({domain}) est toujours indisponible après {attempt} rechargements. Elle ne sera plus rechargée tant qu'aucune de ses entités ne sera disponible.",
     "watchdog_power_cycled_title": "Appareil redémarré",
-    "watchdog_power_cycled": "{title} a été redémarré avec {switch} : toutes ses entités étaient indisponibles depuis {since}. Redémarrage {attempt}/{max}.",
+    "watchdog_power_cycled": "{title} a été redémarré avec {switch} : il ne répondait plus depuis {since}. Redémarrage {attempt}/{max}.",
     "watchdog_power_cycle_failed_title": "Échec du redémarrage de l'appareil",
-    "watchdog_power_cycle_failed": "{title} n'a pas pu être redémarré avec {switch} : toutes ses entités étaient indisponibles depuis {since}. Redémarrage {attempt}/{max}, voir les journaux.",
+    "watchdog_power_cycle_failed": "{title} n'a pas pu être redémarré avec {switch} : il ne répondait plus depuis {since}. Redémarrage {attempt}/{max}, voir les journaux.",
     "watchdog_power_cycle_gave_up_title": "Appareil toujours indisponible",
     "watchdog_power_cycle_gave_up": "{title} est toujours indisponible après {attempt} redémarrages. {switch} ne sera plus éteinte tant qu'aucune de ses entités n'est disponible.",
     "security_refused_title": "Connexion refusée depuis Internet",

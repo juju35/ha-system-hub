@@ -240,7 +240,7 @@
           "off_time": "Isključena tokom"
         },
         "data_description": {
-          "device_id": "Uređaj za restart: svi njegovi omogućeni entiteti moraju biti nedostupni.",
+          "device_id": "Uređaj za restart: svi njegovi omogućeni entiteti moraju biti nedostupni. Isključen senzor povezanosti računa se kao nedostupan.",
           "switch": "Prekidač koji ga napaja. Isključuje se samo ako je uključen: isključena ili nedostupna utičnica se ne dira.",
           "delay": "Minuti tokom kojih svi entiteti uređaja moraju biti nedostupni pre isključivanja njegove utičnice. Čekanje između dva restarta se svaki put udvostručuje.",
           "min_devices": "1 prati samo ovaj uređaj. Veća vrednost zahteva da više uređaja istog unosa integracije, uključujući izabrani, bude nedostupno sve vreme čekanja.",
@@ -2402,9 +2402,9 @@
     "watchdog_gave_up_title": "Integracija je i dalje nedostupna",
     "watchdog_gave_up": "{title} ({domain}) je i dalje nedostupna posle {attempt} ponovnih učitavanja. Neće se ponovo učitavati dok neki od njenih entiteta ne postane dostupan.",
     "watchdog_power_cycled_title": "Uređaj restartovan",
-    "watchdog_power_cycled": "{title} je restartovan pomoću {switch}: svi njegovi entiteti su bili nedostupni od {since}. Restart {attempt}/{max}.",
+    "watchdog_power_cycled": "{title} je restartovan pomoću {switch}: nije odgovarao od {since}. Restart {attempt}/{max}.",
     "watchdog_power_cycle_failed_title": "Restart uređaja nije uspeo",
-    "watchdog_power_cycle_failed": "{title} nije mogao da se restartuje pomoću {switch}: svi njegovi entiteti su bili nedostupni od {since}. Restart {attempt}/{max}, pogledajte zapise.",
+    "watchdog_power_cycle_failed": "{title} nije mogao da se restartuje pomoću {switch}: nije odgovarao od {since}. Restart {attempt}/{max}, pogledajte zapise.",
     "watchdog_power_cycle_gave_up_title": "Uređaj i dalje nedostupan",
     "watchdog_power_cycle_gave_up": "{title} je i dalje nedostupan posle {attempt} restarta. {switch} se neće ponovo isključiti dok neki od njegovih entiteta ne bude dostupan.",
     "security_refused_title": "Odbijena prijava sa interneta",

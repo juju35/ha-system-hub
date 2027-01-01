@@ -240,7 +240,7 @@
           "off_time": "Slukket i"
         },
         "data_description": {
-          "device_id": "Enheden, der skal genstartes: alle dens aktiverede entiteter skal være utilgængelige.",
+          "device_id": "Enheden, der skal genstartes: alle dens aktiverede entiteter skal være utilgængelige. En forbindelsessensor, der er slået fra, tæller som utilgængelig.",
           "switch": "Kontakten, der forsyner den. Slukkes kun, når den er tændt: et stik, der er slukket eller utilgængeligt, røres ikke.",
           "delay": "Minutter, alle enhedens entiteter skal have været utilgængelige, før dens stik slukkes. Ventetiden mellem to genstarter fordobles hver gang.",
           "min_devices": "1 overvåger kun denne enhed. Ved højere værdier skal flere enheder fra samme integrationspost, inklusive den valgte, være utilgængelige i hele ventetiden.",
@@ -2402,9 +2402,9 @@
     "watchdog_gave_up_title": "Integration stadig utilgængelig",
     "watchdog_gave_up": "{title} ({domain}) er stadig utilgængelig efter {attempt} genindlæsninger. Den genindlæses ikke igen, før en af dens enheder er tilgængelig.",
     "watchdog_power_cycled_title": "Enhed genstartet",
-    "watchdog_power_cycled": "{title} blev genstartet med {switch}: alle dens entiteter var utilgængelige siden {since}. Genstart {attempt}/{max}.",
+    "watchdog_power_cycled": "{title} blev genstartet med {switch}: den havde ikke svaret siden {since}. Genstart {attempt}/{max}.",
     "watchdog_power_cycle_failed_title": "Genstart af enhed mislykkedes",
-    "watchdog_power_cycle_failed": "{title} kunne ikke genstartes med {switch}: alle dens entiteter var utilgængelige siden {since}. Genstart {attempt}/{max}, se logfilerne.",
+    "watchdog_power_cycle_failed": "{title} kunne ikke genstartes med {switch}: den havde ikke svaret siden {since}. Genstart {attempt}/{max}, se logfilerne.",
     "watchdog_power_cycle_gave_up_title": "Enhed stadig utilgængelig",
     "watchdog_power_cycle_gave_up": "{title} er stadig utilgængelig efter {attempt} genstarter. {switch} slukkes ikke igen, før en af dens entiteter er tilgængelig.",
     "security_refused_title": "Login fra internettet afvist",

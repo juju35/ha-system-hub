@@ -240,7 +240,7 @@
           "off_time": "Vypnutá na"
         },
         "data_description": {
-          "device_id": "Zařízení k restartu: všechny jeho povolené entity musí být nedostupné.",
+          "device_id": "Zařízení k restartu: všechny jeho povolené entity musí být nedostupné. Vypnutý senzor připojení se počítá jako nedostupný.",
           "switch": "Spínač, který ho napájí. Vypne se, jen když je zapnutý: vypnutá nebo nedostupná zásuvka zůstane nedotčená.",
           "delay": "Minuty, po které musí být všechny entity zařízení nedostupné, než se jeho zásuvka vypne. Čekání mezi dvěma restarty se pokaždé zdvojnásobí.",
           "min_devices": "1 sleduje pouze toto zařízení. Vyšší hodnota vyžaduje, aby několik zařízení stejného záznamu integrace včetně vybraného bylo nedostupných po celou dobu čekání.",
@@ -2402,9 +2402,9 @@
     "watchdog_gave_up_title": "Integrace je stále nedostupná",
     "watchdog_gave_up": "{title} ({domain}) je stále nedostupná. Počet opětovných načtení: {attempt}. Znovu se nenačte, dokud nebude některá z jejích entit dostupná.",
     "watchdog_power_cycled_title": "Zařízení restartováno",
-    "watchdog_power_cycled": "{title} bylo restartováno přes {switch}: všechny jeho entity byly nedostupné od {since}. Restart {attempt}/{max}.",
+    "watchdog_power_cycled": "{title} bylo restartováno přes {switch}: neodpovídalo od {since}. Restart {attempt}/{max}.",
     "watchdog_power_cycle_failed_title": "Restart zařízení selhal",
-    "watchdog_power_cycle_failed": "{title} se nepodařilo restartovat přes {switch}: všechny jeho entity byly nedostupné od {since}. Restart {attempt}/{max}, viz protokoly.",
+    "watchdog_power_cycle_failed": "{title} se nepodařilo restartovat přes {switch}: neodpovídalo od {since}. Restart {attempt}/{max}, viz protokoly.",
     "watchdog_power_cycle_gave_up_title": "Zařízení je stále nedostupné",
     "watchdog_power_cycle_gave_up": "{title} je stále nedostupné po restartech: {attempt}. {switch} se už nevypne, dokud nebude dostupná některá z jeho entit.",
     "security_refused_title": "Odmítnuté přihlášení z internetu",

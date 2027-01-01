@@ -240,7 +240,7 @@
           "off_time": "Izklopljena za"
         },
         "data_description": {
-          "device_id": "Naprava za ponovni zagon: vse njene omogočene entitete morajo biti nedosegljive.",
+          "device_id": "Naprava za ponovni zagon: vse njene omogočene entitete morajo biti nedosegljive. Izklopljen senzor povezljivosti šteje kot nedosegljiv.",
           "switch": "Stikalo, ki jo napaja. Izklopi se le, če je vklopljeno: izklopljena ali nedosegljiva vtičnica ostane nedotaknjena.",
           "delay": "Minute, ko morajo biti vse entitete naprave nedosegljive, preden se njena vtičnica izklopi. Čakanje med dvema ponovnima zagonoma se vsakič podvoji.",
           "min_devices": "1 spremlja le to napravo. Višja vrednost zahteva, da je več naprav istega vnosa integracije, vključno z izbrano, nedosegljivih ves čas čakanja.",
@@ -2402,9 +2402,9 @@
     "watchdog_gave_up_title": "Integracija še vedno ni na voljo",
     "watchdog_gave_up": "{title} ({domain}) še vedno ni na voljo. Število ponovnih nalaganj: {attempt}. Ne bo se več nalagala ponovno, dokler ena od njenih entitet ne bo na voljo.",
     "watchdog_power_cycled_title": "Naprava ponovno zagnana",
-    "watchdog_power_cycled": "{title} je bila ponovno zagnana s {switch}: vse njene entitete so bile nedosegljive od {since}. Ponovni zagon {attempt}/{max}.",
+    "watchdog_power_cycled": "{title} je bila ponovno zagnana s {switch}: ni odgovarjala od {since}. Ponovni zagon {attempt}/{max}.",
     "watchdog_power_cycle_failed_title": "Ponovni zagon naprave ni uspel",
-    "watchdog_power_cycle_failed": "{title} ni bilo mogoče ponovno zagnati s {switch}: vse njene entitete so bile nedosegljive od {since}. Ponovni zagon {attempt}/{max}, glejte dnevnike.",
+    "watchdog_power_cycle_failed": "{title} ni bilo mogoče ponovno zagnati s {switch}: ni odgovarjala od {since}. Ponovni zagon {attempt}/{max}, glejte dnevnike.",
     "watchdog_power_cycle_gave_up_title": "Naprava je še vedno nedosegljiva",
     "watchdog_power_cycle_gave_up": "{title} je še vedno nedosegljiva po ponovnih zagonih: {attempt}. {switch} se ne bo več izklopila, dokler ena od njenih entitet ne bo dosegljiva.",
     "security_refused_title": "Zavrnjena prijava z interneta",

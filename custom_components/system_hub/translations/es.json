@@ -240,7 +240,7 @@
           "off_time": "Apagado durante"
         },
         "data_description": {
-          "device_id": "El dispositivo que reiniciar: todas sus entidades activas deben estar no disponibles.",
+          "device_id": "El dispositivo que reiniciar: todas sus entidades activas deben estar no disponibles. Un sensor de conectividad apagado cuenta como no disponible.",
           "switch": "El interruptor que lo alimenta. Solo se apaga si está encendido: un enchufe apagado o no disponible no se toca.",
           "delay": "Minutos que todas las entidades del dispositivo deben estar no disponibles antes de apagar su enchufe. La espera entre dos reinicios se duplica cada vez.",
           "min_devices": "1 supervisa solo este dispositivo. Un valor mayor exige que varios dispositivos de la misma entrada de integración, incluido el elegido, permanezcan sin conexión durante todo el plazo.",
@@ -2402,9 +2402,9 @@
     "watchdog_gave_up_title": "Integración aún no disponible",
     "watchdog_gave_up": "{title} ({domain}) sigue sin estar disponible tras {attempt} recargas. No se volverá a recargar hasta que una de sus entidades esté disponible.",
     "watchdog_power_cycled_title": "Dispositivo reiniciado",
-    "watchdog_power_cycled": "{title} se reinició con {switch}: todas sus entidades estaban no disponibles desde {since}. Reinicio {attempt}/{max}.",
+    "watchdog_power_cycled": "{title} se reinició con {switch}: no respondía desde {since}. Reinicio {attempt}/{max}.",
     "watchdog_power_cycle_failed_title": "Reinicio del dispositivo fallido",
-    "watchdog_power_cycle_failed": "{title} no se pudo reiniciar con {switch}: todas sus entidades estaban no disponibles desde {since}. Reinicio {attempt}/{max}, consulta los registros.",
+    "watchdog_power_cycle_failed": "{title} no se pudo reiniciar con {switch}: no respondía desde {since}. Reinicio {attempt}/{max}, consulta los registros.",
     "watchdog_power_cycle_gave_up_title": "Dispositivo aún no disponible",
     "watchdog_power_cycle_gave_up": "{title} sigue no disponible tras {attempt} reinicios. {switch} no se volverá a apagar hasta que una de sus entidades esté disponible.",
     "security_refused_title": "Inicio de sesión rechazado desde Internet",
