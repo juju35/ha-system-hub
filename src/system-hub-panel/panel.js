@@ -525,6 +525,8 @@ export class SystemHubPanel extends HTMLElement {
     this._onVisible = () => {
       if (!document.hidden && this._hass) this._load();
     };
+    // The connection back (Home Assistant restarted, the app back from the background): read again at once
+    this._onReady = () => this._load();
     this._tab = null;
     this._state = null;
     this._error = null;
@@ -543,11 +545,7 @@ export class SystemHubPanel extends HTMLElement {
   set hass(hass) {
     haPanelContrast(this, hass);
     var first = !this._hass;
-    // The connection back (Home Assistant restarted, the app back from the background): read again at once
-    if (hass?.connection && hass.connection !== this._conn) {
-      this._conn = hass.connection;
-      hass.connection.addEventListener?.('ready', () => this.isConnected && this._load());
-    }
+    if (this.isConnected) this._followConnection(hass?.connection);
     var language = this._hass?.language;
     var themed = Boolean(hass?.themes?.darkMode) !== Boolean(this._hass?.themes?.darkMode);
     this._hass = hass;
@@ -560,6 +558,15 @@ export class SystemHubPanel extends HTMLElement {
       if (themed) this._followTheme();
       this._updLiveChanged();
     }
+  }
+
+  // Listens to the connection while on the page only: Home Assistant makes a new panel at each visit, and one left
+  // listening would stay in memory with its whole page until the browser is reloaded
+  _followConnection(connection = null) {
+    if (connection === this._conn) return;
+    this._conn?.removeEventListener?.('ready', this._onReady);
+    this._conn = connection;
+    connection?.addEventListener?.('ready', this._onReady);
   }
 
   // Switched between light and dark: drawn again, or the header's picture alone where a form is open (see _idleRender)
@@ -594,7 +601,7 @@ export class SystemHubPanel extends HTMLElement {
     if (key === this._updLiveKey) return;
     var seen = this._updLiveKey !== undefined;
     this._updLiveKey = key;
-    if (seen) this._render();
+    if (seen) this._render(true);
   }
 
   // An update as its entity says now: installing (in_progress) and the share done (update_percentage, else a number in
@@ -680,6 +687,7 @@ export class SystemHubPanel extends HTMLElement {
     if (!this._fold && this.shadowRoot?.querySelector?.(".topbar")) this._attachFold();
       if (!document.hidden && !this._paused) this._load();
     }, SH_REFRESH_MS);
+    this._followConnection(this._hass?.connection);
     if (this._hass && this._state) this._load();
     document.addEventListener?.('visibilitychange', this._onVisible);
     // Devices → House goes by the height of the window
@@ -694,6 +702,7 @@ export class SystemHubPanel extends HTMLElement {
 
   disconnectedCallback() {
     this._rmDrag = false;
+    this._followConnection(null);
     this._sized?.disconnect();
     globalThis.removeEventListener?.('resize', this._onHeight);
     clearInterval(this._timer);
@@ -759,6 +768,7 @@ export class SystemHubPanel extends HTMLElement {
   async _load() {
     if (!this._hass) return;
     // Allow slow polls to finish until a newer response has actually arrived.
+    var drawn = null;
     var request = (this._loadSequence || 0) + 1;
     this._loadSequence = request;
     try {
@@ -781,7 +791,8 @@ export class SystemHubPanel extends HTMLElement {
       // again once they are read (read for the sidebar icon or a card, they are waited for)
       var slow = [this._state?.database && this._dbLoad(), this._state?.security && this._scLoad()].filter(Boolean);
       if (this._headless) await Promise.all(slow);
-      else if (slow.length) Promise.all(slow).then(() => this._idleRender());
+      // (nothing new, most of the time: each is read every 5 minutes)
+      else if (slow.length) Promise.all(slow).then(() => drawn?.some((v, i) => v !== this._slowRead()[i]) && this._idleRender());
       // The Backups tab shown: Home Assistant's backups, read again every minute at most
       if (this._state?.backups && (this._routeTab || this._tab) === 'backups') await this._bkLoad();
       // The Purge tab shown: its folders scanned again every minute at most
@@ -798,7 +809,13 @@ export class SystemHubPanel extends HTMLElement {
       if (this.isConnected) this._retry = setTimeout(() => this._load(), SH_RETRY_MS);
       if (this._state?.loaded) return;
     }
+    drawn = this._slowRead();
     this._idleRender();
+  }
+
+  // What the slow reads gave, to tell whether one brought something since the panel was drawn
+  _slowRead() {
+    return [this._db, this._dbStats, this._sc];
   }
 
   // Drawn again, unless a form is open: left as it is, what is being typed and an open picker list included (a form
@@ -876,8 +893,11 @@ export class SystemHubPanel extends HTMLElement {
     var chosen = tabs.includes(tab) ? tab : tabs[0];
     if (chosen !== this._tab) {
       if (this._tab) this._resetTabState();
+      var left = this._tab;
       this._tab = chosen;
       this._render();
+      // Opened at its top, not where the tab left was scrolled to
+      if (left && globalThis.scrollY > 0) globalThis.scrollTo({ top: 0, behavior: 'instant' });
     }
     if (focus) this._onceDrawn(() => this.shadowRoot.querySelector(focus === 'sub' ? `[data-subtab="${chosen}"]` : `[data-group="${shGroupOf(chosen)}"]`)?.focus({ preventScroll: true }));
   }
@@ -1093,24 +1113,25 @@ export class SystemHubPanel extends HTMLElement {
       if (key && ev.target.value) this._qhSave({ [key]: ev.target.value });
     });
     root.querySelector('main').addEventListener('input', (ev) => {
+      // Drawn at each key: only what shows something else is written (_render(true))
       if (ev.target.dataset?.draft) this._draft[ev.target.dataset.draft] = ev.target.value;
       // The Orphans search and filters narrow the list as they change
-      if (ev.target.dataset?.draft?.startsWith('orph_')) this._render();
-      if (ev.target.dataset?.draft === 'batt_search' || ev.target.dataset?.draft === 'sl_search' || ev.target.dataset?.draft === 'pk_q' || ev.target.dataset?.draft === 'rp_time') this._render();
+      if (ev.target.dataset?.draft?.startsWith('orph_')) this._render(true);
+      if (ev.target.dataset?.draft === 'batt_search' || ev.target.dataset?.draft === 'sl_search' || ev.target.dataset?.draft === 'pk_q' || ev.target.dataset?.draft === 'rp_time') this._render(true);
       // A new automation picked: its last answer goes
       if (ev.target.dataset?.draft === 'au_why' && this._in) delete this._in.au_why;
       if (ev.target.dataset?.draft === 'au_dry' && this._in) delete this._in.au_dry;
       // What the dry run pretends is read on Simulate: a key typed there draws nothing
-      if (ev.target.dataset?.draft?.startsWith('au_') && !['au_trigger', 'au_states'].includes(ev.target.dataset.draft)) this._render();
+      if (ev.target.dataset?.draft?.startsWith('au_') && !['au_trigger', 'au_states'].includes(ev.target.dataset.draft)) this._render(true);
       // House: the search narrows the plan and the list; a device with no area put away at once
       if (ev.target.dataset?.draft === 'hs_net_seconds') {
         try {
           localStorage.setItem('system_hub.house.window', String(this._hsSeconds()));
         } catch { /* Keep the selection for this view. */ }
       }
-      if (ev.target.dataset?.draft?.startsWith('eq_') || ev.target.dataset?.draft?.startsWith('dbg_') || ev.target.dataset?.draft === 'ah_sentence' || ev.target.dataset?.draft === 'hr_new' || ev.target.dataset?.draft === 'he_domains') this._render();
+      if (ev.target.dataset?.draft?.startsWith('eq_') || ev.target.dataset?.draft?.startsWith('dbg_') || ev.target.dataset?.draft === 'ah_sentence' || ev.target.dataset?.draft === 'hr_new' || ev.target.dataset?.draft === 'he_domains') this._render(true);
       if (ev.target.dataset?.draft === 'hs_dep_source') delete this._draft.hs_dep_avoid;
-      if (['hs_q', 'rm_q', 'hs_inv_cat', 'hs_dep_q', 'hs_dep_kind', 'hs_dep_source', 'hs_dep_avoid'].includes(ev.target.dataset?.draft) || ev.target.dataset?.draft?.startsWith('hs_net_')) this._render();
+      if (['hs_q', 'rm_q', 'hs_inv_cat', 'hs_dep_q', 'hs_dep_kind', 'hs_dep_source', 'hs_dep_avoid'].includes(ev.target.dataset?.draft) || ev.target.dataset?.draft?.startsWith('hs_net_')) this._render(true);
       if (ev.target.dataset?.draft === 'hs_area') this._hsArea(ev.target);
       if (ev.target.dataset?.draft === 'fx_new') this._fxPreview();
     });
