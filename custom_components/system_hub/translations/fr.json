@@ -613,12 +613,16 @@
         "data": {
           "set": "Groupes définis",
           "sensors": "Capteurs de la même batterie",
-          "name": "Nom"
+          "name": "Nom",
+          "lowest_set": "Le relevé le plus bas compte",
+          "lowest": "Le relevé le plus bas compte pour ce groupe"
         },
         "data_description": {
           "set": "Décochez un groupe pour le retirer.",
           "sensors": "Deux ou plus. Un capteur déjà dans un autre groupe passe dans celui-ci.",
-          "name": "Laissé vide : le nom de l'appareil du premier capteur."
+          "name": "Laissé vide : le nom de l'appareil du premier capteur.",
+          "lowest_set": "Coché : le plus bas des relevés récents compte, aussi pour l'alerte de batterie faible. Décoché : le plus récent.",
+          "lowest": "Sinon, le plus récent."
         }
       }
     },
@@ -4247,6 +4251,10 @@
         "ou_open": "Ouvrir la panne",
         "rf_check_device_entity": "Entité d'un autre appareil",
         "rf_check_event_device": "Appareil disparu dans un déclencheur d'événement",
+        "rf_check_split_event": "Déclencheur sur événement qui attend l'ancien identifiant d'un appareil scindé : il ne se déclenche plus",
+        "rf_split_title": "Appareils scindés",
+        "rf_split_into": "désormais {names}",
+        "rf_split_note": "Home Assistant a scindé ces appareils, un par intégration. Leur ancien identifiant marche encore dans les actions : rien n'est cassé. Choisissez vous-même le bon appareil, il dépend de l'usage.",
         "rf_check_condition": "Condition de carte inconnue",
         "rf_check_text_compare": "Nombre comparé à un état texte",
         "rf_review_note": "À vérifier : ils peuvent être justes. Un attribut ou un état peut n'exister que pendant que son intégration tourne, une variable venir d'un blueprint ou d'un appel de script, une fonction d'une intégration personnalisée. Aucun template n'a été exécuté.",
@@ -5076,6 +5084,7 @@
         "es_h_updates_s": "{names} : activez l'entité de mise à jour de l'appareil, ou passez par Device Builder",
         "batt_sources": "{n} sources",
         "batt_disagree": "Sources en désaccord",
+        "batt_source_off": "Source indisponible",
         "batt_old": "Relevé ancien",
         "lv_title": "Versions pas encore en service",
         "lv_available": "Proposée",

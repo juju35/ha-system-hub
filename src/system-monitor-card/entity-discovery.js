@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // Entity discovery
 // ---------------------------------------------------------------------------
-import { level, num, pct, threshold, toBytes } from "./helpers.js";
+import { level, num, pct, temperature, threshold, toBytes } from "./helpers.js";
 
 // Translation keys of the System Monitor sensors that carry an argument (mount point,
 // interface or process name), shown at the end of their name.
@@ -344,9 +344,11 @@ export const discovered = registryCache((hass, missing) => {
 
 // The `entities` option: sensors of the user's choice, for a value System Monitor does not give or gives under
 // another name (a disk of another integration, a sensor of their own). Scalars by their key, disks by name
-// (a usage % sensor, or { use_percent, use, free }), interfaces by name ({ in, out, ipv4 }). They replace the
+// (a usage % sensor, or { use_percent, use, free }, with its health: { life_left, temperature, problem }; the health
+// alone is added to the usage found by System Monitor), interfaces by name ({ in, out, ipv4 }). They replace the
 // discovered ones of the same key or name, and are added to the others.
 export const DISK_KEYS = { use_percent: "disk_use_percent", use: "disk_use", free: "disk_free" };
+export const HEALTH_KEYS = { life_left: "life_left", temperature: "temperature", problem: "problem" };
 export const NET_KEYS = { in: "throughput_network_in", out: "throughput_network_out", ipv4: "ipv4_address" };
 export const isEntityId = (v) => typeof v === "string" && /^[a-z_]+\.[a-z0-9_]+$/.test(v);
 
@@ -362,7 +364,8 @@ export const withEntities = (sm, entities) => {
   };
   for (const [name, value] of Object.entries(entities.disks || {})) {
     const ids = group(value, DISK_KEYS, "disk_use_percent");
-    if (ids) out.disks[name] = ids;
+    const health = isEntityId(value) ? null : group(value, HEALTH_KEYS, "");
+    if (ids || health) out.disks[name] = { ...(ids || sm.disks[name]), ...health };
   }
   for (const [name, value] of Object.entries(entities.interfaces || {})) {
     const ids = group(value, NET_KEYS, "throughput_network_in");
@@ -406,11 +409,45 @@ export const mainIp = (hass, sm, config) => {
 };
 
 /** Used/total bytes and percentage of a mount point. */
+/** The disk of the gauge: the root file system, else the first one whose usage is known. */
+export const mainDisk = (sm) => {
+  const used = (m) => Object.keys(sm.disks[m] || {}).some((k) => k.startsWith("disk_"));
+  return used("/") ? "/" : Object.keys(sm.disks).find(used);
+};
+
 export const diskUsage = (hass, d) => {
   const used = toBytes(hass.states[d.disk_use]);
   const free = toBytes(hass.states[d.disk_free]);
   const p = num(hass.states[d.disk_use_percent]) ?? pct(used, free);
   return { used, total: used !== null && free !== null ? used + free : null, pct: p };
+};
+
+/** The Supervisor's wear of the host's disk (Home Assistant 2026.12, off by default): its entity id, or null. */
+export const discoverWear = registryCache(
+  (hass, missing) => platformEntities(hass, "hassio", missing).find((e) => e.translation_key === "disk_life_time")?.entity_id || null
+);
+
+// The life left from which a disk is to watch, and to replace (the wear levels of System Hub's Resources tab)
+const LIFE_WARN = 20;
+const LIFE_CRIT = 10;
+
+/**
+ * The health of a disk: its life left in % (for the system disk without a sensor of its own, from the Supervisor's
+ * wear), its temperature and whether it reports a problem, as [entity, kind, value, level] to show. None without one.
+ */
+export const diskHealth = (hass, mount, d) => {
+  const out = [];
+  const problem = hass.states[d.problem]?.state;
+  if (problem === "on") out.push([d.problem, "problem", null, "crit"]);
+  const wear = d.life_left || mount !== "/" ? null : discoverWear(hass);
+  const worn = num(hass.states[wear]);
+  const life = d.life_left ? num(hass.states[d.life_left]) : worn === null ? null : Math.max(0, 100 - worn);
+  if (life !== null) out.push([d.life_left || wear, "life", Math.round(life), life <= LIFE_CRIT ? "crit" : life <= LIFE_WARN ? "warn" : ""]);
+  const temp = temperature(hass.states[d.temperature], hass);
+  if (temp.c !== null) out.push([d.temperature, "temp", temp.display, ""]);
+  // Only its problem sensor, and all is well: said so
+  if (!out.length && problem === "off") out.push([d.problem, "ok", null, ""]);
+  return out;
 };
 
 export const memUsage = (hass, sc, prefix) => {
@@ -520,7 +557,7 @@ export const trackedIds = (hass, config) => {
   const sm = discover(hass, config);
   const ids = [...Object.values(sm.scalars), ...Object.values(sm.procs), sm.core_update, sm.os_update];
   for (const group of [sm.disks, sm.nets]) for (const g of Object.values(group)) ids.push(...Object.values(g));
-  ids.push(discoverDatabase(hass), ...Object.values(discoverBackup(hass) || {}));
+  ids.push(discoverWear(hass), discoverDatabase(hass), ...Object.values(discoverBackup(hass) || {}));
   return ids;
 };
 

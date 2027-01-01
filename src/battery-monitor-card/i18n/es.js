@@ -14,6 +14,7 @@ export default {
   unavailable: 'No disponible',
   sources: '{n} fuentes',
   disagree: 'Las fuentes no coinciden',
+  source_off: 'Fuente no disponible',
   notify_now: 'Notificar ahora',
   notify_sent: 'Notificación enviada',
   notify_failed: 'No se pudo enviar la notificación: {error}',

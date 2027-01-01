@@ -15,7 +15,25 @@ MOCK = ROOT / "test/system-monitor-card/mock-states.mjs"
 
 # One entry per light/dark pair: screenshots/<file>.png and <file>-dark.png
 PAIRS = [
-    {"file": "card-system-monitor", "type": "sh-system-card", "width": 460, "procs_ok": True},
+    {
+        "file": "card-system-monitor",
+        "type": "sh-system-card",
+        "width": 460,
+        "procs_ok": True,
+        # The health of the disks (#414)
+        "config": {
+            "entities": {
+                "disks": {
+                    "/": {"life_left": "sensor.ssd_life_left", "temperature": "sensor.ssd_temperature"},
+                    "/media": {
+                        "life_left": "sensor.hdd_life_left",
+                        "temperature": "sensor.hdd_temperature",
+                        "problem": "binary_sensor.hdd_problem",
+                    },
+                }
+            }
+        },
+    },
     {"file": "card-system-monitor-mini", "type": "sh-system-mini-card", "width": 380},
     {
         "file": "card-system-monitor-mini-zoom",
@@ -82,11 +100,25 @@ MOUNT = (
 )
 
 
+# The sensors of the disks' health, of another integration
+HEALTH = {
+    "sensor.ssd_life_left": ("92", "%"),
+    "sensor.ssd_temperature": ("41", "°C"),
+    "sensor.hdd_life_left": ("8", "%"),
+    "sensor.hdd_temperature": ("47", "°C"),
+    "binary_sensor.hdd_problem": ("on", None),
+}
+
+
 def main():
     mock = node_mock(MOCK, ["states", "entities", "devices", "procsRunning"])
 
     def args(shot):
-        states = {**mock["states"], **(mock["procsRunning"] if shot.get("procs_ok") else {})}
+        health = {
+            e: {"entity_id": e, "state": state, "attributes": {"unit_of_measurement": unit} if unit else {}}
+            for e, (state, unit) in HEALTH.items()
+        }
+        states = {**mock["states"], **health, **(mock["procsRunning"] if shot.get("procs_ok") else {})}
         return [
             shot["type"],
             shot.get("config", {}),

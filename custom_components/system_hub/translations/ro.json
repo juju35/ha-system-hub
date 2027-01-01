@@ -613,12 +613,16 @@
         "data": {
           "set": "Grupuri setate",
           "sensors": "Senzorii aceleiași baterii",
-          "name": "Nume"
+          "name": "Nume",
+          "lowest_set": "Contează citirea cea mai mică",
+          "lowest": "Citirea cea mai mică contează pentru acest grup"
         },
         "data_description": {
           "set": "Debifați un grup pentru a-l elimina.",
           "sensors": "Doi sau mai mulți. Un senzor din alt grup trece în acesta.",
-          "name": "Gol: numele dispozitivului primului senzor."
+          "name": "Gol: numele dispozitivului primului senzor.",
+          "lowest_set": "Bifat: contează cea mai mică dintre citirile recente, și pentru alerta de baterie descărcată. Nebifat: cea mai recentă.",
+          "lowest": "Altfel, cea mai recentă."
         }
       }
     },
@@ -4247,6 +4251,10 @@
         "ou_open": "Deschide întreruperea",
         "rf_check_device_entity": "Entitate a altui dispozitiv",
         "rf_check_event_device": "Dispozitiv eliminat într-un declanșator de eveniment",
+        "rf_check_split_event": "Declanșator de eveniment care așteaptă ID-ul vechi al unui dispozitiv divizat: nu se mai declanșează",
+        "rf_split_title": "Dispozitive divizate",
+        "rf_split_into": "acum {names}",
+        "rf_split_note": "Home Assistant a divizat aceste dispozitive, câte unul pentru fiecare integrare. ID-ul lor vechi funcționează în continuare în acțiuni: nimic nu este stricat. Alegeți dispozitivul potrivit, depinde de utilizare.",
         "rf_check_condition": "Condiție de card necunoscută",
         "rf_check_text_compare": "Număr comparat cu o stare text",
         "rf_review_note": "De verificat: pot fi corecte. Un atribut sau o stare poate exista doar cât rulează integrarea, o variabilă poate veni dintr-un blueprint sau un apel de script, o funcție dintr-o integrare personalizată. Niciun șablon nu a fost rulat.",
@@ -5076,6 +5084,7 @@
         "es_h_updates_s": "{names}: activați entitatea de actualizare a dispozitivului sau actualizați din Device Builder",
         "batt_sources": "{n} surse",
         "batt_disagree": "Sursele nu coincid",
+        "batt_source_off": "Sursă indisponibilă",
         "batt_old": "Citire veche",
         "lv_title": "Versiuni care nu rulează încă",
         "lv_available": "Disponibilă",

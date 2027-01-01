@@ -14,6 +14,7 @@ export default {
   unavailable: 'Utilgængeligt',
   sources: '{n} kilder',
   disagree: 'Kilderne er uenige',
+  source_off: 'Kilde utilgængelig',
   notify_now: 'Underret nu',
   notify_sent: 'Notifikation sendt',
   notify_failed: 'Notifikationen kunne ikke sendes: {error}',

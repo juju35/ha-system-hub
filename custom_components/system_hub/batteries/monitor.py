@@ -36,6 +36,7 @@ from ..const import DOMAIN
 from ..notify import async_send_notify
 from ..registry_compat import device_attr
 from .const import (
+    CONF_READING,
     DISAGREE_POINTS,
     EVENT_LOW,
     EVENT_REPLACED,
@@ -47,6 +48,7 @@ from .const import (
     MAX_DURATION,
     NOTIFICATION_ID,
     OLD_READING_HOURS,
+    READING_LOWEST,
     STOCK_HORIZON_DAYS,
     STORAGE_KEY,
     STORAGE_VERSION,
@@ -105,6 +107,8 @@ class Battery:
     # A group: its sensors, the one whose reading counts first; `entity_id` is the first of the group, always.
     sources: list[Source] = field(default_factory=list)
     disagree: bool = False
+    # Its reading can be compared with the one before: not while its sensors take turns
+    settled: bool = True
 
     @property
     def sensors(self) -> list[str]:
@@ -678,21 +682,31 @@ class BatteryMonitor:
 
     def _grouped(self, first: str, found: list[tuple[State, er.RegistryEntry | None]], now: datetime) -> Battery:
         """One battery read by several sensors: the most recent reading counts (a level before a low / normal state, a
-        recent one before an old one); unavailable only when they all are."""
+        recent one before an old one), or the lowest of the recent ones when the group asks for it; unavailable only
+        when they all are."""
         group = self.groups[first]
         found.sort(key=lambda m: group["entities"].index(m[0].entity_id))
         sources = [_source(state, entry, now, self.threshold) for state, entry in found]
         sources.sort(key=lambda s: (not s.unavailable, not s.old, s.level is not None, s.reported), reverse=True)
         best = sources[0]
+        low = best.low
         disagree = _disagree(sources)
+        settled = not disagree
+        recent = [s for s in sources if not s.unavailable and not s.old]
+        if group.get(CONF_READING) == READING_LOWEST and recent:
+            best = min(recent, key=lambda s: (s.level is None, s.level or 0))
+            low = any(s.low for s in recent)
+            sources.sort(key=lambda s: s is not best)
+            # The lowest one away or old: the level jumps to another sensor's, which is not a new battery
+            settled = settled and len(recent) == len(sources)
         # Since when it needs attention: what its sensors had counted alone is kept when they are grouped.
-        if best.low or best.unavailable:
+        if low or best.unavailable:
             counted = [self._below_since[e] for e in group["entities"] if e in self._below_since]
             self._below_since[first] = min(counted, default=now)
-        elif not disagree:
+        elif settled:
             # Two readings that disagree take turns as the most recent one: the count goes on until they agree.
             self._below_since.pop(first, None)
-        since = self._below_since.get(first) if best.low or best.unavailable else None
+        since = self._below_since.get(first) if low or best.unavailable else None
         devices = dr.async_get(self.hass)
         entry = found[0][1]
         device = devices.async_get(entry.device_id) if entry and entry.device_id else None
@@ -702,7 +716,7 @@ class BatteryMonitor:
             name=group.get("name") or (device and (device.name_by_user or device.name)) or found[0][0].name,
             area=next((area for m in found if (area := self._area(*m))), None),
             level=best.level,
-            low=best.low,
+            low=low,
             unavailable=best.unavailable,
             below_since=since,
             due=since is not None and now - since >= self.duration,
@@ -710,6 +724,7 @@ class BatteryMonitor:
             battery_type=next((kind for m in found if (kind := self._type(*m))), None),
             sources=sources,
             disagree=disagree,
+            settled=settled,
         )
         self._forecast(battery, now)
         return battery
@@ -731,7 +746,7 @@ class BatteryMonitor:
             previous = self._last.get(b.entity_id)
             # Sensors of a group that disagree take turns: no jump between them is a new battery, and a low one is told
             # once. The reading they agree on next is compared with the last one they agreed on.
-            settled = not b.disagree or previous is None
+            settled = b.settled or previous is None
             self._last[b.entity_id] = (b.level, b.low) if settled else (previous[0], previous[1] or b.low)
             if previous is None or not running:
                 continue

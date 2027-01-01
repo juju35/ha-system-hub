@@ -14,6 +14,7 @@ export default {
   unavailable: 'Недостъпна',
   sources: 'Източници: {n}',
   disagree: 'Източниците се разминават',
+  source_off: 'Източникът е недостъпен',
   notify_now: 'Уведоми сега',
   notify_sent: 'Известието е изпратено',
   notify_failed: 'Известието не можа да бъде изпратено: {error}',

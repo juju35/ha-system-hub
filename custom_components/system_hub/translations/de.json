@@ -613,12 +613,16 @@
         "data": {
           "set": "Festgelegte Gruppen",
           "sensors": "Sensoren derselben Batterie",
-          "name": "Name"
+          "name": "Name",
+          "lowest_set": "Niedrigster Messwert zählt",
+          "lowest": "Niedrigster Messwert zählt für diese Gruppe"
         },
         "data_description": {
           "set": "Eine Gruppe abwählen, um sie zu entfernen.",
           "sensors": "Zwei oder mehr. Ein Sensor aus einer anderen Gruppe wechselt in diese.",
-          "name": "Leer gelassen: der Name des Geräts des ersten Sensors."
+          "name": "Leer gelassen: der Name des Geräts des ersten Sensors.",
+          "lowest_set": "Angehakt: der niedrigste der aktuellen Messwerte zählt, auch für die Warnung bei schwacher Batterie. Nicht angehakt: der neueste.",
+          "lowest": "Sonst der neueste."
         }
       }
     },
@@ -4247,6 +4251,10 @@
         "ou_open": "Ausfall öffnen",
         "rf_check_device_entity": "Entität eines anderen Geräts",
         "rf_check_event_device": "Gerät in einem Ereignis-Auslöser entfernt",
+        "rf_check_split_event": "Ereignisauslöser wartet auf die alte ID eines aufgeteilten Geräts: er löst nicht mehr aus",
+        "rf_split_title": "Aufgeteilte Geräte",
+        "rf_split_into": "jetzt {names}",
+        "rf_split_note": "Home Assistant hat diese Geräte aufgeteilt, eines pro Integration. Ihre alte ID funktioniert in Aktionen weiterhin: nichts ist defekt. Wählen Sie das richtige Gerät selbst, es hängt von der Verwendung ab.",
         "rf_check_condition": "Unbekannte Kartenbedingung",
         "rf_check_text_compare": "Zahl mit einem Textzustand verglichen",
         "rf_review_note": "Prüfen: Diese können stimmen. Ein Attribut oder Zustand existiert evtl. nur, solange die Integration läuft, eine Variable kann aus einem Blueprint oder Skriptaufruf stammen, eine Funktion aus einer benutzerdefinierten Integration. Keine Vorlage wurde ausgeführt.",
@@ -5076,6 +5084,7 @@
         "es_h_updates_s": "{names}: Update-Entität des Geräts aktivieren oder über den Device Builder aktualisieren",
         "batt_sources": "{n} Quellen",
         "batt_disagree": "Quellen widersprechen sich",
+        "batt_source_off": "Quelle nicht verfügbar",
         "batt_old": "Alter Messwert",
         "lv_title": "Noch nicht laufende Versionen",
         "lv_available": "Verfügbar",

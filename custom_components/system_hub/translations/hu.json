@@ -613,12 +613,16 @@
         "data": {
           "set": "Beállított csoportok",
           "sensors": "Ugyanazon elem érzékelői",
-          "name": "Név"
+          "name": "Név",
+          "lowest_set": "A legalacsonyabb érték számít",
+          "lowest": "Ennél a csoportnál a legalacsonyabb érték számít"
         },
         "data_description": {
           "set": "Egy csoport eltávolításához törölje a jelölését.",
           "sensors": "Kettő vagy több. Egy másik csoport érzékelője átkerül ide.",
-          "name": "Üresen: az első érzékelő eszközének neve."
+          "name": "Üresen: az első érzékelő eszközének neve.",
+          "lowest_set": "Bejelölve: a friss értékek közül a legalacsonyabb számít, az alacsony töltöttség riasztásánál is. Jelöletlenül: a legfrissebb.",
+          "lowest": "Egyébként a legfrissebb."
         }
       }
     },
@@ -4247,6 +4251,10 @@
         "ou_open": "Kiesés megnyitása",
         "rf_check_device_entity": "Másik eszköz entitása",
         "rf_check_event_device": "Törölt eszköz egy eseményindítóban",
+        "rf_check_split_event": "Az eseményindító egy szétválasztott eszköz régi azonosítójára vár: már nem indul el",
+        "rf_split_title": "Szétválasztott eszközök",
+        "rf_split_into": "most {names}",
+        "rf_split_note": "A Home Assistant szétválasztotta ezeket az eszközöket, integrációnként egyre. A régi azonosítójuk a műveletekben továbbra is működik: semmi sem hibás. Válassza ki a megfelelő eszközt, a használattól függ.",
         "rf_check_condition": "Ismeretlen kártyafeltétel",
         "rf_check_text_compare": "Szám szöveges állapottal összehasonlítva",
         "rf_review_note": "Ellenőrizendő: lehetnek helyesek. Egy attribútum vagy állapot lehet, hogy csak az integráció futása alatt létezik, egy változó jöhet blueprintből vagy szkripthívásból, egy függvény egyéni integrációból. Sablon nem futott.",
@@ -5076,6 +5084,7 @@
         "es_h_updates_s": "{names}: kapcsolja be az eszköz frissítési entitását, vagy frissítsen a Device Builderből",
         "batt_sources": "{n} forrás",
         "batt_disagree": "A források eltérnek",
+        "batt_source_off": "Forrás nem érhető el",
         "batt_old": "Régi leolvasás",
         "lv_title": "Még nem futó verziók",
         "lv_available": "Elérhető",

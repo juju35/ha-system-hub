@@ -14,6 +14,7 @@ export default {
   unavailable: 'Ni na voljo',
   sources: 'Viri: {n}',
   disagree: 'Viri se ne ujemajo',
+  source_off: 'Vir ni dosegljiv',
   notify_now: 'Obvesti zdaj',
   notify_sent: 'Obvestilo poslano',
   notify_failed: 'Obvestila ni bilo mogoče poslati: {error}',

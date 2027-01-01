@@ -14,6 +14,7 @@ export default {
   unavailable: 'Недоступна',
   sources: 'Источников: {n}',
   disagree: 'Источники расходятся',
+  source_off: 'Источник недоступен',
   notify_now: 'Уведомить сейчас',
   notify_sent: 'Уведомление отправлено',
   notify_failed: 'Не удалось отправить уведомление: {error}',

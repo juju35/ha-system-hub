@@ -1074,6 +1074,8 @@ At each notification time, the batteries low for long enough are listed, the low
 **Same battery, several sensors**: a camera read through its cloud and through RTSP has two sensors for one battery. Group them in **Settings → Batteries ⚙ → Same battery, several sensors**: it is one line, counted once everywhere — tab, card, notifications, events, spare batteries, CSV.
 
 - The most recent reading counts; one not heard for 24 hours comes after the recent ones, and the battery is unavailable only when all its sensors are.
+- **Lowest reading counts**, per group: the lowest of the recent readings instead, for the low battery alert too (with 9 % and 18 %, an alert set at 10 % is raised).
+- **Source unavailable** when one of its sensors is, while another one still answers.
 - A click on the line shows each sensor with its integration, its reading and when it was last heard.
 - **Sources disagree** when two recent readings are 15 points apart or more. Meanwhile, no new battery is assumed from a jump between them, and the time it has been low goes on.
 
@@ -1156,9 +1158,11 @@ For a gone entity or action, one of the same domain with a close name is suggest
 
 A finding seen for the first time in the last day is marked **new**, one that came back says how many times (**back ×2**). At each scan (the tab, the weekly report, and every hour) the broken references and confirmed checks are followed in `.storage/system_hub.cleanup_findings`; one that appears, comes back or clears raises an alert: **Settings → Notifications** chooses which make a persistent notification (appears and comes back by default, clears off), and each fires `system_hub_alert` (`kind`: `cleanup_appeared`, `cleanup_returned`, `cleanup_cleared`, with `names`) for an automation to forward. The first scan only records what is there; a finding hidden on purpose never counts as cleared. Read when the view is shown, kept 5 minutes; the count shows on the Status tab as something to watch.
 
+**Split devices**: Home Assistant now keeps one device per integration, and split those that several shared. The automations and scripts that still name such an old ID are listed after the rest, with the devices that took over and a link to each: their actions still work, so nothing counts as broken and nothing is replaced (the right device depends on the use). An event trigger that waits for the old ID never runs again: it is a **Confirmed** configuration check. Where Home Assistant does not tell about the split, the device reads *Device gone* as before.
+
 **Configuration checks** appear below the broken references. A scan reads active automation and script definitions, stored dashboards, helper settings and local YAML. It parses Jinja without rendering templates or calling actions. Each finding names where it is in its automation, script or dashboard (`triggers[0]`, `views[0].cards[1].conditions[1]`) when it comes from a literal value. Open the linked editor to review a finding, then scan again after saving.
 
-- **Confirmed** includes invalid template syntax, restricted functions in trigger variables, simple conditions that always evaluate to false (a literal false, or two tests of the same value that cannot both hold, like `is_state('light.a', 'on') and is_state('light.a', 'off')`), a state compared with a number without `| float` or `| int` (the template stops with an error), a device trigger, condition or action whose entity belongs to another device, and an event trigger waiting for a device that is gone. Home Assistant Repairs shows a summary of these findings.
+- **Confirmed** includes invalid template syntax, restricted functions in trigger variables, simple conditions that always evaluate to false (a literal false, or two tests of the same value that cannot both hold, like `is_state('light.a', 'on') and is_state('light.a', 'off')`), a state compared with a number without `| float` or `| int` (the template stops with an error), a device trigger, condition or action whose entity belongs to another device, and an event trigger waiting for a device that is gone or for the old ID of a split one. Home Assistant Repairs shows a summary of these findings.
 - **Review** includes literal references to absent attributes, incompatible targets (in `target`, `data` or directly under the action, for lights, covers, switches, valves, scenes, buttons, timers, input helpers and more), unexpected binary states, card visibility and conditional card conditions a dashboard does not know, template variables, functions, icons, local dashboard views, themes and users. Some attributes only appear while an integration is active. The checks also inspect person trackers, groups, alerts, notification groups, proximity, HomeKit inclusions, Energy and Assist when available.
 - The **Review** list says why its findings may be right: an attribute or state that only exists while its integration runs, a variable from a blueprint or a script call, a function from a custom integration. No template is ever run.
 - **Incomplete** identifies checks that lacked the required configuration. Dynamic identifiers and custom template contexts cannot always be resolved statically.
@@ -1585,11 +1589,17 @@ entities:
   processor_temperature: sensor.cpu_temperature  # also processor_use, memory_use_percent, swap_use_percent, load_1m, last_boot…
   disks:
     /mnt/hdd1: sensor.nas_volume_1_usage         # a % sensor, or use / free / use_percent
+    /:                                           # the health of a disk, next to its usage
+      life_left: sensor.ssd_life_left            # %
+      temperature: sensor.ssd_temperature
+      problem: binary_sensor.ssd_problem
   interfaces:
     lan:
       in: sensor.router_download                 # in / out rates, ipv4
       out: sensor.router_upload
 ```
+
+The health of a disk shows under its name: its life left (orange from 20 %, red from 10 %), its temperature, and **Problem** in red when its `problem` sensor is on. Set alone, it is added to the usage System Monitor gives. Without `life_left`, the system disk (`/`) takes the Supervisor's disk wear when that sensor is enabled (Home Assistant 2026.12).
 
 | Light | Dark |
 |---|---|

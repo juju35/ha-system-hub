@@ -72,3 +72,51 @@ test("editor: the main sensors chosen under entities, the YAML disks kept, empti
   changed({ stopPropagation() {}, detail: { value: { ...e._form.data, entities: { processor_use: "" } } } });
   assert.equal(sent.at(-1).entities, undefined);
 });
+
+const HEALTH = {
+  "sensor.ssd_life": { entity_id: "sensor.ssd_life", state: "92.4", attributes: { unit_of_measurement: "%" } },
+  "sensor.ssd_temp": { entity_id: "sensor.ssd_temp", state: "41", attributes: { unit_of_measurement: "°C" } },
+  "binary_sensor.ssd_problem": { entity_id: "binary_sensor.ssd_problem", state: "off", attributes: {} },
+  "sensor.hdd_life": { entity_id: "sensor.hdd_life", state: "8", attributes: { unit_of_measurement: "%" } },
+  "binary_sensor.hdd_problem": { entity_id: "binary_sensor.hdd_problem", state: "on", attributes: {} },
+};
+const row = (html, mount) => html.split('<div class="vol ').find((r) => r.includes(`>${mount}</span>`));
+
+test("entities: the health of a disk under its name, added to the usage System Monitor gives (#414)", () => {
+  const disks = {
+    "/": { life_left: "sensor.ssd_life", temperature: "sensor.ssd_temp", problem: "binary_sensor.ssd_problem" },
+    "/mnt/hdd": { life_left: "sensor.hdd_life", problem: "binary_sensor.hdd_problem" },
+  };
+  const hass = { states: { ...states, ...HEALTH }, entities, devices, language: "en" };
+  const plain = lib.discover(hass).disks["/"];
+  const sm = lib.discover(hass, { entities: { disks } });
+  assert.equal(sm.disks["/"].disk_use, plain.disk_use);
+  assert.equal(plain.life_left, undefined);
+  assert.ok(lib.trackedIds(hass, { entities: { disks } }).includes("binary_sensor.hdd_problem"));
+  const card = new lib.SystemMonitorCard();
+  card._hass = hass;
+  card._config = { entities: { disks } };
+  const html = card._render();
+  const root = row(html, "/");
+  assert.match(root, /data-entity="sensor\.ssd_life">Life 92%</);
+  assert.match(root, />41°C</);
+  assert.doesNotMatch(root, /Problem|sick/);
+  const hdd = row(html, "/mnt/hdd");
+  assert.match(hdd, /sick.*data-entity="binary_sensor\.hdd_problem"/);
+  assert.match(hdd, /class="crit" data-entity="binary_sensor\.hdd_problem">Problem</);
+  assert.match(hdd, /class="crit" data-entity="sensor\.hdd_life">Life 8%</);
+  // A disk known by its health only is never the gauge's
+  assert.equal(lib.mainDisk({ disks: { "/a": { life_left: "sensor.x" }, "/b": { disk_use: "sensor.y" } } }), "/b");
+});
+
+test("the Supervisor's disk wear is the health of the system disk, unless the card names another", () => {
+  const wear = { entity_id: "sensor.host_wear", state: "85", attributes: { unit_of_measurement: "%" } };
+  const registry = { ...entities, "sensor.host_wear": { entity_id: "sensor.host_wear", platform: "hassio", translation_key: "disk_life_time" } };
+  const hass = { states: { ...states, ...HEALTH, "sensor.host_wear": wear }, entities: registry, devices, language: "en" };
+  const text = (d, mount = "/") => lib.diskHealth(hass, mount, d).map(([id, kind, value, level]) => [id, kind, value, level].join("|"));
+  assert.deepEqual([...text({})], ["sensor.host_wear|life|15|warn"]);
+  assert.deepEqual([...text({}, "/media")], []);
+  assert.deepEqual([...text({ life_left: "sensor.ssd_life" })], ["sensor.ssd_life|life|92|"]);
+  assert.deepEqual([...text({ problem: "binary_sensor.ssd_problem" }, "/media")], ["binary_sensor.ssd_problem|ok||"]);
+  assert.ok(lib.trackedIds(hass, {}).includes("sensor.host_wear"));
+});

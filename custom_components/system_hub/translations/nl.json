@@ -613,12 +613,16 @@
         "data": {
           "set": "Ingestelde groepen",
           "sensors": "Sensoren van dezelfde batterij",
-          "name": "Naam"
+          "name": "Naam",
+          "lowest_set": "Laagste meting telt",
+          "lowest": "Laagste meting telt voor deze groep"
         },
         "data_description": {
           "set": "Vink een groep uit om die te verwijderen.",
           "sensors": "Twee of meer. Een sensor uit een andere groep verhuist hierheen.",
-          "name": "Leeg: de naam van het apparaat van de eerste sensor."
+          "name": "Leeg: de naam van het apparaat van de eerste sensor.",
+          "lowest_set": "Aangevinkt: de laagste van de recente metingen telt, ook voor de melding van een lage batterij. Uitgevinkt: de meest recente.",
+          "lowest": "Anders de meest recente."
         }
       }
     },
@@ -4247,6 +4251,10 @@
         "ou_open": "Storing openen",
         "rf_check_device_entity": "Entiteit van een ander apparaat",
         "rf_check_event_device": "Verwijderd apparaat in een gebeurtenistrigger",
+        "rf_check_split_event": "Gebeurtenistrigger wacht op de oude ID van een gesplitst apparaat: hij gaat niet meer af",
+        "rf_split_title": "Gesplitste apparaten",
+        "rf_split_into": "nu {names}",
+        "rf_split_note": "Home Assistant heeft deze apparaten gesplitst, één per integratie. Hun oude ID werkt nog in acties: er is niets kapot. Kies zelf het juiste apparaat, dat hangt af van het gebruik.",
         "rf_check_condition": "Onbekende kaartvoorwaarde",
         "rf_check_text_compare": "Getal vergeleken met een teksttoestand",
         "rf_review_note": "Controleren: deze kunnen kloppen. Een attribuut of toestand bestaat soms alleen zolang de integratie draait, een variabele kan uit een blueprint of scriptaanroep komen, een functie uit een aangepaste integratie. Er is geen template uitgevoerd.",
@@ -5076,6 +5084,7 @@
         "es_h_updates_s": "{names}: zet de update-entiteit van het apparaat aan of werk bij via Device Builder",
         "batt_sources": "{n} bronnen",
         "batt_disagree": "Bronnen spreken elkaar tegen",
+        "batt_source_off": "Bron niet beschikbaar",
         "batt_old": "Oude meting",
         "lv_title": "Versies die nog niet draaien",
         "lv_available": "Beschikbaar",

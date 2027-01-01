@@ -613,12 +613,16 @@
         "data": {
           "set": "Nastavljene skupine",
           "sensors": "Senzorji iste baterije",
-          "name": "Ime"
+          "name": "Ime",
+          "lowest_set": "Šteje najnižji odčitek",
+          "lowest": "Za to skupino šteje najnižji odčitek"
         },
         "data_description": {
           "set": "Počistite izbiro skupine, da jo odstranite.",
           "sensors": "Dva ali več. Senzor iz druge skupine se premakne sem.",
-          "name": "Prazno: ime naprave prvega senzorja."
+          "name": "Prazno: ime naprave prvega senzorja.",
+          "lowest_set": "Označeno: šteje najnižji od nedavnih odčitkov, tudi za opozorilo o prazni bateriji. Neoznačeno: najnovejši.",
+          "lowest": "Sicer najnovejši."
         }
       }
     },
@@ -4247,6 +4251,10 @@
         "ou_open": "Odpri izpad",
         "rf_check_device_entity": "Entiteta druge naprave",
         "rf_check_event_device": "Odstranjena naprava v sprožilcu dogodka",
+        "rf_check_split_event": "Sprožilec dogodka čaka na stari ID razdeljene naprave: ne sproži se več",
+        "rf_split_title": "Razdeljene naprave",
+        "rf_split_into": "zdaj {names}",
+        "rf_split_note": "Home Assistant je razdelil te naprave, po eno na integracijo. Njihov stari ID v dejanjih še vedno deluje: nič ni pokvarjeno. Pravo napravo izberite sami, odvisna je od uporabe.",
         "rf_check_condition": "Neznan pogoj kartice",
         "rf_check_text_compare": "Število primerjano z besedilnim stanjem",
         "rf_review_note": "Za pregled: lahko so pravilni. Atribut ali stanje lahko obstaja le, ko integracija teče, spremenljivka lahko pride iz blueprinta ali klica skripte, funkcija iz integracije po meri. Nobena predloga ni bila zagnana.",
@@ -5076,6 +5084,7 @@
         "es_h_updates_s": "{names}: vklopite entiteto za posodobitev naprave ali posodobite iz Device Builder",
         "batt_sources": "Viri: {n}",
         "batt_disagree": "Viri se ne ujemajo",
+        "batt_source_off": "Vir ni dosegljiv",
         "batt_old": "Star odčitek",
         "lv_title": "Različice, ki še ne delujejo",
         "lv_available": "Na voljo",

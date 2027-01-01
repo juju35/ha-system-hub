@@ -1290,6 +1290,15 @@
         "name": "name",
         "required": false,
         "optional": true
+      },
+      {
+        "selector": {
+          "boolean": {}
+        },
+        "name": "lowest",
+        "required": false,
+        "optional": true,
+        "default": false
       }
     ],
     "errors": {},

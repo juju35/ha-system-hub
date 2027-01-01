@@ -19,6 +19,9 @@ CONF_BATTERY_TYPES: Final = "battery_types"
 CONF_BATTERY_MODELS: Final = "battery_models"
 # Several sensors of one battery (a camera read by two integrations), grouped by hand: [{"name": "…", "entities": […]}].
 CONF_BATTERY_GROUPS: Final = "battery_groups"
+# The reading of a group that counts: the most recent one, or (`reading: lowest`) the lowest of the recent ones.
+CONF_READING: Final = "reading"
+READING_LOWEST: Final = "lowest"
 # The readings of a group: old after this, and in disagreement from this difference (%) between two recent ones.
 OLD_READING_HOURS: Final = 24
 DISAGREE_POINTS: Final = 15

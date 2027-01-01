@@ -1,6 +1,11 @@
 # Changelog
 
-## 5.23.1 - 2027-01-01
+## 5.24.0 - 2027-01-01
+
+### Features
+- **Cleanup**: *Split devices* lists the automations and scripts that still name the old ID of a device Home Assistant split, with the devices that took over; an event trigger that waits for such an ID, and so never runs again, is a confirmed configuration check (#417)
+- **Batteries**: a group of sensors can count its lowest recent reading instead of the most recent one, for the alert too, and its line tells when one of its sources is unavailable (#408)
+- **System Monitor card**: the health of a disk under its name, with `life_left`, `temperature` and `problem` in `entities`; the system disk takes the Supervisor's disk wear by default (#414)
 
 ### Fixes
 - **Sentinel**: a device to power cycle whose connectivity sensor turns *off* instead of *unavailable* (a ping, a network switch over SNMP) is now detected; its rule never ran before, and its messages say that it had not answered

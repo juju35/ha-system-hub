@@ -613,12 +613,16 @@
         "data": {
           "set": "Postavljene grupe",
           "sensors": "Senzori iste baterije",
-          "name": "Naziv"
+          "name": "Naziv",
+          "lowest_set": "Računa se najniže očitavanje",
+          "lowest": "Najniže očitavanje se računa za ovu grupu"
         },
         "data_description": {
           "set": "Poništite izbor grupe da biste je uklonili.",
           "sensors": "Dva ili više. Senzor iz druge grupe prelazi u ovu.",
-          "name": "Prazno: naziv uređaja prvog senzora."
+          "name": "Prazno: naziv uređaja prvog senzora.",
+          "lowest_set": "Označeno: računa se najniže od skorašnjih očitavanja, i za upozorenje o slaboj bateriji. Neoznačeno: najnovije.",
+          "lowest": "Inače najnovije."
         }
       }
     },
@@ -4247,6 +4251,10 @@
         "ou_open": "Otvori prekid",
         "rf_check_device_entity": "Entitet drugog uređaja",
         "rf_check_event_device": "Uklonjen uređaj u okidaču događaja",
+        "rf_check_split_event": "Okidač događaja čeka stari ID podeljenog uređaja: više se ne pokreće",
+        "rf_split_title": "Podeljeni uređaji",
+        "rf_split_into": "sada {names}",
+        "rf_split_note": "Home Assistant je podelio ove uređaje, po jedan za svaku integraciju. Njihov stari ID i dalje radi u akcijama: ništa nije pokvareno. Sami izaberite pravi uređaj, zavisi od upotrebe.",
         "rf_check_condition": "Nepoznat uslov kartice",
         "rf_check_text_compare": "Broj upoređen sa tekstualnim stanjem",
         "rf_review_note": "Provera: mogu biti ispravni. Atribut ili stanje može postojati samo dok integracija radi, promenljiva može doći iz blueprint-a ili poziva skripte, funkcija iz prilagođene integracije. Nijedan šablon nije izvršen.",
@@ -5076,6 +5084,7 @@
         "es_h_updates_s": "{names}: uključite entitet ažuriranja uređaja ili ažurirajte iz Device Builder-a",
         "batt_sources": "Izvora: {n}",
         "batt_disagree": "Izvori se ne slažu",
+        "batt_source_off": "Izvor nije dostupan",
         "batt_old": "Staro očitavanje",
         "lv_title": "Verzije koje još ne rade",
         "lv_available": "Dostupna",

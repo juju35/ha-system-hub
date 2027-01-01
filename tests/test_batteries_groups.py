@@ -152,3 +152,47 @@ def test_a_sensor_is_in_one_group_only() -> None:
 )
 def test_groups_written_by_hand_that_are_none(groups) -> None:
     assert valid_groups(groups) == []
+
+
+async def test_the_lowest_recent_reading_counts_when_asked(hass: HomeAssistant, freezer) -> None:
+    """9 % then 18 %, the alert under 10 %: the most recent one hides it, the lowest one tells it."""
+    low = async_capture_events(hass, EVENT_LOW)
+    replaced = async_capture_events(hass, EVENT_REPLACED)
+    cloud = add_battery(hass, "Camera cloud", "9")
+    freezer.tick(timedelta(minutes=10))
+    rtsp = add_battery(hass, "Camera RTSP", "18")
+    group = {"name": "Garden camera", "entities": [rtsp, cloud]}
+    entry = await _setup(hass, **{CONF_BATTERY_GROUPS: [group], "threshold": 10})
+    camera = _batteries(hass)["Garden camera"]
+    assert (camera["level"], camera["low"], camera["disagree"]) == (18, False, False)
+
+    monitor = entry.runtime_data.batteries
+    monitor.groups[rtsp] = {**group, "reading": "lowest"}
+    monitor.async_refresh()
+    camera = _batteries(hass)["Garden camera"]
+    assert (camera["level"], camera["low"], camera["entity_id"]) == (9, True, rtsp)
+    assert camera["sources"][0]["entity_id"] == cloud, "the one that counts comes first"
+    assert len(low) == 1
+
+    # The lowest one away: the other one counts, and its higher level is not a new battery
+    await _say(hass, entry, rtsp, "40")
+    await _say(hass, entry, cloud, "unavailable")
+    camera = _batteries(hass)["Garden camera"]
+    assert (camera["level"], camera["low"], camera["unavailable"]) == (40, False, False)
+    assert [s["unavailable"] for s in camera["sources"]] == [False, True]
+    assert replaced == []
+    # Old, it no longer counts either
+    await _say(hass, entry, cloud, "9")
+    freezer.tick(timedelta(hours=25))
+    await _say(hass, entry, rtsp, "39")
+    assert _batteries(hass)["Garden camera"]["level"] == 39
+    assert replaced == []
+
+
+def test_the_reading_that_counts_is_set_per_group() -> None:
+    a, b = {"name": "A", "entities": ["a", "b"]}, {"entities": ["c", "d"], "reading": "lowest"}
+    current = {CONF_BATTERY_GROUPS: [a, b]}
+    groups, _ = groups_options(current, {"set": ["a", "c"], "lowest_set": ["a"]})
+    assert groups == [{**a, "reading": "lowest"}, {"entities": ["c", "d"]}]
+    groups, _ = groups_options(current, {"set": [], "sensors": ["e", "f"], "lowest": True})
+    assert groups == [{"entities": ["e", "f"], "reading": "lowest"}]

@@ -7,6 +7,8 @@ const NAMES = [
   "discover",
   "discoverDatabase",
   "discoverBackup",
+  "diskHealth",
+  "mainDisk",
   "backupStatus",
   "trackedIds",
   "renderSignature",

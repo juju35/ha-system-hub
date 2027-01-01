@@ -613,12 +613,16 @@
         "data": {
           "set": "Nastavené skupiny",
           "sensors": "Senzory téže baterie",
-          "name": "Název"
+          "name": "Název",
+          "lowest_set": "Počítá se nejnižší údaj",
+          "lowest": "Pro tuto skupinu se počítá nejnižší údaj"
         },
         "data_description": {
           "set": "Zrušením zaškrtnutí skupinu odeberete.",
           "sensors": "Dva nebo více. Senzor z jiné skupiny se přesune sem.",
-          "name": "Prázdné: název zařízení prvního senzoru."
+          "name": "Prázdné: název zařízení prvního senzoru.",
+          "lowest_set": "Zaškrtnuto: počítá se nejnižší z nedávných údajů, i pro upozornění na slabou baterii. Nezaškrtnuto: nejnovější.",
+          "lowest": "Jinak nejnovější."
         }
       }
     },
@@ -4247,6 +4251,10 @@
         "ou_open": "Otevřít výpadek",
         "rf_check_device_entity": "Entita jiného zařízení",
         "rf_check_event_device": "Odstraněné zařízení ve spouštěči události",
+        "rf_check_split_event": "Spouštěč události čeká na staré ID rozděleného zařízení: už se nespouští",
+        "rf_split_title": "Rozdělená zařízení",
+        "rf_split_into": "nyní {names}",
+        "rf_split_note": "Home Assistant rozdělil tato zařízení, jedno na integraci. Jejich staré ID v akcích stále funguje: nic není rozbité. Správné zařízení vyberte sami, závisí na použití.",
         "rf_check_condition": "Neznámá podmínka karty",
         "rf_check_text_compare": "Číslo porovnané s textovým stavem",
         "rf_review_note": "Ke kontrole: mohou být správně. Atribut nebo stav může existovat jen během běhu integrace, proměnná může pocházet z blueprintu nebo volání skriptu, funkce z vlastní integrace. Žádná šablona nebyla spuštěna.",
@@ -5076,6 +5084,7 @@
         "es_h_updates_s": "{names}: zapněte entitu aktualizace zařízení nebo aktualizujte z Device Builder",
         "batt_sources": "Zdroje: {n}",
         "batt_disagree": "Zdroje se neshodují",
+        "batt_source_off": "Zdroj nedostupný",
         "batt_old": "Starý údaj",
         "lv_title": "Verze, které ještě neběží",
         "lv_available": "Dostupná",
