@@ -9,7 +9,7 @@ export default {
   database: "Base de datos",
   network: "Red",
   storage: "Almacenamiento",
-  disk_life: "Vida {n} %",
+  disk_life: "Vida útil {n} %",
   disk_problem: "Problema",
   disk_ok: "En buen estado",
   processes: "Procesos",

@@ -11,7 +11,7 @@ export default {
   storage: "Lager",
   disk_life: "Levetid {n}%",
   disk_problem: "Problem",
-  disk_ok: "Sund",
+  disk_ok: "I god stand",
   processes: "Processer",
   uptime: "Oppetid:",
   load: "Belastning:",

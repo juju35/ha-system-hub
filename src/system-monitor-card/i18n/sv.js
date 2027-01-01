@@ -11,7 +11,7 @@ export default {
   storage: "Lagring",
   disk_life: "Livslängd {n}%",
   disk_problem: "Problem",
-  disk_ok: "Frisk",
+  disk_ok: "I gott skick",
   processes: "Processer",
   uptime: "Drifttid:",
   load: "Belastning:",

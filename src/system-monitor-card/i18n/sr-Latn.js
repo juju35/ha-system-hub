@@ -9,7 +9,7 @@ export default {
   database: "Baza podataka",
   network: "Mreža",
   storage: "Skladište",
-  disk_life: "Vek {n}%",
+  disk_life: "Životni vek {n}%",
   disk_problem: "Problem",
   disk_ok: "Ispravan",
   processes: "Procesi",

@@ -11,7 +11,7 @@ export default {
   storage: "Tárhely",
   disk_life: "Élettartam {n}%",
   disk_problem: "Hiba",
-  disk_ok: "Egészséges",
+  disk_ok: "Rendben",
   processes: "Folyamatok",
   uptime: "Üzemidő:",
   load: "Terhelés:",

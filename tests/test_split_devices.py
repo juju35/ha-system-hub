@@ -2,16 +2,22 @@
 
 from __future__ import annotations
 
+import asyncio
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import floor_registry as fr
+from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import label_registry as lr
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.system_hub.orphans import broken
+from custom_components.system_hub.orphans import broken, checks
 from custom_components.system_hub.registry_compat import split_devices
 
 OLD = "a" * 32
@@ -89,3 +95,88 @@ async def test_ignored_ones_are_hidden(hass: HomeAssistant, camera) -> None:
         found = await broken.async_broken_references(hass, [f"automation.records|{OLD}"], force=True)
     assert [i["name"] for i in found["split"]] == ["Both"]
     assert [(h["what"], h["reason"]) for h in found["hidden"]] == [("split_device", "ignored")]
+
+
+def _stored(entries: list[str]) -> dict:
+    """Home Assistant's device registry as saved before 2026.8: one camera for two integrations."""
+    return {
+        "version": 1,
+        "minor_version": 12,
+        "key": dr.STORAGE_KEY,
+        "data": {
+            "devices": [
+                {
+                    "area_id": None,
+                    "config_entries": entries,
+                    "config_entries_subentries": {entry: [None] for entry in entries},
+                    "configuration_url": None,
+                    "connections": [["mac", "aa:bb:cc:dd:ee:ff"]],
+                    "created_at": "2025-01-01T00:00:00+00:00",
+                    "disabled_by": None,
+                    "entry_type": None,
+                    "hw_version": None,
+                    "id": OLD,
+                    "identifiers": [["rtsp", "1"], ["cloud", "1"]],
+                    "labels": [],
+                    "manufacturer": None,
+                    "model": None,
+                    "model_id": None,
+                    "modified_at": "2025-01-01T00:00:00+00:00",
+                    "name_by_user": None,
+                    "name": "Garden camera",
+                    "primary_config_entry": entries[0],
+                    "serial_number": None,
+                    "sw_version": None,
+                    "via_device_id": None,
+                }
+            ],
+            "deleted_devices": [],
+        },
+    }
+
+
+@pytest.mark.skipif(
+    not hasattr(dr.DeviceRegistry, "async_get_devices_for_composite_device_id"),
+    reason="Home Assistant does not split the devices yet",
+)
+@pytest.mark.parametrize("load_registries", [False])
+async def test_with_the_migration_of_home_assistant_itself(hass: HomeAssistant, hass_storage: dict) -> None:
+    entries = [MockConfigEntry(domain=domain) for domain in ("rtsp", "cloud")]
+    for entry in entries:
+        entry.add_to_hass(hass)
+    hass_storage[dr.STORAGE_KEY] = _stored([e.entry_id for e in entries])
+    dr.async_setup(hass)
+    await asyncio.gather(*(registry.async_load(hass) for registry in (ar, dr, er, fr, ir, lr)))
+    registry = dr.async_get(hass)
+    new = split_devices(registry, OLD)
+    assert len(new) == 2 and OLD not in {d.id for d in new}
+    assert split_devices(registry, new[0].id) == []
+
+    button = er.async_get(hass).async_get_or_create(
+        "button",
+        "cloud",
+        "1",
+        config_entry=entries[1],
+        device_id=next(d.id for d in new if d.config_entry_id == entries[1].entry_id),
+    )
+    other = registry.async_get_or_create(config_entry_id=entries[0].entry_id, identifiers={("rtsp", "2")}, name="Door")
+    light = er.async_get(hass).async_get_or_create("light", "rtsp", "2", config_entry=entries[0], device_id=other.id)
+    await _automations(hass)
+    raw = {
+        "conditions": [
+            {"condition": "device", "domain": "button", "device_id": OLD, "entity_id": button.entity_id, "type": "x"},
+            {"condition": "device", "domain": "light", "device_id": OLD, "entity_id": light.entity_id, "type": "x"},
+        ]
+    }
+    audit = checks.Audit(hass, broken.Checker(hass), None)
+    for where, node in checks.walk_paths(raw):
+        audit.path = where
+        audit.device_parts(node)
+    # Its own entity is fine, another device's is not
+    assert [(r["code"], r["id"]) for r in audit.rows.values()] == [("device_entity", light.entity_id)]
+
+    found = await broken.async_broken_references(hass, [], force=True)
+    assert (found["items"], found["count"]) == ([], 0)
+    assert {i["name"] for i in found["split"]} == {"Records", "Both"}
+    assert {d["integration"] for d in found["split"][0]["refs"][0]["devices"]} == {"rtsp", "cloud"}
+    assert {c["code"] for c in found["checks"] if c["id"] == OLD} == {"split_event"}

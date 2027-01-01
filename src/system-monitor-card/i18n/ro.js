@@ -9,7 +9,7 @@ export default {
   database: "Bază de date",
   network: "Rețea",
   storage: "Stocare",
-  disk_life: "Viață {n}%",
+  disk_life: "Durată de viață {n}%",
   disk_problem: "Problemă",
   disk_ok: "În stare bună",
   processes: "Procese",

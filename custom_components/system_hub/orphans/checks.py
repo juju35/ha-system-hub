@@ -237,9 +237,11 @@ class Audit:
             for device_id in literals(node.get("device_id")):
                 if not DEVICE_ID.fullmatch(device_id) or devices.async_get(device_id) is None:
                     continue
+                # The old ID of a split device stands for each device it became: Home Assistant finds the right one
+                own = {device_id, *(d["id"] for d in self.checker.split_into(device_id))}
                 for ref in literals(node.get("entity_id")):
                     entry = entities.async_get(ref)
-                    if entry is not None and entry.device_id and entry.device_id != device_id:
+                    if entry is not None and entry.device_id and entry.device_id not in own:
                         self.add("device_entity", entry.entity_id)
         if kind == "event" and isinstance(data := node.get("event_data"), dict):
             for device_id in literals(data.get("device_id")):

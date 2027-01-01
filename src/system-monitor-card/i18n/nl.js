@@ -11,7 +11,7 @@ export default {
   storage: "Opslag",
   disk_life: "Levensduur {n}%",
   disk_problem: "Probleem",
-  disk_ok: "Gezond",
+  disk_ok: "In orde",
   processes: "Processen",
   uptime: "Uptime:",
   load: "Belasting:",

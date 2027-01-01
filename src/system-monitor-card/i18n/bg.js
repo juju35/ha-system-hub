@@ -9,7 +9,7 @@ export default {
   database: "База данни",
   network: "Мрежа",
   storage: "Хранилище",
-  disk_life: "Живот {n}%",
+  disk_life: "Оставащ живот {n}%",
   disk_problem: "Проблем",
   disk_ok: "Изправен",
   processes: "Процеси",

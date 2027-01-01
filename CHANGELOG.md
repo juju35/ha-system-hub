@@ -8,6 +8,7 @@
 - **System Monitor card**: the health of a disk under its name, with `life_left`, `temperature` and `problem` in `entities`; the system disk takes the Supervisor's disk wear by default (#414)
 
 ### Fixes
+- **Cleanup**: a device trigger, condition or action that names the old ID of a split device is no longer reported as *Entity of another device*: it still works (#417)
 - **Sentinel**: a device to power cycle whose connectivity sensor turns *off* instead of *unavailable* (a ping, a network switch over SNMP) is now detected; its rule never ran before, and its messages say that it had not answered
 - **Panel**: a tab opens at its top, no longer where the tab left was scrolled to
 
