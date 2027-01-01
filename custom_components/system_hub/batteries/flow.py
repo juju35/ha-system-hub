@@ -174,14 +174,21 @@ def types_set(hass: HomeAssistant, current: dict[str, Any]) -> list[SelectOption
     return choices
 
 
+def _set_field(choices: list[SelectOptionDict]) -> dict[Any, Any]:
+    """What is set already, all ticked (none: no field)."""
+    if not choices:
+        return {}
+    return {
+        vol.Optional(CONF_SET, default=[c["value"] for c in choices]): SelectSelector(
+            SelectSelectorConfig(options=choices, multiple=True, mode=SelectSelectorMode.LIST)
+        )
+    }
+
+
 def types_schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.Schema:
     """The types set (unticked: removed), and one more to set for a battery or for every device of its model."""
     choices = types_set(hass, current)
-    fields: dict[Any, Any] = {}
-    if choices:
-        fields[vol.Optional(CONF_SET, default=[c["value"] for c in choices])] = SelectSelector(
-            SelectSelectorConfig(options=choices, multiple=True, mode=SelectSelectorMode.LIST)
-        )
+    fields = _set_field(choices)
     fields[vol.Optional(CONF_BATTERY)] = EntitySelector(
         EntitySelectorConfig(
             filter=[
@@ -256,11 +263,7 @@ def groups_schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.Schema:
         )
         for group in _groups(current)
     ]
-    fields: dict[Any, Any] = {}
-    if choices:
-        fields[vol.Optional(CONF_SET, default=[c["value"] for c in choices])] = SelectSelector(
-            SelectSelectorConfig(options=choices, multiple=True, mode=SelectSelectorMode.LIST)
-        )
+    fields = _set_field(choices)
     fields[vol.Optional(CONF_SENSORS)] = EntitySelector(
         EntitySelectorConfig(
             multiple=True,
