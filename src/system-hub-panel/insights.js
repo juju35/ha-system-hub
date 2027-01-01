@@ -544,16 +544,18 @@ export var SH_INSIGHTS_METHODS = {
     if (dry?.error) dryRows = this._inRow('mdi:alert-outline', shEsc(this._t('failed', { error: dry.error })), '', 'warn');
     else if (dry?.data) {
       var r = dry.data;
-      var conds = r.conditions.map((c) =>
+      var condRow = (c) =>
         this._inRow(
           c.passed === false ? 'mdi:close-circle-outline' : c.passed ? 'mdi:check-circle-outline' : 'mdi:help-circle-outline',
           shEsc(this._t('au_dry_condition', { n: c.index + 1, kind: c.condition || '' })),
           shEsc([c.entity_id ? `${c.entity_id}${c.read != null ? ` = ${c.read}` : ''}` : '', c.error || ''].filter(Boolean).join(' · ')),
           c.passed === false ? 'bad' : c.passed ? 'good' : 'warn',
           this._inPill(this._t(c.passed === false ? 'au_fails' : c.passed ? 'au_passes' : 'au_unknown'), c.passed === false ? 'bad' : c.passed ? 'good' : 'warn'),
-        ),
-      );
+        );
+      var conds = r.conditions.map(condRow);
       var steps = r.steps.map((s) => {
+        if (s.kind === 'branch') return this._inRow('mdi:source-branch', shEsc(s.branch), s.skipped ? shEsc(this._t('au_unknown')) : '', s.skipped ? 'warn' : 'good');
+        if (s.kind === 'condition') return condRow(s);
         if (s.kind !== 'action') return this._inRow('mdi:debug-step-over', shEsc(this._t('au_dry_step', { n: s.index + 1, kind: s.kind })), shEsc(this._t(s.skipped ? 'au_not_walked' : 'au_not_action')), '', '');
         var parts = [this._t(s.entities === 1 ? 'au_n_entities_one' : 'au_n_entities', { n: s.entities }), s.templated ? this._t('au_templated') : '', s.message ? `« ${s.message} »` : '', s.exists === false ? this._t('rf_gone_action') : ''].filter(Boolean);
         var pillText = 'changes' in s ? (s.changes ? this._t('au_n_changes', { n: s.changes }) : this._t('au_nothing')) : this._t('au_would_call');
@@ -567,6 +569,8 @@ export var SH_INSIGHTS_METHODS = {
       this._t('au_dry_title'),
       '',
       `<div class="actions auform"><select data-draft="au_dry" aria-label="${shEsc(this._t('au_pick'))}">${options(runnable, dryPick)}</select>
+        <label class="box">trigger.id<input type="text" maxlength="128" data-draft="au_trigger" value="${shEsc(this._draft.au_trigger || '')}" placeholder="motion"></label>
+        <label class="box">entity_id = state<input type="text" maxlength="2048" data-draft="au_states" value="${shEsc(this._draft.au_states || '')}" placeholder="light.hall=on, person.alex=home"></label>
         ${this._button('au_dry', 'mdi:play-outline', this._t('au_simulate'), { quiet: true, busy: dry?.busy, disabled: !dryPick })}</div>${dryRows}`,
       shEsc(this._t('au_dry_note')),
     );
@@ -593,7 +597,34 @@ export var SH_INSIGHTS_METHODS = {
       : this._inRow('', '', this._spinner(this._t('loading')));
     var auditCard = this._scList('mdi:code-braces', this._t('au_audit_title'), audit ? String(audit.reduce((n, i) => n + i.findings.length, 0)) : '', auditRows);
     // The tools (why, dry run) for the column beside the lists, the code audit under them
-    return [`${whyCard}${dryCard}`, auditCard];
+    var conflicts = this._in?.au_audit?.data?.conflicts || [];
+    var conflictCard = conflicts.length ? this._autoSection('conflicts', 'mdi:swap-horizontal-bold', this._t('au_conflicts'), conflicts, (c) => this._auConflict(c)) : '';
+    conflictCard += this._auNormal(this._in?.au_audit?.data?.normal || []);
+    return [`${whyCard}${dryCard}`, conflictCard + auditCard];
+  },
+
+  // Two automations against each other on one entity: what each did, and what to do about it
+  _auConflict(c) {
+    var side = (id, service) => {
+      var a = c.automations?.[id] || {};
+      var name = shEsc(a.name || id);
+      return `<div class="s wrap"><code>${shEsc(service)}</code> ${a.edit ? `<a class="pill" href="${shEsc(a.edit)}" title="${shEsc(id)}">${name}</a>` : `<span class="pill" title="${shEsc(id)}">${name}</span>`}</div>`;
+    };
+    var button = (action, icon, label) => `<span title="${shEsc(this._t(`au_conflict_${label}_title`))}">${this._button(action, icon, this._t(`au_conflict_${label}`), { quiet: true, data: { key: c.key }, busy: this._busy[`${action}:${c.key}`] })}</span>`;
+    return `<div class="item warn link" data-more="${shEsc(c.target)}"><ha-icon icon="mdi:swap-horizontal-bold"></ha-icon>
+      <div class="who"><div class="n">${shEsc(c.name || c.target)} ${this._inPill(`${c.count > 1 ? `×${c.count} · ` : ''}${c.seconds} s`, 'warn')}</div><div class="s">${shEsc(c.target)} · ${shEsc(this._rel(c.at))}</div>
+        ${side(c.first, c.before)}${side(c.second, c.after)}
+        <div class="actions">${button('au_conflict_done', 'mdi:check', 'done')}${button('au_conflict_normal', 'mdi:eye-off-outline', 'normal')}</div></div></div>`;
+  },
+
+  // Those said normal: told nowhere, kept here to be taken back
+  _auNormal(items) {
+    if (!items.length) return '';
+    var rows = items.map((c) =>
+      this._inRow('mdi:eye-off-outline', shEsc(c.name || c.target), shEsc(Object.entries(c.automations || {}).map(([id, a]) => a.name || id).join(' · ')), '',
+        this._button('au_conflict_watch', 'mdi:eye-outline', this._t('sc_unignore'), { quiet: true, data: { key: c.key }, busy: this._busy[`au_conflict_watch:${c.key}`] })),
+    );
+    return this._scList('mdi:eye-off-outline', this._t('au_conflicts_normal'), String(items.length), rows.join(''));
   },
 
   // ── Configuration (Reliability group) ──
@@ -1115,7 +1146,13 @@ export var SH_INSIGHTS_METHODS = {
       }
       case 'au_dry': {
         var runnable = Object.keys(this._hass?.states || {}).filter((e) => e.startsWith('automation.') || e.startsWith('script.')).sort();
-        return this._inLoad('au_dry', { type: 'system_hub/automation_dry_run', entity_id: this._draft.au_dry || runnable[0] }, 0, true, 'automations');
+        var pairs = (this._draft.au_states || '').split(',').map((v) => v.trim()).filter(Boolean);
+        if (pairs.some((v) => !/^[a-z_]+\.[a-z0-9_]+\s*=\s*.+$/i.test(v))) {
+          this._in.au_dry = { error: 'entity_id = state' };
+          return this._render();
+        }
+        var mock = Object.fromEntries(pairs.map((v) => [v.split('=')[0].trim(), v.slice(v.indexOf('=') + 1).trim()]));
+        return this._inLoad('au_dry', { type: 'system_hub/automation_dry_run', trigger: this._draft.au_trigger || '', states: mock, entity_id: this._draft.au_dry || runnable[0] }, 0, true, 'automations');
       }
       case 'ch_reload':
         return call(`ch_reload:${data.entry}`, { domain: 'homeassistant', service: 'reload_config_entry', data: { entry_id: data.entry } }, () => this._load());
@@ -1207,6 +1244,10 @@ export var SH_INSIGHTS_METHODS = {
       case 'ai_link_ignore':
       case 'ai_link_unignore':
         return call(`${action}:${data.entity}`, { type: 'system_hub/linked_ignore', entity_id: data.entity, ignore: action === 'ai_link_ignore' }, () => this._load());
+      case 'au_conflict_done':
+      case 'au_conflict_normal':
+      case 'au_conflict_watch':
+        return call(`${action}:${data.key}`, { type: 'system_hub/conflict', key: data.key, action: action.slice(12) }, () => this._inLoad('au_audit', { type: 'system_hub/automation_audit' }, 0, true, 'automations'));
       case 'ai_disable':
         return call(`ai_disable:${data.entity}`, { domain: 'automation', service: 'turn_off', data: { entity_id: data.entity } }, () => this._load());
       case 'fw_refresh':

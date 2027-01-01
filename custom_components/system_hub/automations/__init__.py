@@ -176,6 +176,27 @@ def _ignored_linked(hass: HomeAssistant, tracker: Any) -> list[dict[str, Any]]:
     return sorted(found, key=lambda e: str(e["name"]).lower())
 
 
+def opposing_commands(hass: HomeAssistant, tracker: Any) -> dict[str, list[dict[str, Any]]]:
+    """The opposing commands found since the start, and those said normal, which are told apart."""
+    if tracker is None:
+        return {"conflicts": [], "normal": []}
+    normal = tracker.settings.normal_conflicts
+
+    def named(key: str) -> dict[str, Any]:
+        target, *pair = key.split("|")
+        return {
+            "key": key,
+            "target": target,
+            "name": _name(hass, target, None),
+            "automations": {e: {"name": _name(hass, e, None), "edit": _path(hass, e, None, "edit")} for e in pair},
+        }
+
+    return {
+        "conflicts": [{**named(c["key"]), **c} for c in tracker.conflicts.items if c["key"] not in normal],
+        "normal": sorted((named(key) for key in normal), key=lambda c: str(c["name"]).lower()),
+    }
+
+
 def state(hass: HomeAssistant, options: dict[str, Any] | None = None, tracker: Any = None) -> dict[str, Any]:
     """What the Automations tab shows: the failed automations and the unavailable linked entities found, without the
     devices and entities the settings leave out, and the inactive automations."""

@@ -660,7 +660,9 @@ class SystemHubOptionsFlow(OptionsFlow):
     async def async_step_automations(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Devices and entities left out of the Automations tab and its status."""
         if user_input is not None:
-            return self._save(**{MODULE_AUTOMATIONS: automations_flow.settings_options(user_input)})
+            # What the tab keeps (the opposing commands said normal) stays
+            kept = self._module(MODULE_AUTOMATIONS)
+            return self._save(**{MODULE_AUTOMATIONS: {**kept, **automations_flow.settings_options(user_input)}})
         schema = automations_flow.settings_schema(self._module(MODULE_AUTOMATIONS))
         return self.async_show_form(step_id="automations", data_schema=schema)
 

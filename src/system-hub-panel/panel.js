@@ -1100,7 +1100,8 @@ export class SystemHubPanel extends HTMLElement {
       // A new automation picked: its last answer goes
       if (ev.target.dataset?.draft === 'au_why' && this._in) delete this._in.au_why;
       if (ev.target.dataset?.draft === 'au_dry' && this._in) delete this._in.au_dry;
-      if (ev.target.dataset?.draft?.startsWith('au_')) this._render();
+      // What the dry run pretends is read on Simulate: a key typed there draws nothing
+      if (ev.target.dataset?.draft?.startsWith('au_') && !['au_trigger', 'au_states'].includes(ev.target.dataset.draft)) this._render();
       // House: the search narrows the plan and the list; a device with no area put away at once
       if (ev.target.dataset?.draft === 'hs_net_seconds') {
         try {

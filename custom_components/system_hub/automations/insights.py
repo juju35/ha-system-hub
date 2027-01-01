@@ -305,17 +305,49 @@ def _render(hass: HomeAssistant, value: Any, variables: dict[str, Any]) -> Any:
     return value
 
 
-async def _conditions(hass: HomeAssistant, raw: Any, variables: dict[str, Any]) -> list[dict[str, Any]]:
+async def _conditions(hass: HomeAssistant, raw: Any, variables: dict[str, Any], states=None) -> list[dict[str, Any]]:
     from homeassistant.helpers import condition as cond  # noqa: PLC0415
+    from homeassistant.helpers import config_validation as cv  # noqa: PLC0415
 
     results = []
     for index, conf in enumerate(_list(raw)):
         entry: dict[str, Any] = {"index": index, "condition": conf if isinstance(conf, str) else conf.get("condition")}
         try:
             config = conf if isinstance(conf, dict) else {"condition": "template", "value_template": conf}
-            validated = await cond.async_validate_condition_config(hass, config)
+            # Home Assistant skips one turned off: it neither passes nor fails
+            if config.get("enabled", True) is False:
+                continue
+            if config.get("condition") == "trigger" and "trigger" in variables:
+                entry["passed"] = variables["trigger"]["id"] in _list(config.get("id"))
+                results.append(entry)
+                continue
+            if states and config.get("condition") == "state" and isinstance(config.get("entity_id"), str):
+                target = config["entity_id"]
+                if target in states:
+                    entry.update(entity_id=target, read=states[target], state=config.get("state"))
+                    entry["passed"] = (
+                        None
+                        if "for" in config or "attribute" in config
+                        else states[target] in _list(config.get("state"))
+                    )
+                    results.append(entry)
+                    continue
+            if states and config.get("condition") not in ("state", "trigger", "time", "sun"):
+                entry["passed"] = None
+                results.append(entry)
+                continue
+            if states and config.get("condition") == "state" and not isinstance(config.get("entity_id"), str):
+                entry["passed"] = None
+                results.append(entry)
+                continue
+            # The schema first: it makes templates of the strings
+            validated = await cond.async_validate_condition_config(hass, cv.CONDITION_SCHEMA(config))
             checker = await cond.async_from_config(hass, validated)
-            entry["passed"] = bool(checker(hass, variables))
+            passed = checker(hass, variables)
+            # Turned off by a template
+            if passed is None:
+                continue
+            entry["passed"] = bool(passed)
         except Exception as err:  # noqa: BLE001 - one that can't be tested is said so
             entry["passed"] = None
             entry["error"] = str(err)[:200]
@@ -329,7 +361,45 @@ async def _conditions(hass: HomeAssistant, raw: Any, variables: dict[str, Any]) 
     return results
 
 
-async def async_dry_run(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:
+async def _preview(hass, actions, variables, states, depth=0):
+    """Expand only branches with a known outcome. Never execute an action."""
+    for step in _list(actions):
+        if isinstance(step, str) or (isinstance(step, dict) and "condition" in step):
+            # False, it ends this sequence, and only it: the one around a branch goes on, as in Home Assistant
+            for check in await _conditions(hass, [step], variables, states):
+                yield {"_condition": check}
+                if check["passed"] is False:
+                    return
+            continue
+        if not isinstance(step, dict) or not step.get("enabled", True):
+            continue
+        if depth >= 12 or not ("choose" in step or "if" in step):
+            yield step
+            if "stop" in step:
+                return
+            continue
+        choose = "choose" in step
+        options = _list(step["choose"]) if choose else [{"conditions": step["if"], "sequence": step.get("then")}]
+        label = "default" if choose else "else"
+        sequence = step.get(label, [])
+        for i, option in enumerate(options):
+            checks = await _conditions(hass, option.get("conditions"), variables, states)
+            if any(c["passed"] is False for c in checks):
+                continue
+            if any(c["passed"] is None for c in checks):
+                label, sequence = "?", []
+                break
+            label = f"choose #{i + 1}" if choose else "then"
+            sequence = option.get("sequence", [])
+            break
+        yield {"_branch": label}
+        async for child in _preview(hass, sequence, variables, states, depth + 1):
+            yield child
+            if "stop" in child:
+                return
+
+
+async def async_dry_run(hass: HomeAssistant, entity_id: str, trigger=None, states=None) -> dict[str, Any]:
     """What the automation or script would do right now, nothing run."""
     domain = entity_id.split(".", 1)[0]
     if domain not in ("automation", "script"):
@@ -338,15 +408,27 @@ async def async_dry_run(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:
     if not isinstance(raw, dict):
         raise ValueError(f"No configuration for {entity_id}")
     variables = {"this": hass.states.get(entity_id).as_dict() if hass.states.get(entity_id) else {}}
+    states = states or {}
+    if trigger:
+        variables["trigger"] = {"id": trigger}
     conditions = (
-        await _conditions(hass, raw.get("conditions", raw.get("condition")), variables)
+        await _conditions(hass, raw.get("conditions", raw.get("condition")), variables, states)
         if domain == "automation"
         else []
     )
     actions = raw.get("actions", raw.get("action", raw.get("sequence"))) or []
     steps: list[dict[str, Any]] = []
-    for index, step in enumerate(_list(actions)):
-        if not isinstance(step, dict):
+    async for step in _preview(hass, actions, variables, states):
+        index = len(steps)
+        if "_branch" in step:
+            steps.append(
+                {"index": index, "kind": "branch", "branch": step["_branch"], "skipped": step["_branch"] == "?"}
+            )
+            continue
+        if "_condition" in step:
+            check = step["_condition"]
+            # Not told: what follows may not run
+            steps.append({**check, "index": index, "kind": "condition", "skipped": check["passed"] is None})
             continue
         action = step.get("action", step.get("service"))
         if isinstance(action, str) and "." in action and "{{" not in action:
@@ -360,7 +442,8 @@ async def async_dry_run(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:
                 changes = [
                     e
                     for e in entities
-                    if (s := hass.states.get(e)) is not None and (wanted is None or s.state != wanted)
+                    if (e in states or hass.states.get(e) is not None)
+                    and (wanted is None or (states[e] if e in states else hass.states.get(e).state) != wanted)
                 ]
                 item["changes"] = len(changes)
                 item["unchanged"] = len(entities) - len(changes)
@@ -369,12 +452,16 @@ async def async_dry_run(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:
             item["exists"] = hass.services.has_service(service_domain, service)
             steps.append(item)
             continue
-        kind = next((k for k in (*SKIPPED_STEPS, "condition", "event", "stop", "variables") if k in step), "other")
+        kind = next((k for k in (*SKIPPED_STEPS, "event", "stop", "variables") if k in step), "other")
         steps.append({"index": index, "kind": kind, "skipped": kind in SKIPPED_STEPS})
+    # One that cannot be tested stops nothing: it is said unknown, and the steps are shown
     passes = all(c.get("passed") is not False for c in conditions)
     known = [s for s in steps if "changes" in s]
     idempotent = (
-        passes and bool(known) and all(s["changes"] == 0 for s in known) and not any(s.get("skipped") for s in steps)
+        all(c.get("passed") is True for c in conditions)
+        and bool(known)
+        and all(s["changes"] == 0 for s in known)
+        and not any(s.get("skipped") for s in steps)
     )
     return {
         "entity_id": entity_id,

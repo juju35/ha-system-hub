@@ -21,8 +21,9 @@ from . import maintenance as maintenance_module
 from . import quiet_hours as quiet_hours_module
 from . import report as report_module
 from .automations import insights as automation_insights
+from .automations import opposing_commands
 from .automations.inactive import CONF_IGNORED_INACTIVE
-from .automations.settings import CONF_IGNORED_LINKED
+from .automations.settings import CONF_IGNORED_LINKED, CONF_NORMAL_CONFLICTS
 from .const import (
     CONF_IGNORED_ISSUES,
     CONF_SYSTEM,
@@ -663,7 +664,12 @@ async def ws_automation_why(
 
 @websocket_api.require_admin
 @websocket_api.websocket_command(
-    {vol.Required("type"): "system_hub/automation_dry_run", vol.Required("entity_id"): str}
+    {
+        vol.Required("type"): "system_hub/automation_dry_run",
+        vol.Required("entity_id"): str,
+        vol.Optional("trigger"): vol.All(str, vol.Length(max=128)),
+        vol.Optional("states"): vol.All({str: vol.All(str, vol.Length(max=255))}, vol.Length(max=50)),
+    }
 )
 @websocket_api.async_response
 async def ws_automation_dry_run(
@@ -674,7 +680,11 @@ async def ws_automation_dry_run(
     if entry is None or not _module_on(entry, MODULE_AUTOMATIONS):
         _not_on(connection, msg, MODULE_AUTOMATIONS)
         return
-    await _answer(connection, msg, automation_insights.async_dry_run(hass, msg["entity_id"]))
+    await _answer(
+        connection,
+        msg,
+        automation_insights.async_dry_run(hass, msg["entity_id"], msg.get("trigger"), msg.get("states")),
+    )
 
 
 @websocket_api.require_admin
@@ -686,7 +696,11 @@ def ws_automation_audit(hass: HomeAssistant, connection: websocket_api.ActiveCon
     if entry is None or not _module_on(entry, MODULE_AUTOMATIONS):
         _not_on(connection, msg, MODULE_AUTOMATIONS)
         return
-    connection.send_result(msg["id"], {"items": automation_insights.async_audit(hass)})
+    tracker = entry.runtime_data.automations
+    connection.send_result(
+        msg["id"],
+        {"items": automation_insights.async_audit(hass), **opposing_commands(hass, tracker)},
+    )
 
 
 @websocket_api.require_admin
@@ -940,6 +954,33 @@ def ws_linked_ignore(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     if (tracker := entry.runtime_data.automations) is not None:
         tracker.async_ignored_changed()
     connection.send_result(msg["id"], {"ignored": values})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/conflict",
+        # entity|automation|automation, as conflicts.pair_key writes it
+        vol.Required("key"): vol.All(
+            str, vol.Length(max=800), vol.Match(r"^[a-z0-9_]+\.[a-z0-9_]+(\|automation\.[a-z0-9_]+){2}$")
+        ),
+        vol.Required("action"): vol.In(("done", "normal", "watch")),
+    }
+)
+@callback
+def ws_conflict(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Opposing commands dealt with (told again if they come back), normal (never told) or watched again."""
+    entry = _entry(hass)
+    if entry is None or not _module_on(entry, MODULE_AUTOMATIONS):
+        _not_on(connection, msg, MODULE_AUTOMATIONS)
+        return
+    tracker = entry.runtime_data.automations
+    if msg["action"] == "done":
+        if tracker is not None:
+            tracker.conflicts.forget(msg["key"])
+    else:
+        _toggle(hass, entry, MODULE_AUTOMATIONS, CONF_NORMAL_CONFLICTS, msg["key"], msg["action"] == "normal")
+    connection.send_result(msg["id"], opposing_commands(hass, tracker))
 
 
 @websocket_api.require_admin
@@ -1282,6 +1323,7 @@ COMMANDS = (
     ws_forecast,
     ws_automations_ignore,
     ws_linked_ignore,
+    ws_conflict,
     ws_host_ignore,
     ws_automation_why,
     ws_automation_dry_run,

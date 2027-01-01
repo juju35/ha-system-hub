@@ -27,6 +27,8 @@ CONF_NOT_FAILURES: Final = "excluded_from_failures"
 CONF_NOT_SOURCES: Final = "excluded_from_linked"
 # Entities allowed to be unavailable: still followed, listed apart and counted nowhere
 CONF_IGNORED_LINKED: Final = "ignored_linked"
+# Opposing commands that are normal (conflicts.pair_key); set from the tab only
+CONF_NORMAL_CONFLICTS: Final = "normal_conflicts"
 # Error texts (plain parts of the message, case kept) whose runs are ignored
 CONF_IGNORED_ERRORS: Final = "ignored_error_texts"
 # Conditional labels (see conditions.py) and their grace after the condition is met again
@@ -104,6 +106,10 @@ class Settings:
     @property
     def ignored_linked(self) -> set[str]:
         return set(_values(self.raw.get(CONF_IGNORED_LINKED)))
+
+    @property
+    def normal_conflicts(self) -> set[str]:
+        return set(_values(self.raw.get(CONF_NORMAL_CONFLICTS)))
 
     @property
     def ignored_errors(self) -> list[str]:
