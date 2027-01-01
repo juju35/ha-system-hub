@@ -96,21 +96,24 @@ export function shbFields(hass) {
   var themes = { auto: 'Automatic (sun or dark theme)', day: 'Day', night: 'Night' };
   return [
     { name: 'illustration', selector: { boolean: {} } },
+    { name: 'animations', selector: { boolean: {} } },
     { name: 'illustration_theme', selector: { select: { mode: 'dropdown', options: ['auto', 'day', 'night'].map((v) => ({ value: v, label: shbLocal(hass, `card_theme_${v}`, themes[v]) })) } } },
   ];
 }
 export function shbLabel(hass, name) {
   if (name === 'illustration') return shbLocal(hass, 'card_illustration', 'Illustration');
+  if (name === 'animations') return shbLocal(hass, 'card_animations', 'Animations');
   if (name === 'illustration_theme') return shbLocal(hass, 'card_illustration_theme', 'Illustration theme');
   return null;
 }
 
 export function shbData(data) {
-  return { illustration: true, illustration_theme: 'auto', ...data };
+  return { illustration: true, animations: true, illustration_theme: 'auto', ...data };
 }
 // Keeps the YAML minimal: the illustrated header's options left at their default are dropped.
 export function shbClean(config) {
   if (config && config.illustration === true) delete config.illustration;
+  if (config && config.animations === true) delete config.animations;
   if (config && (!config.illustration_theme || config.illustration_theme === 'auto')) delete config.illustration_theme;
   return config;
 }

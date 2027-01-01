@@ -1512,6 +1512,7 @@ The round button at the top right of the header opens the panel on the tab of th
 | `show_title` | `true` | Show the title in the header |
 | `show_subtitle` | `true` | Show the subtitle under the title |
 | `illustration` | `true` | Illustrated 90 px header, whose scene follows the status; `false` for the classic header |
+| `animations` | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | `auto` | `day` or `night` picture; `auto` follows the Home Assistant theme |
 | `zoom` | `true` | Mini cards: the detail button (top right) that shows the full card in place; a click outside brings the compact view back. A mini card takes every option of the full card for that view |
 | `title` | the module's name | Card title (not on Status) |

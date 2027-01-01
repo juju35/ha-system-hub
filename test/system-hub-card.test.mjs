@@ -222,7 +222,7 @@ test('editor: the module first, then its own editor; another module starts its o
   const form = editor.shadowRoot.querySelector('.form').children[0];
   form.handlers['value-changed']({ stopPropagation() {}, detail: { value: { module: 'status' } } });
   assert.equal(JSON.stringify(editor.events.at(-1).detail.config), JSON.stringify({ type: 'custom:system-hub-card', module: 'status' }));
-  assert.equal(form.schema.map((s) => s.name).join(), 'module,groups,illustration,illustration_theme,show_title,show_subtitle,hide_ok');
+  assert.equal(form.schema.map((s) => s.name).join(), 'module,groups,illustration,animations,illustration_theme,show_title,show_subtitle,hide_ok');
   // The defaults (illustration on, automatic theme) are left out of the YAML
   form.handlers['value-changed']({ stopPropagation() {}, detail: { value: { module: 'status', illustration: true, illustration_theme: 'auto' } } });
   assert.equal(JSON.stringify(editor.events.at(-1).detail.config), JSON.stringify({ type: 'custom:system-hub-card', module: 'status' }));
@@ -240,7 +240,7 @@ test('mini editor, status: the groups, the illustration, hide_ok of its detail v
   editor.hass = hass;
   editor.setConfig({ type: 'custom:system-hub-mini-card', module: 'status' });
   const form = editor.shadowRoot.querySelector('.form').children[0];
-  assert.equal(form.schema.map((s) => s.name).join(), 'module,groups,illustration,illustration_theme,hide_ok,zoom');
+  assert.equal(form.schema.map((s) => s.name).join(), 'module,groups,illustration,animations,illustration_theme,hide_ok,zoom');
   assert.equal(form.data.zoom, true);
   // The default (the button shown) is left out of the YAML; false is kept
   form.handlers['value-changed']({ stopPropagation() {}, detail: { value: { module: 'status', zoom: true } } });
