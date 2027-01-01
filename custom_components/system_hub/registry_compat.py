@@ -57,3 +57,11 @@ def device_entry_ids(device: Any) -> list[str]:
     if hasattr(device, "config_entry_id"):
         return [device.config_entry_id] if device.config_entry_id else []
     return list(device.config_entries)
+
+
+def split_devices(devices: dr.DeviceRegistry, device_id: str) -> list[dr.DeviceEntry]:
+    """The devices an old device ID was split into: Home Assistant keeps one device per integration, and remembers the
+    ID they shared before. Empty for the ID of a device, for an unknown one, and where it does not tell."""
+    find = getattr(devices, "async_get_devices_for_composite_device_id", None)
+    found = list(find(device_id)) if find is not None else []
+    return [] if any(d.id == device_id for d in found) else found

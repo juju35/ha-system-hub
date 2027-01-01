@@ -14,6 +14,7 @@ export default {
   unavailable: 'Nem elérhető',
   sources: '{n} forrás',
   disagree: 'A források eltérnek',
+  source_off: 'Forrás nem érhető el',
   notify_now: 'Értesítés most',
   notify_sent: 'Értesítés elküldve',
   notify_failed: 'Nem sikerült elküldeni az értesítést: {error}',

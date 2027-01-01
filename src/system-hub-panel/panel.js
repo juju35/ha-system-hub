@@ -412,6 +412,7 @@ export class SystemHubPanel extends HTMLElement {
     code { font-family:var(--code-font-family, monospace); font-size:12px; }
     .who .s.wrap { white-space:normal; overflow-wrap:anywhere; display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin-top:4px; }
     a.pill { text-decoration:none; }
+    .who .s.wrap a { color:var(--primary-color); }
     .item .actions { margin-top:6px; }
     .more-row { justify-content:center; padding:6px 0; }
     .nviews { margin-bottom:12px; width:fit-content; }
@@ -4036,7 +4037,7 @@ export class SystemHubPanel extends HTMLElement {
       var open = this._battOpen === b.entity_id;
       return `<div class="bsrc"><button class="brow ${kind}${b.due ? ' due' : ''}" data-action="batt_sources" data-id="${shEsc(b.entity_id)}" aria-expanded="${open}" title="${shEsc(b.name)} — ${shEsc(value)}">
         <span class="ic"><ha-icon icon="${shEsc(b.icon || 'mdi:battery')}"></ha-icon></span>
-        <span class="txt"><span class="name">${shEsc(b.name)}</span><span class="sub">${shEsc(sub)}</span>${b.disagree ? `<span class="gchip">${shEsc(this._t('batt_disagree'))}</span>` : ''}</span>
+        <span class="txt"><span class="name">${shEsc(b.name)}</span><span class="sub">${shEsc(sub)}</span>${b.disagree ? `<span class="gchip">${shEsc(this._t('batt_disagree'))}</span>` : ''}${!b.unavailable && sources.some((s) => s.unavailable) ? `<span class="gchip">${shEsc(this._t('batt_source_off'))}</span>` : ''}</span>
         <span class="lvl">${shEsc(value)}${bar}</span><ha-icon class="chev" icon="mdi:chevron-${open ? 'up' : 'down'}"></ha-icon></button>
         ${open ? `<div class="bsources">${sources.map((s) => this._battSource(s)).join('')}</div>` : ''}</div>`;
     }

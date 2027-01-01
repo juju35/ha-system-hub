@@ -42,6 +42,7 @@ from .const import (
     CONF_INCLUDED_LABELS,
     CONF_MORNING,
     CONF_NOTIFY,
+    CONF_READING,
     CONF_THRESHOLD,
     DEFAULT_DURATION,
     DEFAULT_EVENING,
@@ -53,6 +54,7 @@ from .const import (
     MAX_THRESHOLD,
     MIN_DURATION,
     MIN_THRESHOLD,
+    READING_LOWEST,
 )
 from .monitor import battery_type, split_type, valid_groups
 
@@ -248,6 +250,9 @@ def types_options(
 
 CONF_SENSORS: Final = "sensors"
 CONF_NAME: Final = "name"
+# The groups set whose lowest recent reading counts, and the same for the one added
+CONF_LOWEST_SET: Final = "lowest_set"
+CONF_LOWEST: Final = "lowest"
 
 
 def _groups(current: dict[str, Any]) -> list[dict[str, Any]]:
@@ -264,6 +269,11 @@ def groups_schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.Schema:
         for group in _groups(current)
     ]
     fields = _set_field(choices)
+    if choices:
+        lowest = [g["entities"][0] for g in _groups(current) if g.get(CONF_READING) == READING_LOWEST]
+        fields[vol.Optional(CONF_LOWEST_SET, default=lowest)] = SelectSelector(
+            SelectSelectorConfig(options=choices, multiple=True, mode=SelectSelectorMode.LIST)
+        )
     fields[vol.Optional(CONF_SENSORS)] = EntitySelector(
         EntitySelectorConfig(
             multiple=True,
@@ -274,13 +284,25 @@ def groups_schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.Schema:
         )
     )
     fields[vol.Optional(CONF_NAME)] = TextSelector()
+    fields[vol.Optional(CONF_LOWEST, default=False)] = BooleanSelector()
     return vol.Schema(fields)
+
+
+def _with_reading(group: dict[str, Any], lowest: bool) -> dict[str, Any]:
+    """The group with the reading that counts (the most recent one is not written)."""
+    kept = {k: v for k, v in group.items() if k != CONF_READING}
+    return {**kept, CONF_READING: READING_LOWEST} if lowest else kept
 
 
 def groups_options(current: dict[str, Any], user_input: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, str]]:
     """The groups kept and the one added: (groups, errors). A sensor is in one group only: the last one it is put in."""
     kept = set(user_input.get(CONF_SET, []))
-    groups = [group for group in _groups(current) if group["entities"][0] in kept]
+    lowest = user_input.get(CONF_LOWEST_SET, [])
+    groups = [
+        _with_reading(group, group["entities"][0] in lowest)
+        for group in _groups(current)
+        if group["entities"][0] in kept
+    ]
     sensors = list(dict.fromkeys(user_input.get(CONF_SENSORS) or []))
     if not sensors:
         return groups, {}
@@ -288,5 +310,5 @@ def groups_options(current: dict[str, Any], user_input: dict[str, Any]) -> tuple
         return groups, {CONF_SENSORS: "two_sensors_required"}
     left = [{**group, "entities": [e for e in group["entities"] if e not in sensors]} for group in groups]
     name = str(user_input.get(CONF_NAME) or "").strip()
-    added = {**({"name": name} if name else {}), "entities": sensors}
+    added = _with_reading({**({"name": name} if name else {}), "entities": sensors}, bool(user_input.get(CONF_LOWEST)))
     return [*(group for group in left if len(group["entities"]) > 1), added], {}

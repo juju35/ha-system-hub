@@ -1531,6 +1531,26 @@ def mock_references():
                 ],
             },
         ],
+        # The old ID of a camera Home Assistant split in two: nothing broken, listed for information
+        "split": [
+            {
+                "kind": "script",
+                "id": "script.record_the_garden",
+                "name": "Record the garden",
+                "edit": "/config/script/edit/record_the_garden",
+                "refs": [
+                    {
+                        "type": "split_device",
+                        "id": "9b1f0c7de2a4",
+                        "key": "script.record_the_garden|9b1f0c7de2a4",
+                        "devices": [
+                            {"id": "d1", "name": "Garden camera", "integration": "onvif"},
+                            {"id": "d2", "name": "Garden camera", "integration": "ezviz"},
+                        ],
+                    }
+                ],
+            }
+        ],
         "count": 6,
         "counts": {"automation": 2, "script": 1, "scene": 0, "integration": 1, "dashboard": 1},
         "checked": datetime.fromisoformat(NOW).timestamp() - 240,

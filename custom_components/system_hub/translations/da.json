@@ -613,12 +613,16 @@
         "data": {
           "set": "Angivne grupper",
           "sensors": "Sensorer for samme batteri",
-          "name": "Navn"
+          "name": "Navn",
+          "lowest_set": "Laveste måling tæller",
+          "lowest": "Laveste måling tæller for denne gruppe"
         },
         "data_description": {
           "set": "Fjern markeringen af en gruppe for at fjerne den.",
           "sensors": "To eller flere. En sensor i en anden gruppe flyttes hertil.",
-          "name": "Tomt: navnet på den første sensors enhed."
+          "name": "Tomt: navnet på den første sensors enhed.",
+          "lowest_set": "Markeret: den laveste af de nylige målinger tæller, også for advarslen om lavt batteri. Ikke markeret: den nyeste.",
+          "lowest": "Ellers den nyeste."
         }
       }
     },
@@ -4247,6 +4251,10 @@
         "ou_open": "Åbn udfaldet",
         "rf_check_device_entity": "Entitet fra en anden enhed",
         "rf_check_event_device": "Fjernet enhed i en hændelsesudløser",
+        "rf_check_split_event": "Hændelsesudløser venter på det gamle ID for en opdelt enhed: den udløses ikke længere",
+        "rf_split_title": "Opdelte enheder",
+        "rf_split_into": "nu {names}",
+        "rf_split_note": "Home Assistant har opdelt disse enheder, én pr. integration. Deres gamle ID virker stadig i handlinger: intet er i stykker. Vælg selv den rigtige enhed, det afhænger af brugen.",
         "rf_check_condition": "Ukendt kortbetingelse",
         "rf_check_text_compare": "Tal sammenlignet med en teksttilstand",
         "rf_review_note": "Gennemse: de kan være rigtige. En attribut eller tilstand findes måske kun, mens integrationen kører, en variabel kan komme fra en blueprint eller et scriptkald, en funktion fra en brugerdefineret integration. Ingen skabelon blev kørt.",
@@ -5076,6 +5084,7 @@
         "es_h_updates_s": "{names}: slå enhedens opdateringsentitet til, eller opdater fra Device Builder",
         "batt_sources": "{n} kilder",
         "batt_disagree": "Kilderne er uenige",
+        "batt_source_off": "Kilde utilgængelig",
         "batt_old": "Gammel måling",
         "lv_title": "Versioner, der endnu ikke kører",
         "lv_available": "Tilgængelig",

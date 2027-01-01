@@ -613,12 +613,16 @@
         "data": {
           "set": "Gruppi definiti",
           "sensors": "Sensori della stessa batteria",
-          "name": "Nome"
+          "name": "Nome",
+          "lowest_set": "Conta la lettura più bassa",
+          "lowest": "La lettura più bassa conta per questo gruppo"
         },
         "data_description": {
           "set": "Deseleziona un gruppo per rimuoverlo.",
           "sensors": "Due o più. Un sensore già in un altro gruppo passa a questo.",
-          "name": "Se vuoto, il nome del dispositivo del primo sensore."
+          "name": "Se vuoto, il nome del dispositivo del primo sensore.",
+          "lowest_set": "Selezionato: conta la più bassa delle letture recenti, anche per l'avviso di batteria scarica. Non selezionato: la più recente.",
+          "lowest": "Altrimenti la più recente."
         }
       }
     },
@@ -4247,6 +4251,10 @@
         "ou_open": "Apri l'interruzione",
         "rf_check_device_entity": "Entità di un altro dispositivo",
         "rf_check_event_device": "Dispositivo rimosso in un attivatore di evento",
+        "rf_check_split_event": "Trigger di evento in attesa del vecchio ID di un dispositivo diviso: non si attiva più",
+        "rf_split_title": "Dispositivi divisi",
+        "rf_split_into": "ora {names}",
+        "rf_split_note": "Home Assistant ha diviso questi dispositivi, uno per integrazione. Il loro vecchio ID funziona ancora nelle azioni: niente è rotto. Scegli tu il dispositivo giusto, dipende dall'uso.",
         "rf_check_condition": "Condizione di scheda sconosciuta",
         "rf_check_text_compare": "Numero confrontato con uno stato testuale",
         "rf_review_note": "Da verificare: possono essere corretti. Un attributo o uno stato può esistere solo mentre la sua integrazione è attiva, una variabile può venire da un blueprint o da una chiamata di script, una funzione da un'integrazione personalizzata. Nessun template è stato eseguito.",
@@ -5076,6 +5084,7 @@
         "es_h_updates_s": "{names}: attiva l'entità di aggiornamento del dispositivo o aggiorna da Device Builder",
         "batt_sources": "{n} fonti",
         "batt_disagree": "Le fonti non concordano",
+        "batt_source_off": "Fonte non disponibile",
         "batt_old": "Lettura vecchia",
         "lv_title": "Versioni non ancora in uso",
         "lv_available": "Disponibile",

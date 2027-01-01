@@ -203,6 +203,26 @@ test('cleanup: the broken references, each with its suggestion, Ignore and Edit'
   assert.equal(p._stArea('orphans')[0], 'warn');
 });
 
+test('cleanup: what names the old ID of a split device, apart from what is broken; an event trigger among the checks', () => {
+  const p = panel({ modules: ['orphans'], orphans: { broken: 0 } }, 'orphans');
+  const devices = [{ id: 'd1', name: 'Garden <b>', integration: 'onvif' }, { id: 'd2', name: 'Camera', integration: null }];
+  p._in = { rf: { data: {
+    items: [], count: 0, counts: {}, checked: Date.now() / 1000, ignored: 0,
+    split: [{ kind: 'script', id: 'script.record', name: 'Record', edit: '/config/script/edit/record', refs: [{ type: 'split_device', id: 'old', key: 'script.record|old', fp: 'x', devices }] }],
+    checks: [{ source: 'Waits', code: 'split_event', id: 'old', confidence: 'confirmed', path: 'triggers[0]', edit: null, suggestion: null, devices }],
+  }, at: Date.now() } };
+  p._rfView = 'refs';
+  const html = p._references();
+  assert.match(html, /Nothing points at something gone/);
+  const split = html.slice(html.lastIndexOf('<ha-card class="list">'));
+  assert.match(split, /Split devices<\/span><span class="muted">1</);
+  assert.match(split, /href="\/config\/devices\/device\/d1" data-nav="\/config\/devices\/device\/d1">Garden &#60;b&#62; \(/);
+  assert.match(split, /device\/d2">Camera</);
+  assert.match(split, /data-key="script.record\|old"/);
+  assert.match(html, /Event trigger waiting for the old ID of a split device[^<]* · old · now Garden &#60;b&#62; \([^)]*\), Camera · <code>triggers\[0\]</);
+  assert.equal(p._lcWhat('split_device'), 'Split devices');
+});
+
 test('cleanup: a deleted entity in the options of an integration, with where and no Fix', () => {
   const p = panel({ modules: ['orphans'], orphans: { broken: 1 } }, 'orphans');
   const ref = { type: 'option', id: 'sensor.attic', suggestion: null, paths: ['rooms[0].sensor', 'offsets.<b>'], more: 2 };

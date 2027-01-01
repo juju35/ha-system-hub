@@ -14,6 +14,7 @@ export default {
   unavailable: 'Μη διαθέσιμη',
   sources: 'Πηγές: {n}',
   disagree: 'Οι πηγές διαφωνούν',
+  source_off: 'Πηγή μη διαθέσιμη',
   notify_now: 'Ειδοποίηση τώρα',
   notify_sent: 'Η ειδοποίηση στάλθηκε',
   notify_failed: 'Δεν ήταν δυνατή η αποστολή της ειδοποίησης: {error}',

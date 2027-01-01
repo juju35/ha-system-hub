@@ -14,6 +14,7 @@ export default {
   unavailable: 'Недоступна',
   sources: 'Джерел: {n}',
   disagree: 'Джерела розходяться',
+  source_off: 'Джерело недоступне',
   notify_now: 'Сповістити зараз',
   notify_sent: 'Сповіщення надіслано',
   notify_failed: 'Не вдалося надіслати сповіщення: {error}',

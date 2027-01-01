@@ -267,7 +267,7 @@ export var SH_INSIGHTS_METHODS = {
       if (!group.length) return '';
       var rows = group.map((row) => {
         var key = `${row.source}|${row.code}|${row.id}`;
-        var hint = row.suggestion ? this._t(row.code === 'action' || row.code === 'notify' ? 'rf_suggest_action' : 'rf_suggest', { id: row.suggestion }) : '';
+        var hint = row.devices ? this._rfInto(row.devices) : row.suggestion ? this._t(row.code === 'action' || row.code === 'notify' ? 'rf_suggest_action' : 'rf_suggest', { id: row.suggestion }) : '';
         var label = this._t(labels[row.code] || types[row.code]?.[1] || `rf_check_${row.code}`);
         var end = this._lcPills(row) + this._inLink(row.edit, 'mdi:pencil-outline', this._t('rf_edit'));
         var ctx = { key: row.key || key, fp: row.fp || '', source: row.source, what: row.code, labels: row.labels };
@@ -282,7 +282,32 @@ export var SH_INSIGHTS_METHODS = {
     var shownCount = d.count + checks.filter((row) => row.confidence !== 'incomplete').length;
     var views = this._lcViews(shownCount, hidden.length);
     if (this._lcView === 'hidden') return `<div class="tiles">${tiles.join('')}</div>${actions}${views}${this._message('rf')}${this._lcHidden(d)}`;
-    return `<div class="tiles">${tiles.join('')}</div>${actions}${views}${filter}${this._message('rf')}${this._fxBand()}${list}${checksHtml}${this._fxDialog()}`;
+    return `<div class="tiles">${tiles.join('')}</div>${actions}${views}${filter}${this._message('rf')}${this._fxBand()}${list}${checksHtml}${this._rfSplit(d.split || [], icons)}${this._fxDialog()}`;
+  },
+
+  // The devices a split one became, each with its integration
+  _rfInto(devices) {
+    return this._t('rf_split_into', { names: devices.map((x) => (x.integration ? `${x.name} (${this._integrationName(x.integration)})` : x.name)).join(', ') });
+  },
+
+  // What names the old ID of a device Home Assistant split: nothing broken, listed for information after the rest
+  _rfSplit(items, icons) {
+    if (!items.length) return '';
+    var n = 0;
+    var rows = items.map((item) => {
+      var refs = item.refs.map((ref) => {
+        n += 1;
+        var ctx = { key: ref.key, fp: ref.fp || '', source: item.id, what: ref.type, labels: item.labels };
+        var links = ref.devices.map((x) => {
+          var href = shEsc(`/config/devices/device/${encodeURIComponent(x.id)}`);
+          return `<a href="${href}" data-nav="${href}">${shEsc(x.integration ? `${x.name} (${this._integrationName(x.integration)})` : x.name)}</a>`;
+        });
+        // Every device that took over in full, on as many lines as it takes
+        return `<div class="item"><ha-icon icon="mdi:devices"></ha-icon><div class="who"><div class="n"><code>${shEsc(ref.id)}</code></div><div class="s wrap">${links.join('')}</div></div>${this._lcHide(ctx)}</div>${this._lcMenuRow(ctx)}`;
+      });
+      return `<div class="rfgroup">${this._inRow(icons[item.kind] || icons.automation, shEsc(item.name), shEsc(this._t(`rf_kind1_${item.kind}`)), '', this._inLink(item.edit, 'mdi:pencil-outline', this._t('rf_edit')))}<div class="rfrefs">${refs.join('')}</div></div>`;
+    });
+    return this._scList('mdi:call-split', this._t('rf_split_title'), String(n), rows.join(''), shEsc(this._t('rf_split_note')));
   },
 
   // ── Leftovers (Cleanup tab) ──

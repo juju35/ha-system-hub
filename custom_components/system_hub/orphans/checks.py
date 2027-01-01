@@ -148,7 +148,7 @@ class Audit:
         # Where in the source the node being checked is (`actions[2].target`), None when unknown
         self.path: str | None = None
 
-    def add(self, code: str, target: str, suggestion: str | None = None) -> None:
+    def add(self, code: str, target: str, suggestion: str | None = None, **more: Any) -> None:
         key = (self.source, code, target)
         self.rows[key] = {
             "id": target,
@@ -158,6 +158,7 @@ class Audit:
             "path": self.path,
             "confidence": "incomplete" if code == "incomplete" else "review" if code in UNCERTAIN else "confirmed",
             "suggestion": suggestion,
+            **more,
         }
 
     def entity(self, value: Any, code: str = "entity") -> None:
@@ -228,7 +229,7 @@ class Audit:
 
     def device_parts(self, node: dict[str, Any]) -> None:
         """A device trigger, condition or action whose entity belongs to another device (split reference), and an
-        event trigger waiting for a device that is gone."""
+        event trigger waiting for a device that is gone, or for the old ID of one that was split."""
         kind = node.get("trigger") or node.get("platform") or node.get("condition")
         devices = dr.async_get(self.hass)
         if kind == "device" or (not kind and "domain" in node and "type" in node and "device_id" in node):
@@ -236,13 +237,19 @@ class Audit:
             for device_id in literals(node.get("device_id")):
                 if not DEVICE_ID.fullmatch(device_id) or devices.async_get(device_id) is None:
                     continue
+                # The old ID of a split device stands for each device it became: Home Assistant finds the right one
+                own = {device_id, *(d["id"] for d in self.checker.split_into(device_id))}
                 for ref in literals(node.get("entity_id")):
                     entry = entities.async_get(ref)
-                    if entry is not None and entry.device_id and entry.device_id != device_id:
+                    if entry is not None and entry.device_id and entry.device_id not in own:
                         self.add("device_entity", entry.entity_id)
         if kind == "event" and isinstance(data := node.get("event_data"), dict):
             for device_id in literals(data.get("device_id")):
-                if DEVICE_ID.fullmatch(device_id) and devices.async_get(device_id) is None:
+                if not DEVICE_ID.fullmatch(device_id):
+                    continue
+                if into := self.checker.split_into(device_id):
+                    self.add("split_event", device_id, devices=into)
+                elif devices.async_get(device_id) is None:
                     self.add("event_device", device_id)
             self.entity(data.get("entity_id"))
 

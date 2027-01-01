@@ -33,6 +33,8 @@ On every card, the round button with an arrow at the top right opens the panel o
 
 ![System Monitor card](shot:card-system-monitor|400)
 
+The health of a disk (its life left, its temperature, a problem) shows under its name once its sensors are set in `entities`, in YAML.
+
 ## Batteries
 
 ![Batteries card](shot:card-batteries|400)

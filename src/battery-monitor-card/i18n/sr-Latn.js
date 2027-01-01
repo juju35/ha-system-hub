@@ -14,6 +14,7 @@ export default {
   unavailable: 'Nedostupna',
   sources: 'Izvora: {n}',
   disagree: 'Izvori se ne slažu',
+  source_off: 'Izvor nije dostupan',
   notify_now: 'Obavesti sada',
   notify_sent: 'Obaveštenje je poslato',
   notify_failed: 'Slanje obaveštenja nije uspelo: {error}',

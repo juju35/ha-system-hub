@@ -613,12 +613,16 @@
         "data": {
           "set": "Grupos definidos",
           "sensors": "Sensores da mesma bateria",
-          "name": "Nome"
+          "name": "Nome",
+          "lowest_set": "Conta a leitura mais baixa",
+          "lowest": "A leitura mais baixa conta para este grupo"
         },
         "data_description": {
           "set": "Desmarque um grupo para o remover.",
           "sensors": "Dois ou mais. Um sensor já noutro grupo passa para este.",
-          "name": "Se ficar vazio, o nome do dispositivo do primeiro sensor."
+          "name": "Se ficar vazio, o nome do dispositivo do primeiro sensor.",
+          "lowest_set": "Marcado: conta a mais baixa das leituras recentes, também para o alerta de bateria fraca. Desmarcado: a mais recente.",
+          "lowest": "Caso contrário, a mais recente."
         }
       }
     },
@@ -4247,6 +4251,10 @@
         "ou_open": "Abrir a falha",
         "rf_check_device_entity": "Entidade de outro dispositivo",
         "rf_check_event_device": "Dispositivo removido num acionador de evento",
+        "rf_check_split_event": "Acionador de evento à espera do ID antigo de um dispositivo dividido: já não dispara",
+        "rf_split_title": "Dispositivos divididos",
+        "rf_split_into": "agora {names}",
+        "rf_split_note": "O Home Assistant dividiu estes dispositivos, um por integração. O ID antigo continua a funcionar nas ações: nada está avariado. Escolha o dispositivo certo, depende do uso.",
         "rf_check_condition": "Condição de cartão desconhecida",
         "rf_check_text_compare": "Número comparado com um estado de texto",
         "rf_review_note": "Rever: podem estar certos. Um atributo ou estado pode existir só enquanto a integração corre, uma variável pode vir de um blueprint ou de uma chamada de script, uma função de uma integração personalizada. Nenhum modelo foi executado.",
@@ -5076,6 +5084,7 @@
         "es_h_updates_s": "{names}: ative a entidade de atualização do dispositivo ou atualize a partir do Device Builder",
         "batt_sources": "{n} fontes",
         "batt_disagree": "As fontes não coincidem",
+        "batt_source_off": "Fonte indisponível",
         "batt_old": "Leitura antiga",
         "lv_title": "Versões ainda não em execução",
         "lv_available": "Disponível",

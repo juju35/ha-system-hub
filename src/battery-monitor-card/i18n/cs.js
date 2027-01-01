@@ -14,6 +14,7 @@ export default {
   unavailable: 'Nedostupná',
   sources: 'Zdroje: {n}',
   disagree: 'Zdroje se neshodují',
+  source_off: 'Zdroj nedostupný',
   notify_now: 'Upozornit nyní',
   notify_sent: 'Oznámení odesláno',
   notify_failed: 'Oznámení se nepodařilo odeslat: {error}',

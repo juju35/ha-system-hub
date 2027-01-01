@@ -14,6 +14,7 @@ export default {
   unavailable: 'Niet beschikbaar',
   sources: '{n} bronnen',
   disagree: 'Bronnen spreken elkaar tegen',
+  source_off: 'Bron niet beschikbaar',
   notify_now: 'Nu melden',
   notify_sent: 'Melding verzonden',
   notify_failed: 'Kan de melding niet verzenden: {error}',

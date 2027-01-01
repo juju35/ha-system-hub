@@ -11,6 +11,10 @@ fields; a helper (UI) its source entities (a Bayesian sensor's observations incl
 gone entity or action, one of the same domain with a close name is suggested (a rename). The options of the other
 integrations are read for the entities the registry remembers as deleted only (options.py). Read when the tab asks,
 kept a few minutes; the references ignored are left out.
+
+The old ID of a device Home Assistant split (one device per integration) is not gone: what names it is listed apart,
+with the devices that took over, and never counts as broken. An event trigger that waits for it is a configuration
+check (checks.py): it never comes again.
 """
 
 from __future__ import annotations
@@ -29,6 +33,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers import label_registry as lr
 
+from ..registry_compat import device_entry_ids, split_devices
 from .issues import sync_checks
 from .lifecycle import Matcher, async_follow, fingerprint, label_names, rules
 from .references import async_dashboards
@@ -39,6 +44,8 @@ CACHE_KEY: Final = "system_hub_references"
 CACHE_SECONDS: Final = 300
 # The state of each finding followed (new, times back), from the last scan
 STATE_KEY: Final = "system_hub_cleanup_state"
+# The type of a reference to the old ID of a split device
+SPLIT: Final = "split_device"
 # The fields of a dashboard card that hold entity ids
 CARD_FIELDS: Final = ("entity", "entities", "camera_image", "entity_id")
 # Not entities, though written like one in a card or an action
@@ -163,6 +170,29 @@ class Checker:
     def device_gone(self, device_id: str) -> bool:
         return self.devices.async_get(device_id) is None
 
+    def split_into(self, device_id: str) -> list[dict[str, Any]]:
+        """The devices a split one became: id, name, integration."""
+        rows = []
+        for device in split_devices(self.devices, device_id):
+            entries = (self.hass.config_entries.async_get_entry(e) for e in device_entry_ids(device))
+            rows.append(
+                {
+                    "id": device.id,
+                    "name": device.name_by_user or device.name or device.id,
+                    "integration": next((e.domain for e in entries if e is not None), None),
+                }
+            )
+        return sorted(rows, key=lambda r: (r["name"].casefold(), r["integration"] or ""))
+
+    def split_refs(self, devices: set[str], config: Any) -> list[dict[str, Any]]:
+        """The old IDs of split devices among `devices`; one named in an event trigger only is left to the checks."""
+        events, elsewhere = _device_uses(config)
+        return [
+            {"type": SPLIT, "id": d, "suggestion": None, "devices": into}
+            for d in sorted(devices)
+            if (d not in events or d in elsewhere) and (into := self.split_into(d))
+        ]
+
     def suggestion(self, entity_id: str) -> str | None:
         domain, object_id = entity_id.split(".", 1)
         close = difflib.get_close_matches(object_id, self._by_domain.get(domain, []), n=1, cutoff=0.6)
@@ -236,6 +266,23 @@ def _walk(node: Any):
             stack.extend(v for v in item if isinstance(v, (dict, list)))
 
 
+def _device_uses(config: Any) -> tuple[set[str], set[str]]:
+    """The device IDs a configuration names: those its event triggers wait for, and those named anywhere else."""
+    nodes = list(_walk(config)) if config is not None else []
+    waited = [
+        data
+        for node in nodes
+        if "event" in (node.get("trigger"), node.get("platform")) and isinstance(data := node.get("event_data"), dict)
+    ]
+    skip = {id(data) for data in waited}
+
+    def named(items: list[dict[str, Any]]) -> set[str]:
+        values = (item.get("device_id") for item in items)
+        return {v for value in values for v in (value if isinstance(value, list) else [value]) if isinstance(v, str)}
+
+    return named(waited), named([node for node in nodes if id(node) not in skip])
+
+
 def _actions(config: Any) -> set[str]:
     """The actions a configuration calls by name (`action:` or the former `service:`), templates left out."""
     found: set[str] = set()
@@ -306,28 +353,31 @@ def _items(hass: HomeAssistant, checker: Checker) -> list[dict[str, Any]]:
     for state in hass.states.async_all(("automation", "script", "scene")):
         domain = state.domain
         try:
+            raw = _raw_config(hass, domain, state.entity_id) if domain != "scene" else None
             if domain == "automation":
+                devices = set(automation.devices_in_automation(hass, state.entity_id))
                 refs = checker.refs(
                     set(automation.entities_in_automation(hass, state.entity_id)),
-                    set(automation.devices_in_automation(hass, state.entity_id)),
+                    devices,
                     {
                         "area": set(automation.areas_in_automation(hass, state.entity_id)),
                         "floor": set(automation.floors_in_automation(hass, state.entity_id)),
                         "label": set(automation.labels_in_automation(hass, state.entity_id)),
                     },
-                    _raw_config(hass, domain, state.entity_id),
-                )
+                    raw,
+                ) + checker.split_refs(devices, raw)
             elif domain == "script":
+                devices = set(script.devices_in_script(hass, state.entity_id))
                 refs = checker.refs(
                     set(script.entities_in_script(hass, state.entity_id)),
-                    set(script.devices_in_script(hass, state.entity_id)),
+                    devices,
                     {
                         "area": set(script.areas_in_script(hass, state.entity_id)),
                         "floor": set(script.floors_in_script(hass, state.entity_id)),
                         "label": set(script.labels_in_script(hass, state.entity_id)),
                     },
-                    _raw_config(hass, domain, state.entity_id),
-                )
+                    raw,
+                ) + checker.split_refs(devices, raw)
             else:
                 refs = checker.refs(set(state.attributes.get("entity_id") or []), set())
         except Exception:  # noqa: BLE001 - one item that can't be read must not stop the others
@@ -470,6 +520,16 @@ def _sorted_out(
     return items, checks, hidden
 
 
+def _parted(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """The items with what is broken, and those that name the old ID of a split device."""
+
+    def only(split: bool) -> list[dict[str, Any]]:
+        rows = [{**i, "refs": [r for r in i["refs"] if (r["type"] == SPLIT) is split]} for i in items]
+        return [row for row in rows if row["refs"]]
+
+    return only(False), only(True)
+
+
 async def async_broken_references(hass: HomeAssistant, ignored: list[str], force: bool = False) -> dict[str, Any]:
     """The items with a reference to something gone (ignored, snoozed and excluded ones left out), the most recent
     first, and what is hidden with why."""
@@ -494,6 +554,7 @@ async def async_broken_references(hass: HomeAssistant, ignored: list[str], force
         hass.data[CACHE_KEY] = cache
         fresh = True
     items, checks, hidden = _sorted_out(hass, cache, ignored)
+    items, split = _parted(items)
     if fresh:
         # Followed: the broken references and the confirmed checks; what was hidden on purpose is not "cleared"
         followed = {r["key"]: f"{i['name']} · {r['id']}" for i in items for r in i["refs"]}
@@ -513,6 +574,7 @@ async def async_broken_references(hass: HomeAssistant, ignored: list[str], force
     return {
         "checks": checks,
         "items": items,
+        "split": split,
         "count": sum(len(i["refs"]) for i in items),
         "counts": counts,
         "types": types,
@@ -530,4 +592,4 @@ def cached_count(hass: HomeAssistant, ignored: list[str]) -> int | None:
     if cache is None:
         return None
     items, _checks, _hidden = _sorted_out(hass, cache, ignored)
-    return sum(len(item["refs"]) for item in items)
+    return sum(len(item["refs"]) for item in _parted(items)[0])

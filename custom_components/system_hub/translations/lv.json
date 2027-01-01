@@ -613,12 +613,16 @@
         "data": {
           "set": "Iestatītās grupas",
           "sensors": "Tās pašas baterijas sensori",
-          "name": "Nosaukums"
+          "name": "Nosaukums",
+          "lowest_set": "Skaitās zemākais rādījums",
+          "lowest": "Šai grupai skaitās zemākais rādījums"
         },
         "data_description": {
           "set": "Noņemiet atzīmi no grupas, lai to dzēstu.",
           "sensors": "Divi vai vairāk. Sensors no citas grupas pāriet uz šo.",
-          "name": "Tukšs: pirmā sensora ierīces nosaukums."
+          "name": "Tukšs: pirmā sensora ierīces nosaukums.",
+          "lowest_set": "Atzīmēts: skaitās zemākais no nesenajiem rādījumiem, arī zema akumulatora brīdinājumam. Neatzīmēts: jaunākais.",
+          "lowest": "Citādi jaunākais."
         }
       }
     },
@@ -4247,6 +4251,10 @@
         "ou_open": "Atvērt pārtraukumu",
         "rf_check_device_entity": "Citas ierīces entītija",
         "rf_check_event_device": "Noņemta ierīce notikuma trigerī",
+        "rf_check_split_event": "Notikuma aktivizētājs gaida sadalītas ierīces veco ID: tas vairs nenostrādā",
+        "rf_split_title": "Sadalītās ierīces",
+        "rf_split_into": "tagad {names}",
+        "rf_split_note": "Home Assistant sadalīja šīs ierīces, pa vienai katrai integrācijai. To vecais ID darbībās joprojām darbojas: nekas nav bojāts. Pareizo ierīci izvēlieties paši, tas atkarīgs no lietojuma.",
         "rf_check_condition": "Nezināms kartītes nosacījums",
         "rf_check_text_compare": "Skaitlis salīdzināts ar teksta stāvokli",
         "rf_review_note": "Pārskatīt: tie var būt pareizi. Atribūts vai stāvoklis var pastāvēt tikai, kamēr darbojas integrācija, mainīgais var nākt no blueprint vai skripta izsaukuma, funkcija no pielāgotas integrācijas. Neviena veidne netika izpildīta.",
@@ -5076,6 +5084,7 @@
         "es_h_updates_s": "{names}: ieslēdziet ierīces atjaunināšanas entītiju vai atjauniniet no Device Builder",
         "batt_sources": "Avoti: {n}",
         "batt_disagree": "Avoti nesakrīt",
+        "batt_source_off": "Avots nav pieejams",
         "batt_old": "Vecs rādījums",
         "lv_title": "Versijas, kas vēl nedarbojas",
         "lv_available": "Pieejamā",

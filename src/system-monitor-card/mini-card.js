@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 import { ICONS } from "./core.js";
 import { esc, fmtRate, fmtUptime, metricLevel, num, svgIcon, temperature, toBps, uptimeSec } from "./helpers.js";
-import { backupStatus, discover, discoverBackup, diskUsage, fmtRelative, interfaces, memUsage, updateStatus } from "./entity-discovery.js";
+import { backupStatus, discover, discoverBackup, diskUsage, fmtRelative, interfaces, mainDisk, memUsage, updateStatus } from "./entity-discovery.js";
 import { BASE_STYLE, spark } from "./shared-styles.js";
 import { SystemMonitorZoomCard } from "./zoomable-compact-card.js";
 
@@ -97,7 +97,7 @@ export class SystemMonitorMiniCard extends SystemMonitorZoomCard {
         this._metric(sc.memory_use_percent || sc.memory_use, ICONS.ram, this._t("ram"), mem.pct, mem.pct === null ? "—" : `${Math.round(mem.pct)}%`, metricLevel(this._config, "ram", mem.pct), hist)
       );
     if (c.show_storage !== false) {
-      const mount = sm.disks["/"] ? "/" : Object.keys(sm.disks)[0];
+      const mount = mainDisk(sm);
       if (mount) {
         const d = sm.disks[mount];
         const u = diskUsage(this._hass, d);

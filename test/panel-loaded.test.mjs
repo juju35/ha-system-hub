@@ -102,6 +102,8 @@ test('several sensors of one battery: one line, its sources on a click', () => {
   assert.match(closed, /data-action="batt_sources"[^>]*aria-expanded="false"/);
   assert.match(closed, /Garden · 2 sources/);
   assert.match(closed, /Sources disagree/);
+  assert.match(closed, /Source unavailable/);
+  assert.doesNotMatch(p._battRow({ ...b, unavailable: true }, ''), /Source unavailable/);
   assert.doesNotMatch(closed, /bsource"|data-more/);
   p._battOpen = 'sensor.rtsp';
   const open = p._battRow(b, 'Garden');

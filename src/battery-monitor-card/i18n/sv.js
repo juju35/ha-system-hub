@@ -14,6 +14,7 @@ export default {
   unavailable: 'Otillgängligt',
   sources: '{n} källor',
   disagree: 'Källorna är oense',
+  source_off: 'Källa otillgänglig',
   notify_now: 'Avisera nu',
   notify_sent: 'Avisering skickad',
   notify_failed: 'Det gick inte att skicka aviseringen: {error}',

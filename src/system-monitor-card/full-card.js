@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 import { ICONS } from "./core.js";
 import { esc, fmtBytes, fmtBytesPair, fmtNum, fmtRate, fmtUptime, metricLevel, num, svgIcon, temperature, toBps, toBytes, uptimeSec } from "./helpers.js";
-import { backupStatus, discover, discoverBackup, discoverDatabase, diskUsage, fmtRelative, interfaces, mainIp, memUsage } from "./entity-discovery.js";
+import { backupStatus, discover, discoverBackup, discoverDatabase, diskHealth, diskUsage, fmtRelative, interfaces, mainDisk, mainIp, memUsage } from "./entity-discovery.js";
 import { BASE_STYLE, spark } from "./shared-styles.js";
 import { SystemMonitorBase } from "./card-base.js";
 import { NET_STYLE } from "./mini-card.js";
@@ -93,12 +93,19 @@ export const FULL_STYLE = `
   .row .tag { font-size: 11px; padding: 1px 6px; border-radius: 6px; background: var(--secondary-background-color, rgba(127,127,127,.12));
               color: var(--secondary-text-color); }
   .vol .bar { margin: 4px 0 0; grid-column: 1 / -1; grid-row: 2; }
+  /* The health of a disk: a line of its own between the name and the bar */
+  .vol .health { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 0 5px; padding-left: 26px; font-size: 11px; line-height: 1.3;
+                 color: var(--secondary-text-color); }
+  .vol .health .warn, .vol .health .crit { color: color-mix(in srgb, var(--c) 45%, var(--primary-text-color)); font-weight: 600; }
+  .vol.healthy .bar { grid-row: 3; }
+  .vol.sick .row .icon { color: var(--sm-crit); }
   .vol.backup.warn .when, .vol.backup.crit .when { color: color-mix(in srgb, var(--c) 45%, var(--primary-text-color)); font-weight: 600; }
   .vol .detail { font-size: 11px; color: var(--secondary-text-color); display: flex; justify-content: flex-end; grid-column: 2; grid-row: 1; gap: 8px; }
   /* Narrow card: the mount point (the main information) keeps the whole line, the used / total size goes under the bar. */
   @container sm-content (max-width: 300px) {
     .vol .row { grid-column: 1 / -1; }
     .vol .detail { grid-column: 1 / -1; grid-row: 3; margin-top: 2px; }
+    .vol.healthy .detail { grid-row: 4; }
   }
   .procs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .procs .chip { font-weight: 400; }
@@ -248,7 +255,7 @@ export class SystemMonitorCard extends SystemMonitorBase {
     }
 
     // Root file system, else the first mount point; `show_disk: false` leaves it to the Storage section.
-    const mount = sm.disks["/"] ? "/" : Object.keys(sm.disks)[0];
+    const mount = mainDisk(sm);
     if (mount && this._config.show_disk !== false) {
       const d = sm.disks[mount];
       const u = diskUsage(this._hass, d);
@@ -437,10 +444,14 @@ export class SystemMonitorCard extends SystemMonitorBase {
       </div>`;
   }
 
-  _bar(id, icon, label, u, metric) {
+  _bar(id, icon, label, u, metric, health = []) {
     const cls = metricLevel(this._config, metric, u.pct);
-    return `<div class="vol clickable ${cls}" data-entity="${id || ""}" role="button" tabindex="0">
+    // The health of a disk, under its name: each value opens its own entity
+    const text = ([entity, kind, value, lvl]) =>
+      `<span class="${lvl}" data-entity="${esc(entity)}">${esc(kind === "temp" ? value : this._t(`disk_${kind}`).replace("{n}", value))}</span>`;
+    return `<div class="vol clickable ${cls}${health.length ? " healthy" : ""}${health.some(([, kind]) => kind === "problem") ? " sick" : ""}" data-entity="${esc(id || health[0]?.[0] || "")}" role="button" tabindex="0">
       <div class="row">${svgIcon(icon)}<span class="grow">${esc(label)}</span></div>
+      ${health.length ? `<div class="health">${health.map(text).join('<span aria-hidden="true">·</span>')}</div>` : ""}
       <div class="bar"><div style="width:${u.pct === null ? 0 : Math.max(0, Math.min(100, u.pct))}%"></div></div>
       <div class="detail">
         <span>${u.used !== null ? `${fmtBytes(u.used, this._loc())} ${this._t("used")}${u.total !== null ? ` ${this._t("of")} ${fmtBytes(u.total, this._loc())}` : ""}` : ""}</span>
@@ -451,7 +462,7 @@ export class SystemMonitorCard extends SystemMonitorBase {
 
   _storage(sm) {
     const rows = Object.entries(sm.disks).map(([mount, d]) =>
-      this._bar(d.disk_use || d.disk_use_percent || d.disk_free, ICONS.disk, mount, diskUsage(this._hass, d), "disk")
+      this._bar(d.disk_use || d.disk_use_percent || d.disk_free, ICONS.disk, mount, diskUsage(this._hass, d), "disk", diskHealth(this._hass, mount, d))
     );
     const sc = sm.scalars;
     if (sc.swap_use_percent || (sc.swap_use && sc.swap_free)) {

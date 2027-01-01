@@ -613,12 +613,16 @@
         "data": {
           "set": "Ustawione grupy",
           "sensors": "Czujniki tej samej baterii",
-          "name": "Nazwa"
+          "name": "Nazwa",
+          "lowest_set": "Liczy się najniższy odczyt",
+          "lowest": "Najniższy odczyt liczy się dla tej grupy"
         },
         "data_description": {
           "set": "Odznacz grupę, aby ją usunąć.",
           "sensors": "Dwa lub więcej. Czujnik z innej grupy przechodzi do tej.",
-          "name": "Puste: nazwa urządzenia pierwszego czujnika."
+          "name": "Puste: nazwa urządzenia pierwszego czujnika.",
+          "lowest_set": "Zaznaczone: liczy się najniższy z ostatnich odczytów, także dla alertu o słabej baterii. Niezaznaczone: najnowszy.",
+          "lowest": "W przeciwnym razie najnowszy."
         }
       }
     },
@@ -4247,6 +4251,10 @@
         "ou_open": "Otwórz awarię",
         "rf_check_device_entity": "Encja innego urządzenia",
         "rf_check_event_device": "Usunięte urządzenie w wyzwalaczu zdarzenia",
+        "rf_check_split_event": "Wyzwalacz zdarzenia czeka na stary identyfikator podzielonego urządzenia: już się nie uruchamia",
+        "rf_split_title": "Podzielone urządzenia",
+        "rf_split_into": "teraz {names}",
+        "rf_split_note": "Home Assistant podzielił te urządzenia, po jednym na integrację. Ich stary identyfikator nadal działa w akcjach: nic nie jest zepsute. Wybierz właściwe urządzenie samodzielnie, zależy to od zastosowania.",
         "rf_check_condition": "Nieznany warunek karty",
         "rf_check_text_compare": "Liczba porównana ze stanem tekstowym",
         "rf_review_note": "Do sprawdzenia: mogą być poprawne. Atrybut lub stan może istnieć tylko, gdy działa integracja, zmienna może pochodzić z blueprintu lub wywołania skryptu, funkcja z niestandardowej integracji. Żaden szablon nie został wykonany.",
@@ -5076,6 +5084,7 @@
         "es_h_updates_s": "{names}: włącz encję aktualizacji urządzenia lub zaktualizuj z Device Builder",
         "batt_sources": "Źródła: {n}",
         "batt_disagree": "Źródła są niezgodne",
+        "batt_source_off": "Źródło niedostępne",
         "batt_old": "Stary odczyt",
         "lv_title": "Wersje jeszcze nieuruchomione",
         "lv_available": "Dostępna",

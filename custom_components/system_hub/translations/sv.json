@@ -613,12 +613,16 @@
         "data": {
           "set": "Angivna grupper",
           "sensors": "Sensorer för samma batteri",
-          "name": "Namn"
+          "name": "Namn",
+          "lowest_set": "Lägsta avläsningen räknas",
+          "lowest": "Lägsta avläsningen räknas för den här gruppen"
         },
         "data_description": {
           "set": "Avmarkera en grupp för att ta bort den.",
           "sensors": "Två eller fler. En sensor i en annan grupp flyttas hit.",
-          "name": "Tomt: namnet på den första sensorns enhet."
+          "name": "Tomt: namnet på den första sensorns enhet.",
+          "lowest_set": "Markerad: den lägsta av de senaste avläsningarna räknas, även för varningen om lågt batteri. Omarkerad: den senaste.",
+          "lowest": "Annars den senaste."
         }
       }
     },
@@ -4247,6 +4251,10 @@
         "ou_open": "Öppna avbrottet",
         "rf_check_device_entity": "Entitet från en annan enhet",
         "rf_check_event_device": "Borttagen enhet i en händelseutlösare",
+        "rf_check_split_event": "Händelseutlösare väntar på det gamla ID:t för en uppdelad enhet: den utlöses inte längre",
+        "rf_split_title": "Uppdelade enheter",
+        "rf_split_into": "nu {names}",
+        "rf_split_note": "Home Assistant har delat upp dessa enheter, en per integration. Deras gamla ID fungerar fortfarande i åtgärder: inget är trasigt. Välj själv rätt enhet, det beror på användningen.",
         "rf_check_condition": "Okänt kortvillkor",
         "rf_check_text_compare": "Tal jämfört med ett texttillstånd",
         "rf_review_note": "Granska: de kan vara rätt. Ett attribut eller tillstånd kan finnas bara medan integrationen körs, en variabel kan komma från en blueprint eller ett skriptanrop, en funktion från en anpassad integration. Ingen mall kördes.",
@@ -5076,6 +5084,7 @@
         "es_h_updates_s": "{names}: aktivera enhetens uppdateringsentitet eller uppdatera från Device Builder",
         "batt_sources": "{n} källor",
         "batt_disagree": "Källorna är oense",
+        "batt_source_off": "Källa otillgänglig",
         "batt_old": "Gammal avläsning",
         "lv_title": "Versioner som inte körs än",
         "lv_available": "Tillgänglig",
