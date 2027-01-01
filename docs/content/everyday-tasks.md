@@ -369,8 +369,9 @@ The parts **Recurring faults**, **High-impact dependencies**, **Lingering repair
 
 1. Open **Reliability → Automations**, then **Why didn't it run?**: pick the automation and the period, **Explain**. The **Timeline** shows its runs, when it was turned off or on, and each change of its trigger entity that started nothing, with why (*The automation was off*, *A run was going on*).
 2. It counts the runs by how they ended and names the condition that stopped them, with what it read.
-3. **Dry run** shows what an automation or a script would do right now, without running anything.
+3. **Dry run** shows what an automation or a script would do right now, without running anything. To see which way it would go, give a trigger ID (**trigger.id**) and states to pretend (**entity_id = state**, such as `light.hall=on, person.alex=home`): the *choose* and *if* branches followed are named, and a condition that cannot be told is *Unknown*.
 4. **Code audit** lists what is written in a way that silently does nothing; **Edit** opens it.
+5. **Opposing commands** appears when two automations sent opposite commands to the same entity within five seconds (one turns a light on, the other off). It is a clue, not a fault; the list is empty after a restart.
 
 > [!EXAMPLE]
 > *Hall at night* never turns the light on: **Explain** shows 4 runs *Stopped by a condition* — `sun.sun` read `below_horizon`, wanted `above_horizon`. The condition was the wrong way round.

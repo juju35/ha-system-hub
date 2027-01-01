@@ -663,7 +663,12 @@ async def ws_automation_why(
 
 @websocket_api.require_admin
 @websocket_api.websocket_command(
-    {vol.Required("type"): "system_hub/automation_dry_run", vol.Required("entity_id"): str}
+    {
+        vol.Required("type"): "system_hub/automation_dry_run",
+        vol.Required("entity_id"): str,
+        vol.Optional("trigger"): vol.All(str, vol.Length(max=128)),
+        vol.Optional("states"): vol.All({str: vol.All(str, vol.Length(max=255))}, vol.Length(max=50)),
+    }
 )
 @websocket_api.async_response
 async def ws_automation_dry_run(
@@ -674,7 +679,11 @@ async def ws_automation_dry_run(
     if entry is None or not _module_on(entry, MODULE_AUTOMATIONS):
         _not_on(connection, msg, MODULE_AUTOMATIONS)
         return
-    await _answer(connection, msg, automation_insights.async_dry_run(hass, msg["entity_id"]))
+    await _answer(
+        connection,
+        msg,
+        automation_insights.async_dry_run(hass, msg["entity_id"], msg.get("trigger"), msg.get("states")),
+    )
 
 
 @websocket_api.require_admin
@@ -686,7 +695,11 @@ def ws_automation_audit(hass: HomeAssistant, connection: websocket_api.ActiveCon
     if entry is None or not _module_on(entry, MODULE_AUTOMATIONS):
         _not_on(connection, msg, MODULE_AUTOMATIONS)
         return
-    connection.send_result(msg["id"], {"items": automation_insights.async_audit(hass)})
+    tracker = entry.runtime_data.automations
+    connection.send_result(
+        msg["id"],
+        {"items": automation_insights.async_audit(hass), "conflicts": list(tracker.conflicts.items) if tracker else []},
+    )
 
 
 @websocket_api.require_admin

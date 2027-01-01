@@ -4012,6 +4012,7 @@
         "au_dry_stops": "Egy feltétel most nem teljesül: a futás itt megállna.",
         "au_idempotent": "Egy második futás semmit sem változtatna: idempotens.",
         "au_dry_note": "Semmi sem hívódik meg: a feltételek most tesztelődnek, a lépések olvasódnak, a be / ki az állapotokkal vetődik össze.",
+        "au_conflicts": "Ellentétes parancsok",
         "au_audit_title": "Kódellenőrzés",
         "au_audit_none": "Nincs olyan, ami csendben nem csinálna semmit.",
         "au_audit_text_vs_number": "az állapot szöveg: tegyél elé | float(0)-t, mielőtt számmal hasonlítod",

@@ -4012,6 +4012,7 @@
         "au_dry_stops": "Pogoj zdaj ne velja: zagon bi se tu ustavil.",
         "au_idempotent": "Drugi zagon ne bi spremenil ničesar: je idempotentna.",
         "au_dry_note": "Nič se ne kliče: pogoji se preizkusijo zdaj, koraki preberejo, vklop / izklop primerja s stanji.",
+        "au_conflicts": "Nasprotni ukazi",
         "au_audit_title": "Pregled kode",
         "au_audit_none": "Nič zapisanega, kar tiho ne bi naredilo ničesar.",
         "au_audit_text_vs_number": "stanje je besedilo: pred primerjavo s številom dodaj | float(0)",

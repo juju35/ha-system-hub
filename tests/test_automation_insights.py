@@ -152,3 +152,81 @@ async def test_why_timeline(recorder_mock, hass: HomeAssistant, freezer) -> None
     assert (missed["entity_id"], missed["to"], missed["reason"]) == ("binary_sensor.motion", "on", "off")
     assert result["missed"] == 1
     assert result["invalid_targets"] == [{"index": 0, "action": "light.turn_on", "reason": "no_entity"}]
+
+
+async def test_nested_preview(hass):
+    from unittest.mock import patch
+
+    from custom_components.system_hub.automations.insights import async_dry_run
+
+    hass.states.async_set("light.hall", "off")
+    branch = {
+        "if": [{"condition": "state", "entity_id": "light.hall", "state": "on"}],
+        "then": [{"action": "light.turn_off", "target": {"entity_id": "light.hall"}}],
+        "else": [{"action": "light.turn_on"}],
+    }
+    raw = {
+        "actions": [
+            {
+                "choose": [{"conditions": [{"condition": "trigger", "id": "motion"}], "sequence": [branch]}],
+                "default": [{"stop": "done"}],
+            }
+        ]
+    }
+    with patch("custom_components.system_hub.automations.insights._raw", return_value=raw):
+        result = await async_dry_run(hass, "automation.test", "motion", {"light.hall": "on"})
+        assert [s.get("branch") for s in result["steps"]] == ["choose #1", "then", None]
+        assert result["steps"][-1]["changes"] == 1
+        assert hass.states.get("light.hall").state == "off"
+        result = await async_dry_run(hass, "automation.test", "other")
+        assert result["steps"][0]["branch"] == "default"
+
+
+def test_opposing_commands():
+    from datetime import UTC, datetime, timedelta
+
+    from custom_components.system_hub.automations.conflicts import Conflicts
+
+    log = Conflicts()
+    now = datetime.now(UTC)
+    log.start("a", "automation.hall")
+    log.start("b", "automation.home")
+    log.command("a", "turn_on", ["light.a", "light.b"], now)
+    log.command("a", "turn_off", "light.b", now)
+    log.command("unknown", "turn_off", "light.a", now)
+    log.command("b", "turn_off", "light.a", now + timedelta(seconds=5))
+    log.command("b", "turn_on", "light.b", now + timedelta(seconds=6))
+    assert [row["target"] for row in log.items] == ["light.a"]
+
+
+async def test_conflict_audit(hass, hass_ws_client):
+    from homeassistant.core import Context
+
+    await _setup(hass)
+    for name, action in (("hall_at_night", "turn_on"), ("leaving_home", "turn_off")):
+        context = Context()
+        hass.bus.async_fire("automation_triggered", {"entity_id": f"automation.{name}"}, context=context)
+        await hass.services.async_call("light", action, {"entity_id": "light.hall"}, blocking=True, context=context)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "system_hub/automation_audit"})
+    conflicts = (await client.receive_json())["result"]["conflicts"]
+    assert [(c["target"], c["before"], c["after"]) for c in conflicts] == [("light.hall", "turn_on", "turn_off")]
+
+
+async def test_unknown_condition_shows_the_steps(hass):
+    """A condition that cannot be told with pretended states does not pass for one that stops the run."""
+    from unittest.mock import patch
+
+    from custom_components.system_hub.automations.insights import async_dry_run
+
+    hass.states.async_set("light.hall", "on")
+    raw = {
+        "conditions": [{"condition": "numeric_state", "entity_id": "sensor.lux", "below": 10}],
+        "actions": [{"action": "light.turn_on", "target": {"entity_id": "light.hall"}}],
+    }
+    with patch("custom_components.system_hub.automations.insights._raw", return_value=raw):
+        result = await async_dry_run(hass, "automation.test", None, {"person.alex": "home"})
+    assert result["conditions"][0]["passed"] is None
+    assert result["passes"] is True
+    assert result["steps"][0]["changes"] == 0
+    assert result["idempotent"] is False

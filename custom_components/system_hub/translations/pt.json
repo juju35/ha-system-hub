@@ -4012,6 +4012,7 @@
         "au_dry_stops": "Uma condição falha agora: uma execução pararia aí.",
         "au_idempotent": "Uma segunda execução não mudaria nada: é idempotente.",
         "au_dry_note": "Nada é chamado: as condições são testadas agora e os passos lidos, um ligar / desligar comparado com os estados.",
+        "au_conflicts": "Comandos opostos",
         "au_audit_title": "Auditoria do código",
         "au_audit_none": "Nada escrito que silenciosamente não faria nada.",
         "au_audit_text_vs_number": "um estado é texto: junte | float(0) antes de o comparar com um número",

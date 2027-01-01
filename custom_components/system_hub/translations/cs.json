@@ -4012,6 +4012,7 @@
         "au_dry_stops": "Podmínka teď není splněna: spuštění by se tu zastavilo.",
         "au_idempotent": "Druhé spuštění by nic nezměnilo: je idempotentní.",
         "au_dry_note": "Nic se nevolá: podmínky se testují teď, kroky se čtou, zap. / vyp. se porovná se stavy.",
+        "au_conflicts": "Protichůdné příkazy",
         "au_audit_title": "Audit kódu",
         "au_audit_none": "Nic napsaného, co by potichu nic nedělalo.",
         "au_audit_text_vs_number": "stav je text: před porovnáním s číslem přidejte | float(0)",

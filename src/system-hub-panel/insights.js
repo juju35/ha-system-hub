@@ -554,6 +554,7 @@ export var SH_INSIGHTS_METHODS = {
         ),
       );
       var steps = r.steps.map((s) => {
+        if (s.kind === 'branch') return this._inRow('mdi:source-branch', shEsc(s.branch), s.skipped ? shEsc(this._t('au_unknown')) : '', s.skipped ? 'warn' : 'good');
         if (s.kind !== 'action') return this._inRow('mdi:debug-step-over', shEsc(this._t('au_dry_step', { n: s.index + 1, kind: s.kind })), shEsc(this._t(s.skipped ? 'au_not_walked' : 'au_not_action')), '', '');
         var parts = [this._t(s.entities === 1 ? 'au_n_entities_one' : 'au_n_entities', { n: s.entities }), s.templated ? this._t('au_templated') : '', s.message ? `« ${s.message} »` : '', s.exists === false ? this._t('rf_gone_action') : ''].filter(Boolean);
         var pillText = 'changes' in s ? (s.changes ? this._t('au_n_changes', { n: s.changes }) : this._t('au_nothing')) : this._t('au_would_call');
@@ -567,6 +568,8 @@ export var SH_INSIGHTS_METHODS = {
       this._t('au_dry_title'),
       '',
       `<div class="actions auform"><select data-draft="au_dry" aria-label="${shEsc(this._t('au_pick'))}">${options(runnable, dryPick)}</select>
+        <label class="box">trigger.id<input type="text" maxlength="128" data-draft="au_trigger" value="${shEsc(this._draft.au_trigger || '')}" placeholder="motion"></label>
+        <label class="box">entity_id = state<input type="text" maxlength="2048" data-draft="au_states" value="${shEsc(this._draft.au_states || '')}" placeholder="light.hall=on, person.alex=home"></label>
         ${this._button('au_dry', 'mdi:play-outline', this._t('au_simulate'), { quiet: true, busy: dry?.busy, disabled: !dryPick })}</div>${dryRows}`,
       shEsc(this._t('au_dry_note')),
     );
@@ -593,7 +596,12 @@ export var SH_INSIGHTS_METHODS = {
       : this._inRow('', '', this._spinner(this._t('loading')));
     var auditCard = this._scList('mdi:code-braces', this._t('au_audit_title'), audit ? String(audit.reduce((n, i) => n + i.findings.length, 0)) : '', auditRows);
     // The tools (why, dry run) for the column beside the lists, the code audit under them
-    return [`${whyCard}${dryCard}`, auditCard];
+    var conflicts = this._in?.au_audit?.data?.conflicts || [];
+    var conflictCard = conflicts.length ? this._scList('mdi:swap-horizontal-bold', this._t('au_conflicts'), String(conflicts.length),
+      conflicts.map((c) => this._inRow('mdi:alert-outline', shEsc(c.target),
+        shEsc(`${c.first} · ${c.before} → ${c.second} · ${c.after} · ${new Date(c.at).toLocaleString(this._hass?.language)}`),
+        'warn', this._inPill(`${c.seconds} s`, 'warn'))).join('')) : '';
+    return [`${whyCard}${dryCard}`, conflictCard + auditCard];
   },
 
   // ── Configuration (Reliability group) ──
@@ -1115,7 +1123,13 @@ export var SH_INSIGHTS_METHODS = {
       }
       case 'au_dry': {
         var runnable = Object.keys(this._hass?.states || {}).filter((e) => e.startsWith('automation.') || e.startsWith('script.')).sort();
-        return this._inLoad('au_dry', { type: 'system_hub/automation_dry_run', entity_id: this._draft.au_dry || runnable[0] }, 0, true, 'automations');
+        var pairs = (this._draft.au_states || '').split(',').map((v) => v.trim()).filter(Boolean);
+        if (pairs.some((v) => !/^[a-z_]+\.[a-z0-9_]+\s*=\s*.+$/i.test(v))) {
+          this._in.au_dry = { error: 'entity_id = state' };
+          return this._render();
+        }
+        var mock = Object.fromEntries(pairs.map((v) => [v.split('=')[0].trim(), v.slice(v.indexOf('=') + 1).trim()]));
+        return this._inLoad('au_dry', { type: 'system_hub/automation_dry_run', trigger: this._draft.au_trigger || '', states: mock, entity_id: this._draft.au_dry || runnable[0] }, 0, true, 'automations');
       }
       case 'ch_reload':
         return call(`ch_reload:${data.entry}`, { domain: 'homeassistant', service: 'reload_config_entry', data: { entry_id: data.entry } }, () => this._load());

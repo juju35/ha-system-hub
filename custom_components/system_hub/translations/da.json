@@ -4012,6 +4012,7 @@
         "au_dry_stops": "En betingelse fejler nu: en kørsel ville stoppe der.",
         "au_idempotent": "En anden kørsel ville intet ændre: den er idempotent.",
         "au_dry_note": "Intet kaldes: betingelserne testes nu og trinnene læses, tænd / sluk sammenlignes med tilstandene.",
+        "au_conflicts": "Modsatrettede kommandoer",
         "au_audit_title": "Kodegennemgang",
         "au_audit_none": "Intet skrevet, der stille ikke ville gøre noget.",
         "au_audit_text_vs_number": "en tilstand er tekst: tilføj | float(0) før sammenligning med et tal",

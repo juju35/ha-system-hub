@@ -4012,6 +4012,7 @@
         "au_dry_stops": "Uslov sada ne prolazi: pokretanje bi se tu zaustavilo.",
         "au_idempotent": "Drugo pokretanje ništa ne bi promenilo: idempotentna je.",
         "au_dry_note": "Ništa se ne poziva: uslovi se proveravaju sada, koraci čitaju, uključi / isključi poredi sa stanjima.",
+        "au_conflicts": "Suprotne komande",
         "au_audit_title": "Revizija koda",
         "au_audit_none": "Ništa napisano što bi tiho ništa ne radilo.",
         "au_audit_text_vs_number": "stanje je tekst: dodaj | float(0) pre poređenja sa brojem",

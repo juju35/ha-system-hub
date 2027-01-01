@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **Automations**: *Opposing commands* lists the opposite commands two automations sent to the same entity within five seconds (on / off, open / close, lock / unlock)
+- **Automations**: *Dry run* follows the *choose* and *if* branches, from a trigger ID and states to pretend; a condition that cannot be told is *Unknown*
+
 ## 5.21.0 - 2027-01-01
 
 ### Features

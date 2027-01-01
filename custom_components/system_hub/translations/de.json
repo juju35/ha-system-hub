@@ -4012,6 +4012,7 @@
         "au_dry_stops": "Eine Bedingung schlägt jetzt fehl: ein Lauf würde dort enden.",
         "au_idempotent": "Ein zweiter Lauf würde nichts ändern: sie ist idempotent.",
         "au_dry_note": "Nichts wird aufgerufen: die Bedingungen werden jetzt geprüft und die Schritte gelesen, ein Ein / Aus mit den Zuständen verglichen.",
+        "au_conflicts": "Gegensätzliche Befehle",
         "au_audit_title": "Code-Prüfung",
         "au_audit_none": "Nichts geschrieben, das still nichts tun würde.",
         "au_audit_text_vs_number": "ein Zustand ist Text: | float(0) vor dem Vergleich mit einer Zahl ergänzen",
