@@ -17,6 +17,11 @@ CONF_IGNORED_INTEGRATIONS: Final = "ignored_integrations"
 # Battery types set by hand, as in the Battery Monitor card: per battery (entity ID) and per device model, "2× AA".
 CONF_BATTERY_TYPES: Final = "battery_types"
 CONF_BATTERY_MODELS: Final = "battery_models"
+# Several sensors of one battery (a camera read by two integrations), grouped by hand: [{"name": "…", "entities": […]}].
+CONF_BATTERY_GROUPS: Final = "battery_groups"
+# The readings of a group: old after this, and in disagreement from this difference (%) between two recent ones.
+OLD_READING_HOURS: Final = 24
+DISAGREE_POINTS: Final = 15
 # The panel shows only the batteries needing attention.
 CONF_HIDE_OK: Final = "hide_ok"
 # The types offered in the forms (any other can be typed); "rechargeable" is a built-in rechargeable battery.

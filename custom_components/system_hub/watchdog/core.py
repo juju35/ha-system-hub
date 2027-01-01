@@ -34,6 +34,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.components import persistent_notification
+from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN
 from homeassistant.config_entries import ConfigEntry, ConfigEntryChange, ConfigEntryState
 from homeassistant.const import (
     ATTR_ENTITY_ID,
@@ -175,6 +176,14 @@ class Reload:
     title: str
     success: bool
     at: datetime
+
+
+def _telling(states: list[State]) -> list[State]:
+    """The states that tell whether an integration (or a device) answers.
+
+    The state of a button is when it was last pressed (`unknown`: never): several integrations keep it while the
+    connection is lost, so it proves nothing. Those with buttons only are still judged on them."""
+    return [s for s in states if s.domain != BUTTON_DOMAIN] or states
 
 
 class IntegrationWatchdog:
@@ -508,6 +517,7 @@ class IntegrationWatchdog:
                 # setup): they hold an "unavailable" placeholder state with `restored: true` and count
                 # as unavailable too.
                 states.append(state)
+            states = _telling(states)
             if not states and plugs:
                 unpowered.append(
                     {
@@ -533,16 +543,15 @@ class IntegrationWatchdog:
 
     @callback
     def _has_available_entity(self, entry: ConfigEntry) -> bool:
-        """A watched entry with at least one enabled entity whose state is not unavailable."""
+        """A watched entry with at least one enabled entity whose state is not unavailable (see _telling)."""
         if entry.state not in WATCHED_STATES:
             return False
-        for entity in er.async_entries_for_config_entry(er.async_get(self.hass), entry.entry_id):
-            if entity.disabled:
-                continue
-            state = self.hass.states.get(entity.entity_id)
-            if state is not None and state.state != STATE_UNAVAILABLE:
-                return True
-        return False
+        states = [
+            state
+            for entity in er.async_entries_for_config_entry(er.async_get(self.hass), entry.entry_id)
+            if not entity.disabled and (state := self.hass.states.get(entity.entity_id)) is not None
+        ]
+        return any(s.state != STATE_UNAVAILABLE for s in _telling(states))
 
     def _decide(
         self, key: str, kind: str, item_id: str, title: str, decision: str, reason: str, until: datetime | None = None
@@ -827,7 +836,7 @@ class IntegrationWatchdog:
                 continue
             if (state := self.hass.states.get(entity.entity_id)) is not None:
                 states.append(state)
-        return states
+        return _telling(states)
 
     @callback
     def cycle_outage(self, cycle: PowerCycle) -> list[str]:

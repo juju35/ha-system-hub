@@ -2434,6 +2434,18 @@ def mock_house():
     return house, detail
 
 
+def _battery_source(platform, level, reported):
+    return {
+        "entity_id": f"sensor.garden_{platform}_battery",
+        "platform": platform,
+        "level": level,
+        "low": level < 20,
+        "unavailable": False,
+        "old": False,
+        "reported": reported,
+    }
+
+
 def mock_state():
     """What system_hub/state answers: every module turned on, with neutral data."""
     system = [
@@ -2933,6 +2945,36 @@ def mock_state():
                 {"kind": "reloaded", "at": "2026-11-08T22:04:00+01:00", "domain": "met", "title": "Weather"},
             ],
         },
+        "loaded_versions": {
+            "versions": [
+                {
+                    "entity_id": "update.energy_hub_update",
+                    "name": "Energy Hub",
+                    "kind": "integration",
+                    "integration": "energy_hub",
+                    "available": "2.4.0",
+                    "installed": "2.4.0",
+                    "loaded": "2.3.1",
+                    "restart": True,
+                },
+                {
+                    "entity_id": "update.mushroom_update",
+                    "name": "Mushroom",
+                    "kind": "plugin",
+                    "available": "v5.0.0",
+                    "installed": "v5.0.0",
+                    "urls": ["/local/community/mushroom/mushroom.js?tag=500"],
+                },
+                {
+                    "entity_id": "update.bubble_card_update",
+                    "name": "Bubble Card",
+                    "kind": "plugin",
+                    "available": "v3.0.5",
+                    "installed": "v3.0.4",
+                    "urls": ["/local/community/bubble-card/bubble-card.js?tag=304"],
+                },
+            ]
+        },
         "marketplace": {
             "state": "idle",
             "done": 42,
@@ -2997,7 +3039,7 @@ def mock_state():
         },
         "batteries": {
             "threshold": 20,
-            "low": 2,
+            "low": 3,
             "unavailable": 1,
             "last_notification": "2026-11-09T19:00:00+01:00",
             "spares": {
@@ -3018,10 +3060,23 @@ def mock_state():
                     "drain_per_day": drain,
                     "days_left": int((level - 20) / drain) if drain and level else None,
                     "replace_by": replace_by,
+                    # One battery read by two integrations
+                    **(
+                        {
+                            "disagree": True,
+                            "sources": [
+                                _battery_source("onvif", 14, "2026-11-10T08:57:00+01:00"),
+                                _battery_source("ezviz", 61, "2026-11-10T08:20:00+01:00"),
+                            ],
+                        }
+                        if name == "Garden camera"
+                        else {}
+                    ),
                 }
                 for i, (name, area, level, icon, low, unavailable, kind, drain, replace_by) in enumerate(
                     [
                         ("Front door", "Entrance", 8, "battery-10", True, False, "CR2032", None, None),
+                        ("Garden camera", "Garden", 14, "battery-10", True, False, None, None, None),
                         ("Kitchen leak sensor", "Kitchen", 17, "battery-20", True, False, "CR2450", None, None),
                         (
                             "Smoke detector",
@@ -3291,6 +3346,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
                       entries: state.purge_browse[msg.path || ""] || [],
                       current: msg.path ? { files: 66, size: 4_980_000, old_files: 11, truncated: false } : null,
                     }
+                  : msg.type === "system_hub/loaded_versions"
+                  ? state.loaded_versions
                   : msg.type === "system_log/list"
                   ? state.system_log
                   : msg.type === "system_hub/debug_sessions"
@@ -3386,6 +3443,8 @@ MOUNT = """([state, strings, tab, narrow, view, forms, dark]) => {
     // The ESPHome view with the details of a node unfolded
     else if (view === "esphome") el._esPick = "es5";
     else if (view) el._battView = view;
+    // The sensors of the grouped battery unfolded
+    else if (tab === "batteries") el._battOpen = "sensor.battery_1";
     document.getElementById("root").appendChild(el);
 }"""
 
@@ -3616,6 +3675,7 @@ SHOTS = [
             ("silent", "silent"),
             ("batteries", "batteries"),
             ("batteries", "batteries_types"),
+            ("batteries", "batteries_groups"),
             ("batteries", "batteries_import"),
             ("git_sync", "git_sync_repository"),
             ("git_sync", "git_sync"),

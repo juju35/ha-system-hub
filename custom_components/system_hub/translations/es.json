@@ -93,6 +93,7 @@
           "git_sync_repository": "Versionado: Ajustes del repositorio",
           "git_sync": "Versionado",
           "batteries_types": "Baterías: tipos de pila",
+          "batteries_groups": "Baterías: Una batería, varios sensores",
           "batteries_import": "Baterías: importar desde Battery Monitor",
           "orphans": "Limpieza",
           "system": "Sistema: umbrales",
@@ -605,6 +606,20 @@
           "slower_seconds": "Segundos por encima de su tiempo habitual (la mediana de los arranques anteriores).",
           "slower_percent": "Proporción de su tiempo habitual: deben alcanzarse ambos."
         }
+      },
+      "batteries_groups": {
+        "title": "Una batería, varios sensores",
+        "description": "Una batería leída por varias integraciones aparece y se cuenta una sola vez. Cuenta la lectura más reciente.",
+        "data": {
+          "set": "Grupos definidos",
+          "sensors": "Sensores de la misma batería",
+          "name": "Nombre"
+        },
+        "data_description": {
+          "set": "Desmarque un grupo para quitarlo.",
+          "sensors": "Dos o más. Un sensor que ya está en otro grupo pasa a este.",
+          "name": "Si se deja vacío, el nombre del dispositivo del primer sensor."
+        }
       }
     },
     "error": {
@@ -627,7 +642,8 @@
       "repository_exists": "Este repositorio ya está configurado.",
       "backup_not_loaded": "La integración Backup no está cargada.",
       "purge_refused": "Estas carpetas no se pueden purgar: {refused}. Solo se aceptan carpetas dentro de la carpeta de configuración, salvo las ocultas (.storage…) y las propias de Home Assistant (custom_components, backups…).",
-      "required": "Choose the VM sensor."
+      "required": "Choose the VM sensor.",
+      "two_sensors_required": "Elija al menos dos sensores."
     },
     "abort": {
       "nothing_to_import": "Nada que importar desde Battery Monitor."
@@ -5050,7 +5066,21 @@
         "es_pw_note": "Sustituya la contraseña por una clave de cifrado en su YAML.",
         "es_api_title": "API de los nodos ESPHome",
         "es_api_ok": "Nodos cifrados · {n}",
-        "es_h_updates_s": "{names}: active la entidad de actualización del dispositivo o actualice desde Device Builder"
+        "es_h_updates_s": "{names}: active la entidad de actualización del dispositivo o actualice desde Device Builder",
+        "batt_sources": "{n} fuentes",
+        "batt_disagree": "Las fuentes no coinciden",
+        "batt_old": "Lectura antigua",
+        "lv_title": "Versiones aún sin ejecutar",
+        "lv_available": "Disponible",
+        "lv_installed": "Instalada",
+        "lv_loaded": "Cargada",
+        "lv_refresh": "Actualizar la página",
+        "lv_restart": "Reinicio necesario",
+        "lv_unknown": "Sin comprobar",
+        "lv_previous": "Versión anterior",
+        "lv_why_page": "Este navegador aún usa la versión anterior.",
+        "lv_why_restart": "Home Assistant usa la versión anterior hasta que se reinicie.",
+        "lv_unknown_hint": "No cargadas en esta página, por tanto sin comprobar: {names}"
       }
     },
     "battery_type": {

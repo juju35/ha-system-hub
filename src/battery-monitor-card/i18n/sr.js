@@ -12,6 +12,8 @@ export default {
   low: 'Слаба',
   ok: 'OK',
   unavailable: 'Недоступна',
+  sources: 'Извора: {n}',
+  disagree: 'Извори се не слажу',
   notify_now: 'Обавести сада',
   notify_sent: 'Обавештење је послато',
   notify_failed: 'Слање обавештења није успело: {error}',

@@ -12,6 +12,8 @@ export default {
   low: 'Šibka',
   ok: 'OK',
   unavailable: 'Ni na voljo',
+  sources: 'Viri: {n}',
+  disagree: 'Viri se ne ujemajo',
   notify_now: 'Obvesti zdaj',
   notify_sent: 'Obvestilo poslano',
   notify_failed: 'Obvestila ni bilo mogoče poslati: {error}',

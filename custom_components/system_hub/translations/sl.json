@@ -93,6 +93,7 @@
           "git_sync_repository": "Upravljanje različic: Nastavitve repozitorija",
           "git_sync": "Upravljanje različic",
           "batteries_types": "Baterije: vrste baterij",
+          "batteries_groups": "Baterije: Ena baterija, več senzorjev",
           "batteries_import": "Baterije: uvoz iz Battery Monitor",
           "orphans": "Čiščenje",
           "system": "Sistem: pragovi",
@@ -605,6 +606,20 @@
           "slower_seconds": "Sekunde nad njenim običajnim časom (mediana prejšnjih zagonov).",
           "slower_percent": "Delež njenega običajnega časa: oba morata biti dosežena."
         }
+      },
+      "batteries_groups": {
+        "title": "Ena baterija, več senzorjev",
+        "description": "Baterija, ki jo bere več integracij, je navedena in šteta enkrat. Velja najnovejši odčitek.",
+        "data": {
+          "set": "Nastavljene skupine",
+          "sensors": "Senzorji iste baterije",
+          "name": "Ime"
+        },
+        "data_description": {
+          "set": "Počistite izbiro skupine, da jo odstranite.",
+          "sensors": "Dva ali več. Senzor iz druge skupine se premakne sem.",
+          "name": "Prazno: ime naprave prvega senzorja."
+        }
       }
     },
     "error": {
@@ -627,7 +642,8 @@
       "repository_exists": "Ta repozitorij je že nastavljen.",
       "backup_not_loaded": "Integracija Backup ni naložena.",
       "purge_refused": "Teh map ni mogoče čistiti: {refused}. Sprejete so samo mape znotraj konfiguracijske mape, razen skritih (.storage…) in lastnih map Home Assistant (custom_components, backups…).",
-      "required": "Choose the VM sensor."
+      "required": "Choose the VM sensor.",
+      "two_sensors_required": "Izberite vsaj dva senzorja."
     },
     "abort": {
       "nothing_to_import": "Iz Battery Monitor ni ničesar za uvoz."
@@ -5050,7 +5066,21 @@
         "es_pw_note": "Zamenjajte geslo s šifrirnim ključem v njegovem YAML.",
         "es_api_title": "API vozlišč ESPHome",
         "es_api_ok": "Šifrirana vozlišča · {n}",
-        "es_h_updates_s": "{names}: vklopite entiteto za posodobitev naprave ali posodobite iz Device Builder"
+        "es_h_updates_s": "{names}: vklopite entiteto za posodobitev naprave ali posodobite iz Device Builder",
+        "batt_sources": "Viri: {n}",
+        "batt_disagree": "Viri se ne ujemajo",
+        "batt_old": "Star odčitek",
+        "lv_title": "Različice, ki še ne delujejo",
+        "lv_available": "Na voljo",
+        "lv_installed": "Nameščena",
+        "lv_loaded": "Naložena",
+        "lv_refresh": "Osveži stran",
+        "lv_restart": "Potreben ponovni zagon",
+        "lv_unknown": "Ni preverjeno",
+        "lv_previous": "Prejšnja različica",
+        "lv_why_page": "Ta brskalnik še uporablja prejšnjo različico.",
+        "lv_why_restart": "Home Assistant do ponovnega zagona uporablja prejšnjo različico.",
+        "lv_unknown_hint": "Niso naložene na tej strani, zato niso preverjene: {names}"
       }
     },
     "battery_type": {

@@ -28,7 +28,7 @@ from .automations import flow as automations_flow
 from .automations.takeover import async_take_over as async_take_over_automations
 from .batteries import flow as batteries_flow
 from .batteries import importer as batteries_importer
-from .batteries.const import CONF_BATTERY_MODELS, CONF_BATTERY_TYPES
+from .batteries.const import CONF_BATTERY_GROUPS, CONF_BATTERY_MODELS, CONF_BATTERY_TYPES
 from .const import (
     BACKUP_DOMAIN,
     CONF_BACKUP_MAX_AGE,
@@ -257,7 +257,7 @@ class SystemHubOptionsFlow(OptionsFlow):
         if MODULE_SILENT in modules:
             menu.append("silent")
         if MODULE_BATTERIES in modules:
-            menu += ["batteries", "batteries_types"]
+            menu += ["batteries", "batteries_types", "batteries_groups"]
             if await batteries_importer.async_find(self.hass):
                 menu.append("batteries_import")
         if MODULE_GIT_SYNC in modules:
@@ -471,6 +471,19 @@ class SystemHubOptionsFlow(OptionsFlow):
         if user_input:
             schema = self.add_suggested_values_to_schema(schema, user_input)
         return self.async_show_form(step_id="batteries_types", data_schema=schema, errors=errors)
+
+    async def async_step_batteries_groups(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The sensors of one battery grouped by hand (unticked: removed), and one more group."""
+        current = self._module(MODULE_BATTERIES)
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            groups, errors = batteries_flow.groups_options(current, user_input)
+            if not errors:
+                return self._save(**{MODULE_BATTERIES: {**current, CONF_BATTERY_GROUPS: groups}})
+        schema = batteries_flow.groups_schema(self.hass, current)
+        if user_input:
+            schema = self.add_suggested_values_to_schema(schema, user_input)
+        return self.async_show_form(step_id="batteries_groups", data_schema=schema, errors=errors)
 
     async def async_step_batteries_import(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Battery Monitor's settings, the battery types of its cards and its spare batteries, brought in."""

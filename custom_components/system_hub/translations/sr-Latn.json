@@ -93,6 +93,7 @@
           "git_sync_repository": "Verzionisanje: Podešavanja repozitorijuma",
           "git_sync": "Verzionisanje",
           "batteries_types": "Baterije: tipovi baterija",
+          "batteries_groups": "Baterije: Jedna baterija, više senzora",
           "batteries_import": "Baterije: uvoz iz Battery Monitor",
           "orphans": "Čišćenje",
           "system": "Sistem: pragovi",
@@ -605,6 +606,20 @@
           "slower_seconds": "Sekunde preko njenog uobičajenog vremena (medijana prethodnih pokretanja).",
           "slower_percent": "Udeo njenog uobičajenog vremena: oba moraju biti dostignuta."
         }
+      },
+      "batteries_groups": {
+        "title": "Jedna baterija, više senzora",
+        "description": "Baterija koju čita više integracija navodi se i broji jednom. Računa se najnovije očitavanje.",
+        "data": {
+          "set": "Postavljene grupe",
+          "sensors": "Senzori iste baterije",
+          "name": "Naziv"
+        },
+        "data_description": {
+          "set": "Poništite izbor grupe da biste je uklonili.",
+          "sensors": "Dva ili više. Senzor iz druge grupe prelazi u ovu.",
+          "name": "Prazno: naziv uređaja prvog senzora."
+        }
       }
     },
     "error": {
@@ -627,7 +642,8 @@
       "repository_exists": "Ovaj repozitorijum je već podešen.",
       "backup_not_loaded": "Integracija Backup nije učitana.",
       "purge_refused": "Ove fascikle se ne mogu čistiti: {refused}. Prihvataju se samo fascikle unutar fascikle konfiguracije, osim skrivenih (.storage…) i sopstvenih fascikli Home Assistant-a (custom_components, backups…).",
-      "required": "Choose the VM sensor."
+      "required": "Choose the VM sensor.",
+      "two_sensors_required": "Izaberite bar dva senzora."
     },
     "abort": {
       "nothing_to_import": "Nema šta da se uveze iz Battery Monitor."
@@ -5050,7 +5066,21 @@
         "es_pw_note": "Zamenite lozinku ključem za šifrovanje u njegovom YAML-u.",
         "es_api_title": "API ESPHome čvorova",
         "es_api_ok": "Šifrovani čvorovi · {n}",
-        "es_h_updates_s": "{names}: uključite entitet ažuriranja uređaja ili ažurirajte iz Device Builder-a"
+        "es_h_updates_s": "{names}: uključite entitet ažuriranja uređaja ili ažurirajte iz Device Builder-a",
+        "batt_sources": "Izvora: {n}",
+        "batt_disagree": "Izvori se ne slažu",
+        "batt_old": "Staro očitavanje",
+        "lv_title": "Verzije koje još ne rade",
+        "lv_available": "Dostupna",
+        "lv_installed": "Instalirana",
+        "lv_loaded": "Učitana",
+        "lv_refresh": "Osveži stranicu",
+        "lv_restart": "Potrebno ponovno pokretanje",
+        "lv_unknown": "Nije provereno",
+        "lv_previous": "Prethodna verzija",
+        "lv_why_page": "Ovaj pregledač još koristi prethodnu verziju.",
+        "lv_why_restart": "Home Assistant koristi prethodnu verziju do ponovnog pokretanja.",
+        "lv_unknown_hint": "Nisu učitane na ovoj stranici, pa nisu proverene: {names}"
       }
     },
     "battery_type": {

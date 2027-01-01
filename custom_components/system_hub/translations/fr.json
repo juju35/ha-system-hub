@@ -93,6 +93,7 @@
           "git_sync_repository": "Versionnage : Paramètres du dépôt",
           "git_sync": "Versionnage",
           "batteries_types": "Batteries : types de pile",
+          "batteries_groups": "Batteries : Une batterie, plusieurs capteurs",
           "batteries_import": "Batteries : importer depuis Battery Monitor",
           "orphans": "Nettoyage",
           "system": "Système : seuils",
@@ -605,6 +606,20 @@
           "slower_seconds": "Secondes de plus que son temps habituel (la médiane des démarrages précédents).",
           "slower_percent": "Part de son temps habituel : les deux doivent être atteintes."
         }
+      },
+      "batteries_groups": {
+        "title": "Une batterie, plusieurs capteurs",
+        "description": "Une batterie lue par plusieurs intégrations est listée et comptée une seule fois. Le relevé le plus récent compte.",
+        "data": {
+          "set": "Groupes définis",
+          "sensors": "Capteurs de la même batterie",
+          "name": "Nom"
+        },
+        "data_description": {
+          "set": "Décochez un groupe pour le retirer.",
+          "sensors": "Deux ou plus. Un capteur déjà dans un autre groupe passe dans celui-ci.",
+          "name": "Laissé vide : le nom de l'appareil du premier capteur."
+        }
       }
     },
     "error": {
@@ -627,7 +642,8 @@
       "repository_exists": "Ce dépôt est déjà configuré.",
       "backup_not_loaded": "L'intégration Backup n'est pas chargée.",
       "purge_refused": "Ces dossiers ne peuvent pas être purgés : {refused}. Seuls les dossiers du dossier de configuration sont acceptés, sauf les dossiers cachés (.storage…) et ceux de Home Assistant (custom_components, backups…).",
-      "required": "Sélectionnez le capteur de la VM."
+      "required": "Sélectionnez le capteur de la VM.",
+      "two_sensors_required": "Choisissez au moins deux capteurs."
     },
     "abort": {
       "nothing_to_import": "Rien à importer depuis Battery Monitor."
@@ -5050,7 +5066,21 @@
         "es_pw_note": "Remplacez le mot de passe par une clé de chiffrement dans son YAML.",
         "es_api_title": "API des nœuds ESPHome",
         "es_api_ok": "Nœuds chiffrés · {n}",
-        "es_h_updates_s": "{names} : activez l'entité de mise à jour de l'appareil, ou passez par Device Builder"
+        "es_h_updates_s": "{names} : activez l'entité de mise à jour de l'appareil, ou passez par Device Builder",
+        "batt_sources": "{n} sources",
+        "batt_disagree": "Sources en désaccord",
+        "batt_old": "Relevé ancien",
+        "lv_title": "Versions pas encore en service",
+        "lv_available": "Proposée",
+        "lv_installed": "Installée",
+        "lv_loaded": "Chargée",
+        "lv_refresh": "Rafraîchir la page",
+        "lv_restart": "Redémarrage nécessaire",
+        "lv_unknown": "Non vérifiée",
+        "lv_previous": "Version précédente",
+        "lv_why_page": "Ce navigateur utilise encore la version précédente.",
+        "lv_why_restart": "Home Assistant utilise la version précédente jusqu'à son redémarrage.",
+        "lv_unknown_hint": "Pas chargées dans cette page, donc non vérifiées : {names}"
       }
     },
     "battery_type": {

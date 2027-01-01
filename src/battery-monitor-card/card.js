@@ -412,7 +412,9 @@ export class BatteryMonitorCard extends HTMLElement {
       withForecast && !b.alert && Number.isInteger(b.days_left) && b.days_left <= BM_FORECAST_DAYS
         ? this._t('forecast', { d: this._t('days', { n: b.days_left }) })
         : null;
-    const sub = [context, since || forecast].filter(Boolean).join(' · ');
+    // Several sensors grouped as one battery in System Hub: how many, and when they disagree
+    const sources = b.sources?.length ? this._t(b.disagree ? 'disagree' : 'sources', { n: b.sources.length }) : null;
+    const sub = [context, sources, since || forecast].filter(Boolean).join(' · ');
     const bar = b.level == null ? '' : `<span class="bar" style="width:${Math.max(2, Math.min(100, b.level))}%"></span>`;
     return `
           <button class="row ${kind}" data-id="${bmEsc(b.entity_id)}" title="${bmEsc(b.name)} — ${bmEsc(value)}">

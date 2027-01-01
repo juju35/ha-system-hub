@@ -93,6 +93,7 @@
           "git_sync_repository": "Versiebeheer: Instellingen van de repository",
           "git_sync": "Versiebeheer",
           "batteries_types": "Batterijen: batterijtypen",
+          "batteries_groups": "Batterijen: Eén batterij, meerdere sensoren",
           "batteries_import": "Batterijen: importeren uit Battery Monitor",
           "orphans": "Opruimen",
           "system": "Systeem: drempels",
@@ -605,6 +606,20 @@
           "slower_seconds": "Seconden boven haar gebruikelijke tijd (de mediaan van de vorige starts).",
           "slower_percent": "Aandeel van haar gebruikelijke tijd: beide moeten bereikt zijn."
         }
+      },
+      "batteries_groups": {
+        "title": "Eén batterij, meerdere sensoren",
+        "description": "Een batterij die door meerdere integraties wordt gelezen, staat één keer in de lijst en telt één keer. De recentste meting telt.",
+        "data": {
+          "set": "Ingestelde groepen",
+          "sensors": "Sensoren van dezelfde batterij",
+          "name": "Naam"
+        },
+        "data_description": {
+          "set": "Vink een groep uit om die te verwijderen.",
+          "sensors": "Twee of meer. Een sensor uit een andere groep verhuist hierheen.",
+          "name": "Leeg: de naam van het apparaat van de eerste sensor."
+        }
       }
     },
     "error": {
@@ -627,7 +642,8 @@
       "repository_exists": "Deze repository is al ingesteld.",
       "backup_not_loaded": "De Backup-integratie is niet geladen.",
       "purge_refused": "Deze mappen kunnen niet worden opgeschoond: {refused}. Alleen mappen binnen de configuratiemap zijn toegestaan, behalve verborgen mappen (.storage…) en de eigen mappen van Home Assistant (custom_components, backups…).",
-      "required": "Choose the VM sensor."
+      "required": "Choose the VM sensor.",
+      "two_sensors_required": "Kies minstens twee sensoren."
     },
     "abort": {
       "nothing_to_import": "Niets te importeren uit Battery Monitor."
@@ -5050,7 +5066,21 @@
         "es_pw_note": "Vervang het wachtwoord in de YAML door een versleutelingssleutel.",
         "es_api_title": "API van de ESPHome-nodes",
         "es_api_ok": "Versleutelde nodes · {n}",
-        "es_h_updates_s": "{names}: zet de update-entiteit van het apparaat aan of werk bij via Device Builder"
+        "es_h_updates_s": "{names}: zet de update-entiteit van het apparaat aan of werk bij via Device Builder",
+        "batt_sources": "{n} bronnen",
+        "batt_disagree": "Bronnen spreken elkaar tegen",
+        "batt_old": "Oude meting",
+        "lv_title": "Versies die nog niet draaien",
+        "lv_available": "Beschikbaar",
+        "lv_installed": "Geïnstalleerd",
+        "lv_loaded": "Geladen",
+        "lv_refresh": "Pagina vernieuwen",
+        "lv_restart": "Herstart nodig",
+        "lv_unknown": "Niet gecontroleerd",
+        "lv_previous": "Vorige versie",
+        "lv_why_page": "Deze browser gebruikt nog de vorige versie.",
+        "lv_why_restart": "Home Assistant gebruikt de vorige versie tot de herstart.",
+        "lv_unknown_hint": "Niet geladen op deze pagina, dus niet gecontroleerd: {names}"
       }
     },
     "battery_type": {

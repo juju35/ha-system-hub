@@ -93,6 +93,7 @@
           "git_sync_repository": "Versioning: Repository settings",
           "git_sync": "Versioning",
           "batteries_types": "Batteries: Battery types",
+          "batteries_groups": "Batteries: Same battery, several sensors",
           "batteries_import": "Batteries: Import from Battery Monitor",
           "orphans": "Cleanup",
           "system": "System: thresholds",
@@ -605,6 +606,20 @@
           "slower_seconds": "Seconds over its usual time (the median of the starts before).",
           "slower_percent": "Share of its usual time: both must be reached."
         }
+      },
+      "batteries_groups": {
+        "title": "Same battery, several sensors",
+        "description": "A battery read by several integrations is listed and counted once. The most recent reading counts.",
+        "data": {
+          "set": "Groups set",
+          "sensors": "Sensors of the same battery",
+          "name": "Name"
+        },
+        "data_description": {
+          "set": "Untick a group to remove it.",
+          "sensors": "Two or more. A sensor already in another group moves here.",
+          "name": "Left empty, the name of the first sensor's device."
+        }
       }
     },
     "error": {
@@ -627,7 +642,8 @@
       "repository_exists": "This repository is already set up.",
       "backup_not_loaded": "The Backup integration is not loaded.",
       "purge_refused": "These folders can't be purged: {refused}. Only folders inside the configuration folder are accepted, except the hidden ones (.storage…) and Home Assistant's own (custom_components, backups…).",
-      "required": "Choose the VM sensor."
+      "required": "Choose the VM sensor.",
+      "two_sensors_required": "Choose at least two sensors."
     },
     "abort": {
       "nothing_to_import": "Nothing to import from Battery Monitor."
@@ -5050,7 +5066,21 @@
         "es_pw_note": "Replace the password with an encryption key in its YAML.",
         "es_api_title": "API of the ESPHome nodes",
         "es_api_ok": "Encrypted nodes · {n}",
-        "es_h_updates_s": "{names}: turn on the device's update entity, or update from Device Builder"
+        "es_h_updates_s": "{names}: turn on the device's update entity, or update from Device Builder",
+        "batt_sources": "{n} sources",
+        "batt_disagree": "Sources disagree",
+        "batt_old": "Old reading",
+        "lv_title": "Versions not running yet",
+        "lv_available": "Available",
+        "lv_installed": "Installed",
+        "lv_loaded": "Loaded",
+        "lv_refresh": "Refresh the page",
+        "lv_restart": "Restart needed",
+        "lv_unknown": "Not checked",
+        "lv_previous": "Previous version",
+        "lv_why_page": "This browser still runs the previous version.",
+        "lv_why_restart": "Home Assistant runs the previous version until it restarts.",
+        "lv_unknown_hint": "Not loaded in this page, so not checked: {names}"
       }
     },
     "battery_type": {

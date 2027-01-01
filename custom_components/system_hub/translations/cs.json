@@ -93,6 +93,7 @@
           "git_sync_repository": "Verzování: Nastavení repozitáře",
           "git_sync": "Verzování",
           "batteries_types": "Baterie: typy baterií",
+          "batteries_groups": "Baterie: Jedna baterie, více senzorů",
           "batteries_import": "Baterie: import z Battery Monitor",
           "orphans": "Úklid",
           "system": "Systém: prahy",
@@ -605,6 +606,20 @@
           "slower_seconds": "Sekundy nad jejím obvyklým časem (medián předchozích spuštění).",
           "slower_percent": "Podíl jejího obvyklého času: musí být dosaženy oba."
         }
+      },
+      "batteries_groups": {
+        "title": "Jedna baterie, více senzorů",
+        "description": "Baterie čtená více integracemi je uvedena a počítána jednou. Platí nejnovější údaj.",
+        "data": {
+          "set": "Nastavené skupiny",
+          "sensors": "Senzory téže baterie",
+          "name": "Název"
+        },
+        "data_description": {
+          "set": "Zrušením zaškrtnutí skupinu odeberete.",
+          "sensors": "Dva nebo více. Senzor z jiné skupiny se přesune sem.",
+          "name": "Prázdné: název zařízení prvního senzoru."
+        }
       }
     },
     "error": {
@@ -627,7 +642,8 @@
       "repository_exists": "Tento repozitář je již nastaven.",
       "backup_not_loaded": "Integrace Backup není načtena.",
       "purge_refused": "Tyto složky nelze čistit: {refused}. Přijímají se pouze složky uvnitř konfigurační složky, kromě skrytých (.storage…) a vlastních složek Home Assistant (custom_components, backups…).",
-      "required": "Choose the VM sensor."
+      "required": "Choose the VM sensor.",
+      "two_sensors_required": "Vyberte alespoň dva senzory."
     },
     "abort": {
       "nothing_to_import": "Z Battery Monitor není co importovat."
@@ -5050,7 +5066,21 @@
         "es_pw_note": "Nahraďte heslo šifrovacím klíčem v jeho YAML.",
         "es_api_title": "API uzlů ESPHome",
         "es_api_ok": "Šifrované uzly · {n}",
-        "es_h_updates_s": "{names}: zapněte entitu aktualizace zařízení nebo aktualizujte z Device Builder"
+        "es_h_updates_s": "{names}: zapněte entitu aktualizace zařízení nebo aktualizujte z Device Builder",
+        "batt_sources": "Zdroje: {n}",
+        "batt_disagree": "Zdroje se neshodují",
+        "batt_old": "Starý údaj",
+        "lv_title": "Verze, které ještě neběží",
+        "lv_available": "Dostupná",
+        "lv_installed": "Nainstalovaná",
+        "lv_loaded": "Načtená",
+        "lv_refresh": "Obnovit stránku",
+        "lv_restart": "Nutný restart",
+        "lv_unknown": "Neověřená",
+        "lv_previous": "Předchozí verze",
+        "lv_why_page": "Tento prohlížeč stále používá předchozí verzi.",
+        "lv_why_restart": "Home Assistant používá předchozí verzi až do restartu.",
+        "lv_unknown_hint": "Nenačtené na této stránce, proto neověřené: {names}"
       }
     },
     "battery_type": {

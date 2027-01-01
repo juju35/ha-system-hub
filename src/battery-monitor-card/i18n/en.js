@@ -12,6 +12,8 @@ export default {
   low: 'Low',
   ok: 'OK',
   unavailable: 'Unavailable',
+  sources: '{n} sources',
+  disagree: 'Sources disagree',
   notify_now: 'Notify now',
   notify_sent: 'Notification sent',
   notify_failed: 'Could not send the notification: {error}',

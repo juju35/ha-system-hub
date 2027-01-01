@@ -80,6 +80,7 @@ from .logs import settings as logs_settings
 from .marketplace import refresher as refresher_module
 from .marketplace.health import CONF_CHECKED, async_extension_health, checked_key
 from .marketplace.ignored import is_ignored
+from .marketplace.loaded import async_versions
 from .marketplace.notes import async_pending_notes
 from .orphans import panel as orphans_panel
 from .orphans.broken import cached_count as references_count
@@ -179,6 +180,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_state)
         websocket_api.async_register_command(hass, ws_update_settings)
         websocket_api.async_register_command(hass, ws_options_flow)
+        websocket_api.async_register_command(hass, ws_loaded_versions)
         websocket_api.async_register_command(hass, ws_stoppable_processes)
         websocket_api.async_register_command(hass, ws_backup_source)
         websocket_api.async_register_command(hass, orphans_panel.ws_orphans)
@@ -684,6 +686,16 @@ async def ws_pending_notes(
     connection.send_result(msg["id"], {"release_notes": notes})
 
 
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "system_hub/loaded_versions"})
+@websocket_api.async_response
+async def ws_loaded_versions(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """What the Marketplace installed against what runs: asked when the Updates tab is shown."""
+    connection.send_result(msg["id"], {"versions": await async_versions(hass, _marketplace_repositories(hass))})
+
+
 def _title(hass: HomeAssistant, entity_id: str) -> str:
     """The title of an update entity, else its name, else its id."""
     state = hass.states.get(entity_id)
@@ -728,7 +740,7 @@ def _batteries(monitor: Any) -> dict[str, Any]:
         "hide_ok": monitor.hide_ok,
         "low": len(monitor.low),
         "unavailable": len(monitor.unavailable),
-        "batteries": [b.as_dict() for b in monitor.batteries],
+        "batteries": [b.as_dict(reported=True) for b in monitor.batteries],
         "spares": monitor.spares(),
         "last_notification": monitor.last_notification.isoformat() if monitor.last_notification else None,
     }

@@ -93,6 +93,7 @@
           "git_sync_repository": "Wersjonowanie: Ustawienia repozytorium",
           "git_sync": "Wersjonowanie",
           "batteries_types": "Baterie: typy baterii",
+          "batteries_groups": "Baterie: Jedna bateria, kilka czujników",
           "batteries_import": "Baterie: import z Battery Monitor",
           "orphans": "Porządki",
           "system": "System: progi",
@@ -605,6 +606,20 @@
           "slower_seconds": "Sekundy ponad jej zwykły czas (mediana poprzednich uruchomień).",
           "slower_percent": "Część jej zwykłego czasu: oba progi muszą zostać osiągnięte."
         }
+      },
+      "batteries_groups": {
+        "title": "Jedna bateria, kilka czujników",
+        "description": "Bateria odczytywana przez kilka integracji jest wymieniona i liczona raz. Liczy się najnowszy odczyt.",
+        "data": {
+          "set": "Ustawione grupy",
+          "sensors": "Czujniki tej samej baterii",
+          "name": "Nazwa"
+        },
+        "data_description": {
+          "set": "Odznacz grupę, aby ją usunąć.",
+          "sensors": "Dwa lub więcej. Czujnik z innej grupy przechodzi do tej.",
+          "name": "Puste: nazwa urządzenia pierwszego czujnika."
+        }
       }
     },
     "error": {
@@ -627,7 +642,8 @@
       "repository_exists": "To repozytorium jest już skonfigurowane.",
       "backup_not_loaded": "Integracja Backup nie jest załadowana.",
       "purge_refused": "Tych folderów nie można czyścić: {refused}. Akceptowane są tylko foldery wewnątrz folderu konfiguracji, z wyjątkiem ukrytych (.storage…) i własnych folderów Home Assistant (custom_components, backups…).",
-      "required": "Choose the VM sensor."
+      "required": "Choose the VM sensor.",
+      "two_sensors_required": "Wybierz co najmniej dwa czujniki."
     },
     "abort": {
       "nothing_to_import": "Nic do zaimportowania z Battery Monitor."
@@ -5050,7 +5066,21 @@
         "es_pw_note": "Zastąp hasło kluczem szyfrowania w jego YAML.",
         "es_api_title": "API węzłów ESPHome",
         "es_api_ok": "Szyfrowane węzły · {n}",
-        "es_h_updates_s": "{names}: włącz encję aktualizacji urządzenia lub zaktualizuj z Device Builder"
+        "es_h_updates_s": "{names}: włącz encję aktualizacji urządzenia lub zaktualizuj z Device Builder",
+        "batt_sources": "Źródła: {n}",
+        "batt_disagree": "Źródła są niezgodne",
+        "batt_old": "Stary odczyt",
+        "lv_title": "Wersje jeszcze nieuruchomione",
+        "lv_available": "Dostępna",
+        "lv_installed": "Zainstalowana",
+        "lv_loaded": "Załadowana",
+        "lv_refresh": "Odśwież stronę",
+        "lv_restart": "Wymagane ponowne uruchomienie",
+        "lv_unknown": "Nie sprawdzono",
+        "lv_previous": "Poprzednia wersja",
+        "lv_why_page": "Ta przeglądarka nadal używa poprzedniej wersji.",
+        "lv_why_restart": "Home Assistant używa poprzedniej wersji do ponownego uruchomienia.",
+        "lv_unknown_hint": "Niezaładowane na tej stronie, więc niesprawdzone: {names}"
       }
     },
     "battery_type": {

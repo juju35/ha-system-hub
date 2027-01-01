@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.21.0 - 2027-01-01
+
+### Features
+- **Batteries**: the sensors of one battery read by several integrations can be grouped (**Settings → Batteries → Same battery, several sensors**): one line, counted once everywhere, with its most recent reading, its sources on a click and *Sources disagree* from 15 points apart (#408)
+- **Updates**: *Versions not running yet* tells the version available, installed and loaded of an integration waiting for a restart and of a card this page still runs at its previous version (#409)
+
+### Fixes
+- **Sentinel**: an integration, or a device to power cycle, whose entities are all unavailable but its buttons is now detected (Home Connect keeps them at *unknown* while the connection is lost); a button no longer counts as a recovery either (#407)
+
 ## 5.20.2 - 2026-12-30
 
 ### Fixes

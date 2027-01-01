@@ -84,7 +84,7 @@ For a Home Assistant that runs in a virtual machine on Proxmox VE.
 
 ## Bring back integrations that drop
 
-Sentinel works on its own: when every entity of an integration has been unavailable for 15 minutes, it reloads it — up to 3 times, then it notifies you and raises a repair.
+Sentinel works on its own: when every entity of an integration (its buttons apart) has been unavailable for 15 minutes, it reloads it — up to 3 times, then it notifies you and raises a repair.
 
 > [!EXAMPLE]
 > Your weather integration loses its connection at 03:00 and all its entities become unavailable. At 03:15, Sentinel reloads it and the weather is back — you never noticed. If it fails 3 times, you get a notification in the morning.
@@ -154,6 +154,7 @@ During the window, alerts for your phone wait. At its end they arrive as **one m
 1. Nothing to do: every battery is followed, and those below 20 % for a day are notified at 09:00 and 19:00 (or limit monitoring to tagged entities with **Only batteries with these labels** in **Settings → Batteries ⚙**).
 2. To get the notification on your phone, add `notify.mobile_app_…` in **Settings → Batteries ⚙ → Notify actions**.
 3. Set the battery types (**Battery types**, or [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes)), then your spare stock with `system_hub.batteries_set_stock`: System Hub tells you what to buy.
+4. A device read by two integrations (a camera's cloud and its RTSP stream) has two sensors for one battery: group them in **Settings → Batteries ⚙ → Same battery, several sensors**. It is then one line, counted once, with its most recent reading; click it to see each source. **Sources disagree** means two recent readings are 15 points apart or more.
 
 > [!EXAMPLE]
 > The front door sensor drops to 15 % on Monday. On Tuesday at 19:00, still below 20 % for a day, it's in the notification: *Front door (Entrance): 15 % · CR2032*. You have 2 CR2032 in stock: System Hub doesn't ask you to buy any.

@@ -252,6 +252,47 @@ async def test_entities_not_provided_count_as_unavailable(hass: HomeAssistant, f
     reload.assert_awaited_once_with(entry.entry_id)
 
 
+def _button(hass: HomeAssistant, entry: MockConfigEntry, value: str, device_id: str | None = None) -> str:
+    entity = er.async_get(hass).async_get_or_create(
+        "button", entry.domain, f"{entry.domain}_stop", config_entry=entry, device_id=device_id
+    )
+    hass.states.async_set(entity.entity_id, value)
+    return entity.entity_id
+
+
+@pytest.mark.parametrize("button", ["unknown", "2026-12-31T10:00:00+00:00", STATE_UNAVAILABLE])
+async def test_a_button_proves_nothing(hass: HomeAssistant, freezer: FrozenDateTimeFactory, button: str):
+    """Home Connect keeps its stop buttons (never pressed, or the last press) while the connection is lost (#407)."""
+    entry = add_integration(hass, "oven", [STATE_UNAVAILABLE])
+    _button(hass, entry, button)
+    # Another sensor answers: nothing to reload.
+    alive = add_integration(hass, "alive", [STATE_UNAVAILABLE, "unknown"])
+    _button(hass, alive, "unknown")
+    await _setup(hass, **{CONF_MAX_RELOADS: 1})
+    with patch.object(hass.config_entries, "async_reload", AsyncMock(return_value=True)) as reload:
+        freezer.tick(timedelta(minutes=16))
+        await _check(hass)
+        reload.assert_awaited_once_with(entry.entry_id)
+        # Given up: the button is not a recovery either, whatever the time.
+        for _ in range(3):
+            freezer.tick(timedelta(minutes=16))
+            await _check(hass)
+        assert reload.await_count == 1
+        assert hass.states.get(UNAVAILABLE).attributes["integrations"][0]["gave_up"] is True
+
+
+async def test_an_integration_of_buttons_is_judged_on_them(hass: HomeAssistant, freezer: FrozenDateTimeFactory):
+    ready = add_integration(hass, "ready", [])
+    _button(hass, ready, "unknown")
+    lost = add_integration(hass, "lost", [])
+    _button(hass, lost, STATE_UNAVAILABLE)
+    await _setup(hass)
+    freezer.tick(timedelta(minutes=16))
+    with patch.object(hass.config_entries, "async_reload", AsyncMock(return_value=True)) as reload:
+        await _check(hass)
+    reload.assert_awaited_once_with(lost.entry_id)
+
+
 async def test_failed_reload_does_not_stop_the_others(hass: HomeAssistant, freezer: FrozenDateTimeFactory):
     first = add_integration(hass, "aaa", [STATE_UNAVAILABLE])
     second = add_integration(hass, "bbb", [STATE_UNAVAILABLE])

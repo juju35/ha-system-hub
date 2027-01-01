@@ -1247,6 +1247,54 @@
     "errors": {},
     "description_placeholders": {}
   },
+  "batteries_groups": {
+    "type": "form",
+    "step_id": "batteries_groups",
+    "data_schema": [
+      {
+        "selector": {
+          "entity": {
+            "multiple": true,
+            "filter": [
+              {
+                "domain": [
+                  "sensor"
+                ],
+                "device_class": [
+                  "battery"
+                ]
+              },
+              {
+                "domain": [
+                  "binary_sensor"
+                ],
+                "device_class": [
+                  "battery"
+                ]
+              }
+            ],
+            "reorder": false
+          }
+        },
+        "name": "sensors",
+        "required": false,
+        "optional": true
+      },
+      {
+        "selector": {
+          "text": {
+            "multiline": false,
+            "multiple": false
+          }
+        },
+        "name": "name",
+        "required": false,
+        "optional": true
+      }
+    ],
+    "errors": {},
+    "description_placeholders": {}
+  },
   "batteries_import": {
     "type": "form",
     "step_id": "batteries_import",

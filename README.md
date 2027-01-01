@@ -252,6 +252,7 @@ Kept in the configuration folder, it goes into your Git repository and your back
 | Silent devices | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-silent.png" alt="Settings tab, Silent devices" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-silent-dark.png" alt="Settings tab, Silent devices, dark theme" width="300"> |
 | Batteries | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-batteries.png" alt="Settings tab, Batteries" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-batteries-dark.png" alt="Settings tab, Batteries, dark theme" width="300"> |
 | Batteries: Battery types | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-batteries-types.png" alt="Settings tab, Batteries: Battery types" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-batteries-types-dark.png" alt="Settings tab, Batteries: Battery types, dark theme" width="300"> |
+| Batteries: Same battery, several sensors | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-batteries-groups.png" alt="Settings tab, Batteries: Same battery, several sensors" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-batteries-groups-dark.png" alt="Settings tab, Batteries: Same battery, several sensors, dark" width="300"> |
 | Batteries: Import from Battery Monitor | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-batteries-import.png" alt="Settings tab, Batteries: Import from Battery Monitor" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-batteries-import-dark.png" alt="Settings tab, Batteries: Import from Battery Monitor, dark theme" width="300"> |
 | Cleanup | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-orphans.png" alt="Settings tab, Cleanup" width="300"> | <img src="https://raw.githubusercontent.com/juju35/ha-system-hub/main/screenshots/config-orphans-dark.png" alt="Settings tab, Cleanup, dark theme" width="300"> |
 
@@ -563,7 +564,7 @@ Reloads the integrations whose entities are all unavailable, and power cycles hu
 | Pause entity | none | An `input_boolean`, `switch`, `binary_sensor` or `schedule`: nothing is reloaded while it is on |
 | Notify actions | none | Also send each notification with these actions; a persistent notification is created too, unless turned off in **Settings → Notifications → Alert channels** |
 
-**When is an integration reloaded?** When it is loaded or its setup failed, it is not a helper (template, group…), **every** enabled entity is `unavailable` for at least the grace period, and Home Assistant has run for at least the grace period. The check is per integration entry, not per device.
+**When is an integration reloaded?** When it is loaded or its setup failed, it is not a helper (template, group…), **every** enabled entity is `unavailable` for at least the grace period (buttons left out: their state is only when they were last pressed), and Home Assistant has run for at least the grace period. The check is per integration entry, not per device.
 
 **Limits**: a reload that doesn't help is retried after the grace period, then twice that, and so on up to **Reloads in a row** (15, 15 then 30 minutes with the defaults). Then Sentinel gives up, notifies, and raises a repair in **Settings → Repairs** whose **Try again** starts over. It retries by itself once an entity has been available again for the current delay. The count survives restarts.
 
@@ -748,6 +749,7 @@ Every update in one tab (formerly Marketplace Refresh):
 - **Home Assistant** (Core, Supervisor, OS), **Add-ons**, **Devices and services** (firmware…) and **Marketplace** repositories, each with its logo, versions and release notes (the notes of a repository whose last install waits for a restart too, which Home Assistant's own dialog leaves out)
 - **Install** per update, **Update all** for everything (Core last, as it restarts), optionally after a backup, with the progress of each install
 - **Restart needed**: when **Update all** ends and at least one Marketplace integration was updated, the restart of Home Assistant is offered at once (the configuration is checked first); until it restarts, a card at the top of the tab names the integrations waiting, with the button
+- **Versions not running yet**: shown only when something installed from the Marketplace is not the version that runs, with the version available, installed and loaded. An integration compares the manifest Home Assistant read at its start with the one on disk (**Restart needed**); a card, the file this page has loaded with the one of its dashboard resource (**Refresh the page**). A card this page has not loaded is **Not checked**, as no card tells its version: open a dashboard that uses it, then come back. Dashboard resources written in YAML are not checked
 - **Ignore for good** (the crossed-out eye of an update): its next versions too, in all of Home Assistant — see [Ignored updates](#ignored-updates)
 - A server-side check of the Marketplace at the interval you choose, with the GitHub requests left
 - **Before updating**, above the updates: Core's breaking changes that concern this installation, the Marketplace updates that need a newer Home Assistant than the one running (install them after Core), and **Blueprints → Check**: each blueprint imported from a source is compared with the version at its source (one request per blueprint, nothing saved), the inputs added and removed shown by **Compare**; **Update…** replaces it with that version once confirmed, only if the source still gives what **Compare** showed, keeping a copy of the old one (`.storage/system_hub_blueprints/`); Home Assistant reloads the automations and scripts using it. **Restore**, under the blueprints, puts a copy back (a blueprint removed from Cleanup → Inventory keeps one too)
@@ -1057,6 +1059,7 @@ Every battery of the house (formerly Battery Monitor): a `sensor` or `binary_sen
 | Only batteries with these labels | None | Match any selected label on the entity itself. Leave empty to include all. Ignored entities and integrations still take precedence. |
 | Ignored batteries / integrations | `mobile_app` | Never monitored |
 | Battery types | — | Per battery or per device model; else from [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes) |
+| Same battery, several sensors | — | The sensors of one battery read by several integrations, grouped by hand (see below) |
 
 At each notification time, the batteries low for long enough are listed, the lowest first, with their type:
 
@@ -1067,11 +1070,17 @@ At each notification time, the batteries low for long enough are listed, the low
 • Smoke detector (Hallway): low
 ```
 
+**Same battery, several sensors**: a camera read through its cloud and through RTSP has two sensors for one battery. Group them in **Settings → Batteries ⚙ → Same battery, several sensors**: it is one line, counted once everywhere — tab, card, notifications, events, spare batteries, CSV.
+
+- The most recent reading counts; one not heard for 24 hours comes after the recent ones, and the battery is unavailable only when all its sensors are.
+- A click on the line shows each sensor with its integration, its reading and when it was last heard.
+- **Sources disagree** when two recent readings are 15 points apart or more. Meanwhile, no new battery is assumed from a jump between them, and the time it has been low goes on.
+
 **Forecast**: once a day, the drain of each battery is measured on its last 30 days of history (since its last replacement, a rise of 15 points), giving the days left and the replacement date.
 
 | Entity | Description |
 |---|---|
-| `sensor.system_hub_battery_low_batteries` | Batteries below the threshold. Attributes: `unavailable`, `due`, `threshold`, `duration`, `batteries` (each with `entity_id`, `device_id`, `name`, `area`, `level`, `icon`, `low`, `alert`, `due`, `unavailable`, `below_since`, `drain_per_day`, `days_left`, `replace_by`, `battery_type`) |
+| `sensor.system_hub_battery_low_batteries` | Batteries below the threshold. Attributes: `unavailable`, `due`, `threshold`, `duration`, `batteries` (each with `entity_id`, `device_id`, `name`, `area`, `level`, `icon`, `low`, `alert`, `due`, `unavailable`, `below_since`, `drain_per_day`, `days_left`, `replace_by`, `battery_type`, and `sources` and `disagree` for sensors grouped as one battery) |
 | `sensor.system_hub_batteries_last_notification` | Time of the last notification. Attribute: `notified` |
 | `sensor.system_hub_batteries_spare_batteries` | Battery types short of spares. Attributes: `stock`, `needed`, `short` |
 | `sensor.system_hub_batteries_next_replacement` | Date the first battery reaches the threshold. Attributes: `reason` (what the date is: `forecast`, or since when the battery is `low` or `unavailable`, which come first), `entity_id`, `name`, `level`, `days_left`, `forecast_at` |

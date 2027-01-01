@@ -2,6 +2,7 @@
 
 A battery is a `sensor` with the `battery` device class (level in %) or a `binary_sensor` with the
 `battery` device class (`on` = low). A device with several of them is listed once, with its level sensor.
+Sensors of one battery read by several integrations can be grouped by hand: one battery too, its most recent reading.
 A service device (the charge of a home storage worked out by an integration) has no battery to replace: left out.
 A battery needs attention when it is *low* (below the threshold) or *unavailable* (`unavailable` /
 `unknown`, often a dead battery), and becomes *due* once it has needed attention for the configured
@@ -13,7 +14,7 @@ from __future__ import annotations
 import logging
 import re
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from functools import partial
 from itertools import pairwise
@@ -35,6 +36,7 @@ from ..const import DOMAIN
 from ..notify import async_send_notify
 from ..registry_compat import device_attr
 from .const import (
+    DISAGREE_POINTS,
     EVENT_LOW,
     EVENT_REPLACED,
     FORECAST_DAYS,
@@ -44,6 +46,7 @@ from .const import (
     FORECAST_RESET_JUMP,
     MAX_DURATION,
     NOTIFICATION_ID,
+    OLD_READING_HOURS,
     STOCK_HORIZON_DAYS,
     STORAGE_KEY,
     STORAGE_VERSION,
@@ -55,6 +58,29 @@ BATTERY = "battery"
 DOMAINS = ("sensor", "binary_sensor")
 # Battery changes are coalesced: a burst of them (start-up, a Zigbee mesh reporting) refreshes the list once a second.
 REFRESH_COOLDOWN = 1.0
+
+
+@dataclass(slots=True)
+class Source:
+    """One sensor of a battery read by several (a group set by hand)."""
+
+    entity_id: str
+    platform: str | None
+    level: int | None
+    low: bool
+    unavailable: bool
+    reported: datetime
+    old: bool
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "entity_id": self.entity_id,
+            "platform": self.platform,
+            "level": self.level,
+            "low": self.low,
+            "unavailable": self.unavailable,
+            "old": self.old,
+        }
 
 
 @dataclass(slots=True)
@@ -76,6 +102,14 @@ class Battery:
     replace_by: datetime | None = None
     # Battery Notes' type ("CR2032", "2× AA"), None when it is not installed or doesn't know the device.
     battery_type: str | None = None
+    # A group: its sensors, the one whose reading counts first; `entity_id` is the first of the group, always.
+    sources: list[Source] = field(default_factory=list)
+    disagree: bool = False
+
+    @property
+    def sensors(self) -> list[str]:
+        """The entities read for this battery."""
+        return [s.entity_id for s in self.sources] or [self.entity_id]
 
     @property
     def alert(self) -> bool:
@@ -94,8 +128,14 @@ class Battery:
             return "mdi:battery-outline"
         return f"mdi:battery-{max(10, round(self.level / 10) * 10)}"
 
-    def as_dict(self) -> dict[str, Any]:
+    def as_dict(self, *, reported: bool = False) -> dict[str, Any]:
+        """`reported`: with the time of each source's reading (the panel; not in the attributes of a sensor, which
+        would change with every report)."""
+        sources = [
+            {**s.as_dict(), "reported": s.reported.isoformat()} if reported else s.as_dict() for s in self.sources
+        ]
         return {
+            **({"sources": sources, "disagree": self.disagree} if sources else {}),
             "entity_id": self.entity_id,
             "device_id": self.device_id,
             "name": self.name,
@@ -128,6 +168,7 @@ class Battery:
             "days_left": "" if self.days_left is None else self.days_left,
             "replace_by": self.replace_by.date().isoformat() if self.replace_by else "",
             "battery_type": self.battery_type or "",
+            "sources": " ".join(s.entity_id for s in self.sources),
         }
 
 
@@ -174,6 +215,41 @@ def _reads_low(state: State) -> bool:
     if state.entity_id.startswith("binary_sensor."):
         return state.state == "on"
     return str(state.state).strip().casefold() in LOW_STATES
+
+
+def valid_groups(groups: Any) -> list[dict[str, Any]]:
+    """The groups of at least two sensors; the options can also be written by hand, in the YAML tab."""
+    if not isinstance(groups, list):
+        return []
+    return [
+        g
+        for g in groups
+        if isinstance(g, dict)
+        and isinstance(g.get("entities"), list)
+        and len(g["entities"]) > 1
+        and all(isinstance(e, str) for e in g["entities"])
+    ]
+
+
+def _source(state: State, entry: er.RegistryEntry | None, now: datetime, threshold: int) -> Source:
+    """What a sensor of a group reads now."""
+    unavailable = state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN)
+    level = None if state.domain == "binary_sensor" or unavailable else _level(state)
+    return Source(
+        entity_id=state.entity_id,
+        platform=entry.platform if entry else None,
+        level=level,
+        low=not unavailable and (_reads_low(state) if level is None else level < threshold),
+        unavailable=unavailable,
+        reported=state.last_reported,
+        old=now - state.last_reported >= timedelta(hours=OLD_READING_HOURS),
+    )
+
+
+def _disagree(sources: list[Source]) -> bool:
+    """Two recent levels of one battery are DISAGREE_POINTS or more apart."""
+    levels = [s.level for s in sources if s.level is not None and not s.old]
+    return len(levels) > 1 and max(levels) - min(levels) >= DISAGREE_POINTS
 
 
 def _rank(state: State) -> int:
@@ -263,7 +339,11 @@ class BatteryMonitor:
         battery_types: dict[str, str] | None = None,
         battery_models: dict[str, str] | None = None,
         included_labels: Iterable[str] = (),
+        groups: Iterable[dict[str, Any]] = (),
     ) -> None:
+        # The sensors grouped by hand: each group by the first of its sensors, and the group of each sensor.
+        self.groups = {g["entities"][0]: g for g in valid_groups(groups)}
+        self._group_of = {entity_id: first for first, g in self.groups.items() for entity_id in g["entities"]}
         self.included_labels = set(included_labels)
         self.hass = hass
         self.entry_id = entry_id
@@ -344,7 +424,7 @@ class BatteryMonitor:
         """Measure the drain of every level battery on its recorded history, and refresh the forecasts."""
         now = dt_util.utcnow()
         self.forecast_at = now
-        entity_ids = [b.entity_id for b in self.batteries if b.entity_id.startswith("sensor.")]
+        entity_ids = [e for b in self.batteries for e in b.sensors if e.startswith("sensor.")]
         if not entity_ids:
             self._drain = {}
             return
@@ -383,7 +463,7 @@ class BatteryMonitor:
         self.async_refresh()
         # Batteries already low or unavailable when first seen (just installed, or newly found): look
         # up in the history since when, rather than starting the count now.
-        new = [b.entity_id for b in self.alerts if b.entity_id not in known]
+        new = [b.entity_id for b in self.alerts if b.entity_id not in known and not b.sources]
         if new:
             try:
                 await self._async_backfill(new)
@@ -484,16 +564,25 @@ class BatteryMonitor:
         below_before = dict(self._below_since)
         entities = er.async_get(self.hass)
         devices = dr.async_get(self.hass)
-        areas = ar.async_get(self.hass)
 
         # One battery per device: its level sensor wins over a low-battery binary sensor, which wins over a sensor
         # that only reports a state ("normal" / "low").
+        # Grouped sensors are one battery: the devices they belong to are not listed beside it.
         chosen: dict[str, tuple[State, er.RegistryEntry | None]] = {}
+        members: dict[str, list[tuple[State, er.RegistryEntry | None]]] = {}
+        grouped_devices = {
+            entry.device_id for e in self._group_of if (entry := entities.async_get(e)) is not None and entry.device_id
+        }
         for state in self.hass.states.async_all(DOMAINS):
             if state.attributes.get(ATTR_DEVICE_CLASS) != BATTERY:
                 continue
             entry = entities.async_get(state.entity_id)
             if self._ignored(state.entity_id, entry):
+                continue
+            if (group := self._group_of.get(state.entity_id)) is not None:
+                members.setdefault(group, []).append((state, entry))
+                continue
+            if entry and entry.device_id in grouped_devices:
                 continue
             owner = devices.async_get(entry.device_id) if entry and entry.device_id else None
             if owner is not None and owner.entry_type is dr.DeviceEntryType.SERVICE:
@@ -504,6 +593,8 @@ class BatteryMonitor:
                 chosen[key] = (state, entry)
 
         batteries: list[Battery] = []
+        for first, found in members.items():
+            batteries.append(self._grouped(first, found, now))
         for state, entry in chosen.values():
             battery_device_id = entry.device_id if entry else None
             device = devices.async_get(battery_device_id) if battery_device_id else None
@@ -522,40 +613,21 @@ class BatteryMonitor:
             else:
                 self._below_since.pop(state.entity_id, None)
             since = self._below_since.get(state.entity_id)
-            # Set by hand for this battery or its model, else Battery Notes: the battery's own type attributes, else its
-            # device's *Battery type* sensor.
-            model = str(device_attr(devices, device, "model") or "").strip()
-            kind = battery_type(
-                self.battery_types.get(state.entity_id) or (self.battery_models.get(model) if model else None)
-            )
-            if kind is None:
-                kind = battery_type(state.attributes.get("battery_type"), state.attributes.get("battery_quantity"))
-            if kind is None and (type_state := _type_sensor(self.hass, entities, battery_device_id)) is not None:
-                kind = battery_type(type_state.state, type_state.attributes.get("battery_quantity"))
-            area_id = (entry.area_id if entry else None) or (device.area_id if device else None)
-            area = areas.async_get_area(area_id) if area_id else None
             name = (device.name_by_user or device.name) if device else None
             battery = Battery(
                 entity_id=state.entity_id,
                 device_id=device.id if device else None,
                 name=name or state.name,
-                area=area.name if area else None,
+                area=self._area(state, entry),
                 level=level,
                 low=low,
                 unavailable=unavailable,
                 below_since=since,
                 due=since is not None and now - since >= self.duration,
                 drain_per_day=self._drain.get(state.entity_id),
-                battery_type=kind,
+                battery_type=self._type(state, entry),
             )
-            # Days before the level reaches the threshold at the measured drain (a stable level has no date).
-            if battery.drain_per_day and level is not None and not battery.alert:
-                battery.days_left = max(0, int((level - self.threshold) / battery.drain_per_day))
-                # A date (the start of that day): the sensor must not move with every refresh. The day is Home
-                # Assistant's: `now` is in UTC, still the day before there for the first hours of a day in Europe.
-                battery.replace_by = dt_util.start_of_local_day(
-                    dt_util.as_local(now) + timedelta(days=battery.days_left)
-                )
+            self._forecast(battery, now)
             batteries.append(battery)
 
         # Needing attention first: lowest levels, then low binary sensors, then unavailable batteries.
@@ -572,6 +644,76 @@ class BatteryMonitor:
             self._store.async_delay_save(self._data, 5)
         self._notify_listeners()
 
+    def _type(self, state: State, entry: er.RegistryEntry | None) -> str | None:
+        """Set by hand for this battery or its model, else Battery Notes: the battery's own type attributes, else its
+        device's *Battery type* sensor."""
+        devices = dr.async_get(self.hass)
+        device_id = entry.device_id if entry else None
+        device = devices.async_get(device_id) if device_id else None
+        model = str(device_attr(devices, device, "model") or "").strip()
+        kind = battery_type(
+            self.battery_types.get(state.entity_id) or (self.battery_models.get(model) if model else None)
+        )
+        if kind is None:
+            kind = battery_type(state.attributes.get("battery_type"), state.attributes.get("battery_quantity"))
+        if kind is None and (found := _type_sensor(self.hass, er.async_get(self.hass), device_id)) is not None:
+            kind = battery_type(found.state, found.attributes.get("battery_quantity"))
+        return kind
+
+    def _area(self, state: State, entry: er.RegistryEntry | None) -> str | None:
+        """The area of a battery entity, else of its device."""
+        device = dr.async_get(self.hass).async_get(entry.device_id) if entry and entry.device_id else None
+        area_id = (entry.area_id if entry else None) or (device.area_id if device else None)
+        area = ar.async_get(self.hass).async_get_area(area_id) if area_id else None
+        return area.name if area else None
+
+    def _forecast(self, battery: Battery, now: datetime) -> None:
+        """Days before the level reaches the threshold at the measured drain (a stable level has no date)."""
+        if not battery.drain_per_day or battery.level is None or battery.alert:
+            return
+        battery.days_left = max(0, int((battery.level - self.threshold) / battery.drain_per_day))
+        # A date (the start of that day): the sensor must not move with every refresh. The day is Home
+        # Assistant's: `now` is in UTC, still the day before there for the first hours of a day in Europe.
+        battery.replace_by = dt_util.start_of_local_day(dt_util.as_local(now) + timedelta(days=battery.days_left))
+
+    def _grouped(self, first: str, found: list[tuple[State, er.RegistryEntry | None]], now: datetime) -> Battery:
+        """One battery read by several sensors: the most recent reading counts (a level before a low / normal state, a
+        recent one before an old one); unavailable only when they all are."""
+        group = self.groups[first]
+        found.sort(key=lambda m: group["entities"].index(m[0].entity_id))
+        sources = [_source(state, entry, now, self.threshold) for state, entry in found]
+        sources.sort(key=lambda s: (not s.unavailable, not s.old, s.level is not None, s.reported), reverse=True)
+        best = sources[0]
+        disagree = _disagree(sources)
+        # Since when it needs attention: what its sensors had counted alone is kept when they are grouped.
+        if best.low or best.unavailable:
+            counted = [self._below_since[e] for e in group["entities"] if e in self._below_since]
+            self._below_since[first] = min(counted, default=now)
+        elif not disagree:
+            # Two readings that disagree take turns as the most recent one: the count goes on until they agree.
+            self._below_since.pop(first, None)
+        since = self._below_since.get(first) if best.low or best.unavailable else None
+        devices = dr.async_get(self.hass)
+        entry = found[0][1]
+        device = devices.async_get(entry.device_id) if entry and entry.device_id else None
+        battery = Battery(
+            entity_id=first,
+            device_id=device.id if device else None,
+            name=group.get("name") or (device and (device.name_by_user or device.name)) or found[0][0].name,
+            area=next((area for m in found if (area := self._area(*m))), None),
+            level=best.level,
+            low=best.low,
+            unavailable=best.unavailable,
+            below_since=since,
+            due=since is not None and now - since >= self.duration,
+            drain_per_day=self._drain.get(best.entity_id),
+            battery_type=next((kind for m in found if (kind := self._type(*m))), None),
+            sources=sources,
+            disagree=disagree,
+        )
+        self._forecast(battery, now)
+        return battery
+
     def _fire_events(self, batteries: list[Battery]) -> None:
         """Fire `system_hub_battery_low` and `system_hub_battery_replaced` on a change from the last available reading.
 
@@ -587,13 +729,16 @@ class BatteryMonitor:
             if b.unavailable:
                 continue
             previous = self._last.get(b.entity_id)
-            self._last[b.entity_id] = (b.level, b.low)
+            # Sensors of a group that disagree take turns: no jump between them is a new battery, and a low one is told
+            # once. The reading they agree on next is compared with the last one they agreed on.
+            settled = not b.disagree or previous is None
+            self._last[b.entity_id] = (b.level, b.low) if settled else (previous[0], previous[1] or b.low)
             if previous is None or not running:
                 continue
             level, low = previous
             data = {"entry_id": self.entry_id, "entity_id": b.entity_id, "device_id": b.device_id, "name": b.name}
             # A rise of FORECAST_RESET_JUMP points or more is a new battery, as for the forecast.
-            if level is not None and b.level is not None and b.level - level >= FORECAST_RESET_JUMP:
+            if settled and level is not None and b.level is not None and b.level - level >= FORECAST_RESET_JUMP:
                 self.hass.bus.async_fire(EVENT_REPLACED, {**data, "level": b.level, "previous_level": level})
                 self._use_spares(b)
             elif b.low and not low:
