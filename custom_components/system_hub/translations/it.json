@@ -240,7 +240,7 @@
           "off_time": "Spenta per"
         },
         "data_description": {
-          "device_id": "Il dispositivo da riavviare: tutte le sue entità attive devono essere non disponibili.",
+          "device_id": "Il dispositivo da riavviare: tutte le sue entità attive devono essere non disponibili. Un sensore di connettività spento conta come non disponibile.",
           "switch": "L'interruttore che lo alimenta. Spento solo se è acceso: una presa spenta o non disponibile non viene toccata.",
           "delay": "Minuti in cui tutte le entità del dispositivo devono essere non disponibili prima di spegnere la sua presa. L'attesa tra due riavvii raddoppia ogni volta.",
           "min_devices": "1 controlla solo questo dispositivo. Valori maggiori richiedono che più dispositivi della stessa voce di integrazione, incluso quello scelto, restino indisponibili per tutto il ritardo.",

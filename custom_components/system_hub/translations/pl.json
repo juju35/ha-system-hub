@@ -240,7 +240,7 @@
           "off_time": "Wyłączone przez"
         },
         "data_description": {
-          "device_id": "Urządzenie do zrestartowania: wszystkie jego włączone encje muszą być niedostępne.",
+          "device_id": "Urządzenie do zrestartowania: wszystkie jego włączone encje muszą być niedostępne. Wyłączony czujnik łączności liczy się jako niedostępny.",
           "switch": "Przełącznik, który je zasila. Wyłączany tylko, gdy jest włączony: wyłączone lub niedostępne gniazdko pozostaje nietknięte.",
           "delay": "Minuty, przez które wszystkie encje urządzenia muszą być niedostępne, zanim jego gniazdko zostanie wyłączone. Opóźnienie między dwoma restartami za każdym razem się podwaja.",
           "min_devices": "1 sprawdza tylko to urządzenie. Większa wartość wymaga niedostępności kilku urządzeń z tego samego wpisu integracji, w tym wybranego, przez cały czas oczekiwania.",

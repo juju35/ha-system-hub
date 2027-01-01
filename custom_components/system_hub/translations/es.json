@@ -240,7 +240,7 @@
           "off_time": "Apagado durante"
         },
         "data_description": {
-          "device_id": "El dispositivo que reiniciar: todas sus entidades activas deben estar no disponibles.",
+          "device_id": "El dispositivo que reiniciar: todas sus entidades activas deben estar no disponibles. Un sensor de conectividad apagado cuenta como no disponible.",
           "switch": "El interruptor que lo alimenta. Solo se apaga si está encendido: un enchufe apagado o no disponible no se toca.",
           "delay": "Minutos que todas las entidades del dispositivo deben estar no disponibles antes de apagar su enchufe. La espera entre dos reinicios se duplica cada vez.",
           "min_devices": "1 supervisa solo este dispositivo. Un valor mayor exige que varios dispositivos de la misma entrada de integración, incluido el elegido, permanezcan sin conexión durante todo el plazo.",

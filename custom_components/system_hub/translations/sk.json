@@ -240,7 +240,7 @@
           "off_time": "Vypnutá na"
         },
         "data_description": {
-          "device_id": "Zariadenie na reštart: všetky jeho povolené entity musia byť nedostupné.",
+          "device_id": "Zariadenie na reštart: všetky jeho povolené entity musia byť nedostupné. Vypnutý senzor pripojenia sa počíta ako nedostupný.",
           "switch": "Spínač, ktorý ho napája. Vypne sa, len ak je zapnutý: vypnutá alebo nedostupná zásuvka zostane nedotknutá.",
           "delay": "Minúty, počas ktorých musia byť všetky entity zariadenia nedostupné, kým sa jeho zásuvka vypne. Čakanie medzi dvoma reštartmi sa zakaždým zdvojnásobí.",
           "min_devices": "1 sleduje iba toto zariadenie. Vyššia hodnota vyžaduje, aby viac zariadení z rovnakého záznamu integrácie vrátane vybraného bolo nedostupných počas celej čakacej doby.",

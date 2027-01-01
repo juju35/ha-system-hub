@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.23.1 - 2027-01-01
+
+### Fixes
+- **Sentinel**: a device to power cycle whose connectivity sensor turns *off* instead of *unavailable* (a ping, a network switch over SNMP) is now detected; its rule never ran before
+
 ## 5.23.0 - 2027-01-01
 
 ### Features

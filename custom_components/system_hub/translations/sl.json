@@ -240,7 +240,7 @@
           "off_time": "Izklopljena za"
         },
         "data_description": {
-          "device_id": "Naprava za ponovni zagon: vse njene omogočene entitete morajo biti nedosegljive.",
+          "device_id": "Naprava za ponovni zagon: vse njene omogočene entitete morajo biti nedosegljive. Izklopljen senzor povezljivosti šteje kot nedosegljiv.",
           "switch": "Stikalo, ki jo napaja. Izklopi se le, če je vklopljeno: izklopljena ali nedosegljiva vtičnica ostane nedotaknjena.",
           "delay": "Minute, ko morajo biti vse entitete naprave nedosegljive, preden se njena vtičnica izklopi. Čakanje med dvema ponovnima zagonoma se vsakič podvoji.",
           "min_devices": "1 spremlja le to napravo. Višja vrednost zahteva, da je več naprav istega vnosa integracije, vključno z izbrano, nedosegljivih ves čas čakanja.",

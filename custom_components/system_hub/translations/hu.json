@@ -240,7 +240,7 @@
           "off_time": "Kikapcsolva ennyi ideig"
         },
         "data_description": {
-          "device_id": "Az újraindítandó eszköz: minden engedélyezett entitásának elérhetetlennek kell lennie.",
+          "device_id": "Az újraindítandó eszköz: minden engedélyezett entitásának elérhetetlennek kell lennie. A kikapcsolt állapotú kapcsolatérzékelő elérhetetlennek számít.",
           "switch": "Az azt tápláló kapcsoló. Csak bekapcsolt állapotban kapcsol ki: a kikapcsolt vagy elérhetetlen konnektor érintetlen marad.",
           "delay": "Percek, ameddig az eszköz összes entitásának elérhetetlennek kell lennie, mielőtt a konnektora kikapcsol. A két újraindítás közötti várakozás minden alkalommal duplázódik.",
           "min_devices": "1 esetén csak ezt az eszközt figyeli. Nagyobb értéknél ugyanazon integrációs bejegyzés több eszközének, köztük a kiválasztottnak is elérhetetlennek kell lennie a teljes várakozási idő alatt.",

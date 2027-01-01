@@ -240,7 +240,7 @@
           "off_time": "Isključena tokom"
         },
         "data_description": {
-          "device_id": "Uređaj za restart: svi njegovi omogućeni entiteti moraju biti nedostupni.",
+          "device_id": "Uređaj za restart: svi njegovi omogućeni entiteti moraju biti nedostupni. Isključen senzor povezanosti računa se kao nedostupan.",
           "switch": "Prekidač koji ga napaja. Isključuje se samo ako je uključen: isključena ili nedostupna utičnica se ne dira.",
           "delay": "Minuti tokom kojih svi entiteti uređaja moraju biti nedostupni pre isključivanja njegove utičnice. Čekanje između dva restarta se svaki put udvostručuje.",
           "min_devices": "1 prati samo ovaj uređaj. Veća vrednost zahteva da više uređaja istog unosa integracije, uključujući izabrani, bude nedostupno sve vreme čekanja.",

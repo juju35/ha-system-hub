@@ -587,7 +587,7 @@ For a device that only comes back once its power is cut (a router, a hub, a came
 
 | Field | Default | Description |
 |---|---|---|
-| Device | — | The device to restart: all its entities (the plug left out) must be unavailable |
+| Device | — | The device to restart: all its entities (the plug left out) must be unavailable; a connectivity sensor that is off (a ping, the *online* sensor of an integration) counts as unavailable |
 | Smart plug | — | The `switch` that powers it |
 | Unavailable for | 10 min | Before the plug is switched off, 1 to 1440 min |
 | Minimum unavailable devices | 1 | At 1, monitor only the chosen device. At 2 or more, require the chosen device and enough other devices on the same integration entry to remain unavailable for the full delay. |

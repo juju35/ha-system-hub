@@ -240,7 +240,7 @@
           "off_time": "Izslēgta uz"
         },
         "data_description": {
-          "device_id": "Restartējamā ierīce: visām tās iespējotajām entītijām jābūt nepieejamām.",
+          "device_id": "Restartējamā ierīce: visām tās iespējotajām entītijām jābūt nepieejamām. Izslēgts savienojamības sensors tiek uzskatīts par nepieejamu.",
           "switch": "Slēdzis, kas to baro. Tiek izslēgts tikai tad, ja ir ieslēgts: izslēgta vai nepieejama kontaktligzda netiek aiztikta.",
           "delay": "Minūtes, cik ilgi visām ierīces entītijām jābūt nepieejamām, pirms tās kontaktligzda tiek izslēgta. Gaidīšana starp divām restartēšanām katru reizi dubultojas.",
           "min_devices": "1 pārbauda tikai šo ierīci. Lielākai vērtībai vairākām viena integrācijas ieraksta ierīcēm, ieskaitot izvēlēto, jābūt nepieejamām visu gaidīšanas laiku.",

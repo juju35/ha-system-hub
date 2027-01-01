@@ -240,7 +240,7 @@
           "off_time": "Avstängt i"
         },
         "data_description": {
-          "device_id": "Enheten som ska startas om: alla dess aktiverade entiteter måste vara otillgängliga.",
+          "device_id": "Enheten som ska startas om: alla dess aktiverade entiteter måste vara otillgängliga. En anslutningssensor som är av räknas som otillgänglig.",
           "switch": "Brytaren som driver den. Stängs bara av när den är på: ett uttag som är av eller otillgängligt lämnas orört.",
           "delay": "Minuter som alla enhetens entiteter måste ha varit otillgängliga innan dess uttag stängs av. Väntetiden mellan två omstarter fördubblas varje gång.",
           "min_devices": "1 övervakar bara denna enhet. Högre värden kräver att flera enheter från samma integrationspost, inklusive den valda, är otillgängliga under hela väntetiden.",

@@ -240,7 +240,7 @@
           "off_time": "Desligada durante"
         },
         "data_description": {
-          "device_id": "O dispositivo a reiniciar: todas as suas entidades ativas têm de estar indisponíveis.",
+          "device_id": "O dispositivo a reiniciar: todas as suas entidades ativas têm de estar indisponíveis. Um sensor de conectividade desligado conta como indisponível.",
           "switch": "O interruptor que o alimenta. Só é desligado se estiver ligado: uma tomada desligada ou indisponível não é tocada.",
           "delay": "Minutos em que todas as entidades do dispositivo têm de estar indisponíveis antes de desligar a sua tomada. A espera entre dois reinícios duplica de cada vez.",
           "min_devices": "1 verifica apenas este dispositivo. Valores superiores exigem que vários dispositivos da mesma entrada de integração, incluindo o selecionado, permaneçam indisponíveis durante todo o intervalo.",

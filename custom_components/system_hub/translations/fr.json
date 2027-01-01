@@ -240,7 +240,7 @@
           "off_time": "Éteinte pendant"
         },
         "data_description": {
-          "device_id": "L'appareil à redémarrer : toutes ses entités actives doivent être indisponibles.",
+          "device_id": "L'appareil à redémarrer : toutes ses entités actives doivent être indisponibles. Un capteur de connectivité à l'arrêt compte comme indisponible.",
           "switch": "Le switch qui l'alimente. Éteint seulement s'il est allumé : une prise éteinte ou indisponible n'est pas touchée.",
           "delay": "Minutes pendant lesquelles toutes les entités de l'appareil doivent être indisponibles avant d'éteindre sa prise. Le délai entre deux redémarrages double à chaque fois.",
           "min_devices": "1 surveille cet appareil seul. Au-delà, plusieurs appareils de la même entrée d’intégration doivent rester indisponibles pendant tout le délai. L’appareil choisi est inclus dans le seuil.",

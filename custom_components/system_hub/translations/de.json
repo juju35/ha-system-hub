@@ -240,7 +240,7 @@
           "off_time": "Aus für"
         },
         "data_description": {
-          "device_id": "Das neu zu startende Gerät: alle seine aktivierten Entitäten müssen nicht verfügbar sein.",
+          "device_id": "Das neu zu startende Gerät: alle seine aktivierten Entitäten müssen nicht verfügbar sein. Ein Verbindungssensor, der aus ist, zählt als nicht verfügbar.",
           "switch": "Der Schalter, der es versorgt. Nur ausgeschaltet, wenn er an ist: eine ausgeschaltete oder nicht verfügbare Steckdose bleibt unberührt.",
           "delay": "Minuten, die alle Entitäten des Geräts nicht verfügbar sein müssen, bevor seine Steckdose ausgeschaltet wird. Die Wartezeit zwischen zwei Neustarts verdoppelt sich jedes Mal.",
           "min_devices": "1 überwacht nur dieses Gerät. Bei höheren Werten müssen mehrere Geräte desselben Integrationseintrags einschließlich des ausgewählten Geräts während der gesamten Wartezeit ausfallen.",

@@ -14,8 +14,9 @@ the integration has recovered (or is removed or disabled), whose "Try again" (li
 starts over and reloads it at once. The counts are saved with the history, so a restart keeps them.
 
 A device can also be associated with the smart plug that powers it (power cycles): once all its enabled
-entities have been unavailable for its own delay, the plug is switched off, then on again after a few
-seconds, with the same rules (no cycle during the start, pause entity, doubling delay, limit, notifications).
+entities have been unavailable for its own delay (a connectivity sensor that is off counts as unavailable: that is
+how a ping or the integration itself tells that the device is silent), the plug is switched off, then on again after
+a few seconds, with the same rules (no cycle during the start, pause entity, doubling delay, limit, notifications).
 A plug that is off (on purpose) or unavailable is left alone, and a plug switched off by the watchdog is always
 switched on again, after a restart of Home Assistant too.
 
@@ -34,9 +35,12 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.components import persistent_notification
+from homeassistant.components.binary_sensor import DOMAIN as BINARY_SENSOR_DOMAIN
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN
 from homeassistant.config_entries import ConfigEntry, ConfigEntryChange, ConfigEntryState
 from homeassistant.const import (
+    ATTR_DEVICE_CLASS,
     ATTR_ENTITY_ID,
     SERVICE_TURN_OFF,
     SERVICE_TURN_ON,
@@ -184,6 +188,17 @@ def _telling(states: list[State]) -> list[State]:
     The state of a button is when it was last pressed (`unknown`: never): several integrations keep it while the
     connection is lost, so it proves nothing. Those with buttons only are still judged on them."""
     return [s for s in states if s.domain != BUTTON_DOMAIN] or states
+
+
+def _down(state: State) -> bool:
+    """Whether an entity of a device to power cycle tells that the device is down.
+
+    A connectivity sensor never becomes unavailable with its device: it turns off."""
+    return state.state == STATE_UNAVAILABLE or (
+        state.state == STATE_OFF
+        and state.domain == BINARY_SENSOR_DOMAIN
+        and state.attributes.get(ATTR_DEVICE_CLASS) == BinarySensorDeviceClass.CONNECTIVITY
+    )
 
 
 class IntegrationWatchdog:
@@ -860,8 +875,7 @@ class IntegrationWatchdog:
                 continue
             states = self._device_states(cycle, device.id)
             if states and all(
-                s.state == STATE_UNAVAILABLE and s.last_changed <= cutoff and not s.attributes.get("restored")
-                for s in states
+                _down(s) and s.last_changed <= cutoff and not s.attributes.get("restored") for s in states
             ):
                 affected.append(device.id)
         return affected
@@ -890,7 +904,7 @@ class IntegrationWatchdog:
             if cycle:
                 row["recovered"] = sum(
                     any(
-                        s.state not in (STATE_UNAVAILABLE, "unknown") and not s.attributes.get("restored")
+                        not _down(s) and s.state != "unknown" and not s.attributes.get("restored")
                         for s in self._device_states(cycle, d)
                     )
                     for d in pending
@@ -901,7 +915,7 @@ class IntegrationWatchdog:
 
     @callback
     def async_find_unavailable_devices(self) -> list[tuple[PowerCycle, UnavailableDevice]]:
-        """The devices of the power cycles whose enabled entities (with a state) are all unavailable."""
+        """The devices of the power cycles whose enabled entities (with a state) are all down."""
         devices = dr.async_get(self.hass)
         found = []
         powered = self._powered()
@@ -912,7 +926,7 @@ class IntegrationWatchdog:
                 continue
             device = devices.async_get(cycle.device_id)
             states = self._device_states(cycle) if device is not None and not device.disabled else []
-            if not states or any(s.state != STATE_UNAVAILABLE for s in states):
+            if not states or not all(_down(s) for s in states):
                 continue
             entry_id = _device_entry_id(device)
             entry = self.hass.config_entries.async_get_entry(entry_id) if entry_id else None
@@ -958,8 +972,8 @@ class IntegrationWatchdog:
             if device_id in current:
                 attempts.recovered_at = None
                 continue
-            # Available again only with an entity whose state is not unavailable (not a device without states).
-            if not any(s.state != STATE_UNAVAILABLE for s in self._device_states(cycle)):
+            # Available again only with an entity that tells so (not a device without states).
+            if all(_down(s) for s in self._device_states(cycle)):
                 continue
             if attempts.recovered_at is None:
                 attempts.recovered_at = now

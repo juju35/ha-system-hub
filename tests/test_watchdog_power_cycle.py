@@ -477,3 +477,59 @@ async def test_a_button_does_not_hold_the_power_cycle(hass: HomeAssistant, freez
     freezer.tick(timedelta(minutes=16))
     await _check(hass)
     assert plug == ["turn_off", "turn_on"]
+
+
+@pytest.mark.parametrize("others", [[], [STATE_UNAVAILABLE]], ids=["ping", "with other entities"])
+async def test_connectivity_sensor_off_counts_as_unavailable(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, plug: list[str], others: list[str]
+):
+    """A ping, or the online sensor of an integration, turns off when the device is silent."""
+    device_id = _device(hass, others)
+    online = _binary_sensor(hass, device_id, "connectivity")
+    await _setup(hass, device_id)
+    freezer.tick(timedelta(minutes=30))
+    await _check(hass)
+    assert plug == []
+
+    hass.states.async_set(online, STATE_OFF, {"device_class": "connectivity"})
+    freezer.tick(timedelta(minutes=9))
+    await _check(hass)
+    assert plug == []
+    freezer.tick(timedelta(minutes=1))
+    await _check(hass)
+    assert plug == ["turn_off", "turn_on"]
+
+    # Back on: the count starts over once it has lasted
+    hass.states.async_set(online, STATE_ON, {"device_class": "connectivity"})
+    await _check(hass)
+    freezer.tick(timedelta(minutes=10))
+    await _check(hass)
+    assert _notification(hass, device_id) is None
+    assert plug == ["turn_off", "turn_on"]
+
+
+@pytest.mark.parametrize(
+    ("device_class", "others"), [("door", []), ("connectivity", ["12"])], ids=["not connectivity", "device answers"]
+)
+async def test_binary_sensor_off_alone_is_not_an_outage(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, plug: list[str], device_class: str, others: list[str]
+):
+    device_id = _device(hass, others)
+    hass.states.async_set(_binary_sensor(hass, device_id, device_class), STATE_OFF, {"device_class": device_class})
+    await _setup(hass, device_id)
+    freezer.tick(timedelta(minutes=30))
+    await _check(hass)
+    assert plug == []
+
+
+def _binary_sensor(hass: HomeAssistant, device_id: str, device_class: str) -> str:
+    """Add a binary sensor, on, to the device."""
+    entity = er.async_get(hass).async_get_or_create(
+        "binary_sensor",
+        "box",
+        "online",
+        config_entry=hass.config_entries.async_entries("box")[0],
+        device_id=device_id,
+    )
+    hass.states.async_set(entity.entity_id, STATE_ON, {"device_class": device_class})
+    return entity.entity_id

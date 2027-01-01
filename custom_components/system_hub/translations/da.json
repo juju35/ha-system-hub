@@ -240,7 +240,7 @@
           "off_time": "Slukket i"
         },
         "data_description": {
-          "device_id": "Enheden, der skal genstartes: alle dens aktiverede entiteter skal være utilgængelige.",
+          "device_id": "Enheden, der skal genstartes: alle dens aktiverede entiteter skal være utilgængelige. En forbindelsessensor, der er slået fra, tæller som utilgængelig.",
           "switch": "Kontakten, der forsyner den. Slukkes kun, når den er tændt: et stik, der er slukket eller utilgængeligt, røres ikke.",
           "delay": "Minutter, alle enhedens entiteter skal have været utilgængelige, før dens stik slukkes. Ventetiden mellem to genstarter fordobles hver gang.",
           "min_devices": "1 overvåger kun denne enhed. Ved højere værdier skal flere enheder fra samme integrationspost, inklusive den valgte, være utilgængelige i hele ventetiden.",
