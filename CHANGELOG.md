@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.21.0 - 2027-01-01
 
 ### Features
 - **Batteries**: the sensors of one battery read by several integrations can be grouped (**Settings → Batteries → Same battery, several sensors**): one line, counted once everywhere, with its most recent reading, its sources on a click and *Sources disagree* from 15 points apart (#408)
