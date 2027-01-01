@@ -45,6 +45,7 @@ export class SystemHubCardEditorBase extends HTMLElement {
           },
         },
         { name: 'illustration', selector: { boolean: {} } },
+        { name: 'animations', selector: { boolean: {} } },
         {
           name: 'illustration_theme',
           selector: { select: { mode: 'dropdown', options: ['auto', 'day', 'night'].map((v) => ({ value: v, label: this._t(`card_theme_${v}`, { auto: 'Automatic (follows the theme)', day: 'Day', night: 'Night' }[v]) })) } },
@@ -86,7 +87,7 @@ export class SystemHubCardEditorBase extends HTMLElement {
     if (!this._form) {
       this._form = document.createElement('ha-form');
       this._form.computeLabel = (s) =>
-        ({ module: this._t('card_module', 'Module'), groups: this._t('card_groups', 'Groups'), hide_ok: this._t('card_hide_ok', 'Hide what is fine'), show_title: this._t('card_show_title', 'Show title'), show_subtitle: this._t('card_show_subtitle', 'Show subtitle'), illustration: this._t('card_illustration', 'Illustration'), illustration_theme: this._t('card_illustration_theme', 'Illustration theme'), zoom: this._t('card_zoom', 'Detail button') })[s.name] || s.name;
+        ({ module: this._t('card_module', 'Module'), groups: this._t('card_groups', 'Groups'), hide_ok: this._t('card_hide_ok', 'Hide what is fine'), show_title: this._t('card_show_title', 'Show title'), show_subtitle: this._t('card_show_subtitle', 'Show subtitle'), illustration: this._t('card_illustration', 'Illustration'), animations: this._t('card_animations', 'Animations'), illustration_theme: this._t('card_illustration_theme', 'Illustration theme'), zoom: this._t('card_zoom', 'Detail button') })[s.name] || s.name;
       this._form.addEventListener('value-changed', (ev) => {
         ev.stopPropagation();
         var value = ev.detail.value;
@@ -102,6 +103,7 @@ export class SystemHubCardEditorBase extends HTMLElement {
         if (config.show_title === true) delete config.show_title;
         if (config.show_subtitle === true) delete config.show_subtitle;
         if (config.illustration === true) delete config.illustration;
+        if (config.animations === true) delete config.animations;
         if (config.zoom === true) delete config.zoom;
         if (!config.illustration_theme || config.illustration_theme === 'auto') delete config.illustration_theme;
         this._emit(config);
@@ -110,7 +112,7 @@ export class SystemHubCardEditorBase extends HTMLElement {
     }
     this._form.hass = this._hass;
     this._form.schema = this._schema();
-    this._form.data = this._config.module === 'status' ? { show_title: true, show_subtitle: true, illustration: true, illustration_theme: 'auto', ...(this.constructor.mini ? { zoom: true } : {}), ...this._config } : this._config;
+    this._form.data = this._config.module === 'status' ? { show_title: true, show_subtitle: true, illustration: true, animations: true, illustration_theme: 'auto', ...(this.constructor.mini ? { zoom: true } : {}), ...this._config } : this._config;
     this._mountInner();
   }
 
