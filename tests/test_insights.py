@@ -880,6 +880,8 @@ async def test_report_settings_step(hass: HomeAssistant) -> None:
     assert done["type"] == "create_entry"
     assert entry.options["report"]["time"] == "08:15"
     assert entry.options["report"]["weekday"] == "mon"
+    # The options saved reload System Hub: ended before the test, or its timers start once Home Assistant has stopped
+    await hass.async_block_till_done()
 
 
 async def test_startup_recorded_again_once_added_back(hass: HomeAssistant) -> None:
