@@ -210,6 +210,26 @@ async def test_conflict_audit(hass, hass_ws_client):
     await client.send_json_auto_id({"type": "system_hub/automation_audit"})
     conflicts = (await client.receive_json())["result"]["conflicts"]
     assert [(c["target"], c["before"], c["after"]) for c in conflicts] == [("light.hall", "turn_on", "turn_off")]
+    assert set(conflicts[0]["automations"]) == {"automation.hall_at_night", "automation.leaving_home"}
+    key = conflicts[0]["key"]
+
+    async def act(action, key=key):
+        await client.send_json_auto_id({"type": "system_hub/conflict", "key": key, "action": action})
+        return await client.receive_json()
+
+    entry = hass.config_entries.async_entries("system_hub")[0]
+    # Normal: told apart, kept in the options, no reload
+    result = (await act("normal"))["result"]
+    assert (result["conflicts"], [c["key"] for c in result["normal"]]) == ([], [key])
+    assert entry.options["automations"]["normal_conflicts"] == [key]
+    # Watched again: what was seen meanwhile is back
+    result = (await act("watch"))["result"]
+    assert ([c["key"] for c in result["conflicts"]], result["normal"]) == ([key], [])
+    # Dealt with: gone until it happens again
+    assert (await act("done"))["result"]["conflicts"] == []
+    assert entry.options["automations"]["normal_conflicts"] == []
+    for bad in ("light.hall", "light.hall|automation.a|script.b", "light.hall|automation.a|<b>"):
+        assert (await act("normal", bad))["error"]["code"] == "invalid_format"
 
 
 async def test_unknown_condition_shows_the_steps(hass):

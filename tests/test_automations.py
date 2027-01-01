@@ -239,7 +239,9 @@ async def test_excluded_devices_by_id_and_name(hass: HomeAssistant, hass_ws_clie
 
 
 async def test_settings_form(hass: HomeAssistant) -> None:
-    entry = await _setup_with(hass, {"exclude_entities": ["automation.test_*"]})
+    entry = await _setup_with(
+        hass, {"exclude_entities": ["automation.test_*"], "normal_conflicts": ["light.a|automation.a|automation.b"]}
+    )
     result = await hass.config_entries.options.async_init(entry.entry_id, context={"source": "system_hub_panel"})
     assert "automations" in result["menu_options"]
     form = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "automations"})
@@ -250,6 +252,8 @@ async def test_settings_form(hass: HomeAssistant) -> None:
     assert done["type"] == "create_entry"
     await hass.async_block_till_done()
     assert entry.options["automations"] == {
+        # Said normal in the tab: kept
+        "normal_conflicts": ["light.a|automation.a|automation.b"],
         "exclude_devices": [],
         "exclude_entities": ["sensor.a", "automation.b*"],
         "excluded_labels": [],

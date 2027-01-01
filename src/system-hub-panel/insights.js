@@ -598,11 +598,33 @@ export var SH_INSIGHTS_METHODS = {
     var auditCard = this._scList('mdi:code-braces', this._t('au_audit_title'), audit ? String(audit.reduce((n, i) => n + i.findings.length, 0)) : '', auditRows);
     // The tools (why, dry run) for the column beside the lists, the code audit under them
     var conflicts = this._in?.au_audit?.data?.conflicts || [];
-    var conflictCard = conflicts.length ? this._scList('mdi:swap-horizontal-bold', this._t('au_conflicts'), String(conflicts.length),
-      conflicts.map((c) => this._inRow('mdi:alert-outline', shEsc(c.target),
-        shEsc(`${c.first} · ${c.before} → ${c.second} · ${c.after} · ${new Date(c.at).toLocaleString(this._hass?.language)}`),
-        'warn', this._inPill(`${c.count > 1 ? `×${c.count} · ` : ''}${c.seconds} s`, 'warn'))).join('')) : '';
+    var conflictCard = conflicts.length ? this._autoSection('conflicts', 'mdi:swap-horizontal-bold', this._t('au_conflicts'), conflicts, (c) => this._auConflict(c)) : '';
+    conflictCard += this._auNormal(this._in?.au_audit?.data?.normal || []);
     return [`${whyCard}${dryCard}`, conflictCard + auditCard];
+  },
+
+  // Two automations against each other on one entity: what each did, and what to do about it
+  _auConflict(c) {
+    var side = (id, service) => {
+      var a = c.automations?.[id] || {};
+      var name = shEsc(a.name || id);
+      return `<div class="s wrap"><code>${shEsc(service)}</code> ${a.edit ? `<a class="pill" href="${shEsc(a.edit)}" title="${shEsc(id)}">${name}</a>` : `<span class="pill" title="${shEsc(id)}">${name}</span>`}</div>`;
+    };
+    var button = (action, icon, label) => `<span title="${shEsc(this._t(`au_conflict_${label}_title`))}">${this._button(action, icon, this._t(`au_conflict_${label}`), { quiet: true, data: { key: c.key }, busy: this._busy[`${action}:${c.key}`] })}</span>`;
+    return `<div class="item warn link" data-more="${shEsc(c.target)}"><ha-icon icon="mdi:swap-horizontal-bold"></ha-icon>
+      <div class="who"><div class="n">${shEsc(c.name || c.target)} ${this._inPill(`${c.count > 1 ? `×${c.count} · ` : ''}${c.seconds} s`, 'warn')}</div><div class="s">${shEsc(c.target)} · ${shEsc(this._rel(c.at))}</div>
+        ${side(c.first, c.before)}${side(c.second, c.after)}
+        <div class="actions">${button('au_conflict_done', 'mdi:check', 'done')}${button('au_conflict_normal', 'mdi:eye-off-outline', 'normal')}</div></div></div>`;
+  },
+
+  // Those said normal: told nowhere, kept here to be taken back
+  _auNormal(items) {
+    if (!items.length) return '';
+    var rows = items.map((c) =>
+      this._inRow('mdi:eye-off-outline', shEsc(c.name || c.target), shEsc(Object.entries(c.automations || {}).map(([id, a]) => a.name || id).join(' · ')), '',
+        this._button('au_conflict_watch', 'mdi:eye-outline', this._t('sc_unignore'), { quiet: true, data: { key: c.key }, busy: this._busy[`au_conflict_watch:${c.key}`] })),
+    );
+    return this._scList('mdi:eye-off-outline', this._t('au_conflicts_normal'), String(items.length), rows.join(''));
   },
 
   // ── Configuration (Reliability group) ──
@@ -1222,6 +1244,10 @@ export var SH_INSIGHTS_METHODS = {
       case 'ai_link_ignore':
       case 'ai_link_unignore':
         return call(`${action}:${data.entity}`, { type: 'system_hub/linked_ignore', entity_id: data.entity, ignore: action === 'ai_link_ignore' }, () => this._load());
+      case 'au_conflict_done':
+      case 'au_conflict_normal':
+      case 'au_conflict_watch':
+        return call(`${action}:${data.key}`, { type: 'system_hub/conflict', key: data.key, action: action.slice(12) }, () => this._inLoad('au_audit', { type: 'system_hub/automation_audit' }, 0, true, 'automations'));
       case 'ai_disable':
         return call(`ai_disable:${data.entity}`, { domain: 'automation', service: 'turn_off', data: { entity_id: data.entity } }, () => this._load());
       case 'fw_refresh':

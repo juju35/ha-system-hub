@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Features
-- **Automations**: *Opposing commands* lists the opposite commands two automations sent to the same entity within five seconds (on / off, open / close, lock / unlock)
+- **Automations**: *Opposing commands* lists the opposite commands two automations sent to the same entity within five seconds (on / off, open / close, lock / unlock), with a link to edit each automation. *Dealt with* takes one off the list until it happens again; *This is normal* never reports it again for these two automations
 - **Automations**: *Dry run* follows the *choose* and *if* branches, from a trigger ID and states to pretend; a condition that cannot be told is *Unknown*
 
 ### Fixes

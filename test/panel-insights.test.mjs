@@ -1599,10 +1599,25 @@ test('automations: a condition among the steps and a repeated conflict say so', 
   const p = panel({ modules: ['automations'] }, 'automations');
   p._in = {
     au_dry: { at: Date.now(), data: { entity_id: 'automation.a', name: 'A', conditions: [], passes: true, idempotent: false, steps: [{ index: 0, kind: 'condition', condition: 'state', entity_id: 'light.hall', read: 'off', passed: false, skipped: false }] } },
-    au_audit: { at: Date.now(), data: { items: [], conflicts: [{ target: 'light.<hall>', first: 'automation.a', second: 'automation.b', before: 'turn_on', after: 'turn_off', seconds: 1.5, at: '2026-12-05T08:00:00Z', count: 3 }] } },
+    au_audit: { at: Date.now(), data: { items: [], conflicts: [{ key: 'light.hall|automation.a|automation.b', target: 'light.<hall>', name: 'Hall', automations: { 'automation.a': { name: 'Hall at <night>', edit: '/config/automation/edit/a' }, 'automation.b': { name: 'Leaving', edit: null } }, first: 'automation.a', second: 'automation.b', before: 'turn_on', after: 'turn_off', seconds: 1.5, at: '2026-12-05T08:00:00Z', count: 3 }], normal: [{ key: 'lock.door|automation.a|automation.b', target: 'lock.door', name: 'Door', automations: { 'automation.a': { name: 'A' }, 'automation.b': { name: 'B' } } }] } },
   };
   const html = p._content();
   assert.match(html, /light\.hall = off/);
   assert.match(html, /×3 · 1\.5 s/);
   assert.match(html, /light\.&#60;hall&#62;/);
+  assert.match(html, /href="\/config\/automation\/edit\/a"[^>]*>Hall at &#60;night&#62;</);
+  for (const action of ['done', 'normal']) assert.match(html, new RegExp(`data-action="au_conflict_${action}" data-key="light\\.hall\\|automation\\.a\\|automation\\.b"`));
+  assert.match(html, /data-action="au_conflict_watch" data-key="lock\.door\|/);
+});
+
+test('automations: an opposing command dealt with, normal or watched again', async () => {
+  for (const action of ['done', 'normal', 'watch']) {
+    const p = panel({ modules: ['automations'] }, 'automations');
+    const sent = [];
+    p._render = () => {};
+    p._hass = { ...p._hass, callWS: async (msg) => { sent.push(msg); return { items: [], conflicts: [], normal: [] }; } };
+    await p._inClick({ dataset: { key: 'light.hall|automation.a|automation.b' } }, `au_conflict_${action}`);
+    assert.deepEqual(plain(sent[0]), { type: 'system_hub/conflict', key: 'light.hall|automation.a|automation.b', action });
+    assert.equal(sent[1].type, 'system_hub/automation_audit');
+  }
 });

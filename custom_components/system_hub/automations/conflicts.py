@@ -15,6 +15,11 @@ OPPOSITE = {
 MAX_ITEMS = 30
 
 
+def pair_key(target, one, other):
+    """An entity and the two automations, whichever came first: what is kept as normal."""
+    return "|".join((target, *sorted((one, other))))
+
+
 class Conflicts:
     def __init__(self):
         self.sources = {}
@@ -26,6 +31,10 @@ class Conflicts:
         """One per entity and pair of automations, the latest first."""
         return list(reversed(self._found.values()))
 
+    def forget(self, key):
+        """Dealt with: told again only if it happens again."""
+        return self._found.pop(key, None) is not None
+
     def start(self, context, automation):
         self.sources[context] = automation
         if len(self.sources) > 1024:
@@ -35,7 +44,9 @@ class Conflicts:
         if service not in OPPOSITE and service != "toggle":
             return
         source = self.sources.get(context)
-        for target in targets if isinstance(targets, (list, tuple)) else [targets]:
+        if isinstance(targets, str):
+            targets = [t.strip() for t in targets.split(",")]
+        for target in targets if isinstance(targets, (list, tuple)) else []:
             if not isinstance(target, str) or "." not in target:
                 continue
             previous = self.last.pop(target, None)
@@ -50,9 +61,10 @@ class Conflicts:
             time, other, action = previous
             gap = (when - time).total_seconds()
             if other != source and action == OPPOSITE[service] and 0 <= gap <= 5:
-                key = (target, *sorted((other, source)))
+                key = pair_key(target, other, source)
                 seen = self._found.pop(key, None)
                 self._found[key] = {
+                    "key": key,
                     "target": target,
                     "first": other,
                     "second": source,
