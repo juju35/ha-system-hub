@@ -14,20 +14,30 @@ export function shLoadedScripts() {
   return new Set([...tags, ...timed].filter(Boolean));
 }
 
+var shLvUrl = (url, origin) => {
+  try {
+    return new URL(url, origin);
+  } catch (_e) {
+    return null;
+  }
+};
+// Those addresses by file: what follows the ? of each time it was loaded
+export function shScriptIndex(loaded, origin = globalThis.location?.origin) {
+  var index = new Map();
+  for (var url of [...loaded].map((u) => shLvUrl(u, origin)).filter(Boolean)) {
+    var file = url.origin + url.pathname;
+    if (!index.has(file)) index.set(file, new Set());
+    index.get(file).add(url.search);
+  }
+  return index;
+}
+
 // Of a card: 'ok' (this page loaded each of its files at the address of now), 'page' (at another one: an earlier version),
 // 'unknown' (not loaded here)
-export function shCardLoaded(urls, loaded, origin = globalThis.location?.origin) {
-  var full = (url) => {
-    try {
-      return new URL(url, origin);
-    } catch (_e) {
-      return null;
-    }
-  };
-  var here = [...loaded].map(full).filter(Boolean);
-  var states = (urls || []).map(full).filter(Boolean).map((url) => {
-    var same = here.filter((h) => h.origin === url.origin && h.pathname === url.pathname);
-    return !same.length ? 'unknown' : same.some((h) => h.search === url.search) ? 'ok' : 'page';
+export function shCardLoaded(urls, index, origin = globalThis.location?.origin) {
+  var states = (urls || []).map((u) => shLvUrl(u, origin)).filter(Boolean).map((url) => {
+    var seen = index.get(url.origin + url.pathname);
+    return !seen ? 'unknown' : seen.has(url.search) ? 'ok' : 'page';
   });
   return states.includes('page') ? 'page' : states.includes('unknown') || !states.length ? 'unknown' : 'ok';
 }
@@ -47,12 +57,16 @@ export var SH_LOADED_METHODS = {
     if (this._tab === 'marketplace' && this.isConnected && versions.length) this._readRender();
   },
 
+  _lvRows(versions) {
+    var index = shScriptIndex(shLoadedScripts());
+    return versions.map((v) => ({ ...v, state: v.kind === 'integration' ? (v.restart ? 'restart' : 'ok') : shCardLoaded(v.urls, index) }));
+  },
+
   _lvSection() {
     this._lvLoad();
-    var rows = (this._lv?.versions || []).map((v) => ({ ...v, state: v.kind === 'integration' ? (v.restart ? 'restart' : 'ok') : null }));
-    if (!rows.length) return '';
-    var loaded = shLoadedScripts();
-    for (var row of rows) row.state ??= shCardLoaded(row.urls, loaded);
+    if (!this._lv?.versions?.length) return '';
+    // Compared once by reading, not at each drawing of the tab
+    var rows = (this._lv.rows ??= this._lvRows(this._lv.versions));
     var gaps = rows.filter((r) => r.state === 'restart' || r.state === 'page');
     if (!gaps.length) return '';
     var banner = new Set((this._state.marketplace?.restart_pending || []).map((r) => r.entity_id));

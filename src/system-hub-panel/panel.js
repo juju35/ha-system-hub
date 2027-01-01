@@ -4545,7 +4545,7 @@ export class SystemHubPanel extends HTMLElement {
     }
     if (action === 'batt_sources') {
       this._battOpen = this._battOpen === button.dataset.id ? null : button.dataset.id;
-      return this._render();
+      return this._render(true);
     }
     if (action === 'batt_view') {
       this._battView = button.dataset.view;

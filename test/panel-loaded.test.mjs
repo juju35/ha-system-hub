@@ -18,7 +18,7 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-const { SystemHubPanel, shCardLoaded } = vm.runInContext(`${source}\n({ SystemHubPanel, shCardLoaded })`, ctx);
+const { SystemHubPanel, shCardLoaded, shScriptIndex } = vm.runInContext(`${source}\n({ SystemHubPanel, shCardLoaded, shScriptIndex })`, ctx);
 const localize = (key, vars = {}) => {
   const name = key.match(/^component\.system_hub\.selector\.panel\.options\.(\w+)$/)?.[1];
   const text = name ? en.selector.panel.options[name] : '';
@@ -36,15 +36,15 @@ const at = 'http://ha.local:8123';
 
 test('a card: the file this page has loaded against its dashboard resource', () => {
   const urls = ['/local/community/mushroom/mushroom.js?tag=500'];
-  const of = (...loaded) => shCardLoaded(urls, new Set(loaded), at);
+  const of = (...loaded) => shCardLoaded(urls, shScriptIndex(loaded, at), at);
   assert.equal(of(`${at}/local/community/mushroom/mushroom.js?tag=500`), 'ok');
   assert.equal(of(`${at}/local/community/mushroom/mushroom.js?tag=440`), 'page');
   // Both: the new one was loaded since
   assert.equal(of(`${at}/local/community/mushroom/mushroom.js?tag=440`, `${at}/local/community/mushroom/mushroom.js?tag=500`), 'ok');
   assert.equal(of(`${at}/local/community/other/other.js`, 'http://elsewhere/local/community/mushroom/mushroom.js?tag=1'), 'unknown');
   assert.equal(of(), 'unknown');
-  assert.equal(shCardLoaded([], new Set(), at), 'unknown');
-  assert.equal(shCardLoaded(['http://[bad'], new Set(['::']), undefined), 'unknown');
+  assert.equal(shCardLoaded([], new Map(), at), 'unknown');
+  assert.equal(shCardLoaded(['http://[bad'], shScriptIndex(['::'], undefined), undefined), 'unknown');
 });
 
 const ROWS = [
@@ -108,4 +108,13 @@ test('several sensors of one battery: one line, its sources on a click', () => {
   assert.match(open, /data-more="sensor.cloud"/);
   assert.match(open, /&#60;i&#62; · .* · Old reading<\/span><b>Unavailable/);
   assert.match(p._battRow({ entity_id: 'sensor.a', name: 'Door', level: 50 }, ''), /data-more="sensor.a"/);
+});
+
+test('the cards are compared once by reading of the versions, not at each drawing', () => {
+  const p = panel({ marketplace: { restart_pending: [] } }, 'marketplace');
+  p._lv = { versions: ROWS, at: Date.now() };
+  const html = p._lvSection();
+  const { rows } = p._lv;
+  assert.equal(p._lvSection(), html);
+  assert.equal(p._lv.rows, rows);
 });
