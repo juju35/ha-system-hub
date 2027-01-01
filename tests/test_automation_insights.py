@@ -193,7 +193,6 @@ def test_opposing_commands():
     log.start("b", "automation.home")
     log.command("a", "turn_on", ["light.a", "light.b"], now)
     log.command("a", "turn_off", "light.b", now)
-    log.command("unknown", "turn_off", "light.a", now)
     log.command("b", "turn_off", "light.a", now + timedelta(seconds=5))
     log.command("b", "turn_on", "light.b", now + timedelta(seconds=6))
     assert [row["target"] for row in log.items] == ["light.a"]
@@ -229,4 +228,93 @@ async def test_unknown_condition_shows_the_steps(hass):
     assert result["conditions"][0]["passed"] is None
     assert result["passes"] is True
     assert result["steps"][0]["changes"] == 0
+    assert result["idempotent"] is False
+
+
+def test_opposing_commands_are_grouped():
+    """One line per entity and pair, whichever came first: two automations in a fight hide no other."""
+    from datetime import UTC, datetime, timedelta
+
+    from custom_components.system_hub.automations.conflicts import MAX_ITEMS, Conflicts
+
+    log = Conflicts()
+    now = datetime.now(UTC)
+    log.start("a", "automation.hall")
+    log.start("b", "automation.home")
+    log.command("a", "lock", "lock.door", now)
+    log.command("b", "unlock", "lock.door", now)
+    for n in range(40):
+        on = n % 2 == 0
+        log.command("a" if on else "b", "turn_on" if on else "turn_off", "light.a", now + timedelta(seconds=n))
+    assert [(row["target"], row["count"]) for row in log.items] == [("light.a", 39), ("lock.door", 1)]
+    assert log.items[0]["at"] == (now + timedelta(seconds=39)).isoformat()
+    for n in range(MAX_ITEMS + 5):
+        log.command("a", "turn_on", f"light.l{n}", now)
+        log.command("b", "turn_off", f"light.l{n}", now)
+    assert len(log.items) == MAX_ITEMS
+    assert log.items[0]["target"] == f"light.l{MAX_ITEMS + 4}"
+
+
+def test_command_from_elsewhere_between_two_is_no_conflict():
+    from datetime import UTC, datetime
+
+    from custom_components.system_hub.automations.conflicts import Conflicts
+
+    now = datetime.now(UTC)
+    for service in ("turn_off", "toggle"):
+        log = Conflicts()
+        log.start("a", "automation.hall")
+        log.start("b", "automation.home")
+        log.command("a", "turn_on", "light.a", now)
+        log.command("person", service, "light.a", now)
+        log.command("b", "turn_off", "light.a", now)
+        assert log.items == []
+
+
+async def _simulate(hass, raw, *args):
+    from unittest.mock import patch
+
+    from custom_components.system_hub.automations.insights import async_dry_run
+
+    with patch("custom_components.system_hub.automations.insights._raw", return_value=raw):
+        return await async_dry_run(hass, "automation.test", *args)
+
+
+async def test_condition_turned_off_is_ignored(hass):
+    hass.states.async_set("light.hall", "off")
+    off = {"condition": "state", "entity_id": "light.hall", "state": "on", "enabled": False}
+    templated = {**off, "enabled": "{{ false }}"}
+    act = {"action": "light.turn_on", "target": {"entity_id": "light.hall"}}
+    for condition in (off, templated):
+        result = await _simulate(
+            hass, {"conditions": [condition], "actions": [condition, {"if": [condition], "then": [act], "else": []}]}
+        )
+        assert result["conditions"] == []
+        assert result["passes"] is True
+        assert [s.get("branch", s["kind"]) for s in result["steps"]] == ["then", "action"]
+
+
+async def test_false_condition_among_the_actions_ends_its_sequence(hass):
+    hass.states.async_set("light.hall", "off")
+    check = {"condition": "state", "entity_id": "light.hall", "state": "on"}
+    act = {"action": "light.turn_on", "target": {"entity_id": "light.hall"}}
+    result = await _simulate(hass, {"actions": [check, act]})
+    assert [(s["kind"], s.get("passed")) for s in result["steps"]] == [("condition", False)]
+    result = await _simulate(hass, {"actions": ["{{ false }}", act]})
+    assert [s["kind"] for s in result["steps"]] == ["condition"]
+    # Pretended on: it goes on
+    result = await _simulate(hass, {"actions": [check, act]}, None, {"light.hall": "on"})
+    assert [s["kind"] for s in result["steps"]] == ["condition", "action"]
+    # In a branch, only the branch ends there
+    result = await _simulate(hass, {"actions": [{"if": ["{{ true }}"], "then": [check, act]}, act]})
+    assert [s["kind"] for s in result["steps"]] == ["branch", "condition", "action"]
+    # Not told: the steps are shown, nothing promised
+    result = await _simulate(
+        hass,
+        {"actions": [{"condition": "numeric_state", "entity_id": "sensor.lux", "below": 1}, act]},
+        None,
+        {"a.b": "c"},
+    )
+    assert result["steps"][0]["skipped"] is True
+    assert result["steps"][1]["kind"] == "action"
     assert result["idempotent"] is False

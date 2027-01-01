@@ -1594,3 +1594,15 @@ test('#355: a Supervisor issue always ignored, listed apart and taken back', asy
   await p._inClick({ dataset: { key } }, 'hh_unignore');
   assert.deepEqual(plain(calls.at(-1)), { type: 'system_hub/host_ignore', key, ignore: false });
 });
+
+test('automations: a condition among the steps and a repeated conflict say so', () => {
+  const p = panel({ modules: ['automations'] }, 'automations');
+  p._in = {
+    au_dry: { at: Date.now(), data: { entity_id: 'automation.a', name: 'A', conditions: [], passes: true, idempotent: false, steps: [{ index: 0, kind: 'condition', condition: 'state', entity_id: 'light.hall', read: 'off', passed: false, skipped: false }] } },
+    au_audit: { at: Date.now(), data: { items: [], conflicts: [{ target: 'light.<hall>', first: 'automation.a', second: 'automation.b', before: 'turn_on', after: 'turn_off', seconds: 1.5, at: '2026-12-05T08:00:00Z', count: 3 }] } },
+  };
+  const html = p._content();
+  assert.match(html, /light\.hall = off/);
+  assert.match(html, /×3 · 1\.5 s/);
+  assert.match(html, /light\.&#60;hall&#62;/);
+});

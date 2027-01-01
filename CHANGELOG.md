@@ -6,6 +6,10 @@
 - **Automations**: *Opposing commands* lists the opposite commands two automations sent to the same entity within five seconds (on / off, open / close, lock / unlock)
 - **Automations**: *Dry run* follows the *choose* and *if* branches, from a trigger ID and states to pretend; a condition that cannot be told is *Unknown*
 
+### Fixes
+- **Automations**: *Dry run* tests the conditions written as a template, and ignores the ones turned off, as Home Assistant does
+- **Automations**: *Dry run* stops at a false condition among the actions
+
 ## 5.21.0 - 2027-01-01
 
 ### Features

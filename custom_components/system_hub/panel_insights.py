@@ -698,7 +698,7 @@ def ws_automation_audit(hass: HomeAssistant, connection: websocket_api.ActiveCon
     tracker = entry.runtime_data.automations
     connection.send_result(
         msg["id"],
-        {"items": automation_insights.async_audit(hass), "conflicts": list(tracker.conflicts.items) if tracker else []},
+        {"items": automation_insights.async_audit(hass), "conflicts": tracker.conflicts.items if tracker else []},
     )
 
 

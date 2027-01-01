@@ -307,12 +307,16 @@ def _render(hass: HomeAssistant, value: Any, variables: dict[str, Any]) -> Any:
 
 async def _conditions(hass: HomeAssistant, raw: Any, variables: dict[str, Any], states=None) -> list[dict[str, Any]]:
     from homeassistant.helpers import condition as cond  # noqa: PLC0415
+    from homeassistant.helpers import config_validation as cv  # noqa: PLC0415
 
     results = []
     for index, conf in enumerate(_list(raw)):
         entry: dict[str, Any] = {"index": index, "condition": conf if isinstance(conf, str) else conf.get("condition")}
         try:
             config = conf if isinstance(conf, dict) else {"condition": "template", "value_template": conf}
+            # Home Assistant skips one turned off: it neither passes nor fails
+            if config.get("enabled", True) is False:
+                continue
             if config.get("condition") == "trigger" and "trigger" in variables:
                 entry["passed"] = variables["trigger"]["id"] in _list(config.get("id"))
                 results.append(entry)
@@ -336,9 +340,14 @@ async def _conditions(hass: HomeAssistant, raw: Any, variables: dict[str, Any], 
                 entry["passed"] = None
                 results.append(entry)
                 continue
-            validated = await cond.async_validate_condition_config(hass, config)
+            # The schema first: it makes templates of the strings
+            validated = await cond.async_validate_condition_config(hass, cv.CONDITION_SCHEMA(config))
             checker = await cond.async_from_config(hass, validated)
-            entry["passed"] = bool(checker(hass, variables))
+            passed = checker(hass, variables)
+            # Turned off by a template
+            if passed is None:
+                continue
+            entry["passed"] = bool(passed)
         except Exception as err:  # noqa: BLE001 - one that can't be tested is said so
             entry["passed"] = None
             entry["error"] = str(err)[:200]
@@ -355,6 +364,13 @@ async def _conditions(hass: HomeAssistant, raw: Any, variables: dict[str, Any], 
 async def _preview(hass, actions, variables, states, depth=0):
     """Expand only branches with a known outcome. Never execute an action."""
     for step in _list(actions):
+        if isinstance(step, str) or (isinstance(step, dict) and "condition" in step):
+            # False, it ends this sequence, and only it: the one around a branch goes on, as in Home Assistant
+            for check in await _conditions(hass, [step], variables, states):
+                yield {"_condition": check}
+                if check["passed"] is False:
+                    return
+            continue
         if not isinstance(step, dict) or not step.get("enabled", True):
             continue
         if depth >= 12 or not ("choose" in step or "if" in step):
@@ -409,7 +425,10 @@ async def async_dry_run(hass: HomeAssistant, entity_id: str, trigger=None, state
                 {"index": index, "kind": "branch", "branch": step["_branch"], "skipped": step["_branch"] == "?"}
             )
             continue
-        if not isinstance(step, dict):
+        if "_condition" in step:
+            check = step["_condition"]
+            # Not told: what follows may not run
+            steps.append({**check, "index": index, "kind": "condition", "skipped": check["passed"] is None})
             continue
         action = step.get("action", step.get("service"))
         if isinstance(action, str) and "." in action and "{{" not in action:
@@ -433,7 +452,7 @@ async def async_dry_run(hass: HomeAssistant, entity_id: str, trigger=None, state
             item["exists"] = hass.services.has_service(service_domain, service)
             steps.append(item)
             continue
-        kind = next((k for k in (*SKIPPED_STEPS, "condition", "event", "stop", "variables") if k in step), "other")
+        kind = next((k for k in (*SKIPPED_STEPS, "event", "stop", "variables") if k in step), "other")
         steps.append({"index": index, "kind": kind, "skipped": kind in SKIPPED_STEPS})
     # One that cannot be tested stops nothing: it is said unknown, and the steps are shown
     passes = all(c.get("passed") is not False for c in conditions)

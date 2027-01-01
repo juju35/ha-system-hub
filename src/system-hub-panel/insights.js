@@ -544,17 +544,18 @@ export var SH_INSIGHTS_METHODS = {
     if (dry?.error) dryRows = this._inRow('mdi:alert-outline', shEsc(this._t('failed', { error: dry.error })), '', 'warn');
     else if (dry?.data) {
       var r = dry.data;
-      var conds = r.conditions.map((c) =>
+      var condRow = (c) =>
         this._inRow(
           c.passed === false ? 'mdi:close-circle-outline' : c.passed ? 'mdi:check-circle-outline' : 'mdi:help-circle-outline',
           shEsc(this._t('au_dry_condition', { n: c.index + 1, kind: c.condition || '' })),
           shEsc([c.entity_id ? `${c.entity_id}${c.read != null ? ` = ${c.read}` : ''}` : '', c.error || ''].filter(Boolean).join(' · ')),
           c.passed === false ? 'bad' : c.passed ? 'good' : 'warn',
           this._inPill(this._t(c.passed === false ? 'au_fails' : c.passed ? 'au_passes' : 'au_unknown'), c.passed === false ? 'bad' : c.passed ? 'good' : 'warn'),
-        ),
-      );
+        );
+      var conds = r.conditions.map(condRow);
       var steps = r.steps.map((s) => {
         if (s.kind === 'branch') return this._inRow('mdi:source-branch', shEsc(s.branch), s.skipped ? shEsc(this._t('au_unknown')) : '', s.skipped ? 'warn' : 'good');
+        if (s.kind === 'condition') return condRow(s);
         if (s.kind !== 'action') return this._inRow('mdi:debug-step-over', shEsc(this._t('au_dry_step', { n: s.index + 1, kind: s.kind })), shEsc(this._t(s.skipped ? 'au_not_walked' : 'au_not_action')), '', '');
         var parts = [this._t(s.entities === 1 ? 'au_n_entities_one' : 'au_n_entities', { n: s.entities }), s.templated ? this._t('au_templated') : '', s.message ? `« ${s.message} »` : '', s.exists === false ? this._t('rf_gone_action') : ''].filter(Boolean);
         var pillText = 'changes' in s ? (s.changes ? this._t('au_n_changes', { n: s.changes }) : this._t('au_nothing')) : this._t('au_would_call');
@@ -600,7 +601,7 @@ export var SH_INSIGHTS_METHODS = {
     var conflictCard = conflicts.length ? this._scList('mdi:swap-horizontal-bold', this._t('au_conflicts'), String(conflicts.length),
       conflicts.map((c) => this._inRow('mdi:alert-outline', shEsc(c.target),
         shEsc(`${c.first} · ${c.before} → ${c.second} · ${c.after} · ${new Date(c.at).toLocaleString(this._hass?.language)}`),
-        'warn', this._inPill(`${c.seconds} s`, 'warn'))).join('')) : '';
+        'warn', this._inPill(`${c.count > 1 ? `×${c.count} · ` : ''}${c.seconds} s`, 'warn'))).join('')) : '';
     return [`${whyCard}${dryCard}`, conflictCard + auditCard];
   },
 
