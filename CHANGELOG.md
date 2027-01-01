@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.22.0 - 2027-01-01
 
 ### Features
 - **Automations**: *Opposing commands* lists the opposite commands two automations sent to the same entity within five seconds (on / off, open / close, lock / unlock), with a link to edit each automation. *Dealt with* takes one off the list until it happens again; *This is normal* never reports it again for these two automations
