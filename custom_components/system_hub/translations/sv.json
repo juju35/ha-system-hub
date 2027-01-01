@@ -93,6 +93,7 @@
           "git_sync_repository": "Versionshantering: Inställningar för förrådet",
           "git_sync": "Versionshantering",
           "batteries_types": "Batterier: batterityper",
+          "batteries_groups": "Batterier: Ett batteri, flera sensorer",
           "batteries_import": "Batterier: importera från Battery Monitor",
           "orphans": "Städning",
           "system": "System: tröskelvärden",
@@ -605,6 +606,20 @@
           "slower_seconds": "Sekunder över dess vanliga tid (medianen av tidigare starter).",
           "slower_percent": "Andel av dess vanliga tid: båda måste nås."
         }
+      },
+      "batteries_groups": {
+        "title": "Ett batteri, flera sensorer",
+        "description": "Ett batteri som läses av flera integrationer visas och räknas en gång. Den senaste avläsningen gäller.",
+        "data": {
+          "set": "Angivna grupper",
+          "sensors": "Sensorer för samma batteri",
+          "name": "Namn"
+        },
+        "data_description": {
+          "set": "Avmarkera en grupp för att ta bort den.",
+          "sensors": "Två eller fler. En sensor i en annan grupp flyttas hit.",
+          "name": "Tomt: namnet på den första sensorns enhet."
+        }
       }
     },
     "error": {
@@ -627,7 +642,8 @@
       "repository_exists": "Detta repository är redan konfigurerat.",
       "backup_not_loaded": "Backup-integrationen är inte inläst.",
       "purge_refused": "Dessa mappar kan inte rensas: {refused}. Endast mappar i konfigurationsmappen godtas, utom dolda (.storage…) och Home Assistants egna (custom_components, backups…).",
-      "required": "Choose the VM sensor."
+      "required": "Choose the VM sensor.",
+      "two_sensors_required": "Välj minst två sensorer."
     },
     "abort": {
       "nothing_to_import": "Inget att importera från Battery Monitor."
@@ -5050,7 +5066,21 @@
         "es_pw_note": "Ersätt lösenordet med en krypteringsnyckel i dess YAML.",
         "es_api_title": "API för ESPHome-noderna",
         "es_api_ok": "Krypterade noder · {n}",
-        "es_h_updates_s": "{names}: aktivera enhetens uppdateringsentitet eller uppdatera från Device Builder"
+        "es_h_updates_s": "{names}: aktivera enhetens uppdateringsentitet eller uppdatera från Device Builder",
+        "batt_sources": "{n} källor",
+        "batt_disagree": "Källorna är oense",
+        "batt_old": "Gammal avläsning",
+        "lv_title": "Versioner som inte körs än",
+        "lv_available": "Tillgänglig",
+        "lv_installed": "Installerad",
+        "lv_loaded": "Inläst",
+        "lv_refresh": "Ladda om sidan",
+        "lv_restart": "Omstart krävs",
+        "lv_unknown": "Inte kontrollerad",
+        "lv_previous": "Föregående version",
+        "lv_why_page": "Den här webbläsaren kör fortfarande den föregående versionen.",
+        "lv_why_restart": "Home Assistant kör den föregående versionen tills den startas om.",
+        "lv_unknown_hint": "Inte inlästa på den här sidan, därför inte kontrollerade: {names}"
       }
     },
     "battery_type": {

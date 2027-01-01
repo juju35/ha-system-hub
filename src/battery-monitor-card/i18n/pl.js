@@ -12,6 +12,8 @@ export default {
   low: 'Słaba',
   ok: 'OK',
   unavailable: 'Niedostępna',
+  sources: 'Źródła: {n}',
+  disagree: 'Źródła są niezgodne',
   notify_now: 'Powiadom teraz',
   notify_sent: 'Powiadomienie wysłane',
   notify_failed: 'Nie udało się wysłać powiadomienia: {error}',

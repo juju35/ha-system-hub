@@ -12,6 +12,8 @@ export default {
   low: 'Fraca',
   ok: 'OK',
   unavailable: 'Indisponível',
+  sources: '{n} fontes',
+  disagree: 'As fontes não coincidem',
   notify_now: 'Notificar agora',
   notify_sent: 'Notificação enviada',
   notify_failed: 'Não foi possível enviar a notificação: {error}',

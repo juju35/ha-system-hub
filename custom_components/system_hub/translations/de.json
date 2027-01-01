@@ -93,6 +93,7 @@
           "git_sync_repository": "Versionierung: Repository-Einstellungen",
           "git_sync": "Versionierung",
           "batteries_types": "Batterien: Batterietypen",
+          "batteries_groups": "Batterien: Eine Batterie, mehrere Sensoren",
           "batteries_import": "Batterien: Aus Battery Monitor importieren",
           "orphans": "Aufräumen",
           "system": "System: Schwellenwerte",
@@ -605,6 +606,20 @@
           "slower_seconds": "Sekunden über ihrer üblichen Zeit (Median der vorherigen Starts).",
           "slower_percent": "Anteil ihrer üblichen Zeit: beides muss erreicht sein."
         }
+      },
+      "batteries_groups": {
+        "title": "Eine Batterie, mehrere Sensoren",
+        "description": "Eine von mehreren Integrationen gelesene Batterie wird einmal aufgeführt und gezählt. Der neueste Messwert zählt.",
+        "data": {
+          "set": "Festgelegte Gruppen",
+          "sensors": "Sensoren derselben Batterie",
+          "name": "Name"
+        },
+        "data_description": {
+          "set": "Eine Gruppe abwählen, um sie zu entfernen.",
+          "sensors": "Zwei oder mehr. Ein Sensor aus einer anderen Gruppe wechselt in diese.",
+          "name": "Leer gelassen: der Name des Geräts des ersten Sensors."
+        }
       }
     },
     "error": {
@@ -627,7 +642,8 @@
       "repository_exists": "Dieses Repository ist bereits eingerichtet.",
       "backup_not_loaded": "Die Backup-Integration ist nicht geladen.",
       "purge_refused": "Diese Ordner können nicht bereinigt werden: {refused}. Nur Ordner innerhalb des Konfigurationsordners sind erlaubt, außer versteckten (.storage…) und den eigenen von Home Assistant (custom_components, backups…).",
-      "required": "Choose the VM sensor."
+      "required": "Choose the VM sensor.",
+      "two_sensors_required": "Wählen Sie mindestens zwei Sensoren."
     },
     "abort": {
       "nothing_to_import": "Nichts aus Battery Monitor zu importieren."
@@ -5050,7 +5066,21 @@
         "es_pw_note": "Ersetzen Sie das Passwort im YAML durch einen Verschlüsselungsschlüssel.",
         "es_api_title": "API der ESPHome-Knoten",
         "es_api_ok": "Verschlüsselte Knoten · {n}",
-        "es_h_updates_s": "{names}: Update-Entität des Geräts aktivieren oder über den Device Builder aktualisieren"
+        "es_h_updates_s": "{names}: Update-Entität des Geräts aktivieren oder über den Device Builder aktualisieren",
+        "batt_sources": "{n} Quellen",
+        "batt_disagree": "Quellen widersprechen sich",
+        "batt_old": "Alter Messwert",
+        "lv_title": "Noch nicht laufende Versionen",
+        "lv_available": "Verfügbar",
+        "lv_installed": "Installiert",
+        "lv_loaded": "Geladen",
+        "lv_refresh": "Seite neu laden",
+        "lv_restart": "Neustart nötig",
+        "lv_unknown": "Nicht geprüft",
+        "lv_previous": "Vorherige Version",
+        "lv_why_page": "Dieser Browser nutzt noch die vorherige Version.",
+        "lv_why_restart": "Home Assistant nutzt bis zum Neustart die vorherige Version.",
+        "lv_unknown_hint": "Auf dieser Seite nicht geladen, daher nicht geprüft: {names}"
       }
     },
     "battery_type": {

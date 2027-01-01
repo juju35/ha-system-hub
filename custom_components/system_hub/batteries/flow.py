@@ -22,6 +22,7 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
     TimeSelector,
 )
 from homeassistant.loader import async_get_integrations
@@ -30,6 +31,7 @@ from ..notify import notify_choices
 from ..registry_compat import device_attr
 from .const import (
     BATTERY_TYPE_CHOICES,
+    CONF_BATTERY_GROUPS,
     CONF_BATTERY_MODELS,
     CONF_BATTERY_TYPES,
     CONF_DURATION,
@@ -52,7 +54,7 @@ from .const import (
     MIN_DURATION,
     MIN_THRESHOLD,
 )
-from .monitor import battery_type, split_type
+from .monitor import battery_type, split_type, valid_groups
 
 
 def _multi(options: list[Any]) -> SelectSelector:
@@ -233,3 +235,55 @@ def types_options(
     else:
         types[entity_id] = value
     return types, models, {}
+
+
+# ── Several sensors of one battery ──────────────────────────────────────────
+
+CONF_SENSORS: Final = "sensors"
+CONF_NAME: Final = "name"
+
+
+def _groups(current: dict[str, Any]) -> list[dict[str, Any]]:
+    return valid_groups(current.get(CONF_BATTERY_GROUPS))
+
+
+def groups_schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.Schema:
+    """The groups set (unticked: removed), and one more: a name and the sensors of the same battery."""
+    choices = [
+        SelectOptionDict(
+            value=group["entities"][0],
+            label=f"{group.get('name') or _entity_name(hass, group['entities'][0])} — {', '.join(group['entities'])}",
+        )
+        for group in _groups(current)
+    ]
+    fields: dict[Any, Any] = {}
+    if choices:
+        fields[vol.Optional(CONF_SET, default=[c["value"] for c in choices])] = SelectSelector(
+            SelectSelectorConfig(options=choices, multiple=True, mode=SelectSelectorMode.LIST)
+        )
+    fields[vol.Optional(CONF_SENSORS)] = EntitySelector(
+        EntitySelectorConfig(
+            multiple=True,
+            filter=[
+                EntityFilterSelectorConfig(domain="sensor", device_class="battery"),
+                EntityFilterSelectorConfig(domain="binary_sensor", device_class="battery"),
+            ],
+        )
+    )
+    fields[vol.Optional(CONF_NAME)] = TextSelector()
+    return vol.Schema(fields)
+
+
+def groups_options(current: dict[str, Any], user_input: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, str]]:
+    """The groups kept and the one added: (groups, errors). A sensor is in one group only: the last one it is put in."""
+    kept = set(user_input.get(CONF_SET, []))
+    groups = [group for group in _groups(current) if group["entities"][0] in kept]
+    sensors = list(dict.fromkeys(user_input.get(CONF_SENSORS) or []))
+    if not sensors:
+        return groups, {}
+    if len(sensors) < 2:
+        return groups, {CONF_SENSORS: "two_sensors_required"}
+    left = [{**group, "entities": [e for e in group["entities"] if e not in sensors]} for group in groups]
+    name = str(user_input.get(CONF_NAME) or "").strip()
+    added = {**({"name": name} if name else {}), "entities": sensors}
+    return [*(group for group in left if len(group["entities"]) > 1), added], {}

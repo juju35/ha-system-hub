@@ -17,7 +17,7 @@ export var SH_SETTINGS_STEPS = {
   security: ['security'],
   logs: ['logs'],
   silent: ['silent'],
-  batteries: ['batteries', 'batteries_types', 'batteries_import'],
+  batteries: ['batteries', 'batteries_types', 'batteries_groups', 'batteries_import'],
   git_sync: ['git_sync', 'git_sync_repository', 'git_sync_add_repository', 'git_sync_other', 'git_sync_remove_repository'],
   automations: ['automations'],
   orphans: ['orphans'],

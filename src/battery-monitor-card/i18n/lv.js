@@ -12,6 +12,8 @@ export default {
   low: 'Izlādēta',
   ok: 'OK',
   unavailable: 'Nav pieejama',
+  sources: 'Avoti: {n}',
+  disagree: 'Avoti nesakrīt',
   notify_now: 'Paziņot tagad',
   notify_sent: 'Paziņojums nosūtīts',
   notify_failed: 'Neizdevās nosūtīt paziņojumu: {error}',

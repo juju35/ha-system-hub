@@ -93,6 +93,7 @@
           "git_sync_repository": "Versionare: Setările depozitului",
           "git_sync": "Versionare",
           "batteries_types": "Baterii: tipuri de baterii",
+          "batteries_groups": "Baterii: O baterie, mai mulți senzori",
           "batteries_import": "Baterii: import din Battery Monitor",
           "orphans": "Curățenie",
           "system": "Sistem: praguri",
@@ -605,6 +606,20 @@
           "slower_seconds": "Secunde peste timpul obișnuit (mediana pornirilor anterioare).",
           "slower_percent": "Proporție din timpul obișnuit: ambele trebuie atinse."
         }
+      },
+      "batteries_groups": {
+        "title": "O baterie, mai mulți senzori",
+        "description": "O baterie citită de mai multe integrări este listată și numărată o singură dată. Contează cea mai recentă citire.",
+        "data": {
+          "set": "Grupuri setate",
+          "sensors": "Senzorii aceleiași baterii",
+          "name": "Nume"
+        },
+        "data_description": {
+          "set": "Debifați un grup pentru a-l elimina.",
+          "sensors": "Doi sau mai mulți. Un senzor din alt grup trece în acesta.",
+          "name": "Gol: numele dispozitivului primului senzor."
+        }
       }
     },
     "error": {
@@ -627,7 +642,8 @@
       "repository_exists": "Acest depozit este deja configurat.",
       "backup_not_loaded": "Integrarea Backup nu este încărcată.",
       "purge_refused": "Aceste foldere nu pot fi curățate: {refused}. Sunt acceptate doar foldere din folderul de configurație, cu excepția celor ascunse (.storage…) și a celor proprii Home Assistant (custom_components, backups…).",
-      "required": "Choose the VM sensor."
+      "required": "Choose the VM sensor.",
+      "two_sensors_required": "Alegeți cel puțin doi senzori."
     },
     "abort": {
       "nothing_to_import": "Nimic de importat din Battery Monitor."
@@ -5050,7 +5066,21 @@
         "es_pw_note": "Înlocuiți parola cu o cheie de criptare în YAML-ul său.",
         "es_api_title": "API-ul nodurilor ESPHome",
         "es_api_ok": "Noduri criptate · {n}",
-        "es_h_updates_s": "{names}: activați entitatea de actualizare a dispozitivului sau actualizați din Device Builder"
+        "es_h_updates_s": "{names}: activați entitatea de actualizare a dispozitivului sau actualizați din Device Builder",
+        "batt_sources": "{n} surse",
+        "batt_disagree": "Sursele nu coincid",
+        "batt_old": "Citire veche",
+        "lv_title": "Versiuni care nu rulează încă",
+        "lv_available": "Disponibilă",
+        "lv_installed": "Instalată",
+        "lv_loaded": "Încărcată",
+        "lv_refresh": "Reîncarcă pagina",
+        "lv_restart": "Repornire necesară",
+        "lv_unknown": "Neverificată",
+        "lv_previous": "Versiunea anterioară",
+        "lv_why_page": "Acest browser folosește încă versiunea anterioară.",
+        "lv_why_restart": "Home Assistant folosește versiunea anterioară până la repornire.",
+        "lv_unknown_hint": "Neîncărcate în această pagină, deci neverificate: {names}"
       }
     },
     "battery_type": {

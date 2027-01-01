@@ -12,6 +12,8 @@ export default {
   low: 'Laag',
   ok: 'OK',
   unavailable: 'Niet beschikbaar',
+  sources: '{n} bronnen',
+  disagree: 'Bronnen spreken elkaar tegen',
   notify_now: 'Nu melden',
   notify_sent: 'Melding verzonden',
   notify_failed: 'Kan de melding niet verzenden: {error}',

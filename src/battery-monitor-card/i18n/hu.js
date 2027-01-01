@@ -12,6 +12,8 @@ export default {
   low: 'Gyenge',
   ok: 'OK',
   unavailable: 'Nem elérhető',
+  sources: '{n} forrás',
+  disagree: 'A források eltérnek',
   notify_now: 'Értesítés most',
   notify_sent: 'Értesítés elküldve',
   notify_failed: 'Nem sikerült elküldeni az értesítést: {error}',

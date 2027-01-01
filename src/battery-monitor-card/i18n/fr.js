@@ -12,6 +12,8 @@ export default {
   low: 'Faible',
   ok: 'OK',
   unavailable: 'Indisponible',
+  sources: '{n} sources',
+  disagree: 'Sources en désaccord',
   notify_now: 'Notifier maintenant',
   notify_sent: 'Notification envoyée',
   notify_failed: 'Échec de l’envoi de la notification : {error}',

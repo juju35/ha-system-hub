@@ -38,6 +38,14 @@ A version of this repository was installed and Home Assistant has not restarted 
 
 If the card says **Restart pending** instead, the notes could not be read (GitHub not answering, for example): System Hub asks for them again by itself, after a minute, then less and less often.
 
+## An update is installed, but the old version still runs
+
+The Updates tab then shows **Versions not running yet**, with the version available, installed and loaded:
+
+- **Restart needed**: Home Assistant loads an integration at its start only. Restart it.
+- **Refresh the page**: this browser still runs the previous file of a card. Refresh, on each device that shows it.
+- **Not checked**: this page has not loaded the card. Open a dashboard that uses it, then come back to the tab.
+
 ## The Z-Wave network says no Z-Wave JS UI gateway answered
 
 Without the Z-Wave integration, the view asks Z-Wave JS UI over MQTT. In Z-Wave JS UI, check **Settings → MQTT** (connected to the broker Home Assistant uses) and **Settings → Home Assistant → MQTT Discovery**, then select **Read again**.

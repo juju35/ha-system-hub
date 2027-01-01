@@ -12,6 +12,8 @@ export default {
   low: 'Slabá',
   ok: 'OK',
   unavailable: 'Nedostupná',
+  sources: 'Zdroje: {n}',
+  disagree: 'Zdroje sa nezhodujú',
   notify_now: 'Upozorniť teraz',
   notify_sent: 'Upozornenie odoslané',
   notify_failed: 'Upozornenie sa nepodarilo odoslať: {error}',

@@ -12,6 +12,8 @@ export default {
   low: 'Scăzută',
   ok: 'OK',
   unavailable: 'Indisponibilă',
+  sources: '{n} surse',
+  disagree: 'Sursele nu coincid',
   notify_now: 'Notifică acum',
   notify_sent: 'Notificare trimisă',
   notify_failed: 'Notificarea nu a putut fi trimisă: {error}',

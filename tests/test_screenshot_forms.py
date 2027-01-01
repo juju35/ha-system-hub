@@ -41,6 +41,7 @@ STEPS = (
     "silent",
     "batteries",
     "batteries_types",
+    "batteries_groups",
     "batteries_import",
     "git_sync_repository",
     "git_sync",

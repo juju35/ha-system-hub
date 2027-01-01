@@ -93,6 +93,7 @@
           "git_sync_repository": "Versiju pārvaldība: Repozitorija iestatījumi",
           "git_sync": "Versiju pārvaldība",
           "batteries_types": "Baterijas: bateriju veidi",
+          "batteries_groups": "Baterijas: Viena baterija, vairāki sensori",
           "batteries_import": "Baterijas: importēt no Battery Monitor",
           "orphans": "Tīrīšana",
           "system": "Sistēma: sliekšņi",
@@ -605,6 +606,20 @@
           "slower_seconds": "Sekundes virs tās parastā laika (iepriekšējo palaišanu mediāna).",
           "slower_percent": "Daļa no tās parastā laika: jāsasniedz abiem."
         }
+      },
+      "batteries_groups": {
+        "title": "Viena baterija, vairāki sensori",
+        "description": "Baterija, ko nolasa vairākas integrācijas, ir uzskaitīta un saskaitīta vienreiz. Vērā tiek ņemts jaunākais rādījums.",
+        "data": {
+          "set": "Iestatītās grupas",
+          "sensors": "Tās pašas baterijas sensori",
+          "name": "Nosaukums"
+        },
+        "data_description": {
+          "set": "Noņemiet atzīmi no grupas, lai to dzēstu.",
+          "sensors": "Divi vai vairāk. Sensors no citas grupas pāriet uz šo.",
+          "name": "Tukšs: pirmā sensora ierīces nosaukums."
+        }
       }
     },
     "error": {
@@ -627,7 +642,8 @@
       "repository_exists": "Šis repozitorijs jau ir iestatīts.",
       "backup_not_loaded": "Backup integrācija nav ielādēta.",
       "purge_refused": "Šīs mapes nevar tīrīt: {refused}. Tiek pieņemtas tikai mapes konfigurācijas mapē, izņemot slēptās (.storage…) un Home Assistant pašu mapes (custom_components, backups…).",
-      "required": "Choose the VM sensor."
+      "required": "Choose the VM sensor.",
+      "two_sensors_required": "Izvēlieties vismaz divus sensorus."
     },
     "abort": {
       "nothing_to_import": "No Battery Monitor nav ko importēt."
@@ -5050,7 +5066,21 @@
         "es_pw_note": "Aizstājiet paroli ar šifrēšanas atslēgu tā YAML.",
         "es_api_title": "ESPHome mezglu API",
         "es_api_ok": "Šifrēti mezgli · {n}",
-        "es_h_updates_s": "{names}: ieslēdziet ierīces atjaunināšanas entītiju vai atjauniniet no Device Builder"
+        "es_h_updates_s": "{names}: ieslēdziet ierīces atjaunināšanas entītiju vai atjauniniet no Device Builder",
+        "batt_sources": "Avoti: {n}",
+        "batt_disagree": "Avoti nesakrīt",
+        "batt_old": "Vecs rādījums",
+        "lv_title": "Versijas, kas vēl nedarbojas",
+        "lv_available": "Pieejamā",
+        "lv_installed": "Instalētā",
+        "lv_loaded": "Ielādētā",
+        "lv_refresh": "Atsvaidzināt lapu",
+        "lv_restart": "Nepieciešama restartēšana",
+        "lv_unknown": "Nav pārbaudīts",
+        "lv_previous": "Iepriekšējā versija",
+        "lv_why_page": "Šī pārlūkprogramma joprojām izmanto iepriekšējo versiju.",
+        "lv_why_restart": "Home Assistant izmanto iepriekšējo versiju līdz restartēšanai.",
+        "lv_unknown_hint": "Nav ielādētas šajā lapā, tāpēc nav pārbaudītas: {names}"
       }
     },
     "battery_type": {

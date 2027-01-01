@@ -93,6 +93,7 @@
           "git_sync_repository": "Verziókezelés: Tároló beállításai",
           "git_sync": "Verziókezelés",
           "batteries_types": "Elemek: elemtípusok",
+          "batteries_groups": "Elemek: Egy elem, több érzékelő",
           "batteries_import": "Elemek: importálás a Battery Monitorból",
           "orphans": "Takarítás",
           "system": "Rendszer: küszöbök",
@@ -605,6 +606,20 @@
           "slower_seconds": "Másodperc a szokásos ideje felett (a korábbi indulások mediánja).",
           "slower_percent": "A szokásos idejének aránya: mindkettőnek teljesülnie kell."
         }
+      },
+      "batteries_groups": {
+        "title": "Egy elem, több érzékelő",
+        "description": "A több integráció által olvasott elem egyszer szerepel és egyszer számít. A legfrissebb leolvasás számít.",
+        "data": {
+          "set": "Beállított csoportok",
+          "sensors": "Ugyanazon elem érzékelői",
+          "name": "Név"
+        },
+        "data_description": {
+          "set": "Egy csoport eltávolításához törölje a jelölését.",
+          "sensors": "Kettő vagy több. Egy másik csoport érzékelője átkerül ide.",
+          "name": "Üresen: az első érzékelő eszközének neve."
+        }
       }
     },
     "error": {
@@ -627,7 +642,8 @@
       "repository_exists": "Ez a tároló már be van állítva.",
       "backup_not_loaded": "A Backup integráció nincs betöltve.",
       "purge_refused": "Ezek a mappák nem takaríthatók: {refused}. Csak a konfigurációs mappán belüli mappák fogadhatók el, kivéve a rejtetteket (.storage…) és a Home Assistant saját mappáit (custom_components, backups…).",
-      "required": "Choose the VM sensor."
+      "required": "Choose the VM sensor.",
+      "two_sensors_required": "Válasszon legalább két érzékelőt."
     },
     "abort": {
       "nothing_to_import": "Nincs mit importálni a Battery Monitorból."
@@ -5050,7 +5066,21 @@
         "es_pw_note": "Cserélje le a jelszót titkosítási kulcsra a YAML-ban.",
         "es_api_title": "Az ESPHome csomópontok API-ja",
         "es_api_ok": "Titkosított csomópontok · {n}",
-        "es_h_updates_s": "{names}: kapcsolja be az eszköz frissítési entitását, vagy frissítsen a Device Builderből"
+        "es_h_updates_s": "{names}: kapcsolja be az eszköz frissítési entitását, vagy frissítsen a Device Builderből",
+        "batt_sources": "{n} forrás",
+        "batt_disagree": "A források eltérnek",
+        "batt_old": "Régi leolvasás",
+        "lv_title": "Még nem futó verziók",
+        "lv_available": "Elérhető",
+        "lv_installed": "Telepített",
+        "lv_loaded": "Betöltött",
+        "lv_refresh": "Oldal frissítése",
+        "lv_restart": "Újraindítás szükséges",
+        "lv_unknown": "Nem ellenőrzött",
+        "lv_previous": "Előző verzió",
+        "lv_why_page": "Ez a böngésző még az előző verziót használja.",
+        "lv_why_restart": "A Home Assistant az újraindításig az előző verziót használja.",
+        "lv_unknown_hint": "Ezen az oldalon nincsenek betöltve, így nem ellenőrzöttek: {names}"
       }
     },
     "battery_type": {

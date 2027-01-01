@@ -12,6 +12,8 @@ export default {
   low: 'Lavt',
   ok: 'OK',
   unavailable: 'Utilgængeligt',
+  sources: '{n} kilder',
+  disagree: 'Kilderne er uenige',
   notify_now: 'Underret nu',
   notify_sent: 'Notifikation sendt',
   notify_failed: 'Notifikationen kunne ikke sendes: {error}',

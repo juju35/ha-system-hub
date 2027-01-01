@@ -332,6 +332,16 @@ export class SystemHubPanel extends HTMLElement {
     .brow.alert { --t:var(--tone-bad); }
     .brow.warn, .brow.alert { background:color-mix(in srgb, var(--t) 12%, var(--secondary-background-color, transparent)); }
     .brow:hover { filter:brightness(.97); }
+    .bsrc { display:flex; flex-direction:column; min-width:0; }
+    .bsrc .gchip { align-self:flex-start; margin-top:3px; }
+    .brow .chev { flex:none; --mdc-icon-size:18px; color:var(--secondary-text-color); }
+    .bsources { display:flex; flex-direction:column; padding:2px 0 4px 38px; }
+    .bsource { display:flex; align-items:center; gap:8px; min-height:36px; padding:0 10px; border:0; border-radius:8px; background:none; font:inherit; font-size:12px; color:var(--secondary-text-color); text-align:left; cursor:pointer; }
+    .bsource span { flex:1; min-width:0; overflow-wrap:anywhere; } .bsource b { color:var(--primary-text-color); font-weight:500; } .bsource.old { opacity:.7; }
+    .bsource:hover { background:var(--secondary-background-color, rgba(127,127,127,.1)); }
+    .lvrow { align-items:flex-start; } .lvrow .n { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+    .lvs { display:flex; flex-wrap:wrap; gap:4px 24px; margin:6px 0; } .lvc { display:flex; flex-direction:column; } .lvc b { font-size:13px; font-weight:500; }
+    .lvmore { padding:8px 16px 12px; font-size:13px; } .lvmore summary { cursor:pointer; color:var(--secondary-text-color); } .lvmore .s { margin-top:6px; }
     .brow .ic { flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; color:var(--t); background:color-mix(in srgb, var(--t) 18%, transparent); --mdc-icon-size:16px; }
     .brow.due .ic { animation:sh-blink 1.5s ease-in-out infinite; }
     .brow .txt { flex:1; display:flex; flex-direction:column; min-width:0; }
@@ -527,6 +537,7 @@ export class SystemHubPanel extends HTMLElement {
     this._periods = {};
     // By level: the view chosen lasts while the Batteries tab is shown (see _resetTabState)
     this._battView = 'level';
+    this._battOpen = null;
   }
 
   set hass(hass) {
@@ -918,6 +929,7 @@ export class SystemHubPanel extends HTMLElement {
     this._rmOpen = null;
     this._slTreeOpen = false;
     this._battView = 'level';
+    this._battOpen = null;
     this._periods = {};
     // Updates: Back up before installing back to its setting
     this._updBackup = undefined;
@@ -2159,7 +2171,7 @@ export class SystemHubPanel extends HTMLElement {
       .join('');
     if (list.length) this._mkFetchNotes(list);
     var system = this._state.system_updates;
-    return `${this._mkRestart(installing)}${system ? this._sysUpdates(system) : ''}${system ? `<h2 class="stsec">${shEsc(this._t('upd_marketplace'))}</h2>` : ''}${header}${running ? this._progress(data) : ''}${installing && !this._updRun ? this._mkRunProgress(data) : ''}${confirm}
+    return `${this._mkRestart(installing)}${installing || this._busy.upd_all ? '' : this._lvSection()}${system ? this._sysUpdates(system) : ''}${system ? `<h2 class="stsec">${shEsc(this._t('upd_marketplace'))}</h2>` : ''}${header}${running ? this._progress(data) : ''}${installing && !this._updRun ? this._mkRunProgress(data) : ''}${confirm}
       ${this._messages.marketplace_check_updates || this._messages.marketplace_install_updates ? `<div class="actions">${this._message('marketplace_check_updates')}${this._message('marketplace_install_updates')}</div>` : ''}
       ${n || system?.available?.length ? this._buPreflight(list) : ''}
       ${cards ? `<div class="mkgrid">${cards}</div>` : ''}
@@ -3994,12 +4006,29 @@ export class SystemHubPanel extends HTMLElement {
     // Without a level (a binary sensor, a "normal" / "low" state): what the integration worked out, never a level of 0
     var value = b.unavailable ? this._t('unavailable') : level !== null ? `${Math.round(level)} %` : this._t(b.low ? 'low' : 'batt_ok_one');
     var since = b.below_since ? this._battSince(b.below_since, b.unavailable ? 'unavailable_for' : 'low_for') : '';
-    var sub = [context, since].filter(Boolean).join(' · ');
+    var sources = b.sources || [];
+    var sub = [context, sources.length ? this._t('batt_sources', { n: sources.length }) : '', since].filter(Boolean).join(' · ');
     var bar = level === null ? '' : `<span class="track"><span class="bar" style="width:${Math.max(2, Math.min(100, level))}%"></span></span>`;
+    if (sources.length) {
+      // Several sensors of one battery: a click shows them, each with its own reading
+      var open = this._battOpen === b.entity_id;
+      return `<div class="bsrc"><button class="brow ${kind}${b.due ? ' due' : ''}" data-action="batt_sources" data-id="${shEsc(b.entity_id)}" aria-expanded="${open}" title="${shEsc(b.name)} — ${shEsc(value)}">
+        <span class="ic"><ha-icon icon="${shEsc(b.icon || 'mdi:battery')}"></ha-icon></span>
+        <span class="txt"><span class="name">${shEsc(b.name)}</span><span class="sub">${shEsc(sub)}</span>${b.disagree ? `<span class="gchip">${shEsc(this._t('batt_disagree'))}</span>` : ''}</span>
+        <span class="lvl">${shEsc(value)}${bar}</span><ha-icon class="chev" icon="mdi:chevron-${open ? 'up' : 'down'}"></ha-icon></button>
+        ${open ? `<div class="bsources">${sources.map((s) => this._battSource(s)).join('')}</div>` : ''}</div>`;
+    }
     return `<button class="brow ${kind}${b.due ? ' due' : ''}" data-more="${shEsc(b.entity_id)}" title="${shEsc(b.name)} — ${shEsc(value)}">
       <span class="ic"><ha-icon icon="${shEsc(b.icon || 'mdi:battery')}"></ha-icon></span>
       <span class="txt"><span class="name">${shEsc(b.name)}</span>${sub ? `<span class="sub">${shEsc(sub)}</span>` : ''}</span>
       <span class="lvl">${shEsc(value)}${bar}</span></button>`;
+  }
+
+  // One sensor of a grouped battery: its integration, when it was last heard, its own reading
+  _battSource(s) {
+    var value = s.unavailable ? this._t('unavailable') : s.level != null ? `${s.level} %` : this._t(s.low ? 'low' : 'batt_ok_one');
+    var when = [s.platform ? this._integrationName(s.platform) : '', this._rel(s.reported), s.old ? this._t('batt_old') : ''].filter(Boolean).join(' · ');
+    return `<button class="bsource${s.old ? ' old' : ''}" data-more="${shEsc(s.entity_id)}" title="${shEsc(s.entity_id)}"><span>${shEsc(when)}</span><b>${shEsc(value)}</b></button>`;
   }
 
   // "low for 3 d": "< 1 h" the first hour, hours up to two days, days beyond
@@ -4513,6 +4542,10 @@ export class SystemHubPanel extends HTMLElement {
         SH_DOMAIN,
         action,
       );
+    }
+    if (action === 'batt_sources') {
+      this._battOpen = this._battOpen === button.dataset.id ? null : button.dataset.id;
+      return this._render();
     }
     if (action === 'batt_view') {
       this._battView = button.dataset.view;

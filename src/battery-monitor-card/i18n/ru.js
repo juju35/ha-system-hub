@@ -12,6 +12,8 @@ export default {
   low: 'Разряжена',
   ok: 'OK',
   unavailable: 'Недоступна',
+  sources: 'Источников: {n}',
+  disagree: 'Источники расходятся',
   notify_now: 'Уведомить сейчас',
   notify_sent: 'Уведомление отправлено',
   notify_failed: 'Не удалось отправить уведомление: {error}',

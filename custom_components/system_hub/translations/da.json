@@ -93,6 +93,7 @@
           "git_sync_repository": "Versionering: Indstillinger for repository",
           "git_sync": "Versionering",
           "batteries_types": "Batterier: batterityper",
+          "batteries_groups": "Batterier: Ét batteri, flere sensorer",
           "batteries_import": "Batterier: importér fra Battery Monitor",
           "orphans": "Oprydning",
           "system": "System: tærskler",
@@ -605,6 +606,20 @@
           "slower_seconds": "Sekunder over dens normale tid (medianen af de forrige starter).",
           "slower_percent": "Andel af dens normale tid: begge skal nås."
         }
+      },
+      "batteries_groups": {
+        "title": "Ét batteri, flere sensorer",
+        "description": "Et batteri, der læses af flere integrationer, vises og tælles én gang. Den nyeste måling tæller.",
+        "data": {
+          "set": "Angivne grupper",
+          "sensors": "Sensorer for samme batteri",
+          "name": "Navn"
+        },
+        "data_description": {
+          "set": "Fjern markeringen af en gruppe for at fjerne den.",
+          "sensors": "To eller flere. En sensor i en anden gruppe flyttes hertil.",
+          "name": "Tomt: navnet på den første sensors enhed."
+        }
       }
     },
     "error": {
@@ -627,7 +642,8 @@
       "repository_exists": "Dette repository er allerede sat op.",
       "backup_not_loaded": "Backup-integrationen er ikke indlæst.",
       "purge_refused": "Disse mapper kan ikke ryddes op: {refused}. Kun mapper i konfigurationsmappen accepteres, undtagen skjulte (.storage…) og Home Assistants egne (custom_components, backups…).",
-      "required": "Choose the VM sensor."
+      "required": "Choose the VM sensor.",
+      "two_sensors_required": "Vælg mindst to sensorer."
     },
     "abort": {
       "nothing_to_import": "Intet at importere fra Battery Monitor."
@@ -5050,7 +5066,21 @@
         "es_pw_note": "Erstat adgangskoden med en krypteringsnøgle i dens YAML.",
         "es_api_title": "API for ESPHome-noderne",
         "es_api_ok": "Krypterede noder · {n}",
-        "es_h_updates_s": "{names}: slå enhedens opdateringsentitet til, eller opdater fra Device Builder"
+        "es_h_updates_s": "{names}: slå enhedens opdateringsentitet til, eller opdater fra Device Builder",
+        "batt_sources": "{n} kilder",
+        "batt_disagree": "Kilderne er uenige",
+        "batt_old": "Gammel måling",
+        "lv_title": "Versioner, der endnu ikke kører",
+        "lv_available": "Tilgængelig",
+        "lv_installed": "Installeret",
+        "lv_loaded": "Indlæst",
+        "lv_refresh": "Genindlæs siden",
+        "lv_restart": "Genstart nødvendig",
+        "lv_unknown": "Ikke kontrolleret",
+        "lv_previous": "Forrige version",
+        "lv_why_page": "Denne browser bruger stadig den forrige version.",
+        "lv_why_restart": "Home Assistant bruger den forrige version, indtil den genstarter.",
+        "lv_unknown_hint": "Ikke indlæst på denne side, derfor ikke kontrolleret: {names}"
       }
     },
     "battery_type": {
