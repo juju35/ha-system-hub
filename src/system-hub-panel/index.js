@@ -17,6 +17,7 @@ import "./insights.js";
 import "./esphome.js";
 import "./assist-health.js";
 import "./loaded-versions.js";
+import "./repository-notes.js";
 import "./energy-quality.js";
 import "./recorder-stats.js";
 import "./usage.js";

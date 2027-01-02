@@ -861,6 +861,12 @@
           "duration": {
             "name": "Durată"
           },
+          "source_to_check": {
+            "name": "Sursă de verificat"
+          },
+          "source_to_check_batteries": {
+            "name": "Baterii cu o sursă de verificat"
+          },
           "batteries": {
             "name": "Baterii"
           }
@@ -3031,6 +3037,11 @@
         "mk_title": "{n} actualizări disponibile",
         "mk_title_one": "1 actualizare disponibilă",
         "mk_checked": "Verificat {when}",
+        "mk_attempt": "Ultima încercare {when}",
+        "mk_success": "ultima verificare reușită {when}",
+        "mk_success_unknown": "ultima verificare reușită necunoscută",
+        "mk_note_add": "Adaugă o notă",
+        "mk_note_hint": "Ce trebuie verificat după actualizare…",
         "mk_next": "următoarea verificare {when}",
         "mk_failed": "{n} nu au putut fi verificate",
         "mk_notes": "Note de lansare",
@@ -5086,6 +5097,7 @@
         "batt_sources": "{n} surse",
         "batt_disagree": "Sursele nu coincid",
         "batt_source_off": "Sursă indisponibilă",
+        "batt_check": "Sursă de verificat",
         "batt_old": "Citire veche",
         "lv_title": "Versiuni care nu rulează încă",
         "lv_available": "Disponibilă",

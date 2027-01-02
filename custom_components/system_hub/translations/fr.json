@@ -861,6 +861,12 @@
           "duration": {
             "name": "Durée"
           },
+          "source_to_check": {
+            "name": "Source à vérifier"
+          },
+          "source_to_check_batteries": {
+            "name": "Batteries avec une source à vérifier"
+          },
           "batteries": {
             "name": "Batteries"
           }
@@ -3031,6 +3037,11 @@
         "mk_title": "{n} mises à jour disponibles",
         "mk_title_one": "1 mise à jour disponible",
         "mk_checked": "Vérifié {when}",
+        "mk_attempt": "Dernière tentative {when}",
+        "mk_success": "dernière vérification réussie {when}",
+        "mk_success_unknown": "dernière vérification réussie inconnue",
+        "mk_note_add": "Ajouter une note",
+        "mk_note_hint": "Ce qu'il faut vérifier après sa mise à jour…",
         "mk_next": "prochaine vérification {when}",
         "mk_failed": "{n} impossibles à vérifier",
         "mk_notes": "Notes de version",
@@ -5086,6 +5097,7 @@
         "batt_sources": "{n} sources",
         "batt_disagree": "Sources en désaccord",
         "batt_source_off": "Source indisponible",
+        "batt_check": "Source à vérifier",
         "batt_old": "Relevé ancien",
         "lv_title": "Versions pas encore en service",
         "lv_available": "Proposée",

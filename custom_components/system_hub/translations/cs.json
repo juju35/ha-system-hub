@@ -861,6 +861,12 @@
           "duration": {
             "name": "Doba trvání"
           },
+          "source_to_check": {
+            "name": "Zdroj ke kontrole"
+          },
+          "source_to_check_batteries": {
+            "name": "Baterie se zdrojem ke kontrole"
+          },
           "batteries": {
             "name": "Baterie"
           }
@@ -3031,6 +3037,11 @@
         "mk_title": "Dostupné aktualizace: {n}",
         "mk_title_one": "Dostupná 1 aktualizace",
         "mk_checked": "Zkontrolováno {when}",
+        "mk_attempt": "Poslední pokus {when}",
+        "mk_success": "poslední úspěšná kontrola {when}",
+        "mk_success_unknown": "poslední úspěšná kontrola neznámá",
+        "mk_note_add": "Přidat poznámku",
+        "mk_note_hint": "Co zkontrolovat po aktualizaci…",
         "mk_next": "další kontrola {when}",
         "mk_failed": "Nelze zkontrolovat: {n}",
         "mk_notes": "Poznámky k vydání",
@@ -5086,6 +5097,7 @@
         "batt_sources": "Zdroje: {n}",
         "batt_disagree": "Zdroje se neshodují",
         "batt_source_off": "Zdroj nedostupný",
+        "batt_check": "Zdroj ke kontrole",
         "batt_old": "Starý údaj",
         "lv_title": "Verze, které ještě neběží",
         "lv_available": "Dostupná",

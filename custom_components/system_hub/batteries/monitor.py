@@ -116,6 +116,11 @@ class Battery:
         return [s.entity_id for s in self.sources] or [self.entity_id]
 
     @property
+    def lost_sources(self) -> list[str]:
+        """The sensors of a group that are unavailable while another one still answers."""
+        return [] if self.unavailable else [s.entity_id for s in self.sources if s.unavailable]
+
+    @property
     def alert(self) -> bool:
         """Needs attention: low, or unavailable."""
         return self.low or self.unavailable
@@ -401,6 +406,11 @@ class BatteryMonitor:
     @property
     def due(self) -> list[Battery]:
         return [b for b in self.batteries if b.due]
+
+    @property
+    def sources_to_check(self) -> list[Battery]:
+        """The groups with a source to check, by name: their order does not move with the levels."""
+        return sorted((b for b in self.batteries if b.lost_sources), key=lambda b: b.name.casefold())
 
     @property
     def next_replacement(self) -> Battery | None:

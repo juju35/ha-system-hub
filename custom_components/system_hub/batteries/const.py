@@ -25,6 +25,8 @@ READING_LOWEST: Final = "lowest"
 # The readings of a group: old after this, and in disagreement from this difference (%) between two recent ones.
 OLD_READING_HOURS: Final = 24
 DISAGREE_POINTS: Final = 15
+# The groups with an unavailable source named in the attributes of the low batteries sensor, at most.
+MAX_SOURCES_TO_CHECK: Final = 20
 # The panel shows only the batteries needing attention.
 CONF_HIDE_OK: Final = "hide_ok"
 # The types offered in the forms (any other can be typed); "rechargeable" is a built-in rechargeable battery.

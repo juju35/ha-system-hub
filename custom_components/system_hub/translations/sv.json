@@ -861,6 +861,12 @@
           "duration": {
             "name": "Varaktighet"
           },
+          "source_to_check": {
+            "name": "Källa att kontrollera"
+          },
+          "source_to_check_batteries": {
+            "name": "Batterier med en källa att kontrollera"
+          },
           "batteries": {
             "name": "Batterier"
           }
@@ -3031,6 +3037,11 @@
         "mk_title": "{n} uppdateringar tillgängliga",
         "mk_title_one": "1 uppdatering tillgänglig",
         "mk_checked": "Kontrollerad {when}",
+        "mk_attempt": "Senaste försök {when}",
+        "mk_success": "senaste lyckade kontroll {when}",
+        "mk_success_unknown": "senaste lyckade kontroll okänd",
+        "mk_note_add": "Lägg till en anteckning",
+        "mk_note_hint": "Vad som ska kontrolleras efter uppdateringen…",
         "mk_next": "nästa kontroll {when}",
         "mk_failed": "{n} kunde inte kontrolleras",
         "mk_notes": "Versionsinformation",
@@ -5086,6 +5097,7 @@
         "batt_sources": "{n} källor",
         "batt_disagree": "Källorna är oense",
         "batt_source_off": "Källa otillgänglig",
+        "batt_check": "Källa att kontrollera",
         "batt_old": "Gammal avläsning",
         "lv_title": "Versioner som inte körs än",
         "lv_available": "Tillgänglig",

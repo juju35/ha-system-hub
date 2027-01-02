@@ -20,12 +20,24 @@ Pick what you want to do; each one takes a few minutes.
 > [!NOTE]
 > Some integrations only tell that a new version exists and can't install it (Pi-hole, for example): their card shows the versions and the release notes without an **Install** button, and **Update all** leaves them out. Update those from their own app.
 
-The Marketplace is checked on the server every 24 h; **Check for updates** checks now.
+The Marketplace is checked on the server every 24 h; **Check for updates** checks now. When the last check failed, the tab shows two dates: the last attempt and the last successful check, so you know how old the list is.
 
 > [!TIP]
 > Before updating Home Assistant, look at its card: **Breaking changes for you** lists the changes of the new version that concern the integrations you use. Fix them first, or right after the update. Another update whose release notes tell of one is marked **Breaking change**: read its notes before installing.
 
 **Before updating**, above the updates, gathers what to know first: those breaking changes, and the Marketplace updates that need a newer Home Assistant (install them after Core). Click **Blueprints → Check** to compare each imported blueprint with its source, **Compare** to see the inputs added or removed, then **Update…** to take the new version. A copy of the old one is kept: **Restore**, under the blueprints, puts it back.
+
+## Keep a note on an update
+
+1. Open **Maintenance → Updates** and click the **note button** on a Marketplace update's tile.
+2. Write what to remember (300 characters at most), then **Save**. The note shows on the tile of every next version, before you install it.
+3. To clear it, open it again and click **Remove**.
+
+> [!EXAMPLE]
+> A card needs a look after each update: note *Check the battery groups*. Next month, the new version shows with that reminder above its **Update** button.
+
+> [!NOTE]
+> The note is shared by all administrators, and is only a reminder: it neither holds the update back nor leaves it out of **Update all**.
 
 ## Ignore an update for good
 
@@ -154,7 +166,7 @@ During the window, alerts for your phone wait. At its end they arrive as **one m
 1. Nothing to do: every battery is followed, and those below 20 % for a day are notified at 09:00 and 19:00 (or limit monitoring to tagged entities with **Only batteries with these labels** in **Settings → Batteries ⚙**).
 2. To get the notification on your phone, add `notify.mobile_app_…` in **Settings → Batteries ⚙ → Notify actions**.
 3. Set the battery types (**Battery types**, or [Battery Notes](https://github.com/andrew-codechimp/HA-Battery-Notes)), then your spare stock with `system_hub.batteries_set_stock`: System Hub tells you what to buy.
-4. A device read by two integrations (a camera's cloud and its RTSP stream) has two sensors for one battery: group them in **Settings → Batteries ⚙ → Same battery, several sensors**. It is then one line, counted once, with its most recent reading (or the lowest recent one: tick **Lowest reading counts**); click it to see each source. **Sources disagree** means two recent readings are 15 points apart or more.
+4. A device read by two integrations (a camera's cloud and its RTSP stream) has two sensors for one battery: group them in **Settings → Batteries ⚙ → Same battery, several sensors**. It is then one line, counted once, with its most recent reading (or the lowest recent one: tick **Lowest reading counts**); click it to see each source. **Sources disagree** means two recent readings are 15 points apart or more. When one of the sensors is unavailable while another one still answers, the line names it, and the **Source to check** filter lists only these batteries.
 
 > [!EXAMPLE]
 > The front door sensor drops to 15 % on Monday. On Tuesday at 19:00, still below 20 % for a day, it's in the notification: *Front door (Entrance): 15 % · CR2032*. You have 2 CR2032 in stock: System Hub doesn't ask you to buy any.

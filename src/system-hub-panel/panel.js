@@ -333,7 +333,7 @@ export class SystemHubPanel extends HTMLElement {
     .brow.warn, .brow.alert { background:color-mix(in srgb, var(--t) 12%, var(--secondary-background-color, transparent)); }
     .brow:hover { filter:brightness(.97); }
     .bsrc { display:flex; flex-direction:column; min-width:0; }
-    .bsrc .gchip { align-self:flex-start; margin-top:3px; }
+    .bsrc .gchip { align-self:flex-start; margin-top:3px; overflow-wrap:anywhere; }
     .brow .chev { flex:none; --mdc-icon-size:18px; color:var(--secondary-text-color); }
     .bsources { display:flex; flex-direction:column; padding:2px 0 4px 38px; }
     .bsource { display:flex; align-items:center; gap:8px; min-height:36px; padding:0 10px; border:0; border-radius:8px; background:none; font:inherit; font-size:12px; color:var(--secondary-text-color); text-align:left; cursor:pointer; }
@@ -950,6 +950,9 @@ export class SystemHubPanel extends HTMLElement {
     this._rmOpen = null;
     this._slTreeOpen = false;
     this._battView = 'level';
+    this._battCheck = false;
+    // Updates: the note being written
+    this._mkNoteEdit = null;
     this._battOpen = null;
     this._periods = {};
     // Updates: Back up before installing back to its setting
@@ -2146,9 +2149,11 @@ export class SystemHubPanel extends HTMLElement {
     var installFailed = data.install_failed || [];
     var installing = data.installing_updates || this._busy.marketplace_install_updates;
     var title = n ? this._t(n === 1 ? 'mk_title_one' : 'mk_title', { n }) : running ? this._t('checking') : this._t('no_updates');
-    var tone = data.state === 'error' ? 'bad' : n || failedNames.length || installFailed.length ? 'warn' : 'good';
+    // The last check failed after one that succeeded: what is shown may be out of date
+    var stale = Boolean(data.last_success) && data.last_success !== data.last_check;
+    var tone = data.state === 'error' ? 'bad' : n || failedNames.length || installFailed.length || stale ? 'warn' : 'good';
     var meta = [
-      data.last_check ? this._t('mk_checked', { when: this._rel(data.last_check) }) : '',
+      ...this._mkChecked(data),
       data.scan_interval && data.next_due ? this._t('mk_next', { when: this._rel(data.next_due) }) : '',
       failedNames.length && !running ? this._t('mk_failed', { n: failedNames.length }) : '',
     ].filter(Boolean);
@@ -2202,6 +2207,17 @@ export class SystemHubPanel extends HTMLElement {
       ${failed && !running ? `<ha-card class="list">${failed}</ha-card>` : ''}
       ${this._updIgnored()}
       ${this._ehSection()}`;
+  }
+
+  // When the catalog was checked: one date, or the last attempt and the last success when they are not the same check
+  // (a success not known: nothing was stored before 5.25.0)
+  _mkChecked(data) {
+    if (!data.last_check) return [];
+    if (data.last_success === undefined || data.last_success === data.last_check) return [this._t('mk_checked', { when: this._rel(data.last_check) })];
+    return [
+      this._t('mk_attempt', { when: this._rel(data.last_check) }),
+      data.last_success ? this._t('mk_success', { when: this._rel(data.last_success) }) : this._t('mk_success_unknown'),
+    ];
   }
 
   // "The new version runs once Home Assistant restarts: Git Sync, …", empty when none waits
@@ -3804,7 +3820,8 @@ export class SystemHubPanel extends HTMLElement {
     return `<ha-card class="mkcard link" data-more="${shEsc(u.entity_id)}">
       <div class="mktop">${logo}<div class="who"><div class="n">${shEsc(u.title)}</div><div class="s">${shEsc(system ? `${this._updKind(u.kind)} · ${u.entity_id}` : u.entity_id)}</div></div>
         ${change ? `<span class="pill ${tone}">${shEsc(this._t(`mk_${change}`))}</span>` : ''}${ignore}</div>
-      <div class="mkver"><span class="muted">${shEsc(u.installed || '—')}</span><ha-icon icon="mdi:arrow-right"></ha-icon><b>${shEsc(u.latest || '—')}</b>${status}</div>
+      <div class="mkver"><span class="muted">${shEsc(u.installed || '—')}</span><ha-icon icon="mdi:arrow-right"></ha-icon><b>${shEsc(u.latest || '—')}</b>${status}${system ? '' : this._mkNoteButton(u, busy)}</div>
+      ${system ? '' : this._mkNote(u)}
       ${typeof notes === 'string' && notes ? `<div class="s mknotes">${shEsc(notes)}</div>` : ''}
       ${this._mkMessages(read?.messages)}
       ${u.restart_pending && !notes && read?.text === '' ? `<div class="mkmsg warning"><ha-icon icon="mdi:restart"></ha-icon>${shEsc(this._t('mk_restart_pending'))}</div>` : ''}
@@ -3960,18 +3977,26 @@ export class SystemHubPanel extends HTMLElement {
   // batteries in groups (by room, by battery type, by replacement date) laid out in columns, or one list by level
   _battFiltered(data) {
     var all = data.batteries || [];
-    // "Hide the batteries that are fine" (Configure → Batteries): only the low and unavailable ones
-    var list = data.hide_ok ? all.filter((b) => b.low || b.unavailable) : all;
+    // "Source to check": only the groups with a source unavailable, those fine otherwise included. Else "Hide the
+    // batteries that are fine" (Configure → Batteries): only the low and unavailable ones
+    var toCheck = all.filter((b) => this._battLost(b).length);
+    var only = Boolean(this._battCheck && toCheck.length);
+    var list = only ? toCheck : data.hide_ok ? all.filter((b) => b.low || b.unavailable) : all;
     // The search: name, room or type
     var query = (this._draft.batt_search || '').trim().toLowerCase();
     if (query) list = list.filter((b) => [b.name, b.area, b.battery_type].some((v) => String(v || '').toLowerCase().includes(query)));
-    return { all, list, query };
+    return { all, list, query, toCheck: toCheck.length, only };
+  }
+
+  // The sensors of a group that are unavailable while another one still answers
+  _battLost(b) {
+    return b.unavailable ? [] : (b.sources || []).filter((s) => s.unavailable);
   }
 
   _batteries() {
     var data = this._state.batteries || {};
     var view = this._battView || 'level';
-    var { all, list, query } = this._battFiltered(data);
+    var { all, list, query, toCheck, only } = this._battFiltered(data);
     var tiles = [
       this._tile('mdi:battery-alert-variant-outline', `<b>${data.low ?? 0}</b>`, this._t('low'), data.low ? 'warn' : 'good'),
       this._tile('mdi:battery-unknown', `<b>${data.unavailable ?? 0}</b>`, this._t('unavailable'), data.unavailable ? 'bad' : 'good'),
@@ -4007,6 +4032,7 @@ export class SystemHubPanel extends HTMLElement {
       <ha-card class="bsheet">
         <div class="btop">
           <div class="btabs" role="group">${views}</div>
+          ${toCheck ? `<div class="btabs" role="group"><button class="btab${only ? ' on' : ''}" data-action="batt_check" aria-pressed="${only}">${shEsc(this._t('batt_check'))} · ${toCheck}</button></div>` : ''}
           <div class="bline"><span class="rlabel"><ha-icon icon="mdi:cart-outline"></ha-icon>${shEsc(this._t('to_replace'))}</span>${buy || `<span class="none">${shEsc(this._t('nothing_to_replace'))}</span>`}</div>
           ${next}
           ${this._battSpares(data.spares || {})}
@@ -4035,9 +4061,10 @@ export class SystemHubPanel extends HTMLElement {
     if (sources.length) {
       // Several sensors of one battery: a click shows them, each with its own reading
       var open = this._battOpen === b.entity_id;
+      var lost = this._battLost(b).map((s) => this._hass?.states?.[s.entity_id]?.attributes?.friendly_name || s.entity_id);
       return `<div class="bsrc"><button class="brow ${kind}${b.due ? ' due' : ''}" data-action="batt_sources" data-id="${shEsc(b.entity_id)}" aria-expanded="${open}" title="${shEsc(b.name)} — ${shEsc(value)}">
         <span class="ic"><ha-icon icon="${shEsc(b.icon || 'mdi:battery')}"></ha-icon></span>
-        <span class="txt"><span class="name">${shEsc(b.name)}</span><span class="sub">${shEsc(sub)}</span>${b.disagree ? `<span class="gchip">${shEsc(this._t('batt_disagree'))}</span>` : ''}${!b.unavailable && sources.some((s) => s.unavailable) ? `<span class="gchip">${shEsc(this._t('batt_source_off'))}</span>` : ''}</span>
+        <span class="txt"><span class="name">${shEsc(b.name)}</span><span class="sub">${shEsc(sub)}</span>${b.disagree ? `<span class="gchip">${shEsc(this._t('batt_disagree'))}</span>` : ''}${lost.length ? `<span class="gchip">${shEsc(`${this._t('batt_source_off')} · ${lost.join(', ')}`)}</span>` : ''}</span>
         <span class="lvl">${shEsc(value)}${bar}</span><ha-icon class="chev" icon="mdi:chevron-${open ? 'up' : 'down'}"></ha-icon></button>
         ${open ? `<div class="bsources">${sources.map((s) => this._battSource(s)).join('')}</div>` : ''}</div>`;
     }
@@ -4459,7 +4486,7 @@ export class SystemHubPanel extends HTMLElement {
     }
     // A row or a button that opens its entity's dialog; a button or a link inside such a row does its own thing
     var more = ev.target.closest?.('[data-more]');
-    var control = ev.target.closest?.('button, a, input, select');
+    var control = ev.target.closest?.('button, a, input, select, .mknoteform');
     if (more && (!control || control.hasAttribute('data-more'))) {
       this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: more.dataset.more }, bubbles: true, composed: true }));
       return;
@@ -4569,6 +4596,10 @@ export class SystemHubPanel extends HTMLElement {
     if (action === 'batt_sources') {
       this._battOpen = this._battOpen === button.dataset.id ? null : button.dataset.id;
       return this._render(true);
+    }
+    if (action === 'batt_check') {
+      this._battCheck = !this._battFiltered(this._state.batteries || {}).only;
+      return this._render();
     }
     if (action === 'batt_view') {
       this._battView = button.dataset.view;
@@ -4720,6 +4751,7 @@ export class SystemHubPanel extends HTMLElement {
     }
     if (action === 'pg_purge') return this._pgPurge();
     if (action === 'bk_now') return this._run('create_automatic', 'bk', {}, () => this._bkLoad(true), 'backup', 'bk_now');
+    if (action.startsWith('mk_note_')) return this._mkNoteClick(action, button.dataset.entity);
     if (action === 'upd_ignore') return this._updIgnore(button.dataset.entity, button.dataset.ignore !== 'false');
     if (action === 'upd_backup') {
       this._updBackup = !(this._updBackup ?? Boolean(this._state.marketplace?.backup_before_install));

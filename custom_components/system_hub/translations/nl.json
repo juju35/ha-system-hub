@@ -861,6 +861,12 @@
           "duration": {
             "name": "Duur"
           },
+          "source_to_check": {
+            "name": "Bron te controleren"
+          },
+          "source_to_check_batteries": {
+            "name": "Batterijen met een te controleren bron"
+          },
           "batteries": {
             "name": "Batterijen"
           }
@@ -3031,6 +3037,11 @@
         "mk_title": "{n} updates beschikbaar",
         "mk_title_one": "1 update beschikbaar",
         "mk_checked": "Gecontroleerd {when}",
+        "mk_attempt": "Laatste poging {when}",
+        "mk_success": "laatste geslaagde controle {when}",
+        "mk_success_unknown": "laatste geslaagde controle onbekend",
+        "mk_note_add": "Notitie toevoegen",
+        "mk_note_hint": "Wat te controleren na de update…",
         "mk_next": "volgende controle {when}",
         "mk_failed": "{n} konden niet worden gecontroleerd",
         "mk_notes": "Release-opmerkingen",
@@ -5086,6 +5097,7 @@
         "batt_sources": "{n} bronnen",
         "batt_disagree": "Bronnen spreken elkaar tegen",
         "batt_source_off": "Bron niet beschikbaar",
+        "batt_check": "Bron te controleren",
         "batt_old": "Oude meting",
         "lv_title": "Versies die nog niet draaien",
         "lv_available": "Beschikbaar",

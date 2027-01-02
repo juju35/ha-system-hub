@@ -861,6 +861,12 @@
           "duration": {
             "name": "Varighed"
           },
+          "source_to_check": {
+            "name": "Kilde skal tjekkes"
+          },
+          "source_to_check_batteries": {
+            "name": "Batterier med en kilde, der skal tjekkes"
+          },
           "batteries": {
             "name": "Batterier"
           }
@@ -3031,6 +3037,11 @@
         "mk_title": "{n} opdateringer tilgængelige",
         "mk_title_one": "1 opdatering tilgængelig",
         "mk_checked": "Kontrolleret {when}",
+        "mk_attempt": "Seneste forsøg {when}",
+        "mk_success": "seneste vellykkede kontrol {when}",
+        "mk_success_unknown": "seneste vellykkede kontrol ukendt",
+        "mk_note_add": "Tilføj en note",
+        "mk_note_hint": "Hvad der skal tjekkes efter opdateringen…",
         "mk_next": "næste kontrol {when}",
         "mk_failed": "{n} kunne ikke kontrolleres",
         "mk_notes": "Udgivelsesnoter",
@@ -5086,6 +5097,7 @@
         "batt_sources": "{n} kilder",
         "batt_disagree": "Kilderne er uenige",
         "batt_source_off": "Kilde utilgængelig",
+        "batt_check": "Kilde skal tjekkes",
         "batt_old": "Gammel måling",
         "lv_title": "Versioner, der endnu ikke kører",
         "lv_available": "Tilgængelig",

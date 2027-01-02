@@ -147,3 +147,42 @@ test('a closed panel no longer listens to the connection', options, async () => 
   assert.deepEqual(out, Array(3).fill([[1, true], 0, 1]).flat());
   await page.close();
 });
+
+test('a note being written stays, with its caret, when the state is read again', options, async () => {
+  const page = await open();
+  const out = await page.evaluate(async () => {
+    const el = window.make('marketplace');
+    el._load = () => {};
+    const list = [{ entity_id: 'update.a', title: 'A', installed: '1', latest: '2', note: 'Old' }];
+    el._state.marketplace.list = list;
+    el._content = () => el._state.marketplace.list.map((u) => el._mkCard(u)).join('');
+    document.body.append(el);
+    el._render();
+    await window.frames2();
+    const main = el.shadowRoot.querySelector('main');
+    main.querySelector('[data-action="mk_note_edit"]').click();
+    await window.frames2();
+    const field = main.querySelector('textarea');
+    const opened = [el.shadowRoot.activeElement === field, field.value];
+    field.value = 'Check the groups';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.setSelectionRange(5, 5);
+    const seen = [];
+    const kept = [];
+    // Nothing new, then a newer version and one more update above it
+    for (const next of [list, [{ entity_id: 'update.0', title: '0', installed: '1', latest: '2' }, { ...list[0], latest: '3' }]]) {
+      el._state = { ...el._state, marketplace: { list: next } };
+      el._idleRender();
+      await window.frames2();
+      const now = main.querySelector('textarea');
+      seen.push([el.shadowRoot.activeElement === now, now.value, now.selectionStart]);
+      kept.push(now === field);
+    }
+    let more = 0;
+    el.addEventListener('hass-more-info', () => more++);
+    main.querySelector('textarea').click();
+    return { opened, seen, kept: kept[0], more };
+  });
+  assert.deepEqual(out, { opened: [true, 'Old'], seen: Array(2).fill([true, 'Check the groups', 5]), kept: true, more: 0 });
+  await page.close();
+});

@@ -23,6 +23,8 @@ async def test_diagnostics(hass, fake_marketplace):
     await hass.services.async_call(DOMAIN, "marketplace_check_updates", {"wait": True}, blocking=True)
     await hass.async_block_till_done()
 
+    await entry.runtime_data.marketplace.notes.async_set("42", "Check the groups")
+
     diag = await async_get_config_entry_diagnostics(hass, entry)
 
     assert diag["entry"] == {
@@ -37,6 +39,10 @@ async def test_diagnostics(hass, fake_marketplace):
     assert refresher["pending"] == ["juju35/ha-parcel"]
     assert refresher["github_connected"] is True
     assert refresher["last_check"] is not None
+    assert refresher["last_success"] == refresher["last_check"]
+    # How many notes, never their text
+    assert refresher["repository_notes"] == 1
+    assert "Check the groups" not in str(diag)
     assert diag["marketplace_integration"] == {
         "loaded": True,
         "github_connected": True,

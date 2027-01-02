@@ -148,8 +148,11 @@ def _marketplace(hass: HomeAssistant, refresher: Any) -> dict[str, Any]:
             "install_failed": list(refresher.install_failed),
             "github_connected": refresher.github_connected,
             "last_check": refresher.last_check.isoformat() if refresher.last_check else None,
+            "last_success": refresher.last_success.isoformat() if refresher.last_success else None,
             "next_due": refresher.next_due.isoformat() if refresher.next_due else None,
             "since": refresher.since.isoformat() if refresher.since else None,
+            # How many, never their text
+            "repository_notes": len(refresher.notes.notes),
         },
         "marketplace_integration": {
             "loaded": marketplace is not None,
