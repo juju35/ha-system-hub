@@ -3318,6 +3318,7 @@
         "lg_n_frequent": "{n} gyakori hiba · 24 óra",
         "lg_n_frequent_one": "1 gyakori hiba · 24 óra",
         "lg_errors_frequent": "Hibák · ebből {n} gyakori",
+        "lg_errors_frequent_one": "Hibák · ebből 1 gyakori",
         "lg_only_errors": "A lista csak a hibákat mutatja; a fenti számlálók minden szintre vonatkoznak.",
         "lg_only_warnings": "A lista csak a figyelmeztetéseket mutatja; a fenti számlálók minden szintre vonatkoznak.",
         "lg_n_warnings": "{n} figyelmeztetés",

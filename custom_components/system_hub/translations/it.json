@@ -3318,6 +3318,7 @@
         "lg_n_frequent": "{n} errori frequenti · 24 h",
         "lg_n_frequent_one": "1 errore frequente · 24 h",
         "lg_errors_frequent": "Errori · di cui {n} frequenti",
+        "lg_errors_frequent_one": "Errori · di cui 1 frequente",
         "lg_only_errors": "L'elenco mostra solo gli errori; i contatori in alto riguardano tutti i livelli.",
         "lg_only_warnings": "L'elenco mostra solo gli avvisi; i contatori in alto riguardano tutti i livelli.",
         "lg_n_warnings": "{n} avvisi",

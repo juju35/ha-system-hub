@@ -3318,6 +3318,7 @@
         "lg_n_frequent": "Časté chyby: {n} · 24 h",
         "lg_n_frequent_one": "1 častá chyba · 24 h",
         "lg_errors_frequent": "Chyby · časté: {n}",
+        "lg_errors_frequent_one": "Chyby · časté: 1",
         "lg_only_errors": "Zoznam zobrazuje iba chyby; počítadlá hore zahŕňajú všetky úrovne.",
         "lg_only_warnings": "Zoznam zobrazuje iba upozornenia; počítadlá hore zahŕňajú všetky úrovne.",
         "lg_n_warnings": "Upozornenia: {n}",

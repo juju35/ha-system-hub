@@ -3318,6 +3318,7 @@
         "lg_n_frequent": "Česte greške: {n} · 24 h",
         "lg_n_frequent_one": "1 česta greška · 24 h",
         "lg_errors_frequent": "Greške · česte: {n}",
+        "lg_errors_frequent_one": "Greške · česte: 1",
         "lg_only_errors": "Lista prikazuje samo greške; brojači iznad obuhvataju sve nivoe.",
         "lg_only_warnings": "Lista prikazuje samo upozorenja; brojači iznad obuhvataju sve nivoe.",
         "lg_n_warnings": "Upozorenja: {n}",

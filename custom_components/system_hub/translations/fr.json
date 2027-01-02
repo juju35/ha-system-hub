@@ -3318,6 +3318,7 @@
         "lg_n_frequent": "{n} erreurs fréquentes · 24 h",
         "lg_n_frequent_one": "1 erreur fréquente · 24 h",
         "lg_errors_frequent": "Erreurs · dont {n} fréquentes",
+        "lg_errors_frequent_one": "Erreurs · dont 1 fréquente",
         "lg_only_errors": "La liste ne montre que les erreurs ; les compteurs du haut portent sur tous les niveaux.",
         "lg_only_warnings": "La liste ne montre que les avertissements ; les compteurs du haut portent sur tous les niveaux.",
         "lg_n_warnings": "{n} avertissements",
