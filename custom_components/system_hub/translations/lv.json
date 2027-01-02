@@ -3318,6 +3318,7 @@
         "lg_n_frequent": "Biežas kļūdas: {n} · 24 h",
         "lg_n_frequent_one": "1 bieža kļūda · 24 h",
         "lg_errors_frequent": "Kļūdas · biežas: {n}",
+        "lg_errors_frequent_one": "Kļūdas · biežas: 1",
         "lg_only_errors": "Sarakstā ir tikai kļūdas; skaitītāji augšā aptver visus līmeņus.",
         "lg_only_warnings": "Sarakstā ir tikai brīdinājumi; skaitītāji augšā aptver visus līmeņus.",
         "lg_n_warnings": "Brīdinājumi: {n}",

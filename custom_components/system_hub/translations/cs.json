@@ -3318,6 +3318,7 @@
         "lg_n_frequent": "Časté chyby: {n} · 24 h",
         "lg_n_frequent_one": "1 častá chyba · 24 h",
         "lg_errors_frequent": "Chyby · časté: {n}",
+        "lg_errors_frequent_one": "Chyby · časté: 1",
         "lg_only_errors": "Seznam zobrazuje jen chyby; počítadla nahoře zahrnují všechny úrovně.",
         "lg_only_warnings": "Seznam zobrazuje jen upozornění; počítadla nahoře zahrnují všechny úrovně.",
         "lg_n_warnings": "Upozornění: {n}",

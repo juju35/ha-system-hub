@@ -3318,6 +3318,7 @@
         "lg_n_frequent": "{n} frequent errors · 24 h",
         "lg_n_frequent_one": "1 frequent error · 24 h",
         "lg_errors_frequent": "Errors · {n} frequent",
+        "lg_errors_frequent_one": "Errors · 1 frequent",
         "lg_only_errors": "The list shows errors only; the counts above cover every level.",
         "lg_only_warnings": "The list shows warnings only; the counts above cover every level.",
         "lg_n_warnings": "{n} warnings",

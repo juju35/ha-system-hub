@@ -3318,6 +3318,7 @@
         "lg_n_frequent": "{n} hyppige fejl · 24 t",
         "lg_n_frequent_one": "1 hyppig fejl · 24 t",
         "lg_errors_frequent": "Fejl · heraf {n} hyppige",
+        "lg_errors_frequent_one": "Fejl · heraf 1 hyppig",
         "lg_only_errors": "Listen viser kun fejl; tællerne øverst dækker alle niveauer.",
         "lg_only_warnings": "Listen viser kun advarsler; tællerne øverst dækker alle niveauer.",
         "lg_n_warnings": "{n} advarsler",

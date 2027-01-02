@@ -3318,6 +3318,7 @@
         "lg_n_frequent": "{n} häufige Fehler · 24 h",
         "lg_n_frequent_one": "1 häufiger Fehler · 24 h",
         "lg_errors_frequent": "Fehler · davon {n} häufig",
+        "lg_errors_frequent_one": "Fehler · davon 1 häufig",
         "lg_only_errors": "Die Liste zeigt nur Fehler; die Zähler oben umfassen alle Stufen.",
         "lg_only_warnings": "Die Liste zeigt nur Warnungen; die Zähler oben umfassen alle Stufen.",
         "lg_n_warnings": "{n} Warnungen",

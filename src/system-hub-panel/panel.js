@@ -2285,7 +2285,7 @@ export class SystemHubPanel extends HTMLElement {
     // Those of the integrations at the threshold: what the status counts
     var frequent = all.reduce((sum, g) => sum + (g.errors >= threshold ? g.errors : 0), 0);
     var tiles = [
-      this._tile('mdi:alert-circle-outline', `<b>${errors}</b>`, frequent ? this._t('lg_errors_frequent', { n: frequent }) : this._t('lg_errors'), errors ? (frequent ? 'bad' : 'warn') : 'good'),
+      this._tile('mdi:alert-circle-outline', `<b>${errors}</b>`, frequent ? this._t(frequent === 1 ? 'lg_errors_frequent_one' : 'lg_errors_frequent', { n: frequent }) : this._t('lg_errors'), errors ? (frequent ? 'bad' : 'warn') : 'good'),
       this._tile('mdi:alert-outline', `<b>${warnings}</b>`, this._t('lg_warnings'), warnings ? 'warn' : 'good'),
       this._tile('mdi:puzzle-outline', `<b>${all.filter((g) => g.errors || g.warnings).length}</b>`, this._t('lg_integrations'), ''),
       this._tile('mdi:eye-off-outline', `<b>${ignored}</b>`, this._t('lg_ignored'), ''),

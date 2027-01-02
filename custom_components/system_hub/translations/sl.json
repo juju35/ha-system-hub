@@ -3318,6 +3318,7 @@
         "lg_n_frequent": "Pogoste napake: {n} · 24 h",
         "lg_n_frequent_one": "1 pogosta napaka · 24 h",
         "lg_errors_frequent": "Napake · pogoste: {n}",
+        "lg_errors_frequent_one": "Napake · pogoste: 1",
         "lg_only_errors": "Seznam prikazuje samo napake; števci zgoraj zajemajo vse ravni.",
         "lg_only_warnings": "Seznam prikazuje samo opozorila; števci zgoraj zajemajo vse ravni.",
         "lg_n_warnings": "Opozorila: {n}",

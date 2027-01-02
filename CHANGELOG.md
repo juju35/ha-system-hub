@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.24.1 - 2027-01-02
+
+### Fixes
+- **Logs**: the errors tile is in the singular when only one error is frequent, in every language (#400)
+
 ## 5.24.0 - 2027-01-01
 
 ### Features

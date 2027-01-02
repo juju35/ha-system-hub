@@ -3318,6 +3318,7 @@
         "lg_n_frequent": "{n} frekventa fel · 24 h",
         "lg_n_frequent_one": "1 frekvent fel · 24 h",
         "lg_errors_frequent": "Fel · varav {n} frekventa",
+        "lg_errors_frequent_one": "Fel · varav 1 frekvent",
         "lg_only_errors": "Listan visar bara fel; räknarna ovanför omfattar alla nivåer.",
         "lg_only_warnings": "Listan visar bara varningar; räknarna ovanför omfattar alla nivåer.",
         "lg_n_warnings": "{n} varningar",

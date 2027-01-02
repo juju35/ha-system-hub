@@ -3318,6 +3318,7 @@
         "lg_n_frequent": "{n} frequente fouten · 24 u",
         "lg_n_frequent_one": "1 frequente fout · 24 u",
         "lg_errors_frequent": "Fouten · waarvan {n} frequent",
+        "lg_errors_frequent_one": "Fouten · waarvan 1 frequent",
         "lg_only_errors": "De lijst toont alleen fouten; de tellers bovenaan gelden voor alle niveaus.",
         "lg_only_warnings": "De lijst toont alleen waarschuwingen; de tellers bovenaan gelden voor alle niveaus.",
         "lg_n_warnings": "{n} waarschuwingen",

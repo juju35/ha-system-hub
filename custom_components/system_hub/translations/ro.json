@@ -3318,6 +3318,7 @@
         "lg_n_frequent": "{n} erori frecvente · 24 h",
         "lg_n_frequent_one": "1 eroare frecventă · 24 h",
         "lg_errors_frequent": "Erori · {n} frecvente",
+        "lg_errors_frequent_one": "Erori · 1 frecventă",
         "lg_only_errors": "Lista arată doar erorile; contoarele de sus acoperă toate nivelurile.",
         "lg_only_warnings": "Lista arată doar avertismentele; contoarele de sus acoperă toate nivelurile.",
         "lg_n_warnings": "{n} avertismente",
