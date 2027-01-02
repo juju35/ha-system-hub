@@ -150,6 +150,10 @@ test('batteries: the source to check is named on its line, counted and filtered'
   batteries[1].sources[1].unavailable = false;
   assert.doesNotMatch(p._batteries(), /batt_check/);
   assert.deepEqual([...names()], ['Door', 'Gate']);
+  // Lost again: the filter does not come back by itself
+  batteries[1].sources[1].unavailable = true;
+  assert.match(p._batteries(), /data-action="batt_check" aria-pressed="false"/);
+  assert.deepEqual([...names()], ['Door', 'Gate']);
 });
 
 test('updates: one date of check, or the attempt and the success when they are not the same', () => {

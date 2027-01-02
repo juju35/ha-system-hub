@@ -3980,7 +3980,9 @@ export class SystemHubPanel extends HTMLElement {
     // "Source to check": only the groups with a source unavailable, those fine otherwise included. Else "Hide the
     // batteries that are fine" (Configure → Batteries): only the low and unavailable ones
     var toCheck = all.filter((b) => this._battLost(b).length);
-    var only = Boolean(this._battCheck && toCheck.length);
+    // Its last source is back: off for good, or the list would narrow by itself the next time one is lost
+    if (!toCheck.length) this._battCheck = false;
+    var only = Boolean(this._battCheck);
     var list = only ? toCheck : data.hide_ok ? all.filter((b) => b.low || b.unavailable) : all;
     // The search: name, room or type
     var query = (this._draft.batt_search || '').trim().toLowerCase();
@@ -4599,7 +4601,7 @@ export class SystemHubPanel extends HTMLElement {
     }
     if (action === 'batt_check') {
       this._battCheck = !this._battFiltered(this._state.batteries || {}).only;
-      return this._render();
+      return this._render(true);
     }
     if (action === 'batt_view') {
       this._battView = button.dataset.view;

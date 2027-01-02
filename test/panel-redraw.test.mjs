@@ -186,3 +186,39 @@ test('a note being written stays, with its caret, when the state is read again',
   assert.deepEqual(out, { opened: [true, 'Old'], seen: Array(2).fill([true, 'Check the groups', 5]), kept: true, more: 0 });
   await page.close();
 });
+
+test('a note opened, cancelled and saved writes its own card only, and gives the focus back', options, async () => {
+  const page = await open();
+  const out = await page.evaluate(async () => {
+    const el = window.make('marketplace');
+    el._load = () => {};
+    el._toast = () => {};
+    el._hass.callWS = async (msg) => ({ note: msg.text });
+    el._state.marketplace.list = ['a', 'b'].map((id) => ({ entity_id: `update.${id}`, title: id, installed: '1', latest: '2' }));
+    el._content = () => el._state.marketplace.list.map((u) => el._mkCard(u)).join('');
+    document.body.append(el);
+    el._render();
+    await window.frames2();
+    const main = el.shadowRoot.querySelector('main');
+    const [first, banner] = [main.querySelector('.mkcard'), el.shadowRoot.querySelector('.shbanner')];
+    const press = async (action) => {
+      main.querySelector(`[data-action="${action}"][data-entity="update.b"], .mknoteform [data-action="${action}"]`).click();
+      await window.frames2();
+    };
+    const focus = () => [el.shadowRoot.activeElement?.dataset.action, el.shadowRoot.activeElement?.dataset.entity];
+    const seen = [];
+    for (const end of ['mk_note_cancel', 'mk_note_save']) {
+      await press('mk_note_edit');
+      main.querySelector('[data-draft="mk_note_text"]').value = 'Groups';
+      main.querySelector('[data-draft="mk_note_text"]').dispatchEvent(new Event('input', { bubbles: true }));
+      await press(end);
+      seen.push([first.isConnected && banner.isConnected, main.querySelector('.mknote')?.textContent.trim() ?? '', main.querySelector('textarea') === null, ...focus()]);
+    }
+    return seen;
+  });
+  assert.deepEqual(out, [
+    [true, '', true, 'mk_note_edit', 'update.b'],
+    [true, 'Groups', true, 'mk_note_edit', 'update.b'],
+  ]);
+  await page.close();
+});
