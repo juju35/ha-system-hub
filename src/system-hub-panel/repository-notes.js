@@ -31,17 +31,27 @@ export var SH_MK_NOTE_METHODS = {
     delete this._messages.mk_note;
   },
 
+  // Closed: its button is back, and takes the focus the form had
+  _mkNoteLeave(entityId) {
+    this._render(true);
+    this._onceDrawn(() => {
+      var root = this.shadowRoot;
+      if (!root?.activeElement) root?.querySelector(`[data-action="mk_note_edit"][data-entity="${entityId}"]`)?.focus({ preventScroll: true });
+    });
+  },
+
   // false: not one of its buttons
   _mkNoteClick(action, entityId) {
     if (action === 'mk_note_edit') {
       this._mkNoteClose();
       this._mkNoteEdit = entityId;
-      this._render();
+      this._render(true);
       return this._onceDrawn(() => this.shadowRoot?.querySelector('[data-draft="mk_note_text"]')?.focus());
     }
     if (action === 'mk_note_cancel') {
+      var left = this._mkNoteEdit;
       this._mkNoteClose();
-      return this._render();
+      return this._mkNoteLeave(left);
     }
     if (action === 'mk_note_remove') return this._mkNoteSave(entityId, '');
     if (action === 'mk_note_save') {
@@ -55,7 +65,7 @@ export var SH_MK_NOTE_METHODS = {
     if (this._busy.mk_note) return;
     this._busy.mk_note = true;
     delete this._messages.mk_note;
-    this._render();
+    this._render(true);
     try {
       var { note } = await this._hass.callWS({ type: 'system_hub/marketplace_note', entity_id: entityId, text });
       for (var u of this._state.marketplace?.list || []) if (u.entity_id === entityId) u.note = note;
@@ -67,7 +77,8 @@ export var SH_MK_NOTE_METHODS = {
       this._messages.mk_note = { text: this._t('failed', { error: shErr(err) }), tone: 'bad' };
     }
     delete this._busy.mk_note;
-    this._render();
+    if (this._mkNoteEdit) this._render(true);
+    else this._mkNoteLeave(entityId);
   },
 };
 
