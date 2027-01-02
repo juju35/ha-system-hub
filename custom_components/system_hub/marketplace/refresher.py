@@ -53,6 +53,7 @@ from .const import (
     STATE_RUNNING,
 )
 from .ignored import IgnoredUpdates
+from .repository_notes import RepositoryNotes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -158,6 +159,8 @@ class MarketplaceRefresher:
         self.entry = entry
         # The updates ignored for good
         self.ignored = IgnoredUpdates(hass, entry, options)
+        # The administrators' notes on the repositories
+        self.notes = RepositoryNotes(hass)
         # The automatic check's interval this entry was set up with (hours, 0 = off).
         self.scan_interval = int(options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
         # Back up Home Assistant before installing updates, when the action doesn't say (the card's Update all).
@@ -180,7 +183,10 @@ class MarketplaceRefresher:
         # not failures, the Marketplace has no other source for them.
         self.not_checked: list[str] = []
         self.error: str | None = None
+        # End of the last full check, failed or not: what the interval counts from.
         self.last_check: datetime | None = None
+        # End of the last one that succeeded (_succeeded); None when not known.
+        self.last_success: datetime | None = None
         self.since: datetime | None = None
         # When the check running (or the last one) started: the panel's elapsed and remaining times.
         self.started_at: datetime | None = None
@@ -216,6 +222,8 @@ class MarketplaceRefresher:
         """Restore the last check from the previous run."""
         data = await self._store.async_load() or {}
         self.last_check = _parse(data.get("last_check"))
+        # Not stored before 5.25.0: unknown until the next check, `last_check` could be a failed one.
+        self.last_success = _parse(data.get("last_success"))
         self.updates = data.get("updates")
         self.pending = data.get("pending")
         self.next_due = _parse(data.get("next_due"))
@@ -230,6 +238,7 @@ class MarketplaceRefresher:
             {
                 "since": self.since.isoformat() if self.since else None,
                 "last_check": self.last_check.isoformat() if self.last_check else None,
+                "last_success": self.last_success.isoformat() if self.last_success else None,
                 "updates": self.updates,
                 "pending": self.pending,
                 "next_due": self.next_due.isoformat() if self.next_due else None,
@@ -690,7 +699,20 @@ class MarketplaceRefresher:
             },
         )
 
+    def _succeeded(self, marketplace: Any) -> bool:
+        """Whether the check that just ended counts as a successful one.
+
+        The whole catalog was read (the Marketplace raises nothing for a category it can't reach, it only lists it in
+        `unreachable_categories`), and GitHub answered for at least one repository when it was asked. A few
+        repositories that could not be checked don't make it a failed check: `failed` names them.
+        """
+        if unreachable := getattr(marketplace, "unreachable_categories", None):
+            _LOGGER.warning("The Marketplace could not read its catalog: %s", ", ".join(sorted(map(str, unreachable))))
+            return False
+        return not self.failed or len(self.failed) < self.total
+
     async def _async_run(self) -> None:
+        succeeded = False
         try:
             marketplace = _marketplace(self.hass)
             installed = marketplace.repositories.list_installed
@@ -738,6 +760,7 @@ class MarketplaceRefresher:
             )
             self.updates = len(pending)
             self._fire_updates_found(pending)
+            succeeded = self._succeeded(marketplace)
             self.state = STATE_IDLE
             _LOGGER.info(
                 "Marketplace check done: %s update(s) available, %s repository(ies) failed",
@@ -749,6 +772,8 @@ class MarketplaceRefresher:
             self.error = str(err)
             self.state = STATE_ERROR
         self.last_check = dt_util.utcnow()
+        if succeeded:
+            self.last_success = self.last_check
         self._task = None
         self._notify()
         await self._async_save()

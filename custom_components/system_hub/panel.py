@@ -8,6 +8,7 @@ The actions of the panel are the integration's own actions, called by the panel.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -82,6 +83,7 @@ from .marketplace.health import CONF_CHECKED, async_extension_health, checked_ke
 from .marketplace.ignored import is_ignored
 from .marketplace.loaded import async_versions
 from .marketplace.notes import async_pending_notes
+from .marketplace.repository_notes import MAX_NOTE_LENGTH
 from .orphans import panel as orphans_panel
 from .orphans.broken import cached_count as references_count
 from .orphans.leftovers import cached_count as leftovers_count
@@ -189,6 +191,7 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, orphans_panel.ws_recycle_empty)
         websocket_api.async_register_command(hass, ws_updates_ignore)
         websocket_api.async_register_command(hass, ws_pending_notes)
+        websocket_api.async_register_command(hass, ws_marketplace_note)
         websocket_api.async_register_command(hass, ws_silent_ignore)
         websocket_api.async_register_command(hass, ws_powered_save)
         websocket_api.async_register_command(hass, ws_expected_save)
@@ -620,12 +623,15 @@ def _marketplace_repositories(hass: HomeAssistant) -> dict[str, Any]:
         return {}
 
 
-def _marketplace_updates(hass: HomeAssistant, installing: list[str]) -> list[dict[str, Any]]:
+def _marketplace_updates(
+    hass: HomeAssistant, installing: list[str], notes: Mapping[str, str] | None = None
+) -> list[dict[str, Any]]:
     """The Marketplace's update entities with an update: versions, release, picture, and whether it is installing.
 
     Each carries its repository's category (integration, plugin, theme…): the Updates tab draws a card's or a theme's
     icon when it has no picture, and an integration's logo from Home Assistant's brands (its domain). One whose last
     install waits for a restart says so: Home Assistant gives no release notes until then (ws_pending_notes does).
+    `notes`: the administrators' own, by repository id.
     """
     repositories = _marketplace_repositories(hass)
     updates = []
@@ -645,6 +651,8 @@ def _marketplace_updates(hass: HomeAssistant, installing: list[str]) -> list[dic
             update["integration"] = domain
         if getattr(repo, "pending_restart", False) is True:
             update["restart_pending"] = True
+        if note := (notes or {}).get(str(entry.unique_id)):
+            update["note"] = note
         updates.append(update)
     return sorted(updates, key=lambda u: str(u["title"]).lower())
 
@@ -687,6 +695,30 @@ async def ws_pending_notes(
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "system_hub/marketplace_note",
+        vol.Required("entity_id"): cv.entity_domain("update"),
+        vol.Required("text"): vol.All(str, vol.Length(max=MAX_NOTE_LENGTH)),
+    }
+)
+@websocket_api.async_response
+async def ws_marketplace_note(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Save or clear the note of the repository behind a Marketplace update."""
+    entry = _entry(hass)
+    if entry is None or (refresher := entry.runtime_data.marketplace) is None:
+        connection.send_error(msg["id"], "not_enabled", "The Updates module is not turned on")
+        return
+    update = er.async_get(hass).async_get(msg["entity_id"])
+    if update is None or update.platform != "marketplace":
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Not an update of the Marketplace")
+        return
+    connection.send_result(msg["id"], {"note": await refresher.notes.async_set(str(update.unique_id), msg["text"])})
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command({vol.Required("type"): "system_hub/loaded_versions"})
 @websocket_api.async_response
 async def ws_loaded_versions(
@@ -704,7 +736,7 @@ def _title(hass: HomeAssistant, entity_id: str) -> str:
 
 def _marketplace(refresher: Any) -> dict[str, Any]:
     return {
-        "list": _marketplace_updates(refresher.hass, list(refresher.installing)),
+        "list": _marketplace_updates(refresher.hass, list(refresher.installing), refresher.notes.notes),
         "restart_pending": _restart_pending(refresher.hass),
         "state": refresher.state,
         "done": refresher.done,
@@ -728,6 +760,7 @@ def _marketplace(refresher: Any) -> dict[str, Any]:
         "install_current": _title(refresher.hass, refresher.installing[0]) if refresher.installing else None,
         "backing_up": refresher.backing_up,
         "last_check": refresher.last_check.isoformat() if refresher.last_check else None,
+        "last_success": refresher.last_success.isoformat() if refresher.last_success else None,
         "next_due": refresher.next_due.isoformat() if refresher.next_due else None,
         "scan_interval": refresher.scan_interval,
         "backup_before_install": refresher.backup_before_install,

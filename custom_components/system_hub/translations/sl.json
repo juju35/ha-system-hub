@@ -861,6 +861,12 @@
           "duration": {
             "name": "Trajanje"
           },
+          "source_to_check": {
+            "name": "Vir za preverjanje"
+          },
+          "source_to_check_batteries": {
+            "name": "Baterije z virom za preverjanje"
+          },
           "batteries": {
             "name": "Baterije"
           }
@@ -3031,6 +3037,11 @@
         "mk_title": "Na voljo posodobitev: {n}",
         "mk_title_one": "Na voljo 1 posodobitev",
         "mk_checked": "Preverjeno {when}",
+        "mk_attempt": "Zadnji poskus {when}",
+        "mk_success": "zadnje uspešno preverjanje {when}",
+        "mk_success_unknown": "zadnje uspešno preverjanje ni znano",
+        "mk_note_add": "Dodaj opombo",
+        "mk_note_hint": "Kaj preveriti po posodobitvi…",
         "mk_next": "naslednje preverjanje {when}",
         "mk_failed": "Ni bilo mogoče preveriti: {n}",
         "mk_notes": "Opombe ob izdaji",
@@ -5086,6 +5097,7 @@
         "batt_sources": "Viri: {n}",
         "batt_disagree": "Viri se ne ujemajo",
         "batt_source_off": "Vir ni dosegljiv",
+        "batt_check": "Vir za preverjanje",
         "batt_old": "Star odčitek",
         "lv_title": "Različice, ki še ne delujejo",
         "lv_available": "Na voljo",

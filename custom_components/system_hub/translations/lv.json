@@ -861,6 +861,12 @@
           "duration": {
             "name": "Ilgums"
           },
+          "source_to_check": {
+            "name": "Jāpārbauda avots"
+          },
+          "source_to_check_batteries": {
+            "name": "Baterijas ar pārbaudāmu avotu"
+          },
           "batteries": {
             "name": "Baterijas"
           }
@@ -3031,6 +3037,11 @@
         "mk_title": "Pieejami atjauninājumi: {n}",
         "mk_title_one": "Pieejams 1 atjauninājums",
         "mk_checked": "Pārbaudīts {when}",
+        "mk_attempt": "Pēdējais mēģinājums {when}",
+        "mk_success": "pēdējā veiksmīgā pārbaude {when}",
+        "mk_success_unknown": "pēdējā veiksmīgā pārbaude nav zināma",
+        "mk_note_add": "Pievienot piezīmi",
+        "mk_note_hint": "Ko pārbaudīt pēc atjaunināšanas…",
         "mk_next": "nākamā pārbaude {when}",
         "mk_failed": "Nevarēja pārbaudīt: {n}",
         "mk_notes": "Laidiena piezīmes",
@@ -5086,6 +5097,7 @@
         "batt_sources": "Avoti: {n}",
         "batt_disagree": "Avoti nesakrīt",
         "batt_source_off": "Avots nav pieejams",
+        "batt_check": "Jāpārbauda avots",
         "batt_old": "Vecs rādījums",
         "lv_title": "Versijas, kas vēl nedarbojas",
         "lv_available": "Pieejamā",

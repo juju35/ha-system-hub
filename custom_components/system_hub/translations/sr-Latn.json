@@ -861,6 +861,12 @@
           "duration": {
             "name": "Trajanje"
           },
+          "source_to_check": {
+            "name": "Izvor za proveru"
+          },
+          "source_to_check_batteries": {
+            "name": "Baterije sa izvorom za proveru"
+          },
           "batteries": {
             "name": "Baterije"
           }
@@ -3031,6 +3037,11 @@
         "mk_title": "Dostupnih ažuriranja: {n}",
         "mk_title_one": "Dostupno 1 ažuriranje",
         "mk_checked": "Provereno {when}",
+        "mk_attempt": "Poslednji pokušaj {when}",
+        "mk_success": "poslednja uspešna provera {when}",
+        "mk_success_unknown": "poslednja uspešna provera nepoznata",
+        "mk_note_add": "Dodaj belešku",
+        "mk_note_hint": "Šta proveriti posle ažuriranja…",
         "mk_next": "sledeća provera {when}",
         "mk_failed": "Nije moguće proveriti: {n}",
         "mk_notes": "Beleške o izdanju",
@@ -5086,6 +5097,7 @@
         "batt_sources": "Izvora: {n}",
         "batt_disagree": "Izvori se ne slažu",
         "batt_source_off": "Izvor nije dostupan",
+        "batt_check": "Izvor za proveru",
         "batt_old": "Staro očitavanje",
         "lv_title": "Verzije koje još ne rade",
         "lv_available": "Dostupna",

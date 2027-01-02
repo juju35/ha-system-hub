@@ -120,3 +120,88 @@ test('the cards are compared once by reading of the versions, not at each drawin
   assert.equal(p._lvSection(), html);
   assert.equal(p._lv.rows, rows);
 });
+
+test('batteries: the source to check is named on its line, counted and filtered', () => {
+  const lost = (id) => [{ entity_id: `${id}_rtsp`, level: 70 }, { entity_id: `${id}_cloud`, level: null, unavailable: true }];
+  const batteries = [
+    { entity_id: 'sensor.door', name: 'Door', level: 9, low: true },
+    { entity_id: 'sensor.cam_rtsp', name: 'Camera', level: 70, sources: lost('sensor.cam') },
+    { entity_id: 'sensor.gate_rtsp', name: 'Gate', level: null, unavailable: true, sources: lost('sensor.gate').map((s) => ({ ...s, unavailable: true })) },
+  ];
+  const p = panel({ batteries: { threshold: 20, low: 1, unavailable: 1, hide_ok: true, batteries } }, 'batteries');
+  p._render = () => {};
+  const names = () => p._battFiltered(p._state.batteries).list.map((b) => b.name);
+  const click = (action) => p._onClick({ target: { closest: (sel) => (sel === '[data-action]' || sel.startsWith('button') ? { dataset: { action }, hasAttribute: () => false } : null) } });
+  assert.match(p._batteries(), /data-action="batt_check" aria-pressed="false">Source to check · 1</);
+  // Without its friendly name, its entity ID
+  assert.match(p._battRow(batteries[1], ''), /Source unavailable · sensor\.cam_cloud</);
+  p._hass.states = { 'sensor.cam_cloud': { attributes: { friendly_name: 'Cloud <b>' } } };
+  assert.match(p._battRow(batteries[1], ''), /Source unavailable · Cloud &#60;b&#62;</);
+  assert.doesNotMatch(p._battRow(batteries[2], ''), /Source unavailable/);
+  assert.deepEqual([...names()], ['Door', 'Gate']);
+  click('batt_check');
+  // Fine otherwise, so hidden without the filter; the group with no source left is not one of them
+  assert.deepEqual([...names()], ['Camera']);
+  assert.match(p._batteries(), /data-action="batt_check" aria-pressed="true"/);
+  p._draft.batt_search = 'door';
+  assert.deepEqual([...names()], []);
+  delete p._draft.batt_search;
+  // The source is back: no filter left, and the list is whole again
+  batteries[1].sources[1].unavailable = false;
+  assert.doesNotMatch(p._batteries(), /batt_check/);
+  assert.deepEqual([...names()], ['Door', 'Gate']);
+});
+
+test('updates: one date of check, or the attempt and the success when they are not the same', () => {
+  const p = panel({}, 'marketplace');
+  const [early, late] = ['2027-01-01T08:00:00+00:00', '2027-01-02T08:00:00+00:00'];
+  p._rel = (when) => (when === early ? 'yesterday' : 'today');
+  const told = (data) => [...p._mkChecked(data)];
+  assert.deepEqual(told({ last_check: null, last_success: null }), []);
+  assert.deepEqual(told({ last_check: late, last_success: late }), ['Checked today']);
+  assert.deepEqual(told({ last_check: late, last_success: early }), ['Last attempt today', 'last successful check yesterday']);
+  assert.deepEqual(told({ last_check: late, last_success: null }), ['Last attempt today', 'last successful check unknown']);
+  // A server not restarted yet
+  assert.deepEqual(told({ last_check: late }), ['Checked today']);
+});
+
+test('updates: a note on a repository, escaped, written and cleared from its update', async () => {
+  const u = { entity_id: 'update.parcel', title: 'Parcel', installed: '1', latest: '2', note: '<b>Check</b>' };
+  const p = panel({ marketplace: { list: [u] } }, 'marketplace');
+  const asked = [];
+  let fail = false;
+  p._render = () => {};
+  p._onceDrawn = () => {};
+  p._toast = () => {};
+  p._hass.callWS = async (msg) => {
+    asked.push(msg);
+    if (fail) throw new Error('offline');
+    return { note: msg.text.trim() };
+  };
+  assert.match(p._mkCard(u), /class="mknote">[\s\S]*&#60;b&#62;Check&#60;\/b&#62;/);
+  assert.match(p._mkCard(u), /data-action="mk_note_edit"/);
+  // Not on an update that is not a repository's
+  assert.doesNotMatch(p._mkCard({ ...u, kind: 'addon' }), /mknote/);
+  p._mkNoteClick('mk_note_edit', u.entity_id);
+  assert.match(p._mkCard(u), /<textarea[^>]*maxlength="300"[^>]*data-draft="mk_note_text"[^>]*>&#60;b&#62;Check/);
+  p._draft.mk_note_text = '</textarea><i>';
+  assert.match(p._mkCard(u), />&#60;\/textarea&#62;&#60;i&#62;<\/textarea>/);
+  // Refused: what was typed stays
+  fail = true;
+  await p._mkNoteClick('mk_note_save', u.entity_id);
+  assert.match(p._mkCard(u), /offline/);
+  assert.equal(p._draft.mk_note_text, '</textarea><i>');
+  fail = false;
+  p._draft.mk_note_text = 'Groups ';
+  await p._mkNoteClick('mk_note_save', u.entity_id);
+  assert.equal(u.note, 'Groups');
+  assert.equal(p._mkNoteEdit, null);
+  p._mkNoteClick('mk_note_edit', u.entity_id);
+  p._draft.mk_note_text = 'dropped';
+  p._mkNoteClick('mk_note_cancel');
+  assert.match(p._mkCard(u), /class="mknote">[\s\S]*Groups/);
+  await p._mkNoteClick('mk_note_remove', u.entity_id);
+  assert.doesNotMatch(p._mkCard(u), /class="mknote"/);
+  assert.match(p._mkCard(u), /Add a note/);
+  assert.deepEqual(asked.map((m) => [m.type, m.entity_id, m.text]), ['</textarea><i>', 'Groups ', ''].map((text) => ['system_hub/marketplace_note', u.entity_id, text]));
+});

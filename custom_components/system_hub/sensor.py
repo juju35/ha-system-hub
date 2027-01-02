@@ -13,6 +13,7 @@ from homeassistant.util import dt as dt_util
 
 from . import SystemHubConfigEntry
 from .automations.tracker import AutomationTracker
+from .batteries.const import MAX_SOURCES_TO_CHECK
 from .batteries.monitor import BatteryMonitor
 from .const import (
     DOMAIN,
@@ -321,7 +322,7 @@ class LowBatteriesSensor(BatteriesEntity, SensorEntity):
 
     _attr_state_class = SensorStateClass.MEASUREMENT
     # The list holds every battery and changes with any of them: keep it out of the recorder.
-    _unrecorded_attributes = frozenset({"batteries"})
+    _unrecorded_attributes = frozenset({"batteries", "source_to_check_batteries"})
 
     @property
     def native_value(self) -> int:
@@ -329,11 +330,18 @@ class LowBatteriesSensor(BatteriesEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
+        to_check = self.monitor.sources_to_check
         return {
             "unavailable": len(self.monitor.unavailable),
             "due": len(self.monitor.due),
             "threshold": self.monitor.threshold,
             "duration": self.monitor.duration.total_seconds() / 3600,
+            # Batteries read by several sensors, one of them unavailable while another one still answers
+            "source_to_check": len(to_check),
+            "source_to_check_batteries": [
+                {"name": b.name, "entity_id": b.entity_id, "sources": b.lost_sources}
+                for b in to_check[:MAX_SOURCES_TO_CHECK]
+            ],
             "batteries": [b.as_dict() for b in self.monitor.batteries],
         }
 

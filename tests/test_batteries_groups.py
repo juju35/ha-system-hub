@@ -16,6 +16,7 @@ from custom_components.system_hub.batteries.const import (
     CONF_BATTERY_TYPES,
     EVENT_LOW,
     EVENT_REPLACED,
+    MAX_SOURCES_TO_CHECK,
 )
 from custom_components.system_hub.batteries.flow import groups_options
 from custom_components.system_hub.batteries.monitor import valid_groups
@@ -196,3 +197,50 @@ def test_the_reading_that_counts_is_set_per_group() -> None:
     assert groups == [{**a, "reading": "lowest"}, {"entities": ["c", "d"]}]
     groups, _ = groups_options(current, {"set": [], "sensors": ["e", "f"], "lowest": True})
     assert groups == [{"entities": ["e", "f"], "reading": "lowest"}]
+
+
+async def test_a_source_to_check(hass: HomeAssistant, freezer) -> None:
+    """One sensor away while the other answers: told apart, still one battery at its level, never low for that."""
+    low = async_capture_events(hass, EVENT_LOW)
+    entry, first, second = await _camera(hass, freezer, "70", "71")
+    add_battery(hass, "Door", "unavailable")
+    entry.runtime_data.batteries.async_refresh()
+
+    def told() -> tuple[int, list[dict]]:
+        attributes = hass.states.get(LOW).attributes
+        return attributes["source_to_check"], attributes["source_to_check_batteries"]
+
+    # A battery of its own that is unavailable is not a source of a group
+    assert told() == (0, [])
+    for away in ("unavailable", "unknown"):
+        await _say(hass, entry, second, away)
+        assert told() == (1, [{"name": "Garden camera", "entity_id": first, "sources": [second]}])
+        camera = _batteries(hass)["Garden camera"]
+        assert (camera["level"], camera["low"], camera["unavailable"]) == (70, False, False)
+        assert (hass.states.get(LOW).state, hass.states.get(LOW).attributes["unavailable"]) == ("0", 1)
+    # Both lost: the battery is unavailable, and no longer a source to check
+    await _say(hass, entry, first, "unavailable")
+    assert told() == (0, [])
+    assert _batteries(hass)["Garden camera"]["unavailable"] is True
+    await _say(hass, entry, second, "69")
+    assert told()[1][0]["sources"] == [first]
+    await _say(hass, entry, first, "70")
+    assert told() == (0, [])
+    assert not low
+
+
+async def test_sources_to_check_are_bounded_and_not_recorded(hass: HomeAssistant) -> None:
+    count = MAX_SOURCES_TO_CHECK + 2
+    groups = [
+        {
+            "name": f"Camera {i:02}",
+            "entities": [add_battery(hass, f"A{i}", "50"), add_battery(hass, f"B{i}", "unavailable")],
+        }
+        for i in reversed(range(count))
+    ]
+    await _setup(hass, **{CONF_BATTERY_GROUPS: groups})
+    attributes = hass.states.get(LOW).attributes
+    assert attributes["source_to_check"] == count
+    names = [b["name"] for b in attributes["source_to_check_batteries"]]
+    assert names == [f"Camera {i:02}" for i in range(MAX_SOURCES_TO_CHECK)]
+    assert "source_to_check_batteries" in hass.states.get(LOW).state_info["unrecorded_attributes"]

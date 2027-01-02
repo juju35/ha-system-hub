@@ -1,6 +1,11 @@
 # Changelog
 
-## 5.24.1 - 2027-01-02
+## 5.25.0 - 2027-01-02
+
+### Features
+- **Batteries**: a *Source to check* filter, with its count, lists the grouped batteries with a sensor unavailable while another one still answers, and their line names that sensor; the low batteries sensor has them in `source_to_check` and `source_to_check_batteries` (#408)
+- **Updates**: a short note of your own on a Marketplace repository, written on its update and shown there before installing, kept from one version to the next (#409)
+- **Updates**: the date of the last successful check of the Marketplace is kept apart from the last attempt, and both are shown when the last check failed; in the diagnostics too (#409)
 
 ### Fixes
 - **Logs**: the errors tile is in the singular when only one error is frequent, in every language (#400)

@@ -861,6 +861,12 @@
           "duration": {
             "name": "Időtartam"
           },
+          "source_to_check": {
+            "name": "Ellenőrizendő forrás"
+          },
+          "source_to_check_batteries": {
+            "name": "Ellenőrizendő forrással rendelkező elemek"
+          },
           "batteries": {
             "name": "Elemek"
           }
@@ -3031,6 +3037,11 @@
         "mk_title": "{n} frissítés érhető el",
         "mk_title_one": "1 frissítés érhető el",
         "mk_checked": "Ellenőrizve: {when}",
+        "mk_attempt": "Utolsó próbálkozás: {when}",
+        "mk_success": "utolsó sikeres ellenőrzés: {when}",
+        "mk_success_unknown": "utolsó sikeres ellenőrzés: ismeretlen",
+        "mk_note_add": "Jegyzet hozzáadása",
+        "mk_note_hint": "Mit kell ellenőrizni a frissítés után…",
         "mk_next": "következő ellenőrzés: {when}",
         "mk_failed": "{n} nem ellenőrizhető",
         "mk_notes": "Kiadási megjegyzések",
@@ -5086,6 +5097,7 @@
         "batt_sources": "{n} forrás",
         "batt_disagree": "A források eltérnek",
         "batt_source_off": "Forrás nem érhető el",
+        "batt_check": "Ellenőrizendő forrás",
         "batt_old": "Régi leolvasás",
         "lv_title": "Még nem futó verziók",
         "lv_available": "Elérhető",

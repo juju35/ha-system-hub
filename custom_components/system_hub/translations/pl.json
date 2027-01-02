@@ -861,6 +861,12 @@
           "duration": {
             "name": "Czas trwania"
           },
+          "source_to_check": {
+            "name": "Źródło do sprawdzenia"
+          },
+          "source_to_check_batteries": {
+            "name": "Baterie ze źródłem do sprawdzenia"
+          },
           "batteries": {
             "name": "Baterie"
           }
@@ -3031,6 +3037,11 @@
         "mk_title": "Dostępne aktualizacje: {n}",
         "mk_title_one": "Dostępna 1 aktualizacja",
         "mk_checked": "Sprawdzono {when}",
+        "mk_attempt": "Ostatnia próba {when}",
+        "mk_success": "ostatnie udane sprawdzenie {when}",
+        "mk_success_unknown": "ostatnie udane sprawdzenie nieznane",
+        "mk_note_add": "Dodaj notatkę",
+        "mk_note_hint": "Co sprawdzić po aktualizacji…",
         "mk_next": "następne sprawdzenie {when}",
         "mk_failed": "Nie udało się sprawdzić: {n}",
         "mk_notes": "Informacje o wydaniu",
@@ -5086,6 +5097,7 @@
         "batt_sources": "Źródła: {n}",
         "batt_disagree": "Źródła są niezgodne",
         "batt_source_off": "Źródło niedostępne",
+        "batt_check": "Źródło do sprawdzenia",
         "batt_old": "Stary odczyt",
         "lv_title": "Wersje jeszcze nieuruchomione",
         "lv_available": "Dostępna",
